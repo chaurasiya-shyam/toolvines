@@ -11,6 +11,7 @@ import BmiCalculator from '@/components/tools/calculators/BmiCalculator';
 import JsonFormatter from '@/components/tools/utilities/JsonFormatter';
 import UrlEncoder from '@/components/tools/utilities/UrlEncoder';
 import type { Tool } from '@/lib/mock-data';
+import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
 
 const toolMap: Record<string, React.ComponentType<{ tool: Tool }>> = {
   'image-resizer': ImageResizer,
@@ -27,7 +28,33 @@ const toolMap: Record<string, React.ComponentType<{ tool: Tool }>> = {
   'url-encoder': UrlEncoder,
 };
 
-export function ToolInterface({ tool }: { tool: Tool }) {
+type ToolInterfaceProps = {
+  tool: Tool;
+  workflowConfig?: ToolAssistantSuggestion | null;
+  onResultChange?: (result: ToolResultSummary | null) => void;
+};
+
+export function ToolInterface({ tool, workflowConfig, onResultChange }: ToolInterfaceProps) {
+  if (tool.id === 'image-resizer') {
+    return (
+      <ImageResizer
+        tool={tool}
+        workflowConfig={workflowConfig}
+        onResultChange={onResultChange}
+      />
+    );
+  }
+
+  if (tool.id === 'image-compressor') {
+    return (
+      <ImageCompressor
+        tool={tool}
+        workflowConfig={workflowConfig}
+        onResultChange={onResultChange}
+      />
+    );
+  }
+
   const Component = toolMap[tool.id];
   return Component ? <Component tool={tool} /> : null;
 }

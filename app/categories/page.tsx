@@ -1,5 +1,14 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { categories, getToolsByCategory } from '@/lib/mock-data';
+
+export const metadata: Metadata = {
+  title: 'Browse Tool Categories | ToolVines',
+  description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
+  alternates: {
+    canonical: '/categories',
+  },
+};
 
 export default function CategoriesPage() {
   return (

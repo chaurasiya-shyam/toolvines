@@ -1,22 +1,46 @@
-import { notFound } from 'next/navigation';
-import { ToolPageView } from '@/components/tool-page-view';
+import { notFound, redirect } from 'next/navigation';
 import { getToolById, tools } from '@/lib/mock-data';
 
 interface TopLevelToolPageProps {
   params: Promise<{ toolId: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function TopLevelToolPage({ params }: TopLevelToolPageProps) {
+function toQueryString(searchParams?: Record<string, string | string[] | undefined>) {
+  if (!searchParams) {
+    return '';
+  }
+
+  const nextQuery = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (!value) {
+      continue;
+    }
+
+    if (Array.isArray(value)) {
+      value.forEach((entry) => nextQuery.append(key, entry));
+      continue;
+    }
+
+    nextQuery.append(key, value);
+  }
+
+  const queryString = nextQuery.toString();
+  return queryString ? `?${queryString}` : '';
+}
+
+export default async function TopLevelToolPage({ params, searchParams }: TopLevelToolPageProps) {
   const { toolId } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const tool = getToolById(toolId);
 
-  if (!tool) {
+  if (!tool || tool.available === false) {
     notFound();
   }
 
-  return <ToolPageView tool={tool} />;
+  redirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
 }
 
 export function generateStaticParams() {
-  return tools.map((tool) => ({ toolId: tool.id }));
+  return tools.filter((tool) => tool.available !== false).map((tool) => ({ toolId: tool.id }));
 }

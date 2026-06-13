@@ -2,9 +2,29 @@ import { categories, getToolsByCategory } from '@/lib/mock-data';
 import { ToolCard } from '@/components/tool-card';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
 
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const category = categories.find((item) => item.id === id);
+
+  if (!category) {
+    return {
+      title: 'Category Not Found | ToolVines',
+    };
+  }
+
+  return {
+    title: `${category.name} | ToolVines`,
+    description: category.description,
+    alternates: {
+      canonical: `/categories/${category.id}`,
+    },
+  };
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {

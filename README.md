@@ -9,6 +9,8 @@ ToolVines is a Next.js 16 application for browser-based tools across image, PDF,
 - TypeScript
 - Tailwind CSS v4
 - ESLint
+- Vercel Analytics
+- Vercel Speed Insights
 
 ## Runtime Requirements
 
@@ -29,7 +31,8 @@ App runs at:
 ## Scripts
 
 ```bash
-npm run dev        # start local dev server
+npm run dev        # start local dev server with webpack
+npm run dev:turbo  # start local dev server with turbopack
 npm run typecheck  # run TypeScript checks
 npm run lint       # run ESLint with zero warnings allowed
 npm run build      # create production build
@@ -37,7 +40,7 @@ npm run start      # start production server
 npm run check      # typecheck + lint + build
 ```
 
-## CI/CD Setup (Already Configured)
+## CI/CD Setup
 
 Configured workflow:
 
@@ -45,26 +48,155 @@ Configured workflow:
 
 Behavior:
 
-1. CI on pull_request and push to main
-2. Runs typecheck, lint, and production build
-3. CD deploys to Vercel automatically on push to main only after CI passes
+1. CI runs on pull_request and push to main.
+2. CI executes typecheck, lint, and production build.
+3. CD deploys to Vercel on push to main only after quality checks pass.
 
-### Deployment Trigger
+## Required Environment Variables
 
-- Merge/push to main triggers deployment automatically.
-- Pull requests run CI only (no production deploy).
+Production application:
 
-### Manual Trigger
+- NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
-- You can run the pipeline manually using workflow_dispatch from the Actions tab.
+GitHub Actions deployment secrets:
 
-## Deployment Checklist
+- VERCEL_TOKEN
+- VERCEL_ORG_ID
+- VERCEL_PROJECT_ID
 
-- npm ci succeeds in a clean environment
-- npm run check passes locally
-- Required deployment secrets are configured in GitHub
-- main is protected with required status checks
-- Production domain and HTTPS are configured in Vercel
+## Final Production Checklist
+
+### Infrastructure
+
+- Domain purchased
+- GitHub repo created
+- Code pushed to main
+- Vercel project created
+- Vercel environment variables configured
+- First deployment successful
+- Domain connected in Vercel
+- SSL active on final domain
+
+### Monitoring
+
+- Analytics enabled in production
+- Speed Insights enabled in production
+
+### SEO
+
+- Metadata present on home, tools, categories, and tool detail pages
+- robots.txt available at /robots.txt
+- sitemap.xml available at /sitemap.xml
+- favicon visible in browser tab
+- manifest available at /manifest.webmanifest
+- canonical URLs resolve correctly
+- structured data visible in page source
+
+### Verification
+
+- Desktop tested
+- Mobile tested
+- Lighthouse checked
+
+## Exact Verification Steps
+
+### 1. Local Quality Gate
+
+Run:
+
+```bash
+npm ci
+npm run check
+```
+
+Expected result:
+
+- typecheck passes
+- lint passes with zero warnings
+- production build passes
+
+### 2. Production Environment Verification
+
+Confirm in Vercel Project Settings:
+
+- NEXT_PUBLIC_SITE_URL is set to the final production domain
+- automatic deployments are enabled for main
+- connected custom domain is marked valid
+
+### 3. Route and SEO Verification
+
+Open these in production and verify HTTP 200:
+
+- /
+- /tools
+- /categories
+- /routes
+- /robots.txt
+- /sitemap.xml
+- /manifest.webmanifest
+- /tools/image-compressor
+- /image-to/100kb
+- /compress-jpg-to-50kb
+- /resize-passport-photo
+
+Check these behaviors:
+
+- /tools?query=image shows filtered tools immediately on load
+- /tools?category=image-tools shows image tools selected on load
+- unavailable tools show Coming Soon and do not open
+- intent landing pages open with prefilled tool settings
+
+### 4. Metadata and Structured Data Verification
+
+Inspect page source or browser devtools and verify:
+
+- title is correct per page
+- canonical link is correct
+- Open Graph metadata is present
+- icon.svg is used as favicon
+- Organization JSON-LD is present
+- WebSite JSON-LD is present
+
+### 5. Monitoring Verification
+
+After production traffic reaches the site, confirm in Vercel:
+
+- Analytics dashboard receives events
+- Speed Insights dashboard receives page performance data
+
+### 6. Manual UX Verification
+
+Desktop:
+
+- navbar, dropdowns, command palette, and buttons show correct pointer behavior
+- available tools open correctly
+- Coming Soon tools remain disabled
+
+Mobile:
+
+- navigation drawer works
+- tool interface appears without excessive scrolling
+- quick presets and results layout remain readable
+
+### 7. Lighthouse Verification
+
+Run Lighthouse on:
+
+- home page
+- tools listing page
+- one tool detail page
+- one high-intent SEO page
+
+Check for:
+
+- no broken assets
+- no blocked indexable pages
+- acceptable performance and accessibility
+
+## Known Release Notes
+
+- AI tool pages currently exist in the dataset but are marked Coming Soon and are blocked from opening.
+- Default local development uses webpack because it is more stable than Turbopack during heavy route and asset changes.
 
 ## License
 

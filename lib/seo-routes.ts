@@ -1,0 +1,29 @@
+import { categories, tools } from '@/lib/mock-data';
+
+export const popularImageTargetKbs = [20, 30, 50, 100, 200] as const;
+
+export const dedicatedIntentRoutes = [
+  '/resize-passport-photo',
+  '/resize-pan-photo',
+  '/resize-ssc-photo',
+  '/compress-signature-to-20kb',
+  '/compress-jpg-to-20kb',
+  '/compress-jpg-to-50kb',
+  '/compress-jpg-to-100kb',
+  '/compress-jpg-to-200kb',
+] as const;
+
+export function getPopularIntentRoutes() {
+  return [
+    ...popularImageTargetKbs.map((value) => `/image-to/${value}kb`),
+    ...dedicatedIntentRoutes,
+  ];
+}
+
+export function getCanonicalToolRoutes() {
+  return tools.filter((tool) => tool.available !== false).map((tool) => `/tools/${tool.id}`);
+}
+
+export function getCategoryRoutes() {
+  return categories.map((category) => `/categories/${category.id}`);
+}

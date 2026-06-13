@@ -16,3 +16,29 @@ export type CopyState = {
   copied: boolean;
   copy: (value: string) => Promise<void>;
 };
+
+export type ToolAssistantSuggestion = {
+  width?: number;
+  height?: number;
+  maxKb?: number;
+  format?: 'jpeg' | 'png' | 'webp';
+  quality?: number;
+  notes?: string;
+};
+
+export type ToolPreset = {
+  id: string;
+  label: string;
+  description: string;
+  suggestion: ToolAssistantSuggestion;
+};
+
+export type ToolResultSummary = {
+  title: string;
+  inputSizeBytes?: number;
+  outputSizeBytes?: number;
+  inputDimensions?: string;
+  outputDimensions?: string;
+  percentSaved?: number;
+  outputFormat?: string;
+};

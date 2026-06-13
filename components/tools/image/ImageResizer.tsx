@@ -9,9 +9,16 @@ import { StatRow } from '@/components/tools/shared/StatRow';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { useImageProcessor } from '@/lib/hooks/useImageProcessor';
 import { formatBytes, formatPercentChange, triggerDownload } from '@/lib/tool-utils';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
 
-export default function ImageResizer({ tool }: { tool: Tool }) {
+type Props = {
+  tool: Tool;
+  workflowConfig?: ToolAssistantSuggestion | null;
+  onResultChange?: (result: ToolResultSummary | null) => void;
+};
+
+export default function ImageResizer({ tool, workflowConfig, onResultChange }: Props) {
   const { readFile, processImage, loading } = useImageProcessor();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
@@ -37,8 +44,9 @@ export default function ImageResizer({ tool }: { tool: Tool }) {
     setPreview(image.src);
     setOrigW(image.width);
     setOrigH(image.height);
-    setWidth(image.width);
-    setHeight(image.height);
+    setWidth(workflowConfig?.width ?? image.width);
+    setHeight(workflowConfig?.height ?? image.height);
+    setQuality(workflowConfig?.quality ?? 90);
     setOutput('');
     setOutputBlob(null);
   }
@@ -79,10 +87,29 @@ export default function ImageResizer({ tool }: { tool: Tool }) {
     setPreview('');
     setOutput('');
     setOutputBlob(null);
+    onResultChange?.(null);
   }
 
   const outputSize = outputBlob?.size ?? 0;
   const inputSize = file?.size ?? 0;
+
+  useEffect(() => {
+    if (!onResultChange || !file || !outputBlob) {
+      return;
+    }
+
+    const result: ToolResultSummary = {
+      title: `${tool.name} output ready`,
+      inputSizeBytes: file.size,
+      outputSizeBytes: outputBlob.size,
+      inputDimensions: `${origW}x${origH}`,
+      outputDimensions: `${width}x${height}`,
+      percentSaved: ((file.size - outputBlob.size) / file.size) * 100,
+      outputFormat: file.type,
+    };
+
+    onResultChange(result);
+  }, [file, outputBlob, onResultChange, origH, origW, tool.name, width, height]);
 
   return (
     <div className="space-y-5">
