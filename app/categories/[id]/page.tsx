@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   if (!category) {
     return {
       title: 'Category Not Found',
+      description: 'The requested category page is unavailable on ToolVines.',
     };
   }
 

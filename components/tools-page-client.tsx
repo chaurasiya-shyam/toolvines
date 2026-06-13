@@ -86,8 +86,8 @@ export function ToolsPageClient({
           </div>
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
-            <p className="text-lg text-slate-700">No tools found for this filter set.</p>
-            <p className="mt-2 text-sm text-slate-500">Try another keyword or switch categories.</p>
+            <p className="text-lg text-slate-700">No ToolVines tools found for this filter set.</p>
+            <p className="mt-2 text-sm text-slate-500">Try another keyword or switch categories to discover more ToolVines tools.</p>
           </div>
         )}
 

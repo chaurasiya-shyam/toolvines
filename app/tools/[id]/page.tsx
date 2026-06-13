@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
   if (!tool || tool.available === false) {
     return {
       title: 'Tool Not Found',
+      description: 'The requested tool page is unavailable on ToolVines.',
     };
   }
 

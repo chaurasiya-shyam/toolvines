@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
@@ -112,9 +113,7 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between gap-4 lg:h-18">
             <Link href="/" className="flex items-center gap-3 text-lg font-bold text-slate-900 sm:text-xl">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-indigo-600 via-indigo-500 to-cyan-500 text-sm font-bold text-white shadow-lg shadow-indigo-500/30">
-                TV
-              </div>
+              <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
               ToolVines
             </Link>
 
@@ -334,7 +333,7 @@ export function Navbar() {
                       </Link>
                     );
                   })}
-                  {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No tools found for that search.</p> : null}
+                  {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No ToolVines tools found for that search.</p> : null}
                 </div>
               </div>
 

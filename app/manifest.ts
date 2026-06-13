@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'ToolVines',
     short_name: 'ToolVines',
-    description: 'Free browser-based tools for images, PDFs, documents, AI, calculators, and utilities.',
+    description: 'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks.',
     id: '/',
     start_url: '/',
     scope: '/',
@@ -13,8 +13,15 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#F8FAFC',
     icons: [
       {
-        src: '/icon.svg',
-        type: 'image/svg+xml',
+        src: '/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: '/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
         purpose: 'any',
       },
     ],

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { categories, tools } from '@/lib/mock-data';
 
@@ -12,16 +13,14 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8 rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-50 via-white to-cyan-50 p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">ToolVines</p>
-          <p className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">Create, Convert, Simplify</p>
+          <p className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">Free Browser-Based Tools</p>
           <p className="mt-2 text-sm text-slate-600">Fast, secure, browser-based tools that are ready the moment your page loads.</p>
         </div>
 
         <div className="mb-10 grid grid-cols-1 gap-8 md:grid-cols-5">
           <div className="md:col-span-2">
             <div className="mb-4 flex items-center gap-3 text-lg font-bold text-slate-900">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-indigo-600 via-indigo-500 to-cyan-500 text-xs font-bold text-white shadow-lg shadow-indigo-500/25">
-                TV
-              </span>
+              <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
               ToolVines
             </div>
             <p className="max-w-md text-sm leading-6 text-slate-600">

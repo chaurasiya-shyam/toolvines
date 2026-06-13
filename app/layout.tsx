@@ -4,28 +4,37 @@ import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
-import { getSiteUrl } from '@/lib/site-url'
 import './globals.css'
 
 const bodyFont = Manrope({ variable: '--font-body', subsets: ['latin'] })
 const displayFont = Space_Grotesk({ variable: '--font-display', subsets: ['latin'] })
-const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL('https://toolvines.com'),
   title: {
-    default: 'Free Browser-Based Tools',
+    default: 'ToolVines – Free Browser-Based Tools',
     template: '%s | ToolVines',
   },
   applicationName: 'ToolVines',
+  authors: [{ name: 'ToolVines' }],
+  creator: 'ToolVines',
+  publisher: 'ToolVines',
   description:
-    'Create, convert, and simplify tasks with browser-based tools for images, PDFs, documents, AI productivity, calculators, and utilities.',
-  keywords:
-    'ToolVines, free online tools, image tools, pdf tools, document tools, ai tools, calculators, utilities',
+    'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks. Fast, secure, privacy-friendly, and easy to use.',
+  keywords: [
+    'ToolVines',
+    'image tools',
+    'PDF tools',
+    'online tools',
+    'browser tools',
+    'productivity tools',
+    'utility tools',
+    'document tools',
+  ],
   alternates: {
-    canonical: '/',
+    canonical: 'https://toolvines.com',
     languages: {
-      'en-US': '/',
+      'en-US': 'https://toolvines.com',
     },
   },
   robots: {
@@ -40,37 +49,32 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Free Browser-Based Tools',
+    title: 'ToolVines – Free Browser-Based Tools',
     description:
-      'Create, convert, and simplify tasks with browser-based tools for images, PDFs, documents, AI productivity, calculators, and utilities.',
-    url: '/',
+      'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks.',
+    url: 'https://toolvines.com',
     siteName: 'ToolVines',
     type: 'website',
     images: [
       {
-        url: '/opengraph-image',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'ToolVines - Free Browser-Based Tools',
+        alt: 'ToolVines – Free Browser-Based Tools',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Browser-Based Tools',
+    title: 'ToolVines – Free Browser-Based Tools',
     description:
-      'Create, convert, and simplify tasks with browser-based tools for images, PDFs, documents, AI productivity, calculators, and utilities.',
-    images: ['/twitter-image'],
+      'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks.',
+    images: ['/og-image.png'],
   },
   icons: {
-    icon: [
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    shortcut: ['/icon.svg'],
-    apple: '/icon.svg',
+    icon: ['/favicon.ico', '/icon-192.png', '/icon-512.png'],
+    shortcut: ['/favicon.ico'],
+    apple: '/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
 }
@@ -92,8 +96,8 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'ToolVines',
-    url: siteUrl,
-    logo: `${siteUrl}/icon.svg`,
+    url: 'https://toolvines.com',
+    logo: 'https://toolvines.com/logo.png',
     sameAs: [],
   }
 
@@ -101,10 +105,10 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'ToolVines',
-    url: siteUrl,
+    url: 'https://toolvines.com',
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${siteUrl}/tools?query={search_term_string}`,
+      target: 'https://toolvines.com/tools?query={search_term_string}',
       'query-input': 'required name=search_term_string',
     },
   }
@@ -115,7 +119,7 @@ export default function RootLayout({
     name: 'ToolVines',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
-    url: siteUrl,
+    url: 'https://toolvines.com',
     offers: {
       '@type': 'Offer',
       price: '0',
