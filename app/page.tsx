@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import {
   ArrowRight,
   Bolt,
@@ -12,6 +13,27 @@ import {
 } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/mock-data';
+
+export const metadata: Metadata = {
+  title: 'Free Browser-Based Tools',
+  description:
+    'Create, convert, and simplify tasks with browser-based tools for images, PDFs, documents, AI productivity, calculators, and utilities.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Free Browser-Based Tools',
+    description:
+      'Create, convert, and simplify tasks with browser-based tools for images, PDFs, documents, AI productivity, calculators, and utilities.',
+    url: '/',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Free Browser-Based Tools',
+    description:
+      'Create, convert, and simplify tasks with browser-based tools for images, PDFs, documents, AI productivity, calculators, and utilities.',
+  },
+};
 
 const featureIconMap = {
   zap: Zap,
@@ -78,8 +100,8 @@ export default function Home() {
                 <p className="text-xs text-slate-500">Core categories</p>
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900">4.8</p>
-                <p className="text-xs text-slate-500">Avg rating</p>
+                <p className="text-xl font-bold text-slate-900">100%</p>
+                <p className="text-xs text-slate-500">Browser-based</p>
               </div>
             </div>
           </div>

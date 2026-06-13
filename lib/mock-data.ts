@@ -12,6 +12,7 @@ export interface Tool {
   rating: number;
   reviews: number;
   featured?: boolean;
+  available?: boolean;
   keywords: string[];
 }
 
@@ -175,6 +176,7 @@ export const tools: Tool[] = [
     rating: 4.6,
     reviews: 468,
     featured: true,
+    available: false,
     keywords: ['ai summarizer', 'text summary', 'article summary'],
   },
   {
@@ -189,6 +191,7 @@ export const tools: Tool[] = [
     icon: '✍️',
     rating: 4.5,
     reviews: 255,
+    available: false,
     keywords: ['rewrite text', 'ai rewriter', 'improve paragraph'],
   },
   {
@@ -341,6 +344,10 @@ export const navCategoryIds = categories.map((category) => category.id);
 
 export function getCategoryById(id: string) {
   return categories.find((category) => category.id === id);
+}
+
+export function isToolAvailable(tool: Tool) {
+  return tool.available !== false;
 }
 
 export function getToolById(id: string) {

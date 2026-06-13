@@ -1,0 +1,18 @@
+import { CheckCircle2, ClipboardCopy } from 'lucide-react';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { useClipboard } from '@/lib/hooks/useClipboard';
+
+export function CopyBtn({ value, disabled }: { value: string; disabled?: boolean }) {
+  const { copied, copy } = useClipboard();
+
+  return (
+    <ActionBtn
+      variant="secondary"
+      disabled={disabled}
+      onClick={() => copy(value)}
+      icon={copied ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <ClipboardCopy className="h-4 w-4" />}
+    >
+      {copied ? 'Copied!' : 'Copy'}
+    </ActionBtn>
+  );
+}

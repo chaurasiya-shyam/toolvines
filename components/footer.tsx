@@ -35,8 +35,15 @@ export function Footer() {
               <li><Link href="/" className="transition-colors hover:text-indigo-600">Home</Link></li>
               <li><Link href="/tools" className="transition-colors hover:text-indigo-600">All Tools</Link></li>
               <li><Link href="/categories" className="transition-colors hover:text-indigo-600">Categories</Link></li>
+              <li><Link href="/routes" className="transition-colors hover:text-indigo-600">Route Directory</Link></li>
               <li><Link href="/categories/pdf-tools" className="transition-colors hover:text-indigo-600">PDF Tools</Link></li>
               <li><Link href="/categories/image-tools" className="transition-colors hover:text-indigo-600">Image Tools</Link></li>
+              <li><Link href="/image-to/100kb" className="transition-colors hover:text-indigo-600">Image to 100KB</Link></li>
+              <li><Link href="/compress-jpg-to-50kb" className="transition-colors hover:text-indigo-600">Compress JPG to 50KB</Link></li>
+              <li><Link href="/resize-passport-photo" className="transition-colors hover:text-indigo-600">Resize Passport Photo</Link></li>
+              <li><Link href="/resize-pan-photo" className="transition-colors hover:text-indigo-600">Resize PAN Photo</Link></li>
+              <li><Link href="/resize-ssc-photo" className="transition-colors hover:text-indigo-600">Resize SSC Photo</Link></li>
+              <li><Link href="/compress-signature-to-20kb" className="transition-colors hover:text-indigo-600">Compress Signature to 20KB</Link></li>
             </ul>
           </div>
 

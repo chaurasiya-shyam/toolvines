@@ -1,0 +1,136 @@
+'use client';
+
+import { Download, FileText, X } from 'lucide-react';
+import { useState } from 'react';
+import type { Tool } from '@/lib/mock-data';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { DropZone } from '@/components/tools/shared/DropZone';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { formatBytes, triggerDownload } from '@/lib/tool-utils';
+import { usePdfLib } from '@/lib/hooks/usePdfLib';
+
+export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
+  void _tool;
+  const [file, setFile] = useState<File | null>(null);
+  const [pageCount, setPageCount] = useState(0);
+  const [ranges, setRanges] = useState('');
+  const [outputName, setOutputName] = useState('extracted-pages.pdf');
+  const [status, setStatus] = useState('');
+  const { loadPdfLib, loading, error } = usePdfLib();
+
+  async function onFiles(files: File[]) {
+    const nextFile = files[0];
+    if (!nextFile) {
+      return;
+    }
+
+    try {
+      const pdfLib = await loadPdfLib();
+      const document = await pdfLib.PDFDocument.load(await nextFile.arrayBuffer());
+      const nextPageCount = document.getPageCount();
+      setFile(nextFile);
+      setPageCount(nextPageCount);
+      setRanges(`1-${nextPageCount}`);
+      setStatus('');
+    } catch {
+      setStatus('Could not read PDF. It may be encrypted or corrupted.');
+    }
+  }
+
+  function parseRanges(input: string, max: number) {
+    const parts = input.split(',').map((value) => value.trim()).filter(Boolean);
+    const indices: number[] = [];
+
+    for (const part of parts) {
+      if (/^\d+$/.test(part)) {
+        const value = Number(part);
+        if (value < 1 || value > max) {
+          return null;
+        }
+        indices.push(value - 1);
+        continue;
+      }
+
+      const match = part.match(/^(\d+)-(\d+)$/);
+      if (!match) {
+        return null;
+      }
+
+      const start = Number(match[1]);
+      const end = Number(match[2]);
+      if (start < 1 || end > max || start > end) {
+        return null;
+      }
+
+      for (let value = start; value <= end; value += 1) {
+        indices.push(value - 1);
+      }
+    }
+
+    return [...new Set(indices)].sort((left, right) => left - right);
+  }
+
+  async function extract() {
+    if (!file) {
+      return;
+    }
+
+    const indices = parseRanges(ranges, pageCount);
+    if (!indices || indices.length === 0) {
+      setStatus('Invalid page range. Example: 1-3, 5, 7-9');
+      return;
+    }
+
+    try {
+      const pdfLib = await loadPdfLib();
+      const input = await pdfLib.PDFDocument.load(await file.arrayBuffer());
+      const output = await pdfLib.PDFDocument.create();
+      const pages = await output.copyPages(input, indices);
+      pages.forEach((page) => output.addPage(page));
+      const bytes = await output.save();
+      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), outputName);
+      setStatus(`Pages extracted to ${outputName}.`);
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : 'Extraction failed';
+      setStatus(message);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      {!file ? (
+        <DropZone accept="application/pdf" onFiles={onFiles} label="Upload a PDF to extract pages from" sublabel="All processing happens in your browser" icon={<FileText className="h-5 w-5" />} />
+      ) : (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="mb-4 flex items-start justify-between gap-4">
+            <div>
+              <p className="font-semibold text-slate-800">{file.name}</p>
+              <p className="text-sm text-slate-500">{formatBytes(file.size)} · {pageCount} pages</p>
+            </div>
+            <button type="button" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setStatus(''); }} className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"><X className="h-4 w-4" /></button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Page range</label>
+              <input type="text" value={ranges} onChange={(event) => setRanges(event.target.value)} placeholder="1-3, 5, 7-9" className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" />
+            </div>
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Output filename</label>
+              <input type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" />
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-xs">
+            {[{ label: 'First page', value: '1' }, { label: 'Last page', value: `${pageCount}` }, { label: 'All pages', value: `1-${pageCount}` }].map((preset) => (
+              <button key={preset.label} type="button" onClick={() => setRanges(preset.value)} className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700">{preset.label}</button>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <ActionBtn onClick={extract} loading={loading} icon={<Download className="h-4 w-4" />}>Extract Pages</ActionBtn>
+          </div>
+          {status ? <div className="mt-4"><StatusBadge type={status.startsWith('Pages extracted') ? 'success' : 'error'}>{status}</StatusBadge></div> : null}
+          {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
+        </div>
+      )}
+    </div>
+  );
+}
