@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Star } from 'lucide-react';
+import { LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import type { Tool } from '@/lib/mock-data';
 import { faqs, getRelatedTools } from '@/lib/mock-data';
 import { ToolInterface } from '@/components/tool-interface';
@@ -65,16 +65,21 @@ export function ToolPageView({ tool }: { tool: Tool }) {
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">{tool.fullDescription}</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <div className="mb-2 flex items-center gap-1">
-                {[...Array(5)].map((_, index) => (
-                  <Star
-                    key={index}
-                    className={`h-4 w-4 ${index < Math.round(tool.rating) ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
-                  />
-                ))}
+              <div className="space-y-2 text-sm font-semibold text-slate-700">
+                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  Browser-based workflow
+                </div>
+                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+                  <ShieldCheck className="h-4 w-4 text-teal-600" />
+                  Clear, practical controls
+                </div>
+                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+                  <LockKeyhole className="h-4 w-4 text-cyan-600" />
+                  No sign-up required
+                </div>
               </div>
-              <p className="text-sm font-semibold text-slate-700">{tool.rating.toFixed(1)} average rating</p>
-              <p className="text-xs text-slate-500">{tool.reviews} community reviews</p>
+              <p className="mt-3 text-xs text-slate-500">Designed for direct use without extra steps or inflated trust claims.</p>
             </div>
           </div>
         </section>

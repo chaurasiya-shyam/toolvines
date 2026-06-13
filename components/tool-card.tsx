@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Star } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface ToolCardProps {
   id: string;
@@ -8,8 +8,6 @@ interface ToolCardProps {
   icon: React.ReactNode;
   categoryId?: string;
   category: string;
-  rating: number;
-  reviews: number;
   featured?: boolean;
 }
 
@@ -22,8 +20,7 @@ const categoryStyles: Record<string, string> = {
   utilities: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
-export function ToolCard({ id, name, description, icon, categoryId, category, rating, reviews, featured = false }: ToolCardProps) {
-  const roundedRating = Math.round(rating);
+export function ToolCard({ id, name, description, icon, categoryId, category, featured = false }: ToolCardProps) {
   const categoryStyle = categoryStyles[categoryId ?? ''] ?? 'bg-slate-100 text-slate-700 border-slate-200';
 
   return (
@@ -60,20 +57,9 @@ export function ToolCard({ id, name, description, icon, categoryId, category, ra
               {category}
             </span>
 
-            <div className="flex items-center gap-1">
-              <div className="flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-3 w-3 ${
-                      i < roundedRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="ml-1 text-xs text-slate-500">
-                {rating.toFixed(1)} ({reviews})
-              </span>
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+              <span className="rounded-full bg-slate-100 px-2 py-1">Browser-based</span>
+              <span className="rounded-full bg-indigo-50 px-2 py-1 text-indigo-700">Free</span>
             </div>
           </div>
         </div>
