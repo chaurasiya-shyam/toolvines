@@ -11,6 +11,8 @@ import { PresetBar } from '@/components/tools/shared/PresetBar';
 import { ResultsSummaryCard } from '@/components/tools/shared/ResultsSummaryCard';
 import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
 
+const SITE_URL = 'https://toolvines.com';
+
 function seoParagraph(tool: Tool) {
   return `${tool.name} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
 }
@@ -53,9 +55,57 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
     })),
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Categories',
+        item: `${SITE_URL}/categories`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: tool.category,
+        item: `${SITE_URL}/categories/${tool.categoryId}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: tool.name,
+        item: `${SITE_URL}/tools/${tool.id}`,
+      },
+    ],
+  };
+
+  const softwareApplicationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: tool.name,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    url: `${SITE_URL}/tools/${tool.id}`,
+    description: tool.description,
+  };
+
   return (
     <main className="min-h-screen py-8 sm:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }} />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">

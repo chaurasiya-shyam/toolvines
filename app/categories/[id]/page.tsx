@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 
+const SITE_URL = 'https://toolvines.com';
+
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
 }
@@ -14,15 +16,29 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   if (!category) {
     return {
-      title: 'Category Not Found | ToolVines',
+      title: 'Category Not Found',
     };
   }
 
+  const title = category.name;
+  const description = category.description;
+  const canonical = `/categories/${category.id}`;
+
   return {
-    title: `${category.name} | ToolVines`,
-    description: category.description,
+    title,
+    description,
     alternates: {
-      canonical: `/categories/${category.id}`,
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: 'website',
+    },
+    twitter: {
+      title,
+      description,
     },
   };
 }
@@ -31,6 +47,33 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { id } = await params;
   const category = categories.find(c => c.id === id);
   const categoryTools = getToolsByCategory(id);
+
+  const breadcrumbSchema = category
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${SITE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Categories',
+            item: `${SITE_URL}/categories`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: category.name,
+            item: `${SITE_URL}/categories/${category.id}`,
+          },
+        ],
+      }
+    : null;
 
   if (!category) {
     return (
@@ -47,6 +90,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <main className="min-h-screen py-10 sm:py-12">
+      {breadcrumbSchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-2">

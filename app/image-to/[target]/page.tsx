@@ -29,17 +29,30 @@ export async function generateMetadata({ params }: ImageToTargetPageProps): Prom
 
   if (!value) {
     return {
-      title: 'Image Compressor | ToolVines',
+      title: 'Image Compressor',
     };
   }
 
   const targetLabel = `${value}KB`;
+  const title = `Compress Image to ${targetLabel} Online`;
+  const description = `Open image compressor with ${targetLabel} target prefilled. Upload, adjust, and download quickly in your browser.`;
+  const canonical = `/image-to/${value}kb`;
 
   return {
-    title: `Compress Image to ${targetLabel} Online | ToolVines`,
-    description: `Open image compressor with ${targetLabel} target prefilled. Upload, adjust, and download quickly in your browser.`,
+    title,
+    description,
     alternates: {
-      canonical: `/image-to/${value}kb`,
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: 'website',
+    },
+    twitter: {
+      title,
+      description,
     },
   };
 }

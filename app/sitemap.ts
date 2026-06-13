@@ -6,14 +6,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
   const now = new Date();
 
-  const staticRoutes = ['/', '/tools', '/categories'];
+  const staticRoutes = ['/', '/tools', '/categories', '/routes'];
 
-  const routes = [
+  const routes = Array.from(new Set([
     ...staticRoutes,
     ...getCategoryRoutes(),
     ...getCanonicalToolRoutes(),
     ...getPopularIntentRoutes(),
-  ];
+  ]));
 
   return routes.map((path) => ({
     url: `${baseUrl}${path}`,

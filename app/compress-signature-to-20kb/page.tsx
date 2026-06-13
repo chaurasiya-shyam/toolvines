@@ -5,10 +5,20 @@ import { getToolById } from '@/lib/mock-data';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 export const metadata: Metadata = {
-  title: 'Compress Signature to 20KB Online | ToolVines',
+  title: 'Compress Signature to 20KB Online',
   description: 'Open signature compressor with 20KB JPEG target prefilled. Upload and optimize quickly for forms.',
   alternates: {
     canonical: '/compress-signature-to-20kb',
+  },
+  openGraph: {
+    title: 'Compress Signature to 20KB Online',
+    description: 'Open signature compressor with 20KB JPEG target prefilled. Upload and optimize quickly for forms.',
+    url: '/compress-signature-to-20kb',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Compress Signature to 20KB Online',
+    description: 'Open signature compressor with 20KB JPEG target prefilled. Upload and optimize quickly for forms.',
   },
 };
 

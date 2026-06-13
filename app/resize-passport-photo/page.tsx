@@ -5,10 +5,20 @@ import { getToolById } from '@/lib/mock-data';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 export const metadata: Metadata = {
-  title: 'Resize Passport Photo Online | ToolVines',
+  title: 'Resize Passport Photo Online',
   description: 'Open passport photo resizer with 300x300 JPEG settings prefilled. Upload, resize, and download quickly.',
   alternates: {
     canonical: '/resize-passport-photo',
+  },
+  openGraph: {
+    title: 'Resize Passport Photo Online',
+    description: 'Open passport photo resizer with 300x300 JPEG settings prefilled. Upload, resize, and download quickly.',
+    url: '/resize-passport-photo',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Resize Passport Photo Online',
+    description: 'Open passport photo resizer with 300x300 JPEG settings prefilled. Upload, resize, and download quickly.',
   },
 };
 

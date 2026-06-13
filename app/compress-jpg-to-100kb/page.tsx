@@ -5,10 +5,20 @@ import { getToolById } from '@/lib/mock-data';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 export const metadata: Metadata = {
-  title: 'Compress JPG to 100KB Online | ToolVines',
+  title: 'Compress JPG to 100KB Online',
   description: 'Open JPG compressor with 100KB target prefilled. Compress and download directly in your browser.',
   alternates: {
     canonical: '/compress-jpg-to-100kb',
+  },
+  openGraph: {
+    title: 'Compress JPG to 100KB Online',
+    description: 'Open JPG compressor with 100KB target prefilled. Compress and download directly in your browser.',
+    url: '/compress-jpg-to-100kb',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Compress JPG to 100KB Online',
+    description: 'Open JPG compressor with 100KB target prefilled. Compress and download directly in your browser.',
   },
 };
 

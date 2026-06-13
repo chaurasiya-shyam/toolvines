@@ -3,10 +3,20 @@ import type { Metadata } from 'next';
 import { categories, getToolsByCategory } from '@/lib/mock-data';
 
 export const metadata: Metadata = {
-  title: 'Browse Tool Categories | ToolVines',
+  title: 'Browse Tool Categories',
   description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
   alternates: {
     canonical: '/categories',
+  },
+  openGraph: {
+    title: 'Browse Tool Categories',
+    description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
+    url: '/categories',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Browse Tool Categories',
+    description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
   },
 };
 

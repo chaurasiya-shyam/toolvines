@@ -3,10 +3,20 @@ import { ToolsPageClient } from '@/components/tools-page-client';
 import { categories } from '@/lib/mock-data';
 
 export const metadata: Metadata = {
-  title: 'All Tools | ToolVines',
+  title: 'All Tools',
   description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, and utilities.',
   alternates: {
     canonical: '/tools',
+  },
+  openGraph: {
+    title: 'All Tools',
+    description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, and utilities.',
+    url: '/tools',
+    type: 'website',
+  },
+  twitter: {
+    title: 'All Tools',
+    description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, and utilities.',
   },
 };
 

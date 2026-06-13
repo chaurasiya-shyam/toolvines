@@ -15,22 +15,30 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
 
   if (!tool || tool.available === false) {
     return {
-      title: 'Tool Not Found | ToolVines',
+      title: 'Tool Not Found',
     };
   }
 
+  const title = tool.name;
+  const description = tool.description;
+  const canonical = `/tools/${tool.id}`;
+
   return {
-    title: `${tool.name} | ToolVines`,
-    description: tool.description,
+    title,
+    description,
     keywords: tool.keywords,
     alternates: {
-      canonical: `/tools/${tool.id}`,
+      canonical,
     },
     openGraph: {
-      title: `${tool.name} | ToolVines`,
-      description: tool.description,
-      url: `/tools/${tool.id}`,
+      title,
+      description,
+      url: canonical,
       type: 'website',
+    },
+    twitter: {
+      title,
+      description,
     },
   };
 }

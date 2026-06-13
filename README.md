@@ -56,7 +56,8 @@ Behavior:
 
 Production application:
 
-- NEXT_PUBLIC_SITE_URL=https://your-domain.com
+- NEXT_PUBLIC_APP_URL=https://toolvines.com
+- APP_URL=https://toolvines.com
 
 GitHub Actions deployment secrets:
 
@@ -119,7 +120,8 @@ Expected result:
 
 Confirm in Vercel Project Settings:
 
-- NEXT_PUBLIC_SITE_URL is set to the final production domain
+- NEXT_PUBLIC_APP_URL is set to https://toolvines.com
+- APP_URL is set to https://toolvines.com
 - automatic deployments are enabled for main
 - connected custom domain is marked valid
 

@@ -4,10 +4,20 @@ import { categories, tools } from '@/lib/mock-data';
 import { dedicatedIntentRoutes, getPopularIntentRoutes } from '@/lib/seo-routes';
 
 export const metadata: Metadata = {
-  title: 'Route Directory | ToolVines',
+  title: 'Route Directory',
   description: 'Directory of popular tool URLs and intent pages for quick access.',
   alternates: {
     canonical: '/routes',
+  },
+  openGraph: {
+    title: 'Route Directory',
+    description: 'Directory of popular tool URLs and intent pages for quick access.',
+    url: '/routes',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Route Directory',
+    description: 'Directory of popular tool URLs and intent pages for quick access.',
   },
 };
 

@@ -5,10 +5,20 @@ import { getToolById } from '@/lib/mock-data';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 export const metadata: Metadata = {
-  title: 'Resize SSC Photo Online | ToolVines',
+  title: 'Resize SSC Photo Online',
   description: 'Open SSC photo resizer with 120x120 JPEG settings prefilled for quick form-ready output.',
   alternates: {
     canonical: '/resize-ssc-photo',
+  },
+  openGraph: {
+    title: 'Resize SSC Photo Online',
+    description: 'Open SSC photo resizer with 120x120 JPEG settings prefilled for quick form-ready output.',
+    url: '/resize-ssc-photo',
+    type: 'website',
+  },
+  twitter: {
+    title: 'Resize SSC Photo Online',
+    description: 'Open SSC photo resizer with 120x120 JPEG settings prefilled for quick form-ready output.',
   },
 };
 
