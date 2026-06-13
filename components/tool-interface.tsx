@@ -1,5 +1,6 @@
 'use client';
 
+import NextImage from 'next/image';
 import { useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import type { Tool } from '@/lib/mock-data';
@@ -192,7 +193,9 @@ function ImageToolInterface({ tool }: { tool: Tool }) {
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Original</p>
             {preview ? (
-              <img src={preview} alt="Original upload" className="h-52 w-full rounded-lg object-contain" />
+              <div className="relative h-52 w-full">
+                <NextImage src={preview} alt="Original upload" fill unoptimized className="rounded-lg object-contain" />
+              </div>
             ) : (
               <div className="flex h-52 items-center justify-center rounded-lg bg-white text-sm text-slate-500">Upload an image to begin</div>
             )}
@@ -200,7 +203,9 @@ function ImageToolInterface({ tool }: { tool: Tool }) {
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Output</p>
             {outputPreview ? (
-              <img src={outputPreview} alt="Resized output" className="h-52 w-full rounded-lg object-contain" />
+              <div className="relative h-52 w-full">
+                <NextImage src={outputPreview} alt="Resized output" fill unoptimized className="rounded-lg object-contain" />
+              </div>
             ) : (
               <div className="flex h-52 items-center justify-center rounded-lg bg-white text-sm text-slate-500">Run tool to preview output</div>
             )}
