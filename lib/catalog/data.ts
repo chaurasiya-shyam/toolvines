@@ -1,39 +1,4 @@
-export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility';
-
-export interface Tool {
-  id: string;
-  name: string;
-  description: string;
-  fullDescription: string;
-  categoryId: string;
-  category: string;
-  family: ToolFamily;
-  icon: string;
-  rating: number;
-  reviews: number;
-  featured?: boolean;
-  available?: boolean;
-  keywords: string[];
-}
-
-export interface Category {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-}
-
-export interface HomeFeature {
-  title: string;
-  description: string;
-  icon: 'zap' | 'shield' | 'gem' | 'smartphone' | 'sparkles' | 'support';
-  tone: string;
-}
-
-export interface HomeStep {
-  title: string;
-  description: string;
-}
+import type { Category, FaqItem, HomeFeature, HomeStep, Tool } from '@/lib/catalog/types';
 
 export const categories: Category[] = [
   {
@@ -254,7 +219,7 @@ export const tools: Tool[] = [
   },
 ];
 
-export const faqs = [
+export const faqs: FaqItem[] = [
   {
     question: 'Are files uploaded to your servers?',
     answer:
@@ -339,25 +304,3 @@ export const homeSteps: HomeStep[] = [
     description: 'Export your results right away and move on to the next task.',
   },
 ];
-
-export const navCategoryIds = categories.map((category) => category.id);
-
-export function getCategoryById(id: string) {
-  return categories.find((category) => category.id === id);
-}
-
-export function isToolAvailable(tool: Tool) {
-  return tool.available !== false;
-}
-
-export function getToolById(id: string) {
-  return tools.find((tool) => tool.id === id);
-}
-
-export function getRelatedTools(tool: Tool, size = 3) {
-  return tools.filter((item) => item.categoryId === tool.categoryId && item.id !== tool.id).slice(0, size);
-}
-
-export function getToolsByCategory(categoryId: string) {
-  return tools.filter((tool) => tool.categoryId === categoryId);
-}

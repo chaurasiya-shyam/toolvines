@@ -2,7 +2,7 @@
 
 import { Download, FileText, X } from 'lucide-react';
 import { useState } from 'react';
-import type { Tool } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';

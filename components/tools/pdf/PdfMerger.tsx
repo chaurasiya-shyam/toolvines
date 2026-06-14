@@ -2,7 +2,7 @@
 
 import { FileText, GripVertical, Plus, Trash2, X, ZapIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
-import type { Tool } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';

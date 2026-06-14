@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
-import { categories, tools } from '@/lib/mock-data';
+import { categories, tools } from '@/lib/catalog';
 
 export function ToolsPageClient({
   initialQuery = '',

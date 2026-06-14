@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { categories, tools } from '@/lib/mock-data';
+import { categories, tools } from '@/lib/catalog';
 import { dedicatedIntentRoutes, getPopularIntentRoutes } from '@/lib/seo-routes';
 
 export const metadata: Metadata = {
@@ -17,11 +17,22 @@ export const metadata: Metadata = {
     title: 'Route Directory',
     description: 'Directory of popular tool URLs and intent pages for quick access.',
     url: '/routes',
+    siteName: 'ToolVines',
     type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'ToolVines route directory',
+      },
+    ],
   },
   twitter: {
+    card: 'summary_large_image',
     title: 'Route Directory',
     description: 'Directory of popular tool URLs and intent pages for quick access.',
+    images: ['/og-image.png'],
   },
 };
 

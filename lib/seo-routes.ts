@@ -1,4 +1,4 @@
-import { categories, tools } from '@/lib/mock-data';
+import { categories, tools } from '@/lib/catalog';
 
 export const popularImageTargetKbs = [20, 30, 50, 100, 200] as const;
 

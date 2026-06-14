@@ -11,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
-import { categories, homeFeatures, homeSteps, tools } from '@/lib/mock-data';
+import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
 
 const featureIconMap = {
   zap: Zap,

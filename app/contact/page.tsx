@@ -13,6 +13,20 @@ export const metadata: Metadata = {
     url: 'https://toolvines.com/contact',
     siteName: 'ToolVines',
     type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Contact ToolVines',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact | ToolVines',
+    description: 'Contact ToolVines for feedback, support, or business inquiries.',
+    images: ['/og-image.png'],
   },
 };
 

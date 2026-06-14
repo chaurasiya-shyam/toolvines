@@ -1,7 +1,7 @@
 'use client';
 
 import { ImageIcon, Download, RefreshCw } from 'lucide-react';
-import type { Tool } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';

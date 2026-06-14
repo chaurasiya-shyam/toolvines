@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { categories, tools } from '@/lib/mock-data';
+import { categories, tools } from '@/lib/catalog';
 
 export function Footer() {
   const popularTools = [...tools]

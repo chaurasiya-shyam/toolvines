@@ -34,7 +34,9 @@ A **production-ready Next.js 16 SaaS platform** with 50+ premium tools, modern d
 - `components/sections/cta-section.tsx` - Call-to-action
 
 #### Data & Config (4 files)
-- `lib/mock-data.ts` - 50+ tools, 8 categories, FAQs
+- `lib/catalog/data.ts` - Tools, categories, FAQs, home content
+- `lib/catalog/manifests/registry.ts` - Central tool manifest registry
+- `lib/catalog/manifests/*.manifest.ts` - Per-tool config (presets, assistant, schema)
 - `package.json` - Dependencies & scripts
 - `tsconfig.json` - TypeScript config
 - `components.json` - shadcn configuration
@@ -104,7 +106,7 @@ Edit `/app/globals.css` - update CSS variables:
 ```
 
 ### Add Tools
-Edit `/lib/mock-data.ts` - add to the `tools` array:
+Edit `/lib/catalog/data.ts` - add to the `tools` array:
 ```typescript
 {
   id: 'my-tool',
@@ -121,7 +123,7 @@ Edit `/lib/mock-data.ts` - add to the `tools` array:
 - Navbar links: `/components/navbar.tsx`
 - Footer links: `/components/footer.tsx`
 - Homepage sections: `/app/page.tsx`
-- FAQ items: `/lib/mock-data.ts`
+- FAQ items: `/lib/catalog/data.ts`
 
 ## Technology Stack
 
@@ -214,7 +216,12 @@ v0-project/
 │   ├── tool-card.tsx ✓
 │   └── sections/ (6 files) ✓
 ├── lib/
-│   ├── mock-data.ts ✓
+│   ├── catalog/
+│   │   ├── data.ts ✓
+│   │   ├── helpers.ts ✓
+│   │   ├── index.ts ✓
+│   │   ├── types.ts ✓
+│   │   └── manifests/ (registry + per-tool files) ✓
 │   └── utils.ts ✓
 ├── package.json ✓
 ├── tsconfig.json ✓

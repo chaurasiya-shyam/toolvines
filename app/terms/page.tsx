@@ -23,6 +23,13 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms of Service | ToolVines',
+    description:
+      'Understand the terms for using ToolVines browser-based tools and website services.',
+    images: ['/og-image.png'],
+  },
 };
 
 const updatedOn = 'June 14, 2026';
@@ -110,10 +117,10 @@ export default function TermsPage() {
               <h2 className="text-lg font-semibold text-slate-900">9. Contact Information</h2>
               <p className="mt-2">For questions about these terms, contact:</p>
               <a
-                href="mailto:support@toolvines.com"
+                href="mailto:chaurasiya.shyam97@gmail.com"
                 className="mt-2 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 hover:text-indigo-800"
               >
-                support@toolvines.com
+                chaurasiya.shyam97@gmail.com
               </a>
             </section>
           </div>

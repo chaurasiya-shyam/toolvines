@@ -3,8 +3,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
-import { categories, tools } from '@/lib/mock-data';
+import { categories, tools } from '@/lib/catalog';
 
 const navigationGroups = [
   'pdf-tools',
@@ -19,6 +20,7 @@ const primaryGroupIds = ['pdf-tools', 'image-tools', 'document-tools', 'ai-tools
 const RECENT_KEY = 'tv-recent-searches';
 
 export function Navbar() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -97,6 +99,30 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  function isRouteActive(href: string) {
+    if (href === '/') {
+      return pathname === '/';
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  function getDesktopNavLinkClass(href: string) {
+    const active = isRouteActive(href);
+    return `whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+      active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-indigo-600'
+    }`;
+  }
+
+  function getMobileNavLinkClass(href: string) {
+    const active = isRouteActive(href);
+    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${
+      active
+        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+        : 'border-transparent text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
+    }`;
+  }
+
   function saveRecent(value: string) {
     if (!value.trim()) {
       return;
@@ -120,13 +146,20 @@ export function Navbar() {
             <div className="hidden items-center gap-3 lg:flex">
               {primaryGroups.map((group) => (
                 <div key={group.label} className="group relative">
+                  {(() => {
+                    const groupActive = isRouteActive(group.href);
+                    return (
                   <Link
                     href={group.href}
-                    className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600"
+                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
+                      groupActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-indigo-600'
+                    }`}
                   >
                     {group.label}
                     <ChevronDown className="h-4 w-4" />
                   </Link>
+                    );
+                  })()}
                   <div className="invisible absolute left-0 top-full z-20 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100">
                     <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Top Tools</p>
                     {group.items.map((item) => {
@@ -143,13 +176,22 @@ export function Navbar() {
                       }
 
                       return (
+                        (() => {
+                          const active = isRouteActive(item.href);
+                          return (
                         <Link
                           key={item.label}
                           href={item.href}
-                          className="block cursor-pointer rounded-xl px-3 py-2 text-sm text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+                          className={`block cursor-pointer rounded-xl px-3 py-2 text-sm transition-colors ${
+                            active
+                              ? 'bg-indigo-50 text-indigo-700'
+                              : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                          }`}
                         >
                           {item.label}
                         </Link>
+                          );
+                        })()
                       );
                     })}
                   </div>
@@ -167,25 +209,32 @@ export function Navbar() {
                   </button>
                   <div className="invisible absolute left-0 top-full z-20 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100">
                     {secondaryGroups.map((group) => (
+                      (() => {
+                        const active = isRouteActive(group.href);
+                        return (
                       <Link
                         key={group.id}
                         href={group.href}
-                        className="block cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+                        className={`block cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                          active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                        }`}
                       >
                         {group.label}
                       </Link>
+                        );
+                      })()
                     ))}
                   </div>
                 </div>
               )}
 
-              <Link href="/tools" className="whitespace-nowrap text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600 cursor-pointer">
+              <Link href="/tools" className={getDesktopNavLinkClass('/tools')}>
                 All Tools
               </Link>
-              <Link href="/categories" className="whitespace-nowrap text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600 cursor-pointer">
+              <Link href="/categories" className={getDesktopNavLinkClass('/categories')}>
                 Categories
               </Link>
-              <Link href="/contact" className="whitespace-nowrap text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600 cursor-pointer">
+              <Link href="/contact" className={getDesktopNavLinkClass('/contact')}>
                 Contact
               </Link>
             </div>
@@ -217,18 +266,20 @@ export function Navbar() {
 
           {isOpen && (
             <div className="space-y-4 border-t border-slate-200 pb-5 pt-4 lg:hidden">
-              <Link href="/tools" className="flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-slate-700">
+              <Link href="/tools" onClick={() => setIsOpen(false)} className={getMobileNavLinkClass('/tools')}>
                 All Tools
               </Link>
-              <Link href="/categories" className="flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-slate-700">
+              <Link href="/categories" onClick={() => setIsOpen(false)} className={getMobileNavLinkClass('/categories')}>
                 Categories
               </Link>
-              <Link href="/contact" className="flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-slate-700">
+              <Link href="/contact" onClick={() => setIsOpen(false)} className={getMobileNavLinkClass('/contact')}>
                 Contact
               </Link>
               {menuGroups.map((group) => (
                 <div key={group.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="mb-2 text-sm font-semibold text-slate-800">{group.label}</p>
+                  <Link href={group.href} onClick={() => setIsOpen(false)} className={getMobileNavLinkClass(group.href)}>
+                    {group.label}
+                  </Link>
                   <div className="grid gap-2">
                     {group.items.map((item) => {
                       if (!item.available) {
@@ -240,7 +291,16 @@ export function Navbar() {
                         );
                       }
 
-                      return <Link key={item.label} href={item.href} className="flex min-h-11 items-center rounded-lg px-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">{item.label}</Link>;
+                      return (
+                        <Link
+                          key={item.label}
+                          href={item.href}
+                          onClick={() => setIsOpen(false)}
+                          className={getMobileNavLinkClass(item.href)}
+                        >
+                          {item.label}
+                        </Link>
+                      );
                     })}
                   </div>
                 </div>

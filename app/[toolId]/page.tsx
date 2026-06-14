@@ -1,5 +1,5 @@
-import { notFound, redirect } from 'next/navigation';
-import { getToolById, tools } from '@/lib/mock-data';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getToolById, tools } from '@/lib/catalog';
 
 interface TopLevelToolPageProps {
   params: Promise<{ toolId: string }>;
@@ -38,7 +38,7 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
     notFound();
   }
 
-  redirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
+  permanentRedirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
 }
 
 export function generateStaticParams() {

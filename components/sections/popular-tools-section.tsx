@@ -1,5 +1,5 @@
 import { ToolCard } from '../tool-card';
-import { tools } from '@/lib/mock-data';
+import { tools } from '@/lib/catalog';
 
 export function PopularToolsSection() {
   const popularTools = tools.filter(t => t.featured);

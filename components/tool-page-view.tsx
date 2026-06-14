@@ -3,35 +3,18 @@
 import Link from 'next/link';
 import { LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Tool } from '@/lib/mock-data';
-import { faqs, getRelatedTools } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
+import { faqs, getRelatedTools, getToolManifest } from '@/lib/catalog';
 import { ToolInterface } from '@/components/tool-interface';
 import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementAssistant';
 import { PresetBar } from '@/components/tools/shared/PresetBar';
 import { ResultsSummaryCard } from '@/components/tools/shared/ResultsSummaryCard';
 import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
-import { getAssistantConfigForTool } from '@/lib/ai-assistant-policy';
 
 const SITE_URL = 'https://toolvines.com';
 
 function seoParagraph(tool: Tool) {
   return `${tool.name} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
-}
-
-function presetsByTool(tool: Tool): ToolPreset[] {
-  if (tool.family !== 'image') {
-    return [];
-  }
-
-  return [
-    { id: 'ssc', label: 'SSC', description: '120x120 JPG under 50KB', suggestion: { width: 120, height: 120, maxKb: 50, format: 'jpeg' } },
-    { id: 'rrb', label: 'RRB', description: '100x120 JPG under 35KB', suggestion: { width: 100, height: 120, maxKb: 35, format: 'jpeg' } },
-    { id: 'cuet', label: 'CUET', description: '200x230 JPG under 100KB', suggestion: { width: 200, height: 230, maxKb: 100, format: 'jpeg' } },
-    { id: 'up-scholarship', label: 'UP Scholarship', description: '150x175 JPG under 50KB', suggestion: { width: 150, height: 175, maxKb: 50, format: 'jpeg' } },
-    { id: 'passport', label: 'Passport', description: '300x300 JPEG with balanced quality', suggestion: { width: 300, height: 300, format: 'jpeg', quality: 80 } },
-    { id: 'pan', label: 'PAN', description: '213x213 JPEG under 30KB', suggestion: { width: 213, height: 213, maxKb: 30, format: 'jpeg' } },
-    { id: 'gov-exam', label: 'Government Exam', description: '200x230 JPEG under 50KB', suggestion: { width: 200, height: 230, maxKb: 50, format: 'jpeg' } },
-  ];
 }
 
 export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; initialWorkflowConfig?: ToolAssistantSuggestion | null }) {
@@ -40,16 +23,19 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
   const [selectedPreset, setSelectedPreset] = useState<ToolPreset | null>(null);
   const [resultSummary, setResultSummary] = useState<ToolResultSummary | null>(null);
 
-  const toolPresets = useMemo(() => presetsByTool(tool), [tool]);
+  const manifest = useMemo(() => getToolManifest(tool.id), [tool.id]);
+  const toolPresets = manifest.presets ?? [];
   const activeWorkflowConfig = workflowConfig ?? initialWorkflowConfig ?? null;
-  const assistantConfig = useMemo(() => getAssistantConfigForTool(tool), [tool]);
+  const assistantConfig = manifest.assistant ?? null;
   const showAssistant = Boolean(assistantConfig);
   const showPresets = toolPresets.length > 0;
+  const schemaConfig = manifest.schema;
+  const faqCount = schemaConfig?.faqCount ?? 4;
 
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.slice(0, 4).map((faq) => ({
+    mainEntity: faqs.slice(0, faqCount).map((faq) => ({
       '@type': 'Question',
       name: faq.question,
       acceptedAnswer: {
@@ -94,12 +80,12 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: tool.name,
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
+    applicationCategory: schemaConfig?.applicationCategory ?? 'UtilitiesApplication',
+    operatingSystem: schemaConfig?.operatingSystem ?? 'Any',
     offers: {
       '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
+      price: schemaConfig?.price ?? '0',
+      priceCurrency: schemaConfig?.priceCurrency ?? 'USD',
     },
     url: `${SITE_URL}/tools/${tool.id}`,
     description: tool.description,
@@ -197,7 +183,7 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
         <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
           <h2 className="text-2xl font-bold text-slate-900">FAQ</h2>
           <div className="mt-4 divide-y divide-slate-200">
-            {faqs.slice(0, 4).map((faq) => (
+            {faqs.slice(0, faqCount).map((faq) => (
               <details key={faq.question} className="group py-4">
                 <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 group-open:text-indigo-700">
                   {faq.question}
