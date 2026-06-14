@@ -31,10 +31,10 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
     <article className={cardClassName}>
       <div className={`border-b border-slate-100 p-4 ${featured ? 'bg-linear-to-br from-indigo-50 via-white to-cyan-50' : 'bg-slate-50/70'}`}>
         <div className="flex items-center justify-between">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl shadow-sm transition-shadow group-hover:shadow-md">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl text-slate-700 shadow-sm transition-shadow group-hover:shadow-md">
             {icon}
           </div>
-          <ArrowUpRight className={`h-4 w-4 transition-colors ${available ? 'text-slate-300 group-hover:text-indigo-600' : 'text-slate-300'}`} />
+          <ArrowUpRight className={`h-4 w-4 transition-colors ${available ? 'text-slate-500 group-hover:text-indigo-600' : 'text-slate-400'}`} />
         </div>
       </div>
 
@@ -58,7 +58,7 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${categoryStyle}`}>
             {category}
           </span>

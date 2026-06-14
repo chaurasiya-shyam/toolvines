@@ -6,6 +6,7 @@ import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { triggerDownload } from '@/lib/tool-utils';
+import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 
 const CLEAN_PRESETS = {
   'Extra spaces': (value: string) => value.replace(/[ \t]{2,}/g, ' '),
@@ -18,6 +19,7 @@ export default function TextCleaner() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [active, setActive] = useState<Set<string>>(new Set(Object.keys(CLEAN_PRESETS)));
+  const [error, setError] = useState('');
 
   const stats = useMemo(() => ({
     words: input.trim() ? input.trim().split(/\s+/).length : 0,
@@ -25,12 +27,18 @@ export default function TextCleaner() {
   }), [input]);
 
   function clean() {
+    if (input.length >= TEXT_LIMITS.maxInputChars) {
+      setError(`Input is too large. Keep it below ${TEXT_LIMITS.maxInputChars.toLocaleString()} characters.`);
+      return;
+    }
+
     let result = input;
     for (const [label, handler] of Object.entries(CLEAN_PRESETS)) {
       if (active.has(label)) {
         result = handler(result);
       }
     }
+    setError('');
     setOutput(result);
   }
 
@@ -49,7 +57,7 @@ export default function TextCleaner() {
         <p className="mb-3 text-sm font-semibold text-slate-700">Cleaning options</p>
         <div className="flex flex-wrap gap-2">
           {Object.keys(CLEAN_PRESETS).map((label) => (
-            <button key={label} type="button" onClick={() => toggle(label)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${active.has(label) ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600'}`}>
+            <button key={label} type="button" onClick={() => toggle(label)} className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold ${active.has(label) ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>
               {label}
             </button>
           ))}
@@ -61,18 +69,24 @@ export default function TextCleaner() {
             <p className="text-sm font-semibold text-slate-700">Input</p>
             <span className="text-xs text-slate-500">{stats.words} words · {stats.chars} chars</span>
           </div>
-          <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={12} className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm leading-6" placeholder="Paste document text here" />
+          <textarea value={input} onChange={(event) => {
+            setInput(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars));
+            if (error) {
+              setError('');
+            }
+          }} maxLength={TEXT_LIMITS.maxInputChars} rows={12} className="tv-textarea resize-none" placeholder="Paste document text here" />
           <div className="mt-3 flex gap-2">
             <ActionBtn onClick={clean} disabled={!input.trim()} icon={<ZapIcon className="h-4 w-4" />}>Clean Text</ActionBtn>
             <ActionBtn variant="ghost" onClick={() => setInput('')}>Clear</ActionBtn>
           </div>
+          {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold text-slate-700">Output</p>
-            {output ? <button type="button" onClick={() => { setInput(output); setOutput(''); }} className="flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600"><ArrowLeftRight className="h-3 w-3" />Use as input</button> : null}
+            {output ? <button type="button" onClick={() => { setInput(output); setOutput(''); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700"><ArrowLeftRight className="h-3 w-3" />Use as input</button> : null}
           </div>
-          <textarea value={output} onChange={(event) => setOutput(event.target.value)} rows={12} className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6" placeholder="Cleaned text appears here" />
+          <textarea value={output} onChange={(event) => setOutput(event.target.value)} rows={12} className="tv-textarea resize-none bg-slate-50" placeholder="Cleaned text appears here" />
           <div className="mt-3 flex flex-wrap gap-2">
             <CopyBtn value={output} disabled={!output} />
             <ActionBtn variant="secondary" disabled={!output} onClick={() => triggerDownload(new Blob([output], { type: 'text/plain' }), 'cleaned-text.txt')} icon={<Download className="h-4 w-4" />}>Download .txt</ActionBtn>

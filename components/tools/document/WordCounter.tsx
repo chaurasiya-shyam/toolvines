@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 
 export default function WordCounter() {
   const [input, setInput] = useState('');
@@ -18,7 +19,7 @@ export default function WordCounter() {
     <div className="grid gap-5 lg:grid-cols-[1fr_0.95fr]">
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <label className="mb-2 block text-sm font-semibold text-slate-700">Input text</label>
-        <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={11} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm leading-6" placeholder="Paste or write text here" />
+        <textarea value={input} onChange={(event) => setInput(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))} maxLength={TEXT_LIMITS.maxInputChars} rows={11} className="tv-textarea" placeholder="Paste or write text here" />
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <p className="mb-3 text-sm font-semibold text-slate-700">Live stats</p>

@@ -2,11 +2,18 @@
 
 import { useState } from 'react';
 import type { ImageProcessResult } from '@/lib/tool-types';
+import { validateImageFile, validateImageProcessingOptions } from '@/lib/validation';
 
 export function useImageProcessor() {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   async function readFile(file: File) {
+    const validationError = await validateImageFile(file);
+    if (validationError) {
+      throw new Error(validationError);
+    }
+
     return new Promise<{ src: string; width: number; height: number }>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -34,6 +41,12 @@ export function useImageProcessor() {
     mimeType: string;
     quality: number;
   }): Promise<ImageProcessResult> {
+    const optionsError = validateImageProcessingOptions(width, height, quality);
+    if (optionsError) {
+      throw new Error(optionsError);
+    }
+
+    setError('');
     setLoading(true);
 
     try {
@@ -51,30 +64,45 @@ export function useImageProcessor() {
           }
 
           context.drawImage(image, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL(mimeType, quality / 100);
-          const blob = dataUrlToBlob(dataUrl);
-          resolve({ dataUrl, blob, width: canvas.width, height: canvas.height });
+
+          canvas.toBlob(async (blob) => {
+            if (!blob) {
+              reject(new Error('Failed to generate image output. Try a smaller image size.'));
+              return;
+            }
+
+            try {
+              const dataUrl = await blobToDataUrl(blob);
+              resolve({ dataUrl, blob, width: canvas.width, height: canvas.height });
+            } catch {
+              reject(new Error('Could not prepare image preview.'));
+            }
+          }, mimeType, quality / 100);
         };
         image.onerror = () => reject(new Error('Failed to process image'));
         image.src = src;
       });
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : 'Image processing failed.';
+      setError(message);
+      throw new Error(message);
     } finally {
       setLoading(false);
     }
   }
 
-  return { readFile, processImage, loading };
-}
-
-function dataUrlToBlob(dataUrl: string) {
-  const [header, data] = dataUrl.split(',');
-  const mime = header.match(/:(.*?);/)?.[1] ?? 'image/jpeg';
-  const binary = atob(data);
-  const bytes = new Uint8Array(binary.length);
-
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
+  function clearError() {
+    setError('');
   }
 
-  return new Blob([bytes], { type: mime });
+  return { readFile, processImage, loading, error, clearError };
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('Could not read output blob.'));
+    reader.readAsDataURL(blob);
+  });
 }

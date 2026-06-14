@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
   const now = new Date();
 
-  const staticRoutes = ['/', '/tools', '/categories', '/routes'];
+  const staticRoutes = ['/', '/tools', '/categories', '/contact', '/privacy', '/terms'];
 
   const routes = Array.from(new Set([
     ...staticRoutes,
@@ -15,10 +15,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getPopularIntentRoutes(),
   ]));
 
-  return routes.map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: now,
-    changeFrequency: 'weekly',
-    priority: path === '/' ? 1 : 0.8,
-  }));
+  return routes.map((path) => {
+    const isHome = path === '/';
+    const isLegal = path === '/privacy' || path === '/terms';
+    const isContact = path === '/contact';
+    const isTool = path.startsWith('/tools/');
+    const isCategory = path.startsWith('/categories/');
+    const isLanding = path.startsWith('/image-to/') || path.startsWith('/compress-') || path.startsWith('/resize-');
+
+    let changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] = 'weekly';
+    if (isLegal) {
+      changeFrequency = 'yearly';
+    } else if (isHome || isTool || isCategory || isLanding) {
+      changeFrequency = 'weekly';
+    } else if (isContact) {
+      changeFrequency = 'monthly';
+    }
+
+    let priority = 0.7;
+    if (isHome) {
+      priority = 1;
+    } else if (path === '/tools' || path === '/categories') {
+      priority = 0.9;
+    } else if (isTool || isCategory || isLanding) {
+      priority = 0.8;
+    } else if (isContact || isLegal) {
+      priority = 0.6;
+    }
+
+    return {
+      url: `${baseUrl}${path}`,
+      lastModified: now,
+      changeFrequency,
+      priority,
+    };
+  });
 }

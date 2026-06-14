@@ -10,6 +10,7 @@ import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementA
 import { PresetBar } from '@/components/tools/shared/PresetBar';
 import { ResultsSummaryCard } from '@/components/tools/shared/ResultsSummaryCard';
 import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
+import { getAssistantConfigForTool } from '@/lib/ai-assistant-policy';
 
 const SITE_URL = 'https://toolvines.com';
 
@@ -41,6 +42,9 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
 
   const toolPresets = useMemo(() => presetsByTool(tool), [tool]);
   const activeWorkflowConfig = workflowConfig ?? initialWorkflowConfig ?? null;
+  const assistantConfig = useMemo(() => getAssistantConfigForTool(tool), [tool]);
+  const showAssistant = Boolean(assistantConfig);
+  const showPresets = toolPresets.length > 0;
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -109,14 +113,14 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2">
+          <ol className="flex flex-wrap items-center gap-2 wrap-break-word">
             <li><Link href="/" className="hover:text-indigo-600">Home</Link></li>
             <li>/</li>
             <li><Link href="/categories" className="hover:text-indigo-600">Categories</Link></li>
             <li>/</li>
             <li><Link href={`/categories/${tool.categoryId}`} className="hover:text-indigo-600">{tool.category}</Link></li>
             <li>/</li>
-            <li className="text-slate-700">{tool.name}</li>
+            <li className="min-w-0 text-slate-700 wrap-break-word">{tool.name}</li>
           </ol>
         </nav>
 
@@ -127,9 +131,9 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
                 {tool.category}
               </p>
               <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">{tool.name}</h1>
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">{tool.fullDescription}</p>
+              <p className="mt-3 max-w-3xl wrap-break-word text-sm leading-7 text-slate-600 sm:text-base">{tool.fullDescription}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:w-auto">
               <div className="space-y-2 text-sm font-semibold text-slate-700">
                 <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
                   <Sparkles className="h-4 w-4 text-indigo-600" />
@@ -149,7 +153,7 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
           </div>
         </section>
 
-        <div className="mt-8 space-y-5">
+        <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] lg:items-start">
           <section>
             <h2 className="mb-3 text-2xl font-bold text-slate-900">Tool Interface</h2>
             <ToolInterface
@@ -159,23 +163,35 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
             />
           </section>
 
-          <AIRequirementAssistant
-            onApply={(suggestion) => {
-              setWorkflowConfig(suggestion);
-              setSelectedPreset(null);
-            }}
-          />
+          <aside className="space-y-5 lg:sticky lg:top-24" aria-label="Tool guidance and results">
+            {showAssistant && assistantConfig ? (
+              <AIRequirementAssistant
+                title={assistantConfig.title}
+                badgeText={assistantConfig.badgeText}
+                description={assistantConfig.description}
+                placeholder={assistantConfig.placeholder}
+                hints={assistantConfig.hints}
+                ctaLabel={assistantConfig.ctaLabel}
+                onApply={(suggestion) => {
+                  setWorkflowConfig(suggestion);
+                  setSelectedPreset(null);
+                }}
+              />
+            ) : null}
 
-          <PresetBar
-            presets={toolPresets}
-            activePresetId={selectedPreset?.id}
-            onSelect={(preset) => {
-              setSelectedPreset(preset);
-              setWorkflowConfig(preset.suggestion);
-            }}
-          />
+            {showPresets ? (
+              <PresetBar
+                presets={toolPresets}
+                activePresetId={selectedPreset?.id}
+                onSelect={(preset) => {
+                  setSelectedPreset(preset);
+                  setWorkflowConfig(preset.suggestion);
+                }}
+              />
+            ) : null}
 
-          <ResultsSummaryCard result={resultSummary} />
+            <ResultsSummaryCard result={resultSummary} />
+          </aside>
         </div>
 
         <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">

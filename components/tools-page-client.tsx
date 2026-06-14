@@ -39,13 +39,13 @@ export function ToolsPageClient({
           </p>
 
           <div className="relative mt-6 max-w-xl">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
             <input
               type="text"
               placeholder="Search tools by name, keyword, or category"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="tv-input h-12 bg-slate-50 pl-12"
             />
           </div>
 
@@ -53,10 +53,10 @@ export function ToolsPageClient({
             <button
               type="button"
               onClick={() => setActiveCategory('all')}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                 activeCategory === 'all'
                   ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
               }`}
             >
               All Categories
@@ -66,10 +66,10 @@ export function ToolsPageClient({
                 key={category.id}
                 type="button"
                 onClick={() => setActiveCategory(category.id)}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                   activeCategory === category.id
                     ? 'border-indigo-600 bg-indigo-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
                 }`}
               >
                 {category.name}

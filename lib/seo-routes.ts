@@ -6,6 +6,7 @@ export const dedicatedIntentRoutes = [
   '/resize-passport-photo',
   '/resize-pan-photo',
   '/resize-ssc-photo',
+  '/resize-signature-for-ssc',
   '/compress-signature-to-20kb',
   '/compress-jpg-to-20kb',
   '/compress-jpg-to-50kb',

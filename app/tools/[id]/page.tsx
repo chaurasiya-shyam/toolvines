@@ -35,11 +35,22 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
       title,
       description,
       url: canonical,
+      siteName: 'ToolVines',
       type: 'website',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: `${tool.name} on ToolVines`,
+        },
+      ],
     },
     twitter: {
+      card: 'summary_large_image',
       title,
       description,
+      images: ['/og-image.png'],
     },
   };
 }

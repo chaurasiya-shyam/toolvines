@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   creator: 'ToolVines',
   publisher: 'ToolVines',
   description:
-    'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks. Fast, secure, privacy-friendly, and easy to use.',
+    'Free browser-based tools for images, PDFs, documents, calculators, developers, and productivity workflows.',
   keywords: [
     'ToolVines',
     'image tools',
@@ -49,9 +49,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'ToolVines – Free Browser-Based Tools',
+    title: 'ToolVines',
     description:
-      'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks.',
+      'Free browser-based tools for images, PDFs, documents, calculators, and productivity workflows.',
     url: 'https://toolvines.com',
     siteName: 'ToolVines',
     type: 'website',
@@ -60,19 +60,19 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'ToolVines – Free Browser-Based Tools',
+        alt: 'ToolVines',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ToolVines – Free Browser-Based Tools',
+    title: 'ToolVines',
     description:
-      'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks.',
+      'Free browser-based tools for images, PDFs, documents, calculators, and productivity workflows.',
     images: ['/og-image.png'],
   },
   icons: {
-    icon: ['/favicon.ico', '/icon-192.png', '/icon-512.png'],
+    icon: ['/favicon.ico', '/icon-192.png', '/icon-512.png', '/icon.svg'],
     shortcut: ['/favicon.ico'],
     apple: '/apple-touch-icon.png',
   },

@@ -111,7 +111,7 @@ export function Navbar() {
     <>
       <nav className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4 lg:h-18">
+          <div className="flex min-h-16 items-center justify-between gap-3 py-2 lg:h-18 lg:py-0">
             <Link href="/" className="flex items-center gap-3 text-lg font-bold text-slate-900 sm:text-xl">
               <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
               ToolVines
@@ -185,16 +185,19 @@ export function Navbar() {
               <Link href="/categories" className="whitespace-nowrap text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600 cursor-pointer">
                 Categories
               </Link>
+              <Link href="/contact" className="whitespace-nowrap text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600 cursor-pointer">
+                Contact
+              </Link>
             </div>
 
             <div className="hidden items-center lg:flex">
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="inline-flex w-64 cursor-pointer items-center justify-between rounded-full border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-sm text-slate-500 hover:border-indigo-300"
+                className="inline-flex min-h-11 w-64 cursor-pointer items-center justify-between rounded-full border border-slate-300 bg-slate-50/80 px-3 py-2.5 text-sm text-slate-600 hover:border-indigo-300"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Search className="h-4 w-4" />
+                  <Search className="h-4 w-4 text-slate-600" />
                   Search tools...
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
@@ -205,7 +208,7 @@ export function Navbar() {
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="rounded-xl p-2 transition-colors hover:bg-slate-100 lg:hidden"
+              className="min-h-11 min-w-11 rounded-xl p-2 transition-colors hover:bg-slate-100 lg:hidden"
               aria-label="Open navigation"
             >
               {isOpen ? <X className="h-6 w-6 text-slate-700" /> : <Menu className="h-6 w-6 text-slate-700" />}
@@ -214,11 +217,14 @@ export function Navbar() {
 
           {isOpen && (
             <div className="space-y-4 border-t border-slate-200 pb-5 pt-4 lg:hidden">
-              <Link href="/tools" className="block text-sm font-semibold text-slate-700">
+              <Link href="/tools" className="flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-slate-700">
                 All Tools
               </Link>
-              <Link href="/categories" className="block text-sm font-semibold text-slate-700">
+              <Link href="/categories" className="flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-slate-700">
                 Categories
+              </Link>
+              <Link href="/contact" className="flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-slate-700">
+                Contact
               </Link>
               {menuGroups.map((group) => (
                 <div key={group.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -234,7 +240,7 @@ export function Navbar() {
                         );
                       }
 
-                      return <Link key={item.label} href={item.href} className="cursor-pointer text-sm text-slate-600 hover:text-indigo-700">{item.label}</Link>;
+                      return <Link key={item.label} href={item.href} className="flex min-h-11 items-center rounded-lg px-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">{item.label}</Link>;
                     })}
                   </div>
                 </div>
@@ -242,7 +248,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700"
               >
                 <Search className="h-4 w-4" />
                 Open Search
@@ -254,17 +260,17 @@ export function Navbar() {
 
       {paletteOpen ? (
         <div className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="mx-auto mt-20 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
             <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-              <Search className="h-4 w-4 text-slate-500" />
+              <Search className="h-4 w-4 text-slate-600" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search tools and categories"
-                className="w-full bg-transparent text-sm text-slate-800 outline-none"
+                className="tv-input h-11 border-0 bg-transparent px-0 shadow-none focus:ring-0"
                 autoFocus
               />
-              <button type="button" onClick={() => setPaletteOpen(false)} className="rounded-md p-1 text-slate-500 hover:bg-slate-100">
+              <button type="button" onClick={() => setPaletteOpen(false)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent text-slate-600 hover:bg-slate-100">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -278,7 +284,7 @@ export function Navbar() {
                       key={item}
                       type="button"
                       onClick={() => setQuery(item)}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
+                      className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
                     >
                       {item}
                     </button>
@@ -294,7 +300,7 @@ export function Navbar() {
                       key={item}
                       type="button"
                       onClick={() => setQuery(item)}
-                      className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
+                      className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
                     >
                       {item}
                     </button>

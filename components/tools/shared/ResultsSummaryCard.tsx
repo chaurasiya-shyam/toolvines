@@ -14,15 +14,15 @@ export function ResultsSummaryCard({ result }: Props) {
         <p className="mt-2 text-sm text-slate-600">Your output metrics will appear here after processing.</p>
       ) : (
         <div className="mt-4 space-y-3">
-          <p className="text-sm font-semibold text-slate-800">{result.title}</p>
+          <p className="wrap-break-word text-sm font-semibold text-slate-800">{result.title}</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 wrap-break-word">
               Before: {result.inputSizeBytes ? formatBytes(result.inputSizeBytes) : '-'}
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 wrap-break-word">
               After: {result.outputSizeBytes ? formatBytes(result.outputSizeBytes) : '-'}
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 wrap-break-word">
               Dimensions: {result.inputDimensions ?? '-'} to {result.outputDimensions ?? '-'}
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">

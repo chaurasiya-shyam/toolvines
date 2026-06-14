@@ -11,7 +11,9 @@ import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { useImageProcessor } from '@/lib/hooks/useImageProcessor';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
 import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
+import { errorStatus, type UiStatus } from '@/lib/ui-status';
 import { useEffect } from 'react';
+import { clampInteger, IMAGE_LIMITS, sanitizeDownloadFilename, validateImageProcessingOptions } from '@/lib/validation';
 
 type Props = {
   tool: Tool;
@@ -20,7 +22,7 @@ type Props = {
 };
 
 export default function ImageCompressor({ tool, workflowConfig, onResultChange }: Props) {
-  const { readFile, processImage, loading } = useImageProcessor();
+  const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [output, setOutput] = useState('');
@@ -29,6 +31,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const [format, setFormat] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [targetKb, setTargetKb] = useState<number | null>(null);
+  const [status, setStatus] = useState<UiStatus>(null);
 
   function qualityFromMaxKb(maxKb: number, inputSizeBytes: number) {
     const ratio = (maxKb * 1024) / Math.max(inputSizeBytes, 1);
@@ -41,24 +44,36 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       return;
     }
 
-    const image = await readFile(nextFile);
-    setFile(nextFile);
-    setPreview(image.src);
-    setDimensions({
-      width: workflowConfig?.width ?? image.width,
-      height: workflowConfig?.height ?? image.height,
-    });
-    setOutput('');
-    setOutputBlob(null);
-    setFormat(workflowConfig?.format ?? (nextFile.type === 'image/png' ? 'png' : 'jpeg'));
-    if (workflowConfig?.quality) {
-      setQuality(workflowConfig.quality);
-      setTargetKb(null);
-    } else if (workflowConfig?.maxKb) {
-      setTargetKb(workflowConfig.maxKb);
-      setQuality(qualityFromMaxKb(workflowConfig.maxKb, nextFile.size));
-    } else {
-      setTargetKb(null);
+    try {
+      clearError();
+      setStatus(null);
+      const image = await readFile(nextFile);
+      setFile(nextFile);
+      setPreview(image.src);
+      setDimensions({
+        width: clampInteger(workflowConfig?.width ?? image.width, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, image.width),
+        height: clampInteger(workflowConfig?.height ?? image.height, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, image.height),
+      });
+      setOutput('');
+      setOutputBlob(null);
+      setFormat(workflowConfig?.format ?? (nextFile.type === 'image/png' ? 'png' : 'jpeg'));
+      if (workflowConfig?.quality) {
+        setQuality(clampInteger(workflowConfig.quality, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 72));
+        setTargetKb(null);
+      } else if (workflowConfig?.maxKb) {
+        setTargetKb(workflowConfig.maxKb);
+        setQuality(qualityFromMaxKb(workflowConfig.maxKb, nextFile.size));
+      } else {
+        setTargetKb(null);
+      }
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : 'Could not read this image file.';
+      setStatus(errorStatus(message));
+      setFile(null);
+      setPreview('');
+      setOutput('');
+      setOutputBlob(null);
+      onResultChange?.(null);
     }
   }
 
@@ -72,23 +87,38 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   }
 
   async function compress() {
-    if (!preview) {
+    if (!preview || !file) {
+      setStatus(errorStatus('Upload an image before compressing.'));
       return;
     }
 
-    const result = await processImage({
-      src: preview,
-      width: dimensions.width,
-      height: dimensions.height,
-      mimeType: `image/${format}`,
-      quality,
-    });
+    const optionsError = validateImageProcessingOptions(dimensions.width, dimensions.height, quality);
+    if (optionsError) {
+      setStatus(errorStatus(optionsError));
+      return;
+    }
 
-    setOutput(result.dataUrl);
-    setOutputBlob(result.blob);
+    try {
+      setStatus(null);
+      const result = await processImage({
+        src: preview,
+        width: dimensions.width,
+        height: dimensions.height,
+        mimeType: `image/${format}`,
+        quality,
+      });
+
+      setOutput(result.dataUrl);
+      setOutputBlob(result.blob);
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : 'Could not compress image. Please try again.';
+      setStatus(errorStatus(message));
+    }
   }
 
   function reset() {
+    clearError();
+    setStatus(null);
     setFile(null);
     setPreview('');
     setOutput('');
@@ -144,41 +174,49 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Quality — {quality}%</label>
+                <label className="tv-label">Quality - {quality}%</label>
                 <input
                   type="range"
-                  min={5}
-                  max={100}
+                  min={IMAGE_LIMITS.minQuality}
+                  max={IMAGE_LIMITS.maxQuality}
                   value={quality}
                   onChange={(event) => {
                     setTargetKb(null);
                     setQuality(Number(event.target.value));
+                    if (status?.type === 'error') {
+                      setStatus(null);
+                    }
                   }}
-                  className="w-full accent-indigo-600"
+                  className="mt-1 w-full accent-indigo-600"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Output format</label>
+                <label className="tv-label">Output format</label>
                 <div className="flex gap-2">
                   {(['jpeg', 'png', 'webp'] as const).map((value) => (
-                    <button key={value} type="button" onClick={() => setFormat(value)} className={`flex-1 rounded-xl border py-2.5 text-xs font-semibold uppercase ${format === value ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600'}`}>
+                    <button key={value} type="button" onClick={() => { setFormat(value); if (status?.type === 'error') setStatus(null); }} className={`min-h-11 flex-1 rounded-xl border py-2.5 text-xs font-semibold uppercase ${format === value ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white text-slate-700'}`}>
                       {value}
                     </button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Preset targets</label>
+                <label className="tv-label">Preset targets</label>
                 <div className="flex gap-2">
                   {[20, 30, 50, 100, 200].map((sizeTarget) => (
                     <button
                       key={sizeTarget}
                       type="button"
-                      onClick={() => applyTargetSize(sizeTarget)}
-                      className={`flex-1 rounded-xl border py-2.5 text-xs font-semibold ${
+                      onClick={() => {
+                        applyTargetSize(sizeTarget);
+                        if (status?.type === 'error') {
+                          setStatus(null);
+                        }
+                      }}
+                      className={`min-h-11 flex-1 rounded-xl border py-2.5 text-xs font-semibold ${
                         targetKb === sizeTarget
                           ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
                       }`}
                     >
                       {sizeTarget}KB
@@ -189,9 +227,11 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <ActionBtn onClick={compress} loading={loading} icon={<ZapIcon className="h-4 w-4" />}>Compress Image</ActionBtn>
-              {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, `${tool.id}.${format}`)} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
+              {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}.${format}`, `${tool.id}.jpg`))} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
               <ActionBtn variant="ghost" onClick={reset}>Start over</ActionBtn>
             </div>
+            {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
+            {processorError && !status ? <div className="mt-4"><StatusBadge type="error">{processorError}</StatusBadge></div> : null}
             {outputBlob ? <div className="mt-4"><StatusBadge type="success">Reduced by {savedPercent}%.</StatusBadge></div> : null}
           </div>
         </>

@@ -90,11 +90,11 @@ export default function Home() {
               <p className="text-xs text-slate-500">No sign-up required</p>
             </div>
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
               <input
                 type="text"
                 placeholder="Search: image resizer, pdf merger, age calculator..."
-                className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="tv-input h-12 bg-slate-50 pl-12"
               />
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
@@ -102,7 +102,7 @@ export default function Home() {
                 <Link
                   key={category.id}
                   href={`/categories/${category.id}`}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                  className="flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   <span className="mr-2" aria-hidden>
                     {category.icon}
