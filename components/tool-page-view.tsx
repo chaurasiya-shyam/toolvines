@@ -8,8 +8,7 @@ import { faqs, getRelatedTools, getToolManifest } from '@/lib/catalog';
 import { ToolInterface } from '@/components/tool-interface';
 import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementAssistant';
 import { PresetBar } from '@/components/tools/shared/PresetBar';
-import { ResultsSummaryCard } from '@/components/tools/shared/ResultsSummaryCard';
-import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
+import type { ToolAssistantSuggestion, ToolPreset } from '@/lib/tool-types';
 
 const SITE_URL = 'https://toolvines.com';
 
@@ -21,7 +20,6 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
   const relatedTools = getRelatedTools(tool, 3);
   const [workflowConfig, setWorkflowConfig] = useState<ToolAssistantSuggestion | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<ToolPreset | null>(null);
-  const [resultSummary, setResultSummary] = useState<ToolResultSummary | null>(null);
 
   const manifest = useMemo(() => getToolManifest(tool.id), [tool.id]);
   const toolPresets = manifest.presets ?? [];
@@ -29,6 +27,7 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
   const assistantConfig = manifest.assistant ?? null;
   const showAssistant = Boolean(assistantConfig);
   const showPresets = toolPresets.length > 0;
+  const showSidePanel = showAssistant || showPresets;
   const schemaConfig = manifest.schema;
   const faqCount = schemaConfig?.faqCount ?? 4;
 
@@ -99,15 +98,17 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 wrap-break-word">
-            <li><Link href="/" className="hover:text-indigo-600">Home</Link></li>
-            <li>/</li>
-            <li><Link href="/categories" className="hover:text-indigo-600">Categories</Link></li>
-            <li>/</li>
-            <li><Link href={`/categories/${tool.categoryId}`} className="hover:text-indigo-600">{tool.category}</Link></li>
-            <li>/</li>
-            <li className="min-w-0 text-slate-700 wrap-break-word">{tool.name}</li>
-          </ol>
+          <div className="tv-scroll-x pb-1">
+            <ol className="flex min-w-max items-center gap-2 whitespace-nowrap">
+              <li><Link href="/" className="hover:text-indigo-600">Home</Link></li>
+              <li>/</li>
+              <li><Link href="/categories" className="hover:text-indigo-600">Categories</Link></li>
+              <li>/</li>
+              <li><Link href={`/categories/${tool.categoryId}`} className="hover:text-indigo-600">{tool.category}</Link></li>
+              <li>/</li>
+              <li className="text-slate-700">{tool.name}</li>
+            </ol>
+          </div>
         </nav>
 
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -139,45 +140,44 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
           </div>
         </section>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] lg:items-start">
+        <div className={`mt-8 grid gap-5 ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] lg:items-start' : 'grid-cols-1'}`}>
           <section>
             <h2 className="mb-3 text-2xl font-bold text-slate-900">Tool Interface</h2>
             <ToolInterface
               tool={tool}
               workflowConfig={activeWorkflowConfig}
-              onResultChange={setResultSummary}
             />
           </section>
 
-          <aside className="space-y-5 lg:sticky lg:top-24" aria-label="Tool guidance and results">
-            {showAssistant && assistantConfig ? (
-              <AIRequirementAssistant
-                title={assistantConfig.title}
-                badgeText={assistantConfig.badgeText}
-                description={assistantConfig.description}
-                placeholder={assistantConfig.placeholder}
-                hints={assistantConfig.hints}
-                ctaLabel={assistantConfig.ctaLabel}
-                onApply={(suggestion) => {
-                  setWorkflowConfig(suggestion);
-                  setSelectedPreset(null);
-                }}
-              />
-            ) : null}
+          {showSidePanel ? (
+            <aside className="space-y-5 lg:sticky lg:top-24" aria-label="Tool guidance and presets">
+              {showAssistant && assistantConfig ? (
+                <AIRequirementAssistant
+                  title={assistantConfig.title}
+                  badgeText={assistantConfig.badgeText}
+                  description={assistantConfig.description}
+                  placeholder={assistantConfig.placeholder}
+                  hints={assistantConfig.hints}
+                  ctaLabel={assistantConfig.ctaLabel}
+                  onApply={(suggestion) => {
+                    setWorkflowConfig(suggestion);
+                    setSelectedPreset(null);
+                  }}
+                />
+              ) : null}
 
-            {showPresets ? (
-              <PresetBar
-                presets={toolPresets}
-                activePresetId={selectedPreset?.id}
-                onSelect={(preset) => {
-                  setSelectedPreset(preset);
-                  setWorkflowConfig(preset.suggestion);
-                }}
-              />
-            ) : null}
-
-            <ResultsSummaryCard result={resultSummary} />
-          </aside>
+              {showPresets ? (
+                <PresetBar
+                  presets={toolPresets}
+                  activePresetId={selectedPreset?.id}
+                  onSelect={(preset) => {
+                    setSelectedPreset(preset);
+                    setWorkflowConfig(preset.suggestion);
+                  }}
+                />
+              ) : null}
+            </aside>
+          ) : null}
         </div>
 
         <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">

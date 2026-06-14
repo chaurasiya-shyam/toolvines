@@ -3,6 +3,7 @@ import { categories, tools } from '@/lib/catalog';
 export const popularImageTargetKbs = [20, 30, 50, 100, 200] as const;
 
 export const dedicatedIntentRoutes = [
+  '/temperature-converter',
   '/resize-passport-photo',
   '/resize-pan-photo',
   '/resize-ssc-photo',

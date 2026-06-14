@@ -9,6 +9,7 @@ import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.mani
 import { jsonFormatterManifest } from '@/lib/catalog/manifests/json-formatter.manifest';
 import { pdfMergerManifest } from '@/lib/catalog/manifests/pdf-merger.manifest';
 import { pdfPageExtractorManifest } from '@/lib/catalog/manifests/pdf-page-extractor.manifest';
+import { temperatureConverterManifest } from '@/lib/catalog/manifests/temperature-converter.manifest';
 import { urlEncoderManifest } from '@/lib/catalog/manifests/url-encoder.manifest';
 import { wordCounterProManifest } from '@/lib/catalog/manifests/word-counter-pro.manifest';
 
@@ -37,6 +38,7 @@ const manifests: ToolManifest[] = [
   ageCalculatorManifest,
   bmiCalculatorManifest,
   jsonFormatterManifest,
+  temperatureConverterManifest,
   urlEncoderManifest,
 ];
 
