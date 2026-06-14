@@ -41,4 +41,8 @@ export type ToolResultSummary = {
   outputDimensions?: string;
   percentSaved?: number;
   outputFormat?: string;
+  modeLabel?: string;
+  targetLabel?: string;
+  statusLabel?: string;
+  outputCount?: number;
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles, Wand2 } from 'lucide-react';
+import { ChevronDown, Sparkles, Wand2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
@@ -53,6 +53,7 @@ export function AIRequirementAssistant({
 }: Props) {
   const [prompt, setPrompt] = useState('');
   const [lastSuggestion, setLastSuggestion] = useState<ToolAssistantSuggestion | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   const computedHints = useMemo(
     () => hints ?? ['100x120 under 50KB JPG', 'passport photo 300x300 png', 'webp quality 70 1200x800'],
@@ -68,44 +69,54 @@ export function AIRequirementAssistant({
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1 py-1 text-left text-xl font-bold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          aria-expanded={expanded}
+        >
+          <ChevronDown className={`h-5 w-5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          {title}
+        </button>
         <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
           <Sparkles className="h-3.5 w-3.5" />
           {badgeText}
         </span>
       </div>
-      <p className="mt-2 text-sm text-slate-600">{description}</p>
 
-      <div className="mt-4 space-y-3">
-        <textarea
-          value={prompt}
-          onChange={(event) => setPrompt(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))}
-          maxLength={TEXT_LIMITS.maxInputChars}
-          rows={3}
-          className="tv-textarea"
-          placeholder={placeholder}
-        />
-        <div className="flex flex-wrap gap-2">
-          {computedHints.map((hint) => (
-            <button
-              key={hint}
-              type="button"
-              onClick={() => setPrompt(hint)}
-              className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
-            >
-              {hint}
-            </button>
-          ))}
+      {expanded ? (
+        <div className="mt-4 space-y-3">
+          <p className="text-sm text-slate-600">{description}</p>
+          <textarea
+            value={prompt}
+            onChange={(event) => setPrompt(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))}
+            maxLength={TEXT_LIMITS.maxInputChars}
+            rows={3}
+            className="tv-textarea"
+            placeholder={placeholder}
+          />
+          <div className="flex flex-wrap gap-2">
+            {computedHints.map((hint) => (
+              <button
+                key={hint}
+                type="button"
+                onClick={() => setPrompt(hint)}
+                className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
+              >
+                {hint}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={applyPrompt}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          >
+            <Wand2 className="h-4 w-4" />
+            {ctaLabel}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={applyPrompt}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
-        >
-          <Wand2 className="h-4 w-4" />
-          {ctaLabel}
-        </button>
-      </div>
+      ) : null}
 
       {lastSuggestion ? (
         <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs font-medium text-indigo-800">

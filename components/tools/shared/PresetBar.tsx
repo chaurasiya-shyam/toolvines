@@ -17,7 +17,8 @@ export function PresetBar({ presets, activePresetId, onSelect }: Props) {
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-xl font-bold text-slate-900">Popular Presets</h2>
       <p className="mt-2 text-sm text-slate-600">Choose a preset to auto-configure dimensions, size target, and format.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="tv-scroll-x mt-4 pb-1 md:overflow-visible md:pb-0">
+        <div className="flex gap-3 md:grid md:grid-cols-2 lg:grid-cols-4">
         {presets.map((preset) => {
           const active = preset.id === activePresetId;
           return (
@@ -25,7 +26,7 @@ export function PresetBar({ presets, activePresetId, onSelect }: Props) {
               key={preset.id}
               type="button"
               onClick={() => onSelect(preset)}
-              className={`rounded-xl border p-3 text-left transition-colors ${
+              className={`min-w-56 shrink-0 rounded-xl border p-3 text-left transition-colors md:min-w-0 ${
                 active
                   ? 'border-indigo-400 bg-indigo-50'
                   : 'border-slate-200 bg-slate-50 hover:border-indigo-200 hover:bg-indigo-50/60'
@@ -36,6 +37,7 @@ export function PresetBar({ presets, activePresetId, onSelect }: Props) {
             </button>
           );
         })}
+        </div>
       </div>
     </section>
   );

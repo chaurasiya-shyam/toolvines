@@ -343,6 +343,18 @@
     @apply disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-600;
   }
 
+  .tv-scroll-x {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .tv-scroll-x > * {
+    min-width: max-content;
+  }
+
   .tv-icon-btn {
     @apply inline-flex h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-600;
     @apply transition hover:border-indigo-300 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-200;

@@ -204,6 +204,21 @@ export const tools: Tool[] = [
     keywords: ['json formatter', 'json validator', 'developer utility'],
   },
   {
+    id: 'temperature-converter',
+    name: 'Temperature Converter',
+    description: 'Convert temperature instantly across Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur.',
+    fullDescription:
+      'Convert temperatures between Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur with instant updates, unit swap, and copy-ready output.',
+    categoryId: 'utilities',
+    category: 'Utilities',
+    family: 'utility',
+    icon: '🌡️',
+    rating: 4.8,
+    reviews: 263,
+    featured: true,
+    keywords: ['temperature converter', 'celsius to fahrenheit', 'kelvin converter', 'rankine converter', 'reaumur converter'],
+  },
+  {
     id: 'url-encoder',
     name: 'URL Encoder/Decoder',
     description: 'Encode and decode URL strings safely for web usage.',

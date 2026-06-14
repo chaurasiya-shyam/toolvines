@@ -9,6 +9,7 @@ import ParagraphRewriter from '@/components/tools/ai/ParagraphRewriter';
 import AgeCalculator from '@/components/tools/calculators/AgeCalculator';
 import BmiCalculator from '@/components/tools/calculators/BmiCalculator';
 import JsonFormatter from '@/components/tools/utilities/JsonFormatter';
+import TemperatureConverter from '@/components/tools/utilities/TemperatureConverter';
 import UrlEncoder from '@/components/tools/utilities/UrlEncoder';
 import type { Tool } from '@/lib/catalog';
 import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
@@ -34,6 +35,7 @@ const toolRenderers: Record<string, (props: ToolInterfaceProps) => React.ReactNo
   'ai-paragraph-rewriter': ({ tool }) => <ParagraphRewriter tool={tool} />,
   'age-calculator': () => <AgeCalculator />,
   'bmi-calculator': () => <BmiCalculator />,
+  'temperature-converter': () => <TemperatureConverter />,
   'json-formatter': () => <JsonFormatter />,
   'url-encoder': () => <UrlEncoder />,
 };

@@ -14,6 +14,8 @@ import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-type
 import { errorStatus, type UiStatus } from '@/lib/ui-status';
 import { clampInteger, IMAGE_LIMITS, parseIntegerInput, sanitizeDownloadFilename, validateImageProcessingOptions } from '@/lib/validation';
 
+type ResizeSizeMode = 'quality' | 'exact-target' | 'max-limit' | 'size-range' | 'percentage';
+
 type Props = {
   tool: Tool;
   workflowConfig?: ToolAssistantSuggestion | null;
@@ -33,6 +35,16 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [widthInput, setWidthInput] = useState('');
   const [heightInput, setHeightInput] = useState('');
   const [quality, setQuality] = useState(90);
+  const [outputFormat, setOutputFormat] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
+  const [sizeMode, setSizeMode] = useState<ResizeSizeMode>('quality');
+  const [targetKb, setTargetKb] = useState('50');
+  const [maxKb, setMaxKb] = useState('50');
+  const [rangeMinKb, setRangeMinKb] = useState('20');
+  const [rangeMaxKb, setRangeMaxKb] = useState('50');
+  const [percentageReduce, setPercentageReduce] = useState('40');
+  const [minSizeKb, setMinSizeKb] = useState('');
+  const [maxSizeKb, setMaxSizeKb] = useState('');
+  const [sizeNote, setSizeNote] = useState('');
   const [locked, setLocked] = useState(true);
   const [status, setStatus] = useState<UiStatus>(null);
 
@@ -59,6 +71,13 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       setWidthInput(String(nextWidth));
       setHeightInput(String(nextHeight));
       setQuality(clampInteger(workflowConfig?.quality ?? 90, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 90));
+      if (workflowConfig?.format) {
+        setOutputFormat(workflowConfig.format);
+      }
+      if (workflowConfig?.maxKb) {
+        setSizeMode('max-limit');
+        setMaxKb(String(workflowConfig.maxKb));
+      }
       setOutput('');
       setOutputBlob(null);
     } catch (caughtError) {
@@ -175,18 +194,190 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       return;
     }
 
+    const activeOutputFormat = workflowConfig?.format ?? outputFormat;
+    const activeQuality = workflowConfig?.quality
+      ? clampInteger(workflowConfig.quality, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, quality)
+      : quality;
+    const activeSizeMode: ResizeSizeMode = workflowConfig?.maxKb ? 'max-limit' : sizeMode;
+    const activeMaxKb = workflowConfig?.maxKb ? String(workflowConfig.maxKb) : maxKb;
+
+    function parsePositive(raw: string, label: string) {
+      const parsed = Number(raw.trim());
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        return { value: null as number | null, error: `${label} must be a positive number.` };
+      }
+      return { value: parsed, error: '' };
+    }
+
+    function kbToBytes(value: number) {
+      return Math.round(value * 1024);
+    }
+
+    const globalMinParsed = minSizeKb.trim() ? parsePositive(minSizeKb, 'Min size (KB)') : { value: null, error: '' };
+    if (globalMinParsed.error) {
+      setStatus(errorStatus(globalMinParsed.error));
+      return;
+    }
+
+    const globalMaxParsed = maxSizeKb.trim() ? parsePositive(maxSizeKb, 'Max size (KB)') : { value: null, error: '' };
+    if (globalMaxParsed.error) {
+      setStatus(errorStatus(globalMaxParsed.error));
+      return;
+    }
+
+    const globalMinBytes = globalMinParsed.value !== null ? kbToBytes(globalMinParsed.value) : undefined;
+    const globalMaxBytes = globalMaxParsed.value !== null ? kbToBytes(globalMaxParsed.value) : undefined;
+
+    if (globalMinBytes !== undefined && globalMaxBytes !== undefined && globalMinBytes > globalMaxBytes) {
+      setStatus(errorStatus('Min size (KB) cannot be greater than Max size (KB).'));
+      return;
+    }
+
     try {
       setStatus(null);
-      const result = await processImage({
-        src: preview,
-        width: nextWidth,
-        height: nextHeight,
-        mimeType: file.type === 'image/png' ? 'image/png' : 'image/jpeg',
-        quality,
-      });
+      const mimeType = `image/${activeOutputFormat}`;
 
-      setOutput(result.dataUrl);
-      setOutputBlob(result.blob);
+      async function runAtQuality(q: number) {
+        return processImage({
+          src: preview,
+          width: nextWidth,
+          height: nextHeight,
+          mimeType,
+          quality: clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, quality),
+        });
+      }
+
+      let best = await runAtQuality(activeQuality);
+      let note = 'Output ready.';
+
+      async function findBestForTarget(targetBytes: number) {
+        let candidate = best;
+        let diff = Math.abs(candidate.blob.size - targetBytes);
+        for (let q = 95; q >= 5; q -= 2) {
+          const trial = await runAtQuality(q);
+          const trialDiff = Math.abs(trial.blob.size - targetBytes);
+          if (trialDiff < diff) {
+            candidate = trial;
+            diff = trialDiff;
+          }
+        }
+        return candidate;
+      }
+
+      async function findBestForMax(maxBytes: number) {
+        let candidate: Awaited<ReturnType<typeof runAtQuality>> | null = null;
+        for (let q = 95; q >= 5; q -= 2) {
+          const trial = await runAtQuality(q);
+          if (trial.blob.size <= maxBytes) {
+            candidate = trial;
+            break;
+          }
+        }
+        return candidate;
+      }
+
+      if (activeSizeMode === 'exact-target') {
+        const parsed = parsePositive(targetKb, 'Target size (KB)');
+        if (parsed.error || parsed.value === null) {
+          setStatus(errorStatus(parsed.error || 'Invalid target size.'));
+          return;
+        }
+        best = await findBestForTarget(kbToBytes(parsed.value));
+        note = `Best effort near ${parsed.value}KB.`;
+      }
+
+      if (activeSizeMode === 'max-limit') {
+        const parsed = parsePositive(activeMaxKb, 'Max size (KB)');
+        if (parsed.error || parsed.value === null) {
+          setStatus(errorStatus(parsed.error || 'Invalid max size.'));
+          return;
+        }
+        const matched = await findBestForMax(kbToBytes(parsed.value));
+        if (matched) {
+          best = matched;
+          note = `Matched under ${parsed.value}KB.`;
+        } else {
+          best = await runAtQuality(5);
+          note = `Best effort; could not reach under ${parsed.value}KB.`;
+        }
+      }
+
+      if (activeSizeMode === 'size-range') {
+        const minParsed = parsePositive(rangeMinKb, 'Range min (KB)');
+        const maxParsed = parsePositive(rangeMaxKb, 'Range max (KB)');
+        if (minParsed.error || minParsed.value === null) {
+          setStatus(errorStatus(minParsed.error || 'Invalid range min.'));
+          return;
+        }
+        if (maxParsed.error || maxParsed.value === null) {
+          setStatus(errorStatus(maxParsed.error || 'Invalid range max.'));
+          return;
+        }
+        if (minParsed.value >= maxParsed.value) {
+          setStatus(errorStatus('Range min must be less than range max.'));
+          return;
+        }
+
+        const minBytes = kbToBytes(minParsed.value);
+        const maxBytes = kbToBytes(maxParsed.value);
+        let matched: Awaited<ReturnType<typeof runAtQuality>> | null = null;
+        for (let q = 95; q >= 5; q -= 2) {
+          const trial = await runAtQuality(q);
+          if (trial.blob.size >= minBytes && trial.blob.size <= maxBytes) {
+            matched = trial;
+            break;
+          }
+        }
+        if (matched) {
+          best = matched;
+          note = `Matched ${minParsed.value}-${maxParsed.value}KB range.`;
+        } else {
+          best = await findBestForTarget((minBytes + maxBytes) / 2);
+          note = 'Best effort near requested range.';
+        }
+      }
+
+      if (activeSizeMode === 'percentage') {
+        const parsed = parseIntegerInput(percentageReduce, { min: 1, max: 95, label: 'Percentage' });
+        if (parsed.error || parsed.value === null) {
+          setStatus(errorStatus(parsed.error || 'Invalid reduction percentage.'));
+          return;
+        }
+        const targetBytes = Math.max(1024, Math.round(file.size * (1 - parsed.value / 100)));
+        best = await findBestForTarget(targetBytes);
+        note = `Best effort at ${parsed.value}% reduction target.`;
+      }
+
+      if (globalMaxBytes !== undefined && best.blob.size > globalMaxBytes) {
+        const matched = await findBestForMax(globalMaxBytes);
+        if (matched) {
+          best = matched;
+        } else {
+          setStatus(errorStatus(`Best effort output is still above max ${maxSizeKb}KB.`));
+          return;
+        }
+      }
+
+      if (globalMinBytes !== undefined && best.blob.size < globalMinBytes) {
+        let minMatched: Awaited<ReturnType<typeof runAtQuality>> | null = null;
+        for (let q = 5; q <= 95; q += 2) {
+          const trial = await runAtQuality(q);
+          if (trial.blob.size >= globalMinBytes) {
+            minMatched = trial;
+            break;
+          }
+        }
+        if (minMatched) {
+          best = minMatched;
+        } else {
+          setStatus(errorStatus(`Best effort output is still below min ${minSizeKb}KB.`));
+          return;
+        }
+      }
+
+      setSizeNote(note);
+      setOutput(best.dataUrl);
+      setOutputBlob(best.blob);
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Could not resize image. Please try again.';
       setStatus(errorStatus(message));
@@ -202,6 +393,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
     setOutputBlob(null);
     setWidthInput('');
     setHeightInput('');
+    setSizeNote('');
     onResultChange?.(null);
   }
 
@@ -220,11 +412,15 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       inputDimensions: `${origW}x${origH}`,
       outputDimensions: `${width}x${height}`,
       percentSaved: ((file.size - outputBlob.size) / file.size) * 100,
-      outputFormat: file.type,
+      outputFormat: workflowConfig?.format ?? outputFormat,
+      modeLabel: 'Dimension resize',
+      targetLabel: `${width}x${height}px`,
+      statusLabel: 'Output ready',
+      outputCount: 1,
     };
 
     onResultChange(result);
-  }, [file, outputBlob, onResultChange, origH, origW, tool.name, width, height]);
+  }, [file, outputBlob, onResultChange, origH, origW, outputFormat, tool.name, width, height, workflowConfig]);
 
   return (
     <div className="space-y-5">
@@ -254,6 +450,13 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            {workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format ? (
+              <p className="mb-4 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                Preset active: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : '-'}
+                {workflowConfig?.quality ? ` | quality ${workflowConfig.quality}%` : ''}
+                {workflowConfig?.format ? ` | ${workflowConfig.format.toUpperCase()}` : ''}
+              </p>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label className="tv-label">Width (px)</label>
@@ -275,14 +478,117 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
             </div>
 
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label className="tv-label">Output format</label>
+                <div className="tv-scroll-x pb-1">
+                  <div className="flex gap-2">
+                    {(['jpeg', 'png', 'webp'] as const).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setOutputFormat(value)}
+                        className={`min-h-11 min-w-24 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase ${
+                          outputFormat === value
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                            : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className="tv-label">Size mode</label>
+                <select value={sizeMode} onChange={(event) => setSizeMode(event.target.value as ResizeSizeMode)} className="tv-input">
+                  <option value="quality">Quality-based</option>
+                  <option value="exact-target">Exact target (best effort)</option>
+                  <option value="max-limit">Maximum size limit</option>
+                  <option value="size-range">Size range</option>
+                  <option value="percentage">Percentage reduction</option>
+                </select>
+              </div>
+              <div>
+                <label className="tv-label">Quick targets</label>
+                <div className="tv-scroll-x pb-1">
+                  <div className="flex gap-2">
+                    {[20, 50, 100].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          setSizeMode('max-limit');
+                          setMaxKb(String(preset));
+                        }}
+                        className="min-h-11 min-w-24 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
+                      >
+                        {preset}KB
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {sizeMode === 'exact-target' ? (
+              <div className="mt-4 max-w-xs">
+                <label className="tv-label">Target size (KB)</label>
+                <input type="text" inputMode="decimal" value={targetKb} onChange={(event) => setTargetKb(event.target.value)} className="tv-input" />
+              </div>
+            ) : null}
+
+            {sizeMode === 'max-limit' ? (
+              <div className="mt-4 max-w-xs">
+                <label className="tv-label">Max size (KB)</label>
+                <input type="text" inputMode="decimal" value={maxKb} onChange={(event) => setMaxKb(event.target.value)} className="tv-input" />
+              </div>
+            ) : null}
+
+            {sizeMode === 'size-range' ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="tv-label">Range min (KB)</label>
+                  <input type="text" inputMode="decimal" value={rangeMinKb} onChange={(event) => setRangeMinKb(event.target.value)} className="tv-input" />
+                </div>
+                <div>
+                  <label className="tv-label">Range max (KB)</label>
+                  <input type="text" inputMode="decimal" value={rangeMaxKb} onChange={(event) => setRangeMaxKb(event.target.value)} className="tv-input" />
+                </div>
+              </div>
+            ) : null}
+
+            {sizeMode === 'percentage' ? (
+              <div className="mt-4 max-w-xs">
+                <label className="tv-label">Reduce by (%)</label>
+                <input type="text" inputMode="numeric" value={percentageReduce} onChange={(event) => setPercentageReduce(event.target.value)} className="tv-input" />
+              </div>
+            ) : null}
+
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-semibold text-slate-800">Global file size constraints (KB)</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="tv-label">Min size (KB)</label>
+                  <input type="text" inputMode="decimal" value={minSizeKb} onChange={(event) => setMinSizeKb(event.target.value)} className="tv-input" placeholder="Optional" />
+                </div>
+                <div>
+                  <label className="tv-label">Max size (KB)</label>
+                  <input type="text" inputMode="decimal" value={maxSizeKb} onChange={(event) => setMaxSizeKb(event.target.value)} className="tv-input" placeholder="Optional" />
+                </div>
+              </div>
+            </div>
+
             <div className="mt-5 flex flex-wrap gap-3">
               <ActionBtn onClick={resizeImage} loading={loading} icon={<RefreshCw className="h-4 w-4" />}>Resize Image</ActionBtn>
-              {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${width}x${height}.${file?.type === 'image/png' ? 'png' : 'jpg'}`, `${tool.id}.jpg`))} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
+              {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${width}x${height}.${outputFormat === 'jpeg' ? 'jpg' : outputFormat}`, `${tool.id}.jpg`))} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
               <ActionBtn variant="ghost" onClick={reset}>Start over</ActionBtn>
             </div>
             {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
             {processorError && !status ? <div className="mt-4"><StatusBadge type="error">{processorError}</StatusBadge></div> : null}
             {outputBlob ? <div className="mt-4"><StatusBadge type="success">Image resized to {width}×{height}px.</StatusBadge></div> : null}
+            {sizeNote ? <div className="mt-3"><StatusBadge type="info">{sizeNote}</StatusBadge></div> : null}
           </div>
         </>
       )}
