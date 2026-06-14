@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
 import { categories, tools } from '@/lib/catalog';
+import { useNavigationProgress } from '@/components/navigation-progress';
 
 const navigationGroups = [
   'pdf-tools',
@@ -21,6 +22,7 @@ const RECENT_KEY = 'tv-recent-searches';
 
 export function Navbar() {
   const pathname = usePathname();
+  const { isNavigating, startNavigation } = useNavigationProgress();
   const [isOpen, setIsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -109,18 +111,48 @@ export function Navbar() {
 
   function getDesktopNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold transition-colors cursor-pointer ${
-      active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-indigo-600'
-    }`;
+    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${
+      isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
+    } ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'}`;
   }
 
   function getMobileNavLinkClass(href: string) {
     const active = isRouteActive(href);
     return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${
+      isNavigating ? 'cursor-progress opacity-70' : ''
+    } ${
       active
         ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
         : 'border-transparent text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
     }`;
+  }
+
+  function handleNavigationClick(
+    event: React.MouseEvent<HTMLAnchorElement>,
+    options?: {
+      closeMenu?: boolean;
+      closePalette?: boolean;
+      recentValue?: string;
+    }
+  ) {
+    if (isNavigating) {
+      event.preventDefault();
+      return;
+    }
+
+    if (options?.recentValue) {
+      saveRecent(options.recentValue);
+    }
+
+    if (options?.closeMenu) {
+      setIsOpen(false);
+    }
+
+    if (options?.closePalette) {
+      setPaletteOpen(false);
+    }
+
+    startNavigation();
   }
 
   function saveRecent(value: string) {
@@ -137,13 +169,18 @@ export function Navbar() {
     <>
       <nav className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex min-h-16 items-center justify-between gap-3 py-2 lg:h-18 lg:py-0">
-            <Link href="/" className="flex items-center gap-3 text-lg font-bold text-slate-900 sm:text-xl">
+          <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
+            <Link
+              href="/"
+              onClick={(event) => handleNavigationClick(event)}
+              aria-disabled={isNavigating}
+              className={`shrink-0 pr-2 flex items-center gap-3 text-base font-bold text-slate-900 sm:text-lg xl:text-xl ${isNavigating ? 'cursor-progress opacity-70' : ''}`}
+            >
               <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
-              ToolVines
+              <span className="whitespace-nowrap">ToolVines</span>
             </Link>
 
-            <div className="hidden items-center gap-3 lg:flex">
+            <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex 2xl:gap-3">
               {primaryGroups.map((group) => (
                 <div key={group.label} className="group relative">
                   {(() => {
@@ -151,8 +188,14 @@ export function Navbar() {
                     return (
                   <Link
                     href={group.href}
-                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
-                      groupActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-indigo-600'
+                    onClick={(event) => handleNavigationClick(event)}
+                    aria-disabled={isNavigating}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${
+                      isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
+                    } ${
+                      groupActive
+                        ? 'border-indigo-600 text-indigo-700'
+                        : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
                     }`}
                   >
                     {group.label}
@@ -160,8 +203,8 @@ export function Navbar() {
                   </Link>
                     );
                   })()}
-                  <div className="invisible absolute left-0 top-full z-20 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100">
-                    <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Top Tools</p>
+                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
+                    <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:pb-2 2xl:text-xs">Top Tools</p>
                     {group.items.map((item) => {
                       if (!item.available) {
                         return (
@@ -182,7 +225,9 @@ export function Navbar() {
                         <Link
                           key={item.label}
                           href={item.href}
-                          className={`block cursor-pointer rounded-xl px-3 py-2 text-sm transition-colors ${
+                          onClick={(event) => handleNavigationClick(event)}
+                          aria-disabled={isNavigating}
+                          className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${
                             active
                               ? 'bg-indigo-50 text-indigo-700'
                               : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
@@ -199,15 +244,15 @@ export function Navbar() {
               ))}
 
               {secondaryGroups.length > 0 && (
-                <div className="group relative">
+                <div className="group relative shrink-0">
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600"
+                    className="inline-flex items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-600"
                   >
                     More
                     <ChevronDown className="h-4 w-4" />
                   </button>
-                  <div className="invisible absolute left-0 top-full z-20 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100">
+                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
                     {secondaryGroups.map((group) => (
                       (() => {
                         const active = isRouteActive(group.href);
@@ -215,7 +260,9 @@ export function Navbar() {
                       <Link
                         key={group.id}
                         href={group.href}
-                        className={`block cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                        onClick={(event) => handleNavigationClick(event)}
+                        aria-disabled={isNavigating}
+                        className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${
                           active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
                         }`}
                       >
@@ -228,18 +275,18 @@ export function Navbar() {
                 </div>
               )}
 
-              <Link href="/tools" className={getDesktopNavLinkClass('/tools')}>
+              <Link href="/tools" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/tools')}>
                 All Tools
               </Link>
-              <Link href="/categories" className={getDesktopNavLinkClass('/categories')}>
+              <Link href="/categories" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/categories')}>
                 Categories
               </Link>
-              <Link href="/contact" className={getDesktopNavLinkClass('/contact')}>
+              <Link href="/contact" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/contact')}>
                 Contact
               </Link>
             </div>
 
-            <div className="hidden items-center lg:flex">
+            <div className="hidden shrink-0 items-center xl:flex">
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -257,7 +304,7 @@ export function Navbar() {
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="min-h-11 min-w-11 rounded-xl p-2 transition-colors hover:bg-slate-100 lg:hidden"
+              className="min-h-11 min-w-11 shrink-0 rounded-xl p-2 transition-colors hover:bg-slate-100 xl:hidden"
               aria-label="Open navigation"
             >
               {isOpen ? <X className="h-6 w-6 text-slate-700" /> : <Menu className="h-6 w-6 text-slate-700" />}
@@ -266,18 +313,18 @@ export function Navbar() {
 
           {isOpen && (
             <div className="space-y-4 border-t border-slate-200 pb-5 pt-4 lg:hidden">
-              <Link href="/tools" onClick={() => setIsOpen(false)} className={getMobileNavLinkClass('/tools')}>
+              <Link href="/tools" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/tools')}>
                 All Tools
               </Link>
-              <Link href="/categories" onClick={() => setIsOpen(false)} className={getMobileNavLinkClass('/categories')}>
+              <Link href="/categories" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/categories')}>
                 Categories
               </Link>
-              <Link href="/contact" onClick={() => setIsOpen(false)} className={getMobileNavLinkClass('/contact')}>
+              <Link href="/contact" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/contact')}>
                 Contact
               </Link>
               {menuGroups.map((group) => (
                 <div key={group.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <Link href={group.href} onClick={() => setIsOpen(false)} className={getMobileNavLinkClass(group.href)}>
+                  <Link href={group.href} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(group.href)}>
                     {group.label}
                   </Link>
                   <div className="grid gap-2">
@@ -295,7 +342,8 @@ export function Navbar() {
                         <Link
                           key={item.label}
                           href={item.href}
-                          onClick={() => setIsOpen(false)}
+                          onClick={(event) => handleNavigationClick(event, { closeMenu: true })}
+                          aria-disabled={isNavigating}
                           className={getMobileNavLinkClass(item.href)}
                         >
                           {item.label}
@@ -388,11 +436,16 @@ export function Navbar() {
                       <Link
                         key={tool.id}
                         href={`/tools/${tool.id}`}
-                        onClick={() => {
-                          saveRecent(query || tool.name.toLowerCase());
-                          setPaletteOpen(false);
-                        }}
-                        className="block cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 hover:border-indigo-200 hover:bg-indigo-50"
+                        onClick={(event) =>
+                          handleNavigationClick(event, {
+                            closePalette: true,
+                            recentValue: query || tool.name.toLowerCase(),
+                          })
+                        }
+                        aria-disabled={isNavigating}
+                        className={`block rounded-xl border border-slate-200 bg-slate-50 p-3 ${
+                          isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer hover:border-indigo-200 hover:bg-indigo-50'
+                        }`}
                       >
                         <p className="text-sm font-semibold text-slate-900">{tool.name}</p>
                         <p className="mt-1 text-xs text-slate-600">{tool.description}</p>
@@ -410,11 +463,16 @@ export function Navbar() {
                     <Link
                       key={category.id}
                       href={`/categories/${category.id}`}
-                      onClick={() => {
-                        saveRecent(query || category.name.toLowerCase());
-                        setPaletteOpen(false);
-                      }}
-                      className="rounded-xl border border-slate-200 bg-white p-3 hover:border-indigo-200 hover:bg-indigo-50"
+                      onClick={(event) =>
+                        handleNavigationClick(event, {
+                          closePalette: true,
+                          recentValue: query || category.name.toLowerCase(),
+                        })
+                      }
+                      aria-disabled={isNavigating}
+                      className={`rounded-xl border border-slate-200 bg-white p-3 ${
+                        isNavigating ? 'cursor-progress opacity-70' : 'hover:border-indigo-200 hover:bg-indigo-50'
+                      }`}
                     >
                       <p className="text-sm font-semibold text-slate-900">{category.name}</p>
                       <p className="mt-1 text-xs text-slate-600">{category.description}</p>
