@@ -2,7 +2,7 @@
 
 import { Download, ImageIcon, ZapIcon } from 'lucide-react';
 import { useState } from 'react';
-import type { Tool } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';

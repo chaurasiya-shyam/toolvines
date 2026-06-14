@@ -1,6 +1,6 @@
  'use client';
 
-import type { Tool } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
 import AiToolBase from '@/components/tools/ai/AiToolBase';
 
 export default function TextSummarizer({ tool: _tool }: { tool: Tool }) {

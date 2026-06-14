@@ -1,0 +1,65 @@
+import type { ToolManifest } from '@/lib/catalog/types';
+import { aiParagraphRewriterManifest } from '@/lib/catalog/manifests/ai-paragraph-rewriter.manifest';
+import { aiTextSummarizerManifest } from '@/lib/catalog/manifests/ai-text-summarizer.manifest';
+import { ageCalculatorManifest } from '@/lib/catalog/manifests/age-calculator.manifest';
+import { bmiCalculatorManifest } from '@/lib/catalog/manifests/bmi-calculator.manifest';
+import { docTextCleanerManifest } from '@/lib/catalog/manifests/doc-text-cleaner.manifest';
+import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
+import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
+import { jsonFormatterManifest } from '@/lib/catalog/manifests/json-formatter.manifest';
+import { pdfMergerManifest } from '@/lib/catalog/manifests/pdf-merger.manifest';
+import { pdfPageExtractorManifest } from '@/lib/catalog/manifests/pdf-page-extractor.manifest';
+import { urlEncoderManifest } from '@/lib/catalog/manifests/url-encoder.manifest';
+import { wordCounterProManifest } from '@/lib/catalog/manifests/word-counter-pro.manifest';
+
+const defaultManifest: ToolManifest = {
+  toolId: '',
+  assistant: null,
+  presets: [],
+  schema: {
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    price: '0',
+    priceCurrency: 'USD',
+    faqCount: 4,
+  },
+};
+
+const manifests: ToolManifest[] = [
+  imageResizerManifest,
+  imageCompressorManifest,
+  pdfMergerManifest,
+  pdfPageExtractorManifest,
+  docTextCleanerManifest,
+  wordCounterProManifest,
+  aiTextSummarizerManifest,
+  aiParagraphRewriterManifest,
+  ageCalculatorManifest,
+  bmiCalculatorManifest,
+  jsonFormatterManifest,
+  urlEncoderManifest,
+];
+
+const manifestByToolId = new Map(manifests.map((manifest) => [manifest.toolId, manifest]));
+
+export function getToolManifest(toolId: string): ToolManifest {
+  const manifest = manifestByToolId.get(toolId);
+  if (!manifest) {
+    return {
+      ...defaultManifest,
+      toolId,
+    };
+  }
+
+  return {
+    ...defaultManifest,
+    ...manifest,
+    schema: {
+      ...defaultManifest.schema,
+      ...manifest.schema,
+    },
+    presets: manifest.presets ?? [],
+    assistant: manifest.assistant ?? null,
+  };
+}
+

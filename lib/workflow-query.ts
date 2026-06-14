@@ -1,4 +1,4 @@
-import type { Tool } from '@/lib/mock-data';
+import type { Tool } from '@/lib/catalog';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 type QueryValue = string | string[] | undefined;

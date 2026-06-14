@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { categories, getToolsByCategory } from '@/lib/mock-data';
+import { categories, getToolsByCategory } from '@/lib/catalog';
 
 export function CategoriesSection() {
   return (

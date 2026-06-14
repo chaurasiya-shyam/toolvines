@@ -78,17 +78,19 @@ v0-project/
 │   ├── tool-card.tsx        # Tool card component
 │   └── sections/            # Homepage sections
 ├── lib/
-│   ├── mock-data.ts         # All data (tools, categories, FAQs)
+│   ├── catalog/             # Data, helpers, manifests, registry
 │   └── utils.ts             # Utility functions
 └── package.json             # Dependencies
 ```
 
 ## Key Files to Customize
 
-1. **`lib/mock-data.ts`** - Add, remove, or modify tools
-2. **`app/globals.css`** - Change colors and design tokens
-3. **`components/navbar.tsx`** - Customize navigation
-4. **`components/footer.tsx`** - Update footer links
+1. **`lib/catalog/data.ts`** - Add, remove, or modify tools/categories/FAQ entries
+2. **`lib/catalog/manifests/registry.ts`** - Register tool manifests
+3. **`lib/catalog/manifests/*.manifest.ts`** - Configure per-tool presets, assistant UI, and schema
+4. **`app/globals.css`** - Change colors and design tokens
+5. **`components/navbar.tsx`** - Customize navigation
+6. **`components/footer.tsx`** - Update footer links
 
 ## Build for Production
 
@@ -129,7 +131,7 @@ All colors can be customized in `app/globals.css`
 2. Try the search functionality
 3. Click tools to see detail pages
 4. Customize colors in `globals.css`
-5. Add your own tools to `lib/mock-data.ts`
+5. Add your own tools to `lib/catalog/data.ts` and create matching manifests
 6. Deploy to Vercel
 
 ## Documentation
@@ -165,6 +167,6 @@ For questions or issues:
 
 ---
 
-**Ready to customize?** Start by editing `lib/mock-data.ts` to add your own tools!
+**Ready to customize?** Start by editing `lib/catalog/data.ts` and `lib/catalog/manifests/` to add your own tools!
 
 Happy building! 🚀

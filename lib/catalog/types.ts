@@ -1,0 +1,67 @@
+import type { ToolPreset } from '@/lib/tool-types';
+
+export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility';
+
+export interface Tool {
+  id: string;
+  name: string;
+  description: string;
+  fullDescription: string;
+  categoryId: string;
+  category: string;
+  family: ToolFamily;
+  icon: string;
+  rating: number;
+  reviews: number;
+  featured?: boolean;
+  available?: boolean;
+  keywords: string[];
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+}
+
+export interface HomeFeature {
+  title: string;
+  description: string;
+  icon: 'zap' | 'shield' | 'gem' | 'smartphone' | 'sparkles' | 'support';
+  tone: string;
+}
+
+export interface HomeStep {
+  title: string;
+  description: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export type ToolAssistantUiConfig = {
+  title: string;
+  badgeText: string;
+  description: string;
+  placeholder: string;
+  hints: string[];
+  ctaLabel: string;
+};
+
+export type ToolSchemaConfig = {
+  applicationCategory?: string;
+  operatingSystem?: string;
+  price?: string;
+  priceCurrency?: string;
+  faqCount?: number;
+};
+
+export interface ToolManifest {
+  toolId: string;
+  presets?: ToolPreset[];
+  assistant?: ToolAssistantUiConfig | null;
+  schema?: ToolSchemaConfig;
+}

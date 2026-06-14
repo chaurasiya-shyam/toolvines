@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/routes'],
+        disallow: ['/api/'],
       },
     ],
     host: baseUrl,

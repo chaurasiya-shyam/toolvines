@@ -4,7 +4,6 @@ import { getSiteUrl } from '@/lib/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
-  const now = new Date();
 
   const staticRoutes = ['/', '/tools', '/categories', '/contact', '/privacy', '/terms'];
 
@@ -45,7 +44,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     return {
       url: `${baseUrl}${path}`,
-      lastModified: now,
       changeFrequency,
       priority,
     };

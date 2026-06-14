@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { categories, getToolsByCategory } from '@/lib/mock-data';
+import { categories, getToolsByCategory } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   title: 'Browse Tool Categories',

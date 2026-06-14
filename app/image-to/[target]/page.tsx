@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ToolPageView } from '@/components/tool-page-view';
-import { getToolById } from '@/lib/mock-data';
+import { getToolById } from '@/lib/catalog';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { popularImageTargetKbs } from '@/lib/seo-routes';
 
@@ -48,11 +48,22 @@ export async function generateMetadata({ params }: ImageToTargetPageProps): Prom
       title,
       description,
       url: canonical,
+      siteName: 'ToolVines',
       type: 'website',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: `${title} | ToolVines`,
+        },
+      ],
     },
     twitter: {
+      card: 'summary_large_image',
       title,
       description,
+      images: ['/og-image.png'],
     },
   };
 }

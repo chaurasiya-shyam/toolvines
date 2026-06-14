@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ToolPageView } from '@/components/tool-page-view';
-import { getToolById, tools } from '@/lib/mock-data';
+import { getToolById, tools } from '@/lib/catalog';
 import { getWorkflowConfigFromSearchParams } from '@/lib/workflow-query';
 
 interface ToolDetailPageProps {

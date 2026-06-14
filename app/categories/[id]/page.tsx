@@ -1,4 +1,4 @@
-import { categories, getToolsByCategory } from '@/lib/mock-data';
+import { categories, getToolsByCategory } from '@/lib/catalog';
 import { ToolCard } from '@/components/tool-card';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';

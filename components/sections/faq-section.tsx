@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
-import { faqs } from '@/lib/mock-data';
+import { faqs } from '@/lib/catalog';
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);

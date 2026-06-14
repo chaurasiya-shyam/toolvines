@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ToolPageView } from '@/components/tool-page-view';
-import { getToolById } from '@/lib/mock-data';
+import { getToolById } from '@/lib/catalog';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 export const metadata: Metadata = {
@@ -28,6 +28,7 @@ export const metadata: Metadata = {
     ],
   },
   twitter: {
+    card: 'summary_large_image',
     title: 'Resize Signature for SSC Online',
     description:
       'Open SSC signature resizer with 300x80 JPEG settings prefilled to prepare form-ready signature images quickly.',
