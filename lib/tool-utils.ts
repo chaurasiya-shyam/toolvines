@@ -1,3 +1,5 @@
+import { sanitizeDownloadFilename } from '@/lib/validation';
+
 export function formatBytes(bytes: number): string {
   if (bytes === 0) {
     return '0 B';
@@ -19,10 +21,15 @@ export function formatPercentChange(nextValue: number, previousValue: number): s
 }
 
 export function triggerDownload(blob: Blob, filename: string) {
+  if (!(blob instanceof Blob) || blob.size <= 0) {
+    throw new Error('Download data is empty. Please try again.');
+  }
+
+  const safeName = sanitizeDownloadFilename(filename, 'download.bin');
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = filename;
+  anchor.download = safeName;
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

@@ -6,6 +6,10 @@ import { dedicatedIntentRoutes, getPopularIntentRoutes } from '@/lib/seo-routes'
 export const metadata: Metadata = {
   title: 'Route Directory',
   description: 'Directory of popular tool URLs and intent pages for quick access.',
+  robots: {
+    index: false,
+    follow: true,
+  },
   alternates: {
     canonical: '/routes',
   },

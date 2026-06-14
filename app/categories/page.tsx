@@ -12,11 +12,22 @@ export const metadata: Metadata = {
     title: 'Browse Tool Categories',
     description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
     url: '/categories',
+    siteName: 'ToolVines',
     type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Browse ToolVines categories',
+      },
+    ],
   },
   twitter: {
+    card: 'summary_large_image',
     title: 'Browse Tool Categories',
     description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
+    images: ['/og-image.png'],
   },
 };
 
@@ -33,7 +44,7 @@ export default function CategoriesPage() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
-            <Link key={category.id} href={`/categories/${category.id}`}>
+            <Link key={category.id} href={`/categories/${category.id}`} className="group">
               <article className="group h-full rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)]">
                 <p className="mb-4 text-4xl">{category.icon}</p>
                 <p className="text-lg font-semibold text-slate-900 group-hover:text-indigo-700">

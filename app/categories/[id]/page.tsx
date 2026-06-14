@@ -3,8 +3,9 @@ import { ToolCard } from '@/components/tool-card';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
+import { getSiteUrl } from '@/lib/site-url';
 
-const SITE_URL = 'https://toolvines.com';
+const SITE_URL = getSiteUrl();
 
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
@@ -35,11 +36,22 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       title,
       description,
       url: canonical,
+      siteName: 'ToolVines',
       type: 'website',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: `${category.name} tools on ToolVines`,
+        },
+      ],
     },
     twitter: {
+      card: 'summary_large_image',
       title,
       description,
+      images: ['/og-image.png'],
     },
   };
 }

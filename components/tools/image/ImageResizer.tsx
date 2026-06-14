@@ -11,6 +11,8 @@ import { useImageProcessor } from '@/lib/hooks/useImageProcessor';
 import { formatBytes, formatPercentChange, triggerDownload } from '@/lib/tool-utils';
 import { useEffect, useState } from 'react';
 import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
+import { errorStatus, type UiStatus } from '@/lib/ui-status';
+import { clampInteger, IMAGE_LIMITS, parseIntegerInput, sanitizeDownloadFilename, validateImageProcessingOptions } from '@/lib/validation';
 
 type Props = {
   tool: Tool;
@@ -19,7 +21,7 @@ type Props = {
 };
 
 export default function ImageResizer({ tool, workflowConfig, onResultChange }: Props) {
-  const { readFile, processImage, loading } = useImageProcessor();
+  const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [output, setOutput] = useState('');
@@ -28,8 +30,11 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [origH, setOrigH] = useState(0);
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
+  const [widthInput, setWidthInput] = useState('');
+  const [heightInput, setHeightInput] = useState('');
   const [quality, setQuality] = useState(90);
   const [locked, setLocked] = useState(true);
+  const [status, setStatus] = useState<UiStatus>(null);
 
   const ratio = origW / Math.max(origH, 1);
 
@@ -39,54 +44,164 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       return;
     }
 
-    const image = await readFile(nextFile);
-    setFile(nextFile);
-    setPreview(image.src);
-    setOrigW(image.width);
-    setOrigH(image.height);
-    setWidth(workflowConfig?.width ?? image.width);
-    setHeight(workflowConfig?.height ?? image.height);
-    setQuality(workflowConfig?.quality ?? 90);
-    setOutput('');
-    setOutputBlob(null);
+    try {
+      clearError();
+      setStatus(null);
+      const image = await readFile(nextFile);
+      setFile(nextFile);
+      setPreview(image.src);
+      setOrigW(image.width);
+      setOrigH(image.height);
+      const nextWidth = clampInteger(workflowConfig?.width ?? image.width, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, image.width);
+      const nextHeight = clampInteger(workflowConfig?.height ?? image.height, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, image.height);
+      setWidth(nextWidth);
+      setHeight(nextHeight);
+      setWidthInput(String(nextWidth));
+      setHeightInput(String(nextHeight));
+      setQuality(clampInteger(workflowConfig?.quality ?? 90, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 90));
+      setOutput('');
+      setOutputBlob(null);
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : 'Could not read this image file.';
+      setStatus(errorStatus(message));
+      setFile(null);
+      setPreview('');
+      setOutput('');
+      setOutputBlob(null);
+      setWidthInput('');
+      setHeightInput('');
+      onResultChange?.(null);
+    }
   }
 
-  function onWidth(nextWidth: number) {
+  function commitWidth(rawValue: string) {
+    const { value, error } = parseIntegerInput(rawValue, {
+      label: 'Width',
+      min: IMAGE_LIMITS.minDimension,
+      max: IMAGE_LIMITS.maxDimension,
+    });
+
+    if (error || value === null) {
+      return { error: error ?? 'Width is invalid.', value: null as number | null };
+    }
+
+    const nextWidth = value;
     setWidth(nextWidth);
+    setWidthInput(String(nextWidth));
     if (locked) {
-      setHeight(Math.max(1, Math.round(nextWidth / ratio)));
+      const nextHeight = Math.max(1, Math.round(nextWidth / ratio));
+      setHeight(nextHeight);
+      setHeightInput(String(nextHeight));
     }
+    return { error: null, value: nextWidth };
   }
 
-  function onHeight(nextHeight: number) {
-    setHeight(nextHeight);
-    if (locked) {
-      setWidth(Math.max(1, Math.round(nextHeight * ratio)));
+  function commitHeight(rawValue: string) {
+    const { value, error } = parseIntegerInput(rawValue, {
+      label: 'Height',
+      min: IMAGE_LIMITS.minDimension,
+      max: IMAGE_LIMITS.maxDimension,
+    });
+
+    if (error || value === null) {
+      return { error: error ?? 'Height is invalid.', value: null as number | null };
     }
+
+    const nextHeight = value;
+    setHeight(nextHeight);
+    setHeightInput(String(nextHeight));
+    if (locked) {
+      const nextWidth = Math.max(1, Math.round(nextHeight * ratio));
+      setWidth(nextWidth);
+      setWidthInput(String(nextWidth));
+    }
+    return { error: null, value: nextHeight };
+  }
+
+  function onWidthBlur() {
+    if (!widthInput.trim()) {
+      setStatus(errorStatus('Width is required before resizing.'));
+      return;
+    }
+
+    const committed = commitWidth(widthInput);
+    if (committed.error) {
+      setStatus(errorStatus(committed.error));
+      return;
+    }
+
+    setStatus(null);
+  }
+
+  function onHeightBlur() {
+    if (!heightInput.trim()) {
+      setStatus(errorStatus('Height is required before resizing.'));
+      return;
+    }
+
+    const committed = commitHeight(heightInput);
+    if (committed.error) {
+      setStatus(errorStatus(committed.error));
+      return;
+    }
+
+    setStatus(null);
   }
 
   async function resizeImage() {
     if (!preview || !file) {
+      setStatus(errorStatus('Upload an image before resizing.'));
       return;
     }
 
-    const result = await processImage({
-      src: preview,
-      width,
-      height,
-      mimeType: file.type === 'image/png' ? 'image/png' : 'image/jpeg',
-      quality,
-    });
+    const widthResult = commitWidth(widthInput);
+    if (widthResult.error || widthResult.value === null) {
+      setStatus(errorStatus(widthResult.error ?? 'Width is invalid.'));
+      return;
+    }
 
-    setOutput(result.dataUrl);
-    setOutputBlob(result.blob);
+    const heightResult = commitHeight(heightInput);
+    if (heightResult.error || heightResult.value === null) {
+      setStatus(errorStatus(heightResult.error ?? 'Height is invalid.'));
+      return;
+    }
+
+    const nextWidth = widthResult.value;
+    const nextHeight = heightResult.value;
+
+    const optionsError = validateImageProcessingOptions(nextWidth, nextHeight, quality);
+    if (optionsError) {
+      setStatus(errorStatus(optionsError));
+      return;
+    }
+
+    try {
+      setStatus(null);
+      const result = await processImage({
+        src: preview,
+        width: nextWidth,
+        height: nextHeight,
+        mimeType: file.type === 'image/png' ? 'image/png' : 'image/jpeg',
+        quality,
+      });
+
+      setOutput(result.dataUrl);
+      setOutputBlob(result.blob);
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : 'Could not resize image. Please try again.';
+      setStatus(errorStatus(message));
+    }
   }
 
   function reset() {
+    clearError();
+    setStatus(null);
     setFile(null);
     setPreview('');
     setOutput('');
     setOutputBlob(null);
+    setWidthInput('');
+    setHeightInput('');
     onResultChange?.(null);
   }
 
@@ -141,20 +256,20 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Width (px)</label>
-                <input type="number" min={1} value={width} onChange={(event) => onWidth(Number(event.target.value))} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-semibold" />
+                <label className="tv-label">Width (px)</label>
+                <input type="text" inputMode="numeric" pattern="[0-9]*" value={widthInput} onChange={(event) => { setWidthInput(event.target.value); if (status?.type === 'error') setStatus(null); }} onBlur={onWidthBlur} className="tv-input font-semibold" />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Height (px)</label>
-                <input type="number" min={1} value={height} onChange={(event) => onHeight(Number(event.target.value))} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-semibold" />
+                <label className="tv-label">Height (px)</label>
+                <input type="text" inputMode="numeric" pattern="[0-9]*" value={heightInput} onChange={(event) => { setHeightInput(event.target.value); if (status?.type === 'error') setStatus(null); }} onBlur={onHeightBlur} className="tv-input font-semibold" />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Quality {quality}%</label>
-                <input type="range" min={10} max={100} value={quality} onChange={(event) => setQuality(Number(event.target.value))} className="w-full accent-indigo-600" />
+                <label className="tv-label">Quality {quality}%</label>
+                <input type="range" min={10} max={100} value={quality} onChange={(event) => { setQuality(Number(event.target.value)); if (status?.type === 'error') setStatus(null); }} className="mt-1 w-full accent-indigo-600" />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Aspect ratio</label>
-                <button type="button" onClick={() => setLocked(!locked)} className={`flex h-11 w-full items-center justify-center rounded-xl border text-sm font-semibold ${locked ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600'}`}>
+                <label className="tv-label">Aspect ratio</label>
+                <button type="button" onClick={() => { setLocked(!locked); if (status?.type === 'error') setStatus(null); }} className={`flex min-h-11 w-full items-center justify-center rounded-xl border text-sm font-semibold ${locked ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white text-slate-700'}`}>
                   {locked ? 'Locked' : 'Free'}
                 </button>
               </div>
@@ -162,9 +277,11 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
 
             <div className="mt-5 flex flex-wrap gap-3">
               <ActionBtn onClick={resizeImage} loading={loading} icon={<RefreshCw className="h-4 w-4" />}>Resize Image</ActionBtn>
-              {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, `${tool.id}-${width}x${height}.${file?.type === 'image/png' ? 'png' : 'jpg'}`)} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
+              {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${width}x${height}.${file?.type === 'image/png' ? 'png' : 'jpg'}`, `${tool.id}.jpg`))} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
               <ActionBtn variant="ghost" onClick={reset}>Start over</ActionBtn>
             </div>
+            {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
+            {processorError && !status ? <div className="mt-4"><StatusBadge type="error">{processorError}</StatusBadge></div> : null}
             {outputBlob ? <div className="mt-4"><StatusBadge type="success">Image resized to {width}×{height}px.</StatusBadge></div> : null}
           </div>
         </>

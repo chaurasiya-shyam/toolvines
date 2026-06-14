@@ -24,6 +24,7 @@ declare global {
 }
 
 const PDF_LIB_SRC = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+const PDF_LOAD_TIMEOUT_MS = 15000;
 
 export function usePdfLib() {
   const [loading, setLoading] = useState(false);
@@ -39,18 +40,27 @@ export function usePdfLib() {
 
     try {
       await new Promise<void>((resolve, reject) => {
+        const timeoutId = window.setTimeout(() => {
+          reject(new Error('Loading PDF tools timed out. Check your connection and try again.'));
+        }, PDF_LOAD_TIMEOUT_MS);
+
+        function done(callback: () => void) {
+          window.clearTimeout(timeoutId);
+          callback();
+        }
+
         const existing = document.querySelector(`script[src="${PDF_LIB_SRC}"]`) as HTMLScriptElement | null;
 
         if (existing) {
-          existing.addEventListener('load', () => resolve(), { once: true });
-          existing.addEventListener('error', () => reject(new Error('Failed to load pdf-lib')), { once: true });
+          existing.addEventListener('load', () => done(resolve), { once: true });
+          existing.addEventListener('error', () => done(() => reject(new Error('Failed to load PDF tools.'))), { once: true });
           return;
         }
 
         const script = document.createElement('script');
         script.src = PDF_LIB_SRC;
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error('Failed to load pdf-lib'));
+        script.onload = () => done(resolve);
+        script.onerror = () => done(() => reject(new Error('Failed to load PDF tools.')));
         document.head.appendChild(script);
       });
 

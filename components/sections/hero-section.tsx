@@ -16,11 +16,11 @@ export function HeroSection() {
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto mb-12">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-600" />
               <input
                 type="text"
                 placeholder="Search for tools..."
-                className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-lg"
+                className="tv-input h-14 bg-white pl-12 text-base shadow-lg"
               />
             </div>
           </div>

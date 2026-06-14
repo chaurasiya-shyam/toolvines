@@ -1,12 +1,20 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="tvGradient" x1="24" y1="20" x2="156" y2="160" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4F46E5" />
-      <stop offset="0.55" stop-color="#6366F1" />
-      <stop offset="1" stop-color="#06B6D4" />
+    <linearGradient id="tvBg" x1="52" y1="52" x2="460" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E3A8A" />
+      <stop offset="1" stop-color="#1D4ED8" />
     </linearGradient>
   </defs>
-  <rect x="18" y="18" width="144" height="144" rx="28" fill="url(#tvGradient)" />
-  <path d="M52 60H128V76H98V124H82V76H52V60Z" fill="white" />
-  <path d="M100 60H118L132 95L146 60H162L139 124H125L100 60Z" fill="white" />
+
+  <rect x="36" y="36" width="440" height="440" rx="112" fill="url(#tvBg)" />
+
+  <path
+    d="M96 166C96 153.85 105.85 144 118 144H292C304.15 144 314 153.85 314 166C314 178.15 304.15 188 292 188H228V356C228 368.15 218.15 378 206 378C193.85 378 184 368.15 184 356V188H118C105.85 188 96 178.15 96 166Z"
+    fill="#A5B4FC"
+  />
+
+  <path
+    d="M220 271C229.45 261.55 244.76 261.55 254.21 271L292 308.8L382.84 196.53C391.02 186.43 405.97 184.88 416.07 193.06C426.17 201.24 427.72 216.18 419.54 226.29L311.56 359.7C307.32 364.95 301.03 368.15 294.32 368.53C287.62 368.91 281 366.45 276.21 361.72L220 305.21C210.55 295.76 210.55 280.45 220 271Z"
+    fill="#22C55E"
+  />
 </svg>

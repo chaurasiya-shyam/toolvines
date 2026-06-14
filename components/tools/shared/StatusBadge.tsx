@@ -13,5 +13,14 @@ export function StatusBadge({ type, children }: { type: 'success' | 'error' | 'i
     info: <ZapIcon className="h-4 w-4 shrink-0" />,
   };
 
-  return <div className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${styles[type]}`}>{icons[type]}{children}</div>;
+  return (
+    <div
+      role={type === 'error' ? 'alert' : 'status'}
+      aria-live={type === 'error' ? 'assertive' : 'polite'}
+      className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${styles[type]}`}
+    >
+      {icons[type]}
+      {children}
+    </div>
+  );
 }

@@ -8,24 +8,53 @@ import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
+import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
+import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 
 export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   void _tool;
   const [files, setFiles] = useState<PdfFileItem[]>([]);
   const [outputName, setOutputName] = useState('merged-document.pdf');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<UiStatus>(null);
   const dragItem = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
 
-  function onFiles(newFiles: File[]) {
-    const pdfs = newFiles.filter((file) => file.type === 'application/pdf');
-    setFiles((previous) => [...previous, ...pdfs.map((file) => ({ id: `${file.name}-${Date.now()}-${Math.random()}`, file }))]);
-    setStatus('');
+  async function onFiles(newFiles: File[]) {
+    if (newFiles.length === 0) {
+      return;
+    }
+
+    const validFiles: File[] = [];
+    for (const candidate of newFiles) {
+      const validationError = await validatePdfFile(candidate);
+      if (validationError) {
+        setStatus(errorStatus(`${candidate.name}: ${validationError}`));
+        continue;
+      }
+      validFiles.push(candidate);
+    }
+
+    if (validFiles.length === 0) {
+      return;
+    }
+
+    setFiles((previous) => {
+      const merged = [...previous, ...validFiles.map((file) => ({ id: `${file.name}-${Date.now()}-${Math.random()}`, file }))];
+      if (merged.length > PDF_LIMITS.maxFilesInMerge) {
+        setStatus(errorStatus(`You can merge up to ${PDF_LIMITS.maxFilesInMerge} PDFs at once.`));
+        return merged.slice(0, PDF_LIMITS.maxFilesInMerge);
+      }
+      setStatus(null);
+      return merged;
+    });
   }
 
   function remove(id: string) {
+    if (status?.type === 'error') {
+      setStatus(null);
+    }
     setFiles((previous) => previous.filter((entry) => entry.id !== id));
   }
 
@@ -48,12 +77,23 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   }
 
   async function merge() {
+    if (loading) {
+      return;
+    }
+
     if (files.length < 2) {
-      setStatus('Add at least 2 PDFs to merge.');
+      setStatus(errorStatus('Add at least 2 PDFs to merge.'));
+      return;
+    }
+
+    const totalInputBytes = files.reduce((sum, entry) => sum + entry.file.size, 0);
+    if (totalInputBytes > PDF_LIMITS.maxTotalBytesInMerge) {
+      setStatus(errorStatus(`Combined PDF size must be under ${Math.round(PDF_LIMITS.maxTotalBytesInMerge / (1024 * 1024))}MB.`));
       return;
     }
 
     try {
+      setStatus(null);
       const pdfLib = await loadPdfLib();
       const merged = await pdfLib.PDFDocument.create();
 
@@ -65,11 +105,12 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
       }
 
       const bytes = await merged.save();
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), outputName);
-      setStatus(`Merged ${files.length} PDFs into ${outputName}.`);
+      const safeName = sanitizeDownloadFilename(outputName, 'merged-document.pdf');
+      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), safeName);
+      setStatus(successStatus(`Merged ${files.length} PDFs into ${safeName}.`));
     } catch (caughtError) {
-      const message = caughtError instanceof Error ? caughtError.message : 'Merge failed';
-      setStatus(message);
+      const message = caughtError instanceof Error ? caughtError.message : 'Merge failed.';
+      setStatus(errorStatus(message));
     }
   }
 
@@ -85,7 +126,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               <p className="text-sm font-semibold text-slate-700">{files.length} files queued</p>
               <p className="text-xs text-slate-500">Total: {formatBytes(totalSize)}</p>
             </div>
-            <button type="button" onClick={() => setFiles([])} className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setFiles([]); setStatus(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
           </div>
 
           <ul className="space-y-2">
@@ -97,22 +138,22 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                   <p className="truncate text-sm font-medium text-slate-700">{entry.file.name}</p>
                   <p className="text-xs text-slate-500">{formatBytes(entry.file.size)}</p>
                 </div>
-                <button type="button" onClick={() => remove(entry.id)} className="rounded-lg p-1 text-slate-400 hover:text-red-500"><X className="h-4 w-4" /></button>
+                <button type="button" onClick={() => remove(entry.id)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent hover:text-red-500"><X className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
 
           <div className="mt-4">
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Output filename</label>
-            <input type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" />
+            <label className="tv-label">Output filename</label>
+            <input type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
           </div>
 
           <div className="mt-4 flex flex-wrap gap-3">
             <ActionBtn onClick={merge} loading={loading} disabled={files.length < 2} icon={<ZapIcon className="h-4 w-4" />}>Merge PDFs</ActionBtn>
-            <ActionBtn variant="ghost" icon={<Plus className="h-4 w-4" />}>Add more</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => setStatus(infoStatus('Use the drop zone above to add more PDF files.'))} icon={<Plus className="h-4 w-4" />}>Add more</ActionBtn>
           </div>
 
-          {status ? <div className="mt-4"><StatusBadge type={status.startsWith('Merged') ? 'success' : 'error'}>{status}</StatusBadge></div> : null}
+          {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
         </div>
       ) : null}

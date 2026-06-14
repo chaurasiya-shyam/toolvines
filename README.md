@@ -155,7 +155,7 @@ Inspect page source or browser devtools and verify:
 - title is correct per page
 - canonical link is correct
 - Open Graph metadata is present
-- icon.svg is used as favicon
+- favicon.ico is used as favicon
 - Organization JSON-LD is present
 - WebSite JSON-LD is present
 
