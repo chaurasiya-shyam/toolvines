@@ -175,6 +175,15 @@ function parseDimension(value: string, label: string): number {
   return parsed;
 }
 
+function parseOptionalDimension(value: string, label: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  return parseDimension(trimmed, label);
+}
+
 function parseRatio(mode: RatioMode, custom: string): number | null {
   if (mode === 'original') {
     return null;
@@ -222,11 +231,19 @@ function computeOutputSize(
     return { width: sourceWidth, height: sourceHeight };
   }
 
-  const maxWidth = parseDimension(options.maxWidth, 'Max width');
-  const maxHeight = parseDimension(options.maxHeight, 'Max height');
+  const maxWidth = parseOptionalDimension(options.maxWidth, 'Max width');
+  const maxHeight = parseOptionalDimension(options.maxHeight, 'Max height');
   const ratio = parseRatio(options.ratioMode, options.customRatio);
 
+  if (!ratio && maxWidth === null && maxHeight === null) {
+    return { width: sourceWidth, height: sourceHeight };
+  }
+
   if (ratio) {
+    if (maxWidth === null || maxHeight === null) {
+      throw new Error('For ratio resize, provide both max width and max height.');
+    }
+
     let width = maxWidth;
     let height = Math.round(width / ratio);
 
@@ -241,8 +258,11 @@ function computeOutputSize(
     };
   }
 
+  const widthLimit = maxWidth ?? sourceWidth;
+  const heightLimit = maxHeight ?? sourceHeight;
+
   if (options.lockAspect) {
-    const scale = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight, 1);
+    const scale = Math.min(widthLimit / sourceWidth, heightLimit / sourceHeight, 1);
     return {
       width: Math.max(1, Math.round(sourceWidth * scale)),
       height: Math.max(1, Math.round(sourceHeight * scale)),
@@ -250,8 +270,8 @@ function computeOutputSize(
   }
 
   return {
-    width: Math.min(sourceWidth, maxWidth),
-    height: Math.min(sourceHeight, maxHeight),
+    width: Math.min(sourceWidth, widthLimit),
+    height: Math.min(sourceHeight, heightLimit),
   };
 }
 
@@ -273,16 +293,16 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 92, 5, 100, 92));
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>('white');
   const [customBackground, setCustomBackground] = useState('#FFFFFF');
-  const [enforceSizeRange, setEnforceSizeRange] = useState(false);
+  const [enforceSizeRange, setEnforceSizeRange] = useState(true);
   const [minOutputKb, setMinOutputKb] = useState('');
-  const [maxOutputKb, setMaxOutputKb] = useState('100');
+  const [maxOutputKb, setMaxOutputKb] = useState('');
   const [strictSizeLimit, setStrictSizeLimit] = useState(false);
-  const [resizeEnabled, setResizeEnabled] = useState(false);
-  const [maxWidthInput, setMaxWidthInput] = useState('1920');
-  const [maxHeightInput, setMaxHeightInput] = useState('1920');
+  const [resizeEnabled, setResizeEnabled] = useState(true);
+  const [maxWidthInput, setMaxWidthInput] = useState('');
+  const [maxHeightInput, setMaxHeightInput] = useState('');
   const [lockAspect, setLockAspect] = useState(true);
   const [ratioMode, setRatioMode] = useState<RatioMode>('original');
-  const [customRatio, setCustomRatio] = useState('1:1');
+  const [customRatio, setCustomRatio] = useState('');
   const [status, setStatus] = useState<UiStatus>(null);
   const [running, setRunning] = useState(false);
 
@@ -684,7 +704,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                     value={minOutputKb}
                     onChange={(event) => setMinOutputKb(event.target.value)}
                     className="tv-input"
-                    placeholder="Optional"
+                    placeholder="e.g. 80"
                     disabled={!enforceSizeRange}
                   />
                 </div>
@@ -696,7 +716,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                     value={maxOutputKb}
                     onChange={(event) => setMaxOutputKb(event.target.value)}
                     className="tv-input"
-                    placeholder="100"
+                    placeholder="e.g. 100"
                     disabled={!enforceSizeRange}
                   />
                 </div>
@@ -742,6 +762,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                     value={maxWidthInput}
                     onChange={(event) => setMaxWidthInput(event.target.value)}
                     className="tv-input"
+                    placeholder="e.g. 1920"
                     disabled={!resizeEnabled}
                   />
                 </div>
@@ -753,6 +774,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                     value={maxHeightInput}
                     onChange={(event) => setMaxHeightInput(event.target.value)}
                     className="tv-input"
+                    placeholder="e.g. 1080"
                     disabled={!resizeEnabled}
                   />
                 </div>
@@ -778,7 +800,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                     value={customRatio}
                     onChange={(event) => setCustomRatio(event.target.value)}
                     className="tv-input"
-                    placeholder="3:2"
+                    placeholder="e.g. 3:2"
                     disabled={!resizeEnabled || ratioMode !== 'custom'}
                   />
                 </div>
