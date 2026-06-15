@@ -38,3 +38,4 @@
 - `npm run validate-tools` checks catalog, routes, manifests, renderers, and metadata basics.
 - `npm run audit-tools` prints catalog health.
 - `npm run audit-seo` prints SEO quality findings.
+- `npm run audit-recommendation-ctr -- <events-file>` reports recommendation CTR by section and rank from analytics exports.

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ToolPageView } from '@/components/tool-page-view';
 import { getToolById } from '@/lib/catalog';
-import { buildIntentRouteMetadata } from '@/lib/seo/metadata';
+import { buildIntentRouteMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { popularImageTargetKbs } from '@/lib/seo-routes';
 
@@ -29,9 +29,7 @@ export async function generateMetadata({ params }: ImageToTargetPageProps): Prom
   const value = parseTarget(target);
 
   if (!value) {
-    return {
-      title: 'Image Compressor',
-    };
+    return buildNotFoundMetadata('Image Compressor', 'The requested image target page is unavailable on ToolVines.');
   }
 
   const targetLabel = `${value}KB`;

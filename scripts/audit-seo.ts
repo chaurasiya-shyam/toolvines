@@ -8,6 +8,13 @@ type SeoIssue = {
   detail: string;
 };
 
+type SeoScoreCard = {
+  toolCoverageScore: number;
+  categoryCoverageScore: number;
+  intentCoverageScore: number;
+  overallScore: number;
+};
+
 function findDuplicates(values: string[]) {
   const counts = new Map<string, number>();
   for (const value of values) {
@@ -21,6 +28,60 @@ function findDuplicates(values: string[]) {
 
 function hasWeakKeyword(keyword: string) {
   return keyword.trim().length < 3 || /^tool|online|free$/i.test(keyword.trim());
+}
+
+function clampScore(value: number) {
+  if (value < 0) {
+    return 0;
+  }
+
+  if (value > 100) {
+    return 100;
+  }
+
+  return Math.round(value);
+}
+
+function calculateScore(totalChecks: number, failedChecks: number) {
+  if (totalChecks <= 0) {
+    return 100;
+  }
+
+  return clampScore(((totalChecks - failedChecks) / totalChecks) * 100);
+}
+
+function calculateScoreCard(issues: SeoIssue[]) {
+  const toolIssueCodes = new Set([
+    'title-length',
+    'description-length',
+    'missing-keywords',
+    'keyword-quality',
+    'missing-canonical',
+    'duplicate-titles',
+    'duplicate-descriptions',
+  ]);
+  const categoryIssueCodes = new Set(['missing-category-seo', 'missing-category-faq', 'weak-category-seo']);
+  const intentIssueCodes = new Set(['intent-title-length', 'intent-description-length']);
+
+  const toolIssueCount = issues.filter((issue) => toolIssueCodes.has(issue.code)).length;
+  const categoryIssueCount = issues.filter((issue) => categoryIssueCodes.has(issue.code)).length;
+  const intentIssueCount = issues.filter((issue) => intentIssueCodes.has(issue.code)).length;
+
+  const toolChecks = tools.length * 4 + 2;
+  const categoryChecks = categories.length * 3;
+  const intentChecks = intentLandingTemplates.length * 2;
+
+  const toolCoverageScore = calculateScore(toolChecks, toolIssueCount);
+  const categoryCoverageScore = calculateScore(categoryChecks, categoryIssueCount);
+  const intentCoverageScore = calculateScore(intentChecks, intentIssueCount);
+  const overallScore = clampScore(toolCoverageScore * 0.5 + categoryCoverageScore * 0.3 + intentCoverageScore * 0.2);
+
+  return {
+    toolCoverageScore,
+    categoryCoverageScore,
+    intentCoverageScore,
+    overallScore,
+  } satisfies SeoScoreCard;
 }
 
 function auditSeo() {
@@ -84,6 +145,13 @@ function auditSeo() {
       continue;
     }
 
+    if (seoContent.intro.trim().length < 60 || seoContent.seoDescription.trim().length < 80) {
+      issues.push({
+        code: 'weak-category-seo',
+        detail: `${category.id}: intro/seoDescription are too short for strong category SEO context`,
+      });
+    }
+
     if (!seoContent.faq || seoContent.faq.length === 0) {
       issues.push({ code: 'missing-category-faq', detail: `${category.id}: missing category FAQ content` });
     }
@@ -103,9 +171,16 @@ function auditSeo() {
   for (const issue of issues) {
     counts.set(issue.code, (counts.get(issue.code) ?? 0) + 1);
   }
+  const scoreCard = calculateScoreCard(issues);
 
   console.log('SEO Audit');
   console.log('========');
+  console.log('Quality scorecard:');
+  console.log(`- Overall: ${scoreCard.overallScore}/100`);
+  console.log(`- Tool coverage: ${scoreCard.toolCoverageScore}/100`);
+  console.log(`- Category coverage: ${scoreCard.categoryCoverageScore}/100`);
+  console.log(`- Intent coverage: ${scoreCard.intentCoverageScore}/100`);
+
   if (issues.length === 0) {
     console.log('No actionable SEO issues detected.');
     return;

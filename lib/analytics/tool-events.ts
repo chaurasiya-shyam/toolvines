@@ -1,4 +1,4 @@
-type ToolEventType = 'tool_viewed' | 'tool_started' | 'tool_completed' | 'tool_failed';
+type ToolEventType = 'tool_viewed' | 'tool_started' | 'tool_completed' | 'tool_failed' | 'tool_recommendation_clicked';
 
 type ToolEventPayload = {
   toolId: string;
@@ -6,6 +6,9 @@ type ToolEventPayload = {
   family: string;
   source?: string;
   status?: 'success' | 'error';
+  recommendationSection?: string;
+  recommendedToolId?: string;
+  recommendationRank?: number;
 };
 
 function pushToDataLayer(event: string, payload: Record<string, unknown>) {
@@ -25,6 +28,9 @@ export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
     family: payload.family,
     source: payload.source ?? 'tool-page',
     status: payload.status,
+    recommendation_section: payload.recommendationSection,
+    recommended_tool_id: payload.recommendedToolId,
+    recommendation_rank: payload.recommendationRank,
     timestamp: Date.now(),
   };
 

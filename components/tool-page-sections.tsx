@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
+import { trackToolEvent } from '@/lib/analytics/tool-events';
 
 function seoParagraph(tool: Tool) {
   return `${tool.name} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
@@ -77,17 +80,28 @@ export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; h
   );
 }
 
-export function ToolLinkSection({ title, items }: { title: string; items: Tool[] }) {
+export function ToolLinkSection({ sectionId, sourceTool, title, items }: { sectionId: string; sourceTool: Tool; title: string; items: Tool[] }) {
   return (
     <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {items.length === 0 ? <p className="text-sm text-slate-600">No additional tools found yet.</p> : null}
-        {items.map((linkedTool) => (
+        {items.map((linkedTool, index) => (
           <Link
             key={`${title}-${linkedTool.id}`}
             href={`/tools/${linkedTool.id}`}
             className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50"
+            onClick={() => {
+              trackToolEvent('tool_recommendation_clicked', {
+                toolId: sourceTool.id,
+                categoryId: sourceTool.categoryId,
+                family: sourceTool.family,
+                source: 'tool-page-recommendations',
+                recommendationSection: sectionId,
+                recommendedToolId: linkedTool.id,
+                recommendationRank: index + 1,
+              });
+            }}
           >
             <p className="text-2xl" aria-hidden>{linkedTool.icon}</p>
             <p className="mt-2 font-semibold text-slate-900">{linkedTool.name}</p>

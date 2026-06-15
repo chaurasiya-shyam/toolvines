@@ -7,6 +7,8 @@ interface TopLevelToolPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
+export const dynamicParams = false;
+
 function toQueryString(searchParams?: Record<string, string | string[] | undefined>) {
   if (!searchParams) {
     return '';

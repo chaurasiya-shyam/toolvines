@@ -1,0 +1,141 @@
+import { spawn } from 'node:child_process';
+import process from 'node:process';
+
+const PORT = 3210;
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+
+function assert(condition: unknown, message: string) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+async function waitForServer(url: string, attempts = 50) {
+  for (let index = 0; index < attempts; index += 1) {
+    try {
+      const response = await fetch(url);
+      if (response.ok || response.status === 404) {
+        return;
+      }
+    } catch {
+      // keep retrying until the server is ready
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+
+  throw new Error('Timed out waiting for the production server to start.');
+}
+
+function extractCanonical(html: string) {
+  return html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] ?? null;
+}
+
+function canonicalEndsWith(html: string, path: string) {
+  const canonical = extractCanonical(html);
+  return Boolean(canonical && canonical.endsWith(path));
+}
+
+function extractTitle(html: string) {
+  return html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? null;
+}
+
+function hasMetaRobotsNoindex(html: string) {
+  return /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html);
+}
+
+function hasNotFoundBody(html: string) {
+  return html.includes('This page could not be found') || html.includes('<h1>404</h1>') || html.includes('>404<');
+}
+
+function hasSchemaType(html: string, schemaType: string) {
+  const normalized = html.replace(/\s+/g, ' ');
+  return normalized.includes(`\"@type\":\"${schemaType}\"`) || normalized.includes(`"@type":"${schemaType}"`);
+}
+
+function countSectionLinks(html: string, heading: string) {
+  const normalized = html.replace(/\s+/g, ' ');
+  const sectionMatch = normalized.match(new RegExp(`<h2[^>]*>${heading}<\\/h2>(.*?)<\\/section>`, 'i'));
+  if (!sectionMatch || !sectionMatch[1]) {
+    return 0;
+  }
+
+  const links = [...sectionMatch[1].matchAll(/href="\/tools\/([^"]+)"/g)].map((match) => match[1]);
+  return new Set(links).size;
+}
+
+async function fetchHtml(path: string) {
+  const response = await fetch(`${BASE_URL}${path}`);
+  const html = await response.text();
+  return { response, html };
+}
+
+async function main() {
+  const server = spawn('npm', ['run', 'start', '--', '--port', String(PORT)], {
+    cwd: process.cwd(),
+    shell: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  let capturedStdErr = '';
+  server.stderr.on('data', (chunk) => {
+    capturedStdErr += chunk.toString();
+  });
+
+  try {
+    await waitForServer(`${BASE_URL}/tools/image-resizer`);
+
+    const toolPage = await fetchHtml('/tools/image-resizer');
+    assert(toolPage.response.status === 200, 'Tool page should return 200.');
+    assert(canonicalEndsWith(toolPage.html, '/tools/image-resizer'), 'Tool page canonical tag mismatch.');
+    assert(extractTitle(toolPage.html)?.includes('Image Resizer'), 'Tool page title mismatch.');
+    assert(hasSchemaType(toolPage.html, 'FAQPage'), 'Tool page should render FAQ schema.');
+    assert(hasSchemaType(toolPage.html, 'BreadcrumbList'), 'Tool page should render breadcrumb schema.');
+    assert(hasSchemaType(toolPage.html, 'SoftwareApplication'), 'Tool page should render SoftwareApplication schema.');
+    assert(countSectionLinks(toolPage.html, 'Related Tools') <= 6, 'Related Tools section should stay bounded.');
+    assert(countSectionLinks(toolPage.html, 'Same Category Tools') <= 6, 'Same Category Tools section should stay bounded.');
+
+    const categoryPage = await fetchHtml('/categories/image-tools');
+    assert(categoryPage.response.status === 200, 'Category page should return 200.');
+    assert(canonicalEndsWith(categoryPage.html, '/categories/image-tools'), 'Category page canonical tag mismatch.');
+    assert(hasSchemaType(categoryPage.html, 'CollectionPage'), 'Category page should render CollectionPage schema.');
+    assert(hasSchemaType(categoryPage.html, 'FAQPage'), 'Category page should render FAQ schema.');
+    assert(hasSchemaType(categoryPage.html, 'BreadcrumbList'), 'Category page should render breadcrumb schema.');
+
+    const intentPage = await fetchHtml('/image-to/50kb');
+    assert(intentPage.response.status === 200, 'Intent page should return 200.');
+    assert(canonicalEndsWith(intentPage.html, '/image-to/50kb'), 'Intent page canonical tag mismatch.');
+
+    const missingToolPage = await fetchHtml('/tools/__missing-tool__');
+    assert(
+      missingToolPage.response.status === 404 || hasNotFoundBody(missingToolPage.html) || hasMetaRobotsNoindex(missingToolPage.html),
+      'Missing tool page should render as a not found or noindex page.',
+    );
+
+    const invalidImageTargetPage = await fetchHtml('/image-to/0kb');
+    assert(
+      invalidImageTargetPage.response.status === 404 || hasNotFoundBody(invalidImageTargetPage.html) || hasMetaRobotsNoindex(invalidImageTargetPage.html),
+      'Invalid image target page should render as a not found or noindex page.',
+    );
+
+    const missingCategoryPage = await fetchHtml('/categories/__missing-category__');
+    assert(
+      missingCategoryPage.response.status === 404 || hasNotFoundBody(missingCategoryPage.html) || hasMetaRobotsNoindex(missingCategoryPage.html),
+      'Missing category page should render as a not found or noindex page.',
+    );
+
+    console.log('Rendered SEO smoke checks passed.');
+    console.log(`- base URL: ${BASE_URL}`);
+  } finally {
+    server.kill();
+    if (capturedStdErr.trim()) {
+      process.stderr.write(`${capturedStdErr.trim()}\n`);
+    }
+  }
+}
+
+main().catch((error) => {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`seo-render-smoke failed: ${message}`);
+  process.exitCode = 1;
+});

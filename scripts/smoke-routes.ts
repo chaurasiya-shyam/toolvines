@@ -18,6 +18,7 @@ async function main() {
 
   const toolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: firstTool.id }) });
   assert(toolMetadata.alternates?.canonical === `/tools/${firstTool.id}`, 'Tool canonical metadata mismatch.');
+  assert(toolMetadata.openGraph?.url?.toString().endsWith(`/tools/${firstTool.id}`), 'Tool Open Graph URL mismatch.');
 
   const unknownToolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: '__missing-tool__' }) });
   assert(unknownToolMetadata.title === 'Tool Not Found', 'Unknown tool metadata should return Tool Not Found.');
@@ -33,6 +34,10 @@ async function main() {
   assert(firstCategory, 'No category available for smoke test.');
   const categoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: firstCategory.id }) });
   assert(categoryMetadata.alternates?.canonical === `/categories/${firstCategory.id}`, 'Category canonical metadata mismatch.');
+  assert(categoryMetadata.openGraph?.url?.toString().endsWith(`/categories/${firstCategory.id}`), 'Category Open Graph URL mismatch.');
+  const unknownCategoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: '__missing-category__' }) });
+  assert(unknownCategoryMetadata.title === 'Category Not Found', 'Unknown category metadata should return Category Not Found.');
+  assert(typeof unknownCategoryMetadata.robots === 'object' && unknownCategoryMetadata.robots?.index === false, 'Unknown category metadata should be noindex.');
   assert(generateCategoryParams().length === categories.length, 'Category static params should match category count.');
 
   const imageTargetParams = generateImageTargetParams();
@@ -40,6 +45,9 @@ async function main() {
   assert(firstTarget, 'No image target params available for smoke test.');
   const imageTargetMetadata = await generateImageTargetMetadata({ params: Promise.resolve({ target: firstTarget }) });
   assert(imageTargetMetadata.alternates?.canonical === `/image-to/${firstTarget}`, 'Image target canonical metadata mismatch.');
+  assert(imageTargetMetadata.openGraph?.url?.toString().endsWith(`/image-to/${firstTarget}`), 'Image target Open Graph URL mismatch.');
+  const invalidImageTargetMetadata = await generateImageTargetMetadata({ params: Promise.resolve({ target: '0kb' }) });
+  assert(typeof invalidImageTargetMetadata.robots === 'object' && invalidImageTargetMetadata.robots?.index === false, 'Invalid image target metadata should be noindex.');
   console.log('Route smoke checks passed.');
   console.log(`- accessible tools: ${accessibleTools.length}`);
   console.log(`- categories: ${categories.length}`);

@@ -18,7 +18,9 @@
     "create-tool": "tsx scripts/create-tool.ts",
     "audit-tools": "tsx scripts/audit-tools.ts",
     "audit-seo": "tsx scripts/audit-seo.ts",
-    "smoke-routes": "tsx scripts/smoke-routes.ts"
+    "audit-recommendation-ctr": "tsx scripts/audit-recommendation-ctr.ts",
+    "smoke-routes": "tsx scripts/smoke-routes.ts",
+    "seo-render-smoke": "tsx scripts/seo-render-smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

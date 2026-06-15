@@ -11,6 +11,8 @@ interface ToolDetailPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: ToolDetailPageProps): Promise<Metadata> {
   const { id } = await params;
   const tool = getToolById(id);

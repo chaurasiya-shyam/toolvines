@@ -46,12 +46,18 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
         <ToolHowToSection toolName={tool.name} howToSteps={howToSteps} />
 
         {[
-          { title: 'Related Tools', items: linkingSections.relatedTools },
-          { title: 'Similar Tools', items: linkingSections.similarTools },
-          { title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
-          { title: 'Users Also Use', items: linkingSections.usersAlsoUse },
+          { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
+          { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
+          { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
+          { id: 'users-also-use', title: 'Users Also Use', items: linkingSections.usersAlsoUse },
         ].map((section) => (
-          <ToolLinkSection key={section.title} title={section.title} items={section.items} />
+          <ToolLinkSection
+            key={section.id}
+            sectionId={section.id}
+            sourceTool={tool}
+            title={section.title}
+            items={section.items}
+          />
         ))}
 
         <ToolAboutSection tool={tool} />
