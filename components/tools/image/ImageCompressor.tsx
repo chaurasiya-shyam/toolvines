@@ -585,7 +585,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   }, [doneCount, format, items.length, maxUnit, maxValue, mode, onResultChange, percentageValue, quality, rangeMaxValue, rangeMinValue, rangeUnit, reductionPercent, targetUnit, targetValue, tool.name, totalAfter, totalBefore, workflowConfig]);
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 w-full max-w-full space-y-5">
       {!items.length ? (
         <DropZone
           accept="image/png,image/jpeg,image/webp"
@@ -597,64 +597,60 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
         />
       ) : (
         <>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-sm font-semibold text-slate-900">Compression modes</h3>
               <p className="text-xs text-slate-500">Optimized for form uploads, exam portals, and document size limits.</p>
             </div>
             {workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format ? (
-              <p className="mt-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <p className="mt-3 inline-flex max-w-full flex-wrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Preset active: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : '-'}
                 {workflowConfig?.quality ? ` | quality ${workflowConfig.quality}%` : ''}
                 {workflowConfig?.format ? ` | ${workflowConfig.format.toUpperCase()}` : ''}
               </p>
             ) : null}
-            <div className="tv-scroll-x mt-3 pb-1">
-              <div className="flex gap-2">
-                {(Object.keys(MODE_LABELS) as CompressionMode[]).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => {
-                      setMode(value);
-                      if (status?.type === 'error') {
-                        setStatus(null);
-                      }
-                    }}
-                    className={`min-h-11 min-w-40 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                      mode === value
-                        ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                    }`}
-                  >
-                    {MODE_LABELS[value]}
-                  </button>
-                ))}
-              </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(Object.keys(MODE_LABELS) as CompressionMode[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setMode(value);
+                    if (status?.type === 'error') {
+                      setStatus(null);
+                    }
+                  }}
+                  className={`min-h-11 min-w-0 flex-1 basis-full rounded-xl border px-3 py-2 text-xs font-semibold sm:basis-[calc(50%-0.25rem)] lg:min-w-40 lg:flex-none ${
+                    mode === value
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                      : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                  }`}
+                >
+                  {MODE_LABELS[value]}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
+              <div className="min-w-0">
                 <label className="tv-label">Output format</label>
-                <div className="tv-scroll-x pb-1">
-                  <div className="flex gap-2">
-                    {(['jpeg', 'png', 'webp'] as const).map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setFormat(value)}
-                        className={`min-h-11 min-w-24 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase ${
-                          format === value
-                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                            : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                        }`}
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  {(['jpeg', 'png', 'webp'] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setFormat(value)}
+                      className={`min-h-11 min-w-0 flex-1 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase sm:min-w-24 sm:flex-none ${
+                        format === value
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                      }`}
+                    >
+                      {value}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -682,37 +678,35 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 />
               </div>
 
-              <div className="grid gap-2">
+              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                 <label className="tv-label">Quick target presets</label>
-                <div className="tv-scroll-x pb-1">
-                  <div className="flex gap-2">
-                    {PRESET_TARGETS_KB.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => {
-                          setMode('exact-target');
-                          setTargetValue(String(preset));
-                          setTargetUnit('KB');
-                        }}
-                        className="min-h-11 min-w-24 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
-                      >
-                        {preset}KB
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  {PRESET_TARGETS_KB.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setMode('exact-target');
+                        setTargetValue(String(preset));
+                        setTargetUnit('KB');
+                      }}
+                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 sm:min-w-24 sm:flex-none"
+                    >
+                      {preset}KB
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                <input type="checkbox" checked={keepDimensions} onChange={(event) => setKeepDimensions(event.target.checked)} className="h-4 w-4 rounded border-slate-300" />
-                Keep original dimensions
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                <input type="checkbox" checked={keepDimensions} onChange={(event) => setKeepDimensions(event.target.checked)} className="h-4 w-4 shrink-0 rounded border-slate-300" />
+                <span className="min-w-0">Keep original dimensions</span>
               </label>
-              <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                <input type="checkbox" checked={maintainAspectRatio} onChange={(event) => setMaintainAspectRatio(event.target.checked)} className="h-4 w-4 rounded border-slate-300" />
-                Maintain aspect ratio
+              <label className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                <input type="checkbox" checked={maintainAspectRatio} onChange={(event) => setMaintainAspectRatio(event.target.checked)} className="h-4 w-4 shrink-0 rounded border-slate-300" />
+                <span className="min-w-0">Maintain aspect ratio</span>
               </label>
             </div>
 
@@ -848,7 +842,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               </p>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ActionBtn onClick={runCompression} loading={loading} icon={<ZapIcon className="h-4 w-4" />}>Compress Image</ActionBtn>
               <ActionBtn variant="secondary" onClick={downloadAll} disabled={!doneCount} icon={<Download className="h-4 w-4" />}>Download All</ActionBtn>
               <ActionBtn variant="ghost" onClick={reset}>Start over</ActionBtn>
@@ -857,8 +851,8 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             {processorError && !status ? <div className="mt-4"><StatusBadge type="error">{processorError}</StatusBadge></div> : null}
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
               <h3 className="text-sm font-semibold text-slate-900">Batch files ({items.length})</h3>
               <div className="mt-3 max-h-80 space-y-2 overflow-auto pr-1">
                 {items.map((item) => (
@@ -882,18 +876,18 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {activeItem ? (
                 <>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
                       <PreviewPanel title="Original" src={activeItem.src} alt="Original" emptyLabel="Original preview" />
                       <div className="mt-3 space-y-1">
                         <StatRow label="Original size" value={toHumanSize(activeItem.file.size)} />
                         <StatRow label="Dimensions" value={`${activeItem.width} x ${activeItem.height}px`} />
                       </div>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
                       <PreviewPanel title="Compressed" src={activeItem.outputDataUrl} alt="Compressed" emptyLabel="Compress to preview output" />
                       {activeItem.outputBlob ? (
                         <div className="mt-3 space-y-1">
@@ -905,19 +899,19 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <h3 className="text-base font-semibold text-slate-900">Result</h3>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <ActionBtn variant="secondary" onClick={() => downloadOne(activeItem)} disabled={!activeItem.outputBlob} icon={<Download className="h-4 w-4" />}>Download</ActionBtn>
                       </div>
                     </div>
 
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Mode: {MODE_LABELS[mode]}</div>
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Estimated output: {estimatedBytes ? toHumanSize(estimatedBytes) : '-'}</div>
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Actual output: {activeItem.outputBlob ? toHumanSize(activeItem.outputSize) : '-'}</div>
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Status: {activeItem.status === 'done' ? 'Success' : activeItem.status === 'error' ? 'Error' : activeItem.status}</div>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Mode: {MODE_LABELS[mode]}</div>
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Estimated output: {estimatedBytes ? toHumanSize(estimatedBytes) : '-'}</div>
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Actual output: {activeItem.outputBlob ? toHumanSize(activeItem.outputSize) : '-'}</div>
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Status: {activeItem.status === 'done' ? 'Success' : activeItem.status === 'error' ? 'Error' : activeItem.status}</div>
                     </div>
 
                     {activeItem.message ? (

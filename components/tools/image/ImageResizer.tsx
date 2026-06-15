@@ -423,13 +423,13 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   }, [file, outputBlob, onResultChange, origH, origW, outputFormat, tool.name, width, height, workflowConfig]);
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 w-full max-w-full space-y-5">
       {!file ? (
         <DropZone accept="image/png,image/jpeg,image/webp" onFiles={onFiles} label="Drop your image here" sublabel="JPG, PNG, WebP supported" icon={<ImageIcon className="h-5 w-5" />} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr]">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
               <PreviewPanel title="Original" src={preview} alt="Original" emptyLabel="Upload an image to begin" />
               <div className="mt-3 space-y-1">
                 <StatRow label="Size" value={formatBytes(inputSize)} />
@@ -437,7 +437,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
               <PreviewPanel title="Output" src={output} alt="Resized" emptyLabel="Preview appears here" />
               {outputBlob ? (
                 <div className="mt-3 space-y-1">
@@ -449,9 +449,9 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             {workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format ? (
-              <p className="mb-4 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <p className="mb-4 inline-flex max-w-full flex-wrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Preset active: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : '-'}
                 {workflowConfig?.quality ? ` | quality ${workflowConfig.quality}%` : ''}
                 {workflowConfig?.format ? ` | ${workflowConfig.format.toUpperCase()}` : ''}
@@ -478,29 +478,27 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="min-w-0 sm:col-span-2 xl:col-span-1">
                 <label className="tv-label">Output format</label>
-                <div className="tv-scroll-x pb-1">
-                  <div className="flex gap-2">
-                    {(['jpeg', 'png', 'webp'] as const).map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setOutputFormat(value)}
-                        className={`min-h-11 min-w-24 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase ${
-                          outputFormat === value
-                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                            : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                        }`}
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  {(['jpeg', 'png', 'webp'] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setOutputFormat(value)}
+                      className={`min-h-11 min-w-0 flex-1 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase sm:min-w-24 sm:flex-none ${
+                        outputFormat === value
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                      }`}
+                    >
+                      {value}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="tv-label">Size mode</label>
                 <select value={sizeMode} onChange={(event) => setSizeMode(event.target.value as ResizeSizeMode)} className="tv-input">
                   <option value="quality">Quality-based</option>
@@ -510,24 +508,22 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   <option value="percentage">Percentage reduction</option>
                 </select>
               </div>
-              <div>
+              <div className="min-w-0 sm:col-span-2 xl:col-span-1">
                 <label className="tv-label">Quick targets</label>
-                <div className="tv-scroll-x pb-1">
-                  <div className="flex gap-2">
-                    {[20, 50, 100].map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => {
-                          setSizeMode('max-limit');
-                          setMaxKb(String(preset));
-                        }}
-                        className="min-h-11 min-w-24 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
-                      >
-                        {preset}KB
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  {[20, 50, 100].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setSizeMode('max-limit');
+                        setMaxKb(String(preset));
+                      }}
+                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 sm:min-w-24 sm:flex-none"
+                    >
+                      {preset}KB
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
@@ -580,7 +576,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ActionBtn onClick={resizeImage} loading={loading} icon={<RefreshCw className="h-4 w-4" />}>Resize Image</ActionBtn>
               {outputBlob ? <ActionBtn variant="secondary" onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${width}x${height}.${outputFormat === 'jpeg' ? 'jpg' : outputFormat}`, `${tool.id}.jpg`))} icon={<Download className="h-4 w-4" />}>Download</ActionBtn> : null}
               <ActionBtn variant="ghost" onClick={reset}>Start over</ActionBtn>

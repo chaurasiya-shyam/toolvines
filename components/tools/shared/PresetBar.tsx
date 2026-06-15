@@ -14,7 +14,7 @@ export function PresetBar({ presets, activePresetId, onSelect }: Props) {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h2 className="text-xl font-bold text-slate-900">Popular Presets</h2>
       <p className="mt-2 text-sm text-slate-600">Choose a preset to auto-configure dimensions, size target, and format.</p>
       <div className="tv-scroll-x mt-4 pb-1 md:overflow-visible md:pb-0">

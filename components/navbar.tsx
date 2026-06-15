@@ -111,20 +111,17 @@ export function Navbar() {
 
   function getDesktopNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${
-      isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
-    } ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'}`;
+    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
+      } ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'}`;
   }
 
   function getMobileNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${
-      isNavigating ? 'cursor-progress opacity-70' : ''
-    } ${
-      active
+    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${isNavigating ? 'cursor-progress opacity-70' : ''
+      } ${active
         ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
         : 'border-transparent text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
-    }`;
+      }`;
   }
 
   function handleNavigationClick(
@@ -186,21 +183,19 @@ export function Navbar() {
                   {(() => {
                     const groupActive = isRouteActive(group.href);
                     return (
-                  <Link
-                    href={group.href}
-                    onClick={(event) => handleNavigationClick(event)}
-                    aria-disabled={isNavigating}
-                    className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${
-                      isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
-                    } ${
-                      groupActive
-                        ? 'border-indigo-600 text-indigo-700'
-                        : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
-                    }`}
-                  >
-                    {group.label}
-                    <ChevronDown className="h-4 w-4" />
-                  </Link>
+                      <Link
+                        href={group.href}
+                        onClick={(event) => handleNavigationClick(event)}
+                        aria-disabled={isNavigating}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
+                          } ${groupActive
+                            ? 'border-indigo-600 text-indigo-700'
+                            : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                          }`}
+                      >
+                        {group.label}
+                        <ChevronDown className="h-4 w-4" />
+                      </Link>
                     );
                   })()}
                   <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
@@ -222,19 +217,18 @@ export function Navbar() {
                         (() => {
                           const active = isRouteActive(item.href);
                           return (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={(event) => handleNavigationClick(event)}
-                          aria-disabled={isNavigating}
-                          className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${
-                            active
-                              ? 'bg-indigo-50 text-indigo-700'
-                              : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
-                          }`}
-                        >
-                          {item.label}
-                        </Link>
+                            <Link
+                              key={item.label}
+                              href={item.href}
+                              onClick={(event) => handleNavigationClick(event)}
+                              aria-disabled={isNavigating}
+                              className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active
+                                ? 'bg-indigo-50 text-indigo-700'
+                                : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                                }`}
+                            >
+                              {item.label}
+                            </Link>
                           );
                         })()
                       );
@@ -257,17 +251,16 @@ export function Navbar() {
                       (() => {
                         const active = isRouteActive(group.href);
                         return (
-                      <Link
-                        key={group.id}
-                        href={group.href}
-                        onClick={(event) => handleNavigationClick(event)}
-                        aria-disabled={isNavigating}
-                        className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${
-                          active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
-                        }`}
-                      >
-                        {group.label}
-                      </Link>
+                          <Link
+                            key={group.id}
+                            href={group.href}
+                            onClick={(event) => handleNavigationClick(event)}
+                            aria-disabled={isNavigating}
+                            className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                              }`}
+                          >
+                            {group.label}
+                          </Link>
                         );
                       })()
                     ))}
@@ -312,7 +305,8 @@ export function Navbar() {
           </div>
 
           {isOpen && (
-            <div className="space-y-4 border-t border-slate-200 pb-5 pt-4 lg:hidden">
+          <div className="fixed inset-0 top-16 z-40 overflow-y-auto bg-white lg:hidden">
+            <div className="space-y-4 border-t border-slate-200 px-4 pb-8 pt-4">
               <Link href="/tools" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/tools')}>
                 All Tools
               </Link>
@@ -362,128 +356,129 @@ export function Navbar() {
                 Open Search
               </button>
             </div>
+          </div>
           )}
         </div>
-      </nav>
+      </nav >
 
-      {paletteOpen ? (
-        <div className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
-            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-              <Search className="h-4 w-4 text-slate-600" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search tools and categories"
-                className="tv-input h-11 border-0 bg-transparent px-0 shadow-none focus:ring-0"
-                autoFocus
-              />
-              <button type="button" onClick={() => setPaletteOpen(false)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent text-slate-600 hover:bg-slate-100">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="max-h-[60vh] space-y-4 overflow-y-auto p-4">
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent Searches</p>
-                <div className="flex flex-wrap gap-2">
-                  {(recent.length > 0 ? recent : popularSearches).map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setQuery(item)}
-                      className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
+      {
+        paletteOpen ? (
+          <div className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+            <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
+              <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+                <Search className="h-4 w-4 text-slate-600" />
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search tools and categories"
+                  className="tv-input h-11 border-0 bg-transparent px-0 shadow-none focus:ring-0"
+                  autoFocus
+                />
+                <button type="button" onClick={() => setPaletteOpen(false)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent text-slate-600 hover:bg-slate-100">
+                  <X className="h-4 w-4" />
+                </button>
               </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Popular Searches</p>
-                <div className="flex flex-wrap gap-2">
-                  {popularSearches.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setQuery(item)}
-                      className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
-                    >
-                      {item}
-                    </button>
-                  ))}
+              <div className="max-h-[60vh] space-y-4 overflow-y-auto p-4">
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent Searches</p>
+                  <div className="flex flex-wrap gap-2">
+                    {(recent.length > 0 ? recent : popularSearches).map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setQuery(item)}
+                        className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Tool Results</p>
-                <div className="space-y-2">
-                  {filteredTools.map((tool) => {
-                    if (tool.available === false) {
-                      return (
-                        <div key={tool.id} className="block cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-80">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-slate-700">{tool.name}</p>
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Popular Searches</p>
+                  <div className="flex flex-wrap gap-2">
+                    {popularSearches.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setQuery(item)}
+                        className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Tool Results</p>
+                  <div className="space-y-2">
+                    {filteredTools.map((tool) => {
+                      if (tool.available === false) {
+                        return (
+                          <div key={tool.id} className="block cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-80">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-sm font-semibold text-slate-700">{tool.name}</p>
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                            </div>
+                            <p className="mt-1 text-xs text-slate-500">{tool.description}</p>
                           </div>
-                          <p className="mt-1 text-xs text-slate-500">{tool.description}</p>
-                        </div>
-                      );
-                    }
+                        );
+                      }
 
-                    return (
+                      return (
+                        <Link
+                          key={tool.id}
+                          href={`/tools/${tool.id}`}
+                          onClick={(event) =>
+                            handleNavigationClick(event, {
+                              closePalette: true,
+                              recentValue: query || tool.name.toLowerCase(),
+                            })
+                          }
+                          aria-disabled={isNavigating}
+                          className={`block rounded-xl border border-slate-200 bg-slate-50 p-3 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer hover:border-indigo-200 hover:bg-indigo-50'
+                            }`}
+                        >
+                          <p className="text-sm font-semibold text-slate-900">{tool.name}</p>
+                          <p className="mt-1 text-xs text-slate-600">{tool.description}</p>
+                        </Link>
+                      );
+                    })}
+                    {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No ToolVines tools found for that search.</p> : null}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {categories.map((category) => (
                       <Link
-                        key={tool.id}
-                        href={`/tools/${tool.id}`}
+                        key={category.id}
+                        href={`/categories/${category.id}`}
                         onClick={(event) =>
                           handleNavigationClick(event, {
                             closePalette: true,
-                            recentValue: query || tool.name.toLowerCase(),
+                            recentValue: query || category.name.toLowerCase(),
                           })
                         }
                         aria-disabled={isNavigating}
-                        className={`block rounded-xl border border-slate-200 bg-slate-50 p-3 ${
-                          isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer hover:border-indigo-200 hover:bg-indigo-50'
-                        }`}
+                        className={`rounded-xl border border-slate-200 bg-white p-3 ${isNavigating ? 'cursor-progress opacity-70' : 'hover:border-indigo-200 hover:bg-indigo-50'
+                          }`}
                       >
-                        <p className="text-sm font-semibold text-slate-900">{tool.name}</p>
-                        <p className="mt-1 text-xs text-slate-600">{tool.description}</p>
+                        <p className="text-sm font-semibold text-slate-900">{category.name}</p>
+                        <p className="mt-1 text-xs text-slate-600">{category.description}</p>
                       </Link>
-                    );
-                  })}
-                  {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No ToolVines tools found for that search.</p> : null}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {categories.map((category) => (
-                    <Link
-                      key={category.id}
-                      href={`/categories/${category.id}`}
-                      onClick={(event) =>
-                        handleNavigationClick(event, {
-                          closePalette: true,
-                          recentValue: query || category.name.toLowerCase(),
-                        })
-                      }
-                      aria-disabled={isNavigating}
-                      className={`rounded-xl border border-slate-200 bg-white p-3 ${
-                        isNavigating ? 'cursor-progress opacity-70' : 'hover:border-indigo-200 hover:bg-indigo-50'
-                      }`}
-                    >
-                      <p className="text-sm font-semibold text-slate-900">{category.name}</p>
-                      <p className="mt-1 text-xs text-slate-600">{category.description}</p>
-                    </Link>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </div >
+        ) : null
+      }
     </>
   );
 }
