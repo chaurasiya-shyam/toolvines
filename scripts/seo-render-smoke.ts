@@ -1,8 +1,12 @@
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 import process from 'node:process';
 
 const PORT = 3210;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+const MAX_RUNTIME_MS = 120000;
+const require = createRequire(import.meta.url);
+const nextBinPath = require.resolve('next/dist/bin/next');
 
 function assert(condition: unknown, message: string) {
   if (!condition) {
@@ -103,14 +107,24 @@ async function stopServer(server: ReturnType<typeof spawn>) {
 }
 
 async function main() {
-  const server = spawn('npm', ['run', 'start', '--', '--port', String(PORT)], {
+  const server = spawn(process.execPath, [nextBinPath, 'start', '--port', String(PORT)], {
     cwd: process.cwd(),
-    shell: true,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    // Ignore stdout to avoid pipe backpressure stalls in CI runners.
+    stdio: ['ignore', 'ignore', 'pipe'],
   });
 
   let capturedStdErr = '';
   let shouldSurfaceServerStdErr = false;
+  const startedAt = Date.now();
+  const timeoutHandle = setTimeout(() => {
+    shouldSurfaceServerStdErr = true;
+    if (!server.killed && server.exitCode === null) {
+      server.kill('SIGKILL');
+    }
+  }, MAX_RUNTIME_MS);
+
+  timeoutHandle.unref();
+
   server.stderr.on('data', (chunk) => {
     capturedStdErr += chunk.toString();
   });
@@ -157,12 +171,15 @@ async function main() {
       'Missing category page should render as a not found or noindex page.',
     );
 
+    assert(Date.now() - startedAt < MAX_RUNTIME_MS, `SEO render smoke exceeded ${MAX_RUNTIME_MS}ms timeout.`);
+
     console.log('Rendered SEO smoke checks passed.');
     console.log(`- base URL: ${BASE_URL}`);
   } catch (error) {
     shouldSurfaceServerStdErr = true;
     throw error;
   } finally {
+    clearTimeout(timeoutHandle);
     await stopServer(server);
 
     const filteredStdErr = filterIgnorableServerStderr(capturedStdErr).trim();
