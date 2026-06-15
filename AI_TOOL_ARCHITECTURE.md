@@ -1,0 +1,180 @@
+# ToolVines Tool Architecture (AI Handoff Guide)
+
+This document explains how tools are structured in this codebase, how rendering and routing work, and exactly what files must be touched when adding a new tool.
+
+Use this as the source of truth when asking any AI assistant to add or modify tools.
+
+## 1) Architecture Overview
+
+ToolVines uses a catalog-driven architecture:
+
+1. Tool metadata is defined in one place.
+2. Routing and SEO are generated from that metadata.
+3. UI renderer selection is mapped by tool id.
+4. Optional tool behavior (presets, assistant config, schema overrides) is defined in manifests.
+
+Core idea: a tool is not fully integrated until metadata + renderer mapping + manifest registration are all wired.
+
+## 2) Main Layers
+
+### A) Data and Types
+
+- [lib/catalog/types.ts](lib/catalog/types.ts): canonical tool, category, and manifest types.
+- [lib/catalog/data.ts](lib/catalog/data.ts): tool and category metadata.
+- [lib/catalog/manifests/registry.ts](lib/catalog/manifests/registry.ts): manifest registration and default merge behavior.
+
+### B) Routing and Metadata
+
+- [app/tools/[id]/page.tsx](app/tools/[id]/page.tsx): canonical tool page route.
+- [app/[toolId]/page.tsx](app/[toolId]/page.tsx): top-level route that permanently redirects to canonical /tools/[id].
+- [lib/seo-routes.ts](lib/seo-routes.ts): canonical route and dedicated intent route helpers.
+
+### C) Page Composition
+
+- [components/tool-page-view.tsx](components/tool-page-view.tsx): shared tool page shell (hero, interface, side panel, FAQ, schema).
+- [components/tool-interface.tsx](components/tool-interface.tsx): tool id -> React renderer mapping.
+- [components/tools/**](components/tools): actual tool implementations by family.
+- Shared tool UI primitives:
+  - [components/tools/shared/AIRequirementAssistant.tsx](components/tools/shared/AIRequirementAssistant.tsx)
+  - [components/tools/shared/PresetBar.tsx](components/tools/shared/PresetBar.tsx)
+  - [components/tools/shared/DropZone.tsx](components/tools/shared/DropZone.tsx)
+  - [components/tools/shared/ResultsSummaryCard.tsx](components/tools/shared/ResultsSummaryCard.tsx)
+
+## 3) End-to-End Flow
+
+1. User opens /tools/:id.
+2. [app/tools/[id]/page.tsx](app/tools/[id]/page.tsx) validates tool availability and builds metadata.
+3. It renders [components/tool-page-view.tsx](components/tool-page-view.tsx).
+4. ToolPageView reads manifest via getToolManifest(tool.id).
+5. ToolPageView renders ToolInterface with tool + workflow config.
+6. [components/tool-interface.tsx](components/tool-interface.tsx) chooses renderer by tool id.
+7. The selected tool component renders actual functionality.
+
+## 4) File-Touch Matrix For Adding A New Tool
+
+Always touch these files for a production-ready tool:
+
+1. Add tool metadata:
+- [lib/catalog/data.ts](lib/catalog/data.ts)
+
+2. Add UI component:
+- one of:
+  - [components/tools/image](components/tools/image)
+  - [components/tools/pdf](components/tools/pdf)
+  - [components/tools/document](components/tools/document)
+  - [components/tools/ai](components/tools/ai)
+  - [components/tools/calculators](components/tools/calculators)
+  - [components/tools/utilities](components/tools/utilities)
+
+3. Register renderer mapping:
+- [components/tool-interface.tsx](components/tool-interface.tsx)
+
+4. Add manifest file:
+- [lib/catalog/manifests](lib/catalog/manifests)
+
+5. Register manifest:
+- [lib/catalog/manifests/registry.ts](lib/catalog/manifests/registry.ts)
+
+6. If adding dedicated SEO landing routes:
+- [lib/seo-routes.ts](lib/seo-routes.ts)
+- relevant page under [app](app)
+
+Reference checklist already present:
+- [lib/catalog/manifests/NEW_TOOL_CHECKLIST.md](lib/catalog/manifests/NEW_TOOL_CHECKLIST.md)
+
+## 5) Required Tool Metadata Fields
+
+From [lib/catalog/types.ts](lib/catalog/types.ts):
+
+- id
+- name
+- description
+- fullDescription
+- categoryId
+- category
+- family
+- icon
+- rating
+- reviews
+- keywords
+- optional: featured, available
+
+Notes:
+
+- id is the routing and renderer key. Keep it stable.
+- available: false keeps tool out of generated static paths and user-facing routes.
+
+## 6) Renderer Contract
+
+[components/tool-interface.tsx](components/tool-interface.tsx) is the runtime switchboard.
+
+- Key is tool id string.
+- Value is renderer function returning React node.
+- Missing mapping means the page can load but no interface renders.
+
+For image tools, follow existing prop pattern where useful:
+
+- tool
+- workflowConfig
+- onResultChange
+
+## 7) Manifest Contract
+
+Manifest shape from [lib/catalog/types.ts](lib/catalog/types.ts):
+
+- toolId
+- presets
+- assistant
+- schema
+
+Registry behavior in [lib/catalog/manifests/registry.ts](lib/catalog/manifests/registry.ts):
+
+- default manifest values are merged with tool-specific manifest.
+- schema is deep-merged with defaults.
+- missing presets become empty array.
+- missing assistant becomes null.
+
+## 8) Routing and Canonical Rules
+
+- Canonical route for tools is always /tools/:id via [app/tools/[id]/page.tsx](app/tools/[id]/page.tsx).
+- Legacy or alternate top-level route /:toolId redirects permanently using [app/[toolId]/page.tsx](app/[toolId]/page.tsx).
+- New intent landing pages should still align with canonical tool route strategy.
+
+## 9) AI Prompt Template (Copy/Paste)
+
+Use this prompt with any AI tool to add a new tool safely:
+
+"Add a new tool in this repository following AI_TOOL_ARCHITECTURE.md.
+
+Requirements:
+1. Add metadata to lib/catalog/data.ts.
+2. Create tool component under the correct components/tools family.
+3. Register renderer in components/tool-interface.tsx using the same tool id.
+4. Create manifest in lib/catalog/manifests and register it in manifests/registry.ts.
+5. Ensure /tools/[id] metadata and availability behavior remain consistent.
+6. If needed, add dedicated intent route + seo-routes wiring.
+7. Run lint/type checks and report changed files." 
+
+## 10) Definition of Done
+
+A tool is complete when:
+
+1. It appears in catalog-driven listings.
+2. /tools/:id resolves and renders full interface.
+3. Tool renderer is mapped in ToolInterface.
+4. Manifest is present and registered.
+5. Metadata, canonical behavior, and static params still work.
+6. Lint/type/build checks pass.
+
+## 11) Common Failure Modes
+
+1. Added metadata but forgot ToolInterface mapping.
+2. Added manifest file but forgot registry import/registration.
+3. Used mismatched ids between data, renderer, and manifest.
+4. Added route but skipped canonical redirect strategy.
+5. Marked available false accidentally, causing missing route generation.
+
+## 12) Suggested Maintenance
+
+- Keep this file updated whenever architecture changes.
+- Keep [lib/catalog/manifests/NEW_TOOL_CHECKLIST.md](lib/catalog/manifests/NEW_TOOL_CHECKLIST.md) and this guide aligned.
