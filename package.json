@@ -13,7 +13,14 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run build",
+    "validate-tools": "tsx scripts/validate-tools.ts",
+    "create-tool": "tsx scripts/create-tool.ts",
+    "audit-tools": "tsx scripts/audit-tools.ts",
+    "audit-seo": "tsx scripts/audit-seo.ts",
+    "audit-recommendation-ctr": "tsx scripts/audit-recommendation-ctr.ts",
+    "smoke-routes": "tsx scripts/smoke-routes.ts",
+    "seo-render-smoke": "tsx scripts/seo-render-smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -21,12 +28,14 @@
     "@vercel/speed-insights": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "jszip": "^3.10.1",
     "lucide-react": "^1.16.0",
     "next": "16.2.6",
     "react": "^19",
     "react-dom": "^19",
     "tailwind-merge": "^3.3.1",
-    "tw-animate-css": "^1.4.0"
+    "tw-animate-css": "^1.4.0",
+    "zod": "^3.23.8"
   },
   "overrides": {
     "postcss": "8.5.10"
@@ -42,6 +51,7 @@
     "postcss": "8.5.10",
     "sharp": "^0.35.1",
     "tailwindcss": "^4.2.0",
+    "tsx": "^4.20.6",
     "typescript": "5.7.3"
   }
 }

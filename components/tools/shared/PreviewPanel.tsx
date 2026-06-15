@@ -12,7 +12,7 @@ export function PreviewPanel({
   emptyLabel: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
+    <div className="min-w-0 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</p>
       <div className="relative h-44 w-full overflow-hidden rounded-lg bg-[conic-gradient(#e2e8f0_25%,#f8fafc_25%,#f8fafc_50%,#e2e8f0_50%,#e2e8f0_75%,#f8fafc_75%)] bg-size-[16px_16px] sm:h-52">
         {src ? (

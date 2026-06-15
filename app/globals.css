@@ -344,6 +344,10 @@
   }
 
   .tv-scroll-x {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -352,6 +356,8 @@
   }
 
   .tv-scroll-x > * {
+    width: max-content;
+    max-width: none;
     min-width: max-content;
   }
 
@@ -373,5 +379,27 @@
 
   100% {
     transform: translateX(190%);
+  }
+}
+
+@keyframes tv-mobile-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tv-mobile-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

@@ -32,8 +32,18 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
+      - name: Validate tools
+        run: npm run validate-tools
+      - name: Audit tools
+        run: npm run audit-tools
+      - name: Audit SEO
+        run: npm run audit-seo
+      - name: Smoke routes
+        run: npm run smoke-routes
       - name: Build
         run: npm run build
+      - name: Rendered SEO smoke
+        run: npm run seo-render-smoke
 
   deploy:
     name: Deploy to Vercel

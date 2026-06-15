@@ -23,7 +23,7 @@ export function getPopularIntentRoutes() {
 }
 
 export function getCanonicalToolRoutes() {
-  return tools.filter((tool) => tool.available !== false).map((tool) => `/tools/${tool.id}`);
+  return tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => `/tools/${tool.id}`);
 }
 
 export function getCategoryRoutes() {

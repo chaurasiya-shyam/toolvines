@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { categories, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
 
@@ -24,8 +25,11 @@ export function Navbar() {
   const pathname = usePathname();
   const { isNavigating, startNavigation } = useNavigationProgress();
   const [isOpen, setIsOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const [menuTop, setMenuTop] = useState(64);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const navRef = useRef<HTMLElement | null>(null);
   const [recent, setRecent] = useState<string[]>(() => {
     if (typeof window === 'undefined') {
       return [];
@@ -85,6 +89,58 @@ export function Navbar() {
   }, [query]);
 
   useEffect(() => {
+    queueMicrotask(() => {
+      setIsOpen(false);
+    });
+  }, [pathname]);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setIsMounted(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    const navElement = navRef.current;
+    if (!navElement) {
+      return;
+    }
+
+    const updateMenuTop = () => {
+      const height = Math.round(navElement.getBoundingClientRect().height);
+      if (height > 0) {
+        setMenuTop(height);
+      }
+    };
+
+    updateMenuTop();
+    const observer = new ResizeObserver(updateMenuTop);
+    observer.observe(navElement);
+    window.addEventListener('resize', updateMenuTop);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateMenuTop);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const openShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
       if (openShortcut) {
@@ -93,6 +149,7 @@ export function Navbar() {
       }
 
       if (event.key === 'Escape') {
+        setIsOpen(false);
         setPaletteOpen(false);
       }
     }
@@ -111,20 +168,17 @@ export function Navbar() {
 
   function getDesktopNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${
-      isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
-    } ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'}`;
+    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
+      } ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'}`;
   }
 
   function getMobileNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${
-      isNavigating ? 'cursor-progress opacity-70' : ''
-    } ${
-      active
+    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${isNavigating ? 'cursor-progress opacity-70' : ''
+      } ${active
         ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
         : 'border-transparent text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
-    }`;
+      }`;
   }
 
   function handleNavigationClick(
@@ -165,154 +219,30 @@ export function Navbar() {
     localStorage.setItem(RECENT_KEY, JSON.stringify(next));
   }
 
-  return (
-    <>
-      <nav className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
-            <Link
-              href="/"
-              onClick={(event) => handleNavigationClick(event)}
-              aria-disabled={isNavigating}
-              className={`shrink-0 pr-2 flex items-center gap-3 text-base font-bold text-slate-900 sm:text-lg xl:text-xl ${isNavigating ? 'cursor-progress opacity-70' : ''}`}
-            >
-              <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
-              <span className="whitespace-nowrap">ToolVines</span>
-            </Link>
-
-            <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex 2xl:gap-3">
-              {primaryGroups.map((group) => (
-                <div key={group.label} className="group relative">
-                  {(() => {
-                    const groupActive = isRouteActive(group.href);
-                    return (
-                  <Link
-                    href={group.href}
-                    onClick={(event) => handleNavigationClick(event)}
-                    aria-disabled={isNavigating}
-                    className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${
-                      isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
-                    } ${
-                      groupActive
-                        ? 'border-indigo-600 text-indigo-700'
-                        : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
-                    }`}
-                  >
-                    {group.label}
-                    <ChevronDown className="h-4 w-4" />
-                  </Link>
-                    );
-                  })()}
-                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
-                    <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:pb-2 2xl:text-xs">Top Tools</p>
-                    {group.items.map((item) => {
-                      if (!item.available) {
-                        return (
-                          <div
-                            key={item.label}
-                            className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2 text-sm text-slate-400"
-                          >
-                            <span>{item.label}</span>
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        (() => {
-                          const active = isRouteActive(item.href);
-                          return (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={(event) => handleNavigationClick(event)}
-                          aria-disabled={isNavigating}
-                          className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${
-                            active
-                              ? 'bg-indigo-50 text-indigo-700'
-                              : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
-                          }`}
-                        >
-                          {item.label}
-                        </Link>
-                          );
-                        })()
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-
-              {secondaryGroups.length > 0 && (
-                <div className="group relative shrink-0">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-600"
-                  >
-                    More
-                    <ChevronDown className="h-4 w-4" />
-                  </button>
-                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
-                    {secondaryGroups.map((group) => (
-                      (() => {
-                        const active = isRouteActive(group.href);
-                        return (
-                      <Link
-                        key={group.id}
-                        href={group.href}
-                        onClick={(event) => handleNavigationClick(event)}
-                        aria-disabled={isNavigating}
-                        className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${
-                          active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
-                        }`}
-                      >
-                        {group.label}
-                      </Link>
-                        );
-                      })()
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <Link href="/tools" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/tools')}>
-                All Tools
-              </Link>
-              <Link href="/categories" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/categories')}>
-                Categories
-              </Link>
-              <Link href="/contact" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/contact')}>
-                Contact
-              </Link>
-            </div>
-
-            <div className="hidden shrink-0 items-center xl:flex">
+  const mobileMenu =
+    isMounted && isOpen
+      ? createPortal(
+        <div className="fixed inset-x-0 bottom-0 z-40 xl:hidden" style={{ top: menuTop }} role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close mobile navigation"
+            className="absolute inset-0 bg-slate-900/30"
+            style={{ animation: 'tv-mobile-backdrop-in 180ms ease-out' }}
+          />
+          <div className="absolute inset-0 overflow-y-auto border-t border-slate-200 bg-white" style={{ animation: 'tv-mobile-panel-in 220ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
+              <p className="text-sm font-semibold text-slate-800">Navigation</p>
               <button
                 type="button"
-                onClick={() => setPaletteOpen(true)}
-                className="inline-flex min-h-11 w-64 cursor-pointer items-center justify-between rounded-full border border-slate-300 bg-slate-50/80 px-3 py-2.5 text-sm text-slate-600 hover:border-indigo-300"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close menu"
+                className="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50"
               >
-                <span className="inline-flex items-center gap-2">
-                  <Search className="h-4 w-4 text-slate-600" />
-                  Search tools...
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
-                  <Command className="h-3 w-3" />K
-                </span>
+                <X className="h-5 w-5" />
               </button>
             </div>
-
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="min-h-11 min-w-11 shrink-0 rounded-xl p-2 transition-colors hover:bg-slate-100 xl:hidden"
-              aria-label="Open navigation"
-            >
-              {isOpen ? <X className="h-6 w-6 text-slate-700" /> : <Menu className="h-6 w-6 text-slate-700" />}
-            </button>
-          </div>
-
-          {isOpen && (
-            <div className="space-y-4 border-t border-slate-200 pb-5 pt-4 lg:hidden">
+            <div className="space-y-4 px-4 pt-4" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
               <Link href="/tools" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/tools')}>
                 All Tools
               </Link>
@@ -355,135 +285,286 @@ export function Navbar() {
               ))}
               <button
                 type="button"
-                onClick={() => setPaletteOpen(true)}
+                onClick={() => {
+                  setIsOpen(false);
+                  setPaletteOpen(true);
+                }}
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700"
               >
                 <Search className="h-4 w-4" />
                 Open Search
               </button>
             </div>
-          )}
-        </div>
-      </nav>
+          </div>
+        </div>,
+        document.body
+      )
+      : null;
 
-      {paletteOpen ? (
-        <div className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
-            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-              <Search className="h-4 w-4 text-slate-600" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search tools and categories"
-                className="tv-input h-11 border-0 bg-transparent px-0 shadow-none focus:ring-0"
-                autoFocus
-              />
-              <button type="button" onClick={() => setPaletteOpen(false)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent text-slate-600 hover:bg-slate-100">
-                <X className="h-4 w-4" />
+  return (
+    <>
+      <nav ref={navRef} className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
+            <Link
+              href="/"
+              onClick={(event) => handleNavigationClick(event)}
+              aria-disabled={isNavigating}
+              className={`shrink-0 pr-2 flex items-center gap-3 text-base font-bold text-slate-900 sm:text-lg xl:text-xl ${isNavigating ? 'cursor-progress opacity-70' : ''}`}
+            >
+              <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
+              <span className="whitespace-nowrap">ToolVines</span>
+            </Link>
+
+            <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex 2xl:gap-3">
+              {primaryGroups.map((group) => (
+                <div key={group.label} className="group relative">
+                  {(() => {
+                    const groupActive = isRouteActive(group.href);
+                    return (
+                      <Link
+                        href={group.href}
+                        onClick={(event) => handleNavigationClick(event)}
+                        aria-disabled={isNavigating}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
+                          } ${groupActive
+                            ? 'border-indigo-600 text-indigo-700'
+                            : 'border-transparent text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                          }`}
+                      >
+                        {group.label}
+                        <ChevronDown className="h-4 w-4" />
+                      </Link>
+                    );
+                  })()}
+                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
+                    <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:pb-2 2xl:text-xs">Top Tools</p>
+                    {group.items.map((item) => {
+                      if (!item.available) {
+                        return (
+                          <div
+                            key={item.label}
+                            className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2 text-sm text-slate-400"
+                          >
+                            <span>{item.label}</span>
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        (() => {
+                          const active = isRouteActive(item.href);
+                          return (
+                            <Link
+                              key={item.label}
+                              href={item.href}
+                              onClick={(event) => handleNavigationClick(event)}
+                              aria-disabled={isNavigating}
+                              className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active
+                                ? 'bg-indigo-50 text-indigo-700'
+                                : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                                }`}
+                            >
+                              {item.label}
+                            </Link>
+                          );
+                        })()
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {secondaryGroups.length > 0 && (
+                <div className="group relative shrink-0">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-600"
+                  >
+                    More
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
+                    {secondaryGroups.map((group) => (
+                      (() => {
+                        const active = isRouteActive(group.href);
+                        return (
+                          <Link
+                            key={group.id}
+                            href={group.href}
+                            onClick={(event) => handleNavigationClick(event)}
+                            aria-disabled={isNavigating}
+                            className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                              }`}
+                          >
+                            {group.label}
+                          </Link>
+                        );
+                      })()
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <Link href="/tools" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/tools')}>
+                All Tools
+              </Link>
+              <Link href="/categories" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/categories')}>
+                Categories
+              </Link>
+              <Link href="/contact" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/contact')}>
+                Contact
+              </Link>
+            </div>
+
+            <div className="hidden shrink-0 items-center xl:flex">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="inline-flex min-h-11 w-64 cursor-pointer items-center justify-between rounded-full border border-slate-300 bg-slate-50/80 px-3 py-2.5 text-sm text-slate-600 hover:border-indigo-300"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Search className="h-4 w-4 text-slate-600" />
+                  Search tools...
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
+                  <Command className="h-3 w-3" />K
+                </span>
               </button>
             </div>
 
-            <div className="max-h-[60vh] space-y-4 overflow-y-auto p-4">
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent Searches</p>
-                <div className="flex flex-wrap gap-2">
-                  {(recent.length > 0 ? recent : popularSearches).map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setQuery(item)}
-                      className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="min-h-11 min-w-11 shrink-0 rounded-xl p-2 transition-colors hover:bg-slate-100 xl:hidden"
+              aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
+            >
+              {isOpen ? <X className="h-6 w-6 text-slate-700" /> : <Menu className="h-6 w-6 text-slate-700" />}
+            </button>
+          </div>
+
+        </div>
+      </nav >
+      {mobileMenu}
+
+      {
+        paletteOpen ? (
+          <div className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+            <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
+              <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+                <Search className="h-4 w-4 text-slate-600" />
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search tools and categories"
+                  className="tv-input h-11 border-0 bg-transparent px-0 shadow-none focus:ring-0"
+                  autoFocus
+                />
+                <button type="button" onClick={() => setPaletteOpen(false)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent text-slate-600 hover:bg-slate-100">
+                  <X className="h-4 w-4" />
+                </button>
               </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Popular Searches</p>
-                <div className="flex flex-wrap gap-2">
-                  {popularSearches.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setQuery(item)}
-                      className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
-                    >
-                      {item}
-                    </button>
-                  ))}
+              <div className="max-h-[60vh] space-y-4 overflow-y-auto p-4">
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent Searches</p>
+                  <div className="flex flex-wrap gap-2">
+                    {(recent.length > 0 ? recent : popularSearches).map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setQuery(item)}
+                        className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Tool Results</p>
-                <div className="space-y-2">
-                  {filteredTools.map((tool) => {
-                    if (tool.available === false) {
-                      return (
-                        <div key={tool.id} className="block cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-80">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-slate-700">{tool.name}</p>
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Popular Searches</p>
+                  <div className="flex flex-wrap gap-2">
+                    {popularSearches.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setQuery(item)}
+                        className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Tool Results</p>
+                  <div className="space-y-2">
+                    {filteredTools.map((tool) => {
+                      if (tool.available === false) {
+                        return (
+                          <div key={tool.id} className="block cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-80">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-sm font-semibold text-slate-700">{tool.name}</p>
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                            </div>
+                            <p className="mt-1 text-xs text-slate-500">{tool.description}</p>
                           </div>
-                          <p className="mt-1 text-xs text-slate-500">{tool.description}</p>
-                        </div>
-                      );
-                    }
+                        );
+                      }
 
-                    return (
+                      return (
+                        <Link
+                          key={tool.id}
+                          href={`/tools/${tool.id}`}
+                          onClick={(event) =>
+                            handleNavigationClick(event, {
+                              closePalette: true,
+                              recentValue: query || tool.name.toLowerCase(),
+                            })
+                          }
+                          aria-disabled={isNavigating}
+                          className={`block rounded-xl border border-slate-200 bg-slate-50 p-3 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer hover:border-indigo-200 hover:bg-indigo-50'
+                            }`}
+                        >
+                          <p className="text-sm font-semibold text-slate-900">{tool.name}</p>
+                          <p className="mt-1 text-xs text-slate-600">{tool.description}</p>
+                        </Link>
+                      );
+                    })}
+                    {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No ToolVines tools found for that search.</p> : null}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {categories.map((category) => (
                       <Link
-                        key={tool.id}
-                        href={`/tools/${tool.id}`}
+                        key={category.id}
+                        href={`/categories/${category.id}`}
                         onClick={(event) =>
                           handleNavigationClick(event, {
                             closePalette: true,
-                            recentValue: query || tool.name.toLowerCase(),
+                            recentValue: query || category.name.toLowerCase(),
                           })
                         }
                         aria-disabled={isNavigating}
-                        className={`block rounded-xl border border-slate-200 bg-slate-50 p-3 ${
-                          isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer hover:border-indigo-200 hover:bg-indigo-50'
-                        }`}
+                        className={`rounded-xl border border-slate-200 bg-white p-3 ${isNavigating ? 'cursor-progress opacity-70' : 'hover:border-indigo-200 hover:bg-indigo-50'
+                          }`}
                       >
-                        <p className="text-sm font-semibold text-slate-900">{tool.name}</p>
-                        <p className="mt-1 text-xs text-slate-600">{tool.description}</p>
+                        <p className="text-sm font-semibold text-slate-900">{category.name}</p>
+                        <p className="mt-1 text-xs text-slate-600">{category.description}</p>
                       </Link>
-                    );
-                  })}
-                  {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No ToolVines tools found for that search.</p> : null}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {categories.map((category) => (
-                    <Link
-                      key={category.id}
-                      href={`/categories/${category.id}`}
-                      onClick={(event) =>
-                        handleNavigationClick(event, {
-                          closePalette: true,
-                          recentValue: query || category.name.toLowerCase(),
-                        })
-                      }
-                      aria-disabled={isNavigating}
-                      className={`rounded-xl border border-slate-200 bg-white p-3 ${
-                        isNavigating ? 'cursor-progress opacity-70' : 'hover:border-indigo-200 hover:bg-indigo-50'
-                      }`}
-                    >
-                      <p className="text-sm font-semibold text-slate-900">{category.name}</p>
-                      <p className="mt-1 text-xs text-slate-600">{category.description}</p>
-                    </Link>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </div >
+        ) : null
+      }
     </>
   );
 }

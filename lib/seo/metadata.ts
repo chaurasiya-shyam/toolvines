@@ -1,0 +1,100 @@
+import type { Metadata } from 'next';
+import type { Category, Tool } from '@/lib/catalog';
+import { getSiteUrl } from '@/lib/site-url';
+
+const SITE_NAME = 'ToolVines';
+
+function toAbsoluteUrl(path: string) {
+  return `${getSiteUrl()}${path}`;
+}
+
+type BaseMetadataInput = {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogAlt: string;
+  openGraphPath?: string;
+  keywords?: string[];
+  robots?: Metadata['robots'];
+};
+
+export function buildPageMetadata({ title, description, canonicalPath, ogAlt, openGraphPath, keywords, robots }: BaseMetadataInput): Metadata {
+  return {
+    title,
+    description,
+    keywords,
+    robots,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title,
+      description,
+      url: toAbsoluteUrl(openGraphPath ?? canonicalPath),
+      siteName: SITE_NAME,
+      type: 'website',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: ogAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/og-image.png'],
+    },
+  };
+}
+
+export function buildToolMetadata(tool: Tool): Metadata {
+  return buildPageMetadata({
+    title: tool.name,
+    description: tool.description,
+    canonicalPath: `/tools/${tool.id}`,
+    ogAlt: `${tool.name} on ${SITE_NAME}`,
+    keywords: tool.keywords,
+  });
+}
+
+export function buildCategoryMetadata(category: Category, description: string): Metadata {
+  return buildPageMetadata({
+    title: category.name,
+    description,
+    canonicalPath: `/categories/${category.id}`,
+    ogAlt: `${category.name} tools on ${SITE_NAME}`,
+  });
+}
+
+export function buildListingMetadata(input: { title: string; description: string; canonicalPath: string; ogAlt: string; robots?: Metadata['robots'] }): Metadata {
+  return buildPageMetadata(input);
+}
+
+export function buildIntentRouteMetadata(input: { title: string; description: string; routePath: string; canonicalPath: string }): Metadata {
+  return buildPageMetadata({
+    title: input.title,
+    description: input.description,
+    canonicalPath: input.canonicalPath,
+    openGraphPath: input.routePath,
+    ogAlt: `${input.title} | ${SITE_NAME}`,
+  });
+}
+
+export function buildNotFoundMetadata(title: string, description: string): Metadata {
+  return {
+    title,
+    description,
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
+
+export function getAbsoluteUrl(path: string) {
+  return toAbsoluteUrl(path);
+}

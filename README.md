@@ -38,6 +38,12 @@ npm run lint       # run ESLint with zero warnings allowed
 npm run build      # create production build
 npm run start      # start production server
 npm run check      # typecheck + lint + build
+npm run validate-tools          # validate tool catalog, manifests, routes, and renderers
+npm run audit-tools             # print tool inventory and structural health
+npm run audit-seo               # print SEO quality findings and scorecard
+npm run smoke-routes            # run route metadata/static-param smoke checks
+npm run seo-render-smoke        # validate rendered HTML SEO output
+npm run audit-recommendation-ctr -- path/to/events.json  # recommendation CTR by section/rank
 ```
 
 ## CI/CD Setup

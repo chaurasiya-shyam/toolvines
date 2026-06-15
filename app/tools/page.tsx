@@ -1,35 +1,14 @@
 import type { Metadata } from 'next';
 import { ToolsPageClient } from '@/components/tools-page-client';
 import { categories } from '@/lib/catalog';
+import { buildListingMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildListingMetadata({
   title: 'All Tools',
   description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, and utilities.',
-  alternates: {
-    canonical: '/tools',
-  },
-  openGraph: {
-    title: 'All Tools',
-    description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, and utilities.',
-    url: '/tools',
-    siteName: 'ToolVines',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'All ToolVines tools',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'All Tools',
-    description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, and utilities.',
-    images: ['/og-image.png'],
-  },
-};
+  canonicalPath: '/tools',
+  ogAlt: 'All ToolVines tools',
+});
 
 export default async function ToolsPage({
   searchParams,

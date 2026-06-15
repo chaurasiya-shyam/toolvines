@@ -1,91 +1,67 @@
 import { categories, getToolsByCategory } from '@/lib/catalog';
-import { ToolCard } from '@/components/tool-card';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
-import { getSiteUrl } from '@/lib/site-url';
-
-const SITE_URL = getSiteUrl();
+import { buildBreadcrumbSchema, buildCategoryBreadcrumbs } from '@/lib/breadcrumbs';
+import { getCategorySeoContent } from '@/lib/catalog/category-seo';
+import { buildCategoryMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
+import { buildCollectionPageSchema, buildFaqSchema } from '@/lib/seo/schema';
+import {
+  CategoryBackLink,
+  CategoryFaqSection,
+  CategoryFeaturedToolsSection,
+  CategoryHeroSection,
+  CategoryToolGridSection,
+  RelatedCategoriesSection,
+} from '@/components/category-page-sections';
 
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { id } = await params;
   const category = categories.find((item) => item.id === id);
+  const seoContent = getCategorySeoContent(id);
 
   if (!category) {
-    return {
-      title: 'Category Not Found',
-      description: 'The requested category page is unavailable on ToolVines.',
-    };
+    return buildNotFoundMetadata('Category Not Found', 'The requested category page is unavailable on ToolVines.');
   }
 
-  const title = category.name;
-  const description = category.description;
-  const canonical = `/categories/${category.id}`;
+  const description = seoContent?.seoDescription ?? category.description;
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      siteName: 'ToolVines',
-      type: 'website',
-      images: [
-        {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: `${category.name} tools on ToolVines`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: ['/og-image.png'],
-    },
-  };
+  return buildCategoryMetadata(category, description);
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { id } = await params;
-  const category = categories.find(c => c.id === id);
+  const category = categories.find((c) => c.id === id);
   const categoryTools = getToolsByCategory(id);
+  const seoContent = getCategorySeoContent(id);
+  const relatedCategories = seoContent
+    ? categories.filter((item) => seoContent.relatedCategoryIds.includes(item.id) && item.id !== id)
+    : [];
+  const featuredTools = seoContent
+    ? categoryTools.filter((tool) => seoContent.featuredToolIds.includes(tool.id))
+    : [];
+  const featuredToolIds = new Set(featuredTools.map((tool) => tool.id));
+  const remainingCategoryTools = categoryTools.filter((tool) => !featuredToolIds.has(tool.id));
+  const breadcrumbs = category ? buildCategoryBreadcrumbs(category) : [];
 
-  const breadcrumbSchema = category
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Home',
-            item: `${SITE_URL}/`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Categories',
-            item: `${SITE_URL}/categories`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: category.name,
-            item: `${SITE_URL}/categories/${category.id}`,
-          },
-        ],
-      }
+  const breadcrumbSchema = category ? buildBreadcrumbSchema(breadcrumbs) : null;
+
+  const categorySchema = category
+    ? buildCollectionPageSchema({
+        name: category.name,
+        description: seoContent?.seoDescription ?? category.description,
+        path: `/categories/${category.id}`,
+      })
+    : null;
+
+  const faqSchema = category && seoContent?.faq?.length
+    ? buildFaqSchema(seoContent.faq)
     : null;
 
   if (!category) {
@@ -106,44 +82,26 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       {breadcrumbSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       )}
+      {categorySchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(categorySchema) }} />
+      )}
+      {faqSchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li><Link href="/" className="hover:text-indigo-600">Home</Link></li>
-            <li>/</li>
-            <li><Link href="/categories" className="hover:text-indigo-600">Categories</Link></li>
-            <li>/</li>
-            <li className="text-slate-700">{category.name}</li>
-          </ol>
-        </nav>
+        <Breadcrumbs items={breadcrumbs} />
 
-        <Link href="/categories" className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700">
-          <ArrowLeft className="w-4 h-4" />
-          Back to Categories
-        </Link>
+        <CategoryBackLink />
 
-        <div className="mb-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mb-5 flex items-center gap-4">
-            <div className="text-6xl">{category.icon}</div>
-            <div>
-              <h1 className="text-4xl font-bold text-slate-900">{category.name}</h1>
-              <p className="mt-2 text-lg text-slate-600">{categoryTools.length} tools available</p>
-            </div>
-          </div>
-          <p className="max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">{category.description}</p>
-        </div>
+        <CategoryHeroSection category={category} toolCount={categoryTools.length} intro={seoContent?.intro ?? null} />
 
-        {categoryTools.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {categoryTools.map((tool) => (
-              <ToolCard key={tool.id} {...tool} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
-            <p className="text-lg text-slate-600">No tools available in this category yet</p>
-          </div>
-        )}
+        <CategoryFeaturedToolsSection tools={featuredTools} />
+
+        <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} />
+
+        <RelatedCategoriesSection categories={relatedCategories} />
+
+        <CategoryFaqSection items={seoContent?.faq ?? []} />
       </div>
     </main>
   );

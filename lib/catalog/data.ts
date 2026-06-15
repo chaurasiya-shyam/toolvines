@@ -1,4 +1,11 @@
 import type { Category, FaqItem, HomeFeature, HomeStep, Tool } from '@/lib/catalog/types';
+import { validateCatalogDataOrThrow } from '@/lib/catalog/schemas';
+import { aiTools } from '@/lib/catalog/tools/ai-tools';
+import { calculatorTools } from '@/lib/catalog/tools/calculators';
+import { documentTools } from '@/lib/catalog/tools/document-tools';
+import { imageTools } from '@/lib/catalog/tools/image-tools';
+import { pdfTools } from '@/lib/catalog/tools/pdf-tools';
+import { utilityTools } from '@/lib/catalog/tools/utilities';
 
 export const categories: Category[] = [
   {
@@ -39,200 +46,7 @@ export const categories: Category[] = [
   },
 ];
 
-export const tools: Tool[] = [
-  {
-    id: 'image-resizer',
-    name: 'Image Resizer',
-    description: 'Resize JPG, PNG, and WebP images with live preview and download.',
-    fullDescription:
-      'Adjust image dimensions with instant preview. Keep aspect ratio locked, fine-tune width and height, and download your resized file in seconds.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '🪄',
-    rating: 4.9,
-    reviews: 842,
-    featured: true,
-    keywords: ['resize image', 'image dimensions', 'jpg resizer', 'png resizer'],
-  },
-  {
-    id: 'image-compressor',
-    name: 'Image Compressor',
-    description: 'Reduce image file size while preserving visual quality.',
-    fullDescription:
-      'Compress screenshots and photos for faster uploads and pages. Choose a quality level and export optimized results for web or docs.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '🗜️',
-    rating: 4.8,
-    reviews: 612,
-    featured: true,
-    keywords: ['compress image', 'reduce jpg size', 'optimize webp'],
-  },
-  {
-    id: 'pdf-merger',
-    name: 'PDF Merger',
-    description: 'Combine multiple PDF files into one organized output.',
-    fullDescription:
-      'Upload your files, reorder pages, and merge into a single PDF workflow. Designed for reports, forms, and client-ready bundles.',
-    categoryId: 'pdf-tools',
-    category: 'PDF Tools',
-    family: 'pdf',
-    icon: '📎',
-    rating: 4.7,
-    reviews: 551,
-    featured: true,
-    keywords: ['merge pdf', 'combine pdf files', 'pdf organizer'],
-  },
-  {
-    id: 'pdf-page-extractor',
-    name: 'PDF Page Extractor',
-    description: 'Select specific page ranges and create a clean PDF export.',
-    fullDescription:
-      'Extract the exact pages you need by entering page ranges, then export a focused document for sharing or review.',
-    categoryId: 'pdf-tools',
-    category: 'PDF Tools',
-    family: 'pdf',
-    icon: '✂️',
-    rating: 4.6,
-    reviews: 301,
-    keywords: ['extract pdf pages', 'split pdf', 'pdf page range'],
-  },
-  {
-    id: 'doc-text-cleaner',
-    name: 'Document Text Cleaner',
-    description: 'Clean pasted document text, whitespace, and line breaks instantly.',
-    fullDescription:
-      'Paste raw text from docs or PDFs and clean spacing, duplicate lines, and formatting artifacts with one click.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '🧽',
-    rating: 4.8,
-    reviews: 389,
-    featured: true,
-    keywords: ['clean document text', 'remove extra spaces', 'text formatter'],
-  },
-  {
-    id: 'word-counter-pro',
-    name: 'Word Counter',
-    description: 'Count words, characters, and reading time for any content.',
-    fullDescription:
-      'Get real-time text stats including words, characters, sentences, and estimated reading time for essays, blogs, and reports.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '📏',
-    rating: 4.7,
-    reviews: 277,
-    keywords: ['word counter', 'character counter', 'reading time checker'],
-  },
-  {
-    id: 'ai-text-summarizer',
-    name: 'AI Text Summarizer',
-    description: 'Condense long text into concise summaries for faster reading.',
-    fullDescription:
-      'Paste long-form content and generate short summaries focused on key points. Ideal for research notes, articles, and meeting recap drafts.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '⚡',
-    rating: 4.6,
-    reviews: 468,
-    featured: true,
-    available: false,
-    keywords: ['ai summarizer', 'text summary', 'article summary'],
-  },
-  {
-    id: 'ai-paragraph-rewriter',
-    name: 'AI Paragraph Rewriter',
-    description: 'Rewrite paragraphs in clear, concise, or professional tones.',
-    fullDescription:
-      'Transform draft copy into cleaner wording with tone controls. Useful for emails, docs, and content edits.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '✍️',
-    rating: 4.5,
-    reviews: 255,
-    available: false,
-    keywords: ['rewrite text', 'ai rewriter', 'improve paragraph'],
-  },
-  {
-    id: 'age-calculator',
-    name: 'Age Calculator',
-    description: 'Calculate exact age in years, months, and days.',
-    fullDescription:
-      'Enter date of birth and optionally a target date to calculate precise age. Great for forms, schools, and personal records.',
-    categoryId: 'calculators',
-    category: 'Calculators',
-    family: 'calculator',
-    icon: '🎂',
-    rating: 4.9,
-    reviews: 990,
-    featured: true,
-    keywords: ['age calculator', 'dob calculator', 'date difference'],
-  },
-  {
-    id: 'bmi-calculator',
-    name: 'BMI Calculator',
-    description: 'Compute body mass index from height and weight inputs.',
-    fullDescription:
-      'Use metric values for height and weight to quickly calculate BMI and see a clear category label.',
-    categoryId: 'calculators',
-    category: 'Calculators',
-    family: 'calculator',
-    icon: '⚖️',
-    rating: 4.7,
-    reviews: 344,
-    keywords: ['bmi calculator', 'health calculator', 'body mass index'],
-  },
-  {
-    id: 'json-formatter',
-    name: 'JSON Formatter',
-    description: 'Format and validate JSON with readable indentation.',
-    fullDescription:
-      'Paste JSON, validate syntax, and output a clean, readable structure. Useful for API debugging and docs.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '🧩',
-    rating: 4.8,
-    reviews: 421,
-    featured: true,
-    keywords: ['json formatter', 'json validator', 'developer utility'],
-  },
-  {
-    id: 'temperature-converter',
-    name: 'Temperature Converter',
-    description: 'Convert temperature instantly across Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur.',
-    fullDescription:
-      'Convert temperatures between Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur with instant updates, unit swap, and copy-ready output.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '🌡️',
-    rating: 4.8,
-    reviews: 263,
-    featured: true,
-    keywords: ['temperature converter', 'celsius to fahrenheit', 'kelvin converter', 'rankine converter', 'reaumur converter'],
-  },
-  {
-    id: 'url-encoder',
-    name: 'URL Encoder/Decoder',
-    description: 'Encode and decode URL strings safely for web usage.',
-    fullDescription:
-      'Convert URLs to encoded format and decode them back instantly. Helpful for query strings and API testing.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '🔗',
-    rating: 4.6,
-    reviews: 218,
-    keywords: ['url encode', 'url decode', 'query string tool'],
-  },
-];
+export const tools: Tool[] = [...imageTools, ...pdfTools, ...documentTools, ...aiTools, ...calculatorTools, ...utilityTools];
 
 export const faqs: FaqItem[] = [
   {
@@ -319,3 +133,8 @@ export const homeSteps: HomeStep[] = [
     description: 'Export your results right away and move on to the next task.',
   },
 ];
+
+validateCatalogDataOrThrow({
+  categories,
+  tools,
+});

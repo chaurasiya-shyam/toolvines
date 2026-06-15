@@ -5,6 +5,7 @@ import { ageCalculatorManifest } from '@/lib/catalog/manifests/age-calculator.ma
 import { bmiCalculatorManifest } from '@/lib/catalog/manifests/bmi-calculator.manifest';
 import { docTextCleanerManifest } from '@/lib/catalog/manifests/doc-text-cleaner.manifest';
 import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
+import { jpgPngConverterManifest } from '@/lib/catalog/manifests/jpg-png-converter.manifest';
 import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
 import { jsonFormatterManifest } from '@/lib/catalog/manifests/json-formatter.manifest';
 import { pdfMergerManifest } from '@/lib/catalog/manifests/pdf-merger.manifest';
@@ -12,6 +13,7 @@ import { pdfPageExtractorManifest } from '@/lib/catalog/manifests/pdf-page-extra
 import { temperatureConverterManifest } from '@/lib/catalog/manifests/temperature-converter.manifest';
 import { urlEncoderManifest } from '@/lib/catalog/manifests/url-encoder.manifest';
 import { wordCounterProManifest } from '@/lib/catalog/manifests/word-counter-pro.manifest';
+import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
   toolId: '',
@@ -29,6 +31,7 @@ const defaultManifest: ToolManifest = {
 const manifests: ToolManifest[] = [
   imageResizerManifest,
   imageCompressorManifest,
+  jpgPngConverterManifest,
   pdfMergerManifest,
   pdfPageExtractorManifest,
   docTextCleanerManifest,
@@ -41,6 +44,10 @@ const manifests: ToolManifest[] = [
   temperatureConverterManifest,
   urlEncoderManifest,
 ];
+
+validateManifestRegistryOrThrow(manifests);
+
+export const registeredToolManifestIds = manifests.map((manifest) => manifest.toolId);
 
 const manifestByToolId = new Map(manifests.map((manifest) => [manifest.toolId, manifest]));
 
