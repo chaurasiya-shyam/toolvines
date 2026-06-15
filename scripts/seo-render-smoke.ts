@@ -70,6 +70,38 @@ async function fetchHtml(path: string) {
   return { response, html };
 }
 
+function filterIgnorableServerStderr(stderr: string) {
+  const ignorablePatterns = [/NoFallbackError/i, /ignore-listed frames/i];
+
+  return stderr
+    .split(/\r?\n/)
+    .filter((line) => line.trim().length > 0)
+    .filter((line) => !ignorablePatterns.some((pattern) => pattern.test(line)))
+    .join('\n');
+}
+
+async function stopServer(server: ReturnType<typeof spawn>) {
+  if (server.killed || server.exitCode !== null) {
+    return;
+  }
+
+  server.kill('SIGTERM');
+
+  await new Promise<void>((resolve) => {
+    const timeout = setTimeout(() => {
+      if (!server.killed && server.exitCode === null) {
+        server.kill('SIGKILL');
+      }
+      resolve();
+    }, 2000);
+
+    server.once('exit', () => {
+      clearTimeout(timeout);
+      resolve();
+    });
+  });
+}
+
 async function main() {
   const server = spawn('npm', ['run', 'start', '--', '--port', String(PORT)], {
     cwd: process.cwd(),
@@ -78,6 +110,7 @@ async function main() {
   });
 
   let capturedStdErr = '';
+  let shouldSurfaceServerStdErr = false;
   server.stderr.on('data', (chunk) => {
     capturedStdErr += chunk.toString();
   });
@@ -126,10 +159,15 @@ async function main() {
 
     console.log('Rendered SEO smoke checks passed.');
     console.log(`- base URL: ${BASE_URL}`);
+  } catch (error) {
+    shouldSurfaceServerStdErr = true;
+    throw error;
   } finally {
-    server.kill();
-    if (capturedStdErr.trim()) {
-      process.stderr.write(`${capturedStdErr.trim()}\n`);
+    await stopServer(server);
+
+    const filteredStdErr = filterIgnorableServerStderr(capturedStdErr).trim();
+    if (filteredStdErr && shouldSurfaceServerStdErr) {
+      process.stderr.write(`${filteredStdErr}\n`);
     }
   }
 }
