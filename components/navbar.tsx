@@ -89,11 +89,15 @@ export function Navbar() {
   }, [query]);
 
   useEffect(() => {
-    setIsOpen(false);
+    queueMicrotask(() => {
+      setIsOpen(false);
+    });
   }, [pathname]);
 
   useEffect(() => {
-    setIsMounted(true);
+    queueMicrotask(() => {
+      setIsMounted(true);
+    });
   }, []);
 
   useEffect(() => {

@@ -44,5 +44,6 @@ export type ToolResultSummary = {
   modeLabel?: string;
   targetLabel?: string;
   statusLabel?: string;
+  status?: 'success' | 'error';
   outputCount?: number;
 };

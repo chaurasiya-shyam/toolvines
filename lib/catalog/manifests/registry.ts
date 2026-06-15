@@ -12,6 +12,7 @@ import { pdfPageExtractorManifest } from '@/lib/catalog/manifests/pdf-page-extra
 import { temperatureConverterManifest } from '@/lib/catalog/manifests/temperature-converter.manifest';
 import { urlEncoderManifest } from '@/lib/catalog/manifests/url-encoder.manifest';
 import { wordCounterProManifest } from '@/lib/catalog/manifests/word-counter-pro.manifest';
+import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
   toolId: '',
@@ -41,6 +42,10 @@ const manifests: ToolManifest[] = [
   temperatureConverterManifest,
   urlEncoderManifest,
 ];
+
+validateManifestRegistryOrThrow(manifests);
+
+export const registeredToolManifestIds = manifests.map((manifest) => manifest.toolId);
 
 const manifestByToolId = new Map(manifests.map((manifest) => [manifest.toolId, manifest]));
 

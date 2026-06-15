@@ -12,6 +12,9 @@ ToolVines uses a catalog-driven architecture:
 2. Routing and SEO are generated from that metadata.
 3. UI renderer selection is mapped by tool id.
 4. Optional tool behavior (presets, assistant config, schema overrides) is defined in manifests.
+5. Tool metadata is split by family under lib/catalog/tools for scale.
+6. Renderer registration is split by family and aggregated through typed registries.
+7. Metadata and schema output are generated through shared SEO builders.
 
 Core idea: a tool is not fully integrated until metadata + renderer mapping + manifest registration are all wired.
 
@@ -20,8 +23,13 @@ Core idea: a tool is not fully integrated until metadata + renderer mapping + ma
 ### A) Data and Types
 
 - [lib/catalog/types.ts](lib/catalog/types.ts): canonical tool, category, and manifest types.
-- [lib/catalog/data.ts](lib/catalog/data.ts): tool and category metadata.
+- [lib/catalog/data.ts](lib/catalog/data.ts): category metadata, shared FAQs, and home-page content.
+- [lib/catalog/availability.ts](lib/catalog/availability.ts): centralized runtime availability policy.
+- [lib/catalog/tools](lib/catalog/tools): tool metadata split by family.
 - [lib/catalog/manifests/registry.ts](lib/catalog/manifests/registry.ts): manifest registration and default merge behavior.
+- [lib/catalog/category-seo.ts](lib/catalog/category-seo.ts): category hub SEO content.
+- [lib/seo/metadata.ts](lib/seo/metadata.ts): shared metadata builders.
+- [lib/seo/schema.ts](lib/seo/schema.ts): shared schema builders.
 
 ### B) Routing and Metadata
 
@@ -32,7 +40,8 @@ Core idea: a tool is not fully integrated until metadata + renderer mapping + ma
 ### C) Page Composition
 
 - [components/tool-page-view.tsx](components/tool-page-view.tsx): shared tool page shell (hero, interface, side panel, FAQ, schema).
-- [components/tool-interface.tsx](components/tool-interface.tsx): tool id -> React renderer mapping.
+- [components/tool-interface.tsx](components/tool-interface.tsx): tool renderer entry point.
+- [components/tools/registry.tsx](components/tools/registry.tsx): aggregated typed renderer registry.
 - [components/tools/**](components/tools): actual tool implementations by family.
 - Shared tool UI primitives:
   - [components/tools/shared/AIRequirementAssistant.tsx](components/tools/shared/AIRequirementAssistant.tsx)
@@ -55,7 +64,7 @@ Core idea: a tool is not fully integrated until metadata + renderer mapping + ma
 Always touch these files for a production-ready tool:
 
 1. Add tool metadata:
-- [lib/catalog/data.ts](lib/catalog/data.ts)
+- [lib/catalog/tools/*](lib/catalog/tools/*)
 
 2. Add UI component:
 - one of:
@@ -67,7 +76,7 @@ Always touch these files for a production-ready tool:
   - [components/tools/utilities](components/tools/utilities)
 
 3. Register renderer mapping:
-- [components/tool-interface.tsx](components/tool-interface.tsx)
+- family registry under [components/tools/**/registry.tsx](components/tools)
 
 4. Add manifest file:
 - [lib/catalog/manifests](lib/catalog/manifests)
@@ -75,9 +84,16 @@ Always touch these files for a production-ready tool:
 5. Register manifest:
 - [lib/catalog/manifests/registry.ts](lib/catalog/manifests/registry.ts)
 
-6. If adding dedicated SEO landing routes:
+6. If the tool needs category-level hub updates:
+- [lib/catalog/category-seo.ts](lib/catalog/category-seo.ts)
+
+7. If adding dedicated SEO landing routes:
 - [lib/seo-routes.ts](lib/seo-routes.ts)
 - relevant page under [app](app)
+
+8. If SEO output needs a new pattern:
+- [lib/seo/metadata.ts](lib/seo/metadata.ts)
+- [lib/seo/schema.ts](lib/seo/schema.ts)
 
 Reference checklist already present:
 - [lib/catalog/manifests/NEW_TOOL_CHECKLIST.md](lib/catalog/manifests/NEW_TOOL_CHECKLIST.md)
@@ -98,6 +114,7 @@ From [lib/catalog/types.ts](lib/catalog/types.ts):
 - reviews
 - keywords
 - optional: featured, available
+- optional: beta, premium, hidden, experimental, faq, howToSteps
 
 Notes:
 
@@ -106,10 +123,11 @@ Notes:
 
 ## 6) Renderer Contract
 
-[components/tool-interface.tsx](components/tool-interface.tsx) is the runtime switchboard.
+[components/tools/registry.tsx](components/tools/registry.tsx) is the runtime renderer registry.
 
 - Key is tool id string.
 - Value is renderer function returning React node.
+- [components/tool-interface.tsx](components/tool-interface.tsx) reads from that registry.
 - Missing mapping means the page can load but no interface renders.
 
 For image tools, follow existing prop pattern where useful:
@@ -147,13 +165,14 @@ Use this prompt with any AI tool to add a new tool safely:
 "Add a new tool in this repository following AI_TOOL_ARCHITECTURE.md.
 
 Requirements:
-1. Add metadata to lib/catalog/data.ts.
+1. Add metadata to the correct lib/catalog/tools family file.
 2. Create tool component under the correct components/tools family.
 3. Register renderer in components/tool-interface.tsx using the same tool id.
 4. Create manifest in lib/catalog/manifests and register it in manifests/registry.ts.
-5. Ensure /tools/[id] metadata and availability behavior remain consistent.
-6. If needed, add dedicated intent route + seo-routes wiring.
-7. Run lint/type checks and report changed files." 
+5. Update category SEO content if needed.
+6. Ensure /tools/[id] metadata and centralized availability behavior remain consistent.
+7. If needed, add dedicated intent route + seo-routes wiring.
+8. Run validate-tools, audit-tools, audit-seo, lint, typecheck, and build, then report changed files." 
 
 ## 10) Definition of Done
 
@@ -164,7 +183,7 @@ A tool is complete when:
 3. Tool renderer is mapped in ToolInterface.
 4. Manifest is present and registered.
 5. Metadata, canonical behavior, and static params still work.
-6. Lint/type/build checks pass.
+6. Validation, audit, lint, type, and build checks pass.
 
 ## 11) Common Failure Modes
 

@@ -1,0 +1,53 @@
+import { generateStaticParams as generateTopLevelToolParams } from '../app/[toolId]/page';
+import { generateMetadata as generateToolMetadata, generateStaticParams as generateToolParams } from '../app/tools/[id]/page';
+import { generateMetadata as generateCategoryMetadata, generateStaticParams as generateCategoryParams } from '../app/categories/[id]/page';
+import { generateMetadata as generateImageTargetMetadata, generateStaticParams as generateImageTargetParams } from '../app/image-to/[target]/page';
+import { categories, tools } from '../lib/catalog/data';
+import { getCanonicalToolRoutes } from '../lib/seo-routes';
+
+function assert(condition: unknown, message: string) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+async function main() {
+  const accessibleTools = tools.filter((tool) => tool.available !== false && tool.hidden !== true);
+  const firstTool = accessibleTools[0];
+  assert(firstTool, 'No accessible tools available for smoke test.');
+
+  const toolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: firstTool.id }) });
+  assert(toolMetadata.alternates?.canonical === `/tools/${firstTool.id}`, 'Tool canonical metadata mismatch.');
+
+  const unknownToolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: '__missing-tool__' }) });
+  assert(unknownToolMetadata.title === 'Tool Not Found', 'Unknown tool metadata should return Tool Not Found.');
+  assert(typeof unknownToolMetadata.robots === 'object' && unknownToolMetadata.robots?.index === false, 'Unknown tool metadata should be noindex.');
+
+  const toolParams = generateToolParams();
+  const topLevelParams = generateTopLevelToolParams();
+  assert(toolParams.length === accessibleTools.length, 'Tool static params should match accessible tool count.');
+  assert(topLevelParams.length === accessibleTools.length, 'Top-level tool static params should match accessible tool count.');
+  assert(getCanonicalToolRoutes().length === accessibleTools.length, 'Canonical tool routes should match accessible tool count.');
+
+  const firstCategory = categories[0];
+  assert(firstCategory, 'No category available for smoke test.');
+  const categoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: firstCategory.id }) });
+  assert(categoryMetadata.alternates?.canonical === `/categories/${firstCategory.id}`, 'Category canonical metadata mismatch.');
+  assert(generateCategoryParams().length === categories.length, 'Category static params should match category count.');
+
+  const imageTargetParams = generateImageTargetParams();
+  const firstTarget = imageTargetParams[0]?.target;
+  assert(firstTarget, 'No image target params available for smoke test.');
+  const imageTargetMetadata = await generateImageTargetMetadata({ params: Promise.resolve({ target: firstTarget }) });
+  assert(imageTargetMetadata.alternates?.canonical === `/image-to/${firstTarget}`, 'Image target canonical metadata mismatch.');
+  console.log('Route smoke checks passed.');
+  console.log(`- accessible tools: ${accessibleTools.length}`);
+  console.log(`- categories: ${categories.length}`);
+  console.log(`- image targets: ${imageTargetParams.length}`);
+}
+
+main().catch((error) => {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`smoke-routes failed: ${message}`);
+  process.exitCode = 1;
+});

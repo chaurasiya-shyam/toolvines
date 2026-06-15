@@ -1,0 +1,87 @@
+'use client';
+
+import { useState } from 'react';
+import type { Tool, ToolAssistantUiConfig } from '@/lib/catalog';
+import { ToolInterface } from '@/components/tool-interface';
+import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementAssistant';
+import { PresetBar } from '@/components/tools/shared/PresetBar';
+import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
+import { useToolAnalytics } from '@/hooks/useToolAnalytics';
+
+type ToolPageInteractiveProps = {
+  tool: Tool;
+  initialWorkflowConfig?: ToolAssistantSuggestion | null;
+  assistantConfig?: ToolAssistantUiConfig | null;
+  toolPresets: ToolPreset[];
+};
+
+function handleToolResult(result: ToolResultSummary | null, analytics: ReturnType<typeof useToolAnalytics>) {
+  if (!result) {
+    return;
+  }
+
+  analytics.trackStarted();
+
+  if (result.status === 'error') {
+    analytics.trackFailed();
+    return;
+  }
+
+  analytics.trackCompleted();
+}
+
+export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConfig, toolPresets }: ToolPageInteractiveProps) {
+  const [workflowConfig, setWorkflowConfig] = useState<ToolAssistantSuggestion | null>(null);
+  const [selectedPreset, setSelectedPreset] = useState<ToolPreset | null>(null);
+  const analytics = useToolAnalytics(tool);
+
+  const activeWorkflowConfig = workflowConfig ?? initialWorkflowConfig ?? null;
+  const showAssistant = Boolean(assistantConfig);
+  const showPresets = toolPresets.length > 0;
+  const showSidePanel = showAssistant || showPresets;
+
+  return (
+    <div className={`mt-8 grid min-w-0 gap-5 ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] lg:items-start' : 'grid-cols-1'}`}>
+      <section className="min-w-0">
+        <h2 className="mb-3 text-2xl font-bold text-slate-900">Tool Interface</h2>
+        <ToolInterface
+          tool={tool}
+          workflowConfig={activeWorkflowConfig}
+          onResultChange={(result) => handleToolResult(result, analytics)}
+        />
+      </section>
+
+      {showSidePanel ? (
+        <aside className="min-w-0 space-y-5 lg:sticky lg:top-24" aria-label="Tool guidance and presets">
+          {showAssistant && assistantConfig ? (
+            <AIRequirementAssistant
+              title={assistantConfig.title}
+              badgeText={assistantConfig.badgeText}
+              description={assistantConfig.description}
+              placeholder={assistantConfig.placeholder}
+              hints={assistantConfig.hints}
+              ctaLabel={assistantConfig.ctaLabel}
+              onApply={(suggestion) => {
+                setWorkflowConfig(suggestion);
+                setSelectedPreset(null);
+                analytics.trackStarted();
+              }}
+            />
+          ) : null}
+
+          {showPresets ? (
+            <PresetBar
+              presets={toolPresets}
+              activePresetId={selectedPreset?.id}
+              onSelect={(preset) => {
+                setSelectedPreset(preset);
+                setWorkflowConfig(preset.suggestion);
+                analytics.trackStarted();
+              }}
+            />
+          ) : null}
+        </aside>
+      ) : null}
+    </div>
+  );
+}

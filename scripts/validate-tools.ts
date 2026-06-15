@@ -1,0 +1,228 @@
+import { registeredToolRendererIds } from '../components/tools/registry';
+import { getCategorySeoContent } from '../lib/catalog/category-seo';
+import { categories, tools } from '../lib/catalog/data';
+import { isToolAccessible } from '../lib/catalog/availability';
+import { getToolById } from '../lib/catalog/helpers';
+import { dedicatedIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, getPopularIntentRoutes } from '../lib/seo-routes';
+import { intentLandingTemplates } from '../lib/intent-pages/templates';
+import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
+import { validateCatalogDataOrThrow } from '../lib/catalog/schemas';
+import { buildCategoryMetadata, buildIntentRouteMetadata, buildToolMetadata } from '../lib/seo/metadata';
+
+const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility']);
+
+type ValidationIssue = {
+  code: string;
+  message: string;
+};
+
+function addIssue(issues: ValidationIssue[], code: string, message: string) {
+  issues.push({ code, message });
+}
+
+function findDuplicates(values: string[]) {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+
+  return Array.from(counts.entries())
+    .filter(([, count]) => count > 1)
+    .map(([value]) => value);
+}
+
+function isMissingText(value: string | undefined, minLength = 1) {
+  return !value || value.trim().length < minLength;
+}
+
+function validateTools() {
+  const issues: ValidationIssue[] = [];
+  validateCatalogDataOrThrow({ categories, tools });
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const rendererIds = registeredToolRendererIds;
+
+  const toolIds = tools.map((tool) => tool.id);
+  const duplicateToolIds = findDuplicates(toolIds);
+  duplicateToolIds.forEach((id) => addIssue(issues, 'duplicate-tool-id', `Duplicate tool id: ${id}`));
+
+  const canonicalRoutes = getCanonicalToolRoutes();
+  const categoryRoutes = getCategoryRoutes();
+  const intentRoutes = getPopularIntentRoutes();
+  const allGeneratedRoutes = [...canonicalRoutes, ...categoryRoutes, ...intentRoutes];
+
+  const duplicateRoutes = findDuplicates(allGeneratedRoutes);
+  duplicateRoutes.forEach((route) => addIssue(issues, 'duplicate-route', `Duplicate generated route: ${route}`));
+
+  for (const tool of tools) {
+    const category = categoryById.get(tool.categoryId);
+    if (!category) {
+      addIssue(issues, 'invalid-category', `Tool ${tool.id} references unknown categoryId ${tool.categoryId}`);
+    } else if (tool.category !== category.name) {
+      addIssue(
+        issues,
+        'invalid-category-label',
+        `Tool ${tool.id} has category label "${tool.category}" but expected "${category.name}" for ${tool.categoryId}`,
+      );
+    }
+
+    if (!VALID_FAMILIES.has(tool.family)) {
+      addIssue(issues, 'invalid-family', `Tool ${tool.id} uses invalid family ${tool.family}`);
+    }
+
+    if (isMissingText(tool.name, 3)) {
+      addIssue(issues, 'missing-metadata', `Tool ${tool.id} has missing/short name`);
+    }
+
+    if (isMissingText(tool.description, 20)) {
+      addIssue(issues, 'missing-metadata', `Tool ${tool.id} has missing/short description`);
+    }
+
+    if (isMissingText(tool.fullDescription, 40)) {
+      addIssue(issues, 'missing-metadata', `Tool ${tool.id} has missing/short fullDescription`);
+    }
+
+    if (!Array.isArray(tool.keywords) || tool.keywords.length === 0) {
+      addIssue(issues, 'missing-metadata', `Tool ${tool.id} has no keywords`);
+    }
+
+    if (!tool.icon) {
+      addIssue(issues, 'missing-metadata', `Tool ${tool.id} has no icon`);
+    }
+
+    if (tool.rating < 0 || tool.rating > 5) {
+      addIssue(issues, 'invalid-metadata', `Tool ${tool.id} has invalid rating ${tool.rating}`);
+    }
+
+    if (!Number.isInteger(tool.reviews) || tool.reviews < 0) {
+      addIssue(issues, 'invalid-metadata', `Tool ${tool.id} has invalid reviews ${tool.reviews}`);
+    }
+
+    const titleLength = tool.name.trim().length;
+    if (titleLength < 10 || titleLength > 60) {
+      addIssue(
+        issues,
+        'invalid-seo-metadata',
+        `Tool ${tool.id} title length (${titleLength}) is outside recommended 10-60 characters`,
+      );
+    }
+
+    const descriptionLength = tool.description.trim().length;
+    if (descriptionLength < 40 || descriptionLength > 160) {
+      addIssue(
+        issues,
+        'invalid-seo-metadata',
+        `Tool ${tool.id} description length (${descriptionLength}) is outside recommended 40-160 characters`,
+      );
+    }
+
+    if (tool.keywords.some((keyword) => keyword.trim().length < 3)) {
+      addIssue(issues, 'invalid-seo-metadata', `Tool ${tool.id} includes an overly short keyword`);
+    }
+
+    const toolMetadata = buildToolMetadata(tool);
+    if (toolMetadata.alternates?.canonical !== `/tools/${tool.id}`) {
+      addIssue(issues, 'invalid-seo-metadata', `Tool ${tool.id} metadata canonical is incorrect`);
+    }
+  }
+
+  for (const category of categories) {
+    const seoContent = getCategorySeoContent(category.id);
+    if (!seoContent) {
+      addIssue(issues, 'missing-category-seo', `Category ${category.id} is missing category SEO content`);
+      continue;
+    }
+
+    if (seoContent.relatedCategoryIds.some((relatedId) => !categoryById.has(relatedId))) {
+      addIssue(issues, 'invalid-category-seo', `Category ${category.id} has unknown related category ids`);
+    }
+
+    if (seoContent.featuredToolIds.some((toolId) => !toolIds.includes(toolId))) {
+      addIssue(issues, 'invalid-category-seo', `Category ${category.id} has unknown featured tool ids`);
+    }
+
+    if (seoContent.featuredToolIds.some((toolId) => getToolById(toolId)?.categoryId !== category.id)) {
+      addIssue(issues, 'invalid-category-seo', `Category ${category.id} has featured tools outside the category`);
+    }
+
+    const categoryMetadata = buildCategoryMetadata(category, seoContent.seoDescription);
+    if (categoryMetadata.alternates?.canonical !== `/categories/${category.id}`) {
+      addIssue(issues, 'invalid-category-seo', `Category ${category.id} metadata canonical is incorrect`);
+    }
+  }
+
+  for (const template of intentLandingTemplates) {
+    const canonicalTool = tools.find((tool) => tool.id === template.canonicalToolId);
+    if (!isToolAccessible(canonicalTool)) {
+      addIssue(issues, 'invalid-intent-template', `Intent template ${template.id} references an inaccessible canonical tool`);
+    }
+
+    const metadata = buildIntentRouteMetadata({
+      title: template.title,
+      description: template.description,
+      routePath: template.route,
+      canonicalPath: `/tools/${template.canonicalToolId}`,
+    });
+
+    if (metadata.alternates?.canonical !== `/tools/${template.canonicalToolId}`) {
+      addIssue(issues, 'invalid-intent-template', `Intent template ${template.id} canonical is incorrect`);
+    }
+  }
+
+  const manifestIdSet = new Set(registeredToolManifestIds);
+  const toolIdSet = new Set(toolIds);
+  const rendererIdSet = new Set(rendererIds);
+
+  for (const toolId of toolIdSet) {
+    if (!manifestIdSet.has(toolId)) {
+      addIssue(issues, 'missing-manifest', `Tool ${toolId} is missing a manifest registration`);
+    }
+
+    if (!rendererIdSet.has(toolId)) {
+      addIssue(issues, 'missing-renderer', `Tool ${toolId} is missing a renderer registration`);
+    }
+  }
+
+  for (const manifestId of manifestIdSet) {
+    if (!toolIdSet.has(manifestId)) {
+      addIssue(issues, 'orphan-manifest', `Manifest ${manifestId} has no matching tool`);
+    }
+  }
+
+  for (const rendererId of rendererIdSet) {
+    if (!toolIdSet.has(rendererId)) {
+      addIssue(issues, 'orphan-renderer', `Renderer ${rendererId} has no matching tool`);
+    }
+  }
+
+  const duplicateManifestIds = findDuplicates(registeredToolManifestIds);
+  duplicateManifestIds.forEach((id) => addIssue(issues, 'duplicate-manifest', `Duplicate manifest registration: ${id}`));
+
+  const duplicateRendererIds = findDuplicates(rendererIds);
+  duplicateRendererIds.forEach((id) => addIssue(issues, 'duplicate-renderer', `Duplicate renderer registration: ${id}`));
+
+  const duplicateDedicatedRoutes = findDuplicates([...dedicatedIntentRoutes]);
+  duplicateDedicatedRoutes.forEach((route) => addIssue(issues, 'duplicate-route', `Duplicate dedicated intent route: ${route}`));
+
+  if (issues.length > 0) {
+    console.error('\nTool validation failed with actionable issues:\n');
+    for (const issue of issues) {
+      console.error(`- [${issue.code}] ${issue.message}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log('Tool validation passed.');
+  console.log(`- Tools: ${tools.length}`);
+  console.log(`- Categories: ${categories.length}`);
+  console.log(`- Manifests: ${registeredToolManifestIds.length}`);
+  console.log(`- Renderers: ${rendererIds.length}`);
+}
+
+try {
+  validateTools();
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`validate-tools failed unexpectedly: ${message}`);
+  process.exitCode = 1;
+}

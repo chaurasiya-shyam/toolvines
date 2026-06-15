@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect } from 'next/navigation';
+import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools } from '@/lib/catalog';
 
 interface TopLevelToolPageProps {
@@ -34,7 +35,7 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const tool = getToolById(toolId);
 
-  if (!tool || tool.available === false) {
+  if (!isToolAccessible(tool)) {
     notFound();
   }
 
@@ -42,5 +43,5 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
 }
 
 export function generateStaticParams() {
-  return tools.filter((tool) => tool.available !== false).map((tool) => ({ toolId: tool.id }));
+  return tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => ({ toolId: tool.id }));
 }

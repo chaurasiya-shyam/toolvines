@@ -15,6 +15,12 @@ export interface Tool {
   reviews: number;
   featured?: boolean;
   available?: boolean;
+  beta?: boolean;
+  premium?: boolean;
+  hidden?: boolean;
+  experimental?: boolean;
+  faq?: FaqItem[];
+  howToSteps?: ToolHowToStep[];
   keywords: string[];
 }
 
@@ -40,6 +46,11 @@ export interface HomeStep {
 export interface FaqItem {
   question: string;
   answer: string;
+}
+
+export interface ToolHowToStep {
+  name: string;
+  text: string;
 }
 
 export type ToolAssistantUiConfig = {

@@ -1,35 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { categories, getToolsByCategory } from '@/lib/catalog';
+import { buildListingMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildListingMetadata({
   title: 'Browse Tool Categories',
   description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
-  alternates: {
-    canonical: '/categories',
-  },
-  openGraph: {
-    title: 'Browse Tool Categories',
-    description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
-    url: '/categories',
-    siteName: 'ToolVines',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Browse ToolVines categories',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Browse Tool Categories',
-    description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
-    images: ['/og-image.png'],
-  },
-};
+  canonicalPath: '/categories',
+  ogAlt: 'Browse ToolVines categories',
+});
 
 export default function CategoriesPage() {
   return (
