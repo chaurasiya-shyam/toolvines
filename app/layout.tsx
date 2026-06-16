@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
@@ -9,6 +10,11 @@ import './globals.css'
 
 const bodyFont = Manrope({ variable: '--font-body', subsets: ['latin'] })
 const displayFont = Space_Grotesk({ variable: '--font-display', subsets: ['latin'] })
+
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
+const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
+const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? ''
+const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://toolvines.com'),
@@ -78,6 +84,15 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
+  verification: {
+    google: GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: YANDEX_VERIFICATION || undefined,
+    other: BING_VERIFICATION
+      ? {
+          'msvalidate.01': BING_VERIFICATION,
+        }
+      : undefined,
+  },
 }
 
 export const viewport: Viewport = {
@@ -139,6 +154,9 @@ export default function RootLayout({
           {children}
           <Footer />
         </NavigationProgressProvider>
+        {process.env.NODE_ENV === 'production' && GA_MEASUREMENT_ID ? (
+          <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+        ) : null}
         {process.env.NODE_ENV === 'production' && <Analytics />}
         {process.env.NODE_ENV === 'production' && <SpeedInsights />}
       </body>
