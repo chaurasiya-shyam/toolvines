@@ -66,6 +66,45 @@ export function CategoryToolGridSection({ tools, hasFeaturedTools }: { tools: To
   );
 }
 
+export type CategoryRouteLinkItem = {
+  href: string;
+  title: string;
+  description: string;
+};
+
+export function CategoryQuickRoutesSection({
+  title,
+  subtitle,
+  items,
+}: {
+  title: string;
+  subtitle?: string;
+  items: CategoryRouteLinkItem[];
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
+      {subtitle ? <p className="mt-1 text-sm text-slate-600">{subtitle}</p> : null}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50"
+          >
+            <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+            <p className="mt-1 text-xs leading-5 text-slate-600">{item.description}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function RelatedCategoriesSection({ categories }: { categories: Category[] }) {
   if (categories.length === 0) {
     return null;

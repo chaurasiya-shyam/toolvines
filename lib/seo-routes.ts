@@ -1,4 +1,5 @@
 import { categories, tools } from '@/lib/catalog';
+import { imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
 
 export const popularImageTargetKbs = [20, 30, 50, 100, 200] as const;
 
@@ -19,6 +20,7 @@ export function getPopularIntentRoutes() {
   return [
     ...popularImageTargetKbs.map((value) => `/image-to/${value}kb`),
     ...dedicatedIntentRoutes,
+    ...imageConverterAliasSlugs.map((slug) => `/${slug}`),
   ];
 }
 
