@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'ToolVines',
     short_name: 'ToolVines',
-    description: 'Free browser-based tools for images, PDFs, documents, productivity, and everyday tasks.',
+    description: 'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and productivity-first.',
     id: '/',
     start_url: '/',
     scope: '/',

@@ -5,7 +5,7 @@ import { calculatorTools } from '@/lib/catalog/tools/calculators';
 import { documentTools } from '@/lib/catalog/tools/document-tools';
 import { imageTools } from '@/lib/catalog/tools/image-tools';
 import { pdfTools } from '@/lib/catalog/tools/pdf-tools';
-import { utilityTools } from '@/lib/catalog/tools/utilities';
+import { developerTools, utilityTools } from '@/lib/catalog/tools/utilities';
 
 export const categories: Category[] = [
   {
@@ -44,9 +44,15 @@ export const categories: Category[] = [
     icon: '🧰',
     description: 'Small, dependable utilities for quick formatting and conversion tasks.',
   },
+  {
+    id: 'developer-tools',
+    name: 'Developer Tools',
+    icon: '🧪',
+    description: 'Developer-focused tools for formatting, encoding, debugging, and productivity workflows.',
+  },
 ];
 
-export const tools: Tool[] = [...imageTools, ...pdfTools, ...documentTools, ...aiTools, ...calculatorTools, ...utilityTools];
+export const tools: Tool[] = [...imageTools, ...pdfTools, ...documentTools, ...aiTools, ...calculatorTools, ...developerTools, ...utilityTools];
 
 export const faqs: FaqItem[] = [
   {

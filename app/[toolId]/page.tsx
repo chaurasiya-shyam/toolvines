@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools } from '@/lib/catalog';
+import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
+import { buildIntentRouteMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 
 interface TopLevelToolPageProps {
   params: Promise<{ toolId: string }>;
@@ -8,6 +11,35 @@ interface TopLevelToolPageProps {
 }
 
 export const dynamicParams = false;
+
+export async function generateMetadata({ params }: TopLevelToolPageProps): Promise<Metadata> {
+  const { toolId } = await params;
+  const tool = getToolById(toolId);
+
+  if (isToolAccessible(tool)) {
+    return buildIntentRouteMetadata({
+      title: tool.name,
+      description: tool.description,
+      routePath: `/${tool.id}`,
+      canonicalPath: `/tools/${tool.id}`,
+    });
+  }
+
+  const alias = getImageConverterAliasConfig(toolId);
+  if (!alias) {
+    return buildNotFoundMetadata('Tool Not Found', 'The requested route is unavailable on ToolVines.');
+  }
+
+  const sourceLabel = alias.sourceToken.toUpperCase();
+  const targetLabel = alias.targetToken.toUpperCase();
+
+  return buildIntentRouteMetadata({
+    title: `Convert ${sourceLabel} to ${targetLabel} Online`,
+    description: `Open Universal Image Converter with ${sourceLabel} to ${targetLabel} conversion preselected and process files in batch.`,
+    routePath: `/${toolId}`,
+    canonicalPath: '/tools/universal-image-converter',
+  });
+}
 
 function toQueryString(searchParams?: Record<string, string | string[] | undefined>) {
   if (!searchParams) {
@@ -37,13 +69,40 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const tool = getToolById(toolId);
 
-  if (!isToolAccessible(tool)) {
+  if (isToolAccessible(tool)) {
+    permanentRedirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
+  }
+
+  const alias = getImageConverterAliasConfig(toolId);
+  if (!alias) {
     notFound();
   }
 
-  permanentRedirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
+  const query = new URLSearchParams();
+  query.set('format', alias.targetFormat === 'jpeg' ? 'jpeg' : alias.targetFormat);
+  query.set('from', alias.sourceFormat);
+  query.set('intent', `${alias.sourceToken}-to-${alias.targetToken}`);
+
+  if (resolvedSearchParams) {
+    for (const [key, value] of Object.entries(resolvedSearchParams)) {
+      if (!value) {
+        continue;
+      }
+
+      if (Array.isArray(value)) {
+        value.forEach((entry) => query.append(key, entry));
+      } else {
+        query.append(key, value);
+      }
+    }
+  }
+
+  permanentRedirect(`/tools/universal-image-converter?${query.toString()}`);
 }
 
 export function generateStaticParams() {
-  return tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => ({ toolId: tool.id }));
+  return [
+    ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => ({ toolId: tool.id })),
+    ...imageConverterAliasSlugs.map((toolId) => ({ toolId })),
+  ];
 }

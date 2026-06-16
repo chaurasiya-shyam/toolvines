@@ -10,7 +10,7 @@ export function Footer() {
     .sort((a, b) => b.reviews - a.reviews)
     .slice(0, 5);
 
-  const topCategories = categories.slice(0, 6);
+  const topCategories = categories;
 
   return (
     <footer className="border-t border-slate-200 bg-white py-14 text-slate-700">
@@ -22,13 +22,13 @@ export function Footer() {
           </p>
 
           <h2 className="mt-2 text-2xl font-bold text-slate-900">
-            Free Browser-Based Tools
+            Powerful Online Tools, Built for Speed
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Fast, secure, privacy-friendly tools for images, PDFs, documents,
-            calculators, developers, and productivity workflows — all running
-            directly in your browser.
+            High-utility tools for images, PDFs, documents, calculators, and
+            developer workflows — optimized for speed, privacy, and real
+            productivity.
           </p>
         </div>
 
@@ -50,15 +50,19 @@ export function Footer() {
                   ToolVines
                 </p>
                 <p className="text-xs text-slate-500">
-                  Browser-Based Productivity Tools
+                  Productivity Tools for Modern Workflows
                 </p>
               </div>
             </div>
 
             <p className="max-w-md text-sm leading-6 text-slate-600">
-              ToolVines provides free online tools for image processing, PDF
-              utilities, calculators, developer workflows, and everyday
-              productivity tasks. Built for speed, simplicity, and privacy.
+              ToolVines delivers practical tools for image processing, PDF
+              workflows, calculators, developer tasks, and everyday output.
+              Built for performance, clarity, and trust.
+            </p>
+
+            <p className="mt-3 max-w-md text-xs leading-6 text-slate-500">
+              Developed and maintained by the ToolVines Team.
             </p>
           </div>
 
@@ -90,6 +94,12 @@ export function Footer() {
               <li>
                 <Link href="/contact" className="hover:text-indigo-600">
                   Contact
+                </Link>
+              </li>
+
+              <li>
+                <Link href="/about" className="hover:text-indigo-600">
+                  About
                 </Link>
               </li>
             </ul>
@@ -145,7 +155,7 @@ export function Footer() {
               </p>
 
               <p className="mt-1 text-sm text-slate-500">
-                Fast, secure, privacy-friendly browser-based tools.
+                Fast, reliable, privacy-first tools for everyday work.
               </p>
             </div>
 
@@ -166,6 +176,13 @@ export function Footer() {
                 </Link>
 
                 <Link
+                  href="/about"
+                  className="transition-colors hover:text-indigo-600"
+                >
+                  About
+                </Link>
+
+                <Link
                   href="/contact"
                   className="transition-colors hover:text-indigo-600"
                 >
@@ -178,7 +195,7 @@ export function Footer() {
               </div>
 
               <a
-                href="mailto:chaurasiya.shyam97@gmail.com"
+                href="mailto:toolvines.tv@gmail.com"
                 className="font-medium text-indigo-700 transition-colors hover:text-indigo-800"
               >
                 Contact Support

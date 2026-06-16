@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { buildBreadcrumbSchema, buildCategoryBreadcrumbs } from '@/lib/breadcrumbs';
 import { getCategorySeoContent } from '@/lib/catalog/category-seo';
+import { getImageConverterAliasConfig, popularImageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
 import { buildCategoryMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 import { buildCollectionPageSchema, buildFaqSchema } from '@/lib/seo/schema';
 import {
@@ -11,6 +12,7 @@ import {
   CategoryFaqSection,
   CategoryFeaturedToolsSection,
   CategoryHeroSection,
+  CategoryQuickRoutesSection,
   CategoryToolGridSection,
   RelatedCategoriesSection,
 } from '@/components/category-page-sections';
@@ -48,6 +50,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     : [];
   const featuredToolIds = new Set(featuredTools.map((tool) => tool.id));
   const remainingCategoryTools = categoryTools.filter((tool) => !featuredToolIds.has(tool.id));
+  const popularImageRoutes = id === 'image-tools'
+    ? popularImageConverterAliasSlugs
+      .map((slug) => {
+        const alias = getImageConverterAliasConfig(slug);
+        if (!alias) {
+          return null;
+        }
+
+        const sourceLabel = alias.sourceToken.toUpperCase();
+        const targetLabel = alias.targetToken.toUpperCase();
+
+        return {
+          href: `/${slug}`,
+          title: `${sourceLabel} to ${targetLabel}`,
+          description: `Open Universal Image Converter with ${sourceLabel} to ${targetLabel} preselected.`,
+        };
+      })
+      .filter((item): item is { href: string; title: string; description: string } => item !== null)
+    : [];
   const breadcrumbs = category ? buildCategoryBreadcrumbs(category) : [];
 
   const breadcrumbSchema = category ? buildBreadcrumbSchema(breadcrumbs) : null;
@@ -96,6 +117,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <CategoryHeroSection category={category} toolCount={categoryTools.length} intro={seoContent?.intro ?? null} />
 
         <CategoryFeaturedToolsSection tools={featuredTools} />
+
+        <CategoryQuickRoutesSection
+          title="Popular Conversion Routes"
+          subtitle="These URLs open the same Universal Image Converter with format preselected."
+          items={popularImageRoutes}
+        />
 
         <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} />
 

@@ -37,13 +37,23 @@ export function getWorkflowConfigFromSearchParams(
   const targetMatch = targetRaw.match(/^(\d{1,4})kb$/);
 
   const formatParam = readString(searchParams.format)?.toLowerCase();
-  const format = formatParam === 'jpg' || formatParam === 'jpeg'
+  const universalFormat = formatParam === 'jpg' || formatParam === 'jpeg'
     ? 'jpeg'
     : formatParam === 'png'
       ? 'png'
       : formatParam === 'webp'
         ? 'webp'
+        : formatParam === 'avif'
+          ? 'avif'
+          : formatParam === 'bmp'
+            ? 'bmp'
+            : formatParam === 'tif' || formatParam === 'tiff'
+              ? 'tiff'
         : undefined;
+
+  const format = universalFormat === 'jpeg' || universalFormat === 'png' || universalFormat === 'webp'
+    ? universalFormat
+    : undefined;
 
   const workflowConfig: ToolAssistantSuggestion = {
     width: parseNumber(searchParams.width),
@@ -51,6 +61,7 @@ export function getWorkflowConfigFromSearchParams(
     quality: parseNumber(searchParams.quality),
     maxKb: targetMatch ? Number(targetMatch[1]) : parseNumber(searchParams.maxkb),
     format,
+    universalFormat,
   };
 
   if (!workflowConfig.width && !workflowConfig.height && !workflowConfig.quality && !workflowConfig.maxKb && !workflowConfig.format) {

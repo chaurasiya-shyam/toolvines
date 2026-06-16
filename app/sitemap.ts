@@ -5,7 +5,7 @@ import { getSiteUrl } from '@/lib/site-url';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
 
-  const staticRoutes = ['/', '/tools', '/categories', '/contact', '/privacy', '/terms'];
+  const staticRoutes = ['/', '/tools', '/categories', '/about', '/contact', '/privacy', '/terms'];
 
   const routes = Array.from(new Set([
     ...staticRoutes,
@@ -20,7 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const isContact = path === '/contact';
     const isTool = path.startsWith('/tools/');
     const isCategory = path.startsWith('/categories/');
-    const isLanding = path.startsWith('/image-to/') || path.startsWith('/compress-') || path.startsWith('/resize-');
+    const isLanding =
+      path.startsWith('/image-to/') ||
+      path.startsWith('/compress-') ||
+      path.startsWith('/resize-') ||
+      /^\/[a-z]+-to-[a-z]+$/.test(path);
 
     let changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] = 'weekly';
     if (isLegal) {

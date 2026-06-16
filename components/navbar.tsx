@@ -15,6 +15,7 @@ const navigationGroups = [
   'document-tools',
   'ai-tools',
   'calculators',
+  'developer-tools',
   'utilities',
 ];
 

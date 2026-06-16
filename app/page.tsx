@@ -24,7 +24,8 @@ const featureIconMap = {
 };
 
 export default function Home() {
-  const popularTools = [...tools.filter((tool) => isToolAccessible(tool))]
+  const accessibleTools = tools.filter((tool) => isToolAccessible(tool));
+  const popularTools = [...accessibleTools]
     .sort((a, b) => {
       if ((b.featured ? 1 : 0) !== (a.featured ? 1 : 0)) {
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
@@ -50,7 +51,7 @@ export default function Home() {
               Create, Convert, Simplify
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-              Free online tools for images, PDFs, documents, and productivity. Fast, secure, and browser-based.
+              Powerful online tools for images, PDFs, documents, developers, and daily productivity. Fast, private, and browser-first.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -71,11 +72,11 @@ export default function Home() {
 
             <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div>
-                <p className="text-xl font-bold text-slate-900">12+</p>
+                <p className="text-xl font-bold text-slate-900">{accessibleTools.length}+</p>
                 <p className="text-xs text-slate-500">Ready tools</p>
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900">6</p>
+                <p className="text-xl font-bold text-slate-900">{categories.length}</p>
                 <p className="text-xs text-slate-500">Core categories</p>
               </div>
               <div>
@@ -106,7 +107,7 @@ export default function Home() {
               </button>
             </form>
             <div className="mt-5 grid grid-cols-2 gap-3">
-              {categories.slice(0, 6).map((category) => (
+              {categories.map((category) => (
                 <Link
                   key={category.id}
                   href={`/categories/${category.id}`}

@@ -93,20 +93,36 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     featuredToolIds: ['age-calculator', 'bmi-calculator'],
   },
   utilities: {
-    intro: 'Developer and workflow utilities for quick formatting, conversion, and helper tasks.',
-    seoDescription: 'Browse utility tools for JSON formatting, URL encoding, and practical data conversion workflows.',
+    intro: 'General-purpose utilities for quick conversion and everyday helper workflows.',
+    seoDescription: 'Browse utility tools for practical conversions and lightweight helper workflows.',
     faq: [
       {
         question: 'Are utility tools browser-based?',
         answer: 'Yes. Utilities are designed for direct browser usage and fast iteration.',
       },
       {
-        question: 'Can I use utility tools for API debugging?',
-        answer: 'Yes. JSON formatter and URL encoder are particularly useful in API and query-string workflows.',
+        question: 'Can utility tools be used on mobile devices?',
+        answer: 'Yes. Utility tools are responsive and optimized for both desktop and mobile usage.',
       },
     ],
-    relatedCategoryIds: ['image-tools', 'document-tools'],
-    featuredToolIds: ['json-formatter', 'url-encoder', 'temperature-converter'],
+    relatedCategoryIds: ['image-tools', 'calculators'],
+    featuredToolIds: ['temperature-converter'],
+  },
+  'developer-tools': {
+    intro: 'Developer-first utilities for formatting, validation, encoding, and workflow debugging.',
+    seoDescription: 'Use developer tools for JSON formatting, URL encoding, and practical debugging workflows.',
+    faq: [
+      {
+        question: 'Are developer tools suitable for API debugging?',
+        answer: 'Yes. Developer tools are designed for common API and payload workflows such as JSON formatting and URL encoding.',
+      },
+      {
+        question: 'Do developer tools run locally in-browser?',
+        answer: 'Yes. Most developer workflows run in-browser with immediate output and no account required.',
+      },
+    ],
+    relatedCategoryIds: ['utilities', 'document-tools'],
+    featuredToolIds: ['json-formatter', 'url-encoder'],
   },
 };
 

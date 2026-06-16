@@ -91,4 +91,134 @@ export const imageTools: Tool[] = [
       },
     ],
   },
+  {
+  id: 'jpg-webp-converter',
+  name: 'JPG WEBP Converter',
+  description: 'Convert JPG to WEBP or WEBP to JPG with batch processing and ZIP download.',
+  fullDescription:
+    'Convert JPG images to modern WEBP format or convert WEBP files back to JPG directly in your browser. Process single files or batches, preserve image dimensions, control JPG quality settings, preview results, and download individually or as a ZIP archive.',
+  categoryId: 'image-tools',
+  category: 'Image Tools',
+  family: 'image',
+  icon: '🖼️',
+  rating: 4.8,
+  reviews: 0,
+  available: true,
+  keywords: [
+    'jpg to webp',
+    'webp to jpg',
+    'convert jpg to webp',
+    'convert webp to jpg',
+    'webp converter',
+    'jpg converter',
+    'image format converter',
+    'batch webp conversion',
+    'webp image converter',
+    'jpg webp conversion utility',
+  ],
+  faq: [
+    {
+      question: 'Can I convert multiple JPG and WEBP files at once?',
+      answer:
+        'Yes. The converter supports batch uploads and can package all converted files into a ZIP download.',
+    },
+    {
+      question: 'Will image quality be preserved during conversion?',
+      answer:
+        'The converter preserves image dimensions and allows quality settings when exporting JPG or WEBP files.',
+    },
+    {
+      question: 'Is conversion performed on the server?',
+      answer:
+        'No. All image conversion is performed directly in your browser without uploading files to a server.',
+    },
+    {
+      question: 'Will image dimensions change after conversion?',
+      answer:
+        'No. Width and height remain unchanged unless you explicitly resize the image before conversion.',
+    },
+  ],
+  howToSteps: [
+    {
+      name: 'Upload JPG or WEBP files',
+      text:
+        'Drag and drop one or more JPG or WEBP files, or choose them using the file picker.',
+    },
+    {
+      name: 'Choose conversion direction',
+      text:
+        'Select JPG to WEBP, WEBP to JPG, or Auto mode to process mixed file types automatically.',
+    },
+    {
+      name: 'Convert and review results',
+      text:
+        'Run the conversion and compare file size, format, dimensions, and preview images.',
+    },
+    {
+      name: 'Download converted files',
+      text:
+        'Download individual files or export all converted results together as a ZIP archive.',
+    },
+  ],
+},
+  {
+    id: 'universal-image-converter',
+    name: 'Universal Image Converter',
+    description: 'Convert JPG, PNG, WebP, AVIF, BMP, and TIFF with batch processing in your browser.',
+    fullDescription:
+      'Convert between major image formats from one interface. Upload mixed files, choose a target format, process them in batch with preview and quality controls, and download each output or one ZIP package without server-side processing.',
+    categoryId: 'image-tools',
+    category: 'Image Tools',
+    family: 'image',
+    icon: '🌐',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'universal image converter',
+      'jpg png webp avif converter',
+      'bmp to png converter',
+      'tiff image converter',
+      'batch image format converter',
+      'client side image converter',
+      'convert image format online',
+      'multi format image converter',
+    ],
+    faq: [
+      {
+        question: 'Which formats can I upload in Universal Image Converter?',
+        answer: 'You can upload JPG, PNG, WebP, AVIF, BMP, and TIFF files for conversion.',
+      },
+      {
+        question: 'Can I convert multiple files in one run?',
+        answer: 'Yes. Batch upload is supported and all converted outputs can be downloaded together as ZIP.',
+      },
+      {
+        question: 'Does the tool run in the browser?',
+        answer: 'Yes. Conversion runs client-side in your browser for privacy and faster feedback.',
+      },
+      {
+        question: 'What if a target format is not supported by my browser?',
+        answer: 'The tool attempts the requested format and automatically falls back to PNG when export is not supported.',
+      },
+    ],
+    howToSteps: [
+      {
+        name: 'Upload images',
+        text: 'Drop one or more JPG, PNG, WebP, AVIF, BMP, or TIFF files into the converter.',
+      },
+      {
+        name: 'Select output format',
+        text: 'Choose the target output type and adjust quality for lossy formats like JPG, WebP, or AVIF.',
+      },
+      {
+        name: 'Convert in batch',
+        text: 'Run conversion to process all files and inspect side-by-side previews and output stats.',
+      },
+      {
+        name: 'Download results',
+        text: 'Download individual files or export all converted outputs as a ZIP archive.',
+      },
+    ],
+  },
 ];

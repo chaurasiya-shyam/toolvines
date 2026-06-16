@@ -22,6 +22,7 @@ export type ToolAssistantSuggestion = {
   height?: number;
   maxKb?: number;
   format?: 'jpeg' | 'png' | 'webp';
+  universalFormat?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'tiff';
   quality?: number;
   notes?: string;
 };
