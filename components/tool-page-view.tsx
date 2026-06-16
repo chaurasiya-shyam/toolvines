@@ -32,8 +32,6 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={breadcrumbs} />
-        <ToolHeroSection tool={tool} />
-
         <ToolPageInteractive
           tool={tool}
           initialWorkflowConfig={initialWorkflowConfig}
@@ -41,9 +39,11 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
           toolPresets={toolPresets}
         />
 
-        <ToolFaqSection faqs={toolFaqs} />
+        <ToolHeroSection tool={tool} />
 
         <ToolHowToSection toolName={tool.name} howToSteps={howToSteps} />
+
+        <ToolFaqSection faqs={toolFaqs} />
 
         {[
           { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },

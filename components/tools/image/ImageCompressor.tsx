@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, ImageIcon, Sparkles, ZapIcon } from 'lucide-react';
+import { ChevronDown, Download, ImageIcon, Sparkles, ZapIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -168,7 +168,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
-  const [mode, setMode] = useState<CompressionMode>('exact-target');
+  const [mode, setMode] = useState<CompressionMode>('max-limit');
   const [format, setFormat] = useState<OutputFormat>('jpeg');
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 72, 5, 100, 72));
   const [targetValue, setTargetValue] = useState(workflowConfig?.maxKb ? String(workflowConfig.maxKb) : '50');
@@ -598,41 +598,13 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       ) : (
         <>
           <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-slate-900">Compression modes</h3>
-              <p className="text-xs text-slate-500">Optimized for form uploads, exam portals, and document size limits.</p>
-            </div>
             {workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format ? (
-              <p className="mt-3 inline-flex max-w-full flex-wrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <p className="mb-4 inline-flex max-w-full flex-wrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Preset active: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : '-'}
                 {workflowConfig?.quality ? ` | quality ${workflowConfig.quality}%` : ''}
                 {workflowConfig?.format ? ` | ${workflowConfig.format.toUpperCase()}` : ''}
               </p>
             ) : null}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {(Object.keys(MODE_LABELS) as CompressionMode[]).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => {
-                    setMode(value);
-                    if (status?.type === 'error') {
-                      setStatus(null);
-                    }
-                  }}
-                  className={`min-h-11 min-w-0 flex-1 basis-full rounded-xl border px-3 py-2 text-xs font-semibold sm:basis-[calc(50%-0.25rem)] lg:min-w-40 lg:flex-none ${
-                    mode === value
-                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                      : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                  }`}
-                >
-                  {MODE_LABELS[value]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="min-w-0">
                 <label className="tv-label">Output format</label>
@@ -667,14 +639,14 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               </div>
 
               <div>
-                <label className="tv-label">DPI target</label>
+                <label className="tv-label">Maximum file size</label>
                 <input
                   type="text"
-                  inputMode="numeric"
-                  value={dpiInput}
-                  onChange={(event) => setDpiInput(event.target.value)}
+                  inputMode="decimal"
+                  value={maxValue}
+                  onChange={(event) => setMaxValue(event.target.value)}
                   className="tv-input"
-                  placeholder="72"
+                  placeholder="50"
                 />
               </div>
 
@@ -699,148 +671,177 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               </div>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                <input type="checkbox" checked={keepDimensions} onChange={(event) => setKeepDimensions(event.target.checked)} className="h-4 w-4 shrink-0 rounded border-slate-300" />
-                <span className="min-w-0">Keep original dimensions</span>
-              </label>
-              <label className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                <input type="checkbox" checked={maintainAspectRatio} onChange={(event) => setMaintainAspectRatio(event.target.checked)} className="h-4 w-4 shrink-0 rounded border-slate-300" />
-                <span className="min-w-0">Maintain aspect ratio</span>
-              </label>
+            <div className="mt-4 max-w-xs">
+              <label className="tv-label">Unit</label>
+              <select value={maxUnit} onChange={(event) => setMaxUnit(event.target.value as SizeUnit)} className="tv-input">
+                <option value="KB">KB</option>
+                <option value="MB">MB</option>
+              </select>
             </div>
 
-            {mode === 'exact-target' ? (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="tv-label">Target file size</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={targetValue}
-                    onChange={(event) => setTargetValue(event.target.value)}
-                    className="tv-input"
-                    placeholder="50"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Unit</label>
-                  <select value={targetUnit} onChange={(event) => setTargetUnit(event.target.value as SizeUnit)} className="tv-input">
-                    <option value="KB">KB</option>
-                    <option value="MB">MB</option>
-                  </select>
-                </div>
-              </div>
-            ) : null}
+            <details className="group mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-800">
+                Advanced compression settings
+                <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
+              </summary>
 
-            {mode === 'max-limit' ? (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="tv-label">Maximum file size</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={maxValue}
-                    onChange={(event) => setMaxValue(event.target.value)}
-                    className="tv-input"
-                    placeholder="50"
-                  />
+              <div className="mt-3">
+                <p className="text-xs text-slate-600">Switch mode if you need exact targets, ranges, or percentage-based reduction.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(Object.keys(MODE_LABELS) as CompressionMode[]).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setMode(value);
+                        if (status?.type === 'error') {
+                          setStatus(null);
+                        }
+                      }}
+                      className={`min-h-11 min-w-0 flex-1 basis-full rounded-xl border px-3 py-2 text-xs font-semibold sm:basis-[calc(50%-0.25rem)] lg:min-w-40 lg:flex-none ${
+                        mode === value
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                      }`}
+                    >
+                      {MODE_LABELS[value]}
+                    </button>
+                  ))}
                 </div>
-                <div>
-                  <label className="tv-label">Unit</label>
-                  <select value={maxUnit} onChange={(event) => setMaxUnit(event.target.value as SizeUnit)} className="tv-input">
-                    <option value="KB">KB</option>
-                    <option value="MB">MB</option>
-                  </select>
-                </div>
-              </div>
-            ) : null}
 
-            {mode === 'size-range' ? (
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="tv-label">Range minimum</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={rangeMinValue}
-                    onChange={(event) => setRangeMinValue(event.target.value)}
-                    className="tv-input"
-                    placeholder="20"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Range maximum</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={rangeMaxValue}
-                    onChange={(event) => setRangeMaxValue(event.target.value)}
-                    className="tv-input"
-                    placeholder="50"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Unit</label>
-                  <select value={rangeUnit} onChange={(event) => setRangeUnit(event.target.value as SizeUnit)} className="tv-input">
-                    <option value="KB">KB</option>
-                    <option value="MB">MB</option>
-                  </select>
-                </div>
-              </div>
-            ) : null}
-
-            {mode === 'percentage' ? (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="tv-label">Reduce size by (%)</label>
+                <div className="mt-4 max-w-xs">
+                  <label className="tv-label">DPI target</label>
                   <input
                     type="text"
                     inputMode="numeric"
-                    value={percentageValue}
-                    onChange={(event) => setPercentageValue(event.target.value)}
+                    value={dpiInput}
+                    onChange={(event) => setDpiInput(event.target.value)}
                     className="tv-input"
-                    placeholder="40"
+                    placeholder="72"
                   />
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={keepDimensions} onChange={(event) => setKeepDimensions(event.target.checked)} className="h-4 w-4 shrink-0 rounded border-slate-300" />
+                    <span className="min-w-0">Keep original dimensions</span>
+                  </label>
+                  <label className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={maintainAspectRatio} onChange={(event) => setMaintainAspectRatio(event.target.checked)} className="h-4 w-4 shrink-0 rounded border-slate-300" />
+                    <span className="min-w-0">Maintain aspect ratio</span>
+                  </label>
+                </div>
+
+                {mode === 'exact-target' ? (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="tv-label">Target file size</label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={targetValue}
+                        onChange={(event) => setTargetValue(event.target.value)}
+                        className="tv-input"
+                        placeholder="50"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Unit</label>
+                      <select value={targetUnit} onChange={(event) => setTargetUnit(event.target.value as SizeUnit)} className="tv-input">
+                        <option value="KB">KB</option>
+                        <option value="MB">MB</option>
+                      </select>
+                    </div>
+                  </div>
+                ) : null}
+
+                {mode === 'size-range' ? (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="tv-label">Range minimum</label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={rangeMinValue}
+                        onChange={(event) => setRangeMinValue(event.target.value)}
+                        className="tv-input"
+                        placeholder="20"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Range maximum</label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={rangeMaxValue}
+                        onChange={(event) => setRangeMaxValue(event.target.value)}
+                        className="tv-input"
+                        placeholder="50"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Unit</label>
+                      <select value={rangeUnit} onChange={(event) => setRangeUnit(event.target.value as SizeUnit)} className="tv-input">
+                        <option value="KB">KB</option>
+                        <option value="MB">MB</option>
+                      </select>
+                    </div>
+                  </div>
+                ) : null}
+
+                {mode === 'percentage' ? (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="tv-label">Reduce size by (%)</label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={percentageValue}
+                        onChange={(event) => setPercentageValue(event.target.value)}
+                        className="tv-input"
+                        placeholder="40"
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-800">Global file size constraints (KB)</p>
+                  <p className="mt-1 text-xs text-slate-500">Optional hard limits applied after the selected compression mode.</p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="tv-label">Min size (KB)</label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={minSizeKb}
+                        onChange={(event) => setMinSizeKb(event.target.value)}
+                        className="tv-input"
+                        placeholder="Optional"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Max size (KB)</label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={maxSizeKb}
+                        onChange={(event) => setMaxSizeKb(event.target.value)}
+                        className="tv-input"
+                        placeholder="Optional"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-800">Real-time estimate</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Estimated output size: <span className="font-semibold text-slate-700">{estimatedBytes ? toHumanSize(estimatedBytes) : '-'}</span>
+                  </p>
                 </div>
               </div>
-            ) : null}
-
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-sm font-semibold text-slate-800">Global file size constraints (KB)</p>
-              <p className="mt-1 text-xs text-slate-500">Optional hard limits applied after the selected compression mode.</p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="tv-label">Min size (KB)</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={minSizeKb}
-                    onChange={(event) => setMinSizeKb(event.target.value)}
-                    className="tv-input"
-                    placeholder="Optional"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Max size (KB)</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={maxSizeKb}
-                    onChange={(event) => setMaxSizeKb(event.target.value)}
-                    className="tv-input"
-                    placeholder="Optional"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-sm font-semibold text-slate-800">Real-time estimate</p>
-              <p className="mt-1 text-xs text-slate-500">
-                Estimated output size: <span className="font-semibold text-slate-700">{estimatedBytes ? toHumanSize(estimatedBytes) : '-'}</span>
-              </p>
-            </div>
+            </details>
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ActionBtn onClick={runCompression} loading={loading} icon={<ZapIcon className="h-4 w-4" />}>Compress Image</ActionBtn>

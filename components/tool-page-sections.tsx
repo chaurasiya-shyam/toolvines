@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
+import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 
@@ -11,33 +11,41 @@ function seoParagraph(tool: Tool) {
 
 export function ToolHeroSection({ tool }: { tool: Tool }) {
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-5">
+    <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="mb-3 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <p className="mb-2 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
             {tool.category}
           </p>
-          <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">{tool.name}</h1>
-          <p className="mt-3 max-w-3xl wrap-break-word text-sm leading-7 text-slate-600 sm:text-base">{tool.fullDescription}</p>
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{tool.name}</h1>
+          <p className="mt-2 max-w-3xl text-sm text-slate-600">{tool.description}</p>
         </div>
-        <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:w-auto">
-          <div className="space-y-2 text-sm font-semibold text-slate-700">
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+      </div>
+
+      <details className="group mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-800">
+          About this tool
+          <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="mt-3">
+          <p className="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">{tool.fullDescription}</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-700">
               <Sparkles className="h-4 w-4 text-indigo-600" />
               Browser-based workflow
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-700">
               <ShieldCheck className="h-4 w-4 text-teal-600" />
               Clear, practical controls
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-700">
               <LockKeyhole className="h-4 w-4 text-cyan-600" />
               No sign-up required
             </div>
           </div>
           <p className="mt-3 text-xs text-slate-500">Designed for direct use without extra steps or inflated trust claims.</p>
         </div>
-      </div>
+      </details>
     </section>
   );
 }

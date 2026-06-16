@@ -3,9 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { categories, tools } from '@/lib/catalog';
+import { isToolAccessible } from '@/lib/catalog/availability';
 
 export function Footer() {
-  const popularTools = [...tools]
+  const popularTools = [...tools.filter((tool) => isToolAccessible(tool))]
     .sort((a, b) => b.reviews - a.reviews)
     .slice(0, 5);
 

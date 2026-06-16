@@ -231,16 +231,8 @@ export function Navbar() {
             style={{ animation: 'tv-mobile-backdrop-in 180ms ease-out' }}
           />
           <div className="absolute inset-0 overflow-y-auto border-t border-slate-200 bg-white" style={{ animation: 'tv-mobile-panel-in 220ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
+            <div className="sticky top-0 z-10 flex items-center border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
               <p className="text-sm font-semibold text-slate-800">Navigation</p>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close menu"
-                className="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50"
-              >
-                <X className="h-5 w-5" />
-              </button>
             </div>
             <div className="space-y-4 px-4 pt-4" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
               <Link href="/tools" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/tools')}>

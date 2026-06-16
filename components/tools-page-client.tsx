@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
 import { categories, tools } from '@/lib/catalog';
+import { isToolAccessible } from '@/lib/catalog/availability';
 
 export function ToolsPageClient({
   initialQuery = '',
@@ -15,8 +16,10 @@ export function ToolsPageClient({
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeCategory, setActiveCategory] = useState(initialCategory);
 
+  const accessibleTools = useMemo(() => tools.filter((tool) => isToolAccessible(tool)), []);
+
   const filteredTools = useMemo(() => {
-    return tools.filter((tool) => {
+    return accessibleTools.filter((tool) => {
       const matchesQuery =
         tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -27,7 +30,7 @@ export function ToolsPageClient({
 
       return matchesQuery && matchesCategory;
     });
-  }, [activeCategory, searchQuery]);
+  }, [accessibleTools, activeCategory, searchQuery]);
 
   return (
     <main className="min-h-screen py-10 sm:py-12">
@@ -92,7 +95,7 @@ export function ToolsPageClient({
         )}
 
         <div className="mt-10 text-center text-sm text-slate-600">
-          Showing {filteredTools.length} of {tools.length} tools
+          Showing {filteredTools.length} of {accessibleTools.length} tools
         </div>
       </div>
     </main>
