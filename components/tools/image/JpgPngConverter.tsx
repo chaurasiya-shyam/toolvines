@@ -1,7 +1,7 @@
 'use client';
 
 import JSZip from 'jszip';
-import { ArrowLeftRight, Download, Files, ImageIcon, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, Download, Files, ImageIcon, RotateCcw, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -293,11 +293,11 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 92, 5, 100, 92));
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>('white');
   const [customBackground, setCustomBackground] = useState('#FFFFFF');
-  const [enforceSizeRange, setEnforceSizeRange] = useState(true);
+  const [enforceSizeRange, setEnforceSizeRange] = useState(false);
   const [minOutputKb, setMinOutputKb] = useState('');
   const [maxOutputKb, setMaxOutputKb] = useState('');
   const [strictSizeLimit, setStrictSizeLimit] = useState(false);
-  const [resizeEnabled, setResizeEnabled] = useState(true);
+  const [resizeEnabled, setResizeEnabled] = useState(false);
   const [maxWidthInput, setMaxWidthInput] = useState('');
   const [maxHeightInput, setMaxHeightInput] = useState('');
   const [lockAspect, setLockAspect] = useState(true);
@@ -666,9 +666,12 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-slate-800">Optional output size range</p>
+            <details className="group mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-slate-800">
+                Optional output size range
+                <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-2">
                 <label className="inline-flex items-center gap-2 text-xs text-slate-700">
                   <input
                     type="checkbox"
@@ -721,7 +724,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                   />
                 </div>
                 <div className="flex items-end sm:col-span-2 lg:col-span-1">
-                  <label className="inline-flex items-start gap-2 break-words text-xs text-slate-700">
+                  <label className="inline-flex items-start gap-2 wrap-break-word text-xs text-slate-700">
                     <input
                       type="checkbox"
                       checked={strictSizeLimit}
@@ -738,11 +741,14 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                   PNG output is lossless. Exact size targets may not always be achievable without resizing.
                 </p>
               ) : null}
-            </div>
+            </details>
 
-            <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-slate-800">Optional pixel and ratio controls</p>
+            <details className="group mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-slate-800">
+                Optional pixel and ratio controls
+                <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-2">
                 <label className="inline-flex items-center gap-2 text-xs text-slate-700">
                   <input
                     type="checkbox"
@@ -805,7 +811,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                   />
                 </div>
                 <div className="flex items-end sm:col-span-2 xl:col-span-1">
-                  <label className="inline-flex items-start gap-2 break-words text-xs text-slate-700">
+                  <label className="inline-flex items-start gap-2 wrap-break-word text-xs text-slate-700">
                     <input
                       type="checkbox"
                       checked={lockAspect}
@@ -817,7 +823,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                   </label>
                 </div>
               </div>
-            </div>
+            </details>
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ActionBtn onClick={convertAll} loading={running} icon={<ArrowLeftRight className="h-4 w-4" />}>Convert Files</ActionBtn>
@@ -916,16 +922,16 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                     </div>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                      <div className="min-w-0 break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
                         Mode: {converterMode === 'auto' ? 'Auto direction' : converterMode === 'to-png' ? 'Force PNG' : 'Force JPG'}
                       </div>
-                      <div className="min-w-0 break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
                         Input: {getInputLabel(activeItem.inputFormat)}
                       </div>
-                      <div className="min-w-0 break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
                         Output: {activeItem.outputFormat ? getOutputLabel(activeItem.outputFormat) : '-'}
                       </div>
-                      <div className="min-w-0 break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
                         Status: {activeItem.status === 'done' ? 'Success' : activeItem.status === 'error' ? 'Error' : activeItem.status}
                       </div>
                     </div>

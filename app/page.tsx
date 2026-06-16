@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
+import { isToolAccessible } from '@/lib/catalog/availability';
 
 const featureIconMap = {
   zap: Zap,
@@ -23,7 +24,7 @@ const featureIconMap = {
 };
 
 export default function Home() {
-  const popularTools = [...tools]
+  const popularTools = [...tools.filter((tool) => isToolAccessible(tool))]
     .sort((a, b) => {
       if ((b.featured ? 1 : 0) !== (a.featured ? 1 : 0)) {
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
@@ -89,14 +90,21 @@ export default function Home() {
               <p className="text-sm font-semibold text-slate-700">Find a tool quickly</p>
               <p className="text-xs text-slate-500">No sign-up required</p>
             </div>
-            <div className="relative">
+            <form action="/tools" method="get" className="relative">
               <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
               <input
                 type="text"
+                name="query"
                 placeholder="Search: image resizer, pdf merger, age calculator..."
-                className="tv-input h-12 bg-slate-50 pl-12"
+                className="tv-input h-12 bg-slate-50 pl-12 pr-28"
               />
-            </div>
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1.5 inline-flex min-h-9 items-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Search
+              </button>
+            </form>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {categories.slice(0, 6).map((category) => (
                 <Link

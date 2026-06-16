@@ -43,7 +43,6 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
   return (
     <div className={`mt-8 grid min-w-0 gap-5 ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] lg:items-start' : 'grid-cols-1'}`}>
       <section className="min-w-0">
-        <h2 className="mb-3 text-2xl font-bold text-slate-900">Tool Interface</h2>
         <ToolInterface
           tool={tool}
           workflowConfig={activeWorkflowConfig}
