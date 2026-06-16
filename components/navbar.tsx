@@ -13,13 +13,12 @@ const navigationGroups = [
   'pdf-tools',
   'image-tools',
   'document-tools',
-  'ai-tools',
-  'calculators',
   'developer-tools',
+  'calculators',
   'utilities',
 ];
 
-const primaryGroupIds = ['pdf-tools', 'image-tools', 'document-tools', 'ai-tools'];
+const primaryGroupIds = ['pdf-tools', 'image-tools', 'document-tools', 'developer-tools'];
 const RECENT_KEY = 'tv-recent-searches';
 
 const pinnedToolsByCategory: Record<string, string[]> = {

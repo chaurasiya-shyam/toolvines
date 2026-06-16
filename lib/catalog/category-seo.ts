@@ -109,8 +109,8 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     featuredToolIds: ['temperature-converter'],
   },
   'developer-tools': {
-    intro: 'Developer-first utilities for formatting, validation, encoding, and workflow debugging.',
-    seoDescription: 'Use developer tools for JSON formatting, URL encoding, and practical debugging workflows.',
+    intro: 'Developer-first utilities for JSON editing, validation, conversion, dataset annotation workflows, and production debugging.',
+    seoDescription: 'Use developer tools for JSON formatting, schema generation, type conversion, annotation dataset validation, and practical API debugging workflows.',
     faq: [
       {
         question: 'Are developer tools suitable for API debugging?',
@@ -122,7 +122,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
     ],
     relatedCategoryIds: ['utilities', 'document-tools'],
-    featuredToolIds: ['json-formatter', 'url-encoder'],
+    featuredToolIds: ['json-formatter', 'json-validator', 'json-schema-generator', 'coco-validator', 'url-encoder'],
   },
 };
 
