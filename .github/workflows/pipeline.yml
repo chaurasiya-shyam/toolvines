@@ -77,23 +77,23 @@ jobs:
       - name: Pull Vercel project settings
         run: |
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            npx vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+            npx vercel pull --yes --environment=production
           else
-            npx vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+            npx vercel pull --yes --environment=preview
           fi
 
       - name: Build with Vercel
         run: |
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            npx vercel build --prod --token="$VERCEL_TOKEN"
+            npx vercel build --prod
           else
-            npx vercel build --token="$VERCEL_TOKEN"
+            npx vercel build
           fi
 
       - name: Deploy prebuilt output to Vercel
         run: |
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            npx vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+            npx vercel deploy --prebuilt --prod
           else
-            npx vercel deploy --prebuilt --token="$VERCEL_TOKEN"
+            npx vercel deploy --prebuilt
           fi
