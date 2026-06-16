@@ -1,7 +1,7 @@
 'use client';
 
 import JSZip from 'jszip';
-import { Download, FileText, Images, RotateCcw } from 'lucide-react';
+import { FileText, Images, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';

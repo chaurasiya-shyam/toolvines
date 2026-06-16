@@ -108,24 +108,24 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
     try {
       setStatus(null);
       const pdfLib = await loadPdfLib();
-      const document: any = await pdfLib.PDFDocument.create();
+      const document = await pdfLib.PDFDocument.create();
 
       for (const item of items) {
         const file = item.file;
         const mime = file.type.toLowerCase();
         const src = await fileToDataUrl(file);
         const dimensions = await imageDimensions(src);
-        const page: any = document.addPage([dimensions.width, dimensions.height]);
+        const page = document.addPage([dimensions.width, dimensions.height]);
 
         if (mime === 'image/png') {
-          const embedded = await (document as any).embedPng(await file.arrayBuffer());
+          const embedded = await document.embedPng(await file.arrayBuffer());
           page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
         } else if (mime === 'image/jpeg' || mime === 'image/jpg') {
-          const embedded = await (document as any).embedJpg(await file.arrayBuffer());
+          const embedded = await document.embedJpg(await file.arrayBuffer());
           page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
         } else {
           const converted = await convertToPngBuffer(file);
-          const embedded = await (document as any).embedPng(converted);
+          const embedded = await document.embedPng(converted);
           page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
         }
       }
