@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tools } from '../lib/catalog/data';
 
-type Family = 'pdf' | 'image' | 'document' | 'ai' | 'calculator' | 'utility';
+type Family = 'pdf' | 'image' | 'document' | 'ai' | 'calculator' | 'utility' | 'developer';
 
 type FamilyConfig = {
   family: Family;
@@ -69,6 +69,15 @@ const FAMILY_CONFIGS: Record<Family, FamilyConfig> = {
     componentDir: 'components/tools/utilities',
     componentImportBase: '@/components/tools/utilities',
     rendererRegistryFile: 'components/tools/utilities/registry.tsx',
+  },
+  developer: {
+    family: 'developer',
+    defaultCategoryId: 'developer-tools',
+    defaultCategoryLabel: 'Developer Tools',
+    catalogToolsFile: 'lib/catalog/tools/utilities.ts',
+    componentDir: 'components/tools/developer',
+    componentImportBase: '@/components/tools/developer',
+    rendererRegistryFile: 'components/tools/developer/registry.tsx',
   },
 };
 
@@ -152,7 +161,7 @@ function parseInput(): CreateToolInput {
   }
 
   if (!Object.prototype.hasOwnProperty.call(FAMILY_CONFIGS, familyRaw)) {
-    throw new Error('Invalid or missing --family. Use one of: pdf, image, document, ai, calculator, utility.');
+    throw new Error('Invalid or missing --family. Use one of: pdf, image, document, ai, calculator, utility, developer.');
   }
 
   const familyConfig = FAMILY_CONFIGS[familyRaw];

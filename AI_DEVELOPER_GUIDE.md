@@ -151,8 +151,20 @@ Minimum files for new tool (manual path):
 - lib/catalog/manifests/<tool-id>.manifest.ts
 - lib/catalog/manifests/registry.ts
 
+Family to renderer folder mapping:
+- pdf -> components/tools/pdf/
+- image -> components/tools/image/
+- document -> components/tools/document/
+- ai -> components/tools/ai/
+- calculator -> components/tools/calculators/
+- utility -> components/tools/utilities/
+- developer -> components/tools/developer/
+
 Optional scaffold command:
-- npm run create-tool -- --id=<kebab-id> --name="<Name>" --family=<pdf|image|document|ai|calculator|utility>
+- npm run create-tool -- --id=<kebab-id> --name="<Name>" --family=<pdf|image|document|ai|calculator|utility|developer>
+
+Developer tool note:
+- Use family developer, categoryId developer-tools, and category label Developer Tools.
 
 Notes from scripts/create-tool.ts behavior:
 - Creates component + manifest + checklist file.

@@ -56,7 +56,6 @@ export default function ContactPage() {
             <p className="mt-2 text-sm leading-6 text-slate-600">
               ToolVines is developed and maintained by the ToolVines Team to deliver reliable, privacy-first productivity tools.
             </p>
-            <p className="mt-2 text-sm font-medium text-slate-700">Team: Neelam, Shyam, Vishnu</p>
             <p className="mt-1 text-xs text-slate-500">Support response window: usually within 24 to 48 hours.</p>
           </div>
 

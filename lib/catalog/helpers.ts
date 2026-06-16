@@ -16,8 +16,21 @@ export function getToolById(id: string) {
   return tools.find((tool) => tool.id === id);
 }
 
+export function getToolCategoryIds(tool: Tool) {
+  return [tool.categoryId, ...(tool.secondaryCategoryIds ?? [])];
+}
+
+export function toolHasCategory(tool: Tool, categoryId: string) {
+  return getToolCategoryIds(tool).includes(categoryId);
+}
+
+function shareCategory(baseTool: Tool, candidate: Tool) {
+  const baseCategories = new Set(getToolCategoryIds(baseTool));
+  return getToolCategoryIds(candidate).some((categoryId) => baseCategories.has(categoryId));
+}
+
 export function getRelatedTools(tool: Tool, size = 3) {
-  return tools.filter((item) => item.categoryId === tool.categoryId && item.id !== tool.id).slice(0, size);
+  return tools.filter((item) => shareCategory(item, tool) && item.id !== tool.id).slice(0, size);
 }
 
 function keywordSimilarityScore(baseTool: Tool, candidate: Tool) {
@@ -36,7 +49,7 @@ function normalizeReviews(reviews: number) {
 
 function getRelevanceScore(baseTool: Tool, candidate: Tool, section: 'same-category' | 'similar' | 'related' | 'users-also-use') {
   const keywordOverlap = keywordSimilarityScore(baseTool, candidate);
-  const sameCategory = candidate.categoryId === baseTool.categoryId ? 1 : 0;
+  const sameCategory = shareCategory(baseTool, candidate) ? 1 : 0;
   const sameFamily = candidate.family === baseTool.family ? 1 : 0;
   const featuredBoost = candidate.featured ? 1 : 0;
   const ratingSignal = candidate.rating;
@@ -114,7 +127,7 @@ export function getToolLinkingSections(tool: Tool) {
 
   const sameCategoryCandidates = rankCandidates(
     tool,
-    availableTools.filter((item) => item.categoryId === tool.categoryId),
+    availableTools.filter((item) => shareCategory(item, tool)),
     'same-category',
   );
   const sameCategoryTools = takeUniqueTools(sameCategoryCandidates, consumedIds, 6);
@@ -129,7 +142,7 @@ export function getToolLinkingSections(tool: Tool) {
   const relatedCandidates = rankCandidates(
     tool,
     availableTools.filter(
-      (item) => item.categoryId === tool.categoryId || item.family === tool.family || keywordSimilarityScore(tool, item) > 0,
+      (item) => shareCategory(item, tool) || item.family === tool.family || keywordSimilarityScore(tool, item) > 0,
     ),
     'related',
   );
@@ -151,5 +164,5 @@ export function getToolLinkingSections(tool: Tool) {
 }
 
 export function getToolsByCategory(categoryId: string) {
-  return tools.filter((tool) => tool.categoryId === categoryId);
+  return tools.filter((tool) => toolHasCategory(tool, categoryId));
 }

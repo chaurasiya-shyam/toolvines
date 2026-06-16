@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { categories, tools } from '@/lib/catalog';
+import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
 
 const navigationGroups = [
@@ -21,6 +21,11 @@ const navigationGroups = [
 
 const primaryGroupIds = ['pdf-tools', 'image-tools', 'document-tools', 'ai-tools'];
 const RECENT_KEY = 'tv-recent-searches';
+
+const pinnedToolsByCategory: Record<string, string[]> = {
+  'image-tools': ['image-collage-maker', 'universal-image-converter', 'image-to-pdf', 'pdf-to-images'],
+  'pdf-tools': ['image-to-pdf', 'pdf-to-images'],
+};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -56,9 +61,19 @@ export function Navbar() {
         return null;
       }
 
-      const items = tools
-        .filter((tool) => tool.categoryId === groupId)
-        .sort((a, b) => b.reviews - a.reviews)
+      const pinned = pinnedToolsByCategory[groupId] ?? [];
+      const categoryTools = tools.filter((tool) => toolHasCategory(tool, groupId));
+      const ranked = [...categoryTools].sort((a, b) => {
+        const aPinned = pinned.includes(a.id) ? 1 : 0;
+        const bPinned = pinned.includes(b.id) ? 1 : 0;
+        if (aPinned !== bPinned) {
+          return bPinned - aPinned;
+        }
+
+        return b.reviews - a.reviews;
+      });
+
+      const items = ranked
         .slice(0, 4)
         .map((tool) => ({ label: tool.name, href: `/tools/${tool.id}`, available: tool.available !== false }));
 

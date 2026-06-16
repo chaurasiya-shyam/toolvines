@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
-import { categories, tools } from '@/lib/catalog';
+import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 
 export function ToolsPageClient({
@@ -26,7 +26,7 @@ export function ToolsPageClient({
         tool.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tool.keywords.some((keyword) => keyword.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const matchesCategory = activeCategory === 'all' || tool.categoryId === activeCategory;
+      const matchesCategory = activeCategory === 'all' || toolHasCategory(tool, activeCategory);
 
       return matchesQuery && matchesCategory;
     });

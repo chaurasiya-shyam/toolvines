@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools } from '@/lib/catalog';
 import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
+import { getToolIntentAlias, toolIntentAliasSlugs } from '@/lib/catalog/tool-intent-aliases';
 import { buildIntentRouteMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 
 interface TopLevelToolPageProps {
@@ -26,19 +27,29 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
   }
 
   const alias = getImageConverterAliasConfig(toolId);
-  if (!alias) {
-    return buildNotFoundMetadata('Tool Not Found', 'The requested route is unavailable on ToolVines.');
+  if (alias) {
+    const sourceLabel = alias.sourceToken.toUpperCase();
+    const targetLabel = alias.targetToken.toUpperCase();
+
+    return buildIntentRouteMetadata({
+      title: `Convert ${sourceLabel} to ${targetLabel} Online`,
+      description: `Open Universal Image Converter with ${sourceLabel} to ${targetLabel} conversion preselected and process files in batch.`,
+      routePath: `/${toolId}`,
+      canonicalPath: '/tools/universal-image-converter',
+    });
   }
 
-  const sourceLabel = alias.sourceToken.toUpperCase();
-  const targetLabel = alias.targetToken.toUpperCase();
+  const toolAlias = getToolIntentAlias(toolId);
+  if (toolAlias) {
+    return buildIntentRouteMetadata({
+      title: toolAlias.title,
+      description: toolAlias.description,
+      routePath: `/${toolId}`,
+      canonicalPath: `/tools/${toolAlias.canonicalToolId}`,
+    });
+  }
 
-  return buildIntentRouteMetadata({
-    title: `Convert ${sourceLabel} to ${targetLabel} Online`,
-    description: `Open Universal Image Converter with ${sourceLabel} to ${targetLabel} conversion preselected and process files in batch.`,
-    routePath: `/${toolId}`,
-    canonicalPath: '/tools/universal-image-converter',
-  });
+  return buildNotFoundMetadata('Tool Not Found', 'The requested route is unavailable on ToolVines.');
 }
 
 function toQueryString(searchParams?: Record<string, string | string[] | undefined>) {
@@ -74,14 +85,36 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
   }
 
   const alias = getImageConverterAliasConfig(toolId);
-  if (!alias) {
+  if (alias) {
+    const query = new URLSearchParams();
+    query.set('format', alias.targetFormat === 'jpeg' ? 'jpeg' : alias.targetFormat);
+    query.set('from', alias.sourceFormat);
+    query.set('intent', `${alias.sourceToken}-to-${alias.targetToken}`);
+
+    if (resolvedSearchParams) {
+      for (const [key, value] of Object.entries(resolvedSearchParams)) {
+        if (!value) {
+          continue;
+        }
+
+        if (Array.isArray(value)) {
+          value.forEach((entry) => query.append(key, entry));
+        } else {
+          query.append(key, value);
+        }
+      }
+    }
+
+    permanentRedirect(`/tools/universal-image-converter?${query.toString()}`);
+  }
+
+  const toolAlias = getToolIntentAlias(toolId);
+  if (!toolAlias) {
     notFound();
   }
 
-  const query = new URLSearchParams();
-  query.set('format', alias.targetFormat === 'jpeg' ? 'jpeg' : alias.targetFormat);
-  query.set('from', alias.sourceFormat);
-  query.set('intent', `${alias.sourceToken}-to-${alias.targetToken}`);
+  const query = new URLSearchParams(toolAlias.query);
+  query.set('intent', toolAlias.slug);
 
   if (resolvedSearchParams) {
     for (const [key, value] of Object.entries(resolvedSearchParams)) {
@@ -97,12 +130,13 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
     }
   }
 
-  permanentRedirect(`/tools/universal-image-converter?${query.toString()}`);
+  permanentRedirect(`/tools/${toolAlias.canonicalToolId}?${query.toString()}`);
 }
 
 export function generateStaticParams() {
   return [
     ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => ({ toolId: tool.id })),
     ...imageConverterAliasSlugs.map((toolId) => ({ toolId })),
+    ...toolIntentAliasSlugs.map((toolId) => ({ toolId })),
   ];
 }
