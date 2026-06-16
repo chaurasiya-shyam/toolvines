@@ -9,7 +9,7 @@ import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
 import { validateCatalogDataOrThrow } from '../lib/catalog/schemas';
 import { buildCategoryMetadata, buildIntentRouteMetadata, buildToolMetadata } from '../lib/seo/metadata';
 
-const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility']);
+const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer']);
 
 type ValidationIssue = {
   code: string;
@@ -140,7 +140,17 @@ function validateTools() {
       addIssue(issues, 'invalid-category-seo', `Category ${category.id} has unknown featured tool ids`);
     }
 
-    if (seoContent.featuredToolIds.some((toolId) => getToolById(toolId)?.categoryId !== category.id)) {
+    if (
+      seoContent.featuredToolIds.some((toolId) => {
+        const tool = getToolById(toolId);
+        if (!tool) {
+          return true;
+        }
+
+        const toolCategoryIds = [tool.categoryId, ...(tool.secondaryCategoryIds ?? [])];
+        return !toolCategoryIds.includes(category.id);
+      })
+    ) {
       addIssue(issues, 'invalid-category-seo', `Category ${category.id} has featured tools outside the category`);
     }
 

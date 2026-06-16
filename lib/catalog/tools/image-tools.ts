@@ -221,4 +221,63 @@ export const imageTools: Tool[] = [
       },
     ],
   },
+  {
+    id: 'image-collage-maker',
+    name: 'Image Collage Maker',
+    description: 'Create image collages from 1x1 to 4x4 grids with spacing, background, and instant download.',
+    fullDescription:
+      'Build photo collages quickly with flexible grid layouts from 1x1 to 4x4. Upload multiple images, choose background color and spacing, generate a single stitched output, and download it instantly from your browser.',
+    categoryId: 'image-tools',
+    category: 'Image Tools',
+    family: 'image',
+    icon: '🧱',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'image collage maker',
+      'photo collage maker',
+      '2x2 collage',
+      '3x3 collage',
+      '4x4 collage maker',
+      'grid collage online',
+      'create collage from photos',
+    ],
+    faq: [
+      {
+        question: 'What collage layouts are supported?',
+        answer: 'You can create collages from 1x1 up to 4x4 grid layouts directly in the browser.',
+      },
+      {
+        question: 'Can I control spacing and background color?',
+        answer: 'Yes. You can adjust gap spacing and set a custom background color before generating the collage.',
+      },
+      {
+        question: 'Do I need to upload files to a server?',
+        answer: 'No. Collage generation runs locally in your browser for faster processing and better privacy.',
+      },
+      {
+        question: 'Can I download collage output as JPG or PNG?',
+        answer: 'Yes. You can export the final collage in JPG or PNG format based on your preference.',
+      },
+    ],
+    howToSteps: [
+      {
+        name: 'Upload images',
+        text: 'Select or drop multiple images that you want to include in the collage.',
+      },
+      {
+        name: 'Choose layout and style',
+        text: 'Set grid size, gap spacing, output format, and background color.',
+      },
+      {
+        name: 'Generate collage',
+        text: 'Create the collage preview and verify arrangement before download.',
+      },
+      {
+        name: 'Download output',
+        text: 'Download your final collage image as a single JPG or PNG file.',
+      },
+    ],
+  },
 ];

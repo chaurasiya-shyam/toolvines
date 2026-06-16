@@ -3,11 +3,21 @@
 import { useState } from 'react';
 
 declare global {
+  interface PdfEmbeddedImageLike {
+    readonly __pdfEmbeddedImageBrand?: true;
+  }
+
+  interface PdfPageLike {
+    drawImage(image: PdfEmbeddedImageLike, options: { x: number; y: number; width: number; height: number }): void;
+  }
+
   interface PdfDocumentLike {
     getPageCount(): number;
     getPageIndices(): number[];
     copyPages(document: PdfDocumentLike, indices: number[]): Promise<unknown[]>;
-    addPage(page: unknown): void;
+    addPage(pageOrSize: unknown): PdfPageLike;
+    embedPng(input: ArrayBuffer): Promise<PdfEmbeddedImageLike>;
+    embedJpg(input: ArrayBuffer): Promise<PdfEmbeddedImageLike>;
     save(): Promise<Uint8Array>;
   }
 

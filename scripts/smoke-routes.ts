@@ -2,6 +2,8 @@ import { generateStaticParams as generateTopLevelToolParams } from '../app/[tool
 import { generateMetadata as generateToolMetadata, generateStaticParams as generateToolParams } from '../app/tools/[id]/page';
 import { generateMetadata as generateCategoryMetadata, generateStaticParams as generateCategoryParams } from '../app/categories/[id]/page';
 import { generateMetadata as generateImageTargetMetadata, generateStaticParams as generateImageTargetParams } from '../app/image-to/[target]/page';
+import { imageConverterAliasSlugs } from '../lib/catalog/image-converter-aliases';
+import { toolIntentAliasSlugs } from '../lib/catalog/tool-intent-aliases';
 import { categories, tools } from '../lib/catalog/data';
 import { getCanonicalToolRoutes } from '../lib/seo-routes';
 
@@ -26,8 +28,16 @@ async function main() {
 
   const toolParams = generateToolParams();
   const topLevelParams = generateTopLevelToolParams();
+  const expectedTopLevelParamCount = new Set([
+    ...accessibleTools.map((tool) => tool.id),
+    ...imageConverterAliasSlugs,
+    ...toolIntentAliasSlugs,
+  ]).size;
   assert(toolParams.length === accessibleTools.length, 'Tool static params should match accessible tool count.');
-  assert(topLevelParams.length === accessibleTools.length, 'Top-level tool static params should match accessible tool count.');
+  assert(
+    topLevelParams.length === expectedTopLevelParamCount,
+    'Top-level tool static params should match accessible tool + alias route count.',
+  );
   assert(getCanonicalToolRoutes().length === accessibleTools.length, 'Canonical tool routes should match accessible tool count.');
 
   const firstCategory = categories[0];

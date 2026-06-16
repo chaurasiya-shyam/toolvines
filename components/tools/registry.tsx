@@ -1,5 +1,6 @@
 import { aiToolRenderers } from '@/components/tools/ai/registry';
 import { calculatorToolRenderers } from '@/components/tools/calculators/registry';
+import { developerToolRenderers } from '@/components/tools/developer/registry';
 import { documentToolRenderers } from '@/components/tools/document/registry';
 import { imageToolRenderers } from '@/components/tools/image/registry';
 import { pdfToolRenderers } from '@/components/tools/pdf/registry';
@@ -12,6 +13,7 @@ export const toolRenderers: ToolRendererMap = {
   ...documentToolRenderers,
   ...aiToolRenderers,
   ...calculatorToolRenderers,
+  ...developerToolRenderers,
   ...utilityToolRenderers,
 };
 

@@ -12,6 +12,16 @@ Valid families:
 - ai
 - calculator
 - utility
+- developer
+
+Family to renderer folder mapping:
+- pdf -> components/tools/pdf/
+- image -> components/tools/image/
+- document -> components/tools/document/
+- ai -> components/tools/ai/
+- calculator -> components/tools/calculators/
+- utility -> components/tools/utilities/
+- developer -> components/tools/developer/
 
 ## Generator Outputs
 - Catalog metadata entry in the correct family module under lib/catalog/tools/.
@@ -20,6 +30,8 @@ Valid families:
 - Manifest registry registration.
 - Renderer registry registration.
 - Integration checklist in lib/catalog/manifests/checklists/.
+
+Note: Developer tools should use family `developer`, category `developer-tools`, and renderer components under components/tools/developer/.
 
 ## What The Generator Does Not Do
 - It does not create a new category.

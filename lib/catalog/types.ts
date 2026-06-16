@@ -1,6 +1,6 @@
 import type { ToolPreset } from '@/lib/tool-types';
 
-export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility';
+export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility' | 'developer';
 
 export interface Tool {
   id: string;
@@ -8,6 +8,7 @@ export interface Tool {
   description: string;
   fullDescription: string;
   categoryId: string;
+  secondaryCategoryIds?: string[];
   category: string;
   family: ToolFamily;
   icon: string;
