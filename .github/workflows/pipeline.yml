@@ -83,7 +83,12 @@ jobs:
           fi
 
       - name: Build with Vercel
-        run: npx vercel build --token="$VERCEL_TOKEN"
+        run: |
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            npx vercel build --prod --token="$VERCEL_TOKEN"
+          else
+            npx vercel build --token="$VERCEL_TOKEN"
+          fi
 
       - name: Deploy prebuilt output to Vercel
         run: |
