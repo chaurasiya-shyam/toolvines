@@ -1,16 +1,50 @@
 import type { ToolManifest } from '@/lib/catalog/types';
+import { ageCalculatorManifest } from '@/lib/catalog/manifests/age-calculator.manifest';
 import { aiParagraphRewriterManifest } from '@/lib/catalog/manifests/ai-paragraph-rewriter.manifest';
 import { aiTextSummarizerManifest } from '@/lib/catalog/manifests/ai-text-summarizer.manifest';
-import { ageCalculatorManifest } from '@/lib/catalog/manifests/age-calculator.manifest';
+import { annotationViewerManifest } from '@/lib/catalog/manifests/annotation-viewer.manifest';
 import { bmiCalculatorManifest } from '@/lib/catalog/manifests/bmi-calculator.manifest';
+import { cocoToYoloManifest } from '@/lib/catalog/manifests/coco-to-yolo.manifest';
+import { cocoValidatorManifest } from '@/lib/catalog/manifests/coco-validator.manifest';
+import { csvToJsonManifest } from '@/lib/catalog/manifests/csv-to-json.manifest';
+import { datasetMergerManifest } from '@/lib/catalog/manifests/dataset-merger.manifest';
 import { docTextCleanerManifest } from '@/lib/catalog/manifests/doc-text-cleaner.manifest';
+import { excelToJsonManifest } from '@/lib/catalog/manifests/excel-to-json.manifest';
 import { imageCollageMakerManifest } from '@/lib/catalog/manifests/image-collage-maker.manifest';
 import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
+import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
 import { imageToPdfManifest } from '@/lib/catalog/manifests/image-to-pdf.manifest';
 import { jpgPngConverterManifest } from '@/lib/catalog/manifests/jpg-png-converter.manifest';
 import { jpgWebpConverterManifest } from '@/lib/catalog/manifests/jpg-webp-converter.manifest';
-import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
+import { jsonArrayToolManifest } from '@/lib/catalog/manifests/json-array-tool.manifest';
+import { jsonCompareManifest } from '@/lib/catalog/manifests/json-compare.manifest';
+import { jsonEscapeManifest } from '@/lib/catalog/manifests/json-escape.manifest';
+import { jsonFlattenManifest } from '@/lib/catalog/manifests/json-flatten.manifest';
 import { jsonFormatterManifest } from '@/lib/catalog/manifests/json-formatter.manifest';
+import { jsonKeyExtractorManifest } from '@/lib/catalog/manifests/json-key-extractor.manifest';
+import { jsonMergeManifest } from '@/lib/catalog/manifests/json-merge.manifest';
+import { jsonMinifierManifest } from '@/lib/catalog/manifests/json-minifier.manifest';
+import { jsonPatchGeneratorManifest } from '@/lib/catalog/manifests/json-patch-generator.manifest';
+import { jsonSchemaGeneratorManifest } from '@/lib/catalog/manifests/json-schema-generator.manifest';
+import { jsonSearchManifest } from '@/lib/catalog/manifests/json-search.manifest';
+import { jsonToCsharpManifest } from '@/lib/catalog/manifests/json-to-csharp.manifest';
+import { jsonToCsvManifest } from '@/lib/catalog/manifests/json-to-csv.manifest';
+import { jsonToExcelManifest } from '@/lib/catalog/manifests/json-to-excel.manifest';
+import { jsonToGoManifest } from '@/lib/catalog/manifests/json-to-go.manifest';
+import { jsonToGraphqlManifest } from '@/lib/catalog/manifests/json-to-graphql.manifest';
+import { jsonToJavaManifest } from '@/lib/catalog/manifests/json-to-java.manifest';
+import { jsonToPrismaManifest } from '@/lib/catalog/manifests/json-to-prisma.manifest';
+import { jsonToPythonManifest } from '@/lib/catalog/manifests/json-to-python.manifest';
+import { jsonToRustManifest } from '@/lib/catalog/manifests/json-to-rust.manifest';
+import { jsonToTypescriptManifest } from '@/lib/catalog/manifests/json-to-typescript.manifest';
+import { jsonToXmlManifest } from '@/lib/catalog/manifests/json-to-xml.manifest';
+import { jsonToYamlManifest } from '@/lib/catalog/manifests/json-to-yaml.manifest';
+import { jsonToZodManifest } from '@/lib/catalog/manifests/json-to-zod.manifest';
+import { jsonUnescapeManifest } from '@/lib/catalog/manifests/json-unescape.manifest';
+import { jsonUnflattenManifest } from '@/lib/catalog/manifests/json-unflatten.manifest';
+import { jsonValidatorManifest } from '@/lib/catalog/manifests/json-validator.manifest';
+import { jsonViewerManifest } from '@/lib/catalog/manifests/json-viewer.manifest';
+import { labelmeToYoloManifest } from '@/lib/catalog/manifests/labelme-to-yolo.manifest';
 import { pdfMergerManifest } from '@/lib/catalog/manifests/pdf-merger.manifest';
 import { pdfPageExtractorManifest } from '@/lib/catalog/manifests/pdf-page-extractor.manifest';
 import { pdfToImagesManifest } from '@/lib/catalog/manifests/pdf-to-images.manifest';
@@ -18,6 +52,11 @@ import { temperatureConverterManifest } from '@/lib/catalog/manifests/temperatur
 import { universalImageConverterManifest } from '@/lib/catalog/manifests/universal-image-converter.manifest';
 import { urlEncoderManifest } from '@/lib/catalog/manifests/url-encoder.manifest';
 import { wordCounterProManifest } from '@/lib/catalog/manifests/word-counter-pro.manifest';
+import { xmlToJsonManifest } from '@/lib/catalog/manifests/xml-to-json.manifest';
+import { yamlToJsonManifest } from '@/lib/catalog/manifests/yaml-to-json.manifest';
+import { yoloToCocoManifest } from '@/lib/catalog/manifests/yolo-to-coco.manifest';
+import { yoloToLabelmeManifest } from '@/lib/catalog/manifests/yolo-to-labelme.manifest';
+import { yoloValidatorManifest } from '@/lib/catalog/manifests/yolo-validator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -34,25 +73,64 @@ const defaultManifest: ToolManifest = {
 };
 
 const manifests: ToolManifest[] = [
-  imageResizerManifest,
-  imageCompressorManifest,
+  ageCalculatorManifest,
+  aiParagraphRewriterManifest,
+  aiTextSummarizerManifest,
+  annotationViewerManifest,
+  bmiCalculatorManifest,
+  cocoToYoloManifest,
+  cocoValidatorManifest,
+  csvToJsonManifest,
+  datasetMergerManifest,
+  docTextCleanerManifest,
+  excelToJsonManifest,
   imageCollageMakerManifest,
+  imageCompressorManifest,
+  imageResizerManifest,
+  imageToPdfManifest,
   jpgPngConverterManifest,
   jpgWebpConverterManifest,
-  universalImageConverterManifest,
+  jsonArrayToolManifest,
+  jsonCompareManifest,
+  jsonEscapeManifest,
+  jsonFlattenManifest,
+  jsonFormatterManifest,
+  jsonKeyExtractorManifest,
+  jsonMergeManifest,
+  jsonMinifierManifest,
+  jsonPatchGeneratorManifest,
+  jsonSchemaGeneratorManifest,
+  jsonSearchManifest,
+  jsonToCsharpManifest,
+  jsonToCsvManifest,
+  jsonToExcelManifest,
+  jsonToGoManifest,
+  jsonToGraphqlManifest,
+  jsonToJavaManifest,
+  jsonToPrismaManifest,
+  jsonToPythonManifest,
+  jsonToRustManifest,
+  jsonToTypescriptManifest,
+  jsonToXmlManifest,
+  jsonToYamlManifest,
+  jsonToZodManifest,
+  jsonUnescapeManifest,
+  jsonUnflattenManifest,
+  jsonValidatorManifest,
+  jsonViewerManifest,
+  labelmeToYoloManifest,
   pdfMergerManifest,
   pdfPageExtractorManifest,
-  imageToPdfManifest,
   pdfToImagesManifest,
-  docTextCleanerManifest,
-  wordCounterProManifest,
-  aiTextSummarizerManifest,
-  aiParagraphRewriterManifest,
-  ageCalculatorManifest,
-  bmiCalculatorManifest,
-  jsonFormatterManifest,
   temperatureConverterManifest,
+  universalImageConverterManifest,
   urlEncoderManifest,
+  wordCounterProManifest,
+  xmlToJsonManifest,
+  yamlToJsonManifest,
+  yoloToCocoManifest,
+  yoloToLabelmeManifest,
+  yoloValidatorManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);
@@ -81,4 +159,3 @@ export function getToolManifest(toolId: string): ToolManifest {
     assistant: manifest.assistant ?? null,
   };
 }
-
