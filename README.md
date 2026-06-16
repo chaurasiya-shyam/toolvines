@@ -1,6 +1,6 @@
 # ToolVines
 
-ToolVines is a Next.js 16 application for browser-based tools across image, PDF, document, AI, calculator, and utility workflows.
+ToolVines is a Next.js 16 application for browser-based tools across image, PDF, document, AI, calculator, developer, and utility workflows.
 
 ## Stack
 

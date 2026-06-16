@@ -13,7 +13,7 @@ const displayFont = Space_Grotesk({ variable: '--font-display', subsets: ['latin
 export const metadata: Metadata = {
   metadataBase: new URL('https://toolvines.com'),
   title: {
-    default: 'ToolVines – Free Browser-Based Tools',
+    default: 'ToolVines - Powerful Online Tools for Everyday Work',
     template: '%s | ToolVines',
   },
   applicationName: 'ToolVines',
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   creator: 'ToolVines',
   publisher: 'ToolVines',
   description:
-    'Free browser-based tools for images, PDFs, documents, calculators, developers, and productivity workflows.',
+    'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
   keywords: [
     'ToolVines',
     'image tools',
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'ToolVines',
+    title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Free browser-based tools for images, PDFs, documents, calculators, and productivity workflows.',
+      'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
     url: 'https://toolvines.com',
     siteName: 'ToolVines',
     type: 'website',
@@ -67,9 +67,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ToolVines',
+    title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Free browser-based tools for images, PDFs, documents, calculators, and productivity workflows.',
+      'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
     images: ['/og-image.png'],
   },
   icons: {

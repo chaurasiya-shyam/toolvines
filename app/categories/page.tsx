@@ -5,7 +5,7 @@ import { buildListingMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = buildListingMetadata({
   title: 'Browse Tool Categories',
-  description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, and utility tools.',
+  description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, developer, and utility tools.',
   canonicalPath: '/categories',
   ogAlt: 'Browse ToolVines categories',
 });

@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Read the ToolVines Privacy Policy to understand how browser-based processing, analytics, cookies, and data protection are handled.',
+    'Read the ToolVines Privacy Policy to understand how privacy-first processing, analytics, cookies, and data protection are handled.',
   alternates: {
     canonical: 'https://toolvines.com/privacy',
   },
   openGraph: {
     title: 'Privacy Policy | ToolVines',
     description:
-      'Learn how ToolVines protects your privacy with browser-first processing and limited data collection.',
+      'Learn how ToolVines protects your privacy with on-device workflows and limited data collection.',
     url: 'https://toolvines.com/privacy',
     siteName: 'ToolVines',
     type: 'article',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Privacy Policy | ToolVines',
     description:
-      'Learn how ToolVines protects your privacy with browser-first processing and limited data collection.',
+      'Learn how ToolVines protects your privacy with on-device workflows and limited data collection.',
     images: ['/og-image.png'],
   },
 };
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Legal</p>
             <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Privacy Policy</h1>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              This policy explains how ToolVines handles personal information when you use our browser-based tools and website.
+              This policy explains how ToolVines handles personal information when you use our online tools and website.
             </p>
             <p className="mt-2 text-xs font-medium text-slate-500">Last updated: {updatedOn}</p>
           </header>
@@ -52,8 +52,8 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-lg font-semibold text-slate-900">1. Introduction</h2>
               <p className="mt-2">
-                ToolVines provides free online tools for images, PDFs, documents, calculators, and productivity workflows. We are committed
-                to privacy by design and minimizing data collection while providing reliable services.
+                ToolVines provides high-utility online tools for images, PDFs, documents, calculators, and developer workflows. We are
+                committed to privacy by design and minimal data collection while providing reliable services.
               </p>
             </section>
 
@@ -126,10 +126,10 @@ export default function PrivacyPage() {
               <h2 className="text-lg font-semibold text-slate-900">8. Contact Information</h2>
               <p className="mt-2">For privacy questions, requests, or concerns, contact:</p>
               <a
-                href="mailto:chaurasiya.shyam97@gmail.com"
+                href="mailto:toolvines.tv@gmail.com"
                 className="mt-2 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 hover:text-indigo-800"
               >
-                chaurasiya.shyam97@gmail.com
+                toolvines.tv@gmail.com
               </a>
             </section>
 

@@ -5,7 +5,7 @@ import { getSiteUrl } from '@/lib/site-url';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
 
-  const staticRoutes = ['/', '/tools', '/categories', '/contact', '/privacy', '/terms'];
+  const staticRoutes = ['/', '/tools', '/categories', '/about', '/contact', '/privacy', '/terms'];
 
   const routes = Array.from(new Set([
     ...staticRoutes,

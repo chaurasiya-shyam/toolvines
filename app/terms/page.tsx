@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
-    'Read the ToolVines Terms of Service for acceptable use, limitations, responsibilities, and legal terms.',
+    'Read the ToolVines Terms of Service for acceptable use, responsibilities, service limits, and legal terms.',
   alternates: {
     canonical: 'https://toolvines.com/terms',
   },
   openGraph: {
     title: 'Terms of Service | ToolVines',
     description:
-      'Understand the terms for using ToolVines browser-based tools and website services.',
+      'Understand the terms for using ToolVines online tools and website services.',
     url: 'https://toolvines.com/terms',
     siteName: 'ToolVines',
     type: 'article',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Terms of Service | ToolVines',
     description:
-      'Understand the terms for using ToolVines browser-based tools and website services.',
+      'Understand the terms for using ToolVines online tools and website services.',
     images: ['/og-image.png'],
   },
 };
@@ -43,7 +43,7 @@ export default function TermsPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Legal</p>
             <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Terms of Service</h1>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              These Terms of Service govern your use of ToolVines and its browser-based tools.
+              These Terms of Service govern your use of ToolVines and its online tools.
             </p>
             <p className="mt-2 text-xs font-medium text-slate-500">Last updated: {updatedOn}</p>
           </header>
@@ -59,7 +59,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-lg font-semibold text-slate-900">2. Use of Services</h2>
               <p className="mt-2">
-                ToolVines offers free browser-based utilities for lawful, personal, educational, and business use. You may use tools within
+                ToolVines offers online utilities for lawful, personal, educational, and business use. You may use tools within
                 reasonable usage limits and in compliance with applicable laws.
               </p>
             </section>
@@ -117,10 +117,10 @@ export default function TermsPage() {
               <h2 className="text-lg font-semibold text-slate-900">9. Contact Information</h2>
               <p className="mt-2">For questions about these terms, contact:</p>
               <a
-                href="mailto:chaurasiya.shyam97@gmail.com"
+                href="mailto:toolvines.tv@gmail.com"
                 className="mt-2 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 hover:text-indigo-800"
               >
-                chaurasiya.shyam97@gmail.com
+                toolvines.tv@gmail.com
               </a>
             </section>
           </div>
