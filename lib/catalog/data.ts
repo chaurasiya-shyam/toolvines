@@ -6,6 +6,7 @@ import { documentTools } from '@/lib/catalog/tools/document-tools';
 import { imageTools } from '@/lib/catalog/tools/image-tools';
 import { pdfTools } from '@/lib/catalog/tools/pdf-tools';
 import { developerTools, utilityTools } from '@/lib/catalog/tools/utilities';
+import { landTools } from '@/lib/catalog/tools/land';
 
 export const categories: Category[] = [
   {
@@ -50,9 +51,24 @@ export const categories: Category[] = [
     icon: '🧪',
     description: 'Developer-focused tools for formatting, encoding, debugging, and productivity workflows.',
   },
+  {
+    id: 'land-measurement-tools',
+    name: 'Land & Property Tools',
+    icon: '🏡',
+    description: 'Convert regional land measurement units, calculate plot space ratios, and estimate construction volume.',
+  },
 ];
 
-export const tools: Tool[] = [...imageTools, ...pdfTools, ...documentTools, ...aiTools, ...calculatorTools, ...developerTools, ...utilityTools];
+export const tools: Tool[] = [
+  ...imageTools,
+  ...pdfTools,
+  ...documentTools,
+  ...aiTools,
+  ...calculatorTools,
+  ...developerTools,
+  ...utilityTools,
+  ...landTools,
+];
 
 export const faqs: FaqItem[] = [
   {

@@ -6,6 +6,7 @@ import { imageToolRenderers } from '@/components/tools/image/registry';
 import { pdfToolRenderers } from '@/components/tools/pdf/registry';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 import { utilityToolRenderers } from '@/components/tools/utilities/registry';
+import { landToolRenderers } from '@/components/tools/land/registry';
 
 export const toolRenderers: ToolRendererMap = {
   ...imageToolRenderers,
@@ -15,6 +16,7 @@ export const toolRenderers: ToolRendererMap = {
   ...calculatorToolRenderers,
   ...developerToolRenderers,
   ...utilityToolRenderers,
+  ...landToolRenderers,
 };
 
 export const registeredToolRendererIds = Object.keys(toolRenderers);

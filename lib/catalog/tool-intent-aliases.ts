@@ -6,7 +6,7 @@ export type ToolIntentAlias = {
   query?: Record<string, string>;
 };
 
-export const toolIntentAliases: ToolIntentAlias[] = [
+const staticAliases: ToolIntentAlias[] = [
   {
     slug: 'photo-collage-maker',
     canonicalToolId: 'image-collage-maker',
@@ -59,6 +59,298 @@ export const toolIntentAliases: ToolIntentAlias[] = [
     title: 'Convert PDF Pages to Images',
     description: 'Convert selected PDF pages into image files and export as ZIP.',
   },
+];
+
+function generateLandAliases(): ToolIntentAlias[] {
+  const list: ToolIntentAlias[] = [];
+
+  const conversionPairs: [string, string, string, string][] = [
+    ['acre', 'square-feet', 'Acre', 'Square Feet'],
+    ['acre', 'square-meter', 'Acre', 'Square Meter'],
+    ['acre', 'square-yard', 'Acre', 'Square Yard'],
+    ['acre', 'hectare', 'Acre', 'Hectare'],
+    ['acre', 'cent', 'Acre', 'Cent'],
+    ['acre', 'guntha', 'Acre', 'Guntha'],
+    ['acre', 'bigha', 'Acre', 'Bigha'],
+    ['acre', 'katha', 'Acre', 'Katha'],
+    ['acre', 'kanal', 'Acre', 'Kanal'],
+    
+    ['hectare', 'acre', 'Hectare', 'Acre'],
+    ['hectare', 'square-meter', 'Hectare', 'Square Meter'],
+    ['hectare', 'square-feet', 'Hectare', 'Square Feet'],
+    ['hectare', 'square-yard', 'Hectare', 'Square Yard'],
+    
+    ['square-meter', 'square-feet', 'Square Meter', 'Square Feet'],
+    ['square-meter', 'square-yard', 'Square Meter', 'Square Yard'],
+    ['square-meter', 'acre', 'Square Meter', 'Acre'],
+    ['square-meter', 'hectare', 'Square Meter', 'Hectare'],
+    
+    ['square-feet', 'square-meter', 'Square Feet', 'Square Meter'],
+    ['square-feet', 'square-yard', 'Square Feet', 'Square Yard'],
+    ['square-feet', 'acre', 'Square Feet', 'Acre'],
+    ['square-feet', 'hectare', 'Square Feet', 'Hectare'],
+    
+    ['square-yard', 'square-feet', 'Square Yard', 'Square Feet'],
+    ['square-yard', 'square-meter', 'Square Yard', 'Square Meter'],
+    ['square-yard', 'acre', 'Square Yard', 'Acre'],
+    
+    ['square-kilometer', 'acre', 'Square Kilometer', 'Acre'],
+    ['square-kilometer', 'hectare', 'Square Kilometer', 'Hectare'],
+    ['are', 'acre', 'Are', 'Acre'],
+    ['are', 'square-meter', 'Are', 'Square Meter'],
+    
+    ['cent', 'acre', 'Cent', 'Acre'],
+    ['cent', 'square-feet', 'Cent', 'Square Feet'],
+    ['cent', 'square-meter', 'Cent', 'Square Meter'],
+
+    ['bigha', 'square-feet', 'Bigha', 'Square Feet'],
+    ['bigha', 'square-meter', 'Bigha', 'Square Meter'],
+    ['bigha', 'acre', 'Bigha', 'Acre'],
+    ['bigha', 'hectare', 'Bigha', 'Hectare'],
+    ['bigha', 'katha', 'Bigha', 'Katha'],
+    ['bigha', 'biswa', 'Bigha', 'Biswa'],
+    ['biswa', 'bigha', 'Biswa', 'Bigha'],
+    
+    ['katha', 'square-feet', 'Katha', 'Square Feet'],
+    ['katha', 'acre', 'Katha', 'Acre'],
+    ['katha', 'bigha', 'Katha', 'Bigha'],
+    ['katha', 'decimal', 'Katha', 'Decimal'],
+    ['katha', 'square-meter', 'Katha', 'Square Meter'],
+    
+    ['gaj', 'square-feet', 'Gaj', 'Square Feet'],
+    ['gaj', 'square-meter', 'Gaj', 'Square Meter'],
+    ['gaj', 'acre', 'Gaj', 'Acre'],
+    
+    ['guntha', 'acre', 'Guntha', 'Acre'],
+    ['guntha', 'square-feet', 'Guntha', 'Square Feet'],
+    ['guntha', 'square-meter', 'Guntha', 'Square Meter'],
+    
+    ['ground', 'square-feet', 'Ground', 'Square Feet'],
+    ['ground', 'acre', 'Ground', 'Acre'],
+    ['ankanam', 'square-feet', 'Ankanam', 'Square Feet'],
+    ['dhur', 'katha', 'Dhur', 'Katha'],
+    ['dhur', 'square-feet', 'Dhur', 'Square Feet'],
+    
+    ['decimal', 'acre', 'Decimal', 'Acre'],
+    ['decimal', 'katha', 'Decimal', 'Katha'],
+    ['decimal', 'square-feet', 'Decimal', 'Square Feet'],
+
+    ['kanal', 'acre', 'Kanal', 'Acre'],
+    ['kanal', 'square-feet', 'Kanal', 'Square Feet'],
+    ['kanal', 'marla', 'Kanal', 'Marla'],
+    ['marla', 'square-feet', 'Marla', 'Square Feet'],
+    ['marla', 'acre', 'Marla', 'Acre'],
+
+    ['ropani', 'square-feet', 'Ropani', 'Square Feet'],
+    ['ropani', 'acre', 'Ropani', 'Acre'],
+  ];
+
+  for (const [fromS, toS, fromN, toN] of conversionPairs) {
+    list.push({
+      slug: `${fromS}-to-${toS}`,
+      canonicalToolId: 'land-unit-converter',
+      title: `${fromN} to ${toN} Converter`,
+      description: `Convert ${fromN} to ${toN} instantly. Accurate area converter for real estate, plots, and land survey measurements.`,
+      query: { from: fromS, to: toS },
+    });
+  }
+
+  const singleUnitConverters: [string, string][] = [
+    ['bigha', 'Bigha'],
+    ['katha', 'Katha'],
+    ['marla', 'Marla'],
+    ['kanal', 'Kanal'],
+    ['gaj', 'Gaj'],
+    ['guntha', 'Guntha'],
+    ['decimal', 'Decimal'],
+    ['kani', 'Kani'],
+    ['shotangsho', 'Shotangsho'],
+    ['gonda', 'Gonda'],
+    ['ropani', 'Ropani'],
+    ['aana', 'Aana'],
+    ['paisa', 'Paisa'],
+    ['dam', 'Dam'],
+    ['donum', 'Donum'],
+    ['dunam', 'Dunam'],
+    ['feddan', 'Feddan'],
+    ['jerib', 'Jerib'],
+    ['biswansi', 'Biswansi'],
+    ['ground', 'Ground'],
+    ['ankanam', 'Ankanam'],
+    ['dhur', 'Dhur'],
+  ];
+
+  for (const [slug, name] of singleUnitConverters) {
+    list.push({
+      slug: `${slug}-converter`,
+      canonicalToolId: 'land-unit-converter',
+      title: `${name} Converter & Area Calculator`,
+      description: `Convert ${name} to other standard land units like Acre, Square Feet, Hectare, and Square Meter.`,
+      query: { from: slug },
+    });
+  }
+
+  const states = [
+    { slug: 'up', name: 'UP (Uttar Pradesh)' },
+    { slug: 'bihar', name: 'Bihar' },
+    { slug: 'rajasthan', name: 'Rajasthan' },
+    { slug: 'mp', name: 'MP (Madhya Pradesh)' },
+    { slug: 'haryana', name: 'Haryana' },
+    { slug: 'punjab', name: 'Punjab' },
+    { slug: 'himachal', name: 'Himachal' },
+    { slug: 'uttarakhand', name: 'Uttarakhand' },
+    { slug: 'west-bengal', name: 'West Bengal' },
+    { slug: 'assam', name: 'Assam' },
+    { slug: 'jharkhand', name: 'Jharkhand' },
+  ];
+
+  for (const s of states) {
+    list.push({
+      slug: `${s.slug}-bigha-converter`,
+      canonicalToolId: 'bigha-state-converter',
+      title: `${s.name} Bigha Converter`,
+      description: `Convert Bigha and Katha to Sq Ft, Acre, and Hectare specifically using ${s.name} local conversion factors.`,
+      query: { state: s.slug },
+    });
+  }
+
+  list.push(
+    {
+      slug: 'katha-converter-bangladesh',
+      canonicalToolId: 'land-unit-converter',
+      title: 'Katha Converter Bangladesh',
+      description: 'Convert Bangladesh Katha to Square Feet, Decimals, and standard metric area units.',
+      query: { from: 'katha', region: 'bangladesh' },
+    },
+    {
+      slug: 'decimal-converter-bangladesh',
+      canonicalToolId: 'land-unit-converter',
+      title: 'Decimal Converter Bangladesh (Satak)',
+      description: 'Convert Bangladeshi Decimals / Shotangsho to Square Feet and standard units.',
+      query: { from: 'decimal', region: 'bangladesh' },
+    }
+  );
+
+  list.push({
+    slug: 'kanal-marla-calculator',
+    canonicalToolId: 'land-unit-converter',
+    title: 'Kanal Marla Calculator',
+    description: 'Calculate Kanal and Marla values to standard Square Feet, Square Yards, and Acres.',
+    query: { from: 'kanal', to: 'marla' },
+  });
+
+  const shapes = [
+    ['rectangle', 'Rectangle'],
+    ['square', 'Square'],
+    ['triangle', 'Triangle'],
+    ['circle', 'Circle'],
+    ['trapezoid', 'Trapezoid'],
+    ['polygon', 'Polygon'],
+    ['irregular-land', 'Irregular Land'],
+    ['farm', 'Farm'],
+    ['plot', 'Plot'],
+    ['construction-site', 'Construction Site'],
+  ];
+  for (const [slug, name] of shapes) {
+    list.push({
+      slug: `${slug}-area-calculator`,
+      canonicalToolId: 'land-area-calculator',
+      title: `${name} Area Calculator`,
+      description: `Calculate the total land or plot area of a ${name.toLowerCase()} shape using boundary dimensions.`,
+      query: { shape: slug },
+    });
+  }
+
+  const propCalcs = [
+    ['far', 'FAR'],
+    ['fsi', 'FSI'],
+    ['plot-coverage', 'Plot Coverage'],
+    ['built-up-area', 'Built-up Area'],
+    ['carpet-area', 'Carpet Area'],
+    ['super-built-up-area', 'Super Built-up Area'],
+    ['floor-area', 'Floor Area'],
+    ['land-cost', 'Land Cost'],
+    ['cost-per-sq-ft', 'Cost Per Sq Ft'],
+    ['property-valuation', 'Property Valuation'],
+    ['land-appreciation', 'Land Appreciation'],
+  ];
+  for (const [slug, name] of propCalcs) {
+    list.push({
+      slug: `${slug}-calculator`,
+      canonicalToolId: 'property-construction-calculators',
+      title: `${name} Calculator`,
+      description: `Calculate property ${name.toLowerCase()} ratios, costs, coverage, and financial appreciation projections.`,
+      query: { tool: slug },
+    });
+  }
+
+  const surveyTools = [
+    ['gps-coordinate-converter', 'GPS Coordinate Converter'],
+    ['latitude-longitude-converter', 'Latitude Longitude Converter'],
+    ['utm-converter', 'UTM Converter'],
+    ['distance-between-coordinates', 'Distance Between Coordinates'],
+    ['bearing-calculator', 'Bearing Calculator'],
+    ['land-survey-calculator', 'Land Survey Calculator'],
+    ['boundary-length-calculator', 'Boundary Length Calculator'],
+    ['plot-mapping-calculator', 'Plot Mapping Calculator'],
+  ];
+  for (const [slug, name] of surveyTools) {
+    list.push({
+      slug: slug,
+      canonicalToolId: 'survey-gis-tools',
+      title: name,
+      description: `Calculate geographic metrics, coordinate formats, bearing vectors, and geodesic distances.`,
+      query: { tool: slug },
+    });
+  }
+
+  const govTools = [
+    ['stamp-duty-calculator', 'Stamp Duty Calculator'],
+    ['property-registration-calculator', 'Property Registration Calculator'],
+    ['circle-rate-calculator', 'Circle Rate Calculator'],
+    ['capital-gains-calculator', 'Capital Gains Calculator'],
+    ['agricultural-land-tax-calculator', 'Agricultural Land Tax Calculator'],
+    ['property-transfer-cost-calculator', 'Property Transfer Cost Calculator'],
+  ];
+  for (const [slug, name] of govTools) {
+    list.push({
+      slug: slug,
+      canonicalToolId: 'government-revenue-tools',
+      title: name,
+      description: `Estimate government stamp duties, registration fees, capital gains indexation, and transfer taxes.`,
+      query: { tool: slug },
+    });
+  }
+
+  const profTools = [
+    ['plot-subdivision-calculator', 'Plot Subdivision'],
+    ['road-setback-calculator', 'Road Setback'],
+    ['building-coverage-calculator', 'Building Coverage'],
+    ['excavation-volume-calculator', 'Excavation Volume'],
+    ['earthwork-calculator', 'Earthwork'],
+    ['fill-material-calculator', 'Fill Material'],
+    ['concrete-volume-calculator', 'Concrete Volume'],
+    ['fence-length-calculator', 'Fence Length'],
+    ['boundary-wall-calculator', 'Boundary Wall'],
+    ['land-levelling-calculator', 'Land Levelling'],
+    ['site-development-calculator', 'Site Development'],
+  ];
+  for (const [slug, name] of profTools) {
+    list.push({
+      slug: slug,
+      canonicalToolId: 'professional-construction-calculator',
+      title: `${name} Calculator`,
+      description: `Calculate professional ${name.toLowerCase()} volumes, spacing, layouts, and construction material metrics.`,
+      query: { tool: slug },
+    });
+  }
+
+  return list;
+}
+
+export const toolIntentAliases: ToolIntentAlias[] = [
+  ...staticAliases,
+  ...generateLandAliases(),
 ];
 
 const aliasMap = new Map(toolIntentAliases.map((alias) => [alias.slug, alias]));

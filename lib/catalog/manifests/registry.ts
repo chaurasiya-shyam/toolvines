@@ -73,6 +73,13 @@ import { timecardCalculatorManifest } from '@/lib/catalog/manifests/timecard-cal
 import { flightJetlagOptimizerManifest } from '@/lib/catalog/manifests/flight-jetlag-optimizer.manifest';
 import { hijriGregorianConverterManifest } from '@/lib/catalog/manifests/hijri-gregorian-converter.manifest';
 import { decimalTimeConverterManifest } from '@/lib/catalog/manifests/decimal-time-converter.manifest';
+import { landUnitConverterManifest } from '@/lib/catalog/manifests/land-unit-converter.manifest';
+import { bighaStateConverterManifest } from '@/lib/catalog/manifests/bigha-state-converter.manifest';
+import { landAreaCalculatorManifest } from '@/lib/catalog/manifests/land-area-calculator.manifest';
+import { propertyConstructionCalculatorsManifest } from '@/lib/catalog/manifests/property-construction-calculators.manifest';
+import { surveyGisToolsManifest } from '@/lib/catalog/manifests/survey-gis-tools.manifest';
+import { governmentRevenueToolsManifest } from '@/lib/catalog/manifests/government-revenue-tools.manifest';
+import { professionalConstructionCalculatorManifest } from '@/lib/catalog/manifests/professional-construction-calculator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -163,6 +170,13 @@ const manifests: ToolManifest[] = [
   flightJetlagOptimizerManifest,
   hijriGregorianConverterManifest,
   decimalTimeConverterManifest,
+  landUnitConverterManifest,
+  bighaStateConverterManifest,
+  landAreaCalculatorManifest,
+  propertyConstructionCalculatorsManifest,
+  surveyGisToolsManifest,
+  governmentRevenueToolsManifest,
+  professionalConstructionCalculatorManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);
