@@ -8,6 +8,8 @@ import { intentLandingTemplates } from '../lib/intent-pages/templates';
 import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
 import { validateCatalogDataOrThrow } from '../lib/catalog/schemas';
 import { buildCategoryMetadata, buildIntentRouteMetadata, buildToolMetadata } from '../lib/seo/metadata';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 
 const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer']);
 
@@ -189,6 +191,20 @@ function validateTools() {
 
     if (!rendererIdSet.has(toolId)) {
       addIssue(issues, 'missing-renderer', `Tool ${toolId} is missing a renderer registration`);
+    }
+
+    const tool = getToolById(toolId);
+    if (tool) {
+      const pascalName = toolId
+        .split(/[^a-zA-Z0-9]+/)
+        .filter(Boolean)
+        .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
+        .join('');
+      const componentDirName = tool.family === 'calculator' ? 'calculators' : (tool.family === 'utility' ? 'utilities' : tool.family);
+      const testPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${pascalName}.test.tsx`);
+      if (!existsSync(testPath)) {
+        addIssue(issues, 'missing-test', `Tool ${toolId} is missing its test file: ${path.relative(process.cwd(), testPath)}`);
+      }
     }
   }
 

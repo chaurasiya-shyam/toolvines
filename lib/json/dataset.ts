@@ -29,7 +29,22 @@ export function mergeDatasetObjects(inputs: string[]) {
     .map((item) => item.data)
     .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item));
 
-  const output = merged.reduce<Record<string, unknown>>((acc, dataset) => ({ ...acc, ...dataset }), {});
+  const output: Record<string, any> = {};
+
+  merged.forEach((dataset) => {
+    Object.entries(dataset).forEach(([key, val]) => {
+      if (Array.isArray(val)) {
+        if (!Array.isArray(output[key])) {
+          output[key] = [];
+        }
+        output[key] = output[key].concat(val);
+      } else if (val && typeof val === 'object') {
+        output[key] = { ...(output[key] || {}), ...val };
+      } else {
+        output[key] = val;
+      }
+    });
+  });
 
   return {
     ok: true as const,

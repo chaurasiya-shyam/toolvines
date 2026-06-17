@@ -38,6 +38,7 @@ npm run lint       # run ESLint with zero warnings allowed
 npm run build      # create production build
 npm run start      # start production server
 npm run check      # typecheck + lint + build
+npm run quality    # unified quality gate: typecheck + lint + build + unit tests + E2E tests
 npm run validate-tools          # validate tool catalog, manifests, routes, and renderers
 npm run audit-tools             # print tool inventory and structural health
 npm run audit-seo               # print SEO quality findings and scorecard
@@ -133,7 +134,7 @@ Run:
 
 ```bash
 npm ci
-npm run check
+npm run quality
 ```
 
 Expected result:

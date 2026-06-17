@@ -57,6 +57,8 @@ import { yamlToJsonManifest } from '@/lib/catalog/manifests/yaml-to-json.manifes
 import { yoloToCocoManifest } from '@/lib/catalog/manifests/yolo-to-coco.manifest';
 import { yoloToLabelmeManifest } from '@/lib/catalog/manifests/yolo-to-labelme.manifest';
 import { yoloValidatorManifest } from '@/lib/catalog/manifests/yolo-validator.manifest';
+import { demoMinifierManifest } from '@/lib/catalog/manifests/demo-minifier.manifest';
+import { demoFormatterManifest } from '@/lib/catalog/manifests/demo-formatter.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -131,6 +133,8 @@ const manifests: ToolManifest[] = [
   yoloToCocoManifest,
   yoloToLabelmeManifest,
   yoloValidatorManifest,
+  demoMinifierManifest,
+  demoFormatterManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);

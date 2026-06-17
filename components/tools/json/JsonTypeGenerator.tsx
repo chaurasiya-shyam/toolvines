@@ -1,12 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { generateTypescriptTypes } from '@/lib/json/typescript';
 import { generateZodSchema } from '@/lib/json/zod';
 
 type Target = 'typescript' | 'zod';
 
-export function JsonTypeGenerator({ input }: { input: string }) {
-  const [target, setTarget] = useState<Target>('typescript');
+export function JsonTypeGenerator({ input, defaultTarget = 'typescript' }: { input: string; defaultTarget?: Target }) {
+  const [target, setTarget] = useState<Target>(defaultTarget);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTarget(defaultTarget);
+  }, [defaultTarget]);
 
   const result = useMemo(() => {
     if (target === 'zod') {

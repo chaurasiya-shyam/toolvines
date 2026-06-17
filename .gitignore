@@ -8,6 +8,7 @@ __v0_jsx-dev-runtime.ts
 
 # Environment variables
 .env*.local
+.env*
 
 # Common ignores
 node_modules
@@ -16,4 +17,13 @@ node_modules
 *.tsbuildinfo
 tsconfig.tsbuildinfo
 .vercel
-.env*
+
+# Coverage
+coverage/
+
+# Playwright E2E results
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+test_output.png

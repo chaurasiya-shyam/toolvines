@@ -24,7 +24,7 @@ export function ToolPageView({ tool, initialWorkflowConfig }: { tool: Tool; init
   const howToSchema = buildHowToSchema(tool, howToSteps);
 
   return (
-    <main className="min-h-screen py-8 sm:py-10">
+    <main data-testid="main-content" className="min-h-screen py-8 sm:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }} />

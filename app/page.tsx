@@ -36,7 +36,7 @@ export default function Home() {
     .slice(0, 8);
 
   return (
-    <main className="min-h-screen">
+    <main data-testid="main-content" className="min-h-screen">
       <section className="relative overflow-hidden px-4 pb-18 pt-14 sm:px-6 sm:pt-18 lg:px-8 lg:pb-22">
         <div className="pointer-events-none absolute -left-20 top-14 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
         <div className="pointer-events-none absolute -right-24 top-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />

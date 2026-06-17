@@ -203,7 +203,12 @@ async function registerToolInCatalog(config: FamilyConfig, input: CreateToolInpu
 
   const entry = `  {\n    id: '${input.id}',\n    name: '${input.name.replace(/'/g, "\\'")}',\n    description: '${input.description.replace(/'/g, "\\'")}',\n    fullDescription:\n      '${input.fullDescription.replace(/'/g, "\\'")}',\n    categoryId: '${input.categoryId}',\n    category: '${input.categoryLabel.replace(/'/g, "\\'")}',\n    family: '${input.family}',\n    icon: '🧩',\n    rating: 4.7,\n    reviews: 0,\n    available: false,\n    keywords: [${input.keywords.map((keyword) => `'${keyword.replace(/'/g, "\\'")}'`).join(', ')}],\n  },\n`;
 
-  const next = source.replace(/\];\s*$/, `${entry}];\n`);
+  let next: string;
+  if (input.family === 'developer') {
+    next = source.replace(/\];\s*(?=export const utilityTools)/, `${entry}];\n\n`);
+  } else {
+    next = source.replace(/\];\s*$/, `${entry}];\n`);
+  }
   await writeText(filePath, next);
 }
 
@@ -230,7 +235,7 @@ async function registerManifest(input: CreateToolInput, manifestVarName: string)
     throw new Error(`Manifest import already exists for ${input.id}.`);
   }
 
-  const importPattern = /import \{ [a-zA-Z0-9]+Manifest \} from '@\/lib\/catalog\/manifests\/[a-z0-9-]+\.manifest';\n/g;
+  const importPattern = /import \{ [a-zA-Z0-9]+Manifest \} from '@\/lib\/catalog\/manifests\/[a-z0-9-]+\.manifest';\r?\n/g;
   const allImports = [...source.matchAll(importPattern)];
   if (allImports.length === 0) {
     throw new Error('Unable to locate manifest imports in registry.ts.');
@@ -260,7 +265,7 @@ async function registerRenderer(config: FamilyConfig, input: CreateToolInput, co
     throw new Error(`Renderer dynamic import already exists for ${input.id}.`);
   }
 
-  const dynamicPattern = /const [A-Za-z0-9]+ = dynamic\(\(\) => import\('[^']+'\)\);\n/g;
+  const dynamicPattern = /const [A-Za-z0-9]+ = dynamic\(\(\) => import\('[^']+'\)\);\r?\n/g;
   const allDynamics = [...source.matchAll(dynamicPattern)];
   if (allDynamics.length === 0) {
     throw new Error(`Unable to locate dynamic renderer imports in ${config.rendererRegistryFile}.`);
@@ -290,6 +295,37 @@ async function createChecklist(input: CreateToolInput, componentName: string) {
   await writeNewFile(checklistPath, content);
 }
 
+async function createTest(config: FamilyConfig, input: CreateToolInput, componentName: string) {
+  const componentPath = getProjectPath(config.componentDir, `${componentName}.test.tsx`);
+  const content = `import { defineToolTests } from '@/test-utils/tool-test-factory';\nimport ${componentName} from './${componentName}';\n\ndefineToolTests({\n  Component: ${componentName},\n  toolId: '${input.id}',\n});\n`;
+
+  await writeNewFile(componentPath, content);
+}
+
+async function registerInteractionConfig(input: CreateToolInput) {
+  const filePath = getProjectPath('test-utils/tool-interaction-configs.ts');
+  const source = await readText(filePath);
+  const entry = `  '${input.id}': {
+    // TODO: Configure valid and invalid workflow presets to enable integration contract testing.
+    // At least one valid workflow preset is required for the tool test suite to pass.
+    validPresets: [
+      /*
+      {
+        inputs: [
+          { label: 'Example Label', value: 'example value' }
+        ],
+        actionButtonText: 'Convert',
+        expectedOutput: 'expected output text content',
+      }
+      */
+    ],
+    invalidPresets: [],
+  },
+`;
+  const next = source.replace(/\};\s*$/, `${entry}};`);
+  await writeText(filePath, next);
+}
+
 async function main() {
   const input = parseInput();
   const config = FAMILY_CONFIGS[input.family];
@@ -301,24 +337,33 @@ async function main() {
   }
 
   const componentFilePath = getProjectPath(config.componentDir, `${componentName}.tsx`);
+  const testFilePath = getProjectPath(config.componentDir, `${componentName}.test.tsx`);
   const manifestFilePath = getProjectPath('lib/catalog/manifests', `${input.id}.manifest.ts`);
   const checklistFilePath = getProjectPath('lib/catalog/manifests/checklists', `${input.id}.md`);
 
-  if (existsSync(componentFilePath) || existsSync(manifestFilePath) || existsSync(checklistFilePath)) {
+  if (
+    existsSync(componentFilePath) ||
+    existsSync(testFilePath) ||
+    existsSync(manifestFilePath) ||
+    existsSync(checklistFilePath)
+  ) {
     throw new Error('One or more target files already exist. Generator never overwrites files.');
   }
 
   await createComponent(config, input, componentName);
+  await createTest(config, input, componentName);
   await createManifest(input, manifestVarName);
   await createChecklist(input, componentName);
   await registerToolInCatalog(config, input);
   await registerManifest(input, manifestVarName);
   await registerRenderer(config, input, componentName);
+  await registerInteractionConfig(input);
 
   console.log('Tool scaffold created successfully.');
   console.log(`- id: ${input.id}`);
   console.log(`- family: ${input.family}`);
   console.log(`- component: ${path.relative(process.cwd(), componentFilePath)}`);
+  console.log(`- test: ${path.relative(process.cwd(), testFilePath)}`);
   console.log(`- manifest: ${path.relative(process.cwd(), manifestFilePath)}`);
   console.log(`- checklist: ${path.relative(process.cwd(), checklistFilePath)}`);
 }

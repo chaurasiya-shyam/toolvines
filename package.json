@@ -14,7 +14,9 @@
     "clean:tsbuildinfo": "node -e \"const fs=require('fs');const p='tsconfig.tsbuildinfo';if(fs.existsSync(p))fs.rmSync(p);\"",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
+    "type-check": "npm run typecheck",
     "typecheck:ci": "tsc --noEmit --incremental false",
+    "quality": "npm run typecheck && npm run lint && npm run build && npm run test && npm run test:e2e",
     "check": "npm run typecheck && npm run lint && npm run build",
     "validate-tools": "tsx scripts/validate-tools.ts",
     "create-tool": "tsx scripts/create-tool.ts",
@@ -22,7 +24,11 @@
     "audit-seo": "tsx scripts/audit-seo.ts",
     "audit-recommendation-ctr": "tsx scripts/audit-recommendation-ctr.ts",
     "smoke-routes": "tsx scripts/smoke-routes.ts",
-    "seo-render-smoke": "tsx scripts/seo-render-smoke.ts"
+    "seo-render-smoke": "tsx scripts/seo-render-smoke.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -46,17 +52,25 @@
     "postcss": "8.5.10"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "@tailwindcss/postcss": "^4.2.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^2.1.8",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.9",
+    "jsdom": "^26.0.0",
     "png-to-ico": "^3.0.1",
     "postcss": "8.5.10",
     "sharp": "^0.35.1",
     "tailwindcss": "^4.2.0",
     "tsx": "^4.20.6",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vitest": "^2.1.8"
   }
 }

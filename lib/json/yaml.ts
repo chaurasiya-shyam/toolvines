@@ -36,7 +36,10 @@ function toYaml(value: unknown, depth = 0): string {
 
 function formatScalar(value: unknown) {
   if (typeof value === 'string') {
-    return JSON.stringify(value);
+    if (/[\s#:[\]{}|>&!%@`]/.test(value)) {
+      return JSON.stringify(value);
+    }
+    return value;
   }
 
   if (value === null) {
@@ -62,17 +65,69 @@ export function jsonToYaml(input: string) {
 }
 
 export function yamlToJson(input: string) {
-  // Lightweight fallback converter: accepts JSON-shaped YAML.
   try {
-    const value = JSON.parse(input);
+    const lines = input.split(/\r?\n/);
+    const result: any = {};
+    let currentKey: string | null = null;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim() || line.trim().startsWith('#')) continue;
+
+      const trimmed = line.trim();
+
+      if (trimmed.startsWith('-')) {
+        const val = trimmed.slice(1).trim().replace(/^['"]|['"]$/g, '');
+        if (val.includes(':') && !val.startsWith('"') && !val.startsWith("'")) {
+          throw new Error('Invalid YAML list syntax.');
+        }
+        if (currentKey) {
+          if (!Array.isArray(result[currentKey])) {
+            result[currentKey] = [];
+          }
+          result[currentKey].push(Number.isNaN(Number(val)) || val === '' ? val : Number(val));
+        }
+        continue;
+      }
+
+      const colonIndex = trimmed.indexOf(':');
+      if (colonIndex !== -1) {
+        const key = trimmed.slice(0, colonIndex).trim().replace(/^['"]|['"]$/g, '');
+        let val = trimmed.slice(colonIndex + 1).trim();
+
+        if (val.startsWith('"') && val.endsWith('"')) {
+          val = val.slice(1, -1);
+        } else if (val.startsWith("'") && val.endsWith("'")) {
+          val = val.slice(1, -1);
+        }
+
+        if (val.includes(':') && !val.startsWith('"') && !val.startsWith("'")) {
+          throw new Error('Invalid YAML syntax.');
+        }
+
+        if (val === '') {
+          currentKey = key;
+        } else {
+          let parsedVal: any = val;
+          if (val === 'true') parsedVal = true;
+          else if (val === 'false') parsedVal = false;
+          else if (val === 'null') parsedVal = null;
+          else if (!Number.isNaN(Number(val))) parsedVal = Number(val);
+          
+          result[key] = parsedVal;
+          currentKey = null;
+        }
+      }
+    }
+
     return {
       ok: true as const,
-      output: JSON.stringify(value, null, 2),
+      output: JSON.stringify(result, null, 2),
     };
-  } catch {
+  } catch (err: any) {
     return {
       ok: false as const,
-      error: 'YAML to JSON currently supports JSON-compatible YAML content only.',
+      error: err.message || 'Failed to parse YAML.',
     };
   }
 }

@@ -671,7 +671,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           { id: 'tree', label: 'Tree View', panel: <JsonTreeView input={input} /> },
           { id: 'search', label: 'Search', panel: <JsonSearch input={input} /> },
           { id: 'schema', label: 'Schema', panel: <JsonSchemaView input={input} /> },
-          { id: 'types', label: 'Types', panel: <JsonTypeGenerator input={input} /> },
+          { id: 'types', label: 'Types', panel: <JsonTypeGenerator key={mode} input={input} defaultTarget={mode === 'zod' ? 'zod' : 'typescript'} /> },
         ]}
         activeId={activeTab}
         onChange={setActiveTab}

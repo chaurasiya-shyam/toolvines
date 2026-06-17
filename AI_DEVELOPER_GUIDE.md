@@ -140,9 +140,10 @@ This is the required sequence for a new tool id.
 5. Register renderer in the family registry file components/tools/<family>/registry.tsx.
 6. Create manifest file in lib/catalog/manifests/<tool-id>.manifest.ts.
 7. Import and add manifest to manifests array in lib/catalog/manifests/registry.ts.
-8. If needed, add per-tool faq/howToSteps in metadata object (lib/catalog/tools/*.ts).
-9. If needed, tune manifest schema (applicationCategory, price, faqCount, etc.).
-10. Run all required commands before merge.
+8. Define valid/invalid test interaction presets for the tool in test-utils/tool-interaction-configs.ts to ensure workflow & coverage validation.
+9. If needed, add per-tool faq/howToSteps in metadata object (lib/catalog/tools/*.ts).
+10. If needed, tune manifest schema (applicationCategory, price, faqCount, etc.).
+11. Run all required commands before merge.
 
 Minimum files for new tool (manual path):
 - lib/catalog/tools/<family-file>.ts
@@ -150,6 +151,7 @@ Minimum files for new tool (manual path):
 - components/tools/<family>/registry.tsx
 - lib/catalog/manifests/<tool-id>.manifest.ts
 - lib/catalog/manifests/registry.ts
+- test-utils/tool-interaction-configs.ts (preset definitions)
 
 Family to renderer folder mapping:
 - pdf -> components/tools/pdf/
@@ -171,6 +173,7 @@ Notes from scripts/create-tool.ts behavior:
 - Appends tool entry to family metadata file.
 - Registers manifest in manifest registry.
 - Registers renderer in family registry.
+- Registers placeholder entry in test-utils/tool-interaction-configs.ts.
 - Sets available: false by default in generated tool metadata.
 
 ## 5) New Category Checklist (Actual Workflow)
@@ -590,3 +593,94 @@ From public/:
 - logo.png
 
 These assets are referenced by app/layout.tsx, app/manifest.ts, and metadata builders.
+
+## 18) Testing Architecture and Guidelines
+
+To ensure the repository scales efficiently to 100-500 tools without duplicate code, we use a **hybrid testing architecture**:
+
+### 1) Centralized UI Contract Testing
+Every tool has a dedicated `[ToolName].test.tsx` file that automatically runs common integration contract checks using a centralized configs map:
+```typescript
+import { defineToolTests } from '@/test-utils/tool-test-factory';
+import MyTool from './MyTool';
+
+defineToolTests({
+  Component: MyTool,
+  toolId: 'my-tool',
+});
+```
+
+These contract tests automatically cover:
+- Successful rendering/mounting.
+- Accessibility compliance (checking that buttons have labels/text content).
+- Basic workflows (filling inputs, clicking actions, and validating outputs).
+- Copy-to-clipboard functionality.
+- File drop and drag-and-drop operations for image and PDF tools.
+
+### 2) Writing Interaction Config Presets
+To make the contract test run your tool's basic workflow, you must register a preset in [tool-interaction-configs.ts](file:///d:/poc/TVREPO/test-utils/tool-interaction-configs.ts):
+```typescript
+  'my-tool': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[placeholder="Height"]', value: '175' },
+          { label: 'Weight', value: '70' }
+        ],
+        actionButtonText: 'Calculate',
+        expectedOutput: '22.9',
+      }
+    ],
+    invalidPresets: [
+      {
+        inputs: [
+          { label: 'Weight', value: '-10' }
+        ],
+        actionButtonText: 'Calculate',
+        expectedOutput: 'must be positive',
+      }
+    ],
+  }
+```
+*Tip: Use selectors like `[data-testid="mock-monaco-editor"]` for code editors, or simple substrings of `<label>` texts.*
+
+### 3) Writing Custom Specialized Tests
+If your tool has complex logical computations, canvas operations, or custom state machines, add custom unit tests in the dedicated `.test.tsx` file *below* the contract runner call:
+```typescript
+import { describe, test, expect } from 'vitest';
+import { calculateMyLogic } from '@/lib/my-tool-helper';
+
+// 1. Run basic contract checks
+defineToolTests({ Component: MyTool, toolId: 'my-tool' });
+
+// 2. Add custom business logic unit tests
+describe('MyTool Specialized Calculations', () => {
+  test('correctly handles zero bounds', () => {
+    expect(calculateMyLogic(0)).toBe(0);
+  });
+});
+```
+*AIs and developers MUST always configure presets in `tool-interaction-configs.ts` and add specialized tests for edge cases, range boundaries, and empty values.*
+
+## 19) Pre-PR Quality Verification Checklist
+
+Before finalizing any tool development or visual enhancements, the AI developer or human contributor must verify that the following checklist passes successfully:
+
+1. **Local Setup & Dependency Sync**: Run `npm install` to ensure lockfiles are aligned.
+2. **Unified Quality Gate**: Run the quality gate to execute linting, typechecks, Vitest unit tests, Playwright E2E browser tests, and production build checks in sequence:
+   ```bash
+   npm run quality
+   ```
+3. **TypeScript Compilation**: Ensure `npm run type-check` passes with 0 errors.
+4. **Strict ESLint Verification**: Ensure `npm run lint` compiles with zero warnings or errors (`--max-warnings=0` is enforced).
+5. **Code Coverage Compliance**: Ensure statement coverage is >= 90% and branch coverage is >= 85% by running:
+   ```bash
+   npm run test:coverage
+   ```
+6. **E2E Browser Validation**: Ensure 100% test pass rates across **Chromium, Firefox, and WebKit** by running:
+   ```bash
+   npm run test:e2e
+   ```
+7. **Production Build Compilation**: Run `npm run build` to ensure the final Turbopack optimization step succeeds without bundle errors.
+8. **Git Cleanliness**: Run `git status` and verify that generated folders (like `coverage/` or `test-results/`) are excluded via `.gitignore` and not tracked in the git tree.
+

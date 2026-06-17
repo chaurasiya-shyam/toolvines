@@ -347,8 +347,8 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
           };
         }),
       );
-
-      setItems(prepared);
+      
+      setItems((prev) => [...prev, ...prepared]);
       setActiveId(prepared[0]?.id ?? '');
       setStatus(infoStatus(`${prepared.length} image(s) ready for conversion.`));
       onResultChange?.(null);

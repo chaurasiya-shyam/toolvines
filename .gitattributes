@@ -1,0 +1,26 @@
+# Set the default behavior to force all text files to be normalized to LF on commit and checked out as LF
+* text=auto eol=lf
+
+# Explicitly declare files that should always use LF line endings
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Declare binary files to ensure Git never attempts line-ending conversions on them
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
