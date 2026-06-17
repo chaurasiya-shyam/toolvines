@@ -32,17 +32,22 @@ function walk(node: unknown, path: string, hits: JsonSearchHit[], query: string,
     Object.entries(node as Record<string, unknown>).forEach(([key, value]) => {
       const nextPath = path ? `${path}.${key}` : key;
       const preview = toPreview(value);
+      const isPrimitive = typeof value !== 'object' || value === null;
 
       if (mode === 'key' && key.toLowerCase().includes(query.toLowerCase())) {
+        hits.push({ path: nextPath, key, valuePreview: isPrimitive ? preview : '[Object]' });
+      }
+
+      if (mode === 'value' && isPrimitive && preview.toLowerCase().includes(query.toLowerCase())) {
         hits.push({ path: nextPath, key, valuePreview: preview });
       }
 
-      if (mode === 'value' && preview.toLowerCase().includes(query.toLowerCase())) {
-        hits.push({ path: nextPath, key, valuePreview: preview });
-      }
-
-      if (mode === 'regex' && regex && (regex.test(key) || regex.test(preview))) {
-        hits.push({ path: nextPath, key, valuePreview: preview });
+      if (mode === 'regex' && regex) {
+        if (regex.test(key)) {
+          hits.push({ path: nextPath, key, valuePreview: isPrimitive ? preview : '[Object]' });
+        } else if (isPrimitive && regex.test(preview)) {
+          hits.push({ path: nextPath, key, valuePreview: preview });
+        }
       }
 
       walk(value, nextPath, hits, query, mode, regex);
@@ -64,7 +69,7 @@ export function searchJson(input: string, query: string, mode: JsonSearchMode = 
   const hits: JsonSearchHit[] = [];
   const regex = mode === 'regex' ? new RegExp(query, 'i') : undefined;
 
-  walk(parsed.value, '$', hits, query, mode, regex);
+  walk(parsed.value, '', hits, query, mode, regex);
 
   return {
     ok: true as const,

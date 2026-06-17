@@ -49,9 +49,49 @@ export function xmlToJson(input: string) {
     };
   }
 
-  // Safe minimal fallback for the current architecture.
-  return {
-    ok: true as const,
-    output: JSON.stringify({ xml: trimmed }, null, 2),
-  };
+  try {
+    const parse = (xml: string): any => {
+      const result: Record<string, any> = {};
+      const tagRegex = /<([^>\s/]+)([^>]*)>([\s\S]*?)<\/\1>/g;
+      let match;
+      let hasTags = false;
+
+      while ((match = tagRegex.exec(xml)) !== null) {
+        hasTags = true;
+        const tagName = match[1];
+        const innerContent = match[3].trim();
+        const parsedValue = innerContent.startsWith('<') ? parse(innerContent) : innerContent;
+
+        if (tagName in result) {
+          if (Array.isArray(result[tagName])) {
+            result[tagName].push(parsedValue);
+          } else {
+            result[tagName] = [result[tagName], parsedValue];
+          }
+        } else {
+          result[tagName] = parsedValue;
+        }
+      }
+
+      if (!hasTags) {
+        return xml;
+      }
+      return result;
+    };
+
+    const parsed = parse(trimmed);
+    if (typeof parsed === 'string') {
+      throw new Error('Invalid XML structure.');
+    }
+    return {
+      ok: true as const,
+      output: JSON.stringify(parsed, null, 2),
+    };
+  } catch (err: any) {
+    return {
+      ok: false as const,
+      error: err.message || 'Failed to parse XML.',
+    };
+  }
 }
+

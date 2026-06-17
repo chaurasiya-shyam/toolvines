@@ -41,16 +41,20 @@ Use this checklist whenever adding a new tool so architecture, SEO, and UX stay 
 - Avoid intrusive on-change blocking behavior.
 - Use consistent status and result patterns already used by existing tools.
 
-## 9. Accessibility and Performance
+## 9. Accessibility, Testing and Performance
 - Ensure labels and interactive controls are keyboard and screen-reader friendly.
-- Keep layout responsive on mobile and desktop.
+- Create a dedicated unit test file `[ComponentName].test.tsx` and register contract tests using `defineToolTests`.
+- Register valid and invalid interaction presets in `test-utils/tool-interaction-configs.ts` for automated workflow tests.
+- Keep layout responsive on mobile, tablet, and desktop.
 - Avoid unnecessary client-side weight and duplicate processing.
 
 ## 10. Final Verification Gate
 Run all checks before shipping:
-- npm run lint
-- npm run typecheck
-- npm run build
+- Run the unified quality checker:
+  ```bash
+  npm run quality
+  ```
+  (This runs `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test` with coverage, and `npm run test:e2e` against the production server in sequence.)
 
 ## 11. Migration Safety Reminder
 - Do not reintroduce legacy data access paths.

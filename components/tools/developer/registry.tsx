@@ -3,6 +3,8 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const JsonWorkbench = dynamic(() => import('@/components/tools/developer/JsonWorkbench'));
 const UrlEncoder = dynamic(() => import('@/components/tools/developer/UrlEncoder'));
+const DemoMinifier = dynamic(() => import('@/components/tools/developer/DemoMinifier'));
+const DemoFormatter = dynamic(() => import('@/components/tools/developer/DemoFormatter'));
 
 export const developerToolRenderers: ToolRendererMap = {
   'json-formatter': ({ tool }) => <JsonWorkbench tool={tool} mode="formatter" />,
@@ -46,4 +48,6 @@ export const developerToolRenderers: ToolRendererMap = {
   'dataset-merger': ({ tool }) => <JsonWorkbench tool={tool} mode="dataset-merger" />,
   'annotation-viewer': ({ tool }) => <JsonWorkbench tool={tool} mode="annotation-viewer" />,
   'url-encoder': () => <UrlEncoder />,
+  'demo-minifier': ({ tool }) => <DemoMinifier tool={tool} />,
+  'demo-formatter': ({ tool }) => <DemoFormatter tool={tool} />,
 };

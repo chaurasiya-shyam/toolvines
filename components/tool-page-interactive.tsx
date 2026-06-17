@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Tool, ToolAssistantUiConfig } from '@/lib/catalog';
 import { ToolInterface } from '@/components/tool-interface';
 import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementAssistant';
@@ -31,6 +31,10 @@ function handleToolResult(result: ToolResultSummary | null, analytics: ReturnTyp
 }
 
 export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConfig, toolPresets }: ToolPageInteractiveProps) {
+  useEffect(() => {
+    document.body.setAttribute('data-hydrated', 'true');
+  }, []);
+
   const [workflowConfig, setWorkflowConfig] = useState<ToolAssistantSuggestion | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<ToolPreset | null>(null);
   const analytics = useToolAnalytics(tool);

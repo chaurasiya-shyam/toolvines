@@ -31,6 +31,8 @@ jobs:
         run: npm run lint
       - name: Validate tools
         run: npm run validate-tools
+      - name: Run unit & component tests
+        run: npm run test
       - name: Audit tools
         run: npm run audit-tools
       - name: Audit SEO
@@ -41,3 +43,7 @@ jobs:
         run: npm run build
       - name: Rendered SEO smoke
         run: npm run seo-render-smoke
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e

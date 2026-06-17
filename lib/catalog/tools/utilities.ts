@@ -401,6 +401,28 @@ export const developerTools: Tool[] = [
     reviews: 218,
     keywords: ['url encode', 'url decode', 'query string tool'],
   }),
+  createDeveloperTool({
+    id: 'demo-minifier',
+    name: 'Demo Minifier',
+    description: 'Demo Minifier in your browser with a fast and reliable workflow.',
+    fullDescription:
+      'Demo Minifier helps you finish this task quickly with practical defaults, clear controls, and export-ready output directly in your browser.',
+    icon: '🧩',
+    rating: 4.7,
+    reviews: 0,
+    keywords: ['demo minifier', 'toolvines developer tool'],
+  }),
+  createDeveloperTool({
+    id: 'demo-formatter',
+    name: 'Demo Formatter',
+    description: 'Demo Formatter in your browser with a fast and reliable workflow.',
+    fullDescription:
+      'Demo Formatter helps you finish this task quickly with practical defaults, clear controls, and export-ready output directly in your browser.',
+    icon: '🧩',
+    rating: 4.7,
+    reviews: 0,
+    keywords: ['demo formatter', 'toolvines developer tool'],
+  }),
 ];
 
 export const utilityTools: Tool[] = [

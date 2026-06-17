@@ -13,6 +13,10 @@ function inferType(value: unknown): string {
     return 'null';
   }
 
+  if (typeof value === 'number') {
+    return Number.isInteger(value) ? 'integer' : 'number';
+  }
+
   return typeof value;
 }
 

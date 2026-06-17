@@ -167,33 +167,101 @@ Use this prompt with any AI tool to add a new tool safely:
 Requirements:
 1. Add metadata to the correct lib/catalog/tools family file.
 2. Create tool component under the correct components/tools family.
-3. Register renderer in components/tool-interface.tsx using the same tool id.
+3. Register renderer in components/tools/<family>/registry.tsx.
 4. Create manifest in lib/catalog/manifests and register it in manifests/registry.ts.
-5. Update category SEO content if needed.
-6. Ensure /tools/[id] metadata and centralized availability behavior remain consistent.
-7. If needed, add dedicated intent route + seo-routes wiring.
-8. Run validate-tools, audit-tools, audit-seo, lint, typecheck, and build, then report changed files." 
+5. Define valid/invalid test interaction presets in test-utils/tool-interaction-configs.ts.
+6. Write contract unit tests by calling defineToolTests in the tool's test file, plus any custom specialized tests.
+7. Update category SEO content if needed.
+8. Ensure /tools/[id] metadata and centralized availability behavior remain consistent.
+9. If needed, add dedicated intent route + seo-routes wiring.
+10. Run 'npm run quality' (which executes typecheck, lint, build, unit tests, and E2E browser tests) and ensure everything passes with 0 failures."
 
 ## 10) Definition of Done
 
 A tool is complete when:
 
 1. It appears in catalog-driven listings.
-2. /tools/:id resolves and renders full interface.
-3. Tool renderer is mapped in ToolInterface.
+2. /tools/:id resolves and renders the full interface.
+3. Tool renderer is mapped in the family registry.
 4. Manifest is present and registered.
-5. Metadata, canonical behavior, and static params still work.
-6. Validation, audit, lint, type, and build checks pass.
+5. Valid and invalid presets are registered in `test-utils/tool-interaction-configs.ts`.
+6. Unit tests (`defineToolTests`) and coverage goals (statements >= 90%, branches >= 85%) are met.
+7. Metadata, canonical behavior, and static params still work.
+8. The unified quality gate (`npm run quality`) passes successfully.
 
 ## 11) Common Failure Modes
 
-1. Added metadata but forgot ToolInterface mapping.
+1. Added metadata but forgot family registry mapping.
 2. Added manifest file but forgot registry import/registration.
 3. Used mismatched ids between data, renderer, and manifest.
 4. Added route but skipped canonical redirect strategy.
 5. Marked available false accidentally, causing missing route generation.
+6. Forgot to register interaction presets in `test-utils/tool-interaction-configs.ts`, causing contract test runs to skip workflow verification.
 
-## 12) Suggested Maintenance
+## 12) Testing & Quality Gates Architecture
+
+We use a hybrid testing architecture to scale from 100-500 tools efficiently without writing verbose, redundant test suites:
+
+### A) Centralized UI Contract Testing
+Every tool has a dedicated `[ComponentName].test.tsx` file in its component directory. This file calls the centralized contract test runner:
+```typescript
+import { defineToolTests } from '@/test-utils/tool-test-factory';
+import MyTool from './MyTool';
+
+defineToolTests({
+  Component: MyTool,
+  toolId: 'my-tool',
+});
+```
+This automatically verifies:
+- Mounting and clean rendering.
+- Basic accessibility compliance (screen reader labels, buttons with descriptive text).
+- Preset workflow runs.
+- Clipboard copy actions.
+- File upload/dropzone handlers (if applicable).
+
+### B) Interaction Presets Configuration
+For the contract runner to test your tool's input-to-output workflow, you must register its fields and expected outputs in [test-utils/tool-interaction-configs.ts](file:///d:/poc/TVREPO/test-utils/tool-interaction-configs.ts):
+```typescript
+  'my-tool': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[placeholder="Height"]', value: '175' },
+          { label: 'Weight', value: '70' }
+        ],
+        actionButtonText: 'Calculate',
+        expectedOutput: '22.9',
+      }
+    ],
+    invalidPresets: [
+      {
+        inputs: [
+          { label: 'Weight', value: '-10' }
+        ],
+        actionButtonText: 'Calculate',
+        expectedOutput: 'must be positive',
+      }
+    ],
+  }
+```
+
+### C) Specialized Logic Tests
+For custom computations, canvas manipulation, or complex state models, append custom tests below the `defineToolTests` call in your `[ComponentName].test.tsx` file.
+
+### D) Unified Quality Gate
+Before submitting any code, developers or AI agents MUST run:
+```bash
+npm run quality
+```
+This script runs:
+1. `typecheck`: TypeScript compiler sanity.
+2. `lint`: ESLint warnings & error checks (zero warnings allowed).
+3. `build`: Next.js Turbopack build sanity.
+4. `test`: Vitest unit tests (with coverage checks).
+5. `test:e2e`: Playwright E2E browser tests run against the production build server.
+
+## 13) Suggested Maintenance
 
 - Keep this file updated whenever architecture changes.
 - Keep [lib/catalog/manifests/NEW_TOOL_CHECKLIST.md](lib/catalog/manifests/NEW_TOOL_CHECKLIST.md) and this guide aligned.
