@@ -8,7 +8,7 @@ import { intentLandingTemplates } from '../lib/intent-pages/templates';
 import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
 import { validateCatalogDataOrThrow } from '../lib/catalog/schemas';
 import { buildCategoryMetadata, buildIntentRouteMetadata, buildToolMetadata } from '../lib/seo/metadata';
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer']);
@@ -236,6 +236,20 @@ function validateTools() {
     }
     process.exitCode = 1;
     return;
+  }
+
+  // Auto-generate/update the JSON tools list for reference
+  try {
+    const listPath = path.resolve(process.cwd(), 'public', 'all-tools.json');
+    const toolsList = tools.map((t) => ({
+      id: t.id,
+      name: t.name,
+      description: t.description,
+      category: t.category,
+    }));
+    writeFileSync(listPath, JSON.stringify(toolsList, null, 2), 'utf8');
+  } catch (err) {
+    console.warn('Failed to auto-update tools list:', err);
   }
 
   console.log('Tool validation passed.');

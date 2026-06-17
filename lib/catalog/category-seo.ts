@@ -124,6 +124,46 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['utilities', 'document-tools'],
     featuredToolIds: ['json-formatter', 'json-validator', 'json-schema-generator', 'coco-validator', 'url-encoder'],
   },
+  'land-measurement-tools': {
+    intro: 'Accurately convert regional land measurements, calculate built-up space limits, and estimate construction materials.',
+    seoDescription: 'Explore land and property tools to convert between Acre, Bigha, Hectare, Katha, Marla, and Kanal, calculate Floor Space Index (FSI/FAR), and estimate development cost.',
+    faq: [
+      {
+        question: 'Does the land unit converter support regional Indian units like Bigha and Katha?',
+        answer: 'Yes. The converter dynamically adapts conversion factors for Bigha, Katha, and Biswa based on local state definitions (e.g. UP, Bihar, Punjab, West Bengal).',
+      },
+      {
+        question: 'What is FAR and FSI compliance?',
+        answer: 'Floor Area Ratio (FAR) and Floor Space Index (FSI) define the maximum built-up area allowed on a plot based on local municipal bylaws. The calculator maps these limits using plot sizes.',
+      },
+      {
+        question: 'How does the Irregular Land Calculator work?',
+        answer: 'It uses Heron\'s triangulation formula to split irregular 4-sided plots into two triangles, computing exact area dimensions from boundary lengths and diagonals.',
+      },
+    ],
+    relatedCategoryIds: ['calculators', 'utilities'],
+    featuredToolIds: ['land-unit-converter', 'land-area-calculator', 'property-construction-calculators'],
+  },
+  'finance-calculators': {
+    intro: 'Calculate loan EMIs, plan long-term compound wealth growth, and compute tax distributions.',
+    seoDescription: 'Explore finance calculators to estimate EMI repayments, calculate mutual fund SIP growth, compare RD/FD returns, and determine GST or tax liabilities.',
+    faq: [
+      {
+        question: 'Are my financial calculations saved or shared?',
+        answer: 'No. All calculations are executed completely inside your web browser. None of your income, loan amounts, or savings figures are sent to any server.',
+      },
+      {
+        question: 'What is the difference between simple and compound interest?',
+        answer: 'Simple interest calculates returns only on the original principal amount. Compound interest calculates returns on the principal plus any accumulated interest from previous periods, allowing wealth to grow exponentially over time.',
+      },
+      {
+        question: 'How does an EMI calculator help?',
+        answer: 'An EMI calculator shows your monthly loan repayment amounts, giving a clear overview of how much interest you will pay over the loan tenure to help budget borrowing costs.',
+      },
+    ],
+    relatedCategoryIds: ['calculators', 'utilities'],
+    featuredToolIds: ['emi-calculator', 'sip-calculator', 'gst-calculator'],
+  },
 };
 
 export function getCategorySeoContent(categoryId: string) {

@@ -73,6 +73,33 @@ import { timecardCalculatorManifest } from '@/lib/catalog/manifests/timecard-cal
 import { flightJetlagOptimizerManifest } from '@/lib/catalog/manifests/flight-jetlag-optimizer.manifest';
 import { hijriGregorianConverterManifest } from '@/lib/catalog/manifests/hijri-gregorian-converter.manifest';
 import { decimalTimeConverterManifest } from '@/lib/catalog/manifests/decimal-time-converter.manifest';
+import { landUnitConverterManifest } from '@/lib/catalog/manifests/land-unit-converter.manifest';
+import { bighaStateConverterManifest } from '@/lib/catalog/manifests/bigha-state-converter.manifest';
+import { landAreaCalculatorManifest } from '@/lib/catalog/manifests/land-area-calculator.manifest';
+import { propertyConstructionCalculatorsManifest } from '@/lib/catalog/manifests/property-construction-calculators.manifest';
+import { surveyGisToolsManifest } from '@/lib/catalog/manifests/survey-gis-tools.manifest';
+import { governmentRevenueToolsManifest } from '@/lib/catalog/manifests/government-revenue-tools.manifest';
+import { professionalConstructionCalculatorManifest } from '@/lib/catalog/manifests/professional-construction-calculator.manifest';
+import { emiCalculatorManifest } from '@/lib/catalog/manifests/emi-calculator.manifest';
+import { loanEligibilityCalculatorManifest } from '@/lib/catalog/manifests/loan-eligibility-calculator.manifest';
+import { sipCalculatorManifest } from '@/lib/catalog/manifests/sip-calculator.manifest';
+import { swpCalculatorManifest } from '@/lib/catalog/manifests/swp-calculator.manifest';
+import { fdCalculatorManifest } from '@/lib/catalog/manifests/fd-calculator.manifest';
+import { rdCalculatorManifest } from '@/lib/catalog/manifests/rd-calculator.manifest';
+import { cagrCalculatorManifest } from '@/lib/catalog/manifests/cagr-calculator.manifest';
+import { inflationCalculatorManifest } from '@/lib/catalog/manifests/inflation-calculator.manifest';
+import { compoundInterestCalculatorManifest } from '@/lib/catalog/manifests/compound-interest-calculator.manifest';
+import { gstCalculatorManifest } from '@/lib/catalog/manifests/gst-calculator.manifest';
+import { salaryCalculatorManifest } from '@/lib/catalog/manifests/salary-calculator.manifest';
+import { taxCalculatorManifest } from '@/lib/catalog/manifests/tax-calculator.manifest';
+import { marginCalculatorManifest } from '@/lib/catalog/manifests/margin-calculator.manifest';
+import { profitCalculatorManifest } from '@/lib/catalog/manifests/profit-calculator.manifest';
+import { advancedSalaryCalculatorManifest } from '@/lib/catalog/manifests/advanced-salary-calculator.manifest';
+import { advancedTaxCalculatorManifest } from '@/lib/catalog/manifests/advanced-tax-calculator.manifest';
+import { payrollBenefitsCalculatorManifest } from '@/lib/catalog/manifests/payroll-benefits-calculator.manifest';
+import { retirementSwitchCalculatorManifest } from '@/lib/catalog/manifests/retirement-switch-calculator.manifest';
+import { freelancerBusinessTaxCalculatorManifest } from '@/lib/catalog/manifests/freelancer-business-tax-calculator.manifest';
+import { advancedWealthCalculatorManifest } from '@/lib/catalog/manifests/advanced-wealth-calculator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -163,6 +190,33 @@ const manifests: ToolManifest[] = [
   flightJetlagOptimizerManifest,
   hijriGregorianConverterManifest,
   decimalTimeConverterManifest,
+  landUnitConverterManifest,
+  bighaStateConverterManifest,
+  landAreaCalculatorManifest,
+  propertyConstructionCalculatorsManifest,
+  surveyGisToolsManifest,
+  governmentRevenueToolsManifest,
+  professionalConstructionCalculatorManifest,
+  emiCalculatorManifest,
+  loanEligibilityCalculatorManifest,
+  sipCalculatorManifest,
+  swpCalculatorManifest,
+  fdCalculatorManifest,
+  rdCalculatorManifest,
+  cagrCalculatorManifest,
+  inflationCalculatorManifest,
+  compoundInterestCalculatorManifest,
+  gstCalculatorManifest,
+  salaryCalculatorManifest,
+  taxCalculatorManifest,
+  marginCalculatorManifest,
+  profitCalculatorManifest,
+  advancedSalaryCalculatorManifest,
+  advancedTaxCalculatorManifest,
+  payrollBenefitsCalculatorManifest,
+  retirementSwitchCalculatorManifest,
+  freelancerBusinessTaxCalculatorManifest,
+  advancedWealthCalculatorManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);

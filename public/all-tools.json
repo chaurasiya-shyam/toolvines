@@ -1,0 +1,608 @@
+[
+  {
+    "id": "image-resizer",
+    "name": "Image Resizer",
+    "description": "Resize JPG, PNG, and WebP images with live preview and download.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "image-compressor",
+    "name": "Image Compressor",
+    "description": "Reduce image file size while preserving visual quality.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "jpg-png-converter",
+    "name": "JPG PNG Converter",
+    "description": "Convert JPG to PNG or PNG to JPG with batch processing and ZIP download in your browser.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "jpg-webp-converter",
+    "name": "JPG WEBP Converter",
+    "description": "Convert JPG to WEBP or WEBP to JPG with batch processing and ZIP download.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "universal-image-converter",
+    "name": "Universal Image Converter",
+    "description": "Convert JPG, PNG, WebP, AVIF, BMP, and TIFF with batch processing in your browser.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "image-collage-maker",
+    "name": "Image Collage Maker",
+    "description": "Create image collages from 1x1 to 4x4 grids with spacing, background, and instant download.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "pdf-merger",
+    "name": "PDF Merger",
+    "description": "Combine multiple PDF files into one organized output.",
+    "category": "PDF Tools"
+  },
+  {
+    "id": "pdf-page-extractor",
+    "name": "PDF Page Extractor",
+    "description": "Select specific page ranges and create a clean PDF export.",
+    "category": "PDF Tools"
+  },
+  {
+    "id": "image-to-pdf",
+    "name": "Image to PDF",
+    "description": "Convert JPG, PNG, and WebP images into a single PDF with reorder and quick download.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "pdf-to-images",
+    "name": "PDF to Images",
+    "description": "Convert PDF pages to JPG or PNG images with batch export and ZIP download.",
+    "category": "Image Tools"
+  },
+  {
+    "id": "doc-text-cleaner",
+    "name": "Document Text Cleaner",
+    "description": "Clean pasted document text, whitespace, and line breaks instantly.",
+    "category": "Document Tools"
+  },
+  {
+    "id": "word-counter-pro",
+    "name": "Word Counter",
+    "description": "Count words, characters, and reading time for any content.",
+    "category": "Document Tools"
+  },
+  {
+    "id": "ai-text-summarizer",
+    "name": "AI Text Summarizer",
+    "description": "Condense long text into concise summaries for faster reading.",
+    "category": "AI Tools"
+  },
+  {
+    "id": "ai-paragraph-rewriter",
+    "name": "AI Paragraph Rewriter",
+    "description": "Rewrite paragraphs in clear, concise, or professional tones.",
+    "category": "AI Tools"
+  },
+  {
+    "id": "age-calculator",
+    "name": "Age Calculator",
+    "description": "Calculate exact age in years, months, and days.",
+    "category": "Calculators"
+  },
+  {
+    "id": "bmi-calculator",
+    "name": "BMI Calculator",
+    "description": "Compute body mass index from height and weight inputs.",
+    "category": "Calculators"
+  },
+  {
+    "id": "json-formatter",
+    "name": "JSON Formatter",
+    "description": "Format JSON instantly with indentation controls, validation feedback, and clean readable output.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-validator",
+    "name": "JSON Validator",
+    "description": "Validate JSON syntax with clear error reasons, line references, and troubleshooting guidance.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-minifier",
+    "name": "JSON Minifier",
+    "description": "Minify JSON by removing whitespace while tracking before-after size and percentage savings.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-viewer",
+    "name": "JSON Viewer",
+    "description": "Explore JSON in tree view with node paths, collapsible structures, and searchable object data.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-compare",
+    "name": "JSON Compare",
+    "description": "Compare two JSON inputs to detect added, removed, and modified paths with visual summaries.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-merge",
+    "name": "JSON Merge",
+    "description": "Merge multiple JSON objects with deep merge behavior and conflict-safe output generation.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-patch-generator",
+    "name": "JSON Patch Generator",
+    "description": "Generate RFC6902 JSON Patch operations from old and new JSON versions in one workflow.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-search",
+    "name": "JSON Search",
+    "description": "Search JSON keys and values with regex support, path matches, and highlighted hit lists.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-flatten",
+    "name": "JSON Flatten",
+    "description": "Flatten nested JSON objects into dot-notation paths for mapping and transformation tasks.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-unflatten",
+    "name": "JSON Unflatten",
+    "description": "Rebuild nested JSON objects from flattened dot-notation key maps with one click.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-escape",
+    "name": "JSON Escape",
+    "description": "Escape JSON strings safely for embedding in code, logs, templates, and transport payloads.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-unescape",
+    "name": "JSON Unescape",
+    "description": "Unescape encoded JSON strings back to readable plain text and structured content output.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-key-extractor",
+    "name": "JSON Key Extractor",
+    "description": "Extract all JSON keys and paths with unique key summaries for schema and audit workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-array-tool",
+    "name": "JSON Array Tool",
+    "description": "Process JSON arrays with deduplicate, sort-ready workflows, and selectable field handling.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-schema-generator",
+    "name": "JSON Schema Generator",
+    "description": "Generate JSON Schema Draft 2020 with required keys and nested type inference automatically.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-typescript",
+    "name": "JSON to TypeScript",
+    "description": "Generate TypeScript interfaces or type aliases from JSON with optional field controls.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-zod",
+    "name": "JSON to Zod",
+    "description": "Generate Zod object schemas from JSON data for runtime validation in TypeScript apps.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-graphql",
+    "name": "JSON to GraphQL",
+    "description": "Convert JSON structures into GraphQL type skeletons for API schema prototyping workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-prisma",
+    "name": "JSON to Prisma",
+    "description": "Generate Prisma model scaffolds from JSON examples to accelerate database schema design.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-csharp",
+    "name": "JSON to CSharp",
+    "description": "Generate C# class-ready output from JSON payload examples for backend integration use.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-java",
+    "name": "JSON to Java",
+    "description": "Generate Java POJO-style model output from JSON for API and service development work.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-python",
+    "name": "JSON to Python",
+    "description": "Generate Python dataclass style output from JSON data for scripting and backend tasks.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-go",
+    "name": "JSON to Go",
+    "description": "Convert JSON to Go struct style output with field mapping hints for service contracts.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-rust",
+    "name": "JSON to Rust",
+    "description": "Generate Rust struct output from JSON with serde-friendly model scaffolding patterns.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-yaml",
+    "name": "JSON to YAML",
+    "description": "Convert JSON to YAML with validation-aware output for config and infrastructure workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "yaml-to-json",
+    "name": "YAML to JSON",
+    "description": "Convert YAML content to JSON output with validation feedback for development pipelines.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-xml",
+    "name": "JSON to XML",
+    "description": "Convert JSON documents to XML output with consistent structure and export-ready formatting.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "xml-to-json",
+    "name": "XML to JSON",
+    "description": "Convert XML content into JSON output for modern API and frontend consumption flows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-csv",
+    "name": "JSON to CSV",
+    "description": "Convert object arrays from JSON into CSV tables with predictable column mapping output.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "csv-to-json",
+    "name": "CSV to JSON",
+    "description": "Convert CSV rows to JSON arrays with header-based field mapping and clean export output.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "json-to-excel",
+    "name": "JSON to Excel",
+    "description": "Convert JSON records into spreadsheet-ready tabular output for Excel style workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "excel-to-json",
+    "name": "Excel to JSON",
+    "description": "Convert spreadsheet-style CSV input to JSON arrays for modern API and app workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "coco-to-yolo",
+    "name": "COCO to YOLO",
+    "description": "Convert COCO annotation JSON into YOLO label format with normalized bounding box values.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "yolo-to-coco",
+    "name": "YOLO to COCO",
+    "description": "Convert YOLO labels into COCO annotation JSON for dataset interoperability workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "labelme-to-yolo",
+    "name": "LabelMe to YOLO",
+    "description": "Convert LabelMe JSON annotations to YOLO format for streamlined training dataset usage.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "yolo-to-labelme",
+    "name": "YOLO to LabelMe",
+    "description": "Convert YOLO label files into LabelMe JSON structures for annotation review pipelines.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "coco-validator",
+    "name": "COCO Validator",
+    "description": "Validate COCO datasets for IDs, references, categories, and annotation consistency rules.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "yolo-validator",
+    "name": "YOLO Validator",
+    "description": "Validate YOLO labels for syntax, class IDs, and normalized bounding box value ranges.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "dataset-merger",
+    "name": "Dataset Merger",
+    "description": "Merge COCO, YOLO, or LabelMe-like JSON datasets into one combined output structure.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "annotation-viewer",
+    "name": "Annotation Viewer",
+    "description": "Inspect annotation JSON with tree, search, and schema views for rapid QA workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "url-encoder",
+    "name": "URL Encoder/Decoder",
+    "description": "Encode and decode URL strings safely for web usage and query parameter workflows.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "demo-minifier",
+    "name": "Demo Minifier",
+    "description": "Demo Minifier in your browser with a fast and reliable workflow.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "demo-formatter",
+    "name": "Demo Formatter",
+    "description": "Demo Formatter in your browser with a fast and reliable workflow.",
+    "category": "Developer Tools"
+  },
+  {
+    "id": "temperature-converter",
+    "name": "Temperature Converter",
+    "description": "Convert temperature instantly across Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur.",
+    "category": "Utilities"
+  },
+  {
+    "id": "world-clock",
+    "name": "World Clock",
+    "description": "Live real-time clocks across 10 global business hubs, updating every second.",
+    "category": "Utilities"
+  },
+  {
+    "id": "meeting-timezone-coordinator",
+    "name": "Meeting Timezone Coordinator",
+    "description": "Slide a timeline to find meeting hours that work across global team timezones.",
+    "category": "Utilities"
+  },
+  {
+    "id": "unix-timestamp-converter",
+    "name": "Unix Timestamp Converter",
+    "description": "Convert Unix epoch timestamps to human-readable dates and back, with a live epoch counter.",
+    "category": "Utilities"
+  },
+  {
+    "id": "batch-timestamp-converter",
+    "name": "Batch Timestamp Converter",
+    "description": "Paste up to 100 Unix timestamps and convert them all to readable dates at once.",
+    "category": "Utilities"
+  },
+  {
+    "id": "business-days-calculator",
+    "name": "Business Days Calculator",
+    "description": "Calculate exact working days between two dates, excluding weekends and public holidays.",
+    "category": "Utilities"
+  },
+  {
+    "id": "days-countdown-timer",
+    "name": "Days Countdown Timer",
+    "description": "Drop a future date and get a live animated countdown widget you can bookmark.",
+    "category": "Utilities"
+  },
+  {
+    "id": "time-duration-calculator",
+    "name": "Time Duration Calculator",
+    "description": "Calculate exact hours, minutes, and seconds between any two dates and times.",
+    "category": "Utilities"
+  },
+  {
+    "id": "military-time-converter",
+    "name": "Military Time Converter",
+    "description": "Convert between 12-hour AM/PM and 24-hour military time formats in real time.",
+    "category": "Utilities"
+  },
+  {
+    "id": "leap-year-checker",
+    "name": "Leap Year Checker",
+    "description": "Check instantly if any year is a leap year with the full mathematical rule explained.",
+    "category": "Utilities"
+  },
+  {
+    "id": "week-number-finder",
+    "name": "Week Number Finder",
+    "description": "Find the ISO week number for any date, or check what week number today falls on.",
+    "category": "Utilities"
+  },
+  {
+    "id": "timecard-calculator",
+    "name": "Time Card Calculator",
+    "description": "Enter clock-in and clock-out times for each weekday and calculate total weekly hours and pay.",
+    "category": "Utilities"
+  },
+  {
+    "id": "flight-jetlag-optimizer",
+    "name": "Flight & Jet Lag Optimizer",
+    "description": "Visualize how your biological clock shifts based on departure timezone and flight duration.",
+    "category": "Utilities"
+  },
+  {
+    "id": "hijri-gregorian-converter",
+    "name": "Hijri ↔ Gregorian Converter",
+    "description": "Convert Islamic Hijri lunar calendar dates to Gregorian solar dates and back instantly.",
+    "category": "Utilities"
+  },
+  {
+    "id": "decimal-time-converter",
+    "name": "Decimal Time Converter",
+    "description": "Convert decimal hours like 7.45 into hours and minutes for billing and timesheets.",
+    "category": "Utilities"
+  },
+  {
+    "id": "land-unit-converter",
+    "name": "Universal Land Unit Converter",
+    "description": "Convert between global and regional land measurement units including Acre, Bigha, Hectare, Sq Ft, Katha, and Marla.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "bigha-state-converter",
+    "name": "State Bigha Converter",
+    "description": "Convert Bigha and Katha measurements to standard units based on Indian state-specific conversion factors.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "land-area-calculator",
+    "name": "Land Area Calculator",
+    "description": "Calculate the total area of square, rectangular, triangular, and irregular land plots using dimensions.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "property-construction-calculators",
+    "name": "Property & Construction Calculator",
+    "description": "Calculate Floor Area Ratio (FAR), Floor Space Index (FSI), Carpet Area, and Land Cost appreciation.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "survey-gis-tools",
+    "name": "Survey & GIS Coordinate Converter",
+    "description": "Convert GPS coordinates between Decimal Degrees and DMS formats, and calculate distances between coordinates.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "government-revenue-tools",
+    "name": "Stamp Duty & Registration Calculator",
+    "description": "Calculate stamp duty fees, property registration costs, and long-term capital gains tax indexation.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "professional-construction-calculator",
+    "name": "Professional Construction Estimator",
+    "description": "Calculate required concrete volumes, boundary wall bricks, and earthwork soil excavation volumes.",
+    "category": "Land & Property Tools"
+  },
+  {
+    "id": "emi-calculator",
+    "name": "EMI Calculator",
+    "description": "Calculate monthly loan EMIs, total interest, and check amortization schedules for home or car loans.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "loan-eligibility-calculator",
+    "name": "Loan Eligibility Calculator",
+    "description": "Determine your home or personal loan borrowing limit based on income and existing debts.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "sip-calculator",
+    "name": "SIP Calculator",
+    "description": "Estimate future wealth returns from monthly Mutual Fund SIP investments.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "swp-calculator",
+    "name": "SWP Calculator",
+    "description": "Calculate regular cash withdrawals from mutual fund investments using SWP.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "fd-calculator",
+    "name": "FD Calculator",
+    "description": "Calculate compounding maturity returns for Fixed Deposits in banks.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "rd-calculator",
+    "name": "RD Calculator",
+    "description": "Calculate recurring deposit interest returns and final maturity payout.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "cagr-calculator",
+    "name": "CAGR Calculator",
+    "description": "Calculate Compound Annual Growth Rate for investments over multiple years.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "inflation-calculator",
+    "name": "Inflation Calculator",
+    "description": "Determine how inflation erodes purchasing power or adjust investment needs over time.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "compound-interest-calculator",
+    "name": "Compound Interest Calculator",
+    "description": "Calculate compounding interest returns with custom contribution schedules.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "gst-calculator",
+    "name": "GST Calculator",
+    "description": "Add or remove GST/VAT rates from product prices quickly.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "salary-calculator",
+    "name": "Salary Calculator",
+    "description": "Convert annual salary to hourly, weekly, bi-weekly, or monthly earnings.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "tax-calculator",
+    "name": "Income Tax Calculator",
+    "description": "Estimate income tax liability across progressive slab rates.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "margin-calculator",
+    "name": "Margin Calculator",
+    "description": "Calculate markup, gross margin, cost, and revenue coordinates for retail.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "profit-calculator",
+    "name": "Profit Calculator",
+    "description": "Calculate net profit, gross profit, cost margins, and return on investment.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "advanced-salary-calculator",
+    "name": "Advanced Salary & In-Hand Calculator",
+    "description": "Calculate CTC to In-Hand, In-Hand to CTC, salary hike, promotion pay, and compare salary offers side-by-side.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "advanced-tax-calculator",
+    "name": "Indian Income Tax & Deductions Engine",
+    "description": "Compare Old vs New tax regime (FY 2024-25), plan deductions under Sec 80C, 80D, 80CCD (NPS), and compute surcharges.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "payroll-benefits-calculator",
+    "name": "PF, ESI & Payroll Cost Calculator",
+    "description": "Calculate employee & employer EPF, EPS, ESI contributions, Professional Tax, and complete corporate labor costing.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "retirement-switch-calculator",
+    "name": "Retirement Corpus, Switch & ESOP Calculator",
+    "description": "Calculate retirement corpus targets, pension annuities, notice buyouts, and value job offers with ESOPs/joining bonuses.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "freelancer-business-tax-calculator",
+    "name": "Freelancer Tax & TDS Calculator",
+    "description": "Calculate net freelancer/consultant earnings, TDS deductions, GST invoices, reverse GST, and TCS rates.",
+    "category": "Finance Calculators"
+  },
+  {
+    "id": "advanced-wealth-calculator",
+    "name": "Goals, Lumpsum & XIRR Wealth Builder",
+    "description": "Compute investment XIRR using cash flow dates, model lump sum growth, and plan target-based wealth goals.",
+    "category": "Finance Calculators"
+  }
+]
