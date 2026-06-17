@@ -467,6 +467,36 @@ function generateFinanceAliases(): ToolIntentAlias[] {
     }
   );
 
+  // Add long-tail LPA salary intent URLs
+  const lpaValues = [5, 6, 7, 8, 10, 12, 15, 20, 25, 30];
+  for (const lpa of lpaValues) {
+    list.push({
+      slug: `${lpa}-lpa-in-hand-salary-calculator`,
+      canonicalToolId: 'advanced-salary-calculator',
+      title: `${lpa} LPA In-Hand Salary Calculator`,
+      description: `Calculate the monthly in-hand take-home salary for a ${lpa} Lakhs per annum (LPA) CTC package under New and Old tax regimes.`,
+      query: { ctc: (lpa * 100000).toString() },
+    });
+  }
+
+  // Add monthly salary tax intent URLs
+  const salaryTaxValues = [
+    ['50000', '50,000'],
+    ['75000', '75,000'],
+    ['100000', '1 Lakh'],
+    ['150000', '1.5 Lakh'],
+    ['200000', '2 Lakh'],
+  ];
+  for (const [val, label] of salaryTaxValues) {
+    list.push({
+      slug: `${val}-salary-tax-calculator`,
+      canonicalToolId: 'advanced-tax-calculator',
+      title: `₹${label} Salary Tax Calculator`,
+      description: `Calculate monthly tax deductions and take-home salary for a monthly salary of ₹${label}.`,
+      query: { monthly: val },
+    });
+  }
+
   return list;
 }
 

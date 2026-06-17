@@ -1,20 +1,37 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { Search } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { ToolCard } from '@/components/tool-card';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 
-export function ToolsPageClient({
-  initialQuery = '',
-  initialCategory = 'all',
-}: {
-  initialQuery?: string;
-  initialCategory?: string;
-}) {
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [activeCategory, setActiveCategory] = useState(initialCategory);
+export function ToolsPageClient() {
+  const searchParams = useSearchParams();
+  
+  // Read params from search queries client-side
+  const queryParam = searchParams.get('query') || '';
+  const categoryParam = searchParams.get('category') || 'all';
+
+  const [searchQuery, setSearchQuery] = useState(queryParam);
+  const [activeCategory, setActiveCategory] = useState(categoryParam);
+
+  // Sync state if parameters change via route updates (e.g. from nav clicks)
+  useEffect(() => {
+    setSearchQuery(searchParams.get('query') || '');
+    setActiveCategory(searchParams.get('category') || 'all');
+  }, [searchParams]);
+
+  // Progressive Lazy Loading Count
+  const [visibleCount, setVisibleCount] = useState(12);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  // Reset rendering count on query/category change
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [searchQuery, activeCategory]);
 
   const accessibleTools = useMemo(() => tools.filter((tool) => isToolAccessible(tool)), []);
 
@@ -31,6 +48,29 @@ export function ToolsPageClient({
       return matchesQuery && matchesCategory;
     });
   }, [accessibleTools, activeCategory, searchQuery]);
+
+  // Infinite scroll observer setup
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && visibleCount < filteredTools.length) {
+          setVisibleCount((prev) => prev + 12);
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [filteredTools, visibleCount]);
+
+  // Render only the slice of filtered tools up to the visible count limit
+  const renderedTools = useMemo(() => {
+    return filteredTools.slice(0, visibleCount);
+  }, [filteredTools, visibleCount]);
 
   return (
     <main className="min-h-screen py-10 sm:py-12">
@@ -81,12 +121,16 @@ export function ToolsPageClient({
           </div>
         </div>
 
-        {filteredTools.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTools.map((tool) => (
-              <ToolCard key={tool.id} {...tool} />
-            ))}
-          </div>
+        {renderedTools.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {renderedTools.map((tool) => (
+                <ToolCard key={tool.id} {...tool} />
+              ))}
+            </div>
+            {/* Sentinel element for infinite scroll */}
+            <div id="sentinel" ref={sentinelRef} className="h-10 w-full" />
+          </>
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
             <p className="text-lg text-slate-700">No ToolVines tools found for this filter set.</p>
@@ -95,7 +139,7 @@ export function ToolsPageClient({
         )}
 
         <div className="mt-10 text-center text-sm text-slate-600">
-          Showing {filteredTools.length} of {accessibleTools.length} tools
+          Showing {Math.min(visibleCount, filteredTools.length)} of {filteredTools.length} tools
         </div>
       </div>
     </main>

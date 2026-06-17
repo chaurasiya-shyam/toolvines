@@ -94,6 +94,12 @@ import { salaryCalculatorManifest } from '@/lib/catalog/manifests/salary-calcula
 import { taxCalculatorManifest } from '@/lib/catalog/manifests/tax-calculator.manifest';
 import { marginCalculatorManifest } from '@/lib/catalog/manifests/margin-calculator.manifest';
 import { profitCalculatorManifest } from '@/lib/catalog/manifests/profit-calculator.manifest';
+import { advancedSalaryCalculatorManifest } from '@/lib/catalog/manifests/advanced-salary-calculator.manifest';
+import { advancedTaxCalculatorManifest } from '@/lib/catalog/manifests/advanced-tax-calculator.manifest';
+import { payrollBenefitsCalculatorManifest } from '@/lib/catalog/manifests/payroll-benefits-calculator.manifest';
+import { retirementSwitchCalculatorManifest } from '@/lib/catalog/manifests/retirement-switch-calculator.manifest';
+import { freelancerBusinessTaxCalculatorManifest } from '@/lib/catalog/manifests/freelancer-business-tax-calculator.manifest';
+import { advancedWealthCalculatorManifest } from '@/lib/catalog/manifests/advanced-wealth-calculator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -205,6 +211,12 @@ const manifests: ToolManifest[] = [
   taxCalculatorManifest,
   marginCalculatorManifest,
   profitCalculatorManifest,
+  advancedSalaryCalculatorManifest,
+  advancedTaxCalculatorManifest,
+  payrollBenefitsCalculatorManifest,
+  retirementSwitchCalculatorManifest,
+  freelancerBusinessTaxCalculatorManifest,
+  advancedWealthCalculatorManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);

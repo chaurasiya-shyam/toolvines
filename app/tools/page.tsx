@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { ToolsPageClient } from '@/components/tools-page-client';
-import { categories } from '@/lib/catalog';
 import { buildListingMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = buildListingMetadata({
@@ -10,18 +10,10 @@ export const metadata: Metadata = buildListingMetadata({
   ogAlt: 'All ToolVines tools',
 });
 
-export default async function ToolsPage({
-  searchParams,
-}: {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const resolvedSearchParams = searchParams ? await searchParams : undefined;
-  const queryValue = resolvedSearchParams?.query;
-  const categoryValue = resolvedSearchParams?.category;
-
-  const initialQuery = typeof queryValue === 'string' ? queryValue : Array.isArray(queryValue) ? queryValue[0] ?? '' : '';
-  const requestedCategory = typeof categoryValue === 'string' ? categoryValue : Array.isArray(categoryValue) ? categoryValue[0] ?? 'all' : 'all';
-  const initialCategory = categories.some((category) => category.id === requestedCategory) ? requestedCategory : 'all';
-
-  return <ToolsPageClient initialQuery={initialQuery} initialCategory={initialCategory} />;
+export default function ToolsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen py-10 text-center text-sm text-slate-500">Loading tools list...</div>}>
+      <ToolsPageClient />
+    </Suspense>
+  );
 }

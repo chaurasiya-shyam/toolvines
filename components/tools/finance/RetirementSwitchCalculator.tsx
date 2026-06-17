@@ -1,0 +1,546 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+
+type SwitchTab = 'retirement-fire' | 'notice-buyout' | 'esop-matrix';
+
+export default function RetirementSwitchCalculator() {
+  const [activeTab, setActiveTab] = useState<SwitchTab>('retirement-fire');
+
+  // Tab 1: Retirement & FIRE State
+  const [currentAge, setCurrentAge] = useState<number>(30);
+  const [retireAge, setRetireAge] = useState<number>(60);
+  const [monthlyExpenses, setMonthlyExpenses] = useState<number>(50000); // 50k current monthly
+  const [inflationRate, setInflationRate] = useState<number>(6); // 6% inflation
+  const [preRetireReturn, setPreRetireReturn] = useState<number>(12); // 12% equity/mutual fund returns
+  const [postRetireReturn, setPostRetireReturn] = useState<number>(8); // 8% conservative returns post-retirement
+  const [lifeExpectancy, setLifeExpectancy] = useState<number>(85);
+  const [npsMonthly, setNpsMonthly] = useState<number>(10000); // 10k monthly NPS
+  const [annuityPurchasePct, setAnnuityPurchasePct] = useState<number>(40); // 40% annuity standard
+
+  // Tab 2: Notice Buyout State
+  const [noticeDays, setNoticeDays] = useState<number>(90);
+  const [servedDays, setServedDays] = useState<number>(30);
+  const [monthlyGross, setMonthlyGross] = useState<number>(100000);
+  const [buyoutReimburse, setBuyoutReimburse] = useState<number>(50000);
+  const [joiningBonus, setJoiningBonus] = useState<number>(100000);
+  const [isNoticeTaxable, setIsNoticeTaxable] = useState<boolean>(true);
+
+  // Tab 3: ESOP Valuation State
+  const [esopGranted, setEsopGranted] = useState<number>(1000);
+  const [strikePrice, setStrikePrice] = useState<number>(50); // Strike price per share
+  const [fmvPrice, setFmvPrice] = useState<number>(150); // Fair Market Value per share
+  const [vestingYrs, setVestingYrs] = useState<number>(4);
+  const [taxSlabPct, setTaxSlabPct] = useState<number>(30); // tax slab for perquisites
+
+  // Computation for Retirement / FIRE Planner
+  const retirementResults = useMemo(() => {
+    const yrsToRetire = Math.max(0, retireAge - currentAge);
+    const yrsInRetirement = Math.max(0, lifeExpectancy - retireAge);
+    const monthlyRatePre = preRetireReturn / 100 / 12;
+
+    // Inflation-adjusted monthly expense at retirement:
+    // Future Value = Present Value * (1 + inflation)^yrsToRetire
+    const futureMonthlyExpense = monthlyExpenses * Math.pow(1 + inflationRate / 100, yrsToRetire);
+    const futureAnnualExpense = futureMonthlyExpense * 12;
+
+    // Annuity compounding for retirement corpus (FIRE target using Capital capitalizing method):
+    // Real rate of return post-retirement
+    const rReal = (1 + postRetireReturn / 100) / (1 + inflationRate / 100) - 1;
+    let requiredCorpus = 0;
+    if (rReal > 0 && yrsInRetirement > 0) {
+      // PV of inflation-adjusted annuity:
+      // Corpus = PMT * [1 - (1+rReal)^-N] / rReal
+      requiredCorpus = futureAnnualExpense * ((1 - Math.pow(1 + rReal, -yrsInRetirement)) / rReal);
+    } else {
+      requiredCorpus = futureAnnualExpense * yrsInRetirement;
+    }
+
+    // NPS Corpus projection
+    // FV of NPS regular monthly deposit
+    let projectedNpsCorpus = 0;
+    if (yrsToRetire > 0) {
+      const nTotalMonths = yrsToRetire * 12;
+      projectedNpsCorpus = npsMonthly * ((Math.pow(1 + monthlyRatePre, nTotalMonths) - 1) / monthlyRatePre) * (1 + monthlyRatePre);
+    }
+
+    const annuityAmt = projectedNpsCorpus * (annuityPurchasePct / 100);
+    const lumpsumLump = projectedNpsCorpus - annuityAmt;
+
+    // Monthly pension from annuity (assuming conservative 6% annuity rate)
+    const monthlyPension = (annuityAmt * 0.06) / 12;
+
+    return {
+      yrsToRetire,
+      yrsInRetirement,
+      futureMonthlyExpense: Math.round(futureMonthlyExpense),
+      requiredCorpus: Math.round(requiredCorpus),
+      projectedNpsCorpus: Math.round(projectedNpsCorpus),
+      annuityAmt: Math.round(annuityAmt),
+      lumpsumLump: Math.round(lumpsumLump),
+      monthlyPension: Math.round(monthlyPension),
+    };
+  }, [currentAge, retireAge, monthlyExpenses, inflationRate, preRetireReturn, postRetireReturn, lifeExpectancy, npsMonthly, annuityPurchasePct]);
+
+  // Computation for Notice Buyout
+  const noticeResults = useMemo(() => {
+    const dailySalary = monthlyGross / 30;
+    const remainingNoticeDays = Math.max(0, noticeDays - servedDays);
+    const rawBuyoutCost = remainingNoticeDays * dailySalary;
+
+    // Notice recovery is taxable as salary in India
+    const buyoutTax = isNoticeTaxable ? rawBuyoutCost * (31.2 / 100) : 0; // assuming 30% slab + cess
+    const totalBuyoutCost = rawBuyoutCost + buyoutTax;
+
+    const netBenefit = (joiningBonus + buyoutReimburse) - totalBuyoutCost;
+
+    return {
+      remainingNoticeDays,
+      rawBuyoutCost: Math.round(rawBuyoutCost),
+      buyoutTax: Math.round(buyoutTax),
+      totalBuyoutCost: Math.round(totalBuyoutCost),
+      netBenefit: Math.round(netBenefit),
+    };
+  }, [noticeDays, servedDays, monthlyGross, buyoutReimburse, joiningBonus, isNoticeTaxable]);
+
+  // Computation for ESOP Matrix
+  const esopResults = useMemo(() => {
+    const optionSpread = Math.max(0, fmvPrice - strikePrice);
+    const totalPaperWealth = esopGranted * fmvPrice;
+    const netIntrinsicValue = esopGranted * optionSpread;
+
+    // Tax on exercise (Perquisite tax)
+    const exerciseTax = netIntrinsicValue * (taxSlabPct / 100);
+    const cashRequiredToExercise = esopGranted * strikePrice;
+    const postTaxValue = netIntrinsicValue - exerciseTax;
+
+    // Generate vesting schedules
+    const schedule: Array<{ year: number; pct: number; shares: number; intrinsic: number }> = [];
+    const uniformPct = 100 / vestingYrs;
+    for (let y = 1; y <= vestingYrs; y++) {
+      const shares = esopGranted * (uniformPct / 100);
+      schedule.push({
+        year: y,
+        pct: uniformPct,
+        shares: Math.round(shares),
+        intrinsic: Math.round(shares * optionSpread),
+      });
+    }
+
+    return {
+      totalPaperWealth: Math.round(totalPaperWealth),
+      netIntrinsicValue: Math.round(netIntrinsicValue),
+      exerciseTax: Math.round(exerciseTax),
+      cashRequiredToExercise: Math.round(cashRequiredToExercise),
+      postTaxValue: Math.round(postTaxValue),
+      schedule,
+    };
+  }, [esopGranted, strikePrice, fmvPrice, vestingYrs, taxSlabPct]);
+
+  const retirementCopyText = `Retirement & FIRE Plan\nTarget Retirement Age: ${retireAge} Years\nMonthly Expenses (Future Adj): ₹${retirementResults.futureMonthlyExpense.toLocaleString()}\nRequired Retirement Corpus: ₹${retirementResults.requiredCorpus.toLocaleString()}\nProjected NPS Savings: ₹${retirementResults.projectedNpsCorpus.toLocaleString()}\nMonthly Pension from NPS: ₹${retirementResults.monthlyPension.toLocaleString()}`;
+  const noticeCopyText = `Notice Buyout details\nRemaining Notice Days: ${noticeResults.remainingNoticeDays}\nRaw Buyout Cost: ₹${noticeResults.rawBuyoutCost.toLocaleString()}\nTotal Recovery Cost (incl. tax): ₹${noticeResults.totalBuyoutCost.toLocaleString()}\nNet Joiner Incentive: ₹${noticeResults.netBenefit.toLocaleString()}`;
+  const esopCopyText = `ESOP Valuation Portfolio\nGranted shares: ${esopGranted}\nNet Intrinsic Value: ₹${esopResults.netIntrinsicValue.toLocaleString()}\nExercise Cash Needed: ₹${esopResults.cashRequiredToExercise.toLocaleString()}\nEstimated Perquisite Tax: ₹${esopResults.exerciseTax.toLocaleString()}\nPost-Tax Value: ₹${esopResults.postTaxValue.toLocaleString()}`;
+
+  return (
+    <div className="space-y-6">
+      {/* Tabs */}
+      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
+        <button
+          onClick={() => setActiveTab('retirement-fire')}
+          className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
+            activeTab === 'retirement-fire' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          🔮 Retirement & FIRE Goal
+        </button>
+        <button
+          onClick={() => setActiveTab('notice-buyout')}
+          className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
+            activeTab === 'notice-buyout' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          💼 Notice Buyout & Job Switch
+        </button>
+        <button
+          onClick={() => setActiveTab('esop-matrix')}
+          className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
+            activeTab === 'esop-matrix' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          📈 ESOP Valuation & Vesting
+        </button>
+      </div>
+
+      {/* Retirement Tab */}
+      {activeTab === 'retirement-fire' && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Inputs */}
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Timeline & Assets</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="tv-label" htmlFor="curr-age">Current Age</label>
+                <input
+                  id="curr-age"
+                  type="number"
+                  value={currentAge}
+                  onChange={(e) => setCurrentAge(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="ret-age">Retirement Target</label>
+                <input
+                  id="ret-age"
+                  type="number"
+                  value={retireAge}
+                  onChange={(e) => setRetireAge(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <span>Monthly Expenditure Needs (Present Value)</span>
+                <span className="text-indigo-600 font-bold">₹ {monthlyExpenses.toLocaleString()}</span>
+              </div>
+              <input
+                type="range"
+                min="10000"
+                max="300000"
+                step="5000"
+                value={monthlyExpenses}
+                onChange={(e) => setMonthlyExpenses(Number(e.target.value))}
+                className="w-full mt-2 accent-indigo-600"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="tv-label" htmlFor="infl-rate">Inflation (%)</label>
+                <input
+                  id="infl-rate"
+                  type="number"
+                  value={inflationRate}
+                  onChange={(e) => setInflationRate(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="pre-ret">Pre-Ret. Return</label>
+                <input
+                  id="pre-ret"
+                  type="number"
+                  value={preRetireReturn}
+                  onChange={(e) => setPreRetireReturn(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="post-ret">Post-Ret. Return</label>
+                <input
+                  id="post-ret"
+                  type="number"
+                  value={postRetireReturn}
+                  onChange={(e) => setPostRetireReturn(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <span>Monthly NPS/PPF Contribution Target</span>
+                <span className="text-indigo-600 font-bold">₹ {npsMonthly.toLocaleString()}</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="50000"
+                step="2000"
+                value={npsMonthly}
+                onChange={(e) => setNpsMonthly(Number(e.target.value))}
+                className="w-full mt-2 accent-indigo-600"
+              />
+            </div>
+          </div>
+
+          {/* Outputs */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
+                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Required Corpus at Retirement</span>
+                <div className="mt-1">
+                  <span className="text-3xl font-black text-indigo-700">₹ {retirementResults.requiredCorpus.toLocaleString()}</span>
+                </div>
+                <div className="mt-3 text-[11px] text-slate-500">
+                  Accounts for {inflationRate}% inflation to life expectancy of {lifeExpectancy}.
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
+                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">NPS Corpus Payout (Monthly)</span>
+                <div className="mt-1">
+                  <span className="text-3xl font-black text-violet-700">₹ {retirementResults.monthlyPension.toLocaleString()}</span>
+                </div>
+                <div className="mt-3 text-[11px] text-slate-500">
+                  From projected pension savings of ₹{retirementResults.projectedNpsCorpus.toLocaleString()}
+                </div>
+              </div>
+            </div>
+
+            {/* FIRE summary detail */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+              <div className="flex justify-between items-center">
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">FIRE Goal Projections</h4>
+                <CopyBtn value={retirementCopyText} />
+              </div>
+              <div className="space-y-3 text-xs leading-relaxed text-slate-600">
+                <div className="flex justify-between border-b border-slate-100 pb-2">
+                  <span>Inflation-Adjusted Monthly Expense (at age {retireAge}):</span>
+                  <span className="font-bold text-slate-800">₹ {retirementResults.futureMonthlyExpense.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-100 pb-2">
+                  <span>Tax-free Lump Sum cashout ({100 - annuityPurchasePct}% NPS):</span>
+                  <span className="font-bold text-slate-800">₹ {retirementResults.lumpsumLump.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-100 pb-2">
+                  <span>Required Annuity Lock-in Amount ({annuityPurchasePct}% NPS):</span>
+                  <span className="font-bold text-slate-800">₹ {retirementResults.annuityAmt.toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Buyout Tab */}
+      {activeTab === 'notice-buyout' && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Inputs */}
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Switch parameters</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="tv-label" htmlFor="notice-days">Total Notice Period (Days)</label>
+                <input
+                  id="notice-days"
+                  type="number"
+                  value={noticeDays}
+                  onChange={(e) => setNoticeDays(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="served-days">Days Served</label>
+                <input
+                  id="served-days"
+                  type="number"
+                  value={servedDays}
+                  onChange={(e) => setServedDays(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="tv-label" htmlFor="gross-switch">Current Monthly Gross Salary</label>
+              <input
+                id="gross-switch"
+                type="number"
+                value={monthlyGross}
+                onChange={(e) => setMonthlyGross(Number(e.target.value))}
+                className="tv-input mt-1"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="tv-label" htmlFor="buyout-reimb">Buyout Reimbursement</label>
+                <input
+                  id="buyout-reimb"
+                  type="number"
+                  value={buyoutReimburse}
+                  onChange={(e) => setBuyoutReimburse(Number(e.target.value))}
+                  className="tv-input mt-1"
+                  placeholder="reimbursed by new co"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="join-bonus">Joining Bonus</label>
+                <input
+                  id="join-bonus"
+                  type="number"
+                  value={joiningBonus}
+                  onChange={(e) => setJoiningBonus(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <label className="text-xs font-semibold text-slate-700" htmlFor="notice-tax-toggle">Apply tax to notice recovery?</label>
+              <input
+                id="notice-tax-toggle"
+                type="checkbox"
+                checked={isNoticeTaxable}
+                onChange={(e) => setIsNoticeTaxable(e.target.checked)}
+                className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+              />
+            </div>
+          </div>
+
+          {/* Outputs */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Cash Benefit from Switch</span>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className={`text-4xl font-black ${noticeResults.netBenefit >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                  ₹ {noticeResults.netBenefit.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-sans">Buyout recovery cost owed (Old Co):</span>
+                  <span className="font-bold text-slate-800">₹ {noticeResults.rawBuyoutCost.toLocaleString()}</span>
+                </div>
+                {isNoticeTaxable && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500 font-sans">Estimated Income Tax on Recovery:</span>
+                    <span className="font-bold text-red-600">₹ {noticeResults.buyoutTax.toLocaleString()}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-sans">Total Buyout Cost Burden:</span>
+                  <span className="font-bold text-slate-800">₹ {noticeResults.totalBuyoutCost.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="mt-5 flex justify-end">
+                <CopyBtn value={noticeCopyText} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'esop-matrix' && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Inputs */}
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">ESOP Parameters</h3>
+            <div>
+              <label className="tv-label" htmlFor="esop-gtd">Options / Shares Granted</label>
+              <input
+                id="esop-gtd"
+                type="number"
+                value={esopGranted}
+                onChange={(e) => setEsopGranted(Number(e.target.value))}
+                className="tv-input mt-1"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="tv-label" htmlFor="strike-pr">Strike Price (Grant Price)</label>
+                <input
+                  id="strike-pr"
+                  type="number"
+                  value={strikePrice}
+                  onChange={(e) => setStrikePrice(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="fmv-pr">Current Share Value (FMV)</label>
+                <input
+                  id="fmv-pr"
+                  type="number"
+                  value={fmvPrice}
+                  onChange={(e) => setFmvPrice(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="tv-label" htmlFor="vest-yrs">Vesting Period (Years)</label>
+                <input
+                  id="vest-yrs"
+                  type="number"
+                  value={vestingYrs}
+                  onChange={(e) => setVestingYrs(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="tax-slab">Expected Tax Slab (%)</label>
+                <input
+                  id="tax-slab"
+                  type="number"
+                  value={taxSlabPct}
+                  onChange={(e) => setTaxSlabPct(Number(e.target.value))}
+                  className="tv-input mt-1"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Outputs */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
+                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Intrinsic Paper Value</span>
+                <div className="mt-1">
+                  <span className="text-3xl font-black text-indigo-700">₹ {esopResults.netIntrinsicValue.toLocaleString()}</span>
+                </div>
+                <div className="mt-3 text-[11px] text-slate-500 font-medium">
+                  Total Equity worth: ₹{esopResults.totalPaperWealth.toLocaleString()}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
+                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Post-Tax Value (At Exercise)</span>
+                <div className="mt-1">
+                  <span className="text-3xl font-black text-violet-700">₹ {esopResults.postTaxValue.toLocaleString()}</span>
+                </div>
+                <div className="mt-3 text-[11px] text-slate-500 font-mono">
+                  Perk tax liability: ₹{esopResults.exerciseTax.toLocaleString()}
+                </div>
+              </div>
+            </div>
+
+            {/* Vesting Schedule */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="flex justify-between items-center mb-3">
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Vesting Matrix Schedule</h4>
+                <CopyBtn value={esopCopyText} />
+              </div>
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase">
+                    <th className="pb-2">Year</th>
+                    <th className="pb-2 text-right">Shares Vested</th>
+                    <th className="pb-2 text-right">Paper value</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-655">
+                  {esopResults.schedule.map((row) => (
+                    <tr key={row.year}>
+                      <td className="py-2.5 font-sans text-slate-700">Year {row.year} ({row.pct.toFixed(0)}%)</td>
+                      <td className="py-2.5 text-right font-semibold">{row.shares.toLocaleString()} shares</td>
+                      <td className="py-2.5 text-right text-indigo-700">₹ {row.intrinsic.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
