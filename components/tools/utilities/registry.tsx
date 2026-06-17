@@ -2,7 +2,35 @@ import dynamic from 'next/dynamic';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const TemperatureConverter = dynamic(() => import('@/components/tools/utilities/TemperatureConverter'));
+const WorldClock = dynamic(() => import('@/components/tools/utilities/WorldClock'));
+const MeetingTimezoneCoordinator = dynamic(() => import('@/components/tools/utilities/MeetingTimezoneCoordinator'));
+const UnixTimestampConverter = dynamic(() => import('@/components/tools/utilities/UnixTimestampConverter'));
+const BatchTimestampConverter = dynamic(() => import('@/components/tools/utilities/BatchTimestampConverter'));
+const BusinessDaysCalculator = dynamic(() => import('@/components/tools/utilities/BusinessDaysCalculator'));
+const DaysCountdownTimer = dynamic(() => import('@/components/tools/utilities/DaysCountdownTimer'));
+const TimeDurationCalculator = dynamic(() => import('@/components/tools/utilities/TimeDurationCalculator'));
+const MilitaryTimeConverter = dynamic(() => import('@/components/tools/utilities/MilitaryTimeConverter'));
+const LeapYearChecker = dynamic(() => import('@/components/tools/utilities/LeapYearChecker'));
+const WeekNumberFinder = dynamic(() => import('@/components/tools/utilities/WeekNumberFinder'));
+const TimecardCalculator = dynamic(() => import('@/components/tools/utilities/TimecardCalculator'));
+const FlightJetlagOptimizer = dynamic(() => import('@/components/tools/utilities/FlightJetlagOptimizer'));
+const HijriGregorianConverter = dynamic(() => import('@/components/tools/utilities/HijriGregorianConverter'));
+const DecimalTimeConverter = dynamic(() => import('@/components/tools/utilities/DecimalTimeConverter'));
 
 export const utilityToolRenderers: ToolRendererMap = {
   'temperature-converter': () => <TemperatureConverter />,
+  'world-clock': () => <WorldClock />,
+  'meeting-timezone-coordinator': () => <MeetingTimezoneCoordinator />,
+  'unix-timestamp-converter': () => <UnixTimestampConverter />,
+  'batch-timestamp-converter': () => <BatchTimestampConverter />,
+  'business-days-calculator': () => <BusinessDaysCalculator />,
+  'days-countdown-timer': () => <DaysCountdownTimer />,
+  'time-duration-calculator': () => <TimeDurationCalculator />,
+  'military-time-converter': () => <MilitaryTimeConverter />,
+  'leap-year-checker': () => <LeapYearChecker />,
+  'week-number-finder': () => <WeekNumberFinder />,
+  'timecard-calculator': () => <TimecardCalculator />,
+  'flight-jetlag-optimizer': () => <FlightJetlagOptimizer />,
+  'hijri-gregorian-converter': () => <HijriGregorianConverter />,
+  'decimal-time-converter': () => <DecimalTimeConverter />,
 };

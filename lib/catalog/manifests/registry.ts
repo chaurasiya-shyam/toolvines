@@ -59,6 +59,20 @@ import { yoloToLabelmeManifest } from '@/lib/catalog/manifests/yolo-to-labelme.m
 import { yoloValidatorManifest } from '@/lib/catalog/manifests/yolo-validator.manifest';
 import { demoMinifierManifest } from '@/lib/catalog/manifests/demo-minifier.manifest';
 import { demoFormatterManifest } from '@/lib/catalog/manifests/demo-formatter.manifest';
+import { worldClockManifest } from '@/lib/catalog/manifests/world-clock.manifest';
+import { meetingTimezoneCoordinatorManifest } from '@/lib/catalog/manifests/meeting-timezone-coordinator.manifest';
+import { unixTimestampConverterManifest } from '@/lib/catalog/manifests/unix-timestamp-converter.manifest';
+import { batchTimestampConverterManifest } from '@/lib/catalog/manifests/batch-timestamp-converter.manifest';
+import { businessDaysCalculatorManifest } from '@/lib/catalog/manifests/business-days-calculator.manifest';
+import { daysCountdownTimerManifest } from '@/lib/catalog/manifests/days-countdown-timer.manifest';
+import { timeDurationCalculatorManifest } from '@/lib/catalog/manifests/time-duration-calculator.manifest';
+import { militaryTimeConverterManifest } from '@/lib/catalog/manifests/military-time-converter.manifest';
+import { leapYearCheckerManifest } from '@/lib/catalog/manifests/leap-year-checker.manifest';
+import { weekNumberFinderManifest } from '@/lib/catalog/manifests/week-number-finder.manifest';
+import { timecardCalculatorManifest } from '@/lib/catalog/manifests/timecard-calculator.manifest';
+import { flightJetlagOptimizerManifest } from '@/lib/catalog/manifests/flight-jetlag-optimizer.manifest';
+import { hijriGregorianConverterManifest } from '@/lib/catalog/manifests/hijri-gregorian-converter.manifest';
+import { decimalTimeConverterManifest } from '@/lib/catalog/manifests/decimal-time-converter.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -135,6 +149,20 @@ const manifests: ToolManifest[] = [
   yoloValidatorManifest,
   demoMinifierManifest,
   demoFormatterManifest,
+  worldClockManifest,
+  meetingTimezoneCoordinatorManifest,
+  unixTimestampConverterManifest,
+  batchTimestampConverterManifest,
+  businessDaysCalculatorManifest,
+  daysCountdownTimerManifest,
+  timeDurationCalculatorManifest,
+  militaryTimeConverterManifest,
+  leapYearCheckerManifest,
+  weekNumberFinderManifest,
+  timecardCalculatorManifest,
+  flightJetlagOptimizerManifest,
+  hijriGregorianConverterManifest,
+  decimalTimeConverterManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);

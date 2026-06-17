@@ -1,0 +1,198 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+
+const SUPPORTED_COUNTRIES = [
+  { code: 'US', name: 'United States' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'AU', name: 'Australia' },
+  { code: 'DE', name: 'Germany' },
+  { code: 'FR', name: 'France' },
+  { code: 'IN', name: 'India' },
+  { code: 'JP', name: 'Japan' },
+  { code: 'SG', name: 'Singapore' },
+  { code: 'NZ', name: 'New Zealand' },
+  { code: 'ZA', name: 'South Africa' },
+  { code: 'BR', name: 'Brazil' },
+  { code: 'MX', name: 'Mexico' },
+  { code: 'ES', name: 'Spain' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'NL', name: 'Netherlands' },
+  { code: 'SE', name: 'Sweden' },
+  { code: 'NO', name: 'Norway' },
+  { code: 'DK', name: 'Denmark' },
+  { code: 'PL', name: 'Poland' },
+];
+
+function toLocalDateValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+interface HolidayDate {
+  date: string;
+  name: string;
+}
+
+export default function BusinessDaysCalculator() {
+  const today = new Date();
+  const [startDate, setStartDate] = useState(toLocalDateValue(today));
+  const [endDate, setEndDate] = useState(toLocalDateValue(new Date(today.getTime() + 30 * 86400000)));
+  const [country, setCountry] = useState('US');
+  const [excludeHolidays, setExcludeHolidays] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{ businessDays: number; totalDays: number; holidays: HolidayDate[]; weekends: number } | null>(null);
+  const [error, setError] = useState('');
+
+  const calculate = useCallback(async () => {
+    setError('');
+    setResult(null);
+    if (!startDate || !endDate) return;
+    const s = new Date(startDate + 'T00:00:00');
+    const e = new Date(endDate + 'T00:00:00');
+    if (!isFinite(s.getTime()) || !isFinite(e.getTime()) || s > e) {
+      setError('End date must be after start date.');
+      return;
+    }
+
+    let holidays: HolidayDate[] = [];
+    if (excludeHolidays) {
+      setLoading(true);
+      try {
+        const years = new Set([s.getFullYear(), e.getFullYear()]);
+        const results = await Promise.all(
+          [...years].map((y) =>
+            fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${country}`)
+              .then((r) => (r.ok ? r.json() : []))
+              .catch(() => []),
+          ),
+        );
+        holidays = results.flat().map((h: { date: string; name: string }) => ({ date: h.date, name: h.name }));
+      } catch {
+        // silently fall back to no holidays
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    const holidaySet = new Set(holidays.map((h) => h.date));
+    let businessDays = 0;
+    let weekends = 0;
+    const appliedHolidays: HolidayDate[] = [];
+
+    const cur = new Date(s);
+    while (cur <= e) {
+      const day = cur.getDay();
+      const dateStr = toLocalDateValue(cur);
+      const isWeekend = day === 0 || day === 6;
+      const isHoliday = holidaySet.has(dateStr);
+      if (isWeekend) {
+        weekends++;
+      } else if (isHoliday) {
+        const h = holidays.find((h) => h.date === dateStr);
+        if (h) appliedHolidays.push(h);
+      } else {
+        businessDays++;
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    const totalDays = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+    setResult({ businessDays, totalDays, holidays: appliedHolidays, weekends });
+  }, [startDate, endDate, country, excludeHolidays]);
+
+  const copyText = result
+    ? `${result.businessDays} business days (${startDate} to ${endDate}, ${country}${excludeHolidays ? ', excl. holidays' : ''})`
+    : '';
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="tv-label" htmlFor="biz-start">Start Date</label>
+            <input id="biz-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="tv-input" />
+          </div>
+          <div>
+            <label className="tv-label" htmlFor="biz-end">End Date</label>
+            <input id="biz-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="tv-input" />
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <label className="tv-label" htmlFor="country-select">Country (for public holidays)</label>
+          <select id="country-select" value={country} onChange={(e) => setCountry(e.target.value)} className="tv-input">
+            {SUPPORTED_COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
+          <input
+            id="exclude-holidays"
+            type="checkbox"
+            checked={excludeHolidays}
+            onChange={(e) => setExcludeHolidays(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+          />
+          <label htmlFor="exclude-holidays" className="text-sm font-medium text-slate-700">
+            Exclude public holidays (via date.nager.at — free API)
+          </label>
+        </div>
+
+        <div className="mt-4">
+          <ActionBtn variant="primary" onClick={calculate} loading={loading}>
+            Calculate Business Days
+          </ActionBtn>
+        </div>
+
+        {error && <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div>}
+      </div>
+
+      {result && (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Business Days', value: result.businessDays, color: 'emerald' },
+              { label: 'Total Days', value: result.totalDays, color: 'indigo' },
+              { label: 'Weekends', value: result.weekends, color: 'amber' },
+              { label: 'Holidays Excl.', value: result.holidays.length, color: 'rose' },
+            ].map((s) => (
+              <div key={s.label} className={`rounded-xl border p-4 text-center bg-${s.color}-50 border-${s.color}-100`}>
+                <p className={`text-3xl font-black text-${s.color}-700`}>{s.value}</p>
+                <p className={`mt-1 text-xs font-medium text-${s.color}-500`}>{s.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-end">
+            <CopyBtn value={copyText} />
+          </div>
+
+          {result.holidays.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <p className="mb-3 text-sm font-semibold text-slate-700">Excluded Public Holidays ({result.holidays.length})</p>
+              <div className="max-h-48 space-y-1 overflow-y-auto">
+                {result.holidays.map((h) => (
+                  <div key={h.date} className="flex items-center justify-between rounded-lg bg-rose-50 px-3 py-1.5">
+                    <span className="text-xs font-semibold text-rose-700">{h.date}</span>
+                    <span className="text-xs text-rose-500">{h.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
+        Holiday data powered by <strong>date.nager.at</strong> — 100% free, no API key required. Supports 100+ countries.
+      </div>
+    </div>
+  );
+}
