@@ -1,17 +1,20 @@
 import type { Metadata } from 'next';
+import { getSiteUrl } from '@/lib/site-url';
+
+const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
     'Read the ToolVines Terms of Service for acceptable use, responsibilities, service limits, and legal terms.',
   alternates: {
-    canonical: 'https://toolvines.com/terms',
+    canonical: `${SITE_URL}/terms`,
   },
   openGraph: {
     title: 'Terms of Service | ToolVines',
     description:
       'Understand the terms for using ToolVines online tools and website services.',
-    url: 'https://toolvines.com/terms',
+    url: `${SITE_URL}/terms`,
     siteName: 'ToolVines',
     type: 'article',
     images: [

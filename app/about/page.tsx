@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
+import { getSiteUrl } from '@/lib/site-url';
+
+const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'About',
   description: 'Learn about ToolVines, our mission, team, and how we build reliable privacy-first online tools.',
   alternates: {
-    canonical: 'https://toolvines.com/about',
+    canonical: `${SITE_URL}/about`,
   },
   openGraph: {
     title: 'About | ToolVines',
     description: 'Meet the ToolVines team and learn how we build practical, privacy-first tools for everyday workflows.',
-    url: 'https://toolvines.com/about',
+    url: `${SITE_URL}/about`,
     siteName: 'ToolVines',
     type: 'website',
     images: [

@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
+import { getSiteUrl } from '@/lib/site-url'
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
@@ -15,9 +16,12 @@ const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
 const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? ''
 const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
+const SITE_URL = getSiteUrl()
+const IS_PRIMARY_SITE = SITE_URL === 'https://toolvines.com'
+const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production' && IS_PRIMARY_SITE
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://toolvines.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'ToolVines - Powerful Online Tools for Everyday Work',
     template: '%s | ToolVines',
@@ -39,17 +43,17 @@ export const metadata: Metadata = {
     'document tools',
   ],
   alternates: {
-    canonical: 'https://toolvines.com',
+    canonical: SITE_URL,
     languages: {
-      'en-US': 'https://toolvines.com',
+      'en-US': SITE_URL,
     },
   },
   robots: {
-    index: true,
-    follow: true,
+    index: IS_INDEXABLE_SITE,
+    follow: IS_INDEXABLE_SITE,
     googleBot: {
-      index: true,
-      follow: true,
+      index: IS_INDEXABLE_SITE,
+      follow: IS_INDEXABLE_SITE,
       'max-image-preview': 'large',
       'max-snippet': -1,
       'max-video-preview': -1,
@@ -59,7 +63,7 @@ export const metadata: Metadata = {
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
       'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
-    url: 'https://toolvines.com',
+    url: SITE_URL,
     siteName: 'ToolVines',
     type: 'website',
     images: [
@@ -112,8 +116,8 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'ToolVines',
-    url: 'https://toolvines.com',
-    logo: 'https://toolvines.com/logo.png',
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
     sameAs: [],
   }
 
@@ -121,10 +125,10 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'ToolVines',
-    url: 'https://toolvines.com',
+    url: SITE_URL,
     potentialAction: {
       '@type': 'SearchAction',
-      target: 'https://toolvines.com/tools?query={search_term_string}',
+      target: `${SITE_URL}/tools?query={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   }
@@ -135,7 +139,7 @@ export default function RootLayout({
     name: 'ToolVines',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
-    url: 'https://toolvines.com',
+    url: SITE_URL,
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -154,11 +158,11 @@ export default function RootLayout({
           {children}
           <Footer />
         </NavigationProgressProvider>
-        {process.env.NODE_ENV === 'production' && GA_MEASUREMENT_ID ? (
+        {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
         ) : null}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-        {process.env.NODE_ENV === 'production' && <SpeedInsights />}
+        {IS_INDEXABLE_SITE && <Analytics />}
+        {IS_INDEXABLE_SITE && <SpeedInsights />}
       </body>
     </html>
   )

@@ -554,15 +554,21 @@ Quality job (pull_request + push):
 - build
 - seo-render-smoke
 
-Deploy job (push to main/dev only, after quality passes):
-- Vercel pull
-- Vercel build
-- Vercel deploy prebuilt
+Deployment source:
+- Vercel Git Integration
 
-Required secrets for deploy job:
-- VERCEL_TOKEN
-- VERCEL_ORG_ID
-- VERCEL_PROJECT_ID
+Current workflow role:
+- GitHub Actions runs quality checks on pull_request to main/dev
+- Vercel deploys main to production
+- Vercel deploys dev to preview
+
+Current secret requirement:
+- No Vercel deployment secrets are required by the active GitHub Actions workflow
+
+Preview domain option:
+- If using a stable preview branch domain like dev.toolvines.com, set Preview env vars NEXT_PUBLIC_APP_URL and APP_URL to that domain in Vercel.
+- The application will only use that stable preview domain when VERCEL_GIT_COMMIT_REF is dev.
+- Other preview branches fall back to VERCEL_BRANCH_URL or VERCEL_URL.
 
 ## 16) Build Architecture
 
