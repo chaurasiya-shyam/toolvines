@@ -348,9 +348,132 @@ function generateLandAliases(): ToolIntentAlias[] {
   return list;
 }
 
+function generateFinanceAliases(): ToolIntentAlias[] {
+  const list: ToolIntentAlias[] = [];
+
+  // Emi & Loan Eligibility
+  list.push(
+    {
+      slug: 'home-loan-emi-calculator',
+      canonicalToolId: 'emi-calculator',
+      title: 'Home Loan EMI Calculator',
+      description: 'Calculate monthly home loan EMIs, interest breakdowns, and view your complete repayment schedule.',
+      query: { type: 'home' },
+    },
+    {
+      slug: 'car-loan-emi-calculator',
+      canonicalToolId: 'emi-calculator',
+      title: 'Car Loan EMI Calculator',
+      description: 'Estimate monthly car loan payments, down payment adjustments, and total interest cost.',
+      query: { type: 'car' },
+    },
+    {
+      slug: 'personal-loan-emi-calculator',
+      canonicalToolId: 'emi-calculator',
+      title: 'Personal Loan EMI Calculator',
+      description: 'Check personal loan monthly payments and principal/interest splits instantly.',
+      query: { type: 'personal' },
+    }
+  );
+
+  // SIP / SWP / FD / RD
+  const investments = [
+    ['sip-calculator', 'sip-calculator', 'SIP', 'mutual fund systematic investment plans'],
+    ['mutual-fund-sip-calculator', 'sip-calculator', 'Mutual Fund SIP', 'SIP wealth growth'],
+    ['lump-sum-calculator', 'sip-calculator', 'Lumpsum Investment', 'one-time investment returns'],
+    ['swp-calculator', 'swp-calculator', 'SWP', 'systematic mutual fund withdrawals'],
+    ['fd-calculator', 'fd-calculator', 'Fixed Deposit', 'FD interest maturity proceeds'],
+    ['rd-calculator', 'rd-calculator', 'Recurring Deposit', 'monthly RD compound savings'],
+  ];
+  for (const [slug, id, title, desc] of investments) {
+    list.push({
+      slug,
+      canonicalToolId: id,
+      title: `${title} Calculator`,
+      description: `Calculate estimated future returns for your ${desc} with compounding schedules.`,
+      query: { tool: slug },
+    });
+  }
+
+  // CAGR, Inflation, Compound Interest
+  list.push(
+    {
+      slug: 'compound-interest-calculator',
+      canonicalToolId: 'compound-interest-calculator',
+      title: 'Compound Interest Calculator',
+      description: 'Calculate compound interest on principal savings with monthly or yearly contribution additions.',
+      query: { compounding: 'compound' },
+    },
+    {
+      slug: 'simple-interest-calculator',
+      canonicalToolId: 'compound-interest-calculator',
+      title: 'Simple Interest Calculator',
+      description: 'Calculate simple interest earnings on principal deposits without compounding additions.',
+      query: { compounding: 'simple' },
+    },
+    {
+      slug: 'cagr-calculator',
+      canonicalToolId: 'cagr-calculator',
+      title: 'CAGR Calculator',
+      description: 'Calculate Compound Annual Growth Rate for multi-year stock or business investments.',
+    },
+    {
+      slug: 'inflation-calculator',
+      canonicalToolId: 'inflation-calculator',
+      title: 'Inflation Calculator',
+      description: 'Estimate purchasing power decay and future value targets based on average annual inflation rates.',
+    }
+  );
+
+  // GST & Business calculators
+  list.push(
+    {
+      slug: 'gst-calculator',
+      canonicalToolId: 'gst-calculator',
+      title: 'GST Calculator',
+      description: 'Add or extract GST tax rates (5%, 12%, 18%, 28%) from gross/net product prices.',
+      query: { country: 'in' },
+    },
+    {
+      slug: 'vat-calculator',
+      canonicalToolId: 'gst-calculator',
+      title: 'VAT Calculator',
+      description: 'Add or subtract Value Added Tax (VAT) brackets from item prices.',
+      query: { country: 'global' },
+    },
+    {
+      slug: 'salary-calculator',
+      canonicalToolId: 'salary-calculator',
+      title: 'Salary Calculator',
+      description: 'Convert annual wage into monthly take-home, weekly payout, and hourly salary rates.',
+    },
+    {
+      slug: 'income-tax-calculator',
+      canonicalToolId: 'tax-calculator',
+      title: 'Income Tax Calculator',
+      description: 'Estimate progressive income tax liability, slab adjustments, and net taxable salary.',
+    },
+    {
+      slug: 'margin-calculator',
+      canonicalToolId: 'margin-calculator',
+      title: 'Margin Calculator',
+      description: 'Calculate gross profit margin percentage, markup percentage, cost base, and target revenue.',
+    },
+    {
+      slug: 'profit-calculator',
+      canonicalToolId: 'profit-calculator',
+      title: 'Profit Calculator',
+      description: 'Calculate gross profit, net profit, cost of goods, and return on investment (ROI).',
+    }
+  );
+
+  return list;
+}
+
 export const toolIntentAliases: ToolIntentAlias[] = [
   ...staticAliases,
   ...generateLandAliases(),
+  ...generateFinanceAliases(),
 ];
 
 const aliasMap = new Map(toolIntentAliases.map((alias) => [alias.slug, alias]));

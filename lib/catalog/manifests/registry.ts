@@ -80,6 +80,20 @@ import { propertyConstructionCalculatorsManifest } from '@/lib/catalog/manifests
 import { surveyGisToolsManifest } from '@/lib/catalog/manifests/survey-gis-tools.manifest';
 import { governmentRevenueToolsManifest } from '@/lib/catalog/manifests/government-revenue-tools.manifest';
 import { professionalConstructionCalculatorManifest } from '@/lib/catalog/manifests/professional-construction-calculator.manifest';
+import { emiCalculatorManifest } from '@/lib/catalog/manifests/emi-calculator.manifest';
+import { loanEligibilityCalculatorManifest } from '@/lib/catalog/manifests/loan-eligibility-calculator.manifest';
+import { sipCalculatorManifest } from '@/lib/catalog/manifests/sip-calculator.manifest';
+import { swpCalculatorManifest } from '@/lib/catalog/manifests/swp-calculator.manifest';
+import { fdCalculatorManifest } from '@/lib/catalog/manifests/fd-calculator.manifest';
+import { rdCalculatorManifest } from '@/lib/catalog/manifests/rd-calculator.manifest';
+import { cagrCalculatorManifest } from '@/lib/catalog/manifests/cagr-calculator.manifest';
+import { inflationCalculatorManifest } from '@/lib/catalog/manifests/inflation-calculator.manifest';
+import { compoundInterestCalculatorManifest } from '@/lib/catalog/manifests/compound-interest-calculator.manifest';
+import { gstCalculatorManifest } from '@/lib/catalog/manifests/gst-calculator.manifest';
+import { salaryCalculatorManifest } from '@/lib/catalog/manifests/salary-calculator.manifest';
+import { taxCalculatorManifest } from '@/lib/catalog/manifests/tax-calculator.manifest';
+import { marginCalculatorManifest } from '@/lib/catalog/manifests/margin-calculator.manifest';
+import { profitCalculatorManifest } from '@/lib/catalog/manifests/profit-calculator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -177,6 +191,20 @@ const manifests: ToolManifest[] = [
   surveyGisToolsManifest,
   governmentRevenueToolsManifest,
   professionalConstructionCalculatorManifest,
+  emiCalculatorManifest,
+  loanEligibilityCalculatorManifest,
+  sipCalculatorManifest,
+  swpCalculatorManifest,
+  fdCalculatorManifest,
+  rdCalculatorManifest,
+  cagrCalculatorManifest,
+  inflationCalculatorManifest,
+  compoundInterestCalculatorManifest,
+  gstCalculatorManifest,
+  salaryCalculatorManifest,
+  taxCalculatorManifest,
+  marginCalculatorManifest,
+  profitCalculatorManifest,
 ];
 
 validateManifestRegistryOrThrow(manifests);
