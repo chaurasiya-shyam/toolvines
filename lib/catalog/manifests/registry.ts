@@ -1,4 +1,4 @@
-import type { ToolManifest } from '@/lib/catalog/types';
+﻿import type { ToolManifest } from '@/lib/catalog/types';
 import { ageCalculatorManifest } from '@/lib/catalog/manifests/age-calculator.manifest';
 import { aiParagraphRewriterManifest } from '@/lib/catalog/manifests/ai-paragraph-rewriter.manifest';
 import { aiTextSummarizerManifest } from '@/lib/catalog/manifests/ai-text-summarizer.manifest';
@@ -100,6 +100,26 @@ import { payrollBenefitsCalculatorManifest } from '@/lib/catalog/manifests/payro
 import { retirementSwitchCalculatorManifest } from '@/lib/catalog/manifests/retirement-switch-calculator.manifest';
 import { freelancerBusinessTaxCalculatorManifest } from '@/lib/catalog/manifests/freelancer-business-tax-calculator.manifest';
 import { advancedWealthCalculatorManifest } from '@/lib/catalog/manifests/advanced-wealth-calculator.manifest';
+import { calorieCalculatorManifest } from '@/lib/catalog/manifests/calorie-calculator.manifest';
+import { bmrCalculatorManifest } from '@/lib/catalog/manifests/bmr-calculator.manifest';
+import { bodyFatCalculatorManifest } from '@/lib/catalog/manifests/body-fat-calculator.manifest';
+import { idealWeightCalculatorManifest } from '@/lib/catalog/manifests/ideal-weight-calculator.manifest';
+import { pregnancyDueDateCalculatorManifest } from '@/lib/catalog/manifests/pregnancy-due-date-calculator.manifest';
+import { ovulationCalculatorManifest } from '@/lib/catalog/manifests/ovulation-calculator.manifest';
+import { waterIntakeCalculatorManifest } from '@/lib/catalog/manifests/water-intake-calculator.manifest';
+import { gpaCalculatorManifest } from '@/lib/catalog/manifests/gpa-calculator.manifest';
+import { cgpaCalculatorManifest } from '@/lib/catalog/manifests/cgpa-calculator.manifest';
+import { percentageCalculatorManifest } from '@/lib/catalog/manifests/percentage-calculator.manifest';
+import { gradeCalculatorManifest } from '@/lib/catalog/manifests/grade-calculator.manifest';
+import { attendanceCalculatorManifest } from '@/lib/catalog/manifests/attendance-calculator.manifest';
+import { youtubeMoneyCalculatorManifest } from '@/lib/catalog/manifests/youtube-money-calculator.manifest';
+import { electricityBillCalculatorManifest } from '@/lib/catalog/manifests/electricity-bill-calculator.manifest';
+import { solarRoiCalculatorManifest } from '@/lib/catalog/manifests/solar-roi-calculator.manifest';
+import { fuelCostCalculatorManifest } from '@/lib/catalog/manifests/fuel-cost-calculator.manifest';
+import { startupRunwayCalculatorManifest } from '@/lib/catalog/manifests/startup-runway-calculator.manifest';
+import { cacLtvCalculatorManifest } from '@/lib/catalog/manifests/cac-ltv-calculator.manifest';
+import { saasPricingCalculatorManifest } from '@/lib/catalog/manifests/saas-pricing-calculator.manifest';
+import { businessValuationCalculatorManifest } from '@/lib/catalog/manifests/business-valuation-calculator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -217,8 +237,27 @@ const manifests: ToolManifest[] = [
   retirementSwitchCalculatorManifest,
   freelancerBusinessTaxCalculatorManifest,
   advancedWealthCalculatorManifest,
+  calorieCalculatorManifest,
+  bmrCalculatorManifest,
+  bodyFatCalculatorManifest,
+  idealWeightCalculatorManifest,
+  pregnancyDueDateCalculatorManifest,
+  ovulationCalculatorManifest,
+  waterIntakeCalculatorManifest,
+  gpaCalculatorManifest,
+  cgpaCalculatorManifest,
+  percentageCalculatorManifest,
+  gradeCalculatorManifest,
+  attendanceCalculatorManifest,
+  youtubeMoneyCalculatorManifest,
+  electricityBillCalculatorManifest,
+  solarRoiCalculatorManifest,
+  fuelCostCalculatorManifest,
+  startupRunwayCalculatorManifest,
+  cacLtvCalculatorManifest,
+  saasPricingCalculatorManifest,
+  businessValuationCalculatorManifest,
 ];
-
 validateManifestRegistryOrThrow(manifests);
 
 export const registeredToolManifestIds = manifests.map((manifest) => manifest.toolId);
