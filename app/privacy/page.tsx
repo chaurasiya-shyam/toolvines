@@ -1,17 +1,20 @@
 import type { Metadata } from 'next';
+import { getSiteUrl } from '@/lib/site-url';
+
+const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
     'Read the ToolVines Privacy Policy to understand how privacy-first processing, analytics, cookies, and data protection are handled.',
   alternates: {
-    canonical: 'https://toolvines.com/privacy',
+    canonical: `${SITE_URL}/privacy`,
   },
   openGraph: {
     title: 'Privacy Policy | ToolVines',
     description:
       'Learn how ToolVines protects your privacy with on-device workflows and limited data collection.',
-    url: 'https://toolvines.com/privacy',
+    url: `${SITE_URL}/privacy`,
     siteName: 'ToolVines',
     type: 'article',
     images: [

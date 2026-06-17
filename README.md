@@ -54,9 +54,11 @@ Configured workflow:
 
 Behavior:
 
-1. CI runs on pull_request and push to main.
-2. CI executes typecheck, lint, and production build.
-3. CD deploys to Vercel on push to main only after quality checks pass.
+1. CI runs on pull_request to main and dev.
+2. CI executes typecheck, lint, validation, audits, and production build checks.
+3. Vercel Git Integration handles deployments.
+4. main deploys to production.
+5. dev deploys to preview.
 
 ## Required Environment Variables
 
@@ -65,7 +67,25 @@ Production application:
 - NEXT_PUBLIC_APP_URL=https://toolvines.com
 - APP_URL=https://toolvines.com
 
-GitHub Actions deployment secrets:
+Preview application for stable dev domain:
+
+- NEXT_PUBLIC_APP_URL=https://dev.toolvines.com
+- APP_URL=https://dev.toolvines.com
+
+Optional preview behavior without a stable dev domain:
+
+- Leave NEXT_PUBLIC_APP_URL and APP_URL unset for Preview so the app falls back to Vercel branch/deployment URLs.
+
+Branch behavior:
+
+- The stable preview domain is used only when the Vercel git branch is dev.
+- Any other preview branch falls back to its own Vercel preview URL automatically.
+
+GitHub Actions secrets:
+
+- No Vercel deployment secrets are required for the current workflow.
+
+Optional legacy/manual deploy secrets:
 
 - VERCEL_TOKEN
 - VERCEL_ORG_ID
@@ -128,8 +148,16 @@ Confirm in Vercel Project Settings:
 
 - NEXT_PUBLIC_APP_URL is set to https://toolvines.com
 - APP_URL is set to https://toolvines.com
+- Production branch is main
 - automatic deployments are enabled for main
 - connected custom domain is marked valid
+
+Confirm in Vercel Preview settings if using a stable dev domain:
+
+- NEXT_PUBLIC_APP_URL is set to https://dev.toolvines.com
+- APP_URL is set to https://dev.toolvines.com
+- dev.toolvines.com is assigned to the dev branch
+- other preview branches continue using their Vercel-generated preview URLs
 
 ### 3. Route and SEO Verification
 
