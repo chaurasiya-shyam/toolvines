@@ -60,7 +60,7 @@ test.describe('Monaco-Based Tools E2E', () => {
     await formatBtn.click();
 
     // 3. Verify formatted output inside second editor/textarea
-    const output = await getEditorContent(page, 1);
+    const output = (await getEditorContent(page, 1)).replace(/\r\n/g, '\n');
     expect(output).toContain('"a": 1');
     expect(output).toContain('"b": [\n    2,\n    3\n  ]');
   });

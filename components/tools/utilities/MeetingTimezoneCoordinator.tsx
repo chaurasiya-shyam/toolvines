@@ -1,0 +1,482 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+
+interface TeamMember {
+  id: string;
+  name: string;
+  tz: string;
+  flag: string;
+}
+
+const DEFAULT_MEMBERS: TeamMember[] = [
+  { id: '1', name: 'My Time', tz: 'America/New_York', flag: '🇺🇸' },
+  { id: '2', name: 'London Office', tz: 'Europe/London', flag: '🇬🇧' },
+  { id: '3', name: 'Mumbai Team', tz: 'Asia/Kolkata', flag: '🇮🇳' },
+  { id: '4', name: 'Tokyo Partner', tz: 'Asia/Tokyo', flag: '🇯🇵' },
+];
+
+function getFlag(tz: string): string {
+  if (tz.includes('New_York') || tz.includes('Los_Angeles')) return '🇺🇸';
+  if (tz.includes('London')) return '🇬🇧';
+  if (tz.includes('Kolkata')) return '🇮🇳';
+  if (tz.includes('Tokyo')) return '🇯🇵';
+  if (tz.includes('Paris') || tz.includes('Berlin')) return '🇪🇺';
+  if (tz.includes('Sydney')) return '🇦🇺';
+  if (tz.includes('Singapore')) return '🇸🇬';
+  if (tz.includes('Dubai')) return '🇦🇪';
+  return '🌐';
+}
+
+const formatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getFormatter(tz: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const keys = Object.keys(options).sort();
+  const optionsKey = keys.map((k) => `${k}:${(options as any)[k]}`).join(',');
+  const cacheKey = `${tz}|${optionsKey}`;
+  
+  let formatter = formatterCache.get(cacheKey);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      ...options,
+    });
+    formatterCache.set(cacheKey, formatter);
+  }
+  return formatter;
+}
+
+// Helper to get offset of a timezone in minutes on a specific UTC date
+function getTimezoneOffset(tz: string, date: Date): number {
+  try {
+    const formatter = getFormatter(tz, {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false,
+    });
+    
+    const parts = formatter.formatToParts(date);
+    const getVal = (type: string) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
+    
+    const year = getVal('year');
+    const month = getVal('month');
+    const day = getVal('day');
+    let hour = getVal('hour');
+    const minute = getVal('minute');
+    
+    if (hour === 24) hour = 0;
+    
+    const localUtc = Date.UTC(year, month - 1, day, hour, minute);
+    const actualUtc = Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      date.getUTCHours(),
+      date.getUTCMinutes()
+    );
+    
+    return Math.round((localUtc - actualUtc) / 60000);
+  } catch {
+    return 0;
+  }
+}
+
+// Convert a base timezone's hour (0-23) to a target timezone's local hour and time labels
+function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: number): {
+  hour: number;
+  label: string;
+  dateLabel: string;
+} {
+  const now = new Date();
+  try {
+    const formatter = getFormatter(baseTz, {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    });
+    const parts = formatter.formatToParts(now);
+    const year = parseInt(parts.find((p) => p.type === 'year')?.value || '0', 10);
+    const month = parseInt(parts.find((p) => p.type === 'month')?.value || '0', 10);
+    const day = parseInt(parts.find((p) => p.type === 'day')?.value || '0', 10);
+    
+    const tempDate = new Date(Date.UTC(year, month - 1, day, baseHour, 0));
+    const offset = getTimezoneOffset(baseTz, tempDate);
+    const targetUtc = new Date(tempDate.getTime() - offset * 60000);
+    
+    const targetHour = parseInt(
+      getFormatter(targetTz, { hour: 'numeric', hour12: false }).format(targetUtc),
+      10
+    ) % 24;
+    
+    const targetTimeLabel = getFormatter(targetTz, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(targetUtc);
+    
+    const targetDateLabel = getFormatter(targetTz, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    }).format(targetUtc);
+    
+    return {
+      hour: targetHour,
+      label: targetTimeLabel,
+      dateLabel: targetDateLabel,
+    };
+  } catch {
+    return { hour: baseHour, label: `${baseHour}:00`, dateLabel: '' };
+  }
+}
+
+function getHourStatus(hour: number): 'work' | 'awake' | 'sleep' {
+  if (hour >= 8 && hour < 17) return 'work'; // 8 AM - 5 PM
+  if (hour >= 6 && hour < 22) return 'awake'; // 6 AM - 10 PM
+  return 'sleep';
+}
+
+function getStatusColorClass(status: 'work' | 'awake' | 'sleep', isSelected: boolean) {
+  if (status === 'work') {
+    return isSelected ? 'bg-emerald-500 text-white font-bold' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200';
+  }
+  if (status === 'awake') {
+    return isSelected ? 'bg-amber-500 text-white font-bold' : 'bg-amber-100 text-amber-800 hover:bg-amber-200';
+  }
+  return isSelected ? 'bg-rose-500 text-white font-bold' : 'bg-rose-100 text-rose-800 hover:bg-rose-200';
+}
+
+function getNextId(): string {
+  return `member-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+}
+
+export default function MeetingTimezoneCoordinator() {
+  const [baseTz, setBaseTz] = useState(() => {
+    if (typeof window === 'undefined') return 'America/New_York';
+    const savedBase = localStorage.getItem('tv_meeting_tz_base');
+    if (savedBase) return savedBase;
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+    } catch {
+      return 'America/New_York';
+    }
+  });
+  const [selectedHour, setSelectedHour] = useState(14); // Default to 2 PM
+  const [members, setMembers] = useState<TeamMember[]>(() => {
+    if (typeof window === 'undefined') return DEFAULT_MEMBERS;
+    const saved = localStorage.getItem('tv_meeting_tz_members');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {}
+    }
+    
+    try {
+      const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (localTz) {
+        return [
+          { id: 'local', name: 'My Time (Local)', tz: localTz, flag: getFlag(localTz) },
+          ...DEFAULT_MEMBERS.filter((m) => m.tz !== localTz).slice(0, 3),
+        ].map((m, idx) => ({ ...m, id: String(idx + 1) }));
+      }
+    } catch {}
+    return DEFAULT_MEMBERS;
+  });
+  const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberTz, setNewMemberTz] = useState('Europe/London');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showAddMenu, setShowAddMenu] = useState(false);
+
+  const saveMembers = (updated: TeamMember[]) => {
+    setMembers(updated);
+    localStorage.setItem('tv_meeting_tz_members', JSON.stringify(updated));
+  };
+
+  const handleBaseTzChange = (tz: string) => {
+    setBaseTz(tz);
+    localStorage.setItem('tv_meeting_tz_base', tz);
+  };
+
+  // Supported timezones list
+  const allTimezones = useMemo(() => {
+    try {
+      return Intl.supportedValuesOf('timeZone');
+    } catch {
+      return [
+        'UTC', 'America/New_York', 'America/Los_Angeles', 'America/Chicago', 
+        'Europe/London', 'Europe/Paris', 'Europe/Berlin', 
+        'Asia/Tokyo', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Dubai',
+        'Australia/Sydney', 'Pacific/Auckland'
+      ];
+    }
+  }, []);
+
+  const filteredTimezones = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    const lower = searchQuery.toLowerCase();
+    return allTimezones.filter((tz) => tz.toLowerCase().includes(lower)).slice(0, 8);
+  }, [searchQuery, allTimezones]);
+
+  const handleAddMember = (tz: string) => {
+    const label = tz.split('/').pop()?.replace(/_/g, ' ') || tz;
+    const name = newMemberName.trim() || label;
+    const updated = [
+      ...members,
+      {
+        id: getNextId(),
+        name,
+        tz,
+        flag: getFlag(tz),
+      },
+    ];
+    saveMembers(updated);
+    setNewMemberName('');
+    setSearchQuery('');
+    setShowAddMenu(false);
+  };
+
+  const handleRemoveMember = (id: string) => {
+    const updated = members.filter((m) => m.id !== id);
+    saveMembers(updated);
+  };
+
+  // Build the copy text summary of the proposed meeting
+  const copyText = useMemo(() => {
+    const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, selectedHour);
+    let summary = `📅 Proposed Meeting Schedule\n---------------------------------\n`;
+    summary += `Organizer Zone (${baseTz}):\n  ${baseDetails.label} (${baseDetails.dateLabel})\n\n`;
+    summary += `Participant Times:\n`;
+    
+    members.forEach((m) => {
+      const target = getTargetTimeForBaseHour(baseTz, m.tz, selectedHour);
+      summary += `  • ${m.name} (${m.tz}): ${target.label} (${target.dateLabel})\n`;
+    });
+    
+    return summary;
+  }, [baseTz, selectedHour, members]);
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        
+        {/* Top Coordinator Config */}
+        <div className="grid gap-4 sm:grid-cols-2 border-b border-slate-100 pb-5">
+          <div>
+            <label className="tv-label" htmlFor="meeting-base-tz">Your Base Timezone</label>
+            <select
+              id="meeting-base-tz"
+              value={baseTz}
+              onChange={(e) => handleBaseTzChange(e.target.value)}
+              className="tv-input"
+            >
+              {allTimezones.map((tz) => (
+                <option key={tz} value={tz}>{tz}</option>
+              ))}
+            </select>
+          </div>
+          
+          <div className="flex flex-col justify-end">
+            <div className="flex items-center justify-between mb-1">
+              <label className="tv-label mb-0" htmlFor="meeting-time-slider">
+                Meeting Time: <span className="font-mono text-indigo-600 font-bold">
+                  {selectedHour === 0 ? '12:00 AM' : selectedHour === 12 ? '12:00 PM' : selectedHour > 12 ? `${selectedHour - 12}:00 PM` : `${selectedHour}:00 AM`}
+                </span>
+              </label>
+            </div>
+            <input
+              id="meeting-time-slider"
+              type="range"
+              min="0"
+              max="23"
+              value={selectedHour}
+              onChange={(e) => setSelectedHour(parseInt(e.target.value, 10))}
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-indigo-600"
+            />
+            <div className="mt-1 flex justify-between text-[10px] text-slate-400 font-mono">
+              <span>Mid</span>
+              <span>6 AM</span>
+              <span>Noon</span>
+              <span>6 PM</span>
+              <span>11 PM</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Add Team Member Section */}
+        <div className="my-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
+          <p className="mb-2 text-xs font-semibold text-slate-700">Add Team Member / Location</p>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              placeholder="Member Name (e.g. London Office)"
+              value={newMemberName}
+              onChange={(e) => setNewMemberName(e.target.value)}
+              className="tv-input max-w-xs bg-white"
+            />
+            <div className="relative flex-1 min-w-[200px]">
+              <input
+                type="text"
+                placeholder="Search timezone (e.g. Tokyo, London)..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowAddMenu(true);
+                }}
+                onFocus={() => setShowAddMenu(true)}
+                className="tv-input bg-white"
+              />
+              {showAddMenu && filteredTimezones.length > 0 && (
+                <div className="absolute left-0 right-0 z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                  {filteredTimezones.map((tz) => (
+                    <button
+                      key={tz}
+                      type="button"
+                      onClick={() => handleAddMember(tz)}
+                      className="w-full px-3 py-2 text-left text-xs hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                    >
+                      {tz}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Time Coordinator Matrix View */}
+        <div className="space-y-4 overflow-x-auto">
+          <div className="min-w-[760px] space-y-4">
+            
+            {/* Header Timeline */}
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-2 text-[10px] font-bold text-slate-400 font-mono">
+              <div className="w-48 text-left">TEAM MEMBER / LOCATION</div>
+              <div className="flex-1 grid grid-cols-24 gap-0.5 text-center">
+                {Array.from({ length: 24 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`py-0.5 rounded ${i === selectedHour ? 'bg-indigo-100 text-indigo-700 font-black' : ''}`}
+                  >
+                    {String(i).padStart(2, '0')}
+                  </span>
+                ))}
+              </div>
+              <div className="w-32 text-right">LOCAL TIME</div>
+            </div>
+
+            {/* List Rows */}
+            {members.length === 0 ? (
+              <div className="py-8 text-center text-slate-400">
+                No team members added. Add locations above to coordinate hours.
+              </div>
+            ) : (
+              members.map((member) => {
+                const currentMeeting = getTargetTimeForBaseHour(baseTz, member.tz, selectedHour);
+                return (
+                  <div key={member.id} className="group flex items-center gap-3 py-1.5 transition-all">
+                    
+                    {/* Member Details */}
+                    <div className="w-48 flex items-center justify-between pr-2">
+                      <div className="truncate">
+                        <p className="text-xs font-semibold text-slate-700 truncate" title={member.name}>
+                          {member.flag} {member.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400 truncate" title={member.tz}>
+                          {member.tz.split('/').pop()?.replace(/_/g, ' ')}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => handleRemoveMember(member.id)}
+                        className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 text-xs px-1"
+                        title="Remove member"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {/* 24h block list */}
+                    <div className="flex-1 grid grid-cols-24 gap-0.5 h-6">
+                      {Array.from({ length: 24 }).map((_, i) => {
+                        const cellInfo = getTargetTimeForBaseHour(baseTz, member.tz, i);
+                        const status = getHourStatus(cellInfo.hour);
+                        return (
+                          <div
+                            key={i}
+                            className={`rounded-sm flex items-center justify-center text-[9px] transition-all cursor-pointer ${getStatusColorClass(
+                              status,
+                              i === selectedHour
+                            )}`}
+                            title={`Local time: ${cellInfo.label} (${status.toUpperCase()})`}
+                            onClick={() => setSelectedHour(i)}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    {/* Exact Proposed local meeting time */}
+                    <div className="w-32 text-right font-mono">
+                      <span className="text-xs font-bold text-slate-700 block">
+                        {currentMeeting.label}
+                      </span>
+                      <span className="text-[9px] text-slate-400 block truncate">
+                        {currentMeeting.dateLabel}
+                      </span>
+                    </div>
+
+                  </div>
+                );
+              })
+            )}
+
+          </div>
+        </div>
+
+        {/* Copy/Export meeting props */}
+        {members.length > 0 && (
+          <div className="mt-5 flex justify-between items-center border-t border-slate-100 pt-4">
+            <span className="text-xs text-slate-500">
+              Select any time slot directly in the matrix to compare offsets.
+            </span>
+            <CopyBtn value={copyText} />
+          </div>
+        )}
+
+      </div>
+
+      {/* Legend & Guide */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <h4 className="text-xs font-bold text-slate-700 mb-2">Color Guide</h4>
+          <div className="space-y-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-3.5 w-7 rounded bg-emerald-100 border border-emerald-200" />
+              <span className="text-slate-600"><strong>Work Hours</strong> (8 AM – 5 PM local)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-3.5 w-7 rounded bg-amber-100 border border-amber-200" />
+              <span className="text-slate-600"><strong>Personal/Awake</strong> (6 AM – 8 AM, 5 PM – 10 PM)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-3.5 w-7 rounded bg-rose-100 border border-rose-200" />
+              <span className="text-slate-600"><strong>Sleep Time</strong> (10 PM – 6 AM local)</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex flex-col justify-center">
+          <p className="font-semibold text-slate-600 mb-1">How it works:</p>
+          <ul className="list-disc pl-4 space-y-1">
+            <li>Choose your baseline timezone and drag the slider to your desired meeting hour.</li>
+            <li>Look vertically down the highlighted column to see your team members&apos; status.</li>
+            <li>Copy the schedule proposal to email or Slack invites.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
