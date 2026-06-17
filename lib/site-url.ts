@@ -25,6 +25,10 @@ function withProtocol(value: string) {
 function normalize(value: string) {
   try {
     const parsed = new URL(withProtocol(value));
+    if (!parsed.hostname || parsed.origin === 'null') {
+      return DEFAULT_SITE_URL;
+    }
+
     return parsed.origin;
   } catch {
     return DEFAULT_SITE_URL;

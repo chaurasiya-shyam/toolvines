@@ -20,8 +20,16 @@ const SITE_URL = getSiteUrl()
 const IS_PRIMARY_SITE = SITE_URL === 'https://toolvines.com'
 const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production' && IS_PRIMARY_SITE
 
+function getMetadataBaseUrl(siteUrl: string) {
+  try {
+    return new URL(siteUrl)
+  } catch {
+    return new URL('https://toolvines.com')
+  }
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: getMetadataBaseUrl(SITE_URL),
   title: {
     default: 'ToolVines - Powerful Online Tools for Everyday Work',
     template: '%s | ToolVines',
