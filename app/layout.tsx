@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
@@ -167,7 +168,9 @@ export default function RootLayout({
           <Footer />
         </NavigationProgressProvider>
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
-          <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+          <Suspense fallback={null}>
+            <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+          </Suspense>
         ) : null}
         {IS_INDEXABLE_SITE && <Analytics />}
         {IS_INDEXABLE_SITE && <SpeedInsights />}
