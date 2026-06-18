@@ -220,9 +220,14 @@ export default function DaysCountdownTimer() {
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <CopyBtn value={copyText} />
             {shareUrl && (
-              <ActionBtn variant="secondary" onClick={() => copyLink(shareUrl)}>
-                {linkCopied ? 'Link Copied!' : 'Copy Shareable Link'}
-              </ActionBtn>
+              <>
+                <ActionBtn variant="secondary" onClick={() => copyLink(shareUrl)}>
+                  {linkCopied ? 'Link Copied!' : 'Copy Shareable Link'}
+                </ActionBtn>
+                <span className="sr-only" role="status" aria-live="polite">
+                  {linkCopied ? 'Shareable link copied to clipboard' : ''}
+                </span>
+              </>
             )}
           </div>
         </div>

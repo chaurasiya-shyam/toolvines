@@ -647,7 +647,12 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             placeholder="Paste input JSON here..."
             onFormat={runPrimaryAction}
             onMinify={runPrimaryAction}
-            onCopy={() => output && navigator.clipboard.writeText(output)}
+            onCopy={() => {
+              if (output) {
+                navigator.clipboard.writeText(output);
+                setSuccess('Copied output JSON to clipboard');
+              }
+            }}
             onSearch={() => setActiveTab('search')}
             onTypescript={() => setActiveTab('types')}
             onSchema={() => setActiveTab('schema')}

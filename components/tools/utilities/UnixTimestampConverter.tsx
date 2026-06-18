@@ -64,6 +64,9 @@ export default function UnixTimestampConverter() {
         >
           {copied ? '✓ Copied' : 'Copy'}
         </button>
+        <span className="sr-only" role="status" aria-live="polite">
+          {copied ? 'Current Unix epoch copied to clipboard' : ''}
+        </span>
         <button
           type="button"
           onClick={() => setEpoch(String(liveEpoch))}
