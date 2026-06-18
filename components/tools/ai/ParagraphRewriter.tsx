@@ -11,10 +11,12 @@ export default function ParagraphRewriter({ tool: _tool }: { tool: Tool }) {
       placeholder="Paste the paragraph you want rewritten"
       buttonLabel="Rewrite"
       showToneSelector
-      transform={async (input, tone, apiKey) => {
-        if (apiKey) {
+      transform={async (input, tone, apiKey, options) => {
+        if (options?.hasAiSupport) {
           return await callOpenAi({
-            apiKey,
+            apiKey: apiKey || undefined,
+            model: options.model,
+            temperature: options.temperature,
             systemPrompt: `You are a copywriter. Rewrite the user's paragraph in a ${tone} tone.`,
             userPrompt: input,
             tone,

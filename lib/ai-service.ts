@@ -10,10 +10,11 @@ export interface OpenAiCompletionParams {
   userPrompt: string;
   tone?: string;
   model?: string;
+  temperature?: number;
 }
 
 export async function callOpenAi(params: OpenAiCompletionParams): Promise<string> {
-  const { apiKey, systemPrompt, userPrompt, tone, model = 'gpt-4o-mini' } = params;
+  const { apiKey, systemPrompt, userPrompt, tone, model = 'gpt-4o-mini', temperature = 0.7 } = params;
 
   // If a client API key is provided, execute direct browser-to-OpenAI request
   if (apiKey) {
@@ -31,7 +32,7 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
       body: JSON.stringify({
         model,
         messages,
-        temperature: 0.7,
+        temperature,
       }),
     });
 
