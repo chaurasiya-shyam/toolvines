@@ -3,11 +3,30 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import Link from 'next/link';
 
 type ConversionTab =
   | 'length' | 'weight' | 'volume' | 'speed' | 'pressure'
   | 'energy' | 'power' | 'torque' | 'density' | 'fuel-economy'
   | 'data-storage' | 'frequency' | 'angle' | 'area' | 'currency';
+
+const TAB_ROUTES: Record<ConversionTab, string> = {
+  length: '/tools/length-converter',
+  weight: '/tools/weight-converter',
+  volume: '/tools/volume-converter',
+  speed: '/tools/speed-converter',
+  pressure: '/tools/pressure-converter',
+  energy: '/tools/energy-converter',
+  power: '/tools/power-converter',
+  torque: '/tools/torque-converter',
+  density: '/tools/density-converter',
+  'fuel-economy': '/tools/fuel-economy-converter',
+  'data-storage': '/tools/data-storage-converter',
+  frequency: '/tools/frequency-converter',
+  angle: '/tools/angle-converter',
+  area: '/tools/area-converter',
+  currency: '/tools/currency-converter',
+};
 
 interface Unit {
   label: string;
@@ -158,7 +177,6 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
     if (cleanId === 'frequency') return 'frequency';
     if (cleanId === 'angle') return 'angle';
     if (cleanId === 'area') return 'area';
-    if (cleanId === 'currency') return 'currency';
     return 'length';
   });
 
@@ -273,9 +291,9 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
             ['currency', '💵 Currency'],
           ] as const
         ).map(([tab, label]) => (
-          <button
+          <Link
             key={tab}
-            onClick={() => handleTabChange(tab)}
+            href={TAB_ROUTES[tab]}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'
@@ -283,7 +301,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
             }`}
           >
             {label}
-          </button>
+          </Link>
         ))}
       </div>
 

@@ -2,11 +2,22 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import Link from 'next/link';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 type TabType = 'emi' | 'eligibility';
 
-export default function EmiLoanCalculator() {
-  const [activeTab, setActiveTab] = useState<TabType>('emi');
+const TAB_ROUTES: Record<TabType, string> = {
+  emi: '/tools/emi-calculator',
+  eligibility: '/tools/loan-eligibility-calculator',
+};
+
+export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    if (!tool?.id) return 'eligibility';
+    if (tool.id === 'loan-eligibility-calculator') return 'eligibility';
+    return 'eligibility';
+  });
 
   // EMI Calculator State
   const [loanAmount, setLoanAmount] = useState<number>(5000000); // 50 Lakhs
@@ -119,22 +130,22 @@ export default function EmiLoanCalculator() {
     <div className="space-y-6">
       {/* Tab Controls */}
       <div className="flex rounded-xl bg-slate-100 p-1">
-        <button
-          onClick={() => setActiveTab('emi')}
+        <Link
+          href={TAB_ROUTES['emi']}
           className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
             activeTab === 'emi' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           📊 Loan EMI Calculator
-        </button>
-        <button
-          onClick={() => setActiveTab('eligibility')}
+        </Link>
+        <Link
+          href={TAB_ROUTES['eligibility']}
           className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
             activeTab === 'eligibility' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           🏦 Loan Eligibility Calculator
-        </button>
+        </Link>
       </div>
 
       {activeTab === 'emi' ? (

@@ -6,6 +6,7 @@ const BmiCalculator = dynamic(() => import('@/components/tools/calculators/BmiCa
 
 const HealthFamilyCalculators = dynamic(() => import('@/components/tools/calculators/HealthFamilyCalculators'));
 const EducationCalculators = dynamic(() => import('@/components/tools/calculators/EducationCalculators'));
+const PercentageCalculator = dynamic(() => import('@/components/tools/calculators/PercentageCalculator'));
 const BusinessCreatorCalculators = dynamic(() => import('@/components/tools/calculators/BusinessCreatorCalculators'));
 const PropertyConstructionCalculators = dynamic(() => import('@/components/tools/calculators/PropertyConstructionCalculators'));
 const VehicleEnergyCalculators = dynamic(() => import('@/components/tools/calculators/VehicleEnergyCalculators'));
@@ -27,7 +28,7 @@ export const calculatorToolRenderers: ToolRendererMap = {
   // Hub B: Education & Grade Engine
   'gpa-calculator': (props) => <EducationCalculators {...props} />,
   'cgpa-calculator': (props) => <EducationCalculators {...props} />,
-  'percentage-calculator': (props) => <EducationCalculators {...props} />,
+  'percentage-calculator': () => <PercentageCalculator />,
   'grade-calculator': (props) => <EducationCalculators {...props} />,
   'attendance-calculator': (props) => <EducationCalculators {...props} />,
 

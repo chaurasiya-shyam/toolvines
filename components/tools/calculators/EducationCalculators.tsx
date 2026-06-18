@@ -3,8 +3,17 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import Link from 'next/link';
 
 type EducationTab = 'gpa' | 'cgpa' | 'percentage' | 'grade' | 'attendance';
+
+const TAB_ROUTES: Record<EducationTab, string> = {
+  gpa: '/tools/gpa-calculator',
+  cgpa: '/tools/cgpa-calculator',
+  percentage: '/tools/percentage-calculator',
+  grade: '/tools/grade-calculator',
+  attendance: '/tools/attendance-calculator',
+};
 
 interface GpaRow {
   id: string;
@@ -40,7 +49,6 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     if (!tool?.id) return 'gpa';
     if (tool.id === 'gpa-calculator') return 'gpa';
     if (tool.id === 'cgpa-calculator') return 'cgpa';
-    if (tool.id === 'percentage-calculator') return 'percentage';
     if (tool.id === 'grade-calculator') return 'grade';
     if (tool.id === 'attendance-calculator') return 'attendance';
     return 'gpa';
@@ -251,9 +259,9 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             ['attendance', '🙋 Attendance'],
           ] as const
         ).map(([tab, label]) => (
-          <button
+          <Link
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            href={TAB_ROUTES[tab]}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'
@@ -261,7 +269,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             }`}
           >
             {label}
-          </button>
+          </Link>
         ))}
       </div>
 

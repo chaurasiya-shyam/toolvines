@@ -17,6 +17,7 @@ const FlightJetlagOptimizer = dynamic(() => import('@/components/tools/utilities
 const HijriGregorianConverter = dynamic(() => import('@/components/tools/utilities/HijriGregorianConverter'));
 const DecimalTimeConverter = dynamic(() => import('@/components/tools/utilities/DecimalTimeConverter'));
 const ConversionEngine = dynamic(() => import('@/components/tools/utilities/ConversionEngine'));
+const CurrencyConverter = dynamic(() => import('@/components/tools/utilities/CurrencyConverter'));
 
 export const utilityToolRenderers: ToolRendererMap = {
   'temperature-converter': () => <TemperatureConverter />,
@@ -48,5 +49,5 @@ export const utilityToolRenderers: ToolRendererMap = {
   'frequency-converter': (props) => <ConversionEngine {...props} />,
   'angle-converter': (props) => <ConversionEngine {...props} />,
   'area-converter': (props) => <ConversionEngine {...props} />,
-  'currency-converter': (props) => <ConversionEngine {...props} />,
+  'currency-converter': () => <CurrencyConverter />,
 };

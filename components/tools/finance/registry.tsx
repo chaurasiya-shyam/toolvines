@@ -2,6 +2,9 @@ import dynamic from 'next/dynamic';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const EmiLoanCalculator = dynamic(() => import('@/components/tools/finance/EmiLoanCalculator'));
+const EmiCalculator = dynamic(() => import('@/components/tools/finance/EmiCalculator'));
+const SipCalculator = dynamic(() => import('@/components/tools/finance/SipCalculator'));
+const GstCalculator = dynamic(() => import('@/components/tools/finance/GstCalculator'));
 const InvestmentCalculators = dynamic(() => import('@/components/tools/finance/InvestmentCalculators'));
 const InterestInflationCalculators = dynamic(() => import('@/components/tools/finance/InterestInflationCalculators'));
 const BusinessTaxCalculators = dynamic(() => import('@/components/tools/finance/BusinessTaxCalculators'));
@@ -14,20 +17,20 @@ const FreelancerBusinessTaxCalculator = dynamic(() => import('@/components/tools
 const AdvancedWealthCalculator = dynamic(() => import('@/components/tools/finance/AdvancedWealthCalculator'));
 
 export const financeToolRenderers: ToolRendererMap = {
-  'emi-calculator': () => <EmiLoanCalculator />,
-  'loan-eligibility-calculator': () => <EmiLoanCalculator />,
-  'sip-calculator': () => <InvestmentCalculators />,
-  'swp-calculator': () => <InvestmentCalculators />,
-  'fd-calculator': () => <InvestmentCalculators />,
-  'rd-calculator': () => <InvestmentCalculators />,
+  'emi-calculator': () => <EmiCalculator />,
+  'loan-eligibility-calculator': (props) => <EmiLoanCalculator {...props} />,
+  'sip-calculator': () => <SipCalculator />,
+  'swp-calculator': (props) => <InvestmentCalculators {...props} />,
+  'fd-calculator': (props) => <InvestmentCalculators {...props} />,
+  'rd-calculator': (props) => <InvestmentCalculators {...props} />,
   'cagr-calculator': () => <InterestInflationCalculators />,
   'inflation-calculator': () => <InterestInflationCalculators />,
   'compound-interest-calculator': () => <InterestInflationCalculators />,
-  'gst-calculator': () => <BusinessTaxCalculators />,
-  'salary-calculator': () => <BusinessTaxCalculators />,
-  'tax-calculator': () => <BusinessTaxCalculators />,
-  'margin-calculator': () => <BusinessTaxCalculators />,
-  'profit-calculator': () => <BusinessTaxCalculators />,
+  'gst-calculator': () => <GstCalculator />,
+  'salary-calculator': (props) => <BusinessTaxCalculators {...props} />,
+  'tax-calculator': (props) => <BusinessTaxCalculators {...props} />,
+  'margin-calculator': (props) => <BusinessTaxCalculators {...props} />,
+  'profit-calculator': (props) => <BusinessTaxCalculators {...props} />,
   
   'advanced-salary-calculator': () => <AdvancedSalaryCalculator />,
   'advanced-tax-calculator': () => <AdvancedTaxCalculator />,

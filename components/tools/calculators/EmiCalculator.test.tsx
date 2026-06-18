@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import EmiLoanCalculator from '@/components/tools/finance/EmiLoanCalculator';
+import EmiCalculator from '@/components/tools/finance/EmiCalculator';
 
 defineToolTests({
-  Component: EmiLoanCalculator,
+  Component: EmiCalculator,
   toolId: 'emi-calculator',
 });

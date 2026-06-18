@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ConversionEngine from './ConversionEngine';
+import CurrencyConverter from './CurrencyConverter';
 
 defineToolTests({
-  Component: ConversionEngine,
+  Component: CurrencyConverter,
   toolId: 'currency-converter',
 });

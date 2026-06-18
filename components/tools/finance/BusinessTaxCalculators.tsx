@@ -2,11 +2,28 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import Link from 'next/link';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 type TabType = 'gst' | 'tax' | 'salary' | 'margin' | 'profit';
 
-export default function BusinessTaxCalculators() {
-  const [activeTab, setActiveTab] = useState<TabType>('gst');
+const TAB_ROUTES: Record<TabType, string> = {
+  gst: '/tools/gst-calculator',
+  tax: '/tools/tax-calculator',
+  salary: '/tools/salary-calculator',
+  margin: '/tools/margin-calculator',
+  profit: '/tools/profit-calculator',
+};
+
+export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    if (!tool?.id) return 'tax';
+    if (tool.id === 'salary-calculator') return 'salary';
+    if (tool.id === 'tax-calculator') return 'tax';
+    if (tool.id === 'margin-calculator') return 'margin';
+    if (tool.id === 'profit-calculator') return 'profit';
+    return 'tax';
+  });
 
   // GST State
   const [gstAmount, setGstAmount] = useState<number>(10000); // 10k
@@ -308,15 +325,15 @@ export default function BusinessTaxCalculators() {
       {/* Tab Controls */}
       <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
         {(['gst', 'tax', 'salary', 'margin', 'profit'] as TabType[]).map((tab) => (
-          <button
+          <Link
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            href={TAB_ROUTES[tab]}
             className={`flex-1 min-w-[70px] rounded-lg py-2 text-center text-xs font-bold transition-all uppercase tracking-wider ${
               activeTab === tab ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {tab}
-          </button>
+          </Link>
         ))}
       </div>
 
