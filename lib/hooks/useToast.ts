@@ -2,15 +2,9 @@
 
 import { useContext } from 'react';
 import { ToastContext } from '@/components/ui/ToastProvider';
+import type { ToastItem, ToastVariant } from '@/lib/toast';
 
-export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
-
-export interface ToastItem {
-  id: string;
-  message: string;
-  variant: ToastVariant;
-  duration?: number;
-}
+export type { ToastItem, ToastVariant };
 
 // No-op fallback used when the hook is called outside a ToastProvider
 // (e.g. in unit tests). In production the provider is always present.

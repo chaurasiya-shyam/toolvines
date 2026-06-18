@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { ResponsiveTable } from '@/components/tools/shared/ResponsiveGovernance';
 
 interface ParsedRow {
   line: number;
@@ -124,24 +125,14 @@ export default function BatchTimestampConverter() {
             <CopyBtn value={copyAll} />
           </div>
           <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-100">
-            <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-slate-50">
-                <tr>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-500">#</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-500">Unix</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-500">{format === 'iso' ? 'ISO 8601' : 'Human Readable'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {validRows.map((row) => (
-                  <tr key={row.line} className="border-t border-slate-50 hover:bg-slate-50">
-                    <td className="px-3 py-2 text-slate-400">{row.line}</td>
-                    <td className="px-3 py-2 font-mono text-slate-600">{row.unix}</td>
-                    <td className="px-3 py-2 font-mono text-indigo-600">{format === 'iso' ? row.iso : row.human}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ResponsiveTable
+              headers={['#', 'Unix', format === 'iso' ? 'ISO 8601' : 'Human Readable']}
+              rows={validRows.map((row) => [
+                <span key="line" className="text-slate-400">{row.line}</span>,
+                <span key="unix" className="font-mono text-slate-600">{row.unix}</span>,
+                <span key="human" className="font-mono text-indigo-600">{format === 'iso' ? row.iso : row.human}</span>,
+              ])}
+            />
           </div>
         </div>
       )}

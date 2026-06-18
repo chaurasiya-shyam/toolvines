@@ -1,11 +1,120 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { HelpCircle, ChevronDown, BookOpen, Calculator, Ruler, Compass } from 'lucide-react';
 
-type ShapeType = 'rectangle' | 'triangle' | 'circle' | 'trapezoid' | 'irregular';
+type ShapeType = 'rectangle' | 'triangle' | 'circle' | 'trapezoid' | 'irregular' | 'coordinate';
+
+const calculateCoordinateArea = (coords: { lat: number; lng: number }[]): number => {
+  if (coords.length < 3) return 0;
+  // Central point as origin
+  const avgLat = coords.reduce((sum, c) => sum + c.lat, 0) / coords.length;
+  const latCenterRad = (avgLat * Math.PI) / 180;
+  const R = 6378137; // Earth radius in meters
+  const xys = coords.map((c) => {
+    const latRad = (c.lat * Math.PI) / 180;
+    const lngRad = (c.lng * Math.PI) / 180;
+    return {
+      x: R * lngRad * Math.cos(latCenterRad),
+      y: R * latRad,
+    };
+  });
+  // Shoelace formula
+  let area = 0;
+  const n = xys.length;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    area += xys[i].x * xys[j].y;
+    area -= xys[j].x * xys[i].y;
+  }
+  const areaInSqMeters = Math.abs(area) / 2;
+  return areaInSqMeters * 10.763910416709722; // to square feet
+};
+
+function CoordinatePlot({ coords }: { coords: { lat: number; lng: number }[] }) {
+  if (coords.length < 3) return null;
+  const avgLat = coords.reduce((sum, c) => sum + c.lat, 0) / coords.length;
+  const latCenterRad = (avgLat * Math.PI) / 180;
+  const R = 6378137;
+  const projected = coords.map((c) => {
+    const latRad = (c.lat * Math.PI) / 180;
+    const lngRad = (c.lng * Math.PI) / 180;
+    return {
+      x: R * lngRad * Math.cos(latCenterRad),
+      y: R * latRad,
+    };
+  });
+
+  const xs = projected.map((p) => p.x);
+  const ys = projected.map((p) => p.y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+
+  const w = maxX - minX || 1;
+  const h = maxY - minY || 1;
+
+  const padding = 25;
+  const viewW = 320;
+  const viewH = 220;
+
+  const scale = Math.min((viewW - padding * 2) / w, (viewH - padding * 2) / h);
+  const offsetX = padding + (viewW - padding * 2 - w * scale) / 2 - minX * scale;
+  const offsetY = padding + (viewH - padding * 2 - h * scale) / 2 - minY * scale;
+
+  const pointsString = projected
+    .map((p) => {
+      const sx = p.x * scale + offsetX;
+      const sy = viewH - (p.y * scale + offsetY);
+      return `${sx.toFixed(1)},${sy.toFixed(1)}`;
+    })
+    .join(' ');
+
+  const plotDescription = coords.map((c, i) => `Point ${i + 1} at Latitude ${c.lat.toFixed(4)}, Longitude ${c.lng.toFixed(4)}`).join(', ');
+
+  return (
+    <div className="border border-slate-200/60 rounded-xl bg-white p-2 shadow-xs flex justify-center">
+      <svg
+        width={viewW}
+        height={viewH}
+        className="bg-slate-50/50 rounded-lg"
+        role="img"
+        aria-label={`Visual SVG coordinate polygon diagram showing points: ${plotDescription}`}
+      >
+        <line x1="0" y1="55" x2="320" y2="55" stroke="#f1f5f9" strokeWidth="1" />
+        <line x1="0" y1="110" x2="320" y2="110" stroke="#f1f5f9" strokeWidth="1" />
+        <line x1="0" y1="165" x2="320" y2="165" stroke="#f1f5f9" strokeWidth="1" />
+        <line x1="80" y1="0" x2="80" y2="220" stroke="#f1f5f9" strokeWidth="1" />
+        <line x1="160" y1="0" x2="160" y2="220" stroke="#f1f5f9" strokeWidth="1" />
+        <line x1="240" y1="0" x2="240" y2="220" stroke="#f1f5f9" strokeWidth="1" />
+
+        <polygon
+          points={pointsString}
+          fill="rgba(99, 102, 241, 0.12)"
+          stroke="#4f46e5"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+
+        {projected.map((p, idx) => {
+          const sx = p.x * scale + offsetX;
+          const sy = viewH - (p.y * scale + offsetY);
+          return (
+            <g key={idx}>
+              <circle cx={sx} cy={sy} r="4" fill="#4f46e5" stroke="white" strokeWidth="1.5" />
+              <text x={sx + 6} y={sy - 6} fontSize="9" fontWeight="bold" fill="#64748b" fontFamily="sans-serif">
+                P{idx + 1}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
 
 export default function LandAreaCalculator() {
   const [shape, setShape] = useState<ShapeType>('rectangle');
@@ -35,11 +144,20 @@ export default function LandAreaCalculator() {
   const [sideD, setSideD] = useState('70');
   const [diagonalE, setDiagonalE] = useState('120');
 
+  // Coordinate Polygon points state
+  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number }[]>([
+    { lat: 28.6139, lng: 77.2090 }, // Central Delhi coordinates
+    { lat: 28.6149, lng: 77.2090 },
+    { lat: 28.6149, lng: 77.2100 },
+    { lat: 28.6139, lng: 77.2100 }
+  ]);
+
   // Sync URL search parameters to state on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const qShape = params.get('shape');
     const qUnit = params.get('unit');
+    const qCoords = params.get('coords');
     const qLength = params.get('length');
     const qWidth = params.get('width');
     const qTriBase = params.get('triBase');
@@ -55,11 +173,17 @@ export default function LandAreaCalculator() {
     const qDiagonalE = params.get('diagonalE');
 
     setTimeout(() => {
-      if (qShape && (qShape === 'rectangle' || qShape === 'triangle' || qShape === 'circle' || qShape === 'trapezoid' || qShape === 'irregular')) {
+      if (qShape && (qShape === 'rectangle' || qShape === 'triangle' || qShape === 'circle' || qShape === 'trapezoid' || qShape === 'irregular' || qShape === 'coordinate')) {
         setShape(qShape);
       }
       if (qUnit && (qUnit === 'sqft' || qUnit === 'sqm' || qUnit === 'sqyd' || qUnit === 'acre')) {
         setOutputUnit(qUnit);
+      }
+      if (qCoords) {
+        try {
+          const parsed = JSON.parse(qCoords);
+          if (Array.isArray(parsed)) setCoordinates(parsed);
+        } catch {}
       }
       if (qLength) setLength(qLength);
       if (qWidth) setWidth(qWidth);
@@ -101,11 +225,13 @@ export default function LandAreaCalculator() {
       params.set('sideC', sideC);
       params.set('sideD', sideD);
       params.set('diagonalE', diagonalE);
+    } else if (shape === 'coordinate') {
+      params.set('coords', JSON.stringify(coordinates));
     }
 
     const newRelativePathQuery = window.location.pathname + '?' + params.toString();
     window.history.replaceState(null, '', newRelativePathQuery);
-  }, [shape, outputUnit, length, width, triBase, triHeight, radius, trapBase1, trapBase2, trapHeight, sideA, sideB, sideC, sideD, diagonalE]);
+  }, [shape, outputUnit, length, width, triBase, triHeight, radius, trapBase1, trapBase2, trapHeight, sideA, sideB, sideC, sideD, diagonalE, coordinates]);
 
   // Triangulation helper using Heron's Formula
   const heronArea = (a: number, b: number, c: number): number | null => {
@@ -169,6 +295,17 @@ export default function LandAreaCalculator() {
           areaInSqFt = area1 + area2;
         }
       }
+    } else if (shape === 'coordinate') {
+      if (coordinates.length < 3) {
+        err = 'A polygon requires at least 3 coordinates.';
+      } else {
+        const hasInvalid = coordinates.some(c => isNaN(c.lat) || isNaN(c.lng) || c.lat < -90 || c.lat > 90 || c.lng < -180 || c.lng > 180);
+        if (hasInvalid) {
+          err = 'Please enter valid coordinate parameters (-90 to 90 for Lat, -180 to 180 for Lng).';
+        } else {
+          areaInSqFt = calculateCoordinateArea(coordinates);
+        }
+      }
     }
 
     if (err) return { error: err, sqFt: 0, converted: '0', label: '' };
@@ -194,6 +331,192 @@ export default function LandAreaCalculator() {
     };
   }, [shape, outputUnit, length, width, triBase, triHeight, radius, trapBase1, trapBase2, trapHeight, sideA, sideB, sideC, sideD, diagonalE]);
 
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (shape !== 'irregular' || calculation.error || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const currentCtx = ctx;
+
+    // Get input numbers
+    const a = parseFloat(sideA);
+    const b = parseFloat(sideB);
+    const c = parseFloat(sideC);
+    const d = parseFloat(sideD);
+    const e = parseFloat(diagonalE);
+
+    if (isNaN(a) || isNaN(b) || isNaN(c) || isNaN(d) || isNaN(e) || a <= 0 || b <= 0 || c <= 0 || d <= 0 || e <= 0) return;
+
+    // Verify triangle inequality
+    if (a + b <= e || a + e <= b || b + e <= a || c + d <= e || c + e <= d || d + e <= c) return;
+
+    // Set canvas dimensions
+    const width = 400;
+    const height = 300;
+    canvas.width = width;
+    canvas.height = height;
+
+    // Reconstruct vertices
+    // V0 = (0, 0), V2 = (E, 0)
+    // Triangle 1 (A, B, E): angle alpha at V0
+    const cosAlpha = (a * a + e * e - b * b) / (2 * a * e);
+    const alpha = Math.acos(cosAlpha);
+    const x1 = a * Math.cos(alpha);
+    const y1 = a * Math.sin(alpha); // above diagonal
+
+    // Triangle 2 (C, D, E): angle beta at V0 (sides D, C, E)
+    // D is V0-V3, C is V3-V2, E is V0-V2
+    const cosBeta = (d * d + e * e - c * c) / (2 * d * e);
+    const beta = Math.acos(cosBeta);
+    const x3 = d * Math.cos(beta);
+    const y3 = -d * Math.sin(beta); // below diagonal
+
+    // Points: P0(0, 0), P1(x1, y1), P2(e, 0), P3(x3, y3)
+    const points = [
+      { x: 0, y: 0 },
+      { x: x1, y: y1 },
+      { x: e, y: 0 },
+      { x: x3, y: y3 }
+    ];
+
+    // Bounding Box
+    const xs = points.map(p => p.x);
+    const ys = points.map(p => p.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+
+    const plotW = maxX - minX;
+    const plotH = maxY - minY;
+
+    // Scale & Offset (padding 45px)
+    const padding = 45;
+    const scale = Math.min((width - padding * 2) / plotW, (height - padding * 2) / plotH);
+    const offsetX = padding + (width - padding * 2 - plotW * scale) / 2 - minX * scale;
+    const offsetY = padding + (height - padding * 2 - plotH * scale) / 2 - minY * scale;
+
+    const q = points.map(p => ({
+      x: p.x * scale + offsetX,
+      y: height - (p.y * scale + offsetY) // invert Y for canvas orientation
+    }));
+
+    // Clear canvas
+    currentCtx.clearRect(0, 0, width, height);
+
+    // Draw grid background
+    currentCtx.strokeStyle = '#f8fafc';
+    currentCtx.lineWidth = 1;
+    for (let x = 0; x < width; x += 20) {
+      currentCtx.beginPath();
+      currentCtx.moveTo(x, 0);
+      currentCtx.lineTo(x, height);
+      currentCtx.stroke();
+    }
+    for (let y = 0; y < height; y += 20) {
+      currentCtx.beginPath();
+      currentCtx.moveTo(0, y);
+      currentCtx.lineTo(width, y);
+      currentCtx.stroke();
+    }
+
+    // Draw Triangle 1 (V0 -> V1 -> V2)
+    currentCtx.beginPath();
+    currentCtx.moveTo(q[0].x, q[0].y);
+    currentCtx.lineTo(q[1].x, q[1].y);
+    currentCtx.lineTo(q[2].x, q[2].y);
+    currentCtx.closePath();
+    currentCtx.fillStyle = 'rgba(14, 165, 233, 0.15)'; // sky-500 alpha 0.15
+    currentCtx.fill();
+    currentCtx.strokeStyle = '#0284c7'; // sky-600
+    currentCtx.lineWidth = 2.5;
+    currentCtx.stroke();
+
+    // Draw Triangle 2 (V0 -> V2 -> V3)
+    currentCtx.beginPath();
+    currentCtx.moveTo(q[0].x, q[0].y);
+    currentCtx.lineTo(q[2].x, q[2].y);
+    currentCtx.lineTo(q[3].x, q[3].y);
+    currentCtx.closePath();
+    currentCtx.fillStyle = 'rgba(16, 185, 129, 0.12)'; // emerald-500 alpha 0.12
+    currentCtx.fill();
+    currentCtx.strokeStyle = '#059669'; // emerald-600
+    currentCtx.stroke();
+
+    // Draw Diagonal E (V0 -> V2)
+    currentCtx.beginPath();
+    currentCtx.moveTo(q[0].x, q[0].y);
+    currentCtx.lineTo(q[2].x, q[2].y);
+    currentCtx.strokeStyle = '#6366f1'; // indigo-500
+    currentCtx.lineWidth = 2;
+    currentCtx.setLineDash([4, 4]);
+    currentCtx.stroke();
+    currentCtx.setLineDash([]); // reset
+
+    // Draw Vertex Nodes
+    q.forEach((pt, idx) => {
+      currentCtx.beginPath();
+      currentCtx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+      currentCtx.fillStyle = '#1e293b'; // slate-800
+      currentCtx.fill();
+      currentCtx.strokeStyle = '#ffffff';
+      currentCtx.lineWidth = 1.5;
+      currentCtx.stroke();
+      
+      // Node Labels
+      currentCtx.fillStyle = '#64748b';
+      currentCtx.font = 'bold 10px sans-serif';
+      const offsets = [
+        { x: -12, y: -10 },
+        { x: -3, y: -12 },
+        { x: 10, y: 3 },
+        { x: -3, y: 15 }
+      ];
+      currentCtx.fillText(`P${idx + 1}`, pt.x + offsets[idx].x, pt.y + offsets[idx].y);
+    });
+
+    // Label drawer helper
+    function drawLabel(txt: string, pStart: any, pEnd: any, color: string) {
+      const midX = (pStart.x + pEnd.x) / 2;
+      const midY = (pStart.y + pEnd.y) / 2;
+
+      currentCtx.save();
+      currentCtx.font = 'bold 10px sans-serif';
+      const textWidth = currentCtx.measureText(txt).width;
+
+      // Draw background pill
+      currentCtx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      currentCtx.shadowColor = 'rgba(0, 0, 0, 0.05)';
+      currentCtx.shadowBlur = 4;
+      currentCtx.beginPath();
+      if ((currentCtx as any).roundRect) {
+        (currentCtx as any).roundRect(midX - textWidth / 2 - 4, midY - 7, textWidth + 8, 14, 4);
+      } else {
+        currentCtx.rect(midX - textWidth / 2 - 4, midY - 7, textWidth + 8, 14);
+      }
+      currentCtx.fill();
+      currentCtx.shadowColor = 'transparent'; // reset shadow
+
+      // Draw text
+      currentCtx.fillStyle = color;
+      currentCtx.textAlign = 'center';
+      currentCtx.textBaseline = 'middle';
+      currentCtx.fillText(txt, midX, midY);
+      currentCtx.restore();
+    }
+
+    // Draw Labels on edges
+    drawLabel(`Side A: ${a} ft`, q[0], q[1], '#0284c7');
+    drawLabel(`Side B: ${b} ft`, q[1], q[2], '#0284c7');
+    drawLabel(`Side C: ${c} ft`, q[2], q[3], '#059669');
+    drawLabel(`Side D: ${d} ft`, q[3], q[0], '#059669');
+    drawLabel(`Diag E: ${e} ft`, q[0], q[2], '#4f46e5');
+
+  }, [shape, sideA, sideB, sideC, sideD, diagonalE, calculation.error]);
+
   const copyText = calculation.error
     ? ''
     : `Land Area Calculation (${shape.toUpperCase()} Shape):\nTotal Area = ${calculation.converted} ${calculation.label} (Equivalent to ${calculation.sqFt.toLocaleString(undefined, { maximumFractionDigits: 0 })} sq ft)`;
@@ -201,10 +524,18 @@ export default function LandAreaCalculator() {
   return (
     <div className="space-y-6">
       {/* Shape Tabs */}
-      <div className="flex overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 min-w-full shadow-sm">
-        {(['rectangle', 'triangle', 'circle', 'trapezoid', 'irregular'] as const).map((s) => (
+      <div
+        role="tablist"
+        aria-label="Select plot shape for calculation"
+        className="flex overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 min-w-full shadow-sm"
+      >
+        {(['rectangle', 'triangle', 'circle', 'trapezoid', 'irregular', 'coordinate'] as const).map((s) => (
           <button
             key={s}
+            id={`shape-tab-${s}`}
+            role="tab"
+            aria-selected={shape === s}
+            aria-controls={`shape-panel-${s}`}
             type="button"
             onClick={() => setShape(s)}
             className={`flex-1 py-2.5 px-4 text-xs font-semibold whitespace-nowrap text-center transition-all ${
@@ -216,17 +547,23 @@ export default function LandAreaCalculator() {
             {s === 'circle' && '⭕ Circle'}
             {s === 'trapezoid' && '⏢ Trapezoid'}
             {s === 'irregular' && '🗺️ Irregular Plot'}
+            {s === 'coordinate' && '🛰️ Coordinate Polygon'}
           </button>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Dimension Configurations */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div
+          id={`shape-panel-${shape}`}
+          role="tabpanel"
+          aria-labelledby={`shape-tab-${shape}`}
+          className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
               <Compass className="h-5 w-5 text-indigo-600" />
-              {shape === 'irregular' ? 'Triangulation (Quadrilateral)' : 'Dimension Parameters (Feet)'}
+              {shape === 'irregular' ? 'Triangulation (Quadrilateral)' : shape === 'coordinate' ? 'GPS Corner Coordinates' : 'Dimension Parameters (Feet)'}
             </h3>
             
             <select
@@ -249,7 +586,7 @@ export default function LandAreaCalculator() {
               {/* Length */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="rect-length" className="tv-label font-bold">Length (Feet)</label>
+                  <label id="rect-length-label" htmlFor="rect-length" className="tv-label font-bold">Length (Feet)</label>
                   <span className="text-indigo-600 font-bold">{length} ft</span>
                 </div>
                 <input
@@ -260,15 +597,16 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={length}
                   onChange={(e) => setLength(e.target.value)}
+                  aria-label="Rectangle length slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="rect-length" type="number" value={length} onChange={(e) => setLength(e.target.value)} className="tv-input" min="0" />
+                <input id="rect-length" type="number" value={length} onChange={(e) => setLength(e.target.value)} className="tv-input" min="0" aria-describedby="rect-length-label" />
               </div>
 
               {/* Width */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="rect-width" className="tv-label font-bold">Width (Feet)</label>
+                  <label id="rect-width-label" htmlFor="rect-width" className="tv-label font-bold">Width (Feet)</label>
                   <span className="text-indigo-600 font-bold">{width} ft</span>
                 </div>
                 <input
@@ -279,9 +617,10 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={width}
                   onChange={(e) => setWidth(e.target.value)}
+                  aria-label="Rectangle width slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="rect-width" type="number" value={width} onChange={(e) => setWidth(e.target.value)} className="tv-input" min="0" />
+                <input id="rect-width" type="number" value={width} onChange={(e) => setWidth(e.target.value)} className="tv-input" min="0" aria-describedby="rect-width-label" />
               </div>
             </div>
           )}
@@ -291,7 +630,7 @@ export default function LandAreaCalculator() {
               {/* Triangle Base */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="tri-base" className="tv-label font-bold">Base Length (Feet)</label>
+                  <label id="tri-base-label" htmlFor="tri-base" className="tv-label font-bold">Base Length (Feet)</label>
                   <span className="text-indigo-600 font-bold">{triBase} ft</span>
                 </div>
                 <input
@@ -302,15 +641,16 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={triBase}
                   onChange={(e) => setTriBase(e.target.value)}
+                  aria-label="Triangle base length slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="tri-base" type="number" value={triBase} onChange={(e) => setTriBase(e.target.value)} className="tv-input" min="0" />
+                <input id="tri-base" type="number" value={triBase} onChange={(e) => setTriBase(e.target.value)} className="tv-input" min="0" aria-describedby="tri-base-label" />
               </div>
 
               {/* Triangle Height */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="tri-height" className="tv-label font-bold">Height (Feet)</label>
+                  <label id="tri-height-label" htmlFor="tri-height" className="tv-label font-bold">Height (Feet)</label>
                   <span className="text-indigo-600 font-bold">{triHeight} ft</span>
                 </div>
                 <input
@@ -321,9 +661,10 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={triHeight}
                   onChange={(e) => setTriHeight(e.target.value)}
+                  aria-label="Triangle height slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="tri-height" type="number" value={triHeight} onChange={(e) => setTriHeight(e.target.value)} className="tv-input" min="0" />
+                <input id="tri-height" type="number" value={triHeight} onChange={(e) => setTriHeight(e.target.value)} className="tv-input" min="0" aria-describedby="tri-height-label" />
               </div>
             </div>
           )}
@@ -331,7 +672,7 @@ export default function LandAreaCalculator() {
           {shape === 'circle' && (
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <label htmlFor="circle-radius" className="tv-label font-bold">Radius (Feet)</label>
+                <label id="circle-radius-label" htmlFor="circle-radius" className="tv-label font-bold">Radius (Feet)</label>
                 <span className="text-indigo-600 font-bold">{radius} ft</span>
               </div>
               <input
@@ -342,9 +683,10 @@ export default function LandAreaCalculator() {
                 step="5"
                 value={radius}
                 onChange={(e) => setRadius(e.target.value)}
+                aria-label="Circle radius slider in feet"
                 className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
               />
-              <input id="circle-radius" type="number" value={radius} onChange={(e) => setRadius(e.target.value)} className="tv-input" min="0" />
+              <input id="circle-radius" type="number" value={radius} onChange={(e) => setRadius(e.target.value)} className="tv-input" min="0" aria-describedby="circle-radius-label" />
             </div>
           )}
 
@@ -353,7 +695,7 @@ export default function LandAreaCalculator() {
               {/* parallel base 1 */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="trap-base1" className="tv-label font-bold">Parallel Base 1 (Feet)</label>
+                  <label id="trap-base1-label" htmlFor="trap-base1" className="tv-label font-bold">Parallel Base 1 (Feet)</label>
                   <span className="text-indigo-600 font-bold">{trapBase1} ft</span>
                 </div>
                 <input
@@ -364,15 +706,16 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={trapBase1}
                   onChange={(e) => setTrapBase1(e.target.value)}
+                  aria-label="Trapezoid parallel base 1 slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="trap-base1" type="number" value={trapBase1} onChange={(e) => setTrapBase1(e.target.value)} className="tv-input" min="0" />
+                <input id="trap-base1" type="number" value={trapBase1} onChange={(e) => setTrapBase1(e.target.value)} className="tv-input" min="0" aria-describedby="trap-base1-label" />
               </div>
 
               {/* parallel base 2 */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="trap-base2" className="tv-label font-bold">Parallel Base 2 (Feet)</label>
+                  <label id="trap-base2-label" htmlFor="trap-base2" className="tv-label font-bold">Parallel Base 2 (Feet)</label>
                   <span className="text-indigo-600 font-bold">{trapBase2} ft</span>
                 </div>
                 <input
@@ -383,15 +726,16 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={trapBase2}
                   onChange={(e) => setTrapBase2(e.target.value)}
+                  aria-label="Trapezoid parallel base 2 slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="trap-base2" type="number" value={trapBase2} onChange={(e) => setTrapBase2(e.target.value)} className="tv-input" min="0" />
+                <input id="trap-base2" type="number" value={trapBase2} onChange={(e) => setTrapBase2(e.target.value)} className="tv-input" min="0" aria-describedby="trap-base2-label" />
               </div>
 
               {/* trapezoid height */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <label htmlFor="trap-height" className="tv-label font-bold">Height / Distance (Feet)</label>
+                  <label id="trap-height-label" htmlFor="trap-height" className="tv-label font-bold">Height / Distance (Feet)</label>
                   <span className="text-indigo-600 font-bold">{trapHeight} ft</span>
                 </div>
                 <input
@@ -402,9 +746,10 @@ export default function LandAreaCalculator() {
                   step="5"
                   value={trapHeight}
                   onChange={(e) => setTrapHeight(e.target.value)}
+                  aria-label="Trapezoid height distance slider in feet"
                   className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 />
-                <input id="trap-height" type="number" value={trapHeight} onChange={(e) => setTrapHeight(e.target.value)} className="tv-input" min="0" />
+                <input id="trap-height" type="number" value={trapHeight} onChange={(e) => setTrapHeight(e.target.value)} className="tv-input" min="0" aria-describedby="trap-height-label" />
               </div>
             </div>
           )}
@@ -417,7 +762,7 @@ export default function LandAreaCalculator() {
                 {/* Side A */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] font-bold text-slate-600">
-                    <label htmlFor="side-a">Side A</label>
+                    <label id="side-a-label" htmlFor="side-a">Side A</label>
                     <span className="text-indigo-600">{sideA} ft</span>
                   </div>
                   <input
@@ -427,15 +772,16 @@ export default function LandAreaCalculator() {
                     step="5"
                     value={sideA}
                     onChange={(e) => setSideA(e.target.value)}
+                    aria-label="Side A boundary length slider in feet"
                     className="w-full h-1.5 bg-slate-200 rounded accent-indigo-600 cursor-pointer"
                   />
-                  <input id="side-a" type="number" value={sideA} onChange={(e) => setSideA(e.target.value)} className="tv-input text-xs bg-white" min="0" />
+                  <input id="side-a" type="number" value={sideA} onChange={(e) => setSideA(e.target.value)} className="tv-input text-xs bg-white" min="0" aria-describedby="side-a-label" />
                 </div>
 
                 {/* Side B */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] font-bold text-slate-600">
-                    <label htmlFor="side-b">Side B</label>
+                    <label id="side-b-label" htmlFor="side-b">Side B</label>
                     <span className="text-indigo-600">{sideB} ft</span>
                   </div>
                   <input
@@ -445,15 +791,16 @@ export default function LandAreaCalculator() {
                     step="5"
                     value={sideB}
                     onChange={(e) => setSideB(e.target.value)}
+                    aria-label="Side B boundary length slider in feet"
                     className="w-full h-1.5 bg-slate-200 rounded accent-indigo-600 cursor-pointer"
                   />
-                  <input id="side-b" type="number" value={sideB} onChange={(e) => setSideB(e.target.value)} className="tv-input text-xs bg-white" min="0" />
+                  <input id="side-b" type="number" value={sideB} onChange={(e) => setSideB(e.target.value)} className="tv-input text-xs bg-white" min="0" aria-describedby="side-b-label" />
                 </div>
 
                 {/* Side C */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] font-bold text-slate-600">
-                    <label htmlFor="side-c">Side C</label>
+                    <label id="side-c-label" htmlFor="side-c">Side C</label>
                     <span className="text-indigo-600">{sideC} ft</span>
                   </div>
                   <input
@@ -463,15 +810,16 @@ export default function LandAreaCalculator() {
                     step="5"
                     value={sideC}
                     onChange={(e) => setSideC(e.target.value)}
+                    aria-label="Side C boundary length slider in feet"
                     className="w-full h-1.5 bg-slate-200 rounded accent-indigo-600 cursor-pointer"
                   />
-                  <input id="side-c" type="number" value={sideC} onChange={(e) => setSideC(e.target.value)} className="tv-input text-xs bg-white" min="0" />
+                  <input id="side-c" type="number" value={sideC} onChange={(e) => setSideC(e.target.value)} className="tv-input text-xs bg-white" min="0" aria-describedby="side-c-label" />
                 </div>
 
                 {/* Side D */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] font-bold text-slate-600">
-                    <label htmlFor="side-d">Side D</label>
+                    <label id="side-d-label" htmlFor="side-d">Side D</label>
                     <span className="text-indigo-600">{sideD} ft</span>
                   </div>
                   <input
@@ -481,15 +829,16 @@ export default function LandAreaCalculator() {
                     step="5"
                     value={sideD}
                     onChange={(e) => setSideD(e.target.value)}
+                    aria-label="Side D boundary length slider in feet"
                     className="w-full h-1.5 bg-slate-200 rounded accent-indigo-600 cursor-pointer"
                   />
-                  <input id="side-d" type="number" value={sideD} onChange={(e) => setSideD(e.target.value)} className="tv-input text-xs bg-white" min="0" />
+                  <input id="side-d" type="number" value={sideD} onChange={(e) => setSideD(e.target.value)} className="tv-input text-xs bg-white" min="0" aria-describedby="side-d-label" />
                 </div>
 
                 {/* Diagonal E */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] font-bold text-slate-600">
-                    <label htmlFor="diag-e">Diagonal E (Splits Quad)</label>
+                    <label id="diag-e-label" htmlFor="diag-e">Diagonal E (Splits Quad)</label>
                     <span className="text-indigo-600">{diagonalE} ft</span>
                   </div>
                   <input
@@ -499,9 +848,10 @@ export default function LandAreaCalculator() {
                     step="5"
                     value={diagonalE}
                     onChange={(e) => setDiagonalE(e.target.value)}
+                    aria-label="Diagonal E splitter slider in feet"
                     className="w-full h-1.5 bg-slate-200 rounded accent-indigo-600 cursor-pointer"
                   />
-                  <input id="diag-e" type="number" value={diagonalE} onChange={(e) => setDiagonalE(e.target.value)} className="tv-input text-xs bg-white" min="0" />
+                  <input id="diag-e" type="number" value={diagonalE} onChange={(e) => setDiagonalE(e.target.value)} className="tv-input text-xs bg-white" min="0" aria-describedby="diag-e-label" />
                 </div>
               </div>
               <p className="text-[10px] text-slate-400 leading-normal">
@@ -509,22 +859,122 @@ export default function LandAreaCalculator() {
               </p>
             </div>
           )}
+
+          {shape === 'coordinate' && (
+            <div className="space-y-4">
+              <div className="space-y-3 bg-slate-50 rounded-xl p-4 border border-slate-100">
+                <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">Configure Coordinates (Lat, Lng)</span>
+                
+                <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  {coordinates.map((coord, index) => (
+                    <div key={index} className="flex gap-2 items-center">
+                      <span className="text-xs font-bold text-slate-500 shrink-0 w-6">P{index + 1}</span>
+                      <input
+                        type="number"
+                        step="any"
+                        placeholder="Latitude"
+                        value={coord.lat}
+                        onChange={(e) => {
+                          const next = [...coordinates];
+                          next[index].lat = parseFloat(e.target.value);
+                          setCoordinates(next);
+                        }}
+                        className="tv-input text-xs w-full bg-white h-9"
+                      />
+                      <input
+                        type="number"
+                        step="any"
+                        placeholder="Longitude"
+                        value={coord.lng}
+                        onChange={(e) => {
+                          const next = [...coordinates];
+                          next[index].lng = parseFloat(e.target.value);
+                          setCoordinates(next);
+                        }}
+                        className="tv-input text-xs w-full bg-white h-9"
+                      />
+                      {coordinates.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCoordinates(coordinates.filter((_, idx) => idx !== index));
+                          }}
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition shrink-0"
+                          title="Remove coordinate"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const last = coordinates[coordinates.length - 1] || { lat: 28.6139, lng: 77.2090 };
+                      setCoordinates([...coordinates, { lat: last.lat + 0.0005, lng: last.lng + 0.0005 }]);
+                    }}
+                    className="py-1 px-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-150 text-indigo-700 text-xs font-semibold rounded-lg shadow-xs transition"
+                  >
+                    + Add Vertex Point
+                  </button>
+                </div>
+              </div>
+              <p className="text-[10px] text-slate-400 leading-normal">
+                *The area calculation uses local transverse Mercator projection mapping followed by Shoelace polygon triangulation.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Calculation Result Banner */}
-        <div className="lg:col-span-6 space-y-6">
+        <div className="lg:col-span-6 space-y-6" aria-live="polite">
           {calculation.error ? (
-            <StatusBadge type="error">{calculation.error}</StatusBadge>
+            <div role="alert" className="w-full">
+              <StatusBadge type="error">{calculation.error}</StatusBadge>
+            </div>
           ) : (
-            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6 shadow-sm">
-              <p className="text-[10px] font-black text-teal-600 uppercase tracking-widest">Calculated Area</p>
-              <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                <span className="text-5xl font-black text-teal-700">{calculation.converted}</span>
-                <span className="text-sm font-bold text-teal-600">{calculation.label}</span>
+            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6 shadow-sm space-y-4">
+              <div>
+                <p className="text-[10px] font-black text-teal-600 uppercase tracking-widest">Calculated Area</p>
+                <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                  <span className="text-5xl font-black text-teal-700">{calculation.converted}</span>
+                  <span className="text-sm font-bold text-teal-600">{calculation.label}</span>
+                </div>
+                <div className="mt-2 text-xs text-slate-500 font-medium space-y-1">
+                  <p>Absolute Area: {calculation.sqFt.toLocaleString(undefined, { maximumFractionDigits: 0 })} sq ft</p>
+                  {shape === 'rectangle' && <p className="sr-only">Dimensions: Length {length} ft, Width {width} ft</p>}
+                  {shape === 'triangle' && <p className="sr-only">Dimensions: Base {triBase} ft, Height {triHeight} ft</p>}
+                  {shape === 'circle' && <p className="sr-only">Dimensions: Radius {radius} ft</p>}
+                  {shape === 'trapezoid' && <p className="sr-only">Dimensions: Parallel Base 1 {trapBase1} ft, Parallel Base 2 {trapBase2} ft, Height {trapHeight} ft</p>}
+                  {shape === 'irregular' && <p className="sr-only">Dimensions: Side A {sideA} ft, Side B {sideB} ft, Side C {sideC} ft, Side D {sideD} ft, Diagonal E {diagonalE} ft</p>}
+                  {shape === 'coordinate' && <p className="sr-only">Dimensions: Coordinates points: {coordinates.map((c, i) => `Point ${i+1}(${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`).join(', ')}</p>}
+                </div>
               </div>
-              <p className="mt-2 text-xs text-slate-500 font-medium">
-                Absolute Area: {calculation.sqFt.toLocaleString(undefined, { maximumFractionDigits: 0 })} sq ft
-              </p>
+              
+              {shape === 'irregular' && (
+                <div className="space-y-2 pt-2 border-t border-teal-100/50">
+                  <span className="block text-[10px] font-sans font-bold text-teal-600 uppercase tracking-wider">Visual Plot Map (Surveyor Triangulation)</span>
+                  <div className="border border-slate-200/60 rounded-xl bg-white p-2 shadow-xs">
+                    <canvas
+                      ref={canvasRef}
+                      className="w-full aspect-[4/3] rounded-lg bg-slate-50/50"
+                      role="img"
+                      aria-label={`Visual surveyor triangulation plot map showing irregular 4-sided plot with Side A = ${sideA} ft, Side B = ${sideB} ft, Side C = ${sideC} ft, Side D = ${sideD} ft, and Diagonal E = ${diagonalE} ft.`}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {shape === 'coordinate' && (
+                <div className="space-y-2 pt-2 border-t border-teal-100/50">
+                  <span className="block text-[10px] font-sans font-bold text-teal-600 uppercase tracking-wider">Visual Plot Map (SVG Coordinate Diagram)</span>
+                  <CoordinatePlot coords={coordinates} />
+                </div>
+              )}
+
               <div className="mt-4 flex justify-end">
                 <CopyBtn value={copyText} />
               </div>

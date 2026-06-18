@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, useCallback, useRef, useState, type ReactNode } from 'react';
-import type { ToastItem, ToastVariant } from '@/lib/hooks/useToast';
+import { createContext, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { toast as globalToast, type ToastItem, type ToastVariant } from '@/lib/toast';
 
 interface ToastContextValue {
   toasts: ToastItem[];
@@ -17,28 +17,28 @@ export const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const counterRef = useRef(0);
+
+  useEffect(() => {
+    return globalToast.subscribe((newToasts) => {
+      setToasts(newToasts);
+    });
+  }, []);
 
   const dismiss = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    globalToast.dismiss(id);
   }, []);
 
   const toast = useCallback(
     (message: string, variant: ToastVariant = 'info', duration = 4000) => {
-      const id = `toast-${Date.now()}-${++counterRef.current}`;
-      const item: ToastItem = { id, message, variant, duration };
-      setToasts((prev) => [...prev.slice(-4), item]); // Max 5 toasts
-      if (duration > 0) {
-        setTimeout(() => dismiss(id), duration);
-      }
+      globalToast.toast(message, variant, duration);
     },
-    [dismiss]
+    []
   );
 
-  const success = useCallback((msg: string, dur?: number) => toast(msg, 'success', dur), [toast]);
-  const error = useCallback((msg: string, dur?: number) => toast(msg, 'error', dur ?? 6000), [toast]);
-  const warning = useCallback((msg: string, dur?: number) => toast(msg, 'warning', dur), [toast]);
-  const info = useCallback((msg: string, dur?: number) => toast(msg, 'info', dur), [toast]);
+  const success = useCallback((msg: string, dur?: number) => globalToast.success(msg, dur), []);
+  const error = useCallback((msg: string, dur?: number) => globalToast.error(msg, dur), []);
+  const warning = useCallback((msg: string, dur?: number) => globalToast.warning(msg, dur), []);
+  const info = useCallback((msg: string, dur?: number) => globalToast.info(msg, dur), []);
 
   return (
     <ToastContext.Provider value={{ toasts, toast, success, error, warning, info, dismiss }}>
@@ -49,16 +49,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastPortal({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: (id: string) => void }) {
-  if (toasts.length === 0) return null;
-
   return (
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 sm:bottom-6 sm:right-6"
+      className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 sm:bottom-6 sm:right-6 pointer-events-none"
     >
       {toasts.map((toast) => (
-        <ToastItem key={toast.id} item={toast} onDismiss={onDismiss} />
+        <div key={toast.id} className="pointer-events-auto">
+          <ToastItem item={toast} onDismiss={onDismiss} />
+        </div>
       ))}
     </div>
   );
@@ -100,6 +100,7 @@ function ToastItem({ item, onDismiss }: { item: ToastItem; onDismiss: (id: strin
   return (
     <div
       role={item.variant === 'error' ? 'alert' : 'status'}
+      aria-live={item.variant === 'error' ? 'assertive' : 'polite'}
       className={`flex w-full max-w-xs items-start gap-3 rounded-2xl px-4 py-3 shadow-lg transition-all duration-300 animate-in slide-in-from-right-4 fade-in sm:max-w-sm ${styles.container}`}
     >
       <svg

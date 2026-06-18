@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import ColorPaletteExtractor from './ColorPaletteExtractor';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: ColorPaletteExtractor,
   toolId: 'color-palette-extractor',
 });

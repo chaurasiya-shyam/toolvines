@@ -3,12 +3,14 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const TextCleaner = dynamic(() => import('@/components/tools/document/TextCleaner'));
 const WordCounter = dynamic(() => import('@/components/tools/document/WordCounter'));
+const CaseConverter = dynamic(() => import('@/components/tools/document/CaseConverter'));
 const TextUtilitiesEngine = dynamic(() => import('@/components/tools/document/TextUtilitiesEngine'));
+const RegexTester = dynamic(() => import('@/components/tools/document/RegexTester'));
 
 export const documentToolRenderers: ToolRendererMap = {
   'doc-text-cleaner': () => <TextCleaner />,
   'word-counter-pro': () => <WordCounter />,
-  'case-converter': (props) => <TextUtilitiesEngine {...props} />,
+  'case-converter': () => <CaseConverter />,
   'remove-duplicate-lines': (props) => <TextUtilitiesEngine {...props} />,
   'text-sorter': (props) => <TextUtilitiesEngine {...props} />,
   'text-reverser': (props) => <TextUtilitiesEngine {...props} />,
@@ -19,7 +21,7 @@ export const documentToolRenderers: ToolRendererMap = {
   'keyword-density-checker': (props) => <TextUtilitiesEngine {...props} />,
   'text-diff-checker': (props) => <TextUtilitiesEngine {...props} />,
   'find-replace-tool': (props) => <TextUtilitiesEngine {...props} />,
-  'regex-tester': (props) => <TextUtilitiesEngine {...props} />,
+  'regex-tester': () => <RegexTester />,
   'regex-generator': (props) => <TextUtilitiesEngine {...props} />,
   'markdown-editor': (props) => <TextUtilitiesEngine {...props} />,
   'markdown-to-html': (props) => <TextUtilitiesEngine {...props} />,

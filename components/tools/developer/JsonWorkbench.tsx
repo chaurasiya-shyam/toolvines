@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { useToolAnalytics } from '@/hooks/useToolAnalytics';
@@ -30,6 +30,17 @@ import { diffJson, toJsonPatch } from '@/lib/json/diff';
 import { validateLabelMe, yoloToLabelMe } from '@/lib/json/labelme';
 import { labelmeToYolo, validateYoloLabels, yoloToCoco } from '@/lib/json/yolo';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { StickyActionBar } from '@/components/tools/shared/StickyActionBar';
+
+import { jsonFormatWorkerCode } from '@/src/workers/jsonFormat.worker';
+import { jsonValidateWorkerCode } from '@/src/workers/jsonValidate.worker';
+import { cocoValidateWorkerCode } from '@/src/workers/cocoValidate.worker';
+
+function createWorker(code: string): Worker {
+  const blob = new Blob([code], { type: 'application/javascript' });
+  return new Worker(URL.createObjectURL(blob));
+}
+
 
 type JsonWorkbenchMode =
   | 'formatter'
@@ -123,6 +134,57 @@ function convertToLanguage(input: string, language: Exclude<JsonWorkbenchMode, '
   };
 }
 
+function validateAgainstSchema(data: any, schema: any, path = ''): string[] {
+  const errors: string[] = [];
+  if (!schema || typeof schema !== 'object') return errors;
+
+  if (schema.type) {
+    const actualType = Array.isArray(data) ? 'array' : data === null ? 'null' : typeof data;
+    let expectedType = schema.type;
+    if (expectedType === 'integer') {
+      if (actualType !== 'number' || !Number.isInteger(data)) {
+        errors.push(`Value at ${path || 'root'} should be an integer`);
+      }
+    } else if (expectedType === 'number') {
+      if (actualType !== 'number') {
+        errors.push(`Value at ${path || 'root'} should be a number`);
+      }
+    } else if (actualType !== expectedType) {
+      errors.push(`Value at ${path || 'root'} should be a ${expectedType} (got ${actualType})`);
+    }
+  }
+
+  if (schema.type === 'object' && schema.properties) {
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+      return errors;
+    }
+    if (Array.isArray(schema.required)) {
+      schema.required.forEach((prop: string) => {
+        if (!(prop in data)) {
+          errors.push(`Property '${prop}' is required at ${path || 'root'}`);
+        }
+      });
+    }
+
+    for (const [key, propSchema] of Object.entries(schema.properties)) {
+      if (key in data) {
+        errors.push(...validateAgainstSchema(data[key], propSchema, path ? `${path}.${key}` : key));
+      }
+    }
+  }
+
+  if (schema.type === 'array' && schema.items) {
+    if (!Array.isArray(data)) {
+      return errors;
+    }
+    data.forEach((item, index) => {
+      errors.push(...validateAgainstSchema(item, schema.items, `${path || 'root'}[${index}]`));
+    });
+  }
+
+  return errors;
+}
+
 export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode: JsonWorkbenchMode }) {
   const [input, setInput] = useState('');
   const [secondaryInput, setSecondaryInput] = useState('');
@@ -131,6 +193,16 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [showValidationPanel, setShowValidationPanel] = useState(false);
   const [activeTab, setActiveTab] = useState('output');
   const [indentation, setIndentation] = useState<2 | 4 | 'tab'>(2);
+  const [loading, setLoading] = useState(false);
+  
+  // Custom states
+  const [sortKeys, setSortKeys] = useState(false);
+  const [useSchemaValidation, setUseSchemaValidation] = useState(false);
+  const [schemaInput, setSchemaInput] = useState('{\n  "type": "object",\n  "properties": {\n    "name": { "type": "string" }\n  },\n  "required": ["name"]\n}');
+  const [errorLine, setErrorLine] = useState<number | null>(null);
+  const [errorColumn, setErrorColumn] = useState<number | null>(null);
+
+  const inputEditorRef = useRef<any>(null);
   const analytics = useToolAnalytics(tool);
 
   function handleInputChange(value: string) {
@@ -192,24 +264,69 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'formatter') {
-      const formatted = formatJson(input, { indentation });
-      if (!formatted.ok) {
-        setError(formatted.error);
-        return;
+      setLoading(true);
+      setStatus(null);
+      try {
+        const res = formatJson(input, { indentation, sortKeys });
+        setLoading(false);
+        if (res.ok) {
+          setOutput(res.value);
+          setSuccess('JSON formatted successfully.');
+        } else {
+          setError(res.error || 'Failed to format JSON.');
+        }
+      } catch (err: any) {
+        setLoading(false);
+        setError(err.message || 'Failed to format JSON.');
       }
-
-      setOutput(formatted.value);
-      setSuccess('JSON formatted successfully.');
       return;
     }
 
     if (mode === 'validator') {
+      setLoading(true);
+      setStatus(null);
+      setErrorLine(null);
+      setErrorColumn(null);
+
       const validation = validateJsonInput(input);
       if (!validation.valid) {
+        setLoading(false);
         setError(`${validation.reason ?? 'Invalid JSON.'}${validation.line ? ` (line ${validation.line})` : ''}${validation.column ? ` (column ${validation.column})` : ''}`);
+        if (validation.line) {
+          setErrorLine(validation.line);
+          setErrorColumn(validation.column || null);
+        }
         return;
       }
 
+      if (useSchemaValidation && schemaInput.trim()) {
+        const schemaValidation = validateJsonInput(schemaInput);
+        if (!schemaValidation.valid) {
+          setLoading(false);
+          setError(`Invalid Schema JSON: ${schemaValidation.reason ?? 'Syntax error'}`);
+          return;
+        }
+
+        try {
+          const dataObj = JSON.parse(input);
+          const schemaObj = JSON.parse(schemaInput);
+          const schemaErrors = validateAgainstSchema(dataObj, schemaObj);
+
+          setLoading(false);
+          if (schemaErrors.length > 0) {
+            setError(`Schema validation failed:\n- ${schemaErrors.join('\n- ')}`);
+          } else {
+            setOutput('JSON is valid against the provided schema.');
+            setSuccess('JSON is valid against the provided schema.');
+          }
+        } catch (err: any) {
+          setLoading(false);
+          setError(`Schema validation exception: ${err.message}`);
+        }
+        return;
+      }
+
+      setLoading(false);
       setOutput('Valid JSON');
       setSuccess('JSON is valid.');
       return;
@@ -435,9 +552,45 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'coco-validator') {
-      const validated = validateCocoDataset(input);
-      setOutput(JSON.stringify({ valid: validated.ok, issues: validated.issues }, null, 2));
-      setSuccess(validated.ok ? 'COCO dataset is valid.' : 'COCO dataset has validation issues.');
+      setLoading(true);
+      setStatus(null);
+      if (typeof Worker === 'undefined') {
+        try {
+          const validated = validateCocoDataset(input);
+          setLoading(false);
+          setOutput(JSON.stringify({ valid: validated.ok, issues: validated.issues }, null, 2));
+          setSuccess(validated.ok ? 'COCO dataset is valid.' : 'COCO dataset has validation issues.');
+        } catch (err: any) {
+          setLoading(false);
+          setError(err.message || 'COCO validation failed.');
+        }
+        return;
+      }
+      let worker: Worker | null = null;
+      try {
+        worker = createWorker(cocoValidateWorkerCode);
+        worker.onmessage = (e) => {
+          setLoading(false);
+          if (e.data.success) {
+            const validated = e.data;
+            setOutput(JSON.stringify({ valid: validated.ok, issues: validated.issues }, null, 2));
+            setSuccess(validated.ok ? 'COCO dataset is valid.' : 'COCO dataset has validation issues.');
+          } else {
+            setError(e.data.error || 'COCO validation failed.');
+          }
+          worker?.terminate();
+        };
+        worker.onerror = (err) => {
+          setLoading(false);
+          setError(err.message || 'Worker COCO validation error.');
+          worker?.terminate();
+        };
+        worker.postMessage({ input });
+      } catch (err: any) {
+        setLoading(false);
+        setError(err.message || 'Failed to start COCO validation worker.');
+        worker?.terminate();
+      }
       return;
     }
 
@@ -559,7 +712,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   })();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-20 md:pb-0">
       <JsonToolbar
         onSample={() => handleInputChange(SAMPLE_JSON)}
         onClear={() => {
@@ -590,7 +743,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             />
           ) : null}
           {showIndentation ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 items-center">
               {[2, 4, 'tab'].map((value) => (
                 <button
                   key={String(value)}
@@ -601,13 +754,56 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                   {value}
                 </button>
               ))}
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer ml-3">
+                <input
+                  type="checkbox"
+                  checked={sortKeys}
+                  onChange={(e) => setSortKeys(e.target.checked)}
+                  className="accent-indigo-600"
+                />
+                Sort Keys Alphabetically
+              </label>
             </div>
           ) : null}
-          <ActionBtn onClick={runPrimaryAction}>{primaryActionLabel}</ActionBtn>
+          {mode === 'validator' && (
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useSchemaValidation}
+                onChange={(e) => setUseSchemaValidation(e.target.checked)}
+                className="accent-indigo-600"
+              />
+              Validate against JSON Schema
+            </label>
+          )}
+          <StickyActionBar>
+            <ActionBtn onClick={runPrimaryAction} loading={loading} className="w-full md:w-auto">{primaryActionLabel}</ActionBtn>
+          </StickyActionBar>
         </div>
       </div>
 
-      {status ? <StatusBadge type={status.type}>{status.text}</StatusBadge> : null}
+      <div className="flex items-center justify-between">
+        {status ? (
+          <div className="flex items-center gap-2">
+            <StatusBadge type={status.type}>{status.text}</StatusBadge>
+            {status.type === 'error' && errorLine && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (inputEditorRef.current) {
+                    inputEditorRef.current.revealLineInCenter(errorLine);
+                    inputEditorRef.current.setPosition({ lineNumber: errorLine, column: errorColumn || 1 });
+                    inputEditorRef.current.focus();
+                  }
+                }}
+                className="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-2.5 py-1 border border-indigo-150 transition"
+              >
+                🔍 Jump to Error (Line {errorLine})
+              </button>
+            )}
+          </div>
+        ) : null}
+      </div>
       <JsonErrorPanel input={input} enabled={showValidationPanel} />
       <JsonStats input={input} />
 
@@ -658,15 +854,27 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             onSchema={() => setActiveTab('schema')}
             highlighted
             ariaLabel="Input JSON"
+            editorInstanceRef={inputEditorRef}
           />
-          <JsonEditor
-            value={computedOutput}
-            onChange={handleOutputChange}
-            onUpload={handleOutputChange}
-            uploadLabel="Upload Output JSON"
-            placeholder="Output appears here. You can also edit this box manually..."
-            ariaLabel="Output"
-          />
+          {mode === 'validator' && useSchemaValidation ? (
+            <JsonEditor
+              value={schemaInput}
+              onChange={setSchemaInput}
+              onUpload={setSchemaInput}
+              uploadLabel="Upload JSON Schema"
+              placeholder="Paste JSON Schema here..."
+              ariaLabel="JSON Schema (Rules)"
+            />
+          ) : (
+            <JsonEditor
+              value={computedOutput}
+              onChange={handleOutputChange}
+              onUpload={handleOutputChange}
+              uploadLabel="Upload Output JSON"
+              placeholder="Output appears here. You can also edit this box manually..."
+              ariaLabel="Output"
+            />
+          )}
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import ImageWatermarkTool from './ImageWatermarkTool';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: ImageWatermarkTool,
   toolId: 'image-watermark-tool',
 });

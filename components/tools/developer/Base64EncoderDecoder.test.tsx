@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import EncodingSecurityEngine from './EncodingSecurityEngine';
+import Base64EncoderDecoder from './Base64EncoderDecoder';
 
 defineToolTests({
-  Component: EncodingSecurityEngine,
+  Component: Base64EncoderDecoder,
   toolId: 'base64-encoder-decoder',
 });

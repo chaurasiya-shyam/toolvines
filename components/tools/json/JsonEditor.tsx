@@ -30,6 +30,7 @@ type JsonEditorProps = {
   uploadLabel?: string;
   highlighted?: boolean;
   ariaLabel: string;
+  editorInstanceRef?: React.MutableRefObject<any>;
 };
 
 function useEditorTheme() {
@@ -70,6 +71,7 @@ export function JsonEditor({
   uploadLabel,
   highlighted,
   ariaLabel,
+  editorInstanceRef,
 }: JsonEditorProps) {
   const theme = useEditorTheme();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
@@ -108,6 +110,9 @@ export function JsonEditor({
   function onMount(instance: editor.IStandaloneCodeEditor, monacoInstance: typeof import('monaco-editor')) {
     setMonacoReady(true);
     setFallbackEditor(false);
+    if (editorInstanceRef) {
+      editorInstanceRef.current = instance;
+    }
     instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.Enter, () => onFormat?.());
     instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyM, () => onMinify?.());
     instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyC, () => onCopy?.());
@@ -194,7 +199,7 @@ export function JsonEditor({
           />
         )}
       </div>
-      {!validation.valid && value.trim() ? (
+      {!validation.valid && value?.trim() ? (
         <p className="mt-2 text-xs text-red-600">Invalid JSON: {validation.reason}</p>
       ) : null}
     </div>

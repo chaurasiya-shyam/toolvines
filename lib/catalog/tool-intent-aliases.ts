@@ -493,17 +493,64 @@ function generateFinanceAliases(): ToolIntentAlias[] {
       canonicalToolId: 'advanced-tax-calculator',
       title: `₹${label} Salary Tax Calculator`,
       description: `Calculate monthly tax deductions and take-home salary for a monthly salary of ₹${label}.`,
-      query: { monthly: val },
     });
   }
 
   return list;
 }
 
+function generateRequiredSeoAliases(): ToolIntentAlias[] {
+  return [
+    {
+      slug: 'usd-to-inr',
+      canonicalToolId: 'currency-converter',
+      title: 'USD to INR Converter Online',
+      description: 'Convert USD to INR instantly. Free online currency converter with live exchange rates.',
+      query: { from: 'USD', to: 'INR' },
+    },
+    {
+      slug: 'eur-to-inr',
+      canonicalToolId: 'currency-converter',
+      title: 'EUR to INR Converter Online',
+      description: 'Convert EUR to INR instantly. Free online currency converter with live exchange rates.',
+      query: { from: 'EUR', to: 'INR' },
+    },
+    {
+      slug: 'wifi-qr-code-generator',
+      canonicalToolId: 'qr-code-generator',
+      title: 'WiFi QR Code Generator Online',
+      description: 'Generate QR codes for WiFi networks. Connect to WiFi easily without typing passwords.',
+      query: { type: 'wifi' },
+    },
+    {
+      slug: 'vcard-qr-generator',
+      canonicalToolId: 'qr-code-generator',
+      title: 'vCard QR Code Generator Online',
+      description: 'Create vCard QR codes to share contact details instantly.',
+      query: { type: 'vcard' },
+    },
+    {
+      slug: 'resize-image-for-instagram',
+      canonicalToolId: 'image-resizer',
+      title: 'Resize Image for Instagram Online',
+      description: 'Resize images to Instagram standard post and story dimensions (e.g. 1080x1080, 1080x1350, 1080x1920) without losing quality.',
+      query: { template: 'instagram' },
+    },
+    {
+      slug: 'resize-image-for-whatsapp',
+      canonicalToolId: 'image-resizer',
+      title: 'Resize Image for WhatsApp Online',
+      description: 'Resize photos for WhatsApp profile, chat wallpaper, and status dimensions (e.g. 500x500, 800x800).',
+      query: { template: 'whatsapp' },
+    },
+  ];
+}
+
 export const toolIntentAliases: ToolIntentAlias[] = [
   ...staticAliases,
   ...generateLandAliases(),
   ...generateFinanceAliases(),
+  ...generateRequiredSeoAliases(),
 ];
 
 const aliasMap = new Map(toolIntentAliases.map((alias) => [alias.slug, alias]));

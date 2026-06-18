@@ -227,3 +227,142 @@ export function sanitizeUserText(input: string, maxLength: number): string {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .slice(0, maxLength);
 }
+
+export interface FileValidationOptions {
+  maxBytes?: number;
+  allowedExtensions?: string[];
+  allowedMimeTypes?: string[];
+  required?: boolean;
+}
+
+export async function validateFile(file: File | undefined | null, options: FileValidationOptions = {}): Promise<string | null> {
+  if (!file) {
+    return options.required ? 'Please select a file.' : null;
+  }
+
+  if (file.size <= 0) {
+    return 'The selected file is empty.';
+  }
+
+  if (options.maxBytes && file.size > options.maxBytes) {
+    const sizeMb = Math.round(options.maxBytes / (1024 * 1024));
+    return `File must be smaller than ${sizeMb}MB.`;
+  }
+
+  const extension = getFileExtension(file.name);
+  
+  if (options.allowedExtensions && options.allowedExtensions.length > 0) {
+    const allowedSet = new Set(options.allowedExtensions.map((ext) => ext.toLowerCase().replace(/^\./, '')));
+    if (!allowedSet.has(extension)) {
+      return `File type is not supported. Allowed formats: ${options.allowedExtensions.join(', ')}`;
+    }
+  }
+
+  if (options.allowedMimeTypes && options.allowedMimeTypes.length > 0) {
+    const mime = file.type.toLowerCase();
+    const allowedMimes = options.allowedMimeTypes.map((m) => m.toLowerCase());
+    const match = allowedMimes.some((m) => {
+      if (m.endsWith('/*')) {
+        return mime.startsWith(m.replace('/*', '/'));
+      }
+      return mime === m;
+    });
+    if (!match) {
+      return 'File content format is not supported.';
+    }
+  }
+
+  return null;
+}
+
+export function validateRange(value: number, min: number, max: number, label: string): string | null {
+  if (!Number.isFinite(value)) {
+    return `${label} must be a valid number.`;
+  }
+  if (value < min || value > max) {
+    return `${label} must be between ${min} and ${max}.`;
+  }
+  return null;
+}
+
+export interface NumberValidationOptions {
+  min?: number;
+  max?: number;
+  allowDecimals?: boolean;
+  label: string;
+  required?: boolean;
+}
+
+export function validateNumber(value: number | string | undefined | null, options: NumberValidationOptions): { value: number | null; error: string | null } {
+  if (value === undefined || value === null || String(value).trim() === '') {
+    return {
+      value: null,
+      error: options.required ? `${options.label} is required.` : null,
+    };
+  }
+
+  const rawStr = String(value).trim();
+  if (/[eE]/.test(rawStr)) {
+    return { value: null, error: `${options.label} cannot use scientific notation.` };
+  }
+
+  const hasDecimal = rawStr.includes('.');
+  if (!options.allowDecimals && hasDecimal) {
+    return { value: null, error: `${options.label} must be a whole number.` };
+  }
+
+  const numPattern = options.allowDecimals ? /^-?\d*(\.\d+)?$/ : /^-?\d+$/;
+  if (!numPattern.test(rawStr)) {
+    return { value: null, error: `${options.label} must be a valid number.` };
+  }
+
+  const parsed = Number(rawStr);
+  if (!Number.isFinite(parsed)) {
+    return { value: null, error: `${options.label} is not a valid number.` };
+  }
+
+  if (options.min !== undefined && parsed < options.min) {
+    return { value: null, error: `${options.label} must be at least ${options.min}.` };
+  }
+
+  if (options.max !== undefined && parsed > options.max) {
+    return { value: null, error: `${options.label} must be at most ${options.max}.` };
+  }
+
+  return { value: parsed, error: null };
+}
+
+export function validateUrl(value: string | undefined | null, options?: { protocols?: string[]; required?: boolean; label?: string }): string | null {
+  const label = options?.label ?? 'URL';
+  if (value === undefined || value === null || value.trim() === '') {
+    return options?.required ? `${label} is required.` : null;
+  }
+
+  const trimmed = value.trim();
+  try {
+    const url = new URL(trimmed);
+    if (options?.protocols && options.protocols.length > 0) {
+      const allowedProtocols = options.protocols.map((p) => p.toLowerCase().replace(/:?$/, ':'));
+      if (!allowedProtocols.includes(url.protocol.toLowerCase())) {
+        return `${label} must use protocol: ${options.protocols.join(' or ')}.`;
+      }
+    }
+    return null;
+  } catch {
+    return `${label} is not a valid URL.`;
+  }
+}
+
+export function validateEmail(value: string | undefined | null, options?: { required?: boolean }): string | null {
+  if (value === undefined || value === null || value.trim() === '') {
+    return options?.required ? 'Email address is required.' : null;
+  }
+
+  const trimmed = value.trim();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(trimmed)) {
+    return 'Please enter a valid email address.';
+  }
+
+  return null;
+}

@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import ExifViewer from './ExifViewer';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: ExifViewer,
   toolId: 'exif-viewer',
 });

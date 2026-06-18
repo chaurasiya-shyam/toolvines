@@ -13,6 +13,7 @@ import {
 import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
+import { QuickAccessDashboard } from '@/components/QuickAccessDashboard';
 
 const featureIconMap = {
   zap: Zap,
@@ -123,6 +124,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <QuickAccessDashboard />
 
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">

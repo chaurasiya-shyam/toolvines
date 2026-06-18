@@ -68,6 +68,57 @@ export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
   );
 }
 
+export function ToolIntroductionSection({ introduction }: { introduction: string }) {
+  return (
+    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 className="text-2xl font-bold text-slate-900">Overview</h2>
+      <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base whitespace-pre-line">{introduction}</p>
+    </section>
+  );
+}
+
+export function ToolFeaturesSection({ features }: { features: string[] }) {
+  return (
+    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 className="text-2xl font-bold text-slate-900">Key Features & Capabilities</h2>
+      <ul className="mt-4 space-y-4">
+        {features.map((feature, index) => {
+          const parts = feature.split('**');
+          return (
+            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 sm:text-base">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600" />
+              <span>
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900">{part}</strong> : part))}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function ToolUseCasesSection({ useCases }: { useCases: string[] }) {
+  return (
+    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 className="text-2xl font-bold text-slate-900">Common Use Cases</h2>
+      <ul className="mt-4 space-y-4">
+        {useCases.map((useCase, index) => {
+          const parts = useCase.split('**');
+          return (
+            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 sm:text-base">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+              <span>
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900">{part}</strong> : part))}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; howToSteps: ToolHowToStep[] }) {
   if (howToSteps.length === 0) {
     return null;

@@ -8,6 +8,7 @@ import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
+import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 
 const navigationGroups = [
   'pdf-tools',
@@ -34,10 +35,15 @@ export function Navbar() {
   const pathname = usePathname();
   const { isNavigating, startNavigation } = useNavigationProgress();
   const [isOpen, setIsOpen] = useState(false);
+  const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [menuTop, setMenuTop] = useState(64);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
+  
+  const mobileMenuRef = useFocusTrap(isOpen, () => setIsOpen(false));
+  const paletteRef = useFocusTrap(paletteOpen, () => setPaletteOpen(false));
+
   const navRef = useRef<HTMLElement | null>(null);
   const [recent, setRecent] = useState<string[]>(() => {
     if (typeof window === 'undefined') {
@@ -241,7 +247,14 @@ export function Navbar() {
   const mobileMenu =
     isMounted && isOpen
       ? createPortal(
-        <div className="fixed inset-x-0 bottom-0 z-40 xl:hidden" style={{ top: menuTop }} role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
+        <div
+          ref={mobileMenuRef}
+          className="fixed inset-x-0 bottom-0 z-40 xl:hidden"
+          style={{ top: menuTop }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+        >
           <button
             type="button"
             onClick={() => setIsOpen(false)}
@@ -263,37 +276,66 @@ export function Navbar() {
               <Link href="/contact" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/contact')}>
                 Contact
               </Link>
-              {menuGroups.map((group) => (
-                <div key={group.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <Link href={group.href} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(group.href)}>
-                    {group.label}
-                  </Link>
-                  <div className="grid gap-2">
-                    {group.items.map((item) => {
-                      if (!item.available) {
-                        return (
-                          <div key={item.label} className="flex cursor-not-allowed items-center justify-between text-sm text-slate-400">
-                            <span>{item.label}</span>
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
-                          </div>
-                        );
-                      }
-
-                      return (
+              {menuGroups.map((group) => {
+                const isExpanded = expandedGroupId === group.id;
+                return (
+                  <div key={group.id} className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedGroupId(isExpanded ? null : group.id)}
+                      aria-expanded={isExpanded}
+                      aria-controls={`mobile-category-panel-${group.id}`}
+                      className="flex min-h-12 w-full items-center justify-between px-4 py-3 text-sm font-bold text-slate-700 bg-slate-50/50 hover:bg-slate-50 border-b border-transparent transition-all"
+                      style={{ borderBottomColor: isExpanded ? '#e2e8f0' : 'transparent' }}
+                    >
+                      <span>{group.label}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isExpanded && (
+                      <div
+                        id={`mobile-category-panel-${group.id}`}
+                        className="p-3 bg-white space-y-1 animate-in fade-in duration-200"
+                      >
                         <Link
-                          key={item.label}
-                          href={item.href}
+                          href={group.href}
                           onClick={(event) => handleNavigationClick(event, { closeMenu: true })}
-                          aria-disabled={isNavigating}
-                          className={getMobileNavLinkClass(item.href)}
+                          className="flex min-h-10 items-center px-3 text-xs font-semibold text-indigo-600 hover:bg-indigo-50/50 rounded-lg"
                         >
-                          {item.label}
+                          View Category Page →
                         </Link>
-                      );
-                    })}
+                        <div className="grid gap-1.5 pt-1">
+                          {group.items.map((item) => {
+                            if (!item.available) {
+                              return (
+                                <div key={item.label} className="flex min-h-10 items-center justify-between px-3 text-xs text-slate-400">
+                                  <span>{item.label}</span>
+                                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-semibold text-amber-700">Coming Soon</span>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <Link
+                                key={item.label}
+                                href={item.href}
+                                onClick={(event) => handleNavigationClick(event, { closeMenu: true })}
+                                aria-disabled={isNavigating}
+                                className="flex min-h-10 items-center rounded-lg px-3 text-xs text-slate-700 hover:bg-indigo-50/40 hover:text-indigo-700 transition"
+                              >
+                                {item.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
               <button
                 type="button"
                 onClick={() => {
@@ -446,6 +488,15 @@ export function Navbar() {
             </div>
 
             <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="min-h-11 min-w-11 shrink-0 rounded-xl p-2 text-slate-600 hover:bg-slate-100 xl:hidden flex items-center justify-center"
+              aria-label="Open search modal"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+
+            <button
               onClick={() => setIsOpen(!isOpen)}
               className="min-h-11 min-w-11 shrink-0 rounded-xl p-2 transition-colors hover:bg-slate-100 xl:hidden"
               aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
@@ -460,7 +511,12 @@ export function Navbar() {
 
       {
         paletteOpen ? (
-          <div className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+          <div
+            ref={paletteRef}
+            className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+          >
             <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
               <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
                 <Search className="h-4 w-4 text-slate-600" />

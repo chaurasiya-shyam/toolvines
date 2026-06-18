@@ -181,16 +181,33 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       for (const pageNumber of pages) {
         const page = await doc.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 2 });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        const context = canvas.getContext('2d');
-        if (!context) {
-          throw new Error('Canvas context not available for rendering PDF pages.');
+        let blob: Blob;
+
+        if (typeof OffscreenCanvas !== 'undefined') {
+          const offscreen = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+          const context = offscreen.getContext('2d');
+          if (!context) {
+            throw new Error('OffscreenCanvas context not available.');
+          }
+          await page.render({ canvasContext: context as any, viewport }).promise;
+          blob = await offscreen.convertToBlob({
+            type: outputFormat === 'png' ? 'image/png' : 'image/jpeg',
+            quality: outputFormat === 'png' ? undefined : quality / 100
+          });
+        } else {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          const context = canvas.getContext('2d');
+          if (!context) {
+            throw new Error('Canvas context not available.');
+          }
+          await page.render({ canvasContext: context, viewport }).promise;
+          blob = await canvasToBlob(canvas, outputFormat, quality);
+          canvas.width = 0;
+          canvas.height = 0;
         }
 
-        await page.render({ canvasContext: context, viewport }).promise;
-        const blob = await canvasToBlob(canvas, outputFormat, quality);
         const ext = outputFormat === 'png' ? 'png' : 'jpg';
         zip.file(`page-${pageNumber}.${ext}`, blob);
       }

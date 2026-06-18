@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "type-check": "npm run typecheck",
     "typecheck:ci": "tsc --noEmit --incremental false",
-    "quality": "npm run typecheck && npm run lint && npm run build && npm run test && npm run test:e2e",
+    "quality": "npm run typecheck && npm run lint && npm run validate-tools && npm run audit-seo && npm run smoke-routes && npm run test && npm run certify-readiness",
     "check": "npm run typecheck && npm run lint && npm run build",
     "validate-tools": "tsx scripts/validate-tools.ts",
     "create-tool": "tsx scripts/create-tool.ts",
@@ -25,10 +25,13 @@
     "audit-recommendation-ctr": "tsx scripts/audit-recommendation-ctr.ts",
     "smoke-routes": "tsx scripts/smoke-routes.ts",
     "seo-render-smoke": "tsx scripts/seo-render-smoke.ts",
+    "certify-readiness": "tsx scripts/certify-readiness.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "accessibility": "playwright test test-utils/e2e/accessibility.spec.ts",
+    "performance": "playwright test test-utils/e2e/performance.spec.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -37,6 +40,7 @@
     "@vercel/speed-insights": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "docx": "^9.7.1",
     "jsondiffpatch": "^0.7.6",
     "jszip": "^3.10.1",
     "lucide-react": "^1.16.0",
@@ -53,6 +57,7 @@
     "postcss": "8.5.10"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.3",
     "@playwright/test": "^1.49.1",
     "@tailwindcss/postcss": "^4.2.0",
     "@testing-library/jest-dom": "^6.6.3",

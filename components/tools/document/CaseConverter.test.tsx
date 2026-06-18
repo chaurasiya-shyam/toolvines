@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import CaseConverter from './CaseConverter';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: CaseConverter,
   toolId: 'case-converter',
 });

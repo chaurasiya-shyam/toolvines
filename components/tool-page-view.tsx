@@ -4,8 +4,18 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buildBreadcrumbSchema, buildToolBreadcrumbs } from '@/lib/breadcrumbs';
 import { buildFaqSchema, buildHowToSchema, buildSoftwareApplicationSchema } from '@/lib/seo/schema';
 import { ToolPageInteractive } from '@/components/tool-page-interactive';
-import { ToolAboutSection, ToolFaqSection, ToolHeroSection, ToolHowToSection, ToolLinkSection } from '@/components/tool-page-sections';
+import {
+  ToolAboutSection,
+  ToolFaqSection,
+  ToolHeroSection,
+  ToolHowToSection,
+  ToolLinkSection,
+  ToolIntroductionSection,
+  ToolFeaturesSection,
+  ToolUseCasesSection,
+} from '@/components/tool-page-sections';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
+import { generateToolContent } from '@/lib/seo/content-generator';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
@@ -109,10 +119,8 @@ export function ToolPageView({
   const manifest = getToolManifest(tool.id);
   const toolPresets = manifest.presets ?? [];
   const assistantConfig = manifest.assistant ?? null;
-  const schemaConfig = manifest.schema;
-  const faqCount = schemaConfig?.faqCount ?? 4;
-  const toolFaqs = (tool.faq && tool.faq.length > 0 ? tool.faq : faqs).slice(0, faqCount);
-  const howToSteps = tool.howToSteps ?? [];
+  
+  const generatedContent = generateToolContent(tool);
 
   const detected = detectIntentRoute(tool.id, initialWorkflowConfig);
   const activeTitle = titleOverride ?? detected?.title ?? tool.name;
@@ -126,7 +134,7 @@ export function ToolPageView({
       ]
     : buildToolBreadcrumbs(tool));
 
-  const faqSchema = buildFaqSchema(toolFaqs);
+  const faqSchema = buildFaqSchema(generatedContent.faqs);
   const breadcrumbSchema = buildBreadcrumbSchema(activeBreadcrumbs, activeRoutePath);
   const softwareApplicationSchema = buildSoftwareApplicationSchema(
     tool,
@@ -134,7 +142,7 @@ export function ToolPageView({
     activeRoutePath,
     activeTitle
   );
-  const howToSchema = buildHowToSchema(tool, howToSteps);
+  const howToSchema = buildHowToSchema(tool, generatedContent.howToUse);
 
   return (
     <main data-testid="main-content" className="min-h-screen py-8 sm:py-10">
@@ -154,15 +162,21 @@ export function ToolPageView({
 
         <ToolHeroSection tool={tool} />
 
-        <ToolHowToSection toolName={tool.name} howToSteps={howToSteps} />
+        <ToolIntroductionSection introduction={generatedContent.introduction} />
 
-        <ToolFaqSection faqs={toolFaqs} />
+        <ToolFeaturesSection features={generatedContent.features} />
+
+        <ToolUseCasesSection useCases={generatedContent.useCases} />
+
+        <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
+
+        <ToolFaqSection faqs={generatedContent.faqs} />
 
         {[
           { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
           { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
           { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
-          { id: 'users-also-use', title: 'Users Also Use', items: linkingSections.usersAlsoUse },
+          { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
         ].map((section) => (
           <ToolLinkSection
             key={section.id}

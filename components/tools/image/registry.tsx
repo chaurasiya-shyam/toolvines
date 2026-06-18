@@ -6,7 +6,16 @@ const ImageCompressor = dynamic(() => import('@/components/tools/image/ImageComp
 const JpgPngConverter = dynamic(() => import('@/components/tools/image/JpgPngConverter'));
 const UniversalImageConverter = dynamic(() => import('@/components/tools/image/UniversalImageConverter'));
 const ImageCollageMaker = dynamic(() => import('./ImageCollageMaker'));
-const ImageToolsEngine = dynamic(() => import('@/components/tools/image/ImageToolsEngine'));
+const ImageCropper = dynamic(() => import('./ImageCropper'));
+const ImageRotator = dynamic(() => import('./ImageRotator'));
+const ImageWatermarkTool = dynamic(() => import('./ImageWatermarkTool'));
+const ImageBackgroundRemover = dynamic(() => import('./ImageBackgroundRemover'));
+const ImageMetadataViewer = dynamic(() => import('./ImageMetadataViewer'));
+const ExifViewer = dynamic(() => import('./ExifViewer'));
+const ColorPaletteExtractor = dynamic(() => import('./ColorPaletteExtractor'));
+const QrCodeGenerator = dynamic(() => import('./QrCodeGenerator'));
+const QrCodeScanner = dynamic(() => import('./QrCodeScanner'));
+const BarcodeGenerator = dynamic(() => import('./BarcodeGenerator'));
 
 export const imageToolRenderers: ToolRendererMap = {
   'image-resizer': ({ tool, workflowConfig, onResultChange }) => (
@@ -32,14 +41,14 @@ export const imageToolRenderers: ToolRendererMap = {
   'image-collage-maker': ({ tool, workflowConfig, onResultChange }) => (
     <ImageCollageMaker tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
-  'image-cropper': (props) => <ImageToolsEngine {...props} />,
-  'image-rotator': (props) => <ImageToolsEngine {...props} />,
-  'image-watermark-tool': (props) => <ImageToolsEngine {...props} />,
-  'image-background-remover': (props) => <ImageToolsEngine {...props} />,
-  'image-metadata-viewer': (props) => <ImageToolsEngine {...props} />,
-  'exif-viewer': (props) => <ImageToolsEngine {...props} />,
-  'color-palette-extractor': (props) => <ImageToolsEngine {...props} />,
-  'qr-code-generator': (props) => <ImageToolsEngine {...props} />,
-  'qr-code-scanner': (props) => <ImageToolsEngine {...props} />,
-  'barcode-generator': (props) => <ImageToolsEngine {...props} />,
+  'image-cropper': (props) => <ImageCropper {...props} />,
+  'image-rotator': (props) => <ImageRotator {...props} />,
+  'image-watermark-tool': (props) => <ImageWatermarkTool {...props} />,
+  'image-background-remover': (props) => <ImageBackgroundRemover {...props} />,
+  'image-metadata-viewer': (props) => <ImageMetadataViewer {...props} />,
+  'exif-viewer': (props) => <ExifViewer {...props} />,
+  'color-palette-extractor': (props) => <ColorPaletteExtractor {...props} />,
+  'qr-code-generator': (props) => <QrCodeGenerator {...props} />,
+  'qr-code-scanner': (props) => <QrCodeScanner {...props} />,
+  'barcode-generator': (props) => <BarcodeGenerator {...props} />,
 };

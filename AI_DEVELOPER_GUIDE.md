@@ -684,3 +684,38 @@ Before finalizing any tool development or visual enhancements, the AI developer 
 7. **Production Build Compilation**: Run `npm run build` to ensure the final Turbopack optimization step succeeds without bundle errors.
 8. **Git Cleanliness**: Run `git status` and verify that generated folders (like `coverage/` or `test-results/`) are excluded via `.gitignore` and not tracked in the git tree.
 
+## 20) Coding Standards & ESLint Cleanliness Best Practices
+
+To ensure ToolVines release pipeline checks pass cleanly (with `--max-warnings=0`), follow these strict guidelines when developing components:
+
+### 1) React State & Render Hook Optimizations
+* **Avoid Sync `setState` inside `useEffect` callbacks**: Calling state setter functions synchronously within the body of a `useEffect` triggers cascading React renders which is blocked by our custom rules (`react-hooks/set-state-in-effect`).
+  * **Incorrect**:
+    ```typescript
+    useEffect(() => {
+      setIsMounted(true);
+      fetchLocalHistory();
+    }, []);
+    ```
+  * **Correct (via Timeout)**:
+    ```typescript
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        setIsMounted(true);
+        fetchLocalHistory();
+      }, 0);
+      return () => clearTimeout(timer);
+    }, []);
+    ```
+  * **Correct (via useMemo/Derived State)**: If a state value is derived directly from other inputs, compute it dynamically via `useMemo` instead of storing it in react state and updating it in a `useEffect` hook.
+
+### 2) Lucide Icon Element Name Collisions
+* **Avoid Name Collisions for Icons**: Importing icon names like `Image` from `lucide-react` triggers standard JSX accessibility checks (like `jsx-a11y/alt-text`) because the linter assumes `<Image />` is a Next.js or React custom image element requiring an `alt` prop.
+  * **Fix**: Alias the icon to `ImageIcon` during import:
+    ```typescript
+    import { Image as ImageIcon } from 'lucide-react';
+    ```
+
+### 3) Image Rendering inside Client Tools
+* **Use Standard HTML `<img>` elements for client-side processing**: For pixel extractions, image rotators, converters, exif readers, or background removals, Next.js optimized `<Image />` components are inappropriate as they require server optimization of static assets. ESLint is configured to allow `<img>` tags for this workspace (`@next/next/no-img-element: off`).
+

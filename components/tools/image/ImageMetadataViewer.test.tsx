@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import ImageMetadataViewer from './ImageMetadataViewer';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: ImageMetadataViewer,
   toolId: 'image-metadata-viewer',
 });

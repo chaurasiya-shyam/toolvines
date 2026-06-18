@@ -1,0 +1,258 @@
+'use client';
+
+import { useState, useRef } from 'react';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { Upload, Download, FileText } from 'lucide-react';
+import { triggerDownload } from '@/lib/tool-utils';
+import { createWorkerBridge } from '@/lib/worker-bridge';
+import { base64WorkerCode } from '@/src/workers/base64.worker';
+
+type Base64Mode = 'encode' | 'decode';
+
+export default function Base64EncoderDecoder() {
+  const [activeTab, setActiveTab] = useState<Base64Mode>('encode');
+  const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Encode state
+  const [encodedOutput, setEncodedOutput] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Decode state
+  const [decodeInput, setDecodeInput] = useState('');
+  const [decodedFileName, setDecodedFileName] = useState('decoded-file.bin');
+
+  // Helper to trigger file upload selection
+  const handleSelectFileClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      setStatus(null);
+      setLoading(true);
+      
+      try {
+        const buffer = await file.arrayBuffer();
+        const bridge = createWorkerBridge<
+          { action: string; payload: any },
+          { success: boolean; value?: string; error?: string }
+        >({
+          workerCode: base64WorkerCode,
+        });
+        
+        const result = await bridge.run(
+          { action: 'encode', payload: { buffer, type: file.type } },
+          [buffer]
+        );
+        
+        if (result.success && result.value) {
+          setEncodedOutput(result.value);
+          setStatus({ type: 'success', text: `Encoded file: ${file.name} successfully.` });
+        } else {
+          setStatus({ type: 'error', text: result.error || 'Failed to encode file.' });
+        }
+      } catch (err: any) {
+        setStatus({ type: 'error', text: err.message || 'Error processing file.' });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleDecode = async () => {
+    setStatus(null);
+    if (!decodeInput.trim()) {
+      setStatus({ type: 'error', text: 'Please enter a Base64 string to decode.' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const bridge = createWorkerBridge<
+        { action: string; payload: any },
+        { success: boolean; buffer?: ArrayBuffer; mimeType?: string; error?: string }
+      >({
+        workerCode: base64WorkerCode,
+      });
+
+      const result = await bridge.run({
+        action: 'decode',
+        payload: { base64String: decodeInput }
+      });
+
+      if (result.success && result.buffer) {
+        const mimeType = result.mimeType || 'application/octet-stream';
+        const blob = new Blob([result.buffer], { type: mimeType });
+
+        // Auto-suggest file name based on mime type
+        let suggestedName = decodedFileName;
+        if (suggestedName === 'decoded-file.bin') {
+          const extension = mimeType.split('/')[1] || 'bin';
+          suggestedName = `decoded-file.${extension.split('+')[0]}`;
+        }
+
+        triggerDownload(blob, suggestedName);
+        setStatus({ type: 'success', text: `Decoded file successfully downloaded as "${suggestedName}".` });
+      } else {
+        setStatus({ type: 'error', text: result.error || 'Failed to decode Base64 string.' });
+      }
+    } catch (err: any) {
+      setStatus({ type: 'error', text: 'Invalid Base64 string. Please check the input format.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 relative">
+      {/* Loading Overlay */}
+      {loading && (
+        <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl gap-3 animate-in fade-in duration-150">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
+          <p className="text-xs font-bold text-slate-600">Processing Base64 thread...</p>
+        </div>
+      )}
+
+      {/* Mode switcher tabs */}
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+        {(['encode', 'decode'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => {
+              setActiveTab(tab);
+              setStatus(null);
+            }}
+            disabled={loading}
+            className={`flex-1 py-2.5 text-xs font-semibold text-center transition-all ${
+              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            {tab === 'encode' ? '🔒 File to Base64 (Encode)' : '🔓 Base64 to File (Decode)'}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left Input Panel */}
+        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
+            {activeTab === 'encode' ? 'File Input' : 'Base64 Input'}
+          </h3>
+
+          {activeTab === 'encode' ? (
+            <div className="space-y-4">
+              <div>
+                <label className="tv-label">Upload File to Encode</label>
+                <div
+                  onClick={handleSelectFileClick}
+                  className="border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-all rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 relative"
+                >
+                  <input
+                    ref={fileInputRef}
+                    aria-label="Upload file to encode"
+                    type="file"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    disabled={loading}
+                  />
+                  <div className="flex flex-col items-center justify-center space-y-2">
+                    <Upload className="h-6 w-6 text-slate-400 animate-pulse" />
+                    <p className="text-xs font-semibold text-slate-600">
+                      {selectedFile ? `Selected: ${selectedFile.name} (${(selectedFile.size/1024).toFixed(1)} KB)` : 'Click to select or drag and drop any file'}
+                    </p>
+                    <p className="text-[10px] text-slate-400">Processes completely local in your browser</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <label className="tv-label" htmlFor="base64-decode-input">Base64 String</label>
+                <textarea
+                  id="base64-decode-input"
+                  rows={8}
+                  value={decodeInput}
+                  onChange={(e) => setDecodeInput(e.target.value)}
+                  className="tv-input font-mono text-xs"
+                  placeholder="Paste your base64 or Data URL string here..."
+                  disabled={loading}
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="decoded-filename">Output Filename</label>
+                <input
+                  id="decoded-filename"
+                  type="text"
+                  value={decodedFileName}
+                  onChange={(e) => setDecodedFileName(e.target.value)}
+                  className="tv-input"
+                  placeholder="decoded-file.bin"
+                  disabled={loading}
+                />
+              </div>
+              <ActionBtn onClick={handleDecode} icon={<Download className="h-4 w-4" />} disabled={loading}>
+                Decode & Download File
+              </ActionBtn>
+            </div>
+          )}
+        </div>
+
+        {/* Right Output Panel */}
+        <div className="lg:col-span-6">
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between min-h-[350px]">
+            {activeTab === 'encode' ? (
+              <div className="space-y-4 flex-grow flex flex-col justify-between">
+                <div>
+                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                    Base64 Data URL Output
+                  </span>
+                  <textarea
+                    id="base64-encode-output"
+                    aria-label="Base64 encode output"
+                    readOnly
+                    rows={11}
+                    value={encodedOutput}
+                    className="tv-input mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default whitespace-pre-wrap break-all"
+                    placeholder="Base64 output will appear here after uploading a file..."
+                  />
+                </div>
+                <div className="flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+                  {encodedOutput && (
+                    <button
+                      onClick={() => {
+                        const blob = new Blob([encodedOutput], { type: 'text/plain;charset=utf-8' });
+                        triggerDownload(blob, `${selectedFile?.name || 'file'}-base64.txt`);
+                      }}
+                      className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition"
+                    >
+                      Download text file
+                    </button>
+                  )}
+                  <CopyBtn value={encodedOutput} />
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center p-8 space-y-4 flex-grow">
+                <FileText className="h-12 w-12 text-indigo-400" />
+                <h4 className="text-sm font-bold text-slate-800">Ready to Decode</h4>
+                <p className="text-xs text-slate-500 leading-relaxed max-w-xs">
+                  Paste a base64 encoded string or Data URL, specify the output file name, and click Decode to retrieve the original binary file.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {status ? <StatusBadge type={status.type}>{status.text}</StatusBadge> : null}
+    </div>
+  );
+}

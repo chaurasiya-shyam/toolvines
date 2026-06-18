@@ -119,14 +119,12 @@ export function getToolLinkingSections(tool: Tool) {
     availableTools.filter((item) => shareCategory(item, tool)),
     'same-category',
   );
-  const sameCategoryTools = takeUniqueTools(sameCategoryCandidates, consumedIds, 6);
-
+  
   const similarCandidates = rankCandidates(
     tool,
     availableTools.filter((item) => keywordSimilarityScore(tool, item) > 0 || item.family === tool.family),
     'similar',
   );
-  const similarTools = takeUniqueTools(similarCandidates, consumedIds, 6);
 
   const relatedCandidates = rankCandidates(
     tool,
@@ -135,14 +133,47 @@ export function getToolLinkingSections(tool: Tool) {
     ),
     'related',
   );
-  const relatedTools = takeUniqueTools(relatedCandidates, consumedIds, 6);
 
   const usersAlsoUseCandidates = rankCandidates(
     tool,
     availableTools.filter((item) => item.family === tool.family || item.featured || keywordSimilarityScore(tool, item) > 0),
     'users-also-use',
   );
-  const usersAlsoUse = takeUniqueTools(usersAlsoUseCandidates, consumedIds, 6);
+
+  const backfill = (list: Tool[], limit = 6) => {
+    if (list.length >= limit) return list;
+    const result = [...list];
+    const resultIds = new Set(result.map((t) => t.id));
+
+    for (const cand of sameCategoryCandidates) {
+      if (result.length >= limit) break;
+      if (!resultIds.has(cand.id)) {
+        result.push(cand);
+        resultIds.add(cand.id);
+      }
+    }
+    const sameFamilyCandidates = availableTools.filter((t) => t.family === tool.family);
+    for (const cand of sameFamilyCandidates) {
+      if (result.length >= limit) break;
+      if (!resultIds.has(cand.id)) {
+        result.push(cand);
+        resultIds.add(cand.id);
+      }
+    }
+    for (const cand of availableTools) {
+      if (result.length >= limit) break;
+      if (!resultIds.has(cand.id)) {
+        result.push(cand);
+        resultIds.add(cand.id);
+      }
+    }
+    return result;
+  };
+
+  const sameCategoryTools = backfill(takeUniqueTools(sameCategoryCandidates, consumedIds, 6), 6);
+  const similarTools = backfill(takeUniqueTools(similarCandidates, consumedIds, 6), 6);
+  const relatedTools = backfill(takeUniqueTools(relatedCandidates, consumedIds, 6), 6);
+  const usersAlsoUse = backfill(takeUniqueTools(usersAlsoUseCandidates, consumedIds, 6), 6);
 
   return {
     relatedTools,

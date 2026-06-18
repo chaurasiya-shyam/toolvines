@@ -410,7 +410,7 @@ export const developerTools: Tool[] = [
     icon: '🧩',
     rating: 4.7,
     reviews: 0,
-    keywords: ['demo minifier', 'toolvines developer tool'],
+    keywords: ['demo minifier', 'minify simulation', 'code compression demo'],
   }),
   createDeveloperTool({
     id: 'demo-formatter',
@@ -421,7 +421,7 @@ export const developerTools: Tool[] = [
     icon: '🧩',
     rating: 4.7,
     reviews: 0,
-    keywords: ['demo formatter', 'toolvines developer tool'],
+    keywords: ['demo formatter', 'format simulation', 'code beautifier demo'],
   }),
   {
     id: 'base64-encoder-decoder',

@@ -2,7 +2,10 @@ import { registeredToolRendererIds } from '../components/tools/registry';
 import { getCategorySeoContent } from '../lib/catalog/category-seo';
 import { categories, tools } from '../lib/catalog/data';
 import { isToolAccessible } from '../lib/catalog/availability';
-import { getToolById } from '../lib/catalog/helpers';
+import { getToolById, getToolLinkingSections } from '../lib/catalog/helpers';
+import { generateToolContent } from '../lib/seo/content-generator';
+import { buildSoftwareApplicationSchema } from '../lib/seo/schema';
+import { getToolManifest } from '../lib/catalog';
 import { dedicatedIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, getPopularIntentRoutes } from '../lib/seo-routes';
 import { intentLandingTemplates } from '../lib/intent-pages/templates';
 import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
@@ -126,6 +129,46 @@ function validateTools() {
     const toolMetadata = buildToolMetadata(tool);
     if (toolMetadata.alternates?.canonical !== `/tools/${tool.id}`) {
       addIssue(issues, 'invalid-seo-metadata', `Tool ${tool.id} metadata canonical is incorrect`);
+    }
+
+    // Enforce SEO Governance Build Checks
+    // 1. Missing Title (Fail)
+    if (!tool.name || tool.name.trim().length === 0) {
+      addIssue(issues, 'missing-title', `Tool ${tool.id} is missing a title`);
+    }
+
+    // 2. Missing Description (Fail)
+    if (!tool.description || tool.description.trim().length === 0) {
+      addIssue(issues, 'missing-description', `Tool ${tool.id} is missing a description`);
+    }
+
+    // 3. Missing FAQ (Fail) - Resolves dynamic or custom FAQs length >= 10
+    const generated = generateToolContent(tool);
+    if (!generated.faqs || generated.faqs.length < 10) {
+      addIssue(issues, 'missing-faq', `Tool ${tool.id} resolves fewer than 10 FAQs`);
+    }
+
+    // 4. Missing Schema (Fail) - Check manifest and build SoftwareApplication schema
+    const manifest = registeredToolManifestIds.includes(tool.id) ? getToolManifest(tool.id) : null;
+    if (!manifest) {
+      addIssue(issues, 'missing-schema', `Tool ${tool.id} has no manifest to build SoftwareApplication schema`);
+    } else {
+      const swSchema = buildSoftwareApplicationSchema(tool, manifest);
+      if (!swSchema.name || !swSchema.description || !swSchema.applicationCategory || !swSchema.operatingSystem || !swSchema.offers) {
+        addIssue(issues, 'invalid-schema', `Tool ${tool.id} SoftwareApplication schema is missing mandatory properties`);
+      }
+    }
+
+    // 5. Missing Internal Links (Fail) - Check getToolLinkingSections has >= 5 tools in main blocks
+    const linking = getToolLinkingSections(tool);
+    if (linking.relatedTools.length < 5) {
+      addIssue(issues, 'missing-internal-links', `Tool ${tool.id} has only ${linking.relatedTools.length} Related Tools (minimum 5 required)`);
+    }
+    if (linking.sameCategoryTools.length < 5) {
+      addIssue(issues, 'missing-internal-links', `Tool ${tool.id} has only ${linking.sameCategoryTools.length} Same Category Tools (minimum 5 required)`);
+    }
+    if (linking.usersAlsoUse.length < 5) {
+      addIssue(issues, 'missing-internal-links', `Tool ${tool.id} has only ${linking.usersAlsoUse.length} Popular Tools (minimum 5 required)`);
     }
   }
 

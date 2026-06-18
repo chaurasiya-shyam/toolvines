@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import ImageBackgroundRemover from './ImageBackgroundRemover';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: ImageBackgroundRemover,
   toolId: 'image-background-remover',
 });
