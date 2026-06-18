@@ -134,9 +134,21 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
 }
 
 export function generateStaticParams() {
-  return [
-    ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => ({ toolId: tool.id })),
-    ...imageConverterAliasSlugs.map((toolId) => ({ toolId })),
-    ...toolIntentAliasSlugs.map((toolId) => ({ toolId })),
-  ];
+  // Deduplicate: some toolIntentAlias slugs overlap with real tool IDs,
+  // which would produce duplicate params and fail the smoke-routes count check.
+  const seen = new Set<string>();
+  const params: { toolId: string }[] = [];
+
+  for (const toolId of [
+    ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => tool.id),
+    ...imageConverterAliasSlugs,
+    ...toolIntentAliasSlugs,
+  ]) {
+    if (!seen.has(toolId)) {
+      seen.add(toolId);
+      params.push({ toolId });
+    }
+  }
+
+  return params;
 }
