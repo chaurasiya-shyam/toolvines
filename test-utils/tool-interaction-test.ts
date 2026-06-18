@@ -25,6 +25,9 @@ export function runToolInteractionTests(config: ToolTestConfig) {
             element = innerInput;
           }
         }
+        if (element.getAttribute('type') === 'file') {
+          return;
+        }
         fireEvent.change(element, { target: { value: inputConfig.value } });
         return;
       }

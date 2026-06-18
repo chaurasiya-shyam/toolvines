@@ -120,6 +120,181 @@ import { startupRunwayCalculatorManifest } from '@/lib/catalog/manifests/startup
 import { cacLtvCalculatorManifest } from '@/lib/catalog/manifests/cac-ltv-calculator.manifest';
 import { saasPricingCalculatorManifest } from '@/lib/catalog/manifests/saas-pricing-calculator.manifest';
 import { businessValuationCalculatorManifest } from '@/lib/catalog/manifests/business-valuation-calculator.manifest';
+import { lengthConverterManifest } from '@/lib/catalog/manifests/length-converter.manifest';
+import { weightConverterManifest } from '@/lib/catalog/manifests/weight-converter.manifest';
+import { volumeConverterManifest } from '@/lib/catalog/manifests/volume-converter.manifest';
+import { speedConverterManifest } from '@/lib/catalog/manifests/speed-converter.manifest';
+import { pressureConverterManifest } from '@/lib/catalog/manifests/pressure-converter.manifest';
+import { energyConverterManifest } from '@/lib/catalog/manifests/energy-converter.manifest';
+import { powerConverterManifest } from '@/lib/catalog/manifests/power-converter.manifest';
+import { torqueConverterManifest } from '@/lib/catalog/manifests/torque-converter.manifest';
+import { densityConverterManifest } from '@/lib/catalog/manifests/density-converter.manifest';
+import { fuelEconomyConverterManifest } from '@/lib/catalog/manifests/fuel-economy-converter.manifest';
+import { dataStorageConverterManifest } from '@/lib/catalog/manifests/data-storage-converter.manifest';
+import { frequencyConverterManifest } from '@/lib/catalog/manifests/frequency-converter.manifest';
+import { angleConverterManifest } from '@/lib/catalog/manifests/angle-converter.manifest';
+import { areaConverterManifest } from '@/lib/catalog/manifests/area-converter.manifest';
+import { currencyConverterManifest } from '@/lib/catalog/manifests/currency-converter.manifest';
+import { caseConverterManifest } from '@/lib/catalog/manifests/case-converter.manifest';
+import { removeDuplicateLinesManifest } from '@/lib/catalog/manifests/remove-duplicate-lines.manifest';
+import { textSorterManifest } from '@/lib/catalog/manifests/text-sorter.manifest';
+import { textReverserManifest } from '@/lib/catalog/manifests/text-reverser.manifest';
+import { slugGeneratorManifest } from '@/lib/catalog/manifests/slug-generator.manifest';
+import { characterCounterManifest } from '@/lib/catalog/manifests/character-counter.manifest';
+import { lineCounterManifest } from '@/lib/catalog/manifests/line-counter.manifest';
+import { readingTimeCalculatorManifest } from '@/lib/catalog/manifests/reading-time-calculator.manifest';
+import { keywordDensityCheckerManifest } from '@/lib/catalog/manifests/keyword-density-checker.manifest';
+import { textDiffCheckerManifest } from '@/lib/catalog/manifests/text-diff-checker.manifest';
+import { findReplaceToolManifest } from '@/lib/catalog/manifests/find-replace-tool.manifest';
+import { regexTesterManifest } from '@/lib/catalog/manifests/regex-tester.manifest';
+import { regexGeneratorManifest } from '@/lib/catalog/manifests/regex-generator.manifest';
+import { markdownEditorManifest } from '@/lib/catalog/manifests/markdown-editor.manifest';
+import { markdownToHtmlManifest } from '@/lib/catalog/manifests/markdown-to-html.manifest';
+import { htmlToMarkdownManifest } from '@/lib/catalog/manifests/html-to-markdown.manifest';
+import { removeExtraSpacesManifest } from '@/lib/catalog/manifests/remove-extra-spaces.manifest';
+import { removeEmptyLinesManifest } from '@/lib/catalog/manifests/remove-empty-lines.manifest';
+import { randomTextGeneratorManifest } from '@/lib/catalog/manifests/random-text-generator.manifest';
+import { loremIpsumGeneratorManifest } from '@/lib/catalog/manifests/lorem-ipsum-generator.manifest';
+import { base64EncoderDecoderManifest } from '@/lib/catalog/manifests/base64-encoder-decoder.manifest';
+import { hashGeneratorManifest } from '@/lib/catalog/manifests/hash-generator.manifest';
+import { sha256GeneratorManifest } from '@/lib/catalog/manifests/sha256-generator.manifest';
+import { md5GeneratorManifest } from '@/lib/catalog/manifests/md5-generator.manifest';
+import { uuidGeneratorManifest } from '@/lib/catalog/manifests/uuid-generator.manifest';
+import { passwordGeneratorManifest } from '@/lib/catalog/manifests/password-generator.manifest';
+import { passwordStrengthCheckerManifest } from '@/lib/catalog/manifests/password-strength-checker.manifest';
+import { jwtDecoderManifest } from '@/lib/catalog/manifests/jwt-decoder.manifest';
+import { jwtGeneratorManifest } from '@/lib/catalog/manifests/jwt-generator.manifest';
+import { urlParserManifest } from '@/lib/catalog/manifests/url-parser.manifest';
+import { htmlFormatterManifest } from '@/lib/catalog/manifests/html-formatter.manifest';
+import { cssFormatterManifest } from '@/lib/catalog/manifests/css-formatter.manifest';
+import { jsFormatterManifest } from '@/lib/catalog/manifests/js-formatter.manifest';
+import { sqlFormatterManifest } from '@/lib/catalog/manifests/sql-formatter.manifest';
+import { xmlFormatterManifest } from '@/lib/catalog/manifests/xml-formatter.manifest';
+import { xmlValidatorManifest } from '@/lib/catalog/manifests/xml-validator.manifest';
+import { yamlValidatorManifest } from '@/lib/catalog/manifests/yaml-validator.manifest';
+import { csvViewerManifest } from '@/lib/catalog/manifests/csv-viewer.manifest';
+import { csvFormatterManifest } from '@/lib/catalog/manifests/csv-formatter.manifest';
+import { curlGeneratorManifest } from '@/lib/catalog/manifests/curl-generator.manifest';
+import { apiRequestBuilderManifest } from '@/lib/catalog/manifests/api-request-builder.manifest';
+import { httpHeaderParserManifest } from '@/lib/catalog/manifests/http-header-parser.manifest';
+import { userAgentParserManifest } from '@/lib/catalog/manifests/user-agent-parser.manifest';
+import { colorPickerManifest } from '@/lib/catalog/manifests/color-picker.manifest';
+import { colorContrastCheckerManifest } from '@/lib/catalog/manifests/color-contrast-checker.manifest';
+import { cssBoxShadowGeneratorManifest } from '@/lib/catalog/manifests/css-box-shadow-generator.manifest';
+import { cssGradientGeneratorManifest } from '@/lib/catalog/manifests/css-gradient-generator.manifest';
+import { glassmorphismGeneratorManifest } from '@/lib/catalog/manifests/glassmorphism-generator.manifest';
+import { neumorphismGeneratorManifest } from '@/lib/catalog/manifests/neumorphism-generator.manifest';
+import { flexboxPlaygroundManifest } from '@/lib/catalog/manifests/flexbox-playground.manifest';
+import { cssGridGeneratorManifest } from '@/lib/catalog/manifests/css-grid-generator.manifest';
+import { svgBlobGeneratorManifest } from '@/lib/catalog/manifests/svg-blob-generator.manifest';
+import { svgWaveGeneratorManifest } from '@/lib/catalog/manifests/svg-wave-generator.manifest';
+import { cssAnimationGeneratorManifest } from '@/lib/catalog/manifests/css-animation-generator.manifest';
+import { cssButtonGeneratorManifest } from '@/lib/catalog/manifests/css-button-generator.manifest';
+import { imageCropperManifest } from '@/lib/catalog/manifests/image-cropper.manifest';
+import { imageRotatorManifest } from '@/lib/catalog/manifests/image-rotator.manifest';
+import { imageWatermarkToolManifest } from '@/lib/catalog/manifests/image-watermark-tool.manifest';
+import { imageBackgroundRemoverManifest } from '@/lib/catalog/manifests/image-background-remover.manifest';
+import { imageMetadataViewerManifest } from '@/lib/catalog/manifests/image-metadata-viewer.manifest';
+import { exifViewerManifest } from '@/lib/catalog/manifests/exif-viewer.manifest';
+import { colorPaletteExtractorManifest } from '@/lib/catalog/manifests/color-palette-extractor.manifest';
+import { qrCodeGeneratorManifest } from '@/lib/catalog/manifests/qr-code-generator.manifest';
+import { qrCodeScannerManifest } from '@/lib/catalog/manifests/qr-code-scanner.manifest';
+import { barcodeGeneratorManifest } from '@/lib/catalog/manifests/barcode-generator.manifest';
+import { pdfCompressorManifest } from '@/lib/catalog/manifests/pdf-compressor.manifest';
+import { pdfSplitterManifest } from '@/lib/catalog/manifests/pdf-splitter.manifest';
+import { pdfRotatorManifest } from '@/lib/catalog/manifests/pdf-rotator.manifest';
+import { pdfPageRemoverManifest } from '@/lib/catalog/manifests/pdf-page-remover.manifest';
+import { pdfUnlockerManifest } from '@/lib/catalog/manifests/pdf-unlocker.manifest';
+import { pdfProtectorManifest } from '@/lib/catalog/manifests/pdf-protector.manifest';
+import { pdfWatermarkToolManifest } from '@/lib/catalog/manifests/pdf-watermark-tool.manifest';
+import { pdfPageNumberingManifest } from '@/lib/catalog/manifests/pdf-page-numbering.manifest';
+import { pdfMetadataViewerManifest } from '@/lib/catalog/manifests/pdf-metadata-viewer.manifest';
+import { pdfOcrToolManifest } from '@/lib/catalog/manifests/pdf-ocr-tool.manifest';
+import { commitMessageGeneratorManifest } from '@/lib/catalog/manifests/commit-message-generator.manifest';
+import { readmeGeneratorManifest } from '@/lib/catalog/manifests/readme-generator.manifest';
+import { userStoryGeneratorManifest } from '@/lib/catalog/manifests/user-story-generator.manifest';
+import { sqlQueryGeneratorManifest } from '@/lib/catalog/manifests/sql-query-generator.manifest';
+import { bashCommandGeneratorManifest } from '@/lib/catalog/manifests/bash-command-generator.manifest';
+import { excelFormulaGeneratorManifest } from '@/lib/catalog/manifests/excel-formula-generator.manifest';
+import { metaDescriptionGeneratorManifest } from '@/lib/catalog/manifests/meta-description-generator.manifest';
+import { blogTitleGeneratorManifest } from '@/lib/catalog/manifests/blog-title-generator.manifest';
+import { emailGeneratorManifest } from '@/lib/catalog/manifests/email-generator.manifest';
+import { meetingNotesSummarizerManifest } from '@/lib/catalog/manifests/meeting-notes-summarizer.manifest';
+import { promptGeneratorManifest } from '@/lib/catalog/manifests/prompt-generator.manifest';
+import { promptRefinerManifest } from '@/lib/catalog/manifests/prompt-refiner.manifest';
+import { aiEmailWriterManifest } from '@/lib/catalog/manifests/ai-email-writer.manifest';
+import { aiResumeBuilderManifest } from '@/lib/catalog/manifests/ai-resume-builder.manifest';
+import { aiCoverLetterGeneratorManifest } from '@/lib/catalog/manifests/ai-cover-letter-generator.manifest';
+import { aiActionItemExtractorManifest } from '@/lib/catalog/manifests/ai-action-item-extractor.manifest';
+import { aiJobDescriptionGeneratorManifest } from '@/lib/catalog/manifests/ai-job-description-generator.manifest';
+import { aiSopGeneratorManifest } from '@/lib/catalog/manifests/ai-sop-generator.manifest';
+import { aiDocumentationGeneratorManifest } from '@/lib/catalog/manifests/ai-documentation-generator.manifest';
+import { homeLoanEmiCalculatorManifest } from '@/lib/catalog/manifests/home-loan-emi-calculator.manifest';
+import { propertyTaxCalculatorManifest } from '@/lib/catalog/manifests/property-tax-calculator.manifest';
+import { rentVsBuyCalculatorManifest } from '@/lib/catalog/manifests/rent-vs-buy-calculator.manifest';
+import { downPaymentCalculatorManifest } from '@/lib/catalog/manifests/down-payment-calculator.manifest';
+import { mortgageCalculatorManifest } from '@/lib/catalog/manifests/mortgage-calculator.manifest';
+import { rentalYieldCalculatorManifest } from '@/lib/catalog/manifests/rental-yield-calculator.manifest';
+import { propertyAppreciationCalculatorManifest } from '@/lib/catalog/manifests/property-appreciation-calculator.manifest';
+import { constructionCostCalculatorManifest } from '@/lib/catalog/manifests/construction-cost-calculator.manifest';
+import { homeRenovationCalculatorManifest } from '@/lib/catalog/manifests/home-renovation-calculator.manifest';
+import { interiorCostCalculatorManifest } from '@/lib/catalog/manifests/interior-cost-calculator.manifest';
+import { concreteCalculatorManifest } from '@/lib/catalog/manifests/concrete-calculator.manifest';
+import { cementCalculatorManifest } from '@/lib/catalog/manifests/cement-calculator.manifest';
+import { sandCalculatorManifest } from '@/lib/catalog/manifests/sand-calculator.manifest';
+import { brickCalculatorManifest } from '@/lib/catalog/manifests/brick-calculator.manifest';
+import { tileCalculatorManifest } from '@/lib/catalog/manifests/tile-calculator.manifest';
+import { paintCalculatorManifest } from '@/lib/catalog/manifests/paint-calculator.manifest';
+import { steelWeightCalculatorManifest } from '@/lib/catalog/manifests/steel-weight-calculator.manifest';
+import { excavationCalculatorManifest } from '@/lib/catalog/manifests/excavation-calculator.manifest';
+import { plasterCalculatorManifest } from '@/lib/catalog/manifests/plaster-calculator.manifest';
+import { aggregateCalculatorManifest } from '@/lib/catalog/manifests/aggregate-calculator.manifest';
+import { solarPanelCalculatorManifest } from '@/lib/catalog/manifests/solar-panel-calculator.manifest';
+import { batteryBackupCalculatorManifest } from '@/lib/catalog/manifests/battery-backup-calculator.manifest';
+import { upsCalculatorManifest } from '@/lib/catalog/manifests/ups-calculator.manifest';
+import { inverterCalculatorManifest } from '@/lib/catalog/manifests/inverter-calculator.manifest';
+import { powerConsumptionCalculatorManifest } from '@/lib/catalog/manifests/power-consumption-calculator.manifest';
+import { kwToHpConverterManifest } from '@/lib/catalog/manifests/kw-to-hp-converter.manifest';
+import { energyCostCalculatorManifest } from '@/lib/catalog/manifests/energy-cost-calculator.manifest';
+import { evChargingCostCalculatorManifest } from '@/lib/catalog/manifests/ev-charging-cost-calculator.manifest';
+import { mileageCalculatorManifest } from '@/lib/catalog/manifests/mileage-calculator.manifest';
+import { tripCostCalculatorManifest } from '@/lib/catalog/manifests/trip-cost-calculator.manifest';
+import { carLoanCalculatorManifest } from '@/lib/catalog/manifests/car-loan-calculator.manifest';
+import { bikeLoanCalculatorManifest } from '@/lib/catalog/manifests/bike-loan-calculator.manifest';
+import { vehicleDepreciationCalculatorManifest } from '@/lib/catalog/manifests/vehicle-depreciation-calculator.manifest';
+import { evSavingsCalculatorManifest } from '@/lib/catalog/manifests/ev-savings-calculator.manifest';
+import { roadTripPlannerCalculatorManifest } from '@/lib/catalog/manifests/road-trip-planner-calculator.manifest';
+import { fuelEfficiencyConverterManifest } from '@/lib/catalog/manifests/fuel-efficiency-converter.manifest';
+import { carAffordabilityCalculatorManifest } from '@/lib/catalog/manifests/car-affordability-calculator.manifest';
+import { amazonFeeCalculatorManifest } from '@/lib/catalog/manifests/amazon-fee-calculator.manifest';
+import { flipkartFeeCalculatorManifest } from '@/lib/catalog/manifests/flipkart-fee-calculator.manifest';
+import { shopifyProfitCalculatorManifest } from '@/lib/catalog/manifests/shopify-profit-calculator.manifest';
+import { productMarginCalculatorManifest } from '@/lib/catalog/manifests/product-margin-calculator.manifest';
+import { breakEvenCalculatorManifest } from '@/lib/catalog/manifests/break-even-calculator.manifest';
+import { roiCalculatorManifest } from '@/lib/catalog/manifests/roi-calculator.manifest';
+import { sellingPriceCalculatorManifest } from '@/lib/catalog/manifests/selling-price-calculator.manifest';
+import { commissionCalculatorManifest } from '@/lib/catalog/manifests/commission-calculator.manifest';
+import { shippingCostCalculatorManifest } from '@/lib/catalog/manifests/shipping-cost-calculator.manifest';
+import { marketplaceFeeCalculatorManifest } from '@/lib/catalog/manifests/marketplace-fee-calculator.manifest';
+import { youtubeThumbnailDownloaderManifest } from '@/lib/catalog/manifests/youtube-thumbnail-downloader.manifest';
+import { youtubeTagGeneratorManifest } from '@/lib/catalog/manifests/youtube-tag-generator.manifest';
+import { youtubeTitleGeneratorManifest } from '@/lib/catalog/manifests/youtube-title-generator.manifest';
+import { instagramEngagementCalculatorManifest } from '@/lib/catalog/manifests/instagram-engagement-calculator.manifest';
+import { tiktokEngagementCalculatorManifest } from '@/lib/catalog/manifests/tiktok-engagement-calculator.manifest';
+import { hashtagGeneratorManifest } from '@/lib/catalog/manifests/hashtag-generator.manifest';
+import { thumbnailAspectRatioCalculatorManifest } from '@/lib/catalog/manifests/thumbnail-aspect-ratio-calculator.manifest';
+import { influencerRateCalculatorManifest } from '@/lib/catalog/manifests/influencer-rate-calculator.manifest';
+import { cpmCalculatorManifest } from '@/lib/catalog/manifests/cpm-calculator.manifest';
+import { burnRateCalculatorManifest } from '@/lib/catalog/manifests/burn-rate-calculator.manifest';
+import { profitForecastCalculatorManifest } from '@/lib/catalog/manifests/profit-forecast-calculator.manifest';
+import { invoiceGeneratorManifest } from '@/lib/catalog/manifests/invoice-generator.manifest';
+import { quoteGeneratorManifest } from '@/lib/catalog/manifests/quote-generator.manifest';
+import { marksPercentageCalculatorManifest } from '@/lib/catalog/manifests/marks-percentage-calculator.manifest';
+import { studyHoursCalculatorManifest } from '@/lib/catalog/manifests/study-hours-calculator.manifest';
+import { examScorePredictorManifest } from '@/lib/catalog/manifests/exam-score-predictor.manifest';
+import { rankPredictorManifest } from '@/lib/catalog/manifests/rank-predictor.manifest';
+import { proteinIntakeCalculatorManifest } from '@/lib/catalog/manifests/protein-intake-calculator.manifest';
+import { pregnancyWeekCalculatorManifest } from '@/lib/catalog/manifests/pregnancy-week-calculator.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -257,6 +432,181 @@ const manifests: ToolManifest[] = [
   cacLtvCalculatorManifest,
   saasPricingCalculatorManifest,
   businessValuationCalculatorManifest,
+  lengthConverterManifest,
+  weightConverterManifest,
+  volumeConverterManifest,
+  speedConverterManifest,
+  pressureConverterManifest,
+  energyConverterManifest,
+  powerConverterManifest,
+  torqueConverterManifest,
+  densityConverterManifest,
+  fuelEconomyConverterManifest,
+  dataStorageConverterManifest,
+  frequencyConverterManifest,
+  angleConverterManifest,
+  areaConverterManifest,
+  currencyConverterManifest,
+  caseConverterManifest,
+  removeDuplicateLinesManifest,
+  textSorterManifest,
+  textReverserManifest,
+  slugGeneratorManifest,
+  characterCounterManifest,
+  lineCounterManifest,
+  readingTimeCalculatorManifest,
+  keywordDensityCheckerManifest,
+  textDiffCheckerManifest,
+  findReplaceToolManifest,
+  regexTesterManifest,
+  regexGeneratorManifest,
+  markdownEditorManifest,
+  markdownToHtmlManifest,
+  htmlToMarkdownManifest,
+  removeExtraSpacesManifest,
+  removeEmptyLinesManifest,
+  randomTextGeneratorManifest,
+  loremIpsumGeneratorManifest,
+  base64EncoderDecoderManifest,
+  hashGeneratorManifest,
+  sha256GeneratorManifest,
+  md5GeneratorManifest,
+  uuidGeneratorManifest,
+  passwordGeneratorManifest,
+  passwordStrengthCheckerManifest,
+  jwtDecoderManifest,
+  jwtGeneratorManifest,
+  urlParserManifest,
+  htmlFormatterManifest,
+  cssFormatterManifest,
+  jsFormatterManifest,
+  sqlFormatterManifest,
+  xmlFormatterManifest,
+  xmlValidatorManifest,
+  yamlValidatorManifest,
+  csvViewerManifest,
+  csvFormatterManifest,
+  curlGeneratorManifest,
+  apiRequestBuilderManifest,
+  httpHeaderParserManifest,
+  userAgentParserManifest,
+  colorPickerManifest,
+  colorContrastCheckerManifest,
+  cssBoxShadowGeneratorManifest,
+  cssGradientGeneratorManifest,
+  glassmorphismGeneratorManifest,
+  neumorphismGeneratorManifest,
+  flexboxPlaygroundManifest,
+  cssGridGeneratorManifest,
+  svgBlobGeneratorManifest,
+  svgWaveGeneratorManifest,
+  cssAnimationGeneratorManifest,
+  cssButtonGeneratorManifest,
+  imageCropperManifest,
+  imageRotatorManifest,
+  imageWatermarkToolManifest,
+  imageBackgroundRemoverManifest,
+  imageMetadataViewerManifest,
+  exifViewerManifest,
+  colorPaletteExtractorManifest,
+  qrCodeGeneratorManifest,
+  qrCodeScannerManifest,
+  barcodeGeneratorManifest,
+  pdfCompressorManifest,
+  pdfSplitterManifest,
+  pdfRotatorManifest,
+  pdfPageRemoverManifest,
+  pdfUnlockerManifest,
+  pdfProtectorManifest,
+  pdfWatermarkToolManifest,
+  pdfPageNumberingManifest,
+  pdfMetadataViewerManifest,
+  pdfOcrToolManifest,
+  commitMessageGeneratorManifest,
+  readmeGeneratorManifest,
+  userStoryGeneratorManifest,
+  sqlQueryGeneratorManifest,
+  bashCommandGeneratorManifest,
+  excelFormulaGeneratorManifest,
+  metaDescriptionGeneratorManifest,
+  blogTitleGeneratorManifest,
+  emailGeneratorManifest,
+  meetingNotesSummarizerManifest,
+  promptGeneratorManifest,
+  promptRefinerManifest,
+  aiEmailWriterManifest,
+  aiResumeBuilderManifest,
+  aiCoverLetterGeneratorManifest,
+  aiActionItemExtractorManifest,
+  aiJobDescriptionGeneratorManifest,
+  aiSopGeneratorManifest,
+  aiDocumentationGeneratorManifest,
+  homeLoanEmiCalculatorManifest,
+  propertyTaxCalculatorManifest,
+  rentVsBuyCalculatorManifest,
+  downPaymentCalculatorManifest,
+  mortgageCalculatorManifest,
+  rentalYieldCalculatorManifest,
+  propertyAppreciationCalculatorManifest,
+  constructionCostCalculatorManifest,
+  homeRenovationCalculatorManifest,
+  interiorCostCalculatorManifest,
+  concreteCalculatorManifest,
+  cementCalculatorManifest,
+  sandCalculatorManifest,
+  brickCalculatorManifest,
+  tileCalculatorManifest,
+  paintCalculatorManifest,
+  steelWeightCalculatorManifest,
+  excavationCalculatorManifest,
+  plasterCalculatorManifest,
+  aggregateCalculatorManifest,
+  solarPanelCalculatorManifest,
+  batteryBackupCalculatorManifest,
+  upsCalculatorManifest,
+  inverterCalculatorManifest,
+  powerConsumptionCalculatorManifest,
+  kwToHpConverterManifest,
+  energyCostCalculatorManifest,
+  evChargingCostCalculatorManifest,
+  mileageCalculatorManifest,
+  tripCostCalculatorManifest,
+  carLoanCalculatorManifest,
+  bikeLoanCalculatorManifest,
+  vehicleDepreciationCalculatorManifest,
+  evSavingsCalculatorManifest,
+  roadTripPlannerCalculatorManifest,
+  fuelEfficiencyConverterManifest,
+  carAffordabilityCalculatorManifest,
+  amazonFeeCalculatorManifest,
+  flipkartFeeCalculatorManifest,
+  shopifyProfitCalculatorManifest,
+  productMarginCalculatorManifest,
+  breakEvenCalculatorManifest,
+  roiCalculatorManifest,
+  sellingPriceCalculatorManifest,
+  commissionCalculatorManifest,
+  shippingCostCalculatorManifest,
+  marketplaceFeeCalculatorManifest,
+  youtubeThumbnailDownloaderManifest,
+  youtubeTagGeneratorManifest,
+  youtubeTitleGeneratorManifest,
+  instagramEngagementCalculatorManifest,
+  tiktokEngagementCalculatorManifest,
+  hashtagGeneratorManifest,
+  thumbnailAspectRatioCalculatorManifest,
+  influencerRateCalculatorManifest,
+  cpmCalculatorManifest,
+  burnRateCalculatorManifest,
+  profitForecastCalculatorManifest,
+  invoiceGeneratorManifest,
+  quoteGeneratorManifest,
+  marksPercentageCalculatorManifest,
+  studyHoursCalculatorManifest,
+  examScorePredictorManifest,
+  rankPredictorManifest,
+  proteinIntakeCalculatorManifest,
+  pregnancyWeekCalculatorManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

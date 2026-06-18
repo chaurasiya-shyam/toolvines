@@ -5,6 +5,9 @@ const JsonWorkbench = dynamic(() => import('@/components/tools/developer/JsonWor
 const UrlEncoder = dynamic(() => import('@/components/tools/developer/UrlEncoder'));
 const DemoMinifier = dynamic(() => import('@/components/tools/developer/DemoMinifier'));
 const DemoFormatter = dynamic(() => import('@/components/tools/developer/DemoFormatter'));
+const DeveloperToolsEngine = dynamic(() => import('@/components/tools/developer/DeveloperToolsEngine'));
+const EncodingSecurityEngine = dynamic(() => import('@/components/tools/developer/EncodingSecurityEngine'));
+const CssUiEngine = dynamic(() => import('@/components/tools/developer/CssUiEngine'));
 
 export const developerToolRenderers: ToolRendererMap = {
   'json-formatter': ({ tool }) => <JsonWorkbench tool={tool} mode="formatter" />,
@@ -50,4 +53,39 @@ export const developerToolRenderers: ToolRendererMap = {
   'url-encoder': () => <UrlEncoder />,
   'demo-minifier': ({ tool }) => <DemoMinifier tool={tool} />,
   'demo-formatter': ({ tool }) => <DemoFormatter tool={tool} />,
+  'base64-encoder-decoder': (props) => <EncodingSecurityEngine {...props} />,
+  'hash-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'sha256-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'md5-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'uuid-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'password-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'password-strength-checker': (props) => <EncodingSecurityEngine {...props} />,
+  'jwt-decoder': (props) => <EncodingSecurityEngine {...props} />,
+  'jwt-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'url-parser': (props) => <EncodingSecurityEngine {...props} />,
+  'html-formatter': (props) => <DeveloperToolsEngine {...props} />,
+  'css-formatter': (props) => <CssUiEngine {...props} />,
+  'js-formatter': (props) => <DeveloperToolsEngine {...props} />,
+  'sql-formatter': (props) => <DeveloperToolsEngine {...props} />,
+  'xml-formatter': (props) => <DeveloperToolsEngine {...props} />,
+  'xml-validator': (props) => <DeveloperToolsEngine {...props} />,
+  'yaml-validator': (props) => <DeveloperToolsEngine {...props} />,
+  'csv-viewer': (props) => <DeveloperToolsEngine {...props} />,
+  'csv-formatter': (props) => <DeveloperToolsEngine {...props} />,
+  'curl-generator': (props) => <DeveloperToolsEngine {...props} />,
+  'api-request-builder': (props) => <DeveloperToolsEngine {...props} />,
+  'http-header-parser': (props) => <DeveloperToolsEngine {...props} />,
+  'user-agent-parser': (props) => <DeveloperToolsEngine {...props} />,
+  'color-picker': (props) => <DeveloperToolsEngine {...props} />,
+  'color-contrast-checker': (props) => <DeveloperToolsEngine {...props} />,
+  'css-box-shadow-generator': (props) => <CssUiEngine {...props} />,
+  'css-gradient-generator': (props) => <CssUiEngine {...props} />,
+  'glassmorphism-generator': (props) => <CssUiEngine {...props} />,
+  'neumorphism-generator': (props) => <CssUiEngine {...props} />,
+  'flexbox-playground': (props) => <CssUiEngine {...props} />,
+  'css-grid-generator': (props) => <CssUiEngine {...props} />,
+  'svg-blob-generator': (props) => <CssUiEngine {...props} />,
+  'svg-wave-generator': (props) => <CssUiEngine {...props} />,
+  'css-animation-generator': (props) => <CssUiEngine {...props} />,
+  'css-button-generator': (props) => <CssUiEngine {...props} />,
 };
