@@ -87,6 +87,45 @@ function getTimezoneOffset(tz: string, date: Date): number {
   }
 }
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const offsetCache = new Map<string, number>();
+
+function getTimezoneOffsetCached(tz: string, date: Date): number {
+  const cacheKey = `${tz}|${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`;
+  let offset = offsetCache.get(cacheKey);
+  if (offset === undefined) {
+    offset = getTimezoneOffset(tz, date);
+    offsetCache.set(cacheKey, offset);
+  }
+  return offset;
+}
+
+const baseDatePartsCache = new Map<string, { year: number; month: number; day: number }>();
+
+function getBaseDateParts(baseTz: string, now: Date): { year: number; month: number; day: number } {
+  const cacheKey = `${baseTz}|${now.toDateString()}`;
+  let parts = baseDatePartsCache.get(cacheKey);
+  if (!parts) {
+    try {
+      const formatter = getFormatter(baseTz, {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+      });
+      const formatParts = formatter.formatToParts(now);
+      const year = parseInt(formatParts.find((p) => p.type === 'year')?.value || '0', 10);
+      const month = parseInt(formatParts.find((p) => p.type === 'month')?.value || '0', 10);
+      const day = parseInt(formatParts.find((p) => p.type === 'day')?.value || '0', 10);
+      parts = { year, month, day };
+    } catch {
+      parts = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    }
+    baseDatePartsCache.set(cacheKey, parts);
+  }
+  return parts;
+}
+
 // Convert a base timezone's hour (0-23) to a target timezone's local hour and time labels
 function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: number): {
   hour: number;
@@ -95,36 +134,23 @@ function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: nu
 } {
   const now = new Date();
   try {
-    const formatter = getFormatter(baseTz, {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    });
-    const parts = formatter.formatToParts(now);
-    const year = parseInt(parts.find((p) => p.type === 'year')?.value || '0', 10);
-    const month = parseInt(parts.find((p) => p.type === 'month')?.value || '0', 10);
-    const day = parseInt(parts.find((p) => p.type === 'day')?.value || '0', 10);
-    
+    const { year, month, day } = getBaseDateParts(baseTz, now);
     const tempDate = new Date(Date.UTC(year, month - 1, day, baseHour, 0));
-    const offset = getTimezoneOffset(baseTz, tempDate);
-    const targetUtc = new Date(tempDate.getTime() - offset * 60000);
+    const baseOffset = getTimezoneOffsetCached(baseTz, tempDate);
+    const targetOffset = getTimezoneOffsetCached(targetTz, tempDate);
+    const targetUtc = new Date(tempDate.getTime() - baseOffset * 60000 + targetOffset * 60000);
+    const targetHour = targetUtc.getUTCHours();
     
-    const targetHour = parseInt(
-      getFormatter(targetTz, { hour: 'numeric', hour12: false }).format(targetUtc),
-      10
-    ) % 24;
+    // Time label: e.g. "07:00 PM"
+    const ampm = targetHour >= 12 ? 'PM' : 'AM';
+    const displayHour = targetHour % 12 === 0 ? 12 : targetHour % 12;
+    const targetTimeLabel = `${String(displayHour).padStart(2, '0')}:00 ${ampm}`;
     
-    const targetTimeLabel = getFormatter(targetTz, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    }).format(targetUtc);
-    
-    const targetDateLabel = getFormatter(targetTz, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    }).format(targetUtc);
+    // Date label: e.g. "Thu, Jun 18"
+    const weekday = WEEKDAYS[targetUtc.getUTCDay()];
+    const monthLabel = MONTHS[targetUtc.getUTCMonth()];
+    const dayVal = targetUtc.getUTCDate();
+    const targetDateLabel = `${weekday}, ${monthLabel} ${dayVal}`;
     
     return {
       hour: targetHour,
@@ -135,6 +161,7 @@ function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: nu
     return { hour: baseHour, label: `${baseHour}:00`, dateLabel: '' };
   }
 }
+
 
 function getHourStatus(hour: number): 'work' | 'awake' | 'sleep' {
   if (hour >= 8 && hour < 17) return 'work'; // 8 AM - 5 PM
@@ -260,6 +287,43 @@ export default function MeetingTimezoneCoordinator() {
     
     return summary;
   }, [baseTz, selectedHour, members]);
+
+  const goldenHours = useMemo(() => {
+    if (members.length === 0) return [];
+    
+    const scores = Array.from({ length: 24 }).map((_, hourIndex) => {
+      let score = 0;
+      let hasSleep = false;
+      
+      const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, hourIndex);
+      const baseStatus = getHourStatus(baseDetails.hour);
+      if (baseStatus === 'work') score += 2;
+      else if (baseStatus === 'awake') score += 1;
+      else {
+        score -= 10;
+        hasSleep = true;
+      }
+      
+      members.forEach((m) => {
+        const target = getTargetTimeForBaseHour(baseTz, m.tz, hourIndex);
+        const status = getHourStatus(target.hour);
+        if (status === 'work') score += 2;
+        else if (status === 'awake') score += 1;
+        else {
+          score -= 10;
+          hasSleep = true;
+        }
+      });
+      
+      return { hour: hourIndex, score, hasSleep };
+    });
+    
+    const acceptableHours = scores.filter((s) => !s.hasSleep);
+    if (acceptableHours.length === 0) return [];
+    
+    const maxScore = Math.max(...acceptableHours.map((s) => s.score));
+    return acceptableHours.filter((s) => s.score === maxScore).map((s) => s.hour);
+  }, [baseTz, members]);
 
   return (
     <div className="space-y-4">
@@ -438,11 +502,22 @@ export default function MeetingTimezoneCoordinator() {
 
         {/* Copy/Export meeting props */}
         {members.length > 0 && (
-          <div className="mt-5 flex justify-between items-center border-t border-slate-100 pt-4">
-            <span className="text-xs text-slate-500">
-              Select any time slot directly in the matrix to compare offsets.
-            </span>
-            <CopyBtn value={copyText} />
+          <div className="mt-5 border-t border-slate-100 pt-4 space-y-4">
+            <div className="flex justify-between items-center">
+              <span className="text-xs text-slate-500">
+                Select any time slot directly in the matrix to compare offsets.
+              </span>
+              <CopyBtn value={copyText} />
+            </div>
+
+            {goldenHours.length > 0 && (
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-800">
+                🎉 <strong>Recommended Overlap Hours (Your Zone):</strong>{' '}
+                {goldenHours.map((h) => {
+                  return h === 0 ? '12:00 AM' : h === 12 ? '12:00 PM' : h > 12 ? `${h - 12}:00 PM` : `${h}:00 AM`;
+                }).join(', ')} (Best compatibility for all participants).
+              </div>
+            )}
           </div>
         )}
 

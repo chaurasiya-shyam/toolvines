@@ -2,11 +2,26 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import Link from 'next/link';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 type TabType = 'sip' | 'swp' | 'fd' | 'rd';
 
-export default function InvestmentCalculators() {
-  const [activeTab, setActiveTab] = useState<TabType>('sip');
+const TAB_ROUTES: Record<TabType, string> = {
+  sip: '/tools/sip-calculator',
+  swp: '/tools/swp-calculator',
+  fd: '/tools/fd-calculator',
+  rd: '/tools/rd-calculator',
+};
+
+export default function InvestmentCalculators({ tool }: ToolRendererProps) {
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    if (!tool?.id) return 'swp';
+    if (tool.id === 'swp-calculator') return 'swp';
+    if (tool.id === 'fd-calculator') return 'fd';
+    if (tool.id === 'rd-calculator') return 'rd';
+    return 'swp';
+  });
 
   // SIP / SWP States
   const [monthlyInvest, setMonthlyInvest] = useState<number>(10000); // 10k monthly
@@ -214,15 +229,15 @@ export default function InvestmentCalculators() {
       {/* Tab Controls */}
       <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
         {(['sip', 'swp', 'fd', 'rd'] as TabType[]).map((tab) => (
-          <button
+          <Link
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            href={TAB_ROUTES[tab]}
             className={`flex-1 min-w-[80px] rounded-lg py-2 text-center text-xs font-bold transition-all uppercase tracking-wider ${
               activeTab === tab ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {tab}
-          </button>
+          </Link>
         ))}
       </div>
 

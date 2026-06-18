@@ -820,4 +820,1930 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
+
+  'length-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'weight-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'volume-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'speed-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pressure-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'energy-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'power-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'torque-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'density-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'fuel-economy-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'data-storage-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'frequency-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'angle-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'area-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'currency-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'case-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'remove-duplicate-lines': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'text-sorter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'text-reverser': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'slug-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'character-counter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'line-counter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'reading-time-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'keyword-density-checker': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'text-diff-checker': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'find-replace-tool': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'regex-tester': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'regex-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'markdown-editor': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'markdown-to-html': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'html-to-markdown': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'remove-extra-spaces': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'remove-empty-lines': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'random-text-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'lorem-ipsum-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'base64-encoder-decoder': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'hash-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'sha256-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'md5-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'uuid-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'password-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'password-strength-checker': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'jwt-decoder': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'jwt-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'url-parser': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'html-formatter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'css-formatter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'js-formatter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'sql-formatter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'xml-formatter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'xml-validator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'yaml-validator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'csv-viewer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'csv-formatter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'curl-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'api-request-builder': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'http-header-parser': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'user-agent-parser': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'color-picker': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'color-contrast-checker': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'css-box-shadow-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'css-gradient-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'glassmorphism-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'neumorphism-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'flexbox-playground': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'css-grid-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'svg-blob-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'svg-wave-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'css-animation-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'css-button-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'image-cropper': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'image-rotator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'image-watermark-tool': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'image-background-remover': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'image-metadata-viewer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'exif-viewer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'color-palette-extractor': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'qr-code-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'qr-code-scanner': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'barcode-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-compressor': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-splitter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-rotator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-page-remover': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-unlocker': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-protector': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-watermark-tool': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-page-numbering': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-metadata-viewer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pdf-ocr-tool': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'commit-message-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'readme-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'user-story-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'sql-query-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'bash-command-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'excel-formula-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'meta-description-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'blog-title-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'email-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'meeting-notes-summarizer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'prompt-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'prompt-refiner': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-email-writer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-resume-builder': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-cover-letter-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-action-item-extractor': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-job-description-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-sop-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ai-documentation-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'home-loan-emi-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'property-tax-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'rent-vs-buy-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'down-payment-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'mortgage-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'rental-yield-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'property-appreciation-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'construction-cost-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'home-renovation-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'interior-cost-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'concrete-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'cement-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'sand-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'brick-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'tile-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'paint-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'steel-weight-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'excavation-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'plaster-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'aggregate-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'solar-panel-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'battery-backup-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ups-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'inverter-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'power-consumption-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'kw-to-hp-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'energy-cost-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ev-charging-cost-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'mileage-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'trip-cost-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'car-loan-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'bike-loan-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'vehicle-depreciation-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ev-savings-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'road-trip-planner-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'fuel-efficiency-converter': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'car-affordability-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'amazon-fee-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'flipkart-fee-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'shopify-profit-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'product-margin-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'break-even-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'roi-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'selling-price-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'commission-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'shipping-cost-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'marketplace-fee-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'youtube-thumbnail-downloader': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'youtube-tag-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'youtube-title-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'instagram-engagement-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'tiktok-engagement-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'hashtag-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'thumbnail-aspect-ratio-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'influencer-rate-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'cpm-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'burn-rate-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'profit-forecast-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'invoice-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'quote-generator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'marks-percentage-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'study-hours-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'exam-score-predictor': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'rank-predictor': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'protein-intake-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'pregnancy-week-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input, textarea, select', value: '10' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
 };

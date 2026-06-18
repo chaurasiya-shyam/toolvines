@@ -12,11 +12,14 @@ import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 
+import PdfViewer from '@/components/tools/shared/PdfViewer';
+
 export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   void _tool;
   const [files, setFiles] = useState<PdfFileItem[]>([]);
   const [outputName, setOutputName] = useState('merged-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
+  const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
   const dragItem = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
@@ -25,6 +28,8 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     if (newFiles.length === 0) {
       return;
     }
+
+    setMergedBlob(null);
 
     const validFiles: File[] = [];
     for (const candidate of newFiles) {
@@ -55,6 +60,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     if (status?.type === 'error') {
       setStatus(null);
     }
+    setMergedBlob(null);
     setFiles((previous) => previous.filter((entry) => entry.id !== id));
   }
 
@@ -94,6 +100,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
     try {
       setStatus(null);
+      setMergedBlob(null);
       const pdfLib = await loadPdfLib();
       const merged = await pdfLib.PDFDocument.create();
 
@@ -106,7 +113,9 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
       const bytes = await merged.save();
       const safeName = sanitizeDownloadFilename(outputName, 'merged-document.pdf');
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), safeName);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      setMergedBlob(blob);
+      triggerDownload(blob, safeName);
       setStatus(successStatus(`Merged ${files.length} PDFs into ${safeName}.`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Merge failed.';
@@ -126,7 +135,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               <p className="text-sm font-semibold text-slate-700">{files.length} files queued</p>
               <p className="text-xs text-slate-500">Total: {formatBytes(totalSize)}</p>
             </div>
-            <button type="button" onClick={() => { setFiles([]); setStatus(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setFiles([]); setStatus(null); setMergedBlob(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
           </div>
 
           <ul className="space-y-2">
@@ -155,6 +164,13 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
+
+          {mergedBlob && (
+            <div className="mt-6 h-[380px] w-full">
+              <p className="tv-label">Preview Merged Document</p>
+              <PdfViewer file={mergedBlob} filename={outputName} />
+            </div>
+          )}
         </div>
       ) : null}
     </div>

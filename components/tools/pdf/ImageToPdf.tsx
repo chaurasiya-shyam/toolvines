@@ -65,11 +65,14 @@ async function convertToPngBuffer(file: File): Promise<ArrayBuffer> {
   return blob.arrayBuffer();
 }
 
+import PdfViewer from '@/components/tools/shared/PdfViewer';
+
 export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   void _tool;
   const [items, setItems] = useState<Item[]>([]);
   const [outputName, setOutputName] = useState('images-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
 
   async function onFiles(files: File[]) {
@@ -79,6 +82,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
       return;
     }
 
+    setPdfBlob(null);
     setItems(valid.map((file, index) => ({ id: `${Date.now()}-${index}-${file.name}`, file })));
     setStatus(null);
   }
@@ -89,6 +93,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
       return;
     }
 
+    setPdfBlob(null);
     const next = [...items];
     const [picked] = next.splice(index, 1);
     next.splice(target, 0, picked);
@@ -96,6 +101,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   }
 
   function remove(index: number) {
+    setPdfBlob(null);
     setItems((previous) => previous.filter((_, currentIndex) => currentIndex !== index));
   }
 
@@ -107,6 +113,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
     try {
       setStatus(null);
+      setPdfBlob(null);
       const pdfLib = await loadPdfLib();
       const document = await pdfLib.PDFDocument.create();
 
@@ -132,7 +139,9 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
       const bytes = await document.save();
       const safeName = sanitizeDownloadFilename(outputName, 'images-document.pdf');
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), safeName);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      setPdfBlob(blob);
+      triggerDownload(blob, safeName);
       setStatus(successStatus(`PDF created successfully: ${safeName}`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Image to PDF conversion failed.';
@@ -160,7 +169,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
               <p className="text-sm font-semibold text-slate-800">{items.length} image(s) queued</p>
               <p className="text-xs text-slate-500">Total size: {formatBytes(totalSize)}</p>
             </div>
-            <ActionBtn variant="ghost" onClick={() => setItems([])} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => { setItems([]); setPdfBlob(null); }} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
           </div>
 
           <ul className="mt-4 space-y-2">
@@ -184,11 +193,18 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
           <div className="mt-4 flex flex-wrap gap-3">
             <ActionBtn onClick={convert} loading={loading} icon={<Download className="h-4 w-4" />}>Convert to PDF</ActionBtn>
-            <ActionBtn variant="ghost" onClick={() => setStatus(null)} icon={<RotateCcw className="h-4 w-4" />}>Reset status</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => { setStatus(null); setPdfBlob(null); }} icon={<RotateCcw className="h-4 w-4" />}>Reset status</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
+
+          {pdfBlob && (
+            <div className="mt-6 h-[380px] w-full">
+              <p className="tv-label">Preview PDF Document</p>
+              <PdfViewer file={pdfBlob} filename={outputName} />
+            </div>
+          )}
         </div>
       ) : null}
     </div>

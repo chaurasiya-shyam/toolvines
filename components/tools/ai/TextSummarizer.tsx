@@ -1,7 +1,8 @@
- 'use client';
+'use client';
 
 import type { Tool } from '@/lib/catalog';
 import AiToolBase from '@/components/tools/ai/AiToolBase';
+import { callOpenAi } from '@/lib/ai-service';
 
 export default function TextSummarizer({ tool: _tool }: { tool: Tool }) {
   void _tool;
@@ -9,7 +10,16 @@ export default function TextSummarizer({ tool: _tool }: { tool: Tool }) {
     <AiToolBase
       placeholder="Paste the text you want summarized"
       buttonLabel="Summarize"
-      transform={(input) => {
+      transform={async (input, tone, apiKey) => {
+        if (apiKey) {
+          return await callOpenAi({
+            apiKey,
+            systemPrompt: 'You are a summarizing assistant. Condense the user\'s text into a concise summary focusing on the key points.',
+            userPrompt: input,
+          });
+        }
+
+        // Local fallback
         const sentences = input.split(/[.!?]+/).map((item) => item.trim()).filter(Boolean);
         return sentences.slice(0, 3).join('. ') + (sentences.length ? '.' : '');
       }}

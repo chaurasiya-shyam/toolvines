@@ -11,6 +11,8 @@ import { errorStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 
+import PdfViewer from '@/components/tools/shared/PdfViewer';
+
 export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
   void _tool;
   const [file, setFile] = useState<File | null>(null);
@@ -18,6 +20,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
   const [ranges, setRanges] = useState('');
   const [outputName, setOutputName] = useState('extracted-pages.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
+  const [extractedBlob, setExtractedBlob] = useState<Blob | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
 
   async function onFiles(files: File[]) {
@@ -25,6 +28,8 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
     if (!nextFile) {
       return;
     }
+
+    setExtractedBlob(null);
 
     const validationError = await validatePdfFile(nextFile);
     if (validationError) {
@@ -101,6 +106,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
 
     try {
       setStatus(null);
+      setExtractedBlob(null);
       const pdfLib = await loadPdfLib();
       const input = await pdfLib.PDFDocument.load(await file.arrayBuffer());
       const output = await pdfLib.PDFDocument.create();
@@ -108,7 +114,9 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
       pages.forEach((page) => output.addPage(page));
       const bytes = await output.save();
       const safeName = sanitizeDownloadFilename(outputName, 'extracted-pages.pdf');
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), safeName);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      setExtractedBlob(blob);
+      triggerDownload(blob, safeName);
       setStatus(successStatus(`Pages extracted to ${safeName}.`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Extraction failed';
@@ -127,7 +135,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
               <p className="font-semibold text-slate-800">{file.name}</p>
               <p className="text-sm text-slate-500">{formatBytes(file.size)} · {pageCount} pages</p>
             </div>
-            <button type="button" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setStatus(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setStatus(null); setExtractedBlob(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><X className="h-4 w-4" /></button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -149,6 +157,13 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
           </div>
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
+
+          {extractedBlob && (
+            <div className="mt-6 h-[380px] w-full">
+              <p className="tv-label">Preview Extracted Document</p>
+              <PdfViewer file={extractedBlob} filename={outputName} />
+            </div>
+          )}
         </div>
       )}
     </div>

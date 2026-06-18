@@ -7,6 +7,140 @@ import { useSearchParams } from 'next/navigation';
 import { ToolCard } from '@/components/tool-card';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
+import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
+
+// Simple Levenshtein distance for fuzzy matching
+function getEditDistance(a: string, b: string): number {
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  const matrix = [];
+
+  for (let i = 0; i <= b.length; i++) {
+    matrix[i] = [i];
+  }
+
+  for (let j = 0; j <= a.length; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1, // substitution
+          matrix[i][j - 1] + 1,     // insertion
+          matrix[i - 1][j] + 1      // deletion
+        );
+      }
+    }
+  }
+
+  return matrix[b.length][a.length];
+}
+
+// Compute relevance score for a search item
+function calculateSearchScore(item: any, query: string): number {
+  const q = query.trim().toLowerCase();
+  if (!q) return 1;
+
+  let score = 0;
+  const itemName = item.name.toLowerCase();
+  const itemDesc = item.description.toLowerCase();
+  const itemFullDesc = (item.fullDescription || '').toLowerCase();
+  const keywords = (item.keywords || []).map((k: string) => k.toLowerCase());
+
+  // 1. Exact Name Match
+  if (itemName === q) {
+    score += 500;
+  }
+  // 2. Starts with name
+  else if (itemName.startsWith(q)) {
+    score += 300;
+  }
+  // 3. Name includes query
+  else if (itemName.includes(q)) {
+    score += 150;
+  }
+
+  // 4. Word-by-word matching
+  const queryWords = q.split(/\s+/).filter(Boolean);
+  const nameWords = itemName.split(/\s+/).filter(Boolean);
+
+  queryWords.forEach((qw) => {
+    // Check name words
+    if (nameWords.includes(qw)) {
+      score += 100;
+    } else if (nameWords.some((nw: string) => nw.startsWith(qw) || nw.includes(qw))) {
+      score += 40;
+    }
+
+    // Check keywords
+    keywords.forEach((kw: string) => {
+      const kwWords = kw.split(/\s+/).filter(Boolean);
+      if (kw === qw || kwWords.includes(qw)) {
+        score += 80;
+      } else if (kw.includes(qw)) {
+        score += 30;
+      }
+    });
+
+    // Check description
+    if (itemDesc.includes(qw)) {
+      score += 10;
+    }
+    if (itemFullDesc.includes(qw)) {
+      score += 5;
+    }
+
+    // Fuzzy spelling match (for query words longer than 3 chars)
+    nameWords.forEach((nw: string) => {
+      if (getEditDistance(qw, nw) <= 1 && qw.length > 3) {
+        score += 50;
+      }
+    });
+
+    keywords.forEach((kw: string) => {
+      if (getEditDistance(qw, kw) <= 1 && qw.length > 3) {
+        score += 40;
+      }
+    });
+  });
+
+  // Synonyms mapping
+  const SYNONYMS: Record<string, string[]> = {
+    money: ['currency', 'cash', 'forex', 'exchange'],
+    cash: ['currency', 'money'],
+    temp: ['temperature'],
+    fahrenheit: ['temperature'],
+    celsius: ['temperature'],
+    clock: ['world clock', 'time'],
+    timezone: ['meeting timezone', 'world clock'],
+    epoch: ['unix timestamp', 'batch timestamp'],
+    kilometer: ['length'],
+    kg: ['weight'],
+    kilogram: ['weight'],
+    megabytes: ['data storage'],
+    gigabytes: ['data storage'],
+    gb: ['data storage'],
+    tb: ['data storage'],
+  };
+
+  queryWords.forEach((qw) => {
+    const targets = SYNONYMS[qw];
+    if (targets) {
+      targets.forEach((target) => {
+        if (itemName.includes(target) || keywords.some((k: string) => k.includes(target))) {
+          score += 60;
+        }
+      });
+    }
+  });
+
+  return score;
+}
 
 export function ToolsPageClient() {
   const searchParams = useSearchParams();
@@ -35,19 +169,75 @@ export function ToolsPageClient() {
 
   const accessibleTools = useMemo(() => tools.filter((tool) => isToolAccessible(tool)), []);
 
-  const filteredTools = useMemo(() => {
-    return accessibleTools.filter((tool) => {
-      const matchesQuery =
-        tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.keywords.some((keyword) => keyword.toLowerCase().includes(searchQuery.toLowerCase()));
+  // Build a unified search items list including canonical tools and intent aliases
+  const searchItems = useMemo(() => {
+    const items: Array<any> = accessibleTools.map((tool) => ({
+      type: 'tool',
+      id: tool.id,
+      name: tool.name,
+      description: tool.description,
+      icon: tool.icon,
+      categoryId: tool.categoryId,
+      category: tool.category,
+      featured: tool.featured,
+      available: tool.available !== false,
+      keywords: tool.keywords || [],
+      fullDescription: tool.fullDescription || '',
+    }));
 
-      const matchesCategory = activeCategory === 'all' || toolHasCategory(tool, activeCategory);
-
-      return matchesQuery && matchesCategory;
+    // Add intent aliases mapped to custom card configs
+    toolIntentAliases.forEach((alias) => {
+      const canonical = accessibleTools.find((t) => t.id === alias.canonicalToolId);
+      if (canonical) {
+        items.push({
+          type: 'alias',
+          id: alias.slug,
+          canonicalToolId: alias.canonicalToolId,
+          name: alias.title,
+          description: alias.description,
+          icon: canonical.icon,
+          categoryId: canonical.categoryId,
+          category: canonical.category,
+          featured: false,
+          available: true,
+          href: `/${alias.slug}`,
+          keywords: canonical.keywords || [],
+          fullDescription: canonical.fullDescription || '',
+        });
+      }
     });
-  }, [accessibleTools, activeCategory, searchQuery]);
+
+    return items;
+  }, [accessibleTools]);
+
+  const filteredTools = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    const matchesCategory = (item: any) => {
+      if (activeCategory === 'all') return true;
+      const targetId = item.type === 'alias' ? item.canonicalToolId : item.id;
+      const toolObj = tools.find((t) => t.id === targetId);
+      return toolObj ? toolHasCategory(toolObj, activeCategory) : false;
+    };
+
+    if (!q) {
+      // By default, only show canonical tools (not intent aliases)
+      return searchItems.filter((item) => item.type === 'tool' && matchesCategory(item));
+    }
+
+    // Score and rank all items
+    const scored = searchItems
+      .map((item) => {
+        const score = calculateSearchScore(item, q);
+        return { item, score };
+      })
+      .filter(({ score, item }) => score > 0 && matchesCategory(item));
+
+    // Sort by descending score
+    scored.sort((a, b) => b.score - a.score);
+
+    return scored.map(({ item }) => item);
+  }, [searchItems, searchQuery, activeCategory]);
 
   // Infinite scroll observer setup
   useEffect(() => {

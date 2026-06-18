@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { HelpCircle, ChevronDown, BookOpen, Calculator, Compass, Ruler } from 'lucide-react';
 
 // Conversion factors relative to Square Feet (1 unit = X sq ft)
 const UNIT_FACTORS: Record<string, number> = {
@@ -17,7 +17,7 @@ const UNIT_FACTORS: Record<string, number> = {
   guntha: 1089,
   ground: 2400,
   ankanam: 72,
-  dhur: 182.25, // Standard dhur (UP/Bihar is state dependent, default is standard Bihar/UP pucca factor)
+  dhur: 182.25,
   decimal: 435.6,
   kanal: 5445,
   marla: 272.25,
@@ -25,7 +25,7 @@ const UNIT_FACTORS: Record<string, number> = {
   aana: 342.25,
   paisa: 85.56,
   dam: 21.39,
-  donum: 10763.91, // dunam / donum
+  donum: 10763.91,
   dunam: 10763.91,
   feddan: 45208.33,
   gaj: 9,
@@ -100,61 +100,140 @@ const STATE_LABELS: Record<string, string> = {
 };
 
 export default function UniversalLandUnitConverter() {
-  const [value, setValue] = useState('1');
-  const [fromUnit, setFromUnit] = useState('acre');
-  const [toUnit, setToUnit] = useState('square-feet');
-  const [stateRegion, setStateRegion] = useState('up');
-  const [accuracy, setAccuracy] = useState(4);
+  const [value, setValue] = useState<number>(1);
+  const [fromUnit, setFromUnit] = useState<string>('acre');
+  const [toUnit, setToUnit] = useState<string>('square-feet');
+  const [stateRegion, setStateRegion] = useState<string>('up');
+  const [accuracy, setAccuracy] = useState<number>(4);
 
-  // Hook query parameters if custom intents are parsed
-  useState(() => {
-    if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
-    const qFrom = query.get('from');
-    const qTo = query.get('to');
-    const qState = query.get('state');
-    if (qFrom && (UNIT_FACTORS[qFrom] || qFrom === 'bigha' || qFrom === 'katha' || qFrom === 'biswa')) {
-      setFromUnit(qFrom);
-    }
-    if (qTo && (UNIT_FACTORS[qTo] || qTo === 'bigha' || qTo === 'katha' || qTo === 'biswa')) {
-      setToUnit(qTo);
-    }
-    if (qState && STATE_FACTORS[qState]) {
-      setStateRegion(qState);
-    }
-  });
+  // Sync URL search parameters to state on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qValue = params.get('value');
+    const qFrom = params.get('from');
+    const qTo = params.get('to');
+    const qState = params.get('state');
 
-  // Calculate the converted output
+    setTimeout(() => {
+      if (qValue) setValue(Number(qValue));
+      if (qFrom && (UNIT_FACTORS[qFrom] || qFrom === 'bigha' || qFrom === 'katha' || qFrom === 'biswa')) {
+        setFromUnit(qFrom);
+      }
+      if (qTo && (UNIT_FACTORS[qTo] || qTo === 'bigha' || qTo === 'katha' || qTo === 'biswa')) {
+        setToUnit(qTo);
+      }
+      if (qState && STATE_FACTORS[qState]) {
+        setStateRegion(qState);
+      }
+    }, 0);
+  }, []);
+
+  // Sync state to URL search parameters on change
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('value', value.toString());
+    params.set('from', fromUnit);
+    params.set('to', toUnit);
+    params.set('state', stateRegion);
+    const newRelativePathQuery = window.location.pathname + '?' + params.toString();
+    window.history.replaceState(null, '', newRelativePathQuery);
+  }, [value, fromUnit, toUnit, stateRegion]);
+
+  // Determine dynamic range bounds and steps for sliders depending on unit
+  const sliderConfig = useMemo(() => {
+    switch (fromUnit) {
+      case 'acre':
+      case 'hectare':
+        return { min: 0.1, max: 100, step: 0.1 };
+      case 'square-kilometer':
+        return { min: 0.001, max: 5, step: 0.001 };
+      case 'square-feet':
+        return { min: 1, max: 1000000, step: 500 };
+      case 'square-meter':
+      case 'square-yard':
+      case 'gaj':
+        return { min: 1, max: 100000, step: 50 };
+      case 'bigha':
+      case 'ropani':
+      case 'kanal':
+        return { min: 0.5, max: 200, step: 0.5 };
+      case 'katha':
+      case 'biswa':
+      case 'marla':
+      case 'aana':
+      case 'guntha':
+      case 'ground':
+        return { min: 1, max: 500, step: 1 };
+      default:
+        return { min: 1, max: 10000, step: 10 };
+    }
+  }, [fromUnit]);
+
+  // Get square feet factor for a specific unit
+  const getFactorInSqFt = useCallback((unit: string) => {
+    if (unit === 'bigha') {
+      return STATE_FACTORS[stateRegion]?.bigha || 27225;
+    } else if (unit === 'katha') {
+      return STATE_FACTORS[stateRegion]?.katha || 1361.25;
+    } else if (unit === 'biswa') {
+      return STATE_FACTORS[stateRegion]?.biswa || 1361.25;
+    }
+    return UNIT_FACTORS[unit] || 1;
+  }, [stateRegion]);
+
+  // Main 1-to-1 conversion
   const result = useMemo(() => {
-    const num = parseFloat(value);
+    const num = value;
     if (isNaN(num) || num < 0) return null;
 
-    let fromSqFt = 0;
-    if (fromUnit === 'bigha') {
-      fromSqFt = STATE_FACTORS[stateRegion]?.bigha || 27225;
-    } else if (fromUnit === 'katha') {
-      fromSqFt = STATE_FACTORS[stateRegion]?.katha || 1361.25;
-    } else if (fromUnit === 'biswa') {
-      fromSqFt = STATE_FACTORS[stateRegion]?.biswa || 1361.25;
-    } else {
-      fromSqFt = UNIT_FACTORS[fromUnit] || 1;
-    }
-
-    let toSqFt = 0;
-    if (toUnit === 'bigha') {
-      toSqFt = STATE_FACTORS[stateRegion]?.bigha || 27225;
-    } else if (toUnit === 'katha') {
-      toSqFt = STATE_FACTORS[stateRegion]?.katha || 1361.25;
-    } else if (toUnit === 'biswa') {
-      toSqFt = STATE_FACTORS[stateRegion]?.biswa || 1361.25;
-    } else {
-      toSqFt = UNIT_FACTORS[toUnit] || 1;
-    }
+    const fromSqFt = getFactorInSqFt(fromUnit);
+    const toSqFt = getFactorInSqFt(toUnit);
 
     const valueInSqFt = num * fromSqFt;
     const converted = valueInSqFt / toSqFt;
     return converted.toFixed(accuracy).replace(/\.?0+$/, '');
-  }, [value, fromUnit, toUnit, stateRegion, accuracy]);
+  }, [value, fromUnit, toUnit, accuracy, getFactorInSqFt]);
+
+  // Unified grid conversion values in sq ft
+  const baselineSqFt = useMemo(() => {
+    const num = value;
+    if (isNaN(num) || num < 0) return 0;
+    return num * getFactorInSqFt(fromUnit);
+  }, [value, fromUnit, getFactorInSqFt]);
+
+  // Unified equivalents to display
+  const gridEquivalents = useMemo(() => {
+    if (baselineSqFt <= 0) return [];
+    
+    const targetUnits = ['square-feet', 'square-meter', 'square-yard', 'acre', 'hectare', 'guntha', 'cent', 'bigha', 'katha'];
+    
+    return targetUnits.map((u) => {
+      const targetSqFt = getFactorInSqFt(u);
+      const converted = baselineSqFt / targetSqFt;
+      return {
+        unit: u,
+        label: UNIT_LABELS[u] || u,
+        value: converted.toFixed(3).replace(/\.?0+$/, ''),
+      };
+    });
+  }, [baselineSqFt, getFactorInSqFt]);
+
+  // Real-world scale comparisons
+  const scaleComparisons = useMemo(() => {
+    if (baselineSqFt <= 0) return [];
+    
+    const items = [
+      { name: 'Standard Football Fields', size: 76900 },
+      { name: 'Olympic Swimming Pools', size: 13450 },
+      { name: 'Standard Basketball Courts', size: 4700 },
+      { name: 'Standard Tennis Courts', size: 2808 },
+    ];
+
+    return items.map((item) => ({
+      name: item.name,
+      ratio: (baselineSqFt / item.size).toFixed(2).replace(/\.00$/, ''),
+    }));
+  }, [baselineSqFt]);
 
   const showStateSelector =
     fromUnit === 'bigha' ||
@@ -167,134 +246,159 @@ export default function UniversalLandUnitConverter() {
   const copyText = result ? `${value} ${UNIT_LABELS[fromUnit] || fromUnit} = ${result} ${UNIT_LABELS[toUnit] || toUnit}` : '';
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="tv-label" htmlFor="conv-val">Area Value</label>
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Converter Inputs */}
+        <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+            <Compass className="h-5 w-5 text-indigo-600" />
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Area Configurator</h3>
+          </div>
+
+          {/* Area Value Input & Slider */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs font-semibold text-slate-600">
+              <label htmlFor="conv-val" className="tv-label font-bold">Input Value</label>
+              <span className="text-indigo-600 font-bold">{value.toLocaleString()} {UNIT_LABELS[fromUnit] || fromUnit}</span>
+            </div>
+            <input
+              id="conv-val-slider"
+              type="range"
+              min={sliderConfig.min}
+              max={sliderConfig.max}
+              step={sliderConfig.step}
+              value={value}
+              onChange={(e) => setValue(Number(e.target.value))}
+              className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+            />
             <input
               id="conv-val"
               type="number"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => setValue(Number(e.target.value))}
               className="tv-input"
-              placeholder="e.g. 5"
+              placeholder="Enter value"
               min="0"
+              step="any"
             />
           </div>
-          <div>
-            <label className="tv-label" htmlFor="from-unit">From Unit</label>
-            <select
-              id="from-unit"
-              value={fromUnit}
-              onChange={(e) => setFromUnit(e.target.value)}
-              className="tv-input"
-            >
-              <optgroup label="Standard Metric/Imperial">
-                <option value="square-feet">Square Feet</option>
-                <option value="square-meter">Square Meter</option>
-                <option value="square-yard">Square Yard</option>
-                <option value="acre">Acre</option>
-                <option value="hectare">Hectare</option>
-                <option value="are">Are</option>
-                <option value="cent">Cent</option>
-                <option value="decimal">Decimal</option>
-              </optgroup>
-              <optgroup label="Regional South Asia">
-                <option value="bigha">Bigha</option>
-                <option value="katha">Katha</option>
-                <option value="biswa">Biswa</option>
-                <option value="dhur">Dhur</option>
-                <option value="gaj">Gaj</option>
-                <option value="ground">Ground</option>
-                <option value="ankanam">Ankanam</option>
-                <option value="kanal">Kanal</option>
-                <option value="marla">Marla</option>
-                <option value="ropani">Ropani</option>
-                <option value="aana">Aana</option>
-                <option value="paisa">Paisa</option>
-                <option value="dam">Dam</option>
-              </optgroup>
-              <optgroup label="Middle East & Africa">
-                <option value="dunam">Dunam</option>
-                <option value="donum">Donum</option>
-                <option value="feddan">Feddan</option>
-                <option value="jerib">Jerib</option>
-              </optgroup>
-            </select>
-          </div>
-          <div>
-            <label className="tv-label" htmlFor="to-unit">To Unit</label>
-            <select
-              id="to-unit"
-              value={toUnit}
-              onChange={(e) => setToUnit(e.target.value)}
-              className="tv-input"
-            >
-              <optgroup label="Standard Metric/Imperial">
-                <option value="square-feet">Square Feet</option>
-                <option value="square-meter">Square Meter</option>
-                <option value="square-yard">Square Yard</option>
-                <option value="acre">Acre</option>
-                <option value="hectare">Hectare</option>
-                <option value="are">Are</option>
-                <option value="cent">Cent</option>
-                <option value="decimal">Decimal</option>
-              </optgroup>
-              <optgroup label="Regional South Asia">
-                <option value="bigha">Bigha</option>
-                <option value="katha">Katha</option>
-                <option value="biswa">Biswa</option>
-                <option value="dhur">Dhur</option>
-                <option value="gaj">Gaj</option>
-                <option value="ground">Ground</option>
-                <option value="ankanam">Ankanam</option>
-                <option value="kanal">Kanal</option>
-                <option value="marla">Marla</option>
-                <option value="ropani">Ropani</option>
-                <option value="aana">Aana</option>
-                <option value="paisa">Paisa</option>
-                <option value="dam">Dam</option>
-              </optgroup>
-              <optgroup label="Middle East & Africa">
-                <option value="dunam">Dunam</option>
-                <option value="donum">Donum</option>
-                <option value="feddan">Feddan</option>
-                <option value="jerib">Jerib</option>
-              </optgroup>
-            </select>
-          </div>
-        </div>
 
-        {showStateSelector && (
-          <div className="mt-4 rounded-xl bg-indigo-50 border border-indigo-100 p-4 transition-all">
-            <label className="tv-label text-indigo-950 font-bold" htmlFor="state-select">
-              Select Indian State/Region (for local factors)
-            </label>
-            <select
-              id="state-select"
-              value={stateRegion}
-              onChange={(e) => setStateRegion(e.target.value)}
-              className="tv-input bg-white border-indigo-200 focus:border-indigo-500"
-            >
-              {Object.entries(STATE_LABELS).map(([code, label]) => (
-                <option key={code} value={code}>{label}</option>
-              ))}
-            </select>
-            <p className="mt-1 text-[10px] text-indigo-600">
-              *Local land sizes vary. Uttar Pradesh Pucca Bigha uses 27,225 sq ft, whereas Kucha Bigha is exactly 1/3 of Pucca Bigha (9,075 sq ft).
-            </p>
-          </div>
-        )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {/* From Unit */}
+            <div className="space-y-1">
+              <label className="tv-label font-bold" htmlFor="from-unit">From Unit</label>
+              <select
+                id="from-unit"
+                value={fromUnit}
+                onChange={(e) => setFromUnit(e.target.value)}
+                className="tv-input text-xs"
+              >
+                <optgroup label="Standard Metric/Imperial">
+                  <option value="square-feet">Square Feet</option>
+                  <option value="square-meter">Square Meter</option>
+                  <option value="square-yard">Square Yard</option>
+                  <option value="acre">Acre</option>
+                  <option value="hectare">Hectare</option>
+                  <option value="are">Are</option>
+                  <option value="cent">Cent</option>
+                  <option value="decimal">Decimal</option>
+                </optgroup>
+                <optgroup label="Regional South Asia">
+                  <option value="bigha">Bigha</option>
+                  <option value="katha">Katha</option>
+                  <option value="biswa">Biswa</option>
+                  <option value="dhur">Dhur</option>
+                  <option value="gaj">Gaj</option>
+                  <option value="ground">Ground</option>
+                  <option value="ankanam">Ankanam</option>
+                  <option value="kanal">Kanal</option>
+                  <option value="marla">Marla</option>
+                  <option value="ropani">Ropani</option>
+                  <option value="aana">Aana</option>
+                  <option value="paisa">Paisa</option>
+                  <option value="dam">Dam</option>
+                </optgroup>
+                <optgroup label="Middle East & Africa">
+                  <option value="dunam">Dunam</option>
+                  <option value="donum">Donum</option>
+                  <option value="feddan">Feddan</option>
+                  <option value="jerib">Jerib</option>
+                </optgroup>
+              </select>
+            </div>
 
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+            {/* To Unit */}
+            <div className="space-y-1">
+              <label className="tv-label font-bold" htmlFor="to-unit">To Unit</label>
+              <select
+                id="to-unit"
+                value={toUnit}
+                onChange={(e) => setToUnit(e.target.value)}
+                className="tv-input text-xs"
+              >
+                <optgroup label="Standard Metric/Imperial">
+                  <option value="square-feet">Square Feet</option>
+                  <option value="square-meter">Square Meter</option>
+                  <option value="square-yard">Square Yard</option>
+                  <option value="acre">Acre</option>
+                  <option value="hectare">Hectare</option>
+                  <option value="are">Are</option>
+                  <option value="cent">Cent</option>
+                  <option value="decimal">Decimal</option>
+                </optgroup>
+                <optgroup label="Regional South Asia">
+                  <option value="bigha">Bigha</option>
+                  <option value="katha">Katha</option>
+                  <option value="biswa">Biswa</option>
+                  <option value="dhur">Dhur</option>
+                  <option value="gaj">Gaj</option>
+                  <option value="ground">Ground</option>
+                  <option value="ankanam">Ankanam</option>
+                  <option value="kanal">Kanal</option>
+                  <option value="marla">Marla</option>
+                  <option value="ropani">Ropani</option>
+                  <option value="aana">Aana</option>
+                  <option value="paisa">Paisa</option>
+                  <option value="dam">Dam</option>
+                </optgroup>
+                <optgroup label="Middle East & Africa">
+                  <option value="dunam">Dunam</option>
+                  <option value="donum">Donum</option>
+                  <option value="feddan">Feddan</option>
+                  <option value="jerib">Jerib</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          {showStateSelector && (
+            <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 transition-all">
+              <label className="tv-label text-indigo-950 font-bold" htmlFor="state-select">
+                Select Indian State/Region (for local factors)
+              </label>
+              <select
+                id="state-select"
+                value={stateRegion}
+                onChange={(e) => setStateRegion(e.target.value)}
+                className="tv-input bg-white border-indigo-200 focus:border-indigo-500 mt-1"
+              >
+                {Object.entries(STATE_LABELS).map(([code, label]) => (
+                  <option key={code} value={code}>{label}</option>
+                ))}
+              </select>
+              <p className="mt-2 text-[10px] text-indigo-600 leading-normal">
+                *Local land measurements differ. Uttar Pradesh Pucca Bigha equates to 27,225 sq ft, whereas Kucha Bigha is exactly 1/3 of Pucca Bigha (9,075 sq ft).
+              </p>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
             <label className="text-xs font-semibold text-slate-500" htmlFor="decimal-accuracy">Decimal places:</label>
             <select
               id="decimal-accuracy"
               value={accuracy}
-              onChange={(e) => setAccuracy(parseInt(e.target.value, 10))}
-              className="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600 focus:outline-indigo-600"
+              onChange={(e) => setAccuracy(Number(e.target.value))}
+              className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 focus:outline-indigo-600"
             >
               {[2, 4, 6, 8].map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -302,21 +406,160 @@ export default function UniversalLandUnitConverter() {
             </select>
           </div>
         </div>
+
+        {/* Outputs Column */}
+        <div className="lg:col-span-6 space-y-6">
+          {/* Main Converted Output */}
+          {result && (
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+              <p className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Converted Value</p>
+              <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                <span className="text-4xl font-black text-indigo-700">{result}</span>
+                <span className="text-sm font-bold text-indigo-600">{UNIT_LABELS[toUnit] || toUnit}</span>
+              </div>
+              <p className="mt-2 text-xs text-slate-500 font-medium">
+                Equivalent to {value} {UNIT_LABELS[fromUnit] || fromUnit}
+              </p>
+              <div className="mt-4 flex justify-end">
+                <CopyBtn value={copyText} />
+              </div>
+            </div>
+          )}
+
+          {/* Unified Equivalents Grid */}
+          {gridEquivalents.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Unified Equivalent Units</h3>
+              <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
+                {gridEquivalents.map((item) => (
+                  <div key={item.unit} className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center font-mono">
+                    <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider truncate" title={item.label}>
+                      {item.unit === 'bigha' || item.unit === 'katha' ? `${item.label} (${stateRegion.toUpperCase()})` : item.label}
+                    </span>
+                    <span className="block text-sm font-bold text-slate-700 mt-1 truncate" title={item.value}>
+                      {Number(item.value).toLocaleString('en-IN', { maximumFractionDigits: 3 })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {result && (
-        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
-          <p className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Converted Value</p>
-          <div className="mt-3 flex flex-wrap items-baseline gap-2">
-            <span className="text-5xl font-black text-indigo-700">{result}</span>
-            <span className="text-lg font-bold text-indigo-600">{UNIT_LABELS[toUnit] || toUnit}</span>
+      {/* Real-World Comparisons & Scale Section */}
+      {scaleComparisons.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <Ruler className="h-5 w-5 text-indigo-600" />
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Visualizing the Land Area Scale</h3>
           </div>
-          <p className="mt-2 text-xs text-slate-500">
-            Equivalent to {value} {UNIT_LABELS[fromUnit] || fromUnit}
-          </p>
-          <div className="mt-4"><CopyBtn value={copyText} /></div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {scaleComparisons.map((item) => (
+              <div key={item.name} className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
+                <div>
+                  <span className="block text-2xl font-black text-slate-700 font-mono">{item.ratio}x</span>
+                  <span className="block text-xs font-semibold text-slate-500 mt-1">{item.name}</span>
+                </div>
+                <span className="text-[10px] text-slate-400 mt-2 block leading-snug">
+                  {item.name === 'Standard Football Fields' && 'Based on a standard 105m x 68m pitch.'}
+                  {item.name === 'Olympic Swimming Pools' && 'Based on a 50m x 25m size.'}
+                  {item.name === 'Standard Basketball Courts' && 'Based on NBA standard 94ft x 50ft.'}
+                  {item.name === 'Standard Tennis Courts' && 'Based on a standard doubles court.'}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
+
+      {/* Educational Collapsible Section */}
+      <div className="w-full">
+        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all duration-350">
+          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
+            <div className="flex items-center gap-2.5 text-base">
+              <BookOpen className="h-5 w-5 text-indigo-600" />
+              <span>Standard Land Measurement Formulas & Definitions</span>
+            </div>
+            <span className="transition-transform duration-300 group-open:rotate-180">
+              <ChevronDown className="h-5 w-5 text-slate-500" />
+            </span>
+          </summary>
+
+          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed">
+            <div>
+              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+                <Calculator className="h-4.5 w-4.5 text-indigo-500" />
+                Land Measurement Units Reference Table
+              </h4>
+              <p className="mb-4">
+                Different systems of measurement are used around the world and across Indian states for land records. Below are the exact sizes in square feet:
+              </p>
+              
+              <div className="overflow-x-auto border border-slate-100 rounded-xl">
+                <table className="w-full text-left text-xs border-collapse font-sans">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-150 text-slate-500 font-bold uppercase tracking-wider">
+                      <th className="p-3">Unit name</th>
+                      <th className="p-3">Equivalent in Sq Ft</th>
+                      <th className="p-3">Equivalent in Sq Meters</th>
+                      <th className="p-3">Historical context</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-800">1 Acre (ac)</td>
+                      <td className="p-3 font-mono">43,560 sq ft</td>
+                      <td className="p-3 font-mono">4,046.8 sq m</td>
+                      <td className="p-3 text-xs">Traditionally the area that could be plowed by a team of oxen in one day.</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-800">1 Hectare (ha)</td>
+                      <td className="p-3 font-mono">107,639.1 sq ft</td>
+                      <td className="p-3 font-mono">10,000 sq m</td>
+                      <td className="p-3 text-xs">Standard metric measurement unit equivalent to a square of 100m x 100m.</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-800">1 Bigha (UP Pucca)</td>
+                      <td className="p-3 font-mono">27,225 sq ft</td>
+                      <td className="p-3 font-mono">2,529.3 sq m</td>
+                      <td className="p-3 text-xs">Calculated based on 55 yards by 55 yards. Standardized across northern India.</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-800">1 Guntha</td>
+                      <td className="p-3 font-mono">1,089 sq ft</td>
+                      <td className="p-3 font-mono">101.17 sq m</td>
+                      <td className="p-3 text-xs">Commonly used unit in Maharashtra, Gujarat, and parts of southern India (1/40 Acre).</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-800">1 Cent</td>
+                      <td className="p-3 font-mono">435.6 sq ft</td>
+                      <td className="p-3 font-mono">40.46 sq m</td>
+                      <td className="p-3 text-xs">Standard unit of land area in Southern India, exactly equal to 1/100 of an Acre.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <hr className="border-slate-100" />
+
+            <div>
+              <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
+                Understanding Regional Variations
+              </h4>
+              <p>
+                In many countries, land holdings are described using traditional terminology. In South Asia, units like Bigha, Katha, and Biswa are widely used in official registry documents. However, their value is not standardized and depends entirely on local state revenue board guidelines:
+              </p>
+              <ul className="list-disc pl-5 mt-2 text-xs space-y-1.5 text-slate-500">
+                <li><strong>Uttar Pradesh:</strong> 1 Pucca Bigha is 27,225 sq ft. However, a local Kucha Bigha is exactly 9,075 sq ft (often used for farm leases).</li>
+                <li><strong>West Bengal and Assam:</strong> 1 Bigha is standardized at exactly 14,400 sq ft, which is exactly one-third of an acre.</li>
+                <li><strong>Punjab & Haryana:</strong> Local agricultural calculations use Bighas equivalent to 9,075 sq ft (equivalent to 1,000 square yards).</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
   );
 }

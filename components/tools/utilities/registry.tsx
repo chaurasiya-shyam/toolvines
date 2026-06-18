@@ -16,6 +16,8 @@ const TimecardCalculator = dynamic(() => import('@/components/tools/utilities/Ti
 const FlightJetlagOptimizer = dynamic(() => import('@/components/tools/utilities/FlightJetlagOptimizer'));
 const HijriGregorianConverter = dynamic(() => import('@/components/tools/utilities/HijriGregorianConverter'));
 const DecimalTimeConverter = dynamic(() => import('@/components/tools/utilities/DecimalTimeConverter'));
+const ConversionEngine = dynamic(() => import('@/components/tools/utilities/ConversionEngine'));
+const CurrencyConverter = dynamic(() => import('@/components/tools/utilities/CurrencyConverter'));
 
 export const utilityToolRenderers: ToolRendererMap = {
   'temperature-converter': () => <TemperatureConverter />,
@@ -33,4 +35,19 @@ export const utilityToolRenderers: ToolRendererMap = {
   'flight-jetlag-optimizer': () => <FlightJetlagOptimizer />,
   'hijri-gregorian-converter': () => <HijriGregorianConverter />,
   'decimal-time-converter': () => <DecimalTimeConverter />,
+  'length-converter': (props) => <ConversionEngine {...props} />,
+  'weight-converter': (props) => <ConversionEngine {...props} />,
+  'volume-converter': (props) => <ConversionEngine {...props} />,
+  'speed-converter': (props) => <ConversionEngine {...props} />,
+  'pressure-converter': (props) => <ConversionEngine {...props} />,
+  'energy-converter': (props) => <ConversionEngine {...props} />,
+  'power-converter': (props) => <ConversionEngine {...props} />,
+  'torque-converter': (props) => <ConversionEngine {...props} />,
+  'density-converter': (props) => <ConversionEngine {...props} />,
+  'fuel-economy-converter': (props) => <ConversionEngine {...props} />,
+  'data-storage-converter': (props) => <ConversionEngine {...props} />,
+  'frequency-converter': (props) => <ConversionEngine {...props} />,
+  'angle-converter': (props) => <ConversionEngine {...props} />,
+  'area-converter': (props) => <ConversionEngine {...props} />,
+  'currency-converter': () => <CurrencyConverter />,
 };

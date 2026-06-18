@@ -15,20 +15,36 @@ interface ParsedRow {
 function parseTimestamp(raw: string): { unix: number | null; iso: string | null; human: string | null; error: string | null } {
   const trimmed = raw.trim();
   if (!trimmed) return { unix: null, iso: null, human: null, error: 'Empty line' };
+  
   const n = Number(trimmed);
-  if (isNaN(n) || !isFinite(n)) return { unix: null, iso: null, human: null, error: 'Not a number' };
-  const ms = n > 9_999_999_999 ? n : n * 1000; // auto-detect ms vs s
-  const d = new Date(ms);
-  if (!isFinite(d.getTime())) return { unix: null, iso: null, human: null, error: 'Out of range' };
-  return {
-    unix: Math.floor(ms / 1000),
-    iso: d.toISOString(),
-    human: d.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }),
-    error: null,
-  };
+  if (!isNaN(n) && isFinite(n)) {
+    const ms = n > 9_999_999_999 ? n : n * 1000; // auto-detect ms vs s
+    const d = new Date(ms);
+    if (!isFinite(d.getTime())) return { unix: null, iso: null, human: null, error: 'Out of range' };
+    return {
+      unix: Math.floor(ms / 1000),
+      iso: d.toISOString(),
+      human: d.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }),
+      error: null,
+    };
+  }
+
+  // Try to parse as Date string
+  const d = new Date(trimmed);
+  if (isFinite(d.getTime())) {
+    return {
+      unix: Math.floor(d.getTime() / 1000),
+      iso: d.toISOString(),
+      human: d.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }),
+      error: null,
+    };
+  }
+
+  return { unix: null, iso: null, human: null, error: 'Invalid format (not a number or valid date string)' };
 }
 
 const SAMPLE = `1718578549
+2026-06-18T08:38:20Z
 1700000000
 1609459200
 1577836800

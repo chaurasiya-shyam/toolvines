@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import BusinessTaxCalculators from '@/components/tools/finance/BusinessTaxCalculators';
+import GstCalculator from '@/components/tools/finance/GstCalculator';
 
 defineToolTests({
-  Component: BusinessTaxCalculators,
+  Component: GstCalculator,
   toolId: 'gst-calculator',
 });

@@ -16,7 +16,6 @@ node_modules
 .DS_Store
 *.tsbuildinfo
 tsconfig.tsbuildinfo
-.vercel
 
 # Coverage
 coverage/
@@ -27,3 +26,8 @@ playwright-report/
 blob-report/
 playwright/.cache/
 test_output.png
+
+# Local reference file ignore
+public/all-tools.json
+scratch/scaffold_tools.js
+git_status_output.txt
