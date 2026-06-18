@@ -61,8 +61,36 @@ function formatTemperature(value: number) {
 
 export default function TemperatureConverter() {
   const [inputValue, setInputValue] = useState('25');
-  const [fromUnit, setFromUnit] = useState<TempUnit>('c');
-  const [toUnit, setToUnit] = useState<TempUnit>('f');
+  const [fromUnit, setFromUnit] = useState<TempUnit>(() => {
+    if (typeof window === 'undefined') return 'c';
+    try {
+      const locale = navigator.language;
+      const country = locale.split('-')[1]?.toUpperCase();
+      const FAHRENHEIT_COUNTRIES = ['US', 'BS', 'KY', 'LR', 'PW', 'FM', 'MH'];
+      if (FAHRENHEIT_COUNTRIES.includes(country)) return 'f';
+
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.includes('New_York') || tz.includes('Chicago') || tz.includes('Denver') || tz.includes('Los_Angeles') || tz.includes('Anchorage') || tz.includes('Honolulu')) {
+        return 'f';
+      }
+    } catch {}
+    return 'c';
+  });
+  const [toUnit, setToUnit] = useState<TempUnit>(() => {
+    if (typeof window === 'undefined') return 'f';
+    try {
+      const locale = navigator.language;
+      const country = locale.split('-')[1]?.toUpperCase();
+      const FAHRENHEIT_COUNTRIES = ['US', 'BS', 'KY', 'LR', 'PW', 'FM', 'MH'];
+      if (FAHRENHEIT_COUNTRIES.includes(country)) return 'c';
+
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.includes('New_York') || tz.includes('Chicago') || tz.includes('Denver') || tz.includes('Los_Angeles') || tz.includes('Anchorage') || tz.includes('Honolulu')) {
+        return 'c';
+      }
+    } catch {}
+    return 'f';
+  });
 
   const conversion = useMemo(() => {
     const trimmed = inputValue.trim();

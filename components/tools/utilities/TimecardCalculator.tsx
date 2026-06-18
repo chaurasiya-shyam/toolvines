@@ -3,7 +3,27 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
+const WORK_WEEK_TYPES = {
+  standard: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  middleEast: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+  sixDay: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  allWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+};
+
+const WORK_WEEK_LABELS: Record<keyof typeof WORK_WEEK_TYPES, string> = {
+  standard: 'Mon - Fri (Standard)',
+  middleEast: 'Sun - Thu (Middle East)',
+  sixDay: 'Mon - Sat (6-Day Workweek)',
+  allWeek: '7-Day Full Week',
+};
+
+const CURRENCIES = [
+  { symbol: '$', label: 'USD ($)' },
+  { symbol: '₹', label: 'INR (₹)' },
+  { symbol: '£', label: 'GBP (£)' },
+  { symbol: '€', label: 'EUR (€)' },
+  { symbol: '¥', label: 'JPY/CNY (¥)' },
+];
 
 interface DayEntry {
   clockIn: string;
@@ -24,38 +44,162 @@ function minutesToHM(min: number): string {
 }
 
 export default function TimecardCalculator() {
-  const [entries, setEntries] = useState<Record<string, DayEntry>>(
-    Object.fromEntries(DAYS.map((d) => [d, { clockIn: '09:00', clockOut: '17:00' }])),
-  );
+  const [workWeekType, setWorkWeekType] = useState<keyof typeof WORK_WEEK_TYPES>(() => {
+    if (typeof window === 'undefined') return 'standard';
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.includes('Riyadh') || tz.includes('Cairo') || tz.includes('Jerusalem') || tz.includes('Dubai')) {
+        return 'middleEast';
+      }
+    } catch {}
+    return 'standard';
+  });
+
+  const activeDays = WORK_WEEK_TYPES[workWeekType];
+
+  const [entries, setEntries] = useState<Record<string, DayEntry>>(() => {
+    const allPossibleDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return Object.fromEntries(allPossibleDays.map((d) => [d, { clockIn: '09:00', clockOut: '17:00' }]));
+  });
+
   const [rate, setRate] = useState('25');
+  const [currencySymbol, setCurrencySymbol] = useState(() => {
+    if (typeof window === 'undefined') return '$';
+    try {
+      const locale = navigator.language;
+      const country = locale.split('-')[1]?.toUpperCase();
+      if (country === 'IN') return '₹';
+      if (country === 'GB') return '£';
+      const euroCountries = ['AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'HR', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES'];
+      if (euroCountries.includes(country)) return '€';
+    } catch {}
+    return '$';
+  });
+
+  // Overtime states
+  const [enableOvertime, setEnableOvertime] = useState(false);
+  const [dailyOtThreshold, setDailyOtThreshold] = useState('8');
+  const [weeklyOtThreshold, setWeeklyOtThreshold] = useState('40');
+  const [otMultiplier, setOtMultiplier] = useState('1.5');
 
   const update = (day: string, field: 'clockIn' | 'clockOut', value: string) => {
     setEntries((prev) => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
   };
 
   const dayResults = useMemo(() => {
-    return DAYS.map((day) => {
+    return activeDays.map((day) => {
       const { clockIn, clockOut } = entries[day];
       const inMin = parseTime(clockIn);
       const outMin = parseTime(clockOut);
       if (inMin === null || outMin === null || outMin <= inMin) return { day, minutes: 0, error: outMin !== null && inMin !== null && outMin <= inMin };
       return { day, minutes: outMin - inMin, error: false };
     });
-  }, [entries]);
+  }, [activeDays, entries]);
 
   const totalMinutes = dayResults.reduce((sum, r) => sum + r.minutes, 0);
   const totalHours = totalMinutes / 60;
-  const hourlyRate = parseFloat(rate);
-  const grossPay = !isNaN(hourlyRate) && hourlyRate >= 0 ? hourlyRate * totalHours : null;
 
-  const copyText = `Total: ${minutesToHM(totalMinutes)} (${totalHours.toFixed(2)} hrs)${grossPay !== null ? ` · Gross Pay: $${grossPay.toFixed(2)}` : ''}`;
+  const overtimeCalc = useMemo(() => {
+    let totalRegularMinutes = 0;
+    let totalOtMinutes = 0;
+    const dailyLimit = parseFloat(dailyOtThreshold) || 8;
+    const weeklyLimit = parseFloat(weeklyOtThreshold) || 40;
+    const multiplier = parseFloat(otMultiplier) || 1.5;
+
+    dayResults.forEach((res) => {
+      if (res.error) return;
+      const dayMinutes = res.minutes;
+      const dayHours = dayMinutes / 60;
+      
+      if (enableOvertime && dayHours > dailyLimit) {
+        totalRegularMinutes += dailyLimit * 60;
+        totalOtMinutes += (dayHours - dailyLimit) * 60;
+      } else {
+        totalRegularMinutes += dayMinutes;
+      }
+    });
+
+    let finalRegularHours = totalRegularMinutes / 60;
+    let finalOtHours = totalOtMinutes / 60;
+
+    if (enableOvertime && finalRegularHours > weeklyLimit) {
+      const extraWeeklyHours = finalRegularHours - weeklyLimit;
+      finalRegularHours = weeklyLimit;
+      finalOtHours += extraWeeklyHours;
+    }
+
+    const hourlyRate = parseFloat(rate) || 0;
+    const regularPay = hourlyRate * finalRegularHours;
+    const otPay = hourlyRate * finalOtHours * multiplier;
+    const grossPay = regularPay + otPay;
+
+    return {
+      regularHours: finalRegularHours,
+      otHours: finalOtHours,
+      regularPay,
+      otPay,
+      grossPay,
+      multiplier,
+    };
+  }, [dayResults, enableOvertime, dailyOtThreshold, weeklyOtThreshold, otMultiplier, rate]);
+
+  const copyText = `Total Time: ${minutesToHM(totalMinutes)} (${totalHours.toFixed(2)} hrs)${
+    enableOvertime ? ` [Reg: ${overtimeCalc.regularHours.toFixed(2)} hrs, OT: ${overtimeCalc.otHours.toFixed(2)} hrs]` : ''
+  } · Gross Pay: ${currencySymbol}${overtimeCalc.grossPay.toFixed(2)}`;
 
   return (
     <div className="space-y-4">
+      {/* Configuration Inputs */}
+      <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-slate-200 bg-white p-5">
+        <div>
+          <label className="tv-label" htmlFor="workweek-select">Work Week Type</label>
+          <select
+            id="workweek-select"
+            value={workWeekType}
+            onChange={(e) => setWorkWeekType(e.target.value as keyof typeof WORK_WEEK_TYPES)}
+            className="tv-input"
+          >
+            {Object.entries(WORK_WEEK_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="tv-label" htmlFor="rate-input">Hourly Rate</label>
+            <input
+              id="rate-input"
+              type="number"
+              min="0"
+              step="0.01"
+              value={rate}
+              onChange={(e) => setRate(e.target.value)}
+              className="tv-input"
+              placeholder="25.00"
+            />
+          </div>
+          <div>
+            <label className="tv-label" htmlFor="currency-select">Currency</label>
+            <select
+              id="currency-select"
+              value={currencySymbol}
+              onChange={(e) => setCurrencySymbol(e.target.value)}
+              className="tv-input"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.symbol} value={c.symbol}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Weekly Timecard entries */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-4 text-sm font-semibold text-slate-700">Weekly Timecard</p>
+        <p className="mb-4 text-sm font-semibold text-slate-700">Daily Hours Entry</p>
         <div className="space-y-2">
-          {DAYS.map((day, i) => {
+          {activeDays.map((day, i) => {
             const res = dayResults[i];
             return (
               <div
@@ -98,19 +242,61 @@ export default function TimecardCalculator() {
         </div>
       </div>
 
-      {/* Hourly rate */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <label className="tv-label" htmlFor="rate-input">Hourly Rate ($)</label>
-        <input
-          id="rate-input"
-          type="number"
-          min="0"
-          step="0.01"
-          value={rate}
-          onChange={(e) => setRate(e.target.value)}
-          className="tv-input"
-          placeholder="25.00"
-        />
+      {/* Overtime Settings Panel */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="flex items-center gap-3">
+          <input
+            id="enable-overtime"
+            type="checkbox"
+            checked={enableOvertime}
+            onChange={(e) => setEnableOvertime(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          />
+          <label htmlFor="enable-overtime" className="text-sm font-semibold text-slate-700">
+            Enable Overtime Calculations
+          </label>
+        </div>
+
+        {enableOvertime && (
+          <div className="grid gap-3 grid-cols-3">
+            <div>
+              <label className="tv-label text-xs" htmlFor="daily-ot-threshold">Daily OT Threshold (hrs)</label>
+              <input
+                id="daily-ot-threshold"
+                type="number"
+                min="1"
+                max="24"
+                value={dailyOtThreshold}
+                onChange={(e) => setDailyOtThreshold(e.target.value)}
+                className="tv-input text-xs"
+              />
+            </div>
+            <div>
+              <label className="tv-label text-xs" htmlFor="weekly-ot-threshold">Weekly OT Threshold (hrs)</label>
+              <input
+                id="weekly-ot-threshold"
+                type="number"
+                min="1"
+                max="168"
+                value={weeklyOtThreshold}
+                onChange={(e) => setWeeklyOtThreshold(e.target.value)}
+                className="tv-input text-xs"
+              />
+            </div>
+            <div>
+              <label className="tv-label text-xs" htmlFor="ot-multiplier">OT Rate Multiplier</label>
+              <input
+                id="ot-multiplier"
+                type="number"
+                min="1"
+                step="0.1"
+                value={otMultiplier}
+                onChange={(e) => setOtMultiplier(e.target.value)}
+                className="tv-input text-xs"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Summary card */}
@@ -121,22 +307,47 @@ export default function TimecardCalculator() {
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-medium text-indigo-500">Total Time</p>
-            <p className="mt-1 text-2xl font-black text-indigo-700">{minutesToHM(totalMinutes)}</p>
+            <p className="text-xs font-medium text-indigo-500">Total Hours</p>
+            <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)} hrs</p>
+            <p className="text-[10px] text-slate-400">({minutesToHM(totalMinutes)})</p>
           </div>
-          <div>
-            <p className="text-xs font-medium text-indigo-500">Decimal Hours</p>
-            <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)}</p>
-          </div>
-          {grossPay !== null && (
-            <div>
-              <p className="text-xs font-medium text-emerald-600">Gross Pay</p>
-              <p className="mt-1 text-2xl font-black text-emerald-700">
-                ${grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </p>
-            </div>
+          {enableOvertime ? (
+            <>
+              <div>
+                <p className="text-xs font-medium text-indigo-500">Regular / Overtime</p>
+                <p className="mt-1 text-base font-black text-indigo-700">
+                  Reg: {overtimeCalc.regularHours.toFixed(2)} hrs
+                </p>
+                <p className="text-xs font-bold text-indigo-600">
+                  OT: {overtimeCalc.otHours.toFixed(2)} hrs
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-emerald-600">Total Gross Pay</p>
+                <p className="mt-1 text-2xl font-black text-emerald-700">
+                  {currencySymbol}{overtimeCalc.grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-[10px] text-emerald-600">
+                  OT Pay: {currencySymbol}{overtimeCalc.otPay.toFixed(2)}
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <p className="text-xs font-medium text-indigo-500">Decimal Hours</p>
+                <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)} hrs</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-emerald-600">Gross Pay</p>
+                <p className="mt-1 text-2xl font-black text-emerald-700">
+                  {currencySymbol}{overtimeCalc.grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+              </div>
+            </>
           )}
         </div>
+        
         {/* Per-day bar chart */}
         <div className="mt-5 space-y-1.5">
           {dayResults.map((r) => {

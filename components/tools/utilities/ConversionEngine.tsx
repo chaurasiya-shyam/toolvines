@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import Link from 'next/link';
+import { ArrowLeftRight } from 'lucide-react';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 
 type ConversionTab =
   | 'length' | 'weight' | 'volume' | 'speed' | 'pressure'
@@ -159,54 +161,71 @@ const CURRENCY_CONVERSION: Record<string, number> = {
   CNY: 7.25,
 };
 
+const getCountry = () => {
+  if (typeof window === 'undefined') return 'US';
+  try {
+    const locale = navigator.language;
+    const country = locale.split('-')[1]?.toUpperCase();
+    if (country) return country;
+    
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz.includes('Kolkata')) return 'IN';
+    if (tz.includes('London')) return 'GB';
+    if (tz.includes('Europe')) return 'DE';
+  } catch {}
+  return 'US';
+};
+
+const getCountrySpecificDefaults = (tab: ConversionTab, country: string): { from: string; to: string } => {
+  const isImperialCountry = ['US', 'GB', 'CA', 'MM', 'LR'].includes(country);
+  
+  switch (tab) {
+    case 'length':
+      return isImperialCountry ? { from: 'in', to: 'cm' } : { from: 'm', to: 'km' };
+    case 'weight':
+      return isImperialCountry ? { from: 'lb', to: 'kg' } : { from: 'g', to: 'kg' };
+    case 'volume':
+      return isImperialCountry ? { from: 'gal', to: 'l' } : { from: 'ml', to: 'l' };
+    case 'area':
+      return isImperialCountry ? { from: 'acre', to: 'm2' } : { from: 'm2', to: 'hectare' };
+    case 'speed':
+      return isImperialCountry ? { from: 'mph', to: 'kmh' } : { from: 'kmh', to: 'ms' };
+    case 'currency':
+      return country === 'IN' ? { from: 'INR', to: 'USD' } : { from: 'USD', to: 'EUR' };
+    case 'fuel-economy':
+      return isImperialCountry ? { from: 'mpg', to: 'l100k' } : { from: 'kml', to: 'l100k' };
+    default: {
+      const keys = Object.keys(UNIT_GROUPS[tab as keyof typeof UNIT_GROUPS] || {});
+      return { from: keys[0] || '', to: keys[1] || keys[0] || '' };
+    }
+  }
+};
+
 export default function ConversionEngine({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<ConversionTab>(() => {
     if (!tool?.id) return 'length';
     const cleanId = tool.id.replace('-converter', '');
-    if (cleanId === 'length') return 'length';
-    if (cleanId === 'weight') return 'weight';
-    if (cleanId === 'volume') return 'volume';
-    if (cleanId === 'speed') return 'speed';
-    if (cleanId === 'pressure') return 'pressure';
-    if (cleanId === 'energy') return 'energy';
-    if (cleanId === 'power') return 'power';
-    if (cleanId === 'torque') return 'torque';
-    if (cleanId === 'density') return 'density';
-    if (cleanId === 'fuel-economy') return 'fuel-economy';
-    if (cleanId === 'data-storage') return 'data-storage';
-    if (cleanId === 'frequency') return 'frequency';
-    if (cleanId === 'angle') return 'angle';
-    if (cleanId === 'area') return 'area';
-    return 'length';
+    return cleanId as ConversionTab;
   });
 
   const [value, setValue] = useState<number>(1);
+  
   const [fromUnit, setFromUnit] = useState<string>(() => {
-    if (activeTab === 'currency') return 'USD';
-    if (activeTab === 'fuel-economy') return 'mpg';
-    return Object.keys(UNIT_GROUPS[activeTab])[0];
+    const country = getCountry();
+    return getCountrySpecificDefaults(activeTab, country).from;
   });
   
   const [toUnit, setToUnit] = useState<string>(() => {
-    if (activeTab === 'currency') return 'EUR';
-    if (activeTab === 'fuel-economy') return 'l100k';
-    return Object.keys(UNIT_GROUPS[activeTab])[1] || Object.keys(UNIT_GROUPS[activeTab])[0];
+    const country = getCountry();
+    return getCountrySpecificDefaults(activeTab, country).to;
   });
 
-  // Handle tab switches and reset defaults
   const handleTabChange = (tab: ConversionTab) => {
     setActiveTab(tab);
-    if (tab === 'currency') {
-      setFromUnit('USD');
-      setToUnit('EUR');
-    } else if (tab === 'fuel-economy') {
-      setFromUnit('mpg');
-      setToUnit('l100k');
-    } else {
-      const keys = Object.keys(UNIT_GROUPS[tab]);
-      setFromUnit(keys[0]);
-      setToUnit(keys[1] || keys[0]);
-    }
+    const country = getCountry();
+    const defaults = getCountrySpecificDefaults(tab, country);
+    setFromUnit(defaults.from);
+    setToUnit(defaults.to);
   };
 
   // Fuel Economy conversions
@@ -268,6 +287,12 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
     return `${value} ${fromUnit} = ${conversionResult} ${toUnit}\n${explanationText}`;
   }, [value, fromUnit, conversionResult, toUnit, explanationText]);
 
+  const handleSwap = () => {
+    const temp = fromUnit;
+    setFromUnit(toUnit);
+    setToUnit(temp);
+  };
+
   return (
     <div className="space-y-6">
       {/* Subcategory switcher tabs */}
@@ -324,7 +349,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 sm:gap-4">
               <div>
                 <label className="tv-label" htmlFor="from-unit-select">From Unit</label>
                 <select
@@ -356,6 +381,15 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     ))
                   }
                 </select>
+              </div>
+
+              <div className="pb-1">
+                <ActionBtn
+                  variant="secondary"
+                  icon={<ArrowLeftRight className="h-4 w-4" />}
+                  onClick={handleSwap}
+                  aria-label="Swap units"
+                />
               </div>
 
               <div>

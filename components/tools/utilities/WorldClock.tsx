@@ -92,31 +92,87 @@ function isDaytime(hour: number) {
   return hour >= 7 && hour < 19;
 }
 
+function getOffsetMinutes(tz: string, date: Date): number {
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    });
+    const parts = formatter.formatToParts(date);
+    const getVal = (type: string) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
+    const year = getVal('year');
+    const month = getVal('month');
+    const day = getVal('day');
+    let hour = getVal('hour');
+    const minute = getVal('minute');
+    if (hour === 24) hour = 0;
+
+    const localUtc = Date.UTC(year, month - 1, day, hour, minute);
+    const actualUtc = Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      date.getUTCHours(),
+      date.getUTCMinutes()
+    );
+    return Math.round((localUtc - actualUtc) / 60000);
+  } catch {
+    return 0;
+  }
+}
+
+function isDSTActive(tz: string, date: Date): boolean {
+  try {
+    const dJan = new Date(date.getFullYear(), 0, 1);
+    const offsetJan = getOffsetMinutes(tz, dJan);
+
+    const dJul = new Date(date.getFullYear(), 6, 1);
+    const offsetJul = getOffsetMinutes(tz, dJul);
+
+    const currentOffset = getOffsetMinutes(tz, date);
+    const maxOffset = Math.max(offsetJan, offsetJul);
+    const minOffset = Math.min(offsetJan, offsetJul);
+
+    if (maxOffset === minOffset) return false;
+    return currentOffset === maxOffset;
+  } catch {
+    return false;
+  }
+}
+
 export default function WorldClock() {
   const [now, setNow] = useState<Date | null>(() => {
     if (typeof window === 'undefined') return null;
     return new Date();
   });
   const [cities, setCities] = useState<CityConfig[]>(() => {
-    if (typeof window === 'undefined') return DEFAULT_CITIES;
-    const saved = localStorage.getItem('tv_world_clock_cities');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {}
+    let baseList = DEFAULT_CITIES;
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('tv_world_clock_cities');
+      if (saved) {
+        try {
+          baseList = JSON.parse(saved);
+        } catch {}
+      }
     }
     try {
       const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (localTz && !DEFAULT_CITIES.some((c) => c.tz === localTz)) {
+      if (localTz) {
+        const filtered = baseList.filter((c) => c.tz !== localTz);
         const { flag, region } = getFlagAndRegion(localTz);
         const localCityName = localTz.split('/').pop()?.replace(/_/g, ' ') || 'My Location';
         return [
           { name: `${localCityName} (Local)`, tz: localTz, flag, region },
-          ...DEFAULT_CITIES,
+          ...filtered,
         ];
       }
     } catch {}
-    return DEFAULT_CITIES;
+    return baseList;
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [use12Hour, setUse12Hour] = useState(true);
@@ -283,10 +339,16 @@ export default function WorldClock() {
               const hour = getHour(city.tz, now);
               const day = isDaytime(hour);
               const tzAbbr = getTzAbbr(city.tz, now);
+              const isLocal = city.name.includes('(Local)');
+              const dst = isDSTActive(city.tz, now);
               return (
                 <div
                   key={city.tz}
-                  className="group relative overflow-hidden rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4 transition-all duration-200 hover:border-indigo-200 hover:shadow-md"
+                  className={`group relative overflow-hidden rounded-xl border p-4 transition-all duration-200 hover:shadow-md ${
+                    isLocal 
+                      ? 'border-indigo-300 bg-gradient-to-br from-indigo-50/40 via-slate-50 to-white shadow-sm ring-1 ring-indigo-200/50' 
+                      : 'border-slate-100 bg-gradient-to-br from-slate-50 to-white hover:border-indigo-200'
+                  }`}
                 >
                   {/* Day/Night indicator bar */}
                   <div
@@ -299,7 +361,19 @@ export default function WorldClock() {
                   
                   {/* Top row */}
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xl" title={city.region}>{city.flag}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xl" title={city.region}>{city.flag}</span>
+                      {dst && (
+                        <span className="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1 py-0.5 rounded font-semibold whitespace-nowrap">
+                          ☀️ DST
+                        </span>
+                      )}
+                      {isLocal && (
+                        <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.5 rounded font-semibold whitespace-nowrap">
+                          Local
+                        </span>
+                      )}
+                    </div>
                     <div className="flex items-center gap-2">
                       <span className={`text-xs font-medium ${day ? 'text-amber-500' : 'text-indigo-400'}`}>
                         {day ? '☀️ Day' : '🌙 Night'}

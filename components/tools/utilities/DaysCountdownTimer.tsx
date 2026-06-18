@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { useClipboard } from '@/lib/hooks/useClipboard';
 
 interface Remaining {
   days: number;
@@ -20,7 +22,6 @@ function getRemaining(target: Date, now: Date): Remaining | null {
   const hours = Math.floor((diff % 86400000) / 3600000);
   const minutes = Math.floor((diff % 3600000) / 60000);
   const seconds = Math.floor((diff % 60000) / 1000);
-  const totalRange = target.getTime() - Date.now() + diff; // approximate
   const pct = Math.max(0, Math.min(100, (diff / (diff + 1)) * 100));
   return { days, hours, minutes, seconds, totalMs: diff, pct };
 }
@@ -33,19 +34,53 @@ function toLocalDateValue(d: Date): string {
 const STROKE = 220;
 
 export default function DaysCountdownTimer() {
-  const nextYear = new Date();
-  nextYear.setFullYear(nextYear.getFullYear() + 1, 0, 1);
-  const [targetDate, setTargetDate] = useState(toLocalDateValue(nextYear));
-  const [label, setLabel] = useState('New Year');
+  const [targetDate, setTargetDate] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlDate = params.get('date');
+      if (urlDate && /^\d{4}-\d{2}-\d{2}$/.test(urlDate)) {
+        return urlDate;
+      }
+    }
+    const nextYear = new Date();
+    nextYear.setFullYear(nextYear.getFullYear() + 1, 0, 1);
+    return toLocalDateValue(nextYear);
+  });
+
+  const [label, setLabel] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlLabel = params.get('label');
+      if (urlLabel) return urlLabel;
+    }
+    return 'New Year';
+  });
+
   const [now, setNow] = useState<Date | null>(() => {
     if (typeof window === 'undefined') return null;
     return new Date();
   });
 
+  const { copied: linkCopied, copy: copyLink } = useClipboard();
+
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const prevDate = params.get('date');
+    const prevLabel = params.get('label');
+    if (prevDate !== targetDate || prevLabel !== label) {
+      params.set('date', targetDate);
+      if (label) params.set('label', label);
+      else params.delete('label');
+      const newQuery = params.toString() ? `?${params.toString()}` : '';
+      window.history.replaceState(null, '', `${window.location.pathname}${newQuery}`);
+    }
+  }, [targetDate, label]);
 
   const target = targetDate ? new Date(targetDate + 'T00:00:00') : null;
   const remaining = target && now && isFinite(target.getTime()) ? getRemaining(target, now) : null;
@@ -54,6 +89,16 @@ export default function DaysCountdownTimer() {
   const copyText = remaining
     ? `${label || 'Countdown'}: ${remaining.days}d ${remaining.hours}h ${remaining.minutes}m ${remaining.seconds}s`
     : '';
+
+  const shareUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    const origin = window.location.origin;
+    const pathname = window.location.pathname;
+    const params = new URLSearchParams();
+    params.set('date', targetDate);
+    if (label) params.set('label', label);
+    return `${origin}${pathname}?${params.toString()}`;
+  }, [targetDate, label]);
 
   // SVG ring progress for days
   const daysRingPct = remaining ? Math.max(1, Math.min(100, (1 - remaining.days / 365) * 100)) : 0;
@@ -172,8 +217,13 @@ export default function DaysCountdownTimer() {
             ))}
           </div>
 
-          <div className="mt-4 flex justify-center">
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             <CopyBtn value={copyText} />
+            {shareUrl && (
+              <ActionBtn variant="secondary" onClick={() => copyLink(shareUrl)}>
+                {linkCopied ? 'Link Copied!' : 'Copy Shareable Link'}
+              </ActionBtn>
+            )}
           </div>
         </div>
       )}

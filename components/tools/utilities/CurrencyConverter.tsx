@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
 const CURRENCY_RATES: Record<string, string> = {
@@ -27,20 +27,81 @@ const CURRENCY_CONVERSION: Record<string, number> = {
 
 export default function CurrencyConverter() {
   const [value, setValue] = useState<number>(1);
-  const [fromUnit, setFromUnit] = useState<string>('USD');
-  const [toUnit, setToUnit] = useState<string>('EUR');
+  
+  const [fromUnit, setFromUnit] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'USD';
+    try {
+      const locale = navigator.language;
+      const country = locale.split('-')[1]?.toUpperCase();
+      if (country === 'IN') return 'INR';
+      if (country === 'GB') return 'GBP';
+      const euroCountries = ['AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'HR', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES'];
+      if (euroCountries.includes(country)) return 'EUR';
+      
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.includes('Kolkata')) return 'INR';
+      if (tz.includes('London')) return 'GBP';
+      if (tz.includes('Europe')) return 'EUR';
+    } catch {}
+    return 'USD';
+  });
+
+  const [toUnit, setToUnit] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'EUR';
+    try {
+      const locale = navigator.language;
+      const country = locale.split('-')[1]?.toUpperCase();
+      const defaultFrom = (country === 'IN') ? 'INR' : (country === 'GB') ? 'GBP' : 'USD';
+      return defaultFrom === 'USD' ? 'EUR' : 'USD';
+    } catch {}
+    return 'EUR';
+  });
+
+  const [rates, setRates] = useState<Record<string, number>>(CURRENCY_CONVERSION);
+  const [ratesStatus, setRatesStatus] = useState<'static' | 'live' | 'error'>('static');
+
+  useEffect(() => {
+    let active = true;
+    fetch('https://open.er-api.com/v6/latest/USD')
+      .then((res) => {
+        if (!res.ok) throw new Error('API failed');
+        return res.json();
+      })
+      .then((data) => {
+        if (active && data && data.rates) {
+          const nextRates = { ...CURRENCY_CONVERSION };
+          Object.keys(CURRENCY_CONVERSION).forEach((code) => {
+            if (data.rates[code] !== undefined) {
+              nextRates[code] = data.rates[code];
+            }
+          });
+          setRates(nextRates);
+          setRatesStatus('live');
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setRatesStatus('error');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const conversionResult = useMemo(() => {
     if (isNaN(value)) return 0;
-    const fromRate = CURRENCY_CONVERSION[fromUnit] || 1;
-    const toRate = CURRENCY_CONVERSION[toUnit] || 1;
+    const fromRate = rates[fromUnit] || 1;
+    const toRate = rates[toUnit] || 1;
     const baseUSD = value / fromRate;
     return parseFloat((baseUSD * toRate).toFixed(4));
-  }, [value, fromUnit, toUnit]);
+  }, [value, fromUnit, toUnit, rates]);
 
   const explanationText = useMemo(() => {
-    return `💡 1 ${fromUnit} = ${(CURRENCY_CONVERSION[toUnit] / CURRENCY_CONVERSION[fromUnit]).toFixed(4)} ${toUnit}`;
-  }, [fromUnit, toUnit]);
+    const fromRate = rates[fromUnit] || 1;
+    const toRate = rates[toUnit] || 1;
+    return `💡 1 ${fromUnit} = ${(toRate / fromRate).toFixed(4)} ${toUnit}`;
+  }, [fromUnit, toUnit, rates]);
 
   const copyText = useMemo(() => {
     return `${value} ${fromUnit} = ${conversionResult} ${toUnit}\n${explanationText}`;
@@ -50,9 +111,27 @@ export default function CurrencyConverter() {
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Left Inputs Panel */}
       <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-          Currency Converter
-        </h3>
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+            Currency Converter
+          </h3>
+          <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
+            {ratesStatus === 'live' ? (
+              <span className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Rates
+              </span>
+            ) : ratesStatus === 'error' ? (
+              <span className="text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+                Offline (Static Fallback)
+              </span>
+            ) : (
+              <span className="text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full">
+                Connecting...
+              </span>
+            )}
+          </div>
+        </div>
 
         <div className="space-y-4">
           <div>

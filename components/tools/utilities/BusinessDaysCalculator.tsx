@@ -26,7 +26,21 @@ const SUPPORTED_COUNTRIES = [
   { code: 'NO', name: 'Norway' },
   { code: 'DK', name: 'Denmark' },
   { code: 'PL', name: 'Poland' },
+  { code: 'IL', name: 'Israel' },
+  { code: 'EG', name: 'Egypt' },
+  { code: 'SA', name: 'Saudi Arabia' },
+  { code: 'AE', name: 'United Arab Emirates' },
 ];
+
+const WEEKEND_REGISTRY: Record<string, number[]> = {
+  IL: [5, 6], // Friday, Saturday
+  EG: [5, 6], // Friday, Saturday
+  SA: [5, 6], // Friday, Saturday
+};
+
+function getWeekendDays(countryCode: string): number[] {
+  return WEEKEND_REGISTRY[countryCode] || [0, 6]; // Default to Sunday (0) and Saturday (6)
+}
 
 function toLocalDateValue(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -42,7 +56,26 @@ export default function BusinessDaysCalculator() {
   const today = new Date();
   const [startDate, setStartDate] = useState(toLocalDateValue(today));
   const [endDate, setEndDate] = useState(toLocalDateValue(new Date(today.getTime() + 30 * 86400000)));
-  const [country, setCountry] = useState('US');
+  const [country, setCountry] = useState(() => {
+    if (typeof window === 'undefined') return 'US';
+    try {
+      const locale = navigator.language;
+      const parsedCountry = locale.split('-')[1]?.toUpperCase();
+      if (parsedCountry && SUPPORTED_COUNTRIES.some((c) => c.code === parsedCountry)) {
+        return parsedCountry;
+      }
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.includes('Kolkata')) return 'IN';
+      if (tz.includes('London')) return 'GB';
+      if (tz.includes('Sydney')) return 'AU';
+      if (tz.includes('Singapore')) return 'SG';
+      if (tz.includes('Jerusalem') || tz.includes('Tel_Aviv')) return 'IL';
+      if (tz.includes('Riyadh')) return 'SA';
+      if (tz.includes('Cairo')) return 'EG';
+      if (tz.includes('Dubai')) return 'AE';
+    } catch {}
+    return 'US';
+  });
   const [excludeHolidays, setExcludeHolidays] = useState(true);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ businessDays: number; totalDays: number; holidays: HolidayDate[]; weekends: number } | null>(null);
@@ -85,10 +118,11 @@ export default function BusinessDaysCalculator() {
     const appliedHolidays: HolidayDate[] = [];
 
     const cur = new Date(s);
+    const weekendDaysList = getWeekendDays(country);
     while (cur <= e) {
       const day = cur.getDay();
       const dateStr = toLocalDateValue(cur);
-      const isWeekend = day === 0 || day === 6;
+      const isWeekend = weekendDaysList.includes(day);
       const isHoliday = holidaySet.has(dateStr);
       if (isWeekend) {
         weekends++;

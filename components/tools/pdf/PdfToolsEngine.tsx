@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { triggerDownload } from '@/lib/tool-utils';
+import PdfViewer from '@/components/tools/shared/PdfViewer';
 
 type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
@@ -30,6 +32,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   // Watermark Options
   const [watermarkText, setWatermarkText] = useState<string>('CONFIDENTIAL');
 
+
+
   const handlePdfUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -44,6 +48,14 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
     setTimeout(() => {
       setProcessingState('success');
     }, 1500);
+  };
+
+  const handleDownload = () => {
+    if (!pdfFile) return;
+    const nameWithoutExt = pdfFile.name.replace(/\.[^.]+$/, '');
+    const mode = activeTab.replace('pdf-', '');
+    const outputName = `${nameWithoutExt}-${mode}.pdf`;
+    triggerDownload(pdfFile, outputName);
   };
 
   const actionButtonText = useMemo(() => {
@@ -81,7 +93,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         ).map(([tab, label]) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => { setActiveTab(tab); setProcessingState('idle'); }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'
@@ -181,8 +193,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-6">
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
-            <div className="flex-1 flex flex-col justify-center">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans mb-3">
+            <div className="flex-grow flex flex-col justify-center">
+              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans mb-3 select-none">
                 PDF Workspace
               </span>
 
@@ -217,31 +229,61 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                 <div className="text-center py-10 space-y-3 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
                   <span className="text-3xl">🎉</span>
                   <p className="text-sm font-bold text-slate-800">Task Completed Successfully</p>
-                  <p className="text-xs text-slate-500">Your modified PDF package is ready for download.</p>
+                  <p className="text-xs text-slate-500 font-medium">Your modified PDF package is ready for download.</p>
+                  <div className="pt-2 flex justify-center gap-2">
+                    <button
+                      onClick={handleDownload}
+                      className="py-1.5 px-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-semibold shadow-xs transition"
+                    >
+                      Download Result
+                    </button>
+                    <button
+                      onClick={() => setProcessingState('idle')}
+                      className="py-1.5 px-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg text-xs font-semibold shadow-xs transition"
+                    >
+                      Preview File
+                    </button>
+                  </div>
+                </div>
+              ) : pdfFile ? (
+                <div className="h-[320px] w-full">
+                  <PdfViewer file={pdfFile} filename={pdfFile.name} />
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">
-                  {pdfFile ? (
-                    <div className="space-y-2">
-                      <p className="font-bold text-slate-800">Loaded Document: {pdfFile.name}</p>
-                      <p className="text-slate-500">Pages detected: {pdfPagesCount}</p>
-                      <p className="text-[11px] text-slate-400">Configure parameters on the left and trigger the actions.</p>
-                    </div>
-                  ) : (
-                    <p className="text-slate-400">No PDF file loaded. Upload a document to unlock tool operations.</p>
-                  )}
+                  <p className="text-slate-400">No PDF file loaded. Upload a document to unlock tool operations.</p>
                 </div>
               )}
             </div>
 
             <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
-              <button
-                disabled={!pdfFile || processingState === 'running'}
-                onClick={executeAction}
-                className="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-40"
-              >
-                {actionButtonText}
-              </button>
+              {pdfFile && (
+                <button
+                  onClick={() => {
+                    setPdfFile(null);
+                    setProcessingState('idle');
+                  }}
+                  className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition"
+                >
+                  Start Over
+                </button>
+              )}
+              {processingState === 'success' ? (
+                <button
+                  onClick={handleDownload}
+                  className="py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                >
+                  Download Result
+                </button>
+              ) : (
+                <button
+                  disabled={!pdfFile || processingState === 'running'}
+                  onClick={executeAction}
+                  className="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-40 transition"
+                >
+                  {actionButtonText}
+                </button>
+              )}
             </div>
           </div>
         </div>

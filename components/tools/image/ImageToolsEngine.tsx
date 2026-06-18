@@ -210,8 +210,9 @@ export default function ImageToolsEngine({ tool }: ToolRendererProps) {
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Watermark Opacity ({watermarkOpacity})</label>
+                  <label className="tv-label" htmlFor="watermark-opacity-slider">Watermark Opacity ({watermarkOpacity})</label>
                   <input
+                    id="watermark-opacity-slider"
                     type="range"
                     min="0.1"
                     max="1"

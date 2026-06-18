@@ -944,7 +944,7 @@ export const utilityTools: Tool[] = [
     rating: 4.9,
     reviews: 512,
     featured: true,
-    keywords: ['world clock', 'global time zones', 'current time cities', 'international time', 'time zone clock'],
+    keywords: ['world clock', 'global time zones', 'current time cities', 'international time', 'time zone clock', 'time zones', 'dst check', 'utc clock', 'local clock'],
   },
   {
     id: 'meeting-timezone-coordinator',
@@ -958,7 +958,7 @@ export const utilityTools: Tool[] = [
     icon: '🤝',
     rating: 4.8,
     reviews: 387,
-    keywords: ['meeting timezone planner', 'global meeting scheduler', 'timezone coordinator', 'remote team hours'],
+    keywords: ['meeting timezone planner', 'global meeting scheduler', 'timezone coordinator', 'remote team hours', 'working hours', 'team scheduler', 'overlap planner', 'coordinate'],
   },
   {
     id: 'unix-timestamp-converter',
@@ -973,7 +973,7 @@ export const utilityTools: Tool[] = [
     rating: 4.8,
     reviews: 634,
     featured: true,
-    keywords: ['unix timestamp converter', 'epoch converter', 'unix to date', 'timestamp to iso', 'epoch to datetime'],
+    keywords: ['unix timestamp converter', 'epoch converter', 'unix to date', 'timestamp to iso', 'epoch to datetime', 'unix time', 'system time', 'posix time'],
   },
   {
     id: 'batch-timestamp-converter',
@@ -987,7 +987,7 @@ export const utilityTools: Tool[] = [
     icon: '📋',
     rating: 4.7,
     reviews: 198,
-    keywords: ['batch timestamp converter', 'bulk unix to date', 'timestamp list converter', 'log timestamp parser'],
+    keywords: ['batch timestamp converter', 'bulk unix to date', 'timestamp list converter', 'log timestamp parser', 'epoch', 'log parser', 'bulk converter'],
   },
   {
     id: 'business-days-calculator',
@@ -1086,7 +1086,7 @@ export const utilityTools: Tool[] = [
     icon: '🧾',
     rating: 4.8,
     reviews: 478,
-    keywords: ['timecard calculator', 'timesheet calculator', 'weekly hours calculator', 'freelancer pay calculator'],
+    keywords: ['timecard calculator', 'timesheet calculator', 'weekly hours calculator', 'freelancer pay calculator', 'timesheet', 'overtime', 'pay calculator', 'freelancer card', 'wage tracker'],
   },
   {
     id: 'flight-jetlag-optimizer',
@@ -1100,7 +1100,7 @@ export const utilityTools: Tool[] = [
     icon: '✈️',
     rating: 4.7,
     reviews: 312,
-    keywords: ['jet lag calculator', 'flight timezone calculator', 'biological clock shift', 'travel time converter'],
+    keywords: ['jet lag calculator', 'flight timezone calculator', 'biological clock shift', 'travel time converter', 'jetlag', 'sleep shift', 'travel sleep'],
   },
   {
     id: 'hijri-gregorian-converter',
@@ -1114,7 +1114,7 @@ export const utilityTools: Tool[] = [
     icon: '🌙',
     rating: 4.7,
     reviews: 267,
-    keywords: ['hijri to gregorian', 'islamic calendar converter', 'gregorian to hijri', 'hijri date converter'],
+    keywords: ['hijri to gregorian', 'islamic calendar converter', 'gregorian to hijri', 'hijri date converter', 'islamic date', 'arabic calendar', 'um al qura'],
   },
   {
     id: 'decimal-time-converter',
@@ -1338,6 +1338,6 @@ export const utilityTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    keywords: ['currency converter', 'usd to eur', 'exchange rate calculator', 'currency conversion'],
+    keywords: ['currency converter', 'usd to eur', 'exchange rate calculator', 'currency conversion', 'money', 'forex', 'fx', 'exchange rate', 'cash'],
   },
 ];

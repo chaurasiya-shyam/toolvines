@@ -6,19 +6,47 @@ import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 
 // Get IANA offset in hours for a timezone
 function getOffsetHours(tz: string, date: Date): number {
-  const utcStr = date.toLocaleString('en-US', { timeZone: 'UTC', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const localStr = date.toLocaleString('en-US', { timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const parseIt = (s: string) => {
-    const [datePart, timePart] = s.split(', ');
-    const [m, d, y] = datePart.split('/').map(Number);
-    const [h, mi, sec] = timePart.split(':').map(Number);
-    return new Date(Date.UTC(y, m - 1, d, h === 24 ? 0 : h, mi, sec)).getTime();
-  };
-  return (parseIt(localStr) - parseIt(utcStr)) / 3600000;
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false,
+    });
+    const parts = formatter.formatToParts(date);
+    const getVal = (type: string) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
+
+    const year = getVal('year');
+    const month = getVal('month');
+    const day = getVal('day');
+    let hour = getVal('hour');
+    const minute = getVal('minute');
+    const second = getVal('second');
+
+    if (hour === 24) hour = 0;
+
+    const localUtc = Date.UTC(year, month - 1, day, hour, minute, second);
+    const actualUtc = Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      date.getUTCHours(),
+      date.getUTCMinutes(),
+      date.getUTCSeconds()
+    );
+
+    return (localUtc - actualUtc) / 3600000;
+  } catch {
+    return 0;
+  }
 }
 
-// Popular timezones for the dropdowns
-const TIMEZONES = [
+// Fallback timezones list if supportedValuesOf is unavailable
+const FALLBACK_TIMEZONES = [
   'America/New_York',
   'America/Chicago',
   'America/Denver',
@@ -50,10 +78,25 @@ function sleep_emoji(hour: number): { emoji: string; label: string; color: strin
 }
 
 export default function FlightJetlagOptimizer() {
-  const [fromTz, setFromTz] = useState('America/New_York');
+  const [fromTz, setFromTz] = useState(() => {
+    if (typeof window === 'undefined') return 'America/New_York';
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+    } catch {
+      return 'America/New_York';
+    }
+  });
   const [toTz, setToTz] = useState('Asia/Tokyo');
   const [flightHours, setFlightHours] = useState('13');
   const [departureTime, setDepartureTime] = useState('10:00');
+
+  const allTimezones = useMemo(() => {
+    try {
+      return Intl.supportedValuesOf('timeZone');
+    } catch {
+      return FALLBACK_TIMEZONES;
+    }
+  }, []);
 
   const result = useMemo(() => {
     const fh = parseFloat(flightHours);
@@ -86,7 +129,9 @@ export default function FlightJetlagOptimizer() {
     if (direction === 'west') tips.push('Stay up later than usual for the first few nights.');
     if (shiftAbs >= 8) tips.push('Avoid naps longer than 20 minutes on arrival day.');
     tips.push('Drink plenty of water — hydration speeds up circadian adjustment.');
-    if (shift > 0) tips.push(`Seek morning sunlight in ${toTz.split('/')[1].replace('_', ' ')} to advance your clock.`);
+    
+    const destName = toTz.split('/').pop()?.replace(/_/g, ' ') || 'destination';
+    if (shift > 0) tips.push(`Seek morning sunlight in ${destName} to advance your clock.`);
     else if (shift < 0) tips.push(`Seek evening sunlight at destination to delay your clock.`);
 
     return {
@@ -98,6 +143,7 @@ export default function FlightJetlagOptimizer() {
     };
   }, [fromTz, toTz, flightHours, departureTime]);
 
+
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -105,13 +151,13 @@ export default function FlightJetlagOptimizer() {
           <div>
             <label className="tv-label" htmlFor="from-tz">Departure Timezone</label>
             <select id="from-tz" value={fromTz} onChange={(e) => setFromTz(e.target.value)} className="tv-input">
-              {TIMEZONES.map((tz) => <option key={tz} value={tz}>{tz.replace('_', ' ')}</option>)}
+              {allTimezones.map((tz) => <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
           <div>
             <label className="tv-label" htmlFor="to-tz">Arrival Timezone</label>
             <select id="to-tz" value={toTz} onChange={(e) => setToTz(e.target.value)} className="tv-input">
-              {TIMEZONES.map((tz) => <option key={tz} value={tz}>{tz.replace('_', ' ')}</option>)}
+              {allTimezones.map((tz) => <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
           <div>

@@ -261,6 +261,43 @@ export default function MeetingTimezoneCoordinator() {
     return summary;
   }, [baseTz, selectedHour, members]);
 
+  const goldenHours = useMemo(() => {
+    if (members.length === 0) return [];
+    
+    const scores = Array.from({ length: 24 }).map((_, hourIndex) => {
+      let score = 0;
+      let hasSleep = false;
+      
+      const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, hourIndex);
+      const baseStatus = getHourStatus(baseDetails.hour);
+      if (baseStatus === 'work') score += 2;
+      else if (baseStatus === 'awake') score += 1;
+      else {
+        score -= 10;
+        hasSleep = true;
+      }
+      
+      members.forEach((m) => {
+        const target = getTargetTimeForBaseHour(baseTz, m.tz, hourIndex);
+        const status = getHourStatus(target.hour);
+        if (status === 'work') score += 2;
+        else if (status === 'awake') score += 1;
+        else {
+          score -= 10;
+          hasSleep = true;
+        }
+      });
+      
+      return { hour: hourIndex, score, hasSleep };
+    });
+    
+    const acceptableHours = scores.filter((s) => !s.hasSleep);
+    if (acceptableHours.length === 0) return [];
+    
+    const maxScore = Math.max(...acceptableHours.map((s) => s.score));
+    return acceptableHours.filter((s) => s.score === maxScore).map((s) => s.hour);
+  }, [baseTz, members]);
+
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -438,11 +475,22 @@ export default function MeetingTimezoneCoordinator() {
 
         {/* Copy/Export meeting props */}
         {members.length > 0 && (
-          <div className="mt-5 flex justify-between items-center border-t border-slate-100 pt-4">
-            <span className="text-xs text-slate-500">
-              Select any time slot directly in the matrix to compare offsets.
-            </span>
-            <CopyBtn value={copyText} />
+          <div className="mt-5 border-t border-slate-100 pt-4 space-y-4">
+            <div className="flex justify-between items-center">
+              <span className="text-xs text-slate-500">
+                Select any time slot directly in the matrix to compare offsets.
+              </span>
+              <CopyBtn value={copyText} />
+            </div>
+
+            {goldenHours.length > 0 && (
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-800">
+                🎉 <strong>Recommended Overlap Hours (Your Zone):</strong>{' '}
+                {goldenHours.map((h) => {
+                  return h === 0 ? '12:00 AM' : h === 12 ? '12:00 PM' : h > 12 ? `${h - 12}:00 PM` : `${h}:00 AM`;
+                }).join(', ')} (Best compatibility for all participants).
+              </div>
+            )}
           </div>
         )}
 
