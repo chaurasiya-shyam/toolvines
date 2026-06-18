@@ -26,16 +26,15 @@ export default function AiToolBase({
   const [error, setError] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
 
-  // OpenAI API Key settings
-  const [apiKey, setApiKey] = useState('');
+  // OpenAI API Key settings — read localStorage once via lazy initializer (SSR-safe)
+  const [apiKey, setApiKey] = useState(() =>
+    typeof window !== 'undefined' ? (localStorage.getItem('toolvines_openai_api_key') ?? '') : ''
+  );
   const [isServerActive, setIsServerActive] = useState(false);
   const [showApiKeyInput, setShowApiKeyInput] = useState(false);
 
+  // Only the async server-status probe goes in an effect (setState in .then() is allowed)
   useEffect(() => {
-    const storedKey = localStorage.getItem('toolvines_openai_api_key') || '';
-    setApiKey(storedKey);
-
-    // Check if the backend API key is configured securely on the server
     checkServerAiStatus().then((active) => {
       setIsServerActive(active);
     });
