@@ -41,8 +41,8 @@ const QUICK_EXAMPLES = [
 ];
 
 export default function MilitaryTimeConverter() {
-  const [civilInput, setCivilInput] = useState('3:30 PM');
-  const [milInput, setMilInput] = useState('1530');
+  const [civilInput, setCivilInput] = useState('');
+  const [milInput, setMilInput] = useState('');
   const [lastEdited, setLastEdited] = useState<'civil' | 'mil'>('civil');
 
   const milResult = lastEdited === 'civil' ? civilToMilitary(civilInput) : null;
@@ -86,7 +86,7 @@ export default function MilitaryTimeConverter() {
             )}
             {civilError && (
               <div className="mt-3">
-                <StatusBadge type="error">Use format: 3:30 PM or 12:00 AM</StatusBadge>
+                <StatusBadge type="error">Invalid 12-hour format: The entered value does not match the standard AM/PM pattern. Please specify hours (1-12), minutes (00-59), and AM/PM (e.g., 3:30 PM or 12:00 AM).</StatusBadge>
               </div>
             )}
           </div>
@@ -142,7 +142,7 @@ export default function MilitaryTimeConverter() {
             )}
             {milError && (
               <div className="mt-3">
-                <StatusBadge type="error">Use 4-digit format: 0000 to 2359</StatusBadge>
+                <StatusBadge type="error">Invalid military format: The entered value is not a valid 24-hour military time. Please enter a 4-digit number between 0000 and 2359 (e.g., 1530 or 0000).</StatusBadge>
               </div>
             )}
           </div>

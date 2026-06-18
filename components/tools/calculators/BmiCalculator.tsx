@@ -43,12 +43,12 @@ function clamp(value: number, min: number, max: number) {
 
 export default function BmiCalculator() {
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
-  const [metricHeightCm, setMetricHeightCm] = useState('170');
-  const [metricWeightKg, setMetricWeightKg] = useState('65');
-  const [feet, setFeet] = useState('5');
-  const [inches, setInches] = useState('7');
-  const [weightLb, setWeightLb] = useState('143');
-  const [weightStone, setWeightStone] = useState('10.2');
+  const [metricHeightCm, setMetricHeightCm] = useState('');
+  const [metricWeightKg, setMetricWeightKg] = useState('');
+  const [feet, setFeet] = useState('');
+  const [inches, setInches] = useState('');
+  const [weightLb, setWeightLb] = useState('');
+  const [weightStone, setWeightStone] = useState('');
   const [imperialWeightMode, setImperialWeightMode] = useState<'lb' | 'st'>('lb');
 
   const calculation = useMemo(() => {
@@ -56,44 +56,71 @@ export default function BmiCalculator() {
     let weightKg = 0;
 
     if (unitSystem === 'metric') {
+      if (!metricHeightCm && !metricWeightKg) {
+        return { error: '', bmi: null as number | null, category: '' };
+      }
+
       const h = parsePositiveNumber(metricHeightCm);
       const w = parsePositiveNumber(metricWeightKg);
 
+      if (metricHeightCm && h === null) {
+        return { error: 'Invalid height: Height must be a positive number. Enter valid metric values for height and weight (e.g., 170).', bmi: null, category: '' };
+      }
+      if (metricWeightKg && w === null) {
+        return { error: 'Invalid weight: Weight must be a positive number. Enter valid metric values for height and weight (e.g., 65).', bmi: null, category: '' };
+      }
       if (h === null || w === null) {
-        return { error: 'Enter valid metric values for height and weight.', bmi: null as number | null, category: '' };
+        return { error: '', bmi: null, category: '' };
       }
 
       if (h < 50 || h > 300) {
-        return { error: 'Height should be between 50 and 300 cm.', bmi: null as number | null, category: '' };
+        return { error: 'Height out of range: The height must be between 50 and 300 cm. Please check your height value.', bmi: null as number | null, category: '' };
       }
 
       if (w < 20 || w > 500) {
-        return { error: 'Weight should be between 20 and 500 kg.', bmi: null as number | null, category: '' };
+        return { error: 'Weight out of range: The weight must be between 20 and 500 kg. Please check your weight value.', bmi: null as number | null, category: '' };
       }
 
       heightMeters = h / 100;
       weightKg = w;
     } else {
-      const ft = parsePositiveNumber(feet);
-      const inch = Number(inches.trim());
+      const isWeightEmpty = imperialWeightMode === 'lb' ? !weightLb : !weightStone;
+      if (!feet && !inches && isWeightEmpty) {
+        return { error: '', bmi: null as number | null, category: '' };
+      }
 
-      if (ft === null || !Number.isFinite(inch) || inch < 0 || inch >= 12) {
-        return { error: 'Enter valid feet and inches (inches: 0 to 11.99).', bmi: null as number | null, category: '' };
+      const ft = parsePositiveNumber(feet);
+      const inchText = inches.trim();
+      const inch = inchText ? Number(inchText) : 0;
+
+      if (feet && ft === null) {
+        return { error: 'Invalid height: Feet must be a positive number. Please enter a valid value (e.g., 5).', bmi: null, category: '' };
+      }
+      if (inchText && (!Number.isFinite(inch) || inch < 0 || inch >= 12)) {
+        return { error: 'Invalid height: Inches must be a positive number between 0 and 11.99. Please check your input.', bmi: null, category: '' };
+      }
+      if (ft === null) {
+        return { error: '', bmi: null, category: '' };
       }
 
       const totalInches = ft * 12 + inch;
       if (totalInches < 20 || totalInches > 120) {
-        return { error: 'Height should be between 20 and 120 inches.', bmi: null as number | null, category: '' };
+        return { error: 'Height out of range: The computed height must be between 20 and 120 inches. Please verify feet and inches.', bmi: null as number | null, category: '' };
       }
 
-      const imperialWeight = imperialWeightMode === 'lb' ? parsePositiveNumber(weightLb) : parsePositiveNumber(weightStone);
+      const rawWeight = imperialWeightMode === 'lb' ? weightLb : weightStone;
+      if (!rawWeight) {
+        return { error: '', bmi: null, category: '' };
+      }
+
+      const imperialWeight = parsePositiveNumber(rawWeight);
       if (imperialWeight === null) {
-        return { error: 'Enter a valid weight value for the selected unit.', bmi: null as number | null, category: '' };
+        return { error: `Invalid weight: Weight must be a positive number. Please enter a valid number of ${imperialWeightMode === 'lb' ? 'pounds' : 'stone'}.`, bmi: null, category: '' };
       }
 
       weightKg = imperialWeightMode === 'lb' ? imperialWeight * 0.45359237 : imperialWeight * 6.35029318;
       if (weightKg < 20 || weightKg > 500) {
-        return { error: 'Converted weight should be between 20 and 500 kg.', bmi: null as number | null, category: '' };
+        return { error: 'Weight out of range: The computed weight must be between 20 and 500 kg (approx 44 to 1100 lbs). Please adjust the value.', bmi: null as number | null, category: '' };
       }
 
       heightMeters = totalInches * 0.0254;
@@ -167,6 +194,7 @@ export default function BmiCalculator() {
               value={metricHeightCm}
               onChange={(event) => setMetricHeightCm(event.target.value)}
               className="tv-input"
+              placeholder="e.g. 170"
             />
           </div>
           <div>
@@ -177,6 +205,7 @@ export default function BmiCalculator() {
               value={metricWeightKg}
               onChange={(event) => setMetricWeightKg(event.target.value)}
               className="tv-input"
+              placeholder="e.g. 65"
             />
           </div>
         </div>
@@ -191,6 +220,7 @@ export default function BmiCalculator() {
                 value={feet}
                 onChange={(event) => setFeet(event.target.value)}
                 className="tv-input"
+                placeholder="e.g. 5"
               />
             </div>
             <div>
@@ -201,6 +231,7 @@ export default function BmiCalculator() {
                 value={inches}
                 onChange={(event) => setInches(event.target.value)}
                 className="tv-input"
+                placeholder="e.g. 7"
               />
             </div>
           </div>
@@ -243,6 +274,7 @@ export default function BmiCalculator() {
                 }
               }}
               className="tv-input"
+              placeholder={imperialWeightMode === 'lb' ? "e.g. 143" : "e.g. 10.2"}
             />
           </div>
         </div>

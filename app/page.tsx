@@ -24,14 +24,14 @@ const featureIconMap = {
 };
 
 export default function Home() {
-  const accessibleTools = tools.filter((tool) => isToolAccessible(tool));
+  const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
   const popularTools = [...accessibleTools]
     .sort((a, b) => {
       if ((b.featured ? 1 : 0) !== (a.featured ? 1 : 0)) {
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
       }
 
-      return b.reviews - a.reviews;
+      return a.name.localeCompare(b.name);
     })
     .slice(0, 8);
 

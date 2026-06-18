@@ -42,32 +42,25 @@ function keywordSimilarityScore(baseTool: Tool, candidate: Tool) {
   return overlaps;
 }
 
-function normalizeReviews(reviews: number) {
-  // Smooth long-tail review counts so outliers do not dominate relevance ordering.
-  return Math.log10(reviews + 1);
-}
-
 function getRelevanceScore(baseTool: Tool, candidate: Tool, section: 'same-category' | 'similar' | 'related' | 'users-also-use') {
   const keywordOverlap = keywordSimilarityScore(baseTool, candidate);
   const sameCategory = shareCategory(baseTool, candidate) ? 1 : 0;
   const sameFamily = candidate.family === baseTool.family ? 1 : 0;
   const featuredBoost = candidate.featured ? 1 : 0;
-  const ratingSignal = candidate.rating;
-  const reviewSignal = normalizeReviews(candidate.reviews);
 
   if (section === 'same-category') {
-    return sameCategory * 8 + keywordOverlap * 2.5 + sameFamily * 1.5 + reviewSignal * 2 + ratingSignal * 1.5;
+    return sameCategory * 8 + keywordOverlap * 2.5 + sameFamily * 1.5;
   }
 
   if (section === 'similar') {
-    return keywordOverlap * 5 + sameFamily * 2.5 + sameCategory * 2 + reviewSignal * 1.5 + ratingSignal;
+    return keywordOverlap * 5 + sameFamily * 2.5 + sameCategory * 2;
   }
 
   if (section === 'related') {
-    return keywordOverlap * 3 + sameCategory * 2.5 + sameFamily * 2 + reviewSignal * 2 + ratingSignal + featuredBoost * 0.5;
+    return keywordOverlap * 3 + sameCategory * 2.5 + sameFamily * 2 + featuredBoost * 0.5;
   }
 
-  return sameFamily * 3 + featuredBoost * 2 + keywordOverlap * 1.5 + sameCategory + reviewSignal * 2.5 + ratingSignal * 1.25;
+  return sameFamily * 3 + featuredBoost * 2 + keywordOverlap * 1.5 + sameCategory;
 }
 
 function rankCandidates(baseTool: Tool, candidates: Tool[], section: 'same-category' | 'similar' | 'related' | 'users-also-use') {
@@ -82,11 +75,7 @@ function rankCandidates(baseTool: Tool, candidates: Tool[], section: 'same-categ
       return scoreDiff;
     }
 
-    if (b.reviews !== a.reviews) {
-      return b.reviews - a.reviews;
-    }
-
-    return b.rating - a.rating;
+    return a.name.localeCompare(b.name);
   });
 }
 

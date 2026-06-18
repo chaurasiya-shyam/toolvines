@@ -22,8 +22,12 @@ const primaryGroupIds = ['pdf-tools', 'image-tools', 'document-tools', 'develope
 const RECENT_KEY = 'tv-recent-searches';
 
 const pinnedToolsByCategory: Record<string, string[]> = {
-  'image-tools': ['image-collage-maker', 'universal-image-converter', 'image-to-pdf', 'pdf-to-images'],
-  'pdf-tools': ['image-to-pdf', 'pdf-to-images'],
+  'pdf-tools': ['pdf-merger', 'pdf-page-extractor', 'pdf-splitter'],
+  'image-tools': ['qr-code-generator', 'image-resizer', 'image-compressor', 'universal-image-converter'],
+  'document-tools': ['word-counter-pro', 'doc-text-cleaner', 'case-converter', 'text-diff-checker'],
+  'developer-tools': ['json-formatter', 'json-validator', 'jwt-decoder', 'base64-encoder-decoder'],
+  'calculators': ['age-calculator', 'bmi-calculator', 'pregnancy-due-date-calculator'],
+  'utilities': ['unix-timestamp-converter', 'world-clock', 'days-countdown-timer', 'business-days-calculator'],
 };
 
 export function Navbar() {
@@ -69,7 +73,7 @@ export function Navbar() {
           return bPinned - aPinned;
         }
 
-        return b.reviews - a.reviews;
+        return a.name.localeCompare(b.name);
       });
 
       const items = ranked

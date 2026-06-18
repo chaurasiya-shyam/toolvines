@@ -14,13 +14,13 @@ interface ParsedRow {
 
 function parseTimestamp(raw: string): { unix: number | null; iso: string | null; human: string | null; error: string | null } {
   const trimmed = raw.trim();
-  if (!trimmed) return { unix: null, iso: null, human: null, error: 'Empty line' };
+  if (!trimmed) return { unix: null, iso: null, human: null, error: 'Empty input line: Please enter a timestamp on this line.' };
   
   const n = Number(trimmed);
   if (!isNaN(n) && isFinite(n)) {
     const ms = n > 9_999_999_999 ? n : n * 1000; // auto-detect ms vs s
     const d = new Date(ms);
-    if (!isFinite(d.getTime())) return { unix: null, iso: null, human: null, error: 'Out of range' };
+    if (!isFinite(d.getTime())) return { unix: null, iso: null, human: null, error: 'Date out of range: The timestamp represents a date that is too large or too small for JavaScript Date objects.' };
     return {
       unix: Math.floor(ms / 1000),
       iso: d.toISOString(),
@@ -40,7 +40,7 @@ function parseTimestamp(raw: string): { unix: number | null; iso: string | null;
     };
   }
 
-  return { unix: null, iso: null, human: null, error: 'Invalid format (not a number or valid date string)' };
+  return { unix: null, iso: null, human: null, error: 'Unsupported layout: The input is not recognized as a Unix timestamp or a valid date string. Please verify formatting.' };
 }
 
 const SAMPLE = `1718578549
@@ -51,7 +51,7 @@ const SAMPLE = `1718578549
 1548979200`;
 
 export default function BatchTimestampConverter() {
-  const [input, setInput] = useState(SAMPLE);
+  const [input, setInput] = useState('');
   const [format, setFormat] = useState<'iso' | 'human'>('iso');
 
   const rows = useMemo<ParsedRow[]>(() => {
@@ -94,8 +94,8 @@ export default function BatchTimestampConverter() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           rows={6}
-          className="tv-input mt-3 font-mono text-sm"
-          placeholder={SAMPLE}
+          className="tv-textarea mt-3 font-mono text-sm"
+          placeholder={`Paste timestamps here (one per line). Examples:\n${SAMPLE}`}
           aria-label="Paste timestamps here"
         />
       </div>

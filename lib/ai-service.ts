@@ -13,60 +13,69 @@ export interface OpenAiCompletionParams {
   temperature?: number;
 }
 
+export function sanitizeErrorMessage(message: string): string {
+  if (!message) return message;
+  return message.replace(/sk-[a-zA-Z0-9-]{12,}/gi, 'sk-...[masked]');
+}
+
 export async function callOpenAi(params: OpenAiCompletionParams): Promise<string> {
-  const { apiKey, systemPrompt, userPrompt, tone, model = 'gpt-4o-mini', temperature = 0.7 } = params;
+  try {
+    const { apiKey, systemPrompt, userPrompt, tone, model = 'gpt-4o-mini', temperature = 0.7 } = params;
 
-  // If a client API key is provided, execute direct browser-to-OpenAI request
-  if (apiKey) {
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt + (tone ? `\n\nDesired output tone: ${tone}` : '') },
-    ];
+    // If a client API key is provided, execute direct browser-to-OpenAI request
+    if (apiKey) {
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt + (tone ? `\n\nDesired output tone: ${tone}` : '') },
+      ];
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        const message = errorData?.error?.message || `Request failed with status ${response.status}`;
+        throw new Error(`OpenAI API Error: ${message}`);
+      }
+
+      const data = await response.json();
+      return data.choices?.[0]?.message?.content?.trim() || '';
+    }
+
+    // If no client API key is provided, proxy securely through the Next.js API route
+    const response = await fetch('/api/ai', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model,
-        messages,
-        temperature,
+        systemPrompt,
+        userPrompt,
+        tone,
       }),
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const message = errorData?.error?.message || `Request failed with status ${response.status}`;
-      throw new Error(`OpenAI API Error: ${message}`);
+      const message = errorData?.error || `Request failed with status ${response.status}`;
+      throw new Error(message);
     }
 
     const data = await response.json();
-    return data.choices?.[0]?.message?.content?.trim() || '';
+    return data.content || '';
+  } catch (error: any) {
+    throw new Error(sanitizeErrorMessage(error?.message || 'AI generation failed.'));
   }
-
-  // If no client API key is provided, proxy securely through the Next.js API route
-  const response = await fetch('/api/ai', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      systemPrompt,
-      userPrompt,
-      tone,
-    }),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    const message = errorData?.error || `Request failed with status ${response.status}`;
-    throw new Error(message);
-  }
-
-  const data = await response.json();
-  return data.content || '';
 }
 
 /**

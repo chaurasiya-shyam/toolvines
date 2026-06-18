@@ -43,9 +43,9 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     return tool.id as AiTab;
   });
 
-  const [inputText, setInputText] = useState<string>('Refactored login module, optimized validation callbacks');
-  const [inputTitle, setInputTitle] = useState<string>('Auth Module Refresh');
-  const [inputKeywords, setInputKeywords] = useState<string>('login, validation, auth');
+  const [inputText, setInputText] = useState<string>('');
+  const [inputTitle, setInputTitle] = useState<string>('');
+  const [inputKeywords, setInputKeywords] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generatedOutput, setGeneratedOutput] = useState<string>('');
   const [error, setError] = useState<string>('');
@@ -53,9 +53,19 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const settings = useAiSettings();
 
   const generateOutput = async () => {
-    setIsGenerating(true);
     setError('');
     setGeneratedOutput('');
+
+    if (!inputTitle.trim()) {
+      setError('Topic / Title required: Please enter a subject or title (e.g., "Auth Module Refresh") to guide the AI generation.');
+      return;
+    }
+    if (!inputText.trim()) {
+      setError('Key Details required: Please enter some context, code, or requirements (e.g., "Refactored login module") so the AI has information to draft from.');
+      return;
+    }
+
+    setIsGenerating(true);
 
     if (settings.hasAiSupport) {
       try {
@@ -190,6 +200,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   value={inputTitle}
                   onChange={(e) => setInputTitle(e.target.value)}
                   className="tv-input"
+                  placeholder="e.g. Auth Module Refresh"
                   disabled={isGenerating}
                 />
               </div>
@@ -201,6 +212,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   value={inputKeywords}
                   onChange={(e) => setInputKeywords(e.target.value)}
                   className="tv-input"
+                  placeholder="e.g. login, validation, auth"
                   disabled={isGenerating}
                 />
               </div>
@@ -213,9 +225,31 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                 rows={6}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                className="tv-input font-mono text-xs"
+                className="tv-textarea font-mono text-xs"
+                placeholder="e.g. Refactored login module, optimized validation callbacks. Added clean error boundary wrapper."
                 disabled={isGenerating}
               />
+              <div className="mt-1 flex items-center justify-between">
+                <span className="text-[11px] text-slate-400">
+                  {inputText.length.toLocaleString()} chars
+                </span>
+                {(inputTitle.length > 0 || inputText.length > 0 || inputKeywords.length > 0) && (
+                  <button
+                    type="button"
+                    disabled={isGenerating}
+                    onClick={() => {
+                      setInputTitle('');
+                      setInputText('');
+                      setInputKeywords('');
+                      setGeneratedOutput('');
+                      setError('');
+                    }}
+                    className="rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-300 disabled:opacity-50"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -238,13 +272,17 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   <StatusBadge type="error">{error}</StatusBadge>
                 </div>
               ) : generatedOutput ? (
-                <textarea
-                  aria-label="Generated content"
-                  readOnly
-                  rows={10}
-                  value={generatedOutput}
-                  className="tv-input mt-3 font-mono text-xs bg-white cursor-default"
-                />
+                <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
+                      Output Template
+                    </span>
+                    <CopyBtn value={generatedOutput} />
+                  </div>
+                  <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                    <code>{generatedOutput}</code>
+                  </pre>
+                </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
                   Configure inputs and trigger &quot;Generate&quot; to compile custom text template.
@@ -260,7 +298,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               >
                 Generate Draft
               </button>
-              {generatedOutput && !isGenerating && <CopyBtn value={generatedOutput} />}
             </div>
           </div>
         </div>

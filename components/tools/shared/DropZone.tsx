@@ -1,8 +1,11 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { Upload } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Upload, AlertTriangle } from 'lucide-react';
 import { useFileDropzone } from '@/lib/hooks/useFileDropzone';
+
+const MAX_SIZE_MB = 25;
+const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
 
 export function DropZone({
   accept,
@@ -19,18 +22,13 @@ export function DropZone({
   sublabel?: string;
   icon?: ReactNode;
 }) {
-  const handleFiles = (files: File[]) => {
-    const MAX_SIZE_MB = 25;
-    const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
-    const hasLargeFile = files.some((file) => file.size > MAX_SIZE_BYTES);
+  const [pendingLargeFiles, setPendingLargeFiles] = useState<File[] | null>(null);
 
+  const handleFiles = (files: File[]) => {
+    const hasLargeFile = files.some((file) => file.size > MAX_SIZE_BYTES);
     if (hasLargeFile) {
-      const confirmed = window.confirm(
-        `One or more files are larger than ${MAX_SIZE_MB}MB. Processing large files in the browser can be slow or cause browser out-of-memory errors. Do you want to proceed?`
-      );
-      if (!confirmed) {
-        return;
-      }
+      setPendingLargeFiles(files);
+      return;
     }
     onFiles(files);
   };
@@ -40,6 +38,42 @@ export function DropZone({
     multiple,
     onFiles: handleFiles,
   });
+
+  if (pendingLargeFiles) {
+    return (
+      <div className="flex min-h-44 w-full flex-col items-center justify-center gap-4 rounded-2xl border-2 border-amber-300 bg-amber-50 px-6 py-8 text-center sm:min-h-52">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+          <AlertTriangle className="h-6 w-6" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-amber-900">Large file detected</p>
+          <p className="mt-1 text-xs text-amber-700">
+            One or more files exceed {MAX_SIZE_MB}MB. Processing large files in-browser can be slow or may cause memory
+            errors.
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              onFiles(pendingLargeFiles);
+              setPendingLargeFiles(null);
+            }}
+            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            Continue anyway
+          </button>
+          <button
+            type="button"
+            onClick={() => setPendingLargeFiles(null)}
+            className="rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -2,7 +2,7 @@ import { ToolCard } from '../tool-card';
 import { tools } from '@/lib/catalog';
 
 export function PopularToolsSection() {
-  const popularTools = tools.filter(t => t.featured);
+  const popularTools = tools.filter((t) => t.featured && t.categoryId !== 'ai-tools');
 
   return (
     <section className="py-16 bg-slate-50">

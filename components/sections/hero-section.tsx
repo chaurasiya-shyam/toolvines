@@ -53,8 +53,8 @@ export function HeroSection() {
               <p className="text-sm text-slate-600">Monthly tool runs</p>
             </div>
             <div>
-              <p className="text-2xl md:text-3xl font-bold text-indigo-600">4.8★</p>
-              <p className="text-sm text-slate-600">Average Rating</p>
+              <p className="text-2xl md:text-3xl font-bold text-indigo-600">100%</p>
+              <p className="text-sm text-slate-600">Secure &amp; Private</p>
             </div>
             <div>
               <p className="text-2xl md:text-3xl font-bold text-teal-600">24/7</p>

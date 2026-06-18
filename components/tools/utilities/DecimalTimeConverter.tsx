@@ -26,7 +26,7 @@ function hmToDecimal(hours: number, minutes: number): number {
 }
 
 export default function DecimalTimeConverter() {
-  const [decInput, setDecInput] = useState('7.45');
+  const [decInput, setDecInput] = useState('');
   const [hInput, setHInput] = useState('');
   const [mInput, setMInput] = useState('');
   const [mode, setMode] = useState<'dec-to-hm' | 'hm-to-dec'>('dec-to-hm');
@@ -39,10 +39,24 @@ export default function DecimalTimeConverter() {
   }, [decInput]);
 
   const hmResult = useMemo(() => {
+    if (!hInput && !mInput) return null;
     const h = parseInt(hInput || '0', 10);
     const m = parseInt(mInput || '0', 10);
     if (isNaN(h) || isNaN(m) || m < 0 || m > 59 || h < 0) return null;
     return hmToDecimal(h, m).toFixed(4).replace(/\.?0+$/, '');
+  }, [hInput, mInput]);
+
+  const hmError = useMemo(() => {
+    if (!hInput && !mInput) return '';
+    const h = hInput ? parseInt(hInput, 10) : 0;
+    const m = mInput ? parseInt(mInput, 10) : 0;
+    if (hInput && (isNaN(h) || h < 0)) {
+      return 'Invalid hours: The hours value must be a non-negative integer. Please enter a valid number (e.g., 7).';
+    }
+    if (mInput && (isNaN(m) || m < 0 || m > 59)) {
+      return 'Invalid minutes: The minutes value must be between 0 and 59. Please enter a valid number (e.g., 30).';
+    }
+    return '';
   }, [hInput, mInput]);
 
   const copyDec = decResult ? `${decResult.hours}h ${decResult.minutes}m ${decResult.seconds}s` : '';
@@ -108,7 +122,7 @@ export default function DecimalTimeConverter() {
 
           {decInput && !decResult && (
             <div className="mt-4">
-              <StatusBadge type="error">Enter a valid non-negative decimal number (e.g. 7.45).</StatusBadge>
+              <StatusBadge type="error">Invalid decimal input: The entered value is not a valid non-negative number. Please enter a valid positive decimal hours value (e.g., 7.45 or 1.5).</StatusBadge>
             </div>
           )}
         </div>
@@ -142,7 +156,7 @@ export default function DecimalTimeConverter() {
             </div>
           </div>
 
-          {hmResult !== null && (
+          {hmResult !== null && !hmError && (
             <div className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-5">
               <p className="mb-1 text-xs font-medium text-emerald-600">Decimal Hours</p>
               <p className="text-5xl font-black text-emerald-700">{hmResult}</p>
@@ -150,6 +164,12 @@ export default function DecimalTimeConverter() {
               <div className="mt-3">
                 <CopyBtn value={copyHM} />
               </div>
+            </div>
+          )}
+
+          {hmError && (
+            <div className="mt-4">
+              <StatusBadge type="error">{hmError}</StatusBadge>
             </div>
           )}
         </div>

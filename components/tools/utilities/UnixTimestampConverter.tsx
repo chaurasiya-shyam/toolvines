@@ -22,7 +22,7 @@ function dateToUnix(dateStr: string): number | null {
 }
 
 export default function UnixTimestampConverter() {
-  const [epoch, setEpoch] = useState('1718578549');
+  const [epoch, setEpoch] = useState('');
   const [dateInput, setDateInput] = useState('');
   const [format, setFormat] = useState<'iso' | 'readable' | 'utc'>('iso');
   const [liveEpoch, setLiveEpoch] = useState(() => Math.floor(Date.now() / 1000));
@@ -114,7 +114,7 @@ export default function UnixTimestampConverter() {
         )}
         {epoch && !isEpochValid && (
           <div className="mt-4">
-            <StatusBadge type="error">Enter a valid Unix timestamp integer.</StatusBadge>
+            <StatusBadge type="error">Invalid timestamp: The value entered is not a valid integer. Please enter a valid non-negative integer representing seconds since the epoch (e.g., 1718578549).</StatusBadge>
           </div>
         )}
       </div>
@@ -141,7 +141,7 @@ export default function UnixTimestampConverter() {
         )}
         {dateInput && unixFromDate === null && (
           <div className="mt-4">
-            <StatusBadge type="error">Invalid date value.</StatusBadge>
+            <StatusBadge type="error">Invalid date layout: The entered value is not a recognizable date and time. Please check the format or use the built-in calendar selector to input a valid date.</StatusBadge>
           </div>
         )}
       </div>

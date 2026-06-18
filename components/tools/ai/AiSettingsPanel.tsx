@@ -63,9 +63,21 @@ export default function AiSettingsPanel({ settings }: AiSettingsPanelProps) {
 
       {showApiKeyInput && (
         <div className="mt-3 space-y-4 border-t border-slate-200/60 pt-3">
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Provide your own OpenAI API key to unlock custom models and temperature adjustments. Your credentials are saved locally in your browser.
+          <p className="text-xs text-slate-600 leading-relaxed font-medium">
+            Provide your own OpenAI API key to unlock custom models and temperature adjustments. Your credentials are stored strictly in your browser.
           </p>
+
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/30 p-3.5 space-y-2 max-w-xl">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 uppercase tracking-wider">
+              <span>🛡️</span> Security &amp; Privacy Assurance
+            </div>
+            <ul className="list-disc pl-4 text-xs text-slate-500 space-y-1">
+              <li><strong>Local Storage:</strong> Your API token is saved strictly in your local browser state and is never exposed publicly or sent to our servers.</li>
+              <li><strong>Current Requests Only:</strong> Your token is used only to authorize the current request/session and is never displayed in any generated results.</li>
+              <li><strong>No Sharing:</strong> Sensitive credentials are never shared with other users, logged in telemetry, or leaked in error states.</li>
+              <li><strong>Input Masking:</strong> Sensitive values are masked visually by default.</li>
+            </ul>
+          </div>
 
           {/* API Key Row */}
           <div className="space-y-1">

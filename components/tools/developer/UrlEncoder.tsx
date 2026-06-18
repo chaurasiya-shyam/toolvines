@@ -39,12 +39,29 @@ export default function UrlEncoder() {
       <div className="grid gap-5 lg:grid-cols-[1fr_0.95fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <label className="mb-2 block text-sm font-semibold text-slate-700">Input</label>
-          <textarea value={input} onChange={(event) => setInput(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))} maxLength={TEXT_LIMITS.maxInputChars} rows={10} className="tv-textarea font-mono" placeholder="Paste URL or text to encode/decode" />
+          <textarea value={input} onChange={(event) => setInput(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))} maxLength={TEXT_LIMITS.maxInputChars} rows={10} className="tv-textarea font-mono" placeholder="Paste URL or text to encode/decode (e.g., https://example.com/path?name=val or Hello World!)" />
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="mb-2 text-sm font-semibold text-slate-700">Output</p>
-          <textarea value={output} readOnly rows={10} className="tv-textarea bg-slate-50 font-mono" placeholder="Output appears here" />
-          {output ? <div className="mt-3"><CopyBtn value={output} /></div> : null}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Output</p>
+            {output ? (
+              <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
+                    Output URL / Text
+                  </span>
+                  <CopyBtn value={output} />
+                </div>
+                <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                  <code>{output}</code>
+                </pre>
+              </div>
+            ) : (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
+                Output appears here.
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

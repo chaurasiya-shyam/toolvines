@@ -8,6 +8,7 @@ import { getSiteUrl } from '@/lib/site-url'
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import './globals.css'
 
 const bodyFont = Manrope({ variable: '--font-body', subsets: ['latin'] })
@@ -162,11 +163,13 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }} />
-        <NavigationProgressProvider>
-          <Navbar />
-          {children}
-          <Footer />
-        </NavigationProgressProvider>
+        <ToastProvider>
+          <NavigationProgressProvider>
+            <Navbar />
+            {children}
+            <Footer />
+          </NavigationProgressProvider>
+        </ToastProvider>
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>
             <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />

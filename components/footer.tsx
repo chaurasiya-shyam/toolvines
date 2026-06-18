@@ -6,8 +6,8 @@ import { categories, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 
 export function Footer() {
-  const popularTools = [...tools.filter((tool) => isToolAccessible(tool))]
-    .sort((a, b) => b.reviews - a.reviews)
+  const popularTools = [...tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools')]
+    .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, 5);
 
   const topCategories = categories;

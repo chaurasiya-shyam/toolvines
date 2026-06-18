@@ -28,7 +28,7 @@ export default function TextCleaner() {
 
   function clean() {
     if (input.length >= TEXT_LIMITS.maxInputChars) {
-      setError(`Input is too large. Keep it below ${TEXT_LIMITS.maxInputChars.toLocaleString()} characters.`);
+      setError(`Input size limit exceeded: The entered text contains ${input.length.toLocaleString()} characters, which exceeds the supported system limit of ${TEXT_LIMITS.maxInputChars.toLocaleString()} characters. Please reduce the length or split the document into smaller parts to process.`);
       return;
     }
 
