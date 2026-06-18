@@ -289,7 +289,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                 className={`py-1.5 text-center text-[10px] font-bold rounded-lg transition-all ${
                   qrType === type
                     ? 'bg-white text-indigo-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
+                    : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {label}
@@ -705,6 +705,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                 fgColor={qrColor}
                 level={qrEcc}
                 marginSize={qrMargin}
+                title={`QR Code representing ${qrString}`}
+                aria-label={`QR Code representing ${qrString}`}
                 imageSettings={
                   logoSrc
                     ? {
@@ -721,7 +723,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
             </div>
 
             <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-xs text-left" aria-live="polite">
-              <span className="font-bold text-slate-500 block mb-1">Encoded Content Text:</span>
+              <span className="font-bold text-slate-700 block mb-1">Encoded Content Text:</span>
               <p className="font-mono text-slate-800 break-all select-all">{qrString}</p>
             </div>
 

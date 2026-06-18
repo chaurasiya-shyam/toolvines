@@ -70,7 +70,7 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
             {category}
           </span>
 
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+          <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-700">
             <span className="rounded-full bg-slate-100 px-2 py-1">Browser-based</span>
             <span className="rounded-full bg-indigo-50 px-2 py-1 text-indigo-700">Free</span>
           </div>

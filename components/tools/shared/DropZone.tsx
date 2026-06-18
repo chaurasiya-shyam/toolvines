@@ -256,7 +256,7 @@ export function DropZone({
       </div>
       
       {allowPaste && (
-        <p className="text-[10px] text-slate-400 font-medium md:block hidden">Tip: You can also paste files directly from clipboard</p>
+        <p className="text-[10px] text-slate-600 font-medium md:block hidden">Tip: You can also paste files directly from clipboard</p>
       )}
 
       <input
