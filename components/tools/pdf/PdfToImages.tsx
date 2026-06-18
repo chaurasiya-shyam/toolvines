@@ -1,6 +1,5 @@
 'use client';
 
-import JSZip from 'jszip';
 import { FileText, Images, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import type { Tool } from '@/lib/catalog';
@@ -176,6 +175,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     try {
       const pdfjs = await loadPdfJs();
       const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      const JSZip = (await import('jszip')).default;
       const zip = new JSZip();
 
       for (const pageNumber of pages) {

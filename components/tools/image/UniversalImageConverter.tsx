@@ -1,6 +1,5 @@
 'use client';
 
-import JSZip from 'jszip';
 import { Download, ImageIcon, RefreshCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
@@ -360,6 +359,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
       return;
     }
 
+    const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
     doneItems.forEach((item) => {
       if (!item.outputBlob || !item.outputFormat) {

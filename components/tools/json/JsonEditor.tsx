@@ -1,8 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import Editor from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
 import type { editor } from 'monaco-editor';
+
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center bg-slate-50 text-sm text-slate-500 font-medium">
+      Loading editor...
+    </div>
+  ),
+});
 import { Upload } from 'lucide-react';
 import { validateJsonInput } from '@/lib/json/validator';
 

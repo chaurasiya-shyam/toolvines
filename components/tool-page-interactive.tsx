@@ -7,6 +7,7 @@ import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementA
 import { PresetBar } from '@/components/tools/shared/PresetBar';
 import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
 import { useToolAnalytics } from '@/hooks/useToolAnalytics';
+import { ErrorBoundary } from '@/components/tools/shared/ErrorBoundary';
 
 type ToolPageInteractiveProps = {
   tool: Tool;
@@ -47,11 +48,13 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
   return (
     <div className={`mt-8 grid min-w-0 gap-5 ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
       <section className="min-w-0">
-        <ToolInterface
-          tool={tool}
-          workflowConfig={activeWorkflowConfig}
-          onResultChange={(result) => handleToolResult(result, analytics)}
-        />
+        <ErrorBoundary key={tool.id}>
+          <ToolInterface
+            tool={tool}
+            workflowConfig={activeWorkflowConfig}
+            onResultChange={(result) => handleToolResult(result, analytics)}
+          />
+        </ErrorBoundary>
       </section>
 
       {showSidePanel ? (

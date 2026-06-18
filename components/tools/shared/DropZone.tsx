@@ -19,7 +19,27 @@ export function DropZone({
   sublabel?: string;
   icon?: ReactNode;
 }) {
-  const { dragging, inputRef, openPicker, setDragging, handleDrop, handleChange } = useFileDropzone({ accept, multiple, onFiles });
+  const handleFiles = (files: File[]) => {
+    const MAX_SIZE_MB = 25;
+    const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
+    const hasLargeFile = files.some((file) => file.size > MAX_SIZE_BYTES);
+
+    if (hasLargeFile) {
+      const confirmed = window.confirm(
+        `One or more files are larger than ${MAX_SIZE_MB}MB. Processing large files in the browser can be slow or cause browser out-of-memory errors. Do you want to proceed?`
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+    onFiles(files);
+  };
+
+  const { dragging, inputRef, openPicker, setDragging, handleDrop, handleChange } = useFileDropzone({
+    accept,
+    multiple,
+    onFiles: handleFiles,
+  });
 
   return (
     <div
