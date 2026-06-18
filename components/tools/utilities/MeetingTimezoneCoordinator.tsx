@@ -87,6 +87,45 @@ function getTimezoneOffset(tz: string, date: Date): number {
   }
 }
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const offsetCache = new Map<string, number>();
+
+function getTimezoneOffsetCached(tz: string, date: Date): number {
+  const cacheKey = `${tz}|${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`;
+  let offset = offsetCache.get(cacheKey);
+  if (offset === undefined) {
+    offset = getTimezoneOffset(tz, date);
+    offsetCache.set(cacheKey, offset);
+  }
+  return offset;
+}
+
+const baseDatePartsCache = new Map<string, { year: number; month: number; day: number }>();
+
+function getBaseDateParts(baseTz: string, now: Date): { year: number; month: number; day: number } {
+  const cacheKey = `${baseTz}|${now.toDateString()}`;
+  let parts = baseDatePartsCache.get(cacheKey);
+  if (!parts) {
+    try {
+      const formatter = getFormatter(baseTz, {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+      });
+      const formatParts = formatter.formatToParts(now);
+      const year = parseInt(formatParts.find((p) => p.type === 'year')?.value || '0', 10);
+      const month = parseInt(formatParts.find((p) => p.type === 'month')?.value || '0', 10);
+      const day = parseInt(formatParts.find((p) => p.type === 'day')?.value || '0', 10);
+      parts = { year, month, day };
+    } catch {
+      parts = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    }
+    baseDatePartsCache.set(cacheKey, parts);
+  }
+  return parts;
+}
+
 // Convert a base timezone's hour (0-23) to a target timezone's local hour and time labels
 function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: number): {
   hour: number;
@@ -95,36 +134,23 @@ function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: nu
 } {
   const now = new Date();
   try {
-    const formatter = getFormatter(baseTz, {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    });
-    const parts = formatter.formatToParts(now);
-    const year = parseInt(parts.find((p) => p.type === 'year')?.value || '0', 10);
-    const month = parseInt(parts.find((p) => p.type === 'month')?.value || '0', 10);
-    const day = parseInt(parts.find((p) => p.type === 'day')?.value || '0', 10);
-    
+    const { year, month, day } = getBaseDateParts(baseTz, now);
     const tempDate = new Date(Date.UTC(year, month - 1, day, baseHour, 0));
-    const offset = getTimezoneOffset(baseTz, tempDate);
-    const targetUtc = new Date(tempDate.getTime() - offset * 60000);
+    const baseOffset = getTimezoneOffsetCached(baseTz, tempDate);
+    const targetOffset = getTimezoneOffsetCached(targetTz, tempDate);
+    const targetUtc = new Date(tempDate.getTime() - baseOffset * 60000 + targetOffset * 60000);
+    const targetHour = targetUtc.getUTCHours();
     
-    const targetHour = parseInt(
-      getFormatter(targetTz, { hour: 'numeric', hour12: false }).format(targetUtc),
-      10
-    ) % 24;
+    // Time label: e.g. "07:00 PM"
+    const ampm = targetHour >= 12 ? 'PM' : 'AM';
+    const displayHour = targetHour % 12 === 0 ? 12 : targetHour % 12;
+    const targetTimeLabel = `${String(displayHour).padStart(2, '0')}:00 ${ampm}`;
     
-    const targetTimeLabel = getFormatter(targetTz, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    }).format(targetUtc);
-    
-    const targetDateLabel = getFormatter(targetTz, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    }).format(targetUtc);
+    // Date label: e.g. "Thu, Jun 18"
+    const weekday = WEEKDAYS[targetUtc.getUTCDay()];
+    const monthLabel = MONTHS[targetUtc.getUTCMonth()];
+    const dayVal = targetUtc.getUTCDate();
+    const targetDateLabel = `${weekday}, ${monthLabel} ${dayVal}`;
     
     return {
       hour: targetHour,
@@ -135,6 +161,7 @@ function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: nu
     return { hour: baseHour, label: `${baseHour}:00`, dateLabel: '' };
   }
 }
+
 
 function getHourStatus(hour: number): 'work' | 'awake' | 'sleep' {
   if (hour >= 8 && hour < 17) return 'work'; // 8 AM - 5 PM
