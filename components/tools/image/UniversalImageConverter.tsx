@@ -137,11 +137,28 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-function readImageElement(src: string): Promise<HTMLImageElement> {
+function readImageElement(src: string, file?: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('This image format is not decodable in the current browser.'));
+    image.onerror = () => {
+      const ext = file?.name.split('.').pop()?.toLowerCase();
+      if (ext === 'heic' || ext === 'heif') {
+        reject(
+          new Error(
+            'HEIC/HEIF images are not natively supported by your browser. A dedicated WebAssembly (WASM) decoder is required to convert Apple HEIC files on this browser.'
+          )
+        );
+      } else if (ext === 'avif') {
+        reject(
+          new Error(
+            'AVIF images are not natively decodable in your current browser. Please try another browser (like Chrome or Firefox) or convert it to a supported format.'
+          )
+        );
+      } else {
+        reject(new Error('This image format is not decodable in the current browser.'));
+      }
+    };
     image.src = src;
   });
 }
@@ -217,7 +234,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
       const prepared = await Promise.all(
         files.map(async (file, index) => {
           const src = await fileToDataUrl(file);
-          const image = await readImageElement(src);
+          const image = await readImageElement(src, file);
 
           return {
             id: `${Date.now()}-${index}-${file.name}`,
@@ -249,7 +266,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
   }
 
   async function convertOne(item: BatchItem) {
-    const image = await readImageElement(item.src);
+    const image = await readImageElement(item.src, item.file);
     const canvas = document.createElement('canvas');
     canvas.width = image.width;
     canvas.height = image.height;
