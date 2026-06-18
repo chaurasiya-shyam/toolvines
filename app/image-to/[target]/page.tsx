@@ -62,7 +62,24 @@ export default async function ImageToTargetPage({ params }: ImageToTargetPagePro
     format: 'jpeg',
   };
 
-  return <ToolPageView tool={tool} initialWorkflowConfig={initialWorkflowConfig} />;
+  const targetLabel = `${value}KB`;
+  const title = `Compress Image to ${targetLabel} Online`;
+  const routePath = `/image-to/${value}kb`;
+
+  return (
+    <ToolPageView
+      tool={tool}
+      initialWorkflowConfig={initialWorkflowConfig}
+      titleOverride={title}
+      routePathOverride={routePath}
+      breadcrumbsOverride={[
+        { label: 'Home', href: '/' },
+        { label: 'Categories', href: '/categories' },
+        { label: 'Image Tools', href: '/categories/image-tools' },
+        { label: `Compress Image to ${targetLabel}` },
+      ]}
+    />
+  );
 }
 
 export function generateStaticParams() {

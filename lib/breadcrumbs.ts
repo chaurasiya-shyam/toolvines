@@ -23,17 +23,28 @@ export function buildCategoryBreadcrumbs(category: { id: string; name: string })
   ];
 }
 
-export function buildBreadcrumbSchema(items: BreadcrumbItem[]) {
+export function buildBreadcrumbSchema(items: BreadcrumbItem[], canonicalUrl?: string) {
   const siteUrl = getSiteUrl();
 
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.label,
-      item: `${siteUrl}${item.href ?? ''}`,
-    })),
+    itemListElement: items.map((item, index) => {
+      let itemUrl = '';
+      if (item.href) {
+        itemUrl = `${siteUrl}${item.href}`;
+      } else if (index === items.length - 1 && canonicalUrl) {
+        itemUrl = `${siteUrl}${canonicalUrl}`;
+      } else {
+        itemUrl = `${siteUrl}`;
+      }
+
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.label,
+        item: itemUrl,
+      };
+    }),
   };
 }

@@ -16,13 +16,18 @@ export function buildFaqSchema(items: FaqItem[]) {
   };
 }
 
-export function buildSoftwareApplicationSchema(tool: Tool, manifest: ToolManifest) {
+export function buildSoftwareApplicationSchema(
+  tool: Tool,
+  manifest: ToolManifest,
+  urlOverride?: string,
+  nameOverride?: string
+) {
   const schemaConfig = manifest.schema;
 
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: tool.name,
+    name: nameOverride ?? tool.name,
     applicationCategory: schemaConfig?.applicationCategory ?? 'UtilitiesApplication',
     operatingSystem: schemaConfig?.operatingSystem ?? 'Any',
     offers: {
@@ -30,7 +35,7 @@ export function buildSoftwareApplicationSchema(tool: Tool, manifest: ToolManifes
       price: schemaConfig?.price ?? '0',
       priceCurrency: schemaConfig?.priceCurrency ?? 'USD',
     },
-    url: getAbsoluteUrl(`/tools/${tool.id}`),
+    url: urlOverride ? getAbsoluteUrl(urlOverride) : getAbsoluteUrl(`/tools/${tool.id}`),
     description: tool.description,
   };
 }
