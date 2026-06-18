@@ -3,6 +3,11 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { SimpleLruCache } from '@/lib/computationCache';
+
+const diffCache = new SimpleLruCache<{ text: string; type: 'add' | 'remove' | 'same' }[]>(30);
+const sortCache = new SimpleLruCache<string>(30);
+const densityCache = new SimpleLruCache<{ word: string; count: number; percent: string }[]>(30);
 
 type TextTab =
   | 'case-converter' | 'remove-duplicate-lines' | 'text-sorter' | 'text-reverser' | 'slug-generator'
@@ -36,6 +41,10 @@ const removeDuplicates = (text: string) => {
 };
 
 const sortLines = (text: string, dir: 'asc' | 'desc', type: 'alpha' | 'numeric' | 'length') => {
+  const cacheKey = `${text}:::${dir}:::${type}`;
+  const cached = sortCache.get(cacheKey);
+  if (cached) return cached;
+
   const lines = text.split('\n');
   lines.sort((a, b) => {
     let comparison = 0;
@@ -50,7 +59,9 @@ const sortLines = (text: string, dir: 'asc' | 'desc', type: 'alpha' | 'numeric' 
     }
     return dir === 'asc' ? comparison : -comparison;
   });
-  return lines.join('\n');
+  const result = lines.join('\n');
+  sortCache.set(cacheKey, result);
+  return result;
 };
 
 const reverseText = (text: string) => {
@@ -170,13 +181,17 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
   }, [activeTab, genLength]);
 
   const densityAnalysis = useMemo(() => {
+    const cacheKey = inputText;
+    const cached = densityCache.get(cacheKey);
+    if (cached) return cached;
+
     const cleanText = inputText.toLowerCase().replace(/[^\w\s]/g, ' ');
     const words = cleanText.split(/\s+/).filter(Boolean);
     const countMap: Record<string, number> = {};
     words.forEach(w => {
       countMap[w] = (countMap[w] ?? 0) + 1;
     });
-    return Object.entries(countMap)
+    const result = Object.entries(countMap)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
       .map(([word, count]) => ({
@@ -184,9 +199,16 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
         count,
         percent: ((count / words.length) * 100).toFixed(1)
       }));
+
+    densityCache.set(cacheKey, result);
+    return result;
   }, [inputText]);
 
   const diffResult = useMemo(() => {
+    const cacheKey = `${inputText}:::${inputTextB}`;
+    const cached = diffCache.get(cacheKey);
+    if (cached) return cached;
+
     const wordsA = inputText.split(/\s+/);
     const wordsB = inputTextB.split(/\s+/);
     const output: { text: string; type: 'add' | 'remove' | 'same' }[] = [];
@@ -208,6 +230,7 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
       }
     });
 
+    diffCache.set(cacheKey, output);
     return output;
   }, [inputText, inputTextB]);
 

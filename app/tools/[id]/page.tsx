@@ -33,9 +33,6 @@ export default async function ToolDetailPage({ params, searchParams }: ToolDetai
   if (id === 'jpg-webp-converter') {
     permanentRedirect('/tools/universal-image-converter?from=jpg&to=webp');
   }
-  if (id === 'exif-viewer') {
-    permanentRedirect('/tools/image-metadata-viewer');
-  }
 
   const tool = getToolById(id);
 

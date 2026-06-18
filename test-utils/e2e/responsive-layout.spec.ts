@@ -13,7 +13,7 @@ test.describe('Responsive Layout Viewports', () => {
       await page.goto('/');
 
       // Verify that major landing container is visible and doesn't crash
-      const main = page.getByTestId('main-content');
+      const main = page.getByTestId('main-content').first();
       await expect(main).toBeVisible();
 
       // Check header navbar presence
@@ -30,7 +30,7 @@ test.describe('Responsive Layout Viewports', () => {
       await page.goto('/tools/json-formatter');
 
       // Verify page headings and tool wrappers
-      const heading = page.locator('h1');
+      const heading = page.locator('h1').first();
       await expect(heading).toBeVisible();
 
       // Verify action buttons are responsive/visible

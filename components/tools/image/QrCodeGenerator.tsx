@@ -1,0 +1,760 @@
+'use client';
+
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { Download, Sliders, Trash2, Shield, QrCode, FileText, Info, Check } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { DropZone } from '@/components/tools/shared/DropZone';
+import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { useToast } from '@/lib/hooks/useToast';
+import { exportOutputFile } from '@/lib/tool-utils';
+import { trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+// Dynamic import for client-side rendering
+const QRCodeSVG = dynamic(
+  () => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
+  { loading: () => <div className="h-44 w-44 animate-pulse rounded-xl bg-slate-200" />, ssr: false }
+);
+
+type QrType = 'url' | 'text' | 'wifi' | 'email' | 'sms' | 'vcard' | 'phone' | 'whatsapp' | 'geo';
+
+export default function QrCodeGenerator({ tool }: ToolRendererProps) {
+  const { success, error: toastError, info } = useToast();
+
+  const [qrType, setQrType] = useState<QrType>('url');
+
+  // Input states depending on types
+  const [urlInput, setUrlInput] = useState<string>('https://toolvines.com');
+  const [textInput, setTextInput] = useState<string>('Hello from ToolVines!');
+  
+  // WiFi
+  const [wifiSsid, setWifiSsid] = useState<string>('');
+  const [wifiPassword, setWifiPassword] = useState<string>('');
+  const [wifiAuth, setWifiAuth] = useState<string>('WPA');
+
+  // Email
+  const [emailAddress, setEmailAddress] = useState<string>('');
+  const [emailSubject, setEmailSubject] = useState<string>('');
+  const [emailBody, setEmailBody] = useState<string>('');
+
+  // SMS
+  const [smsPhone, setSmsPhone] = useState<string>('');
+  const [smsMessage, setSmsMessage] = useState<string>('');
+
+  // WhatsApp
+  const [waPhone, setWaPhone] = useState<string>('');
+  const [waMessage, setWaMessage] = useState<string>('');
+
+  // Geo Location
+  const [geoLat, setGeoLat] = useState<string>('12.9716');
+  const [geoLng, setGeoLng] = useState<string>('77.5946');
+
+  // vCard
+  const [vCardName, setVCardName] = useState<string>('');
+  const [vCardPhone, setVCardPhone] = useState<string>('');
+  const [vCardEmail, setVCardEmail] = useState<string>('');
+  const [vCardOrg, setVCardOrg] = useState<string>('');
+  const [vCardUrl, setVCardUrl] = useState<string>('');
+
+  // Customization styling
+  const [qrColor, setQrColor] = useState<string>('#1e1b4b');
+  const [qrBgColor, setQrBgColor] = useState<string>('#ffffff');
+  const [qrSize, setQrSize] = useState<number>(250);
+  const [qrMargin, setQrMargin] = useState<number>(4);
+  const [qrEcc, setQrEcc] = useState<'L' | 'M' | 'Q' | 'H'>('M');
+
+  // Logo branding
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoSrc, setLogoSrc] = useState<string>('');
+  const [logoPadding, setLogoPadding] = useState<boolean>(true);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // Deriving output text dynamically from inputs to avoid synchronous state triggers in effect hooks
+  const qrString = useMemo(() => {
+    let str = '';
+    switch (qrType) {
+      case 'url':
+        str = urlInput.trim();
+        break;
+      case 'text':
+        str = textInput;
+        break;
+      case 'wifi':
+        str = `WIFI:T:${wifiAuth};S:${wifiSsid.replace(/([\\;,:])/g, '\\$1')};P:${wifiPassword.replace(/([\\;,:])/g, '\\$1')};;`;
+        break;
+      case 'email':
+        str = `mailto:${emailAddress}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+        break;
+      case 'sms':
+        str = `SMSTO:${smsPhone}:${smsMessage}`;
+        break;
+      case 'whatsapp':
+        str = `https://wa.me/${waPhone.replace(/\+/g, '')}?text=${encodeURIComponent(waMessage)}`;
+        break;
+      case 'geo':
+        str = `geo:${geoLat},${geoLng}`;
+        break;
+      case 'vcard':
+        str = `BEGIN:VCARD\nVERSION:3.0\nN:${vCardName}\nTEL:${vCardPhone}\nEMAIL:${vCardEmail}\nORG:${vCardOrg}\nURL:${vCardUrl}\nEND:VCARD`;
+        break;
+      default:
+        str = urlInput;
+        break;
+    }
+    return str || ' ';
+  }, [qrType, urlInput, textInput, wifiSsid, wifiPassword, wifiAuth, emailAddress, emailSubject, emailBody, smsPhone, smsMessage, waPhone, waMessage, geoLat, geoLng, vCardName, vCardPhone, vCardEmail, vCardOrg, vCardUrl]);
+
+  const handleLogoSelected = (files: File[]) => {
+    if (files.length === 0) return;
+    const file = files[0];
+    setLogoFile(file);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setLogoSrc(e.target?.result as string);
+      success('Logo graphic uploaded.');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearLogo = () => {
+    setLogoFile(null);
+    setLogoSrc('');
+    info('Logo removed.');
+  };
+
+  // Export as PNG
+  const handleExportPng = () => {
+    if (!containerRef.current) return;
+    const svgElement = containerRef.current.querySelector('svg');
+    if (!svgElement) return;
+
+    const startMs = Date.now();
+    const svgString = new XMLSerializer().serializeToString(svgElement);
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const URLObject = window.URL || window.webkitURL || window;
+    const blobURL = URLObject.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = qrSize;
+      canvas.height = qrSize;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Draw background
+      ctx.fillStyle = qrBgColor;
+      ctx.fillRect(0, 0, qrSize, qrSize);
+
+      ctx.drawImage(img, 0, 0);
+
+      canvas.toBlob((pngBlob) => {
+        if (pngBlob) {
+          const filename = `qr_code_${Date.now()}.png`;
+          exportOutputFile({ blob: pngBlob, filename, mimeType: 'image/png' });
+          trackDownload(tool.id, filename, pngBlob.size);
+          trackSuccess(tool.id, Date.now() - startMs);
+          success('QR Code exported as PNG.');
+        }
+      }, 'image/png');
+    };
+    img.src = blobURL;
+  };
+
+  // Export as SVG
+  const handleExportSvg = () => {
+    if (!containerRef.current) return;
+    const svgElement = containerRef.current.querySelector('svg');
+    if (!svgElement) return;
+
+    const startMs = Date.now();
+    const svgString = new XMLSerializer().serializeToString(svgElement);
+    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const filename = `qr_code_${Date.now()}.svg`;
+    exportOutputFile({ blob, filename, mimeType: 'image/svg+xml' });
+    trackDownload(tool.id, filename, blob.size);
+    trackSuccess(tool.id, Date.now() - startMs);
+    success('QR Code exported as SVG.');
+  };
+
+  // Export as PDF
+  const handleExportPdf = async () => {
+    if (!containerRef.current) return;
+    const svgElement = containerRef.current.querySelector('svg');
+    if (!svgElement) return;
+
+    const startMs = Date.now();
+    try {
+      const svgString = new XMLSerializer().serializeToString(svgElement);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const blobURL = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 800;
+        canvas.height = 800;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = qrBgColor;
+        ctx.fillRect(0, 0, 800, 800);
+        ctx.drawImage(img, 50, 50, 700, 700);
+
+        canvas.toBlob(async (pngBlob) => {
+          if (!pngBlob) return;
+          // Dynamically leverage pdf-lib if available, or fall back to native print window
+          const pdfBytes = await new Promise<Uint8Array | null>((resolvePdf) => {
+            const reader = new FileReader();
+            reader.onload = () => resolvePdf(new Uint8Array(reader.result as ArrayBuffer));
+            reader.readAsArrayBuffer(pngBlob);
+          });
+
+          if (pdfBytes) {
+            // Import dynamic pdf-lib if present
+            const pdfLib = (window as any).PDFLib;
+            if (pdfLib) {
+              const pdfDoc = await pdfLib.PDFDocument.create();
+              const page = pdfDoc.addPage([600, 600]);
+              const pngImage = await pdfDoc.embedPng(pdfBytes);
+              page.drawImage(pngImage, {
+                x: 50,
+                y: 50,
+                width: 500,
+                height: 500,
+              });
+              const savedBytes = await pdfDoc.save();
+              const fileBlob = new Blob([savedBytes], { type: 'application/pdf' });
+              const filename = `qr_code_${Date.now()}.pdf`;
+              exportOutputFile({ blob: fileBlob, filename, mimeType: 'application/pdf' });
+              trackDownload(tool.id, filename, fileBlob.size);
+              success('QR Code exported as PDF.');
+            } else {
+              // Native fallback print window
+              const printWindow = window.open('', '_blank');
+              if (printWindow) {
+                printWindow.document.write(`<html><body><img src="${canvas.toDataURL()}" style="max-width:100%"/></body></html>`);
+                printWindow.document.close();
+                printWindow.print();
+              }
+            }
+          }
+        }, 'image/png');
+      };
+      img.src = blobURL;
+    } catch (err: any) {
+      trackError(tool.id, err.message || 'QR PDF export failure');
+      toastError('Failed to generate PDF layout.');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Designer Side Panel */}
+        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
+            QR Content & Designing
+          </h3>
+
+          {/* Type selectors */}
+          <div
+            role="tablist"
+            aria-label="Select QR Code Type"
+            className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl"
+          >
+            {(
+              [
+                ['url', '🔗 URL'],
+                ['text', '📝 Text'],
+                ['wifi', '📶 WiFi'],
+                ['email', '✉️ Email'],
+                ['sms', '💬 SMS'],
+                ['vcard', '👤 vCard'],
+                ['phone', '📞 Phone'],
+                ['whatsapp', '💬 WhatsApp'],
+                ['geo', '📍 Location'],
+              ] as const
+            ).map(([type, label]) => (
+              <button
+                key={type}
+                id={`qr-tab-${type}`}
+                role="tab"
+                aria-selected={qrType === type}
+                aria-controls="qr-content-panel"
+                type="button"
+                onClick={() => setQrType(type)}
+                className={`py-1.5 text-center text-[10px] font-bold rounded-lg transition-all ${
+                  qrType === type
+                    ? 'bg-white text-indigo-700 shadow-sm'
+                    : 'text-slate-700 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Input forms depending on active tab type */}
+          <div id="qr-content-panel" role="tabpanel" aria-labelledby={`qr-tab-${qrType}`} className="space-y-3 pt-2">
+            {qrType === 'url' && (
+              <div>
+                <label className="tv-label" htmlFor="qr-url-input">Website URL</label>
+                <input
+                  id="qr-url-input"
+                  type="url"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  className="tv-input mt-1"
+                  placeholder="https://example.com"
+                />
+              </div>
+            )}
+
+            {qrType === 'text' && (
+              <div>
+                <label className="tv-label" htmlFor="qr-text-payload">Raw Text Message</label>
+                <textarea
+                  id="qr-text-payload"
+                  rows={3}
+                  value={textInput}
+                  onChange={(e) => setTextInput(e.target.value)}
+                  className="tv-input mt-1 text-xs"
+                  placeholder="Type anything..."
+                />
+              </div>
+            )}
+
+            {qrType === 'wifi' && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2">
+                  <label className="tv-label" htmlFor="wifi-ssid-input">Network Name (SSID)</label>
+                  <input
+                    id="wifi-ssid-input"
+                    type="text"
+                    value={wifiSsid}
+                    onChange={(e) => setWifiSsid(e.target.value)}
+                    className="tv-input mt-1"
+                    placeholder="MySSID"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="wifi-password-input">SSID Password</label>
+                  <input
+                    id="wifi-password-input"
+                    type="password"
+                    value={wifiPassword}
+                    onChange={(e) => setWifiPassword(e.target.value)}
+                    className="tv-input mt-1"
+                    placeholder="WPA password"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="wifi-auth-select">Authentication</label>
+                  <select
+                    id="wifi-auth-select"
+                    value={wifiAuth}
+                    onChange={(e) => setWifiAuth(e.target.value)}
+                    className="tv-input mt-1"
+                  >
+                    <option value="WPA">WPA/WPA2</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">No Password</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {qrType === 'email' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="tv-label" htmlFor="email-to-input">To Email Address</label>
+                  <input
+                    id="email-to-input"
+                    type="email"
+                    value={emailAddress}
+                    onChange={(e) => setEmailAddress(e.target.value)}
+                    className="tv-input mt-1"
+                    placeholder="name@domain.com"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="email-subject-input">Subject Line</label>
+                  <input
+                    id="email-subject-input"
+                    type="text"
+                    value={emailSubject}
+                    onChange={(e) => setEmailSubject(e.target.value)}
+                    className="tv-input mt-1"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="email-body-input">Email Draft Body</label>
+                  <textarea
+                    id="email-body-input"
+                    rows={2}
+                    value={emailBody}
+                    onChange={(e) => setEmailBody(e.target.value)}
+                    className="tv-input mt-1 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {qrType === 'sms' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="tv-label" htmlFor="sms-phone-input">Phone Number</label>
+                  <input
+                    id="sms-phone-input"
+                    type="tel"
+                    value={smsPhone}
+                    onChange={(e) => setSmsPhone(e.target.value)}
+                    className="tv-input mt-1"
+                    placeholder="+1234567890"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="sms-message-input">SMS Message</label>
+                  <textarea
+                    id="sms-message-input"
+                    rows={2}
+                    value={smsMessage}
+                    onChange={(e) => setSmsMessage(e.target.value)}
+                    className="tv-input mt-1 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {qrType === 'phone' && (
+              <div>
+                <label className="tv-label" htmlFor="qr-phone-input">Direct Phone Dial</label>
+                <input
+                  id="qr-phone-input"
+                  type="tel"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(`tel:${e.target.value}`)}
+                  className="tv-input mt-1"
+                  placeholder="+1234567890"
+                />
+              </div>
+            )}
+
+            {qrType === 'whatsapp' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="tv-label" htmlFor="wa-phone-input">WhatsApp Phone Number</label>
+                  <input
+                    id="wa-phone-input"
+                    type="tel"
+                    value={waPhone}
+                    onChange={(e) => setWaPhone(e.target.value)}
+                    className="tv-input mt-1"
+                    placeholder="919876543210"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="wa-message-input">Pre-filled Chat Message</label>
+                  <textarea
+                    id="wa-message-input"
+                    rows={2}
+                    value={waMessage}
+                    onChange={(e) => setWaMessage(e.target.value)}
+                    className="tv-input mt-1 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {qrType === 'geo' && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="tv-label" htmlFor="geo-latitude-input">Latitude</label>
+                  <input
+                    id="geo-latitude-input"
+                    type="text"
+                    value={geoLat}
+                    onChange={(e) => setGeoLat(e.target.value)}
+                    className="tv-input mt-1"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="geo-longitude-input">Longitude</label>
+                  <input
+                    id="geo-longitude-input"
+                    type="text"
+                    value={geoLng}
+                    onChange={(e) => setGeoLng(e.target.value)}
+                    className="tv-input mt-1"
+                  />
+                </div>
+              </div>
+            )}
+
+            {qrType === 'vcard' && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="tv-label" htmlFor="vcard-fullname-input">Full Name</label>
+                    <input
+                      id="vcard-fullname-input"
+                      type="text"
+                      value={vCardName}
+                      onChange={(e) => setVCardName(e.target.value)}
+                      className="tv-input mt-1"
+                    />
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="vcard-phone-input">Phone</label>
+                    <input
+                      id="vcard-phone-input"
+                      type="tel"
+                      value={vCardPhone}
+                      onChange={(e) => setVCardPhone(e.target.value)}
+                      className="tv-input mt-1"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="tv-label" htmlFor="vcard-email-input">Email</label>
+                    <input
+                      id="vcard-email-input"
+                      type="email"
+                      value={vCardEmail}
+                      onChange={(e) => setVCardEmail(e.target.value)}
+                      className="tv-input mt-1"
+                    />
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="vcard-organization-input">Organization</label>
+                    <input
+                      id="vcard-organization-input"
+                      type="text"
+                      value={vCardOrg}
+                      onChange={(e) => setVCardOrg(e.target.value)}
+                      className="tv-input mt-1"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="vcard-website-input">Website URL</label>
+                  <input
+                    id="vcard-website-input"
+                    type="url"
+                    value={vCardUrl}
+                    onChange={(e) => setVCardUrl(e.target.value)}
+                    className="tv-input mt-1"
+                    placeholder="https://example.com"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Color & eye customizers */}
+          <div className="border-t border-slate-100 pt-4 space-y-4">
+            <div className="flex items-center gap-2">
+              <Sliders className="h-4 w-4 text-slate-400" />
+              <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                Design & Styling
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="tv-label" htmlFor="qr-fg-color">QR Color</label>
+                <div className="flex gap-2 mt-1">
+                  <input
+                    id="qr-fg-color"
+                    type="color"
+                    value={qrColor}
+                    onChange={(e) => setQrColor(e.target.value)}
+                    className="h-10 w-12 border rounded-xl cursor-pointer"
+                  />
+                  <input
+                    aria-label="Hex QR color"
+                    type="text"
+                    value={qrColor}
+                    onChange={(e) => setQrColor(e.target.value)}
+                    className="tv-input flex-1 text-xs"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="qr-bg-color">Background Color</label>
+                <div className="flex gap-2 mt-1">
+                  <input
+                    id="qr-bg-color"
+                    type="color"
+                    value={qrBgColor}
+                    onChange={(e) => setQrBgColor(e.target.value)}
+                    className="h-10 w-12 border rounded-xl cursor-pointer"
+                  />
+                  <input
+                    aria-label="Hex background color"
+                    type="text"
+                    value={qrBgColor}
+                    onChange={(e) => setQrBgColor(e.target.value)}
+                    className="tv-input flex-1 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <div className="flex justify-between text-xs font-bold text-slate-600">
+                  <span id="qr-size-label">Sizing (px)</span>
+                  <span className="font-mono">{qrSize}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="150"
+                  max="400"
+                  value={qrSize}
+                  onChange={(e) => setQrSize(Number(e.target.value))}
+                  aria-label="QR Code Sizing in pixels"
+                  aria-describedby="qr-size-label"
+                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="ecc-select">Error Correction (ECC)</label>
+                <select
+                  id="ecc-select"
+                  value={qrEcc}
+                  onChange={(e) => setQrEcc(e.target.value as any)}
+                  className="tv-input mt-1"
+                >
+                  <option value="L">L (7% Recovery)</option>
+                  <option value="M">M (15% Recovery)</option>
+                  <option value="Q">Q (25% Recovery)</option>
+                  <option value="H">H (30% Recovery - Recommended for logo overlays)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Logo uploads */}
+            <div className="space-y-3 pt-2">
+              <label className="tv-label">Branding Logo Overlay</label>
+              {!logoSrc ? (
+                <DropZone
+                  accept="image/*"
+                  onFilesSelected={handleLogoSelected}
+                  label="Upload Central Logo"
+                  sublabel="Overlay logo inside the QR code center"
+                />
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
+                    <div className="flex items-center gap-2">
+                      <img src={logoSrc} className="h-8 w-8 object-contain rounded" alt="" />
+                      <span className="truncate max-w-[150px] font-medium text-slate-700">
+                        {logoFile?.name}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleClearLogo}
+                      className="text-[10px] font-bold text-rose-600 hover:underline"
+                    >
+                      Change Logo
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="logo-padding-check"
+                      type="checkbox"
+                      checked={logoPadding}
+                      onChange={(e) => setLogoPadding(e.target.checked)}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                    />
+                    <label className="text-xs font-semibold text-slate-600" htmlFor="logo-padding-check">
+                      Clear background under logo (Safety Padding)
+                    </label>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Preview Panel */}
+        <div className="lg:col-span-6 flex flex-col gap-4">
+          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-4 block">
+              Custom Designed QR Code
+            </span>
+
+            {/* Hidden wrapper containing the actual render */}
+            <div
+              ref={containerRef}
+              style={{ backgroundColor: qrBgColor }}
+              className="p-6 rounded-2xl shadow-sm border border-slate-200/50 bg-white"
+              role="img"
+              aria-label={`Generated QR Code containing: ${qrString}`}
+            >
+              <QRCodeSVG
+                value={qrString}
+                size={220}
+                bgColor={qrBgColor}
+                fgColor={qrColor}
+                level={qrEcc}
+                marginSize={qrMargin}
+                title={`QR Code representing ${qrString}`}
+                aria-label={`QR Code representing ${qrString}`}
+                imageSettings={
+                  logoSrc
+                    ? {
+                        src: logoSrc,
+                        x: undefined,
+                        y: undefined,
+                        height: 35,
+                        width: 35,
+                        excavate: logoPadding,
+                      }
+                    : undefined
+                }
+              />
+            </div>
+
+            <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-xs text-left" aria-live="polite">
+              <span className="font-bold text-slate-700 block mb-1">Encoded Content Text:</span>
+              <p className="font-mono text-slate-800 break-all select-all">{qrString}</p>
+            </div>
+
+            <div className="mt-6 flex flex-col w-full max-w-xs gap-2">
+              <button
+                type="button"
+                onClick={handleExportPng}
+                className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md shadow-indigo-100 hover:bg-indigo-700 transition"
+              >
+                <Download className="h-4 w-4" /> Save PNG
+              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportSvg}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                >
+                  Save SVG
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportPdf}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                >
+                  Save PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

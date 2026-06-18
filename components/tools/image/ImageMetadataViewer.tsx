@@ -1,0 +1,209 @@
+'use client';
+
+import { useState } from 'react';
+import { Copy, Trash2, Info, FileJson, FileSpreadsheet } from 'lucide-react';
+import { DropZone } from '@/components/tools/shared/DropZone';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { useToast } from '@/lib/hooks/useToast';
+import { formatBytes, exportOutputFile } from '@/lib/tool-utils';
+import { trackUpload, trackDownload, trackSuccess } from '@/lib/analytics/tool-events';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+interface ImageMeta {
+  name: string;
+  size: number;
+  type: string;
+  width: number;
+  height: number;
+  depth: number;
+  megapixels: number;
+}
+
+export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
+  const { success, error: toastError, info } = useToast();
+
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageSrc, setImageSrc] = useState<string>('');
+  const [imageMeta, setImageMeta] = useState<ImageMeta | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const handleFilesSelected = (files: File[]) => {
+    if (files.length === 0) return;
+    const file = files[0];
+    setImageFile(file);
+    setLoading(true);
+    trackUpload(tool.id, file.name, file.size);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const src = e.target?.result as string;
+      setImageSrc(src);
+
+      const img = new Image();
+      img.onload = () => {
+        const meta: ImageMeta = {
+          name: file.name,
+          size: file.size,
+          type: file.type || 'image/unknown',
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          depth: 8, // Standard color bit depth per channel
+          megapixels: parseFloat(((img.naturalWidth * img.naturalHeight) / 1000000).toFixed(2)),
+        };
+        setImageMeta(meta);
+        setLoading(false);
+        success('Image metadata parsed.');
+      };
+      img.onerror = () => {
+        setLoading(false);
+        toastError('Failed to read image properties.');
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearImage = () => {
+    setImageFile(null);
+    setImageSrc('');
+    setImageMeta(null);
+    info('Workspace cleared.');
+  };
+
+  const copyMetadataText = () => {
+    if (!imageMeta) return;
+    const text = `File: ${imageMeta.name}\nSize: ${formatBytes(imageMeta.size)}\nType: ${imageMeta.type}\nDimensions: ${imageMeta.width}x${imageMeta.height} px\nMegapixels: ${imageMeta.megapixels} MP`;
+    navigator.clipboard.writeText(text);
+    success('Metadata copied to clipboard.');
+  };
+
+  const handleExportJson = () => {
+    if (!imageMeta) return;
+    const blob = new Blob([JSON.stringify(imageMeta, null, 2)], { type: 'application/json' });
+    const filename = `${imageMeta.name.split('.')[0]}_meta.json`;
+    exportOutputFile({ blob, filename, mimeType: 'application/json' });
+    trackDownload(tool.id, filename, blob.size);
+  };
+
+  const handleExportCsv = () => {
+    if (!imageMeta) return;
+    const rows = [
+      ['Property', 'Value'],
+      ['File Name', imageMeta.name],
+      ['File Size', formatBytes(imageMeta.size)],
+      ['MIME Type', imageMeta.type],
+      ['Width', `${imageMeta.width} px`],
+      ['Height', `${imageMeta.height} px`],
+      ['Megapixels', `${imageMeta.megapixels} MP`],
+    ];
+    const csvContent = rows.map((r) => r.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const filename = `${imageMeta.name.split('.')[0]}_meta.csv`;
+    exportOutputFile({ blob, filename, mimeType: 'text/csv' });
+    trackDownload(tool.id, filename, blob.size);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Settings Side Panel */}
+        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+              Metadata Viewer
+            </h3>
+            {imageSrc && (
+              <button
+                type="button"
+                onClick={handleClearImage}
+                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Clear Image
+              </button>
+            )}
+          </div>
+
+          {!imageSrc ? (
+            <DropZone
+              accept="image/*"
+              onFilesSelected={handleFilesSelected}
+              label="Upload Image to Inspect"
+              sublabel="Supports all standard image file formats up to 25MB"
+            />
+          ) : (
+            <div className="space-y-4">
+              <div className="border border-slate-100 p-2.5 rounded-xl bg-slate-50 flex items-center justify-center min-h-[180px]">
+                <img src={imageSrc} className="max-h-[160px] max-w-full object-contain rounded shadow-sm" alt="" />
+              </div>
+
+              {imageMeta && (
+                <div className="border-t border-slate-100 pt-4 space-y-3">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                    Export Metadata Records
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportJson}
+                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                    >
+                      <FileJson className="h-4 w-4" /> Save JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportCsv}
+                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                    >
+                      <FileSpreadsheet className="h-4 w-4" /> Save CSV
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Results Panel */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="flex-1 flex flex-col rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+            {loading ? (
+              <div className="m-auto text-center space-y-2">
+                <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
+                <p className="text-xs text-slate-500 font-medium">Inspecting properties...</p>
+              </div>
+            ) : !imageMeta ? (
+              <div className="m-auto text-center text-slate-400 max-w-xs">
+                <Info className="h-10 w-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-xs font-semibold">Upload an image file on the left to read MIME profiles, resolutions, and properties.</p>
+              </div>
+            ) : (
+              <div className="space-y-4 w-full">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                    Properties Summary
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={copyMetadataText}
+                    className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline"
+                  >
+                    <Copy className="h-3 w-3" /> Copy Summary
+                  </button>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 font-mono text-xs text-slate-700 divide-y divide-slate-100">
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">File Name</span><span className="font-semibold break-all text-right max-w-[240px]">{imageMeta.name}</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">File Size</span><span className="font-semibold">{formatBytes(imageMeta.size)}</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">MIME Type</span><span className="font-semibold">{imageMeta.type}</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Dimensions</span><span className="font-semibold">{imageMeta.width} × {imageMeta.height} px</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Channel Depth</span><span className="font-semibold">{imageMeta.depth}-bit RGB</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Resolution</span><span className="font-semibold">{imageMeta.megapixels} Megapixels</span></div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

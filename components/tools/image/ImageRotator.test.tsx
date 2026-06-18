@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import ImageRotator from './ImageRotator';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: ImageRotator,
   toolId: 'image-rotator',
 });

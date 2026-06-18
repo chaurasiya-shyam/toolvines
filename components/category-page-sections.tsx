@@ -150,3 +150,26 @@ export function CategoryFaqSection({ items }: { items: CategoryFaqItem[] }) {
     </section>
   );
 }
+
+export function CategoryGuideSection({ content }: { content: string }) {
+  if (!content) return null;
+
+  return (
+    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <div className="prose prose-slate max-w-none">
+        {content.split('\n\n').map((paragraph, index) => {
+          if (paragraph.startsWith('### ')) {
+            return <h4 key={index} className="text-lg font-bold text-slate-900 mt-5 mb-2">{paragraph.replace('### ', '')}</h4>;
+          }
+          if (paragraph.startsWith('## ')) {
+            return <h3 key={index} className="text-xl font-bold text-slate-900 mt-6 mb-3 border-b border-slate-200 pb-2">{paragraph.replace('## ', '')}</h3>;
+          }
+          if (paragraph.startsWith('# ')) {
+            return <h2 key={index} className="text-2xl font-extrabold text-slate-900 mb-6">{paragraph.replace('# ', '')}</h2>;
+          }
+          return <p key={index} className="text-sm sm:text-base leading-7 text-slate-600 mb-4 whitespace-pre-line">{paragraph}</p>;
+        })}
+      </div>
+    </section>
+  );
+}

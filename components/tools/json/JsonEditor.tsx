@@ -1,8 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import Editor from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
 import type { editor } from 'monaco-editor';
+
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center bg-slate-50 text-sm text-slate-500 font-medium">
+      Loading editor...
+    </div>
+  ),
+});
 import { Upload } from 'lucide-react';
 import { validateJsonInput } from '@/lib/json/validator';
 
@@ -21,6 +30,7 @@ type JsonEditorProps = {
   uploadLabel?: string;
   highlighted?: boolean;
   ariaLabel: string;
+  editorInstanceRef?: React.MutableRefObject<any>;
 };
 
 function useEditorTheme() {
@@ -61,6 +71,7 @@ export function JsonEditor({
   uploadLabel,
   highlighted,
   ariaLabel,
+  editorInstanceRef,
 }: JsonEditorProps) {
   const theme = useEditorTheme();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
@@ -99,6 +110,9 @@ export function JsonEditor({
   function onMount(instance: editor.IStandaloneCodeEditor, monacoInstance: typeof import('monaco-editor')) {
     setMonacoReady(true);
     setFallbackEditor(false);
+    if (editorInstanceRef) {
+      editorInstanceRef.current = instance;
+    }
     instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.Enter, () => onFormat?.());
     instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyM, () => onMinify?.());
     instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyC, () => onCopy?.());
@@ -185,7 +199,7 @@ export function JsonEditor({
           />
         )}
       </div>
-      {!validation.valid && value.trim() ? (
+      {!validation.valid && value?.trim() ? (
         <p className="mt-2 text-xs text-red-600">Invalid JSON: {validation.reason}</p>
       ) : null}
     </div>

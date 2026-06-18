@@ -3,200 +3,181 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { ChevronDown } from 'lucide-react';
 
 type TaxTab = 'estimator' | 'advance-tax' | 'deductions-planner';
-type FiscalYear = '2024-25' | '2023-24';
+type FiscalYear = '2025-26' | '2024-25' | '2023-24';
+
+const fmtIN = (n: number) => `₹ ${Math.round(n).toLocaleString('en-IN')}`;
+const fmtK = (n: number) => {
+  if (n >= 10000000) return `₹ ${(n / 10000000).toFixed(2).replace(/\.00$/, '')} Cr`;
+  if (n >= 100000) return `₹ ${(n / 100000).toFixed(2).replace(/\.00$/, '')} L`;
+  return fmtIN(n);
+};
+
+interface SlabRow { slab: string; rate: number; taxAmt: number }
+interface TaxResult {
+  tax: number; rebate: number; slabs: SlabRow[]
+}
 
 export default function AdvancedTaxCalculator() {
   const [activeTab, setActiveTab] = useState<TaxTab>('estimator');
-  const [fiscalYear, setFiscalYear] = useState<FiscalYear>('2024-25');
+  const [fiscalYear, setFiscalYear] = useState<FiscalYear>('2025-26');
 
   // Core Income States
-  const [grossIncome, setGrossIncome] = useState<number>(1500000); // 15 Lakhs
+  const [grossIncome, setGrossIncome] = useState<number>(1500000);
   const [isSalaried, setIsSalaried] = useState<boolean>(true);
   const [otherIncome, setOtherIncome] = useState<number>(0);
   const [interestIncome, setInterestIncome] = useState<number>(10000);
+  const [rentalIncome, setRentalIncome] = useState<number>(0);
+  const [stcgIncome, setStcgIncome] = useState<number>(0); // Short term cap gains
+  const [ltcgIncome, setLtcgIncome] = useState<number>(0); // Long term cap gains (above 1.25L exempt)
 
-  // Deduction States (Applicable to Old Regime, standard deduction automatically added)
-  const [ded80C, setDed80C] = useState<number>(150000); // Max 1.5L
-  const [ded80D, setDed80D] = useState<number>(25000);  // Health insurance (Max 25k/50k/75k/1L)
-  const [dedNps, setDedNps] = useState<number>(50000);  // 80CCD(1B) Max 50k
-  const [homeLoanInterest, setHomeLoanInterest] = useState<number>(0); // Sec 24b Max 2L
-  const [ded80E, setDed80E] = useState<number>(0);      // Education loan interest (actuals)
-  const [ded80G, setDed80G] = useState<number>(0);      // Donations
+  // Deductions (Old Regime)
+  const [ded80C, setDed80C] = useState<number>(150000);
+  const [ded80D, setDed80D] = useState<number>(25000);
+  const [dedNps, setDedNps] = useState<number>(50000);
+  const [homeLoanInterest, setHomeLoanInterest] = useState<number>(0);
+  const [ded80E, setDed80E] = useState<number>(0);
+  const [ded80G, setDed80G] = useState<number>(0);
+  const [ded80TTA, setDed80TTA] = useState<number>(0); // Savings interest (max 10k)
+  const [hraExemption, setHraExemption] = useState<number>(0);
+  const [ltaExemption, setLtaExemption] = useState<number>(0);
 
-  // Advance Tax / Self Assessment States
+  // Advance Tax States
   const [tdsPaid, setTdsPaid] = useState<number>(80000);
   const [advanceTaxPaid, setAdvanceTaxPaid] = useState<number>(0);
 
-  // Hook query parameters if custom intents are parsed
+  // URL param hooks
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const query = new URLSearchParams(window.location.search);
     const qMonthly = query.get('monthly');
     const qTool = query.get('tool');
-
     if (qMonthly) {
       const monthlyVal = parseInt(qMonthly, 10);
-      if (!isNaN(monthlyVal) && monthlyVal > 0) {
-        setGrossIncome(monthlyVal * 12);
-        setActiveTab('estimator');
-      }
+      if (!isNaN(monthlyVal) && monthlyVal > 0) { setGrossIncome(monthlyVal * 12); setActiveTab('estimator'); }
     } else if (qTool) {
-      if (qTool === 'advance-tax-calculator') {
-        setActiveTab('advance-tax');
-      } else if (qTool === 'tax-deductions-planner') {
-        setActiveTab('deductions-planner');
-      }
+      if (qTool === 'advance-tax-calculator') setActiveTab('advance-tax');
+      else if (qTool === 'tax-deductions-planner') setActiveTab('deductions-planner');
     }
   }, []);
 
-  // Compute Indian Tax for FY 24-25 vs FY 23-24
   const taxResults = useMemo(() => {
-    const totalGross = grossIncome + otherIncome + interestIncome;
+    // FY 2025-26 new slab: 0-4L: nil, 4-8L: 5%, 8-12L: 10%, 12-16L: 15%, 16-20L: 20%, 20-24L: 25%, 24L+: 30%
+    // Budget 2025: rebate u/s 87A up to ₹12L taxable income (net tax = 0)
+    // FY 2024-25 new slab: 0-3L: nil, 3-7L: 5%, 7-10L: 10%, 10-12L: 15%, 12-15L: 20%, 15L+: 30%
+    // Rebate u/s 87A: up to 7L taxable income
 
-    // Standard Deductions
-    // FY 2024-25: Salaried Std Deduction is ₹75,000 (New regime) / ₹50,000 (Old regime)
-    // FY 2023-24: Salaried Std Deduction is ₹50,000 (New regime) / ₹50,000 (Old regime)
-    const stdNew = isSalaried ? (fiscalYear === '2024-25' ? 75000 : 50000) : 0;
+    const totalGross = grossIncome + otherIncome + interestIncome + rentalIncome * 0.70; // 30% std ded on rental
+
+    const stdNew = isSalaried ? (fiscalYear === '2025-26' ? 75000 : fiscalYear === '2024-25' ? 75000 : 50000) : 0;
     const stdOld = isSalaried ? 50000 : 0;
 
-    // Deductions Sum (Old Regime)
-    // 80C capped at 1.5L
     const capped80C = Math.min(Math.max(0, ded80C), 150000);
-    // 80D standard caps: usually Max 25k (Self) + 25/50k (Parents) -> let's cap at 1L total
     const capped80D = Math.min(Math.max(0, ded80D), 100000);
-    // 80CCD(1B) (NPS) capped at 50k
     const cappedNps = Math.min(Math.max(0, dedNps), 50000);
-    // Sec 24b (Home Loan Interest) capped at 2L
     const cappedHomeLoan = Math.min(Math.max(0, homeLoanInterest), 200000);
-    // 80E, 80G
     const clean80E = Math.max(0, ded80E);
     const clean80G = Math.max(0, ded80G);
+    const capped80TTA = Math.min(Math.max(0, ded80TTA), 10000);
+    const cappedHra = Math.max(0, hraExemption);
+    const cappedLta = Math.max(0, ltaExemption);
 
-    const totalDeductionsOld = stdOld + capped80C + capped80D + cappedNps + cappedHomeLoan + clean80E + clean80G;
-    const totalDeductionsNew = stdNew; // Under new regime, only standard deduction and NPS employer contribution (not employee 80CCD(1B)) apply.
+    const totalDeductionsOld = stdOld + capped80C + capped80D + cappedNps + cappedHomeLoan + clean80E + clean80G + capped80TTA + cappedHra + cappedLta;
+    const totalDeductionsNew = stdNew;
 
     const taxableNew = Math.max(0, totalGross - totalDeductionsNew);
     const taxableOld = Math.max(0, totalGross - totalDeductionsOld);
 
-    // Compute base tax
-    const computeBaseTax = (taxable: number, regime: 'new' | 'old'): { tax: number; rebate: number; slabs: Array<{ slab: string; rate: number; taxAmt: number }> } => {
+    const computeBaseTax = (taxable: number, regime: 'new' | 'old'): TaxResult => {
       let tax = 0;
-      const slabs: Array<{ slab: string; rate: number; taxAmt: number }> = [];
+      const slabs: SlabRow[] = [];
 
       if (regime === 'new') {
-        if (fiscalYear === '2024-25') {
-          // Revised slabs:
-          // Up to 3L: Nil
-          // 3L - 7L: 5%
-          // 7L - 10L: 10%
-          // 10L - 12L: 15%
-          // 12L - 15L: 20%
-          // Above 15L: 30%
-          const boundaries = [300000, 700000, 1000000, 1200000, 1500000];
-          const rates = [0.05, 0.10, 0.15, 0.20, 0.30];
+        if (fiscalYear === '2025-26') {
+          // Budget 2025 revised slabs
+          const bands = [
+            { from: 0, to: 400000, rate: 0, label: 'Up to ₹4L' },
+            { from: 400000, to: 800000, rate: 0.05, label: '₹4L – ₹8L' },
+            { from: 800000, to: 1200000, rate: 0.10, label: '₹8L – ₹12L' },
+            { from: 1200000, to: 1600000, rate: 0.15, label: '₹12L – ₹16L' },
+            { from: 1600000, to: 2000000, rate: 0.20, label: '₹16L – ₹20L' },
+            { from: 2000000, to: 2400000, rate: 0.25, label: '₹20L – ₹24L' },
+            { from: 2400000, to: Infinity, rate: 0.30, label: 'Above ₹24L' },
+          ];
           let remaining = taxable;
-
-          // Slab 1: Up to 3L
-          const slab1 = Math.min(300000, remaining);
-          slabs.push({ slab: 'Up to ₹3L', rate: 0, taxAmt: 0 });
-          remaining -= slab1;
-
-          for (let i = 0; i < boundaries.length - 1; i++) {
-            const slabSize = boundaries[i + 1] - boundaries[i];
-            const allocated = Math.min(slabSize, Math.max(0, remaining));
-            const taxAmt = allocated * rates[i];
-            slabs.push({
-              slab: `₹${(boundaries[i]/100000).toFixed(0)}L - ₹${(boundaries[i+1]/100000).toFixed(0)}L`,
-              rate: rates[i] * 100,
-              taxAmt,
-            });
+          for (const band of bands) {
+            const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
+            const taxAmt = size * band.rate;
+            slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
             tax += taxAmt;
-            remaining -= allocated;
+            remaining = Math.max(0, remaining - size);
+            if (remaining <= 0) break;
           }
-
-          if (remaining > 0) {
-            const taxAmt = remaining * 0.30;
-            slabs.push({ slab: 'Above ₹15L', rate: 30, taxAmt });
+          // Rebate: taxable ≤ 12L → net tax = 0 (max rebate = ₹60,000)
+          const rebate = taxable <= 1200000 ? tax : 0;
+          return { tax, rebate, slabs };
+        } else if (fiscalYear === '2024-25') {
+          const bands = [
+            { from: 0, to: 300000, rate: 0, label: 'Up to ₹3L' },
+            { from: 300000, to: 700000, rate: 0.05, label: '₹3L – ₹7L' },
+            { from: 700000, to: 1000000, rate: 0.10, label: '₹7L – ₹10L' },
+            { from: 1000000, to: 1200000, rate: 0.15, label: '₹10L – ₹12L' },
+            { from: 1200000, to: 1500000, rate: 0.20, label: '₹12L – ₹15L' },
+            { from: 1500000, to: Infinity, rate: 0.30, label: 'Above ₹15L' },
+          ];
+          let remaining = taxable;
+          for (const band of bands) {
+            const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
+            const taxAmt = size * band.rate;
+            slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
             tax += taxAmt;
+            remaining = Math.max(0, remaining - size);
+            if (remaining <= 0) break;
           }
+          const rebate = taxable <= 700000 ? tax : 0;
+          return { tax, rebate, slabs };
         } else {
-          // FY 2023-24 New regime slabs:
-          // Up to 3L: Nil
-          // 3L - 6L: 5%
-          // 6L - 9L: 10%
-          // 9L - 12L: 15%
-          // 12L - 15L: 20%
-          // Above 15L: 30%
-          const boundaries = [300000, 600000, 900000, 1200000, 1500000];
-          const rates = [0.05, 0.10, 0.15, 0.20, 0.30];
+          // 2023-24
+          const bands = [
+            { from: 0, to: 300000, rate: 0, label: 'Up to ₹3L' },
+            { from: 300000, to: 600000, rate: 0.05, label: '₹3L – ₹6L' },
+            { from: 600000, to: 900000, rate: 0.10, label: '₹6L – ₹9L' },
+            { from: 900000, to: 1200000, rate: 0.15, label: '₹9L – ₹12L' },
+            { from: 1200000, to: 1500000, rate: 0.20, label: '₹12L – ₹15L' },
+            { from: 1500000, to: Infinity, rate: 0.30, label: 'Above ₹15L' },
+          ];
           let remaining = taxable;
-
-          slabs.push({ slab: 'Up to ₹3L', rate: 0, taxAmt: 0 });
-          remaining -= Math.min(300000, remaining);
-
-          for (let i = 0; i < boundaries.length - 1; i++) {
-            const slabSize = boundaries[i + 1] - boundaries[i];
-            const allocated = Math.min(slabSize, Math.max(0, remaining));
-            const taxAmt = allocated * rates[i];
-            slabs.push({
-              slab: `₹${(boundaries[i]/100000).toFixed(0)}L - ₹${(boundaries[i+1]/100000).toFixed(0)}L`,
-              rate: rates[i] * 100,
-              taxAmt,
-            });
+          for (const band of bands) {
+            const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
+            const taxAmt = size * band.rate;
+            slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
             tax += taxAmt;
-            remaining -= allocated;
+            remaining = Math.max(0, remaining - size);
+            if (remaining <= 0) break;
           }
-
-          if (remaining > 0) {
-            const taxAmt = remaining * 0.30;
-            slabs.push({ slab: 'Above ₹15L', rate: 30, taxAmt });
-            tax += taxAmt;
-          }
+          const rebate = taxable <= 700000 ? tax : 0;
+          return { tax, rebate, slabs };
         }
-
-        // Rebate Sec 87A:
-        // FY 24-25: Rebate up to ₹7,00,000 taxable income (max rebate ₹20,000)
-        // FY 23-24: Rebate up to ₹7,00,000 taxable income (max rebate ₹25,000)
-        let rebate = 0;
-        if (taxable <= 700000) {
-          rebate = tax; // Full tax waived
-        }
-        return { tax, rebate, slabs };
       } else {
-        // Old regime slabs:
-        // Up to 2.5L: Nil
-        // 2.5L - 5L: 5%
-        // 5L - 10L: 20%
-        // Above 10L: 30%
+        // Old Regime
+        const bands = [
+          { from: 0, to: 250000, rate: 0, label: 'Up to ₹2.5L' },
+          { from: 250000, to: 500000, rate: 0.05, label: '₹2.5L – ₹5L' },
+          { from: 500000, to: 1000000, rate: 0.20, label: '₹5L – ₹10L' },
+          { from: 1000000, to: Infinity, rate: 0.30, label: 'Above ₹10L' },
+        ];
         let remaining = taxable;
-        slabs.push({ slab: 'Up to ₹2.5L', rate: 0, taxAmt: 0 });
-        remaining -= Math.min(250000, remaining);
-
-        const allocated2 = Math.min(250000, Math.max(0, remaining));
-        const tax2 = allocated2 * 0.05;
-        slabs.push({ slab: '₹2.5L - ₹5L', rate: 5, taxAmt: tax2 });
-        tax += tax2;
-        remaining -= allocated2;
-
-        const allocated3 = Math.min(500000, Math.max(0, remaining));
-        const tax3 = allocated3 * 0.20;
-        slabs.push({ slab: '₹5L - ₹10L', rate: 20, taxAmt: tax3 });
-        tax += tax3;
-        remaining -= allocated3;
-
-        if (remaining > 0) {
-          const tax4 = remaining * 0.30;
-          slabs.push({ slab: 'Above ₹10L', rate: 30, taxAmt: tax4 });
-          tax += tax4;
+        for (const band of bands) {
+          const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
+          const taxAmt = size * band.rate;
+          slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
+          tax += taxAmt;
+          remaining = Math.max(0, remaining - size);
+          if (remaining <= 0) break;
         }
-
-        // Rebate Sec 87A: up to ₹5,00,000 taxable income (max rebate ₹12,500)
-        let rebate = 0;
-        if (taxable <= 500000) {
-          rebate = tax;
-        }
+        const rebate = taxable <= 500000 ? tax : 0;
         return { tax, rebate, slabs };
       }
     };
@@ -204,11 +185,17 @@ export default function AdvancedTaxCalculator() {
     const resNew = computeBaseTax(taxableNew, 'new');
     const resOld = computeBaseTax(taxableOld, 'old');
 
-    // Surcharge
+    // STCG taxed at 20% (Section 111A – equity STCG), LTCG at 12.5% above ₹1.25L (Section 112A)
+    const stcgTax = stcgIncome * 0.20;
+    const ltcgExempt = 125000;
+    const ltcgTaxable = Math.max(0, ltcgIncome - ltcgExempt);
+    const ltcgTax = ltcgTaxable * 0.125;
+    const capitalGainsTax = Math.round(stcgTax + ltcgTax);
+
     const getSurcharge = (taxable: number, baseTax: number, regime: 'new' | 'old'): number => {
       if (baseTax <= 0) return 0;
       if (regime === 'new') {
-        if (taxable > 20000000) return baseTax * 0.25; // Capped at 25% for New Regime
+        if (taxable > 20000000) return baseTax * 0.25;
         if (taxable > 10000000) return baseTax * 0.15;
         if (taxable > 5000000) return baseTax * 0.10;
       } else {
@@ -220,22 +207,25 @@ export default function AdvancedTaxCalculator() {
       return 0;
     };
 
-    const surchargeNew = getSurcharge(taxableNew, Math.max(0, resNew.tax - resNew.rebate), 'new');
-    const surchargeOld = getSurcharge(taxableOld, Math.max(0, resOld.tax - resOld.rebate), 'old');
+    const netBaseTaxNew = Math.max(0, resNew.tax - resNew.rebate);
+    const netBaseTaxOld = Math.max(0, resOld.tax - resOld.rebate);
 
-    const netBaseTaxNew = Math.max(0, resNew.tax - resNew.rebate) + surchargeNew;
-    const netBaseTaxOld = Math.max(0, resOld.tax - resOld.rebate) + surchargeOld;
+    const surchargeNew = getSurcharge(taxableNew, netBaseTaxNew, 'new');
+    const surchargeOld = getSurcharge(taxableOld, netBaseTaxOld, 'old');
 
-    const cessNew = netBaseTaxNew * 0.04;
-    const cessOld = netBaseTaxOld * 0.04;
+    const withSurchargeNew = netBaseTaxNew + surchargeNew;
+    const withSurchargeOld = netBaseTaxOld + surchargeOld;
 
-    const finalTaxNew = Math.round(netBaseTaxNew + cessNew);
-    const finalTaxOld = Math.round(netBaseTaxOld + cessOld);
+    const cessNew = withSurchargeNew * 0.04;
+    const cessOld = withSurchargeOld * 0.04;
 
-    // Advance Tax Installment Calculations
-    // Advance tax is required if net tax liability after TDS/TCS >= ₹10,000
+    const incomeTaxNew = Math.round(withSurchargeNew + cessNew);
+    const incomeTaxOld = Math.round(withSurchargeOld + cessOld);
+
+    const finalTaxNew = incomeTaxNew + capitalGainsTax;
+    const finalTaxOld = incomeTaxOld + capitalGainsTax;
+
     const netLiabilityNew = Math.max(0, finalTaxNew - tdsPaid);
-    const netLiabilityOld = Math.max(0, finalTaxOld - tdsPaid);
     const isAdvanceTaxApplicable = netLiabilityNew >= 10000;
 
     const installments = [
@@ -245,225 +235,223 @@ export default function AdvancedTaxCalculator() {
       { date: '15th March', pct: 1.00, amt: Math.round(netLiabilityNew * 1.00) },
     ];
 
-    // Self Assessment / Refund
     const saTaxOwed = Math.max(0, finalTaxNew - tdsPaid - advanceTaxPaid);
     const refundOwed = Math.max(0, tdsPaid + advanceTaxPaid - finalTaxNew);
 
+    const effectiveRateNew = totalGross > 0 ? (finalTaxNew / totalGross) * 100 : 0;
+    const effectiveRateOld = totalGross > 0 ? (finalTaxOld / totalGross) * 100 : 0;
+
     return {
-      taxableNew,
-      taxableOld,
-      baseTaxNew: resNew.tax,
-      baseTaxOld: resOld.tax,
-      rebateNew: resNew.rebate,
-      rebateOld: resOld.rebate,
-      surchargeNew,
-      surchargeOld,
-      cessNew,
-      cessOld,
-      finalTaxNew,
-      finalTaxOld,
-      slabsNew: resNew.slabs,
-      slabsOld: resOld.slabs,
-      netLiabilityNew,
-      netLiabilityOld,
-      isAdvanceTaxApplicable,
-      installments,
-      saTaxOwed,
-      refundOwed,
+      taxableNew, taxableOld, totalGross,
+      baseTaxNew: resNew.tax, baseTaxOld: resOld.tax,
+      rebateNew: resNew.rebate, rebateOld: resOld.rebate,
+      surchargeNew, surchargeOld,
+      cessNew, cessOld,
+      incomeTaxNew, incomeTaxOld,
+      capitalGainsTax, stcgTax: Math.round(stcgTax), ltcgTax: Math.round(ltcgTax),
+      finalTaxNew, finalTaxOld,
+      slabsNew: resNew.slabs, slabsOld: resOld.slabs,
+      netLiabilityNew, isAdvanceTaxApplicable, installments,
+      saTaxOwed, refundOwed,
       deductionsSumOld: totalDeductionsOld - stdOld,
+      totalDeductionsOld, totalDeductionsNew,
+      effectiveRateNew, effectiveRateOld,
     };
-  }, [grossIncome, otherIncome, interestIncome, isSalaried, fiscalYear, ded80C, ded80D, dedNps, homeLoanInterest, ded80E, ded80G, tdsPaid, advanceTaxPaid]);
+  }, [grossIncome, otherIncome, interestIncome, rentalIncome, stcgIncome, ltcgIncome, isSalaried, fiscalYear, ded80C, ded80D, dedNps, homeLoanInterest, ded80E, ded80G, ded80TTA, hraExemption, ltaExemption, tdsPaid, advanceTaxPaid]);
 
   const copyResultsText = useMemo(() => {
     return `Income Tax Estimate (FY ${fiscalYear})\n` +
-      `Gross Annual Income: ₹${(grossIncome + otherIncome + interestIncome).toLocaleString()}\n` +
-      `Taxable Income (New Regime): ₹${taxResults.taxableNew.toLocaleString()}\n` +
-      `Taxable Income (Old Regime): ₹${taxResults.taxableOld.toLocaleString()}\n` +
-      `Final Tax (New Regime): ₹${taxResults.finalTaxNew.toLocaleString()}\n` +
-      `Final Tax (Old Regime): ₹${taxResults.finalTaxOld.toLocaleString()}\n` +
-      `Regime Savings: ₹${Math.abs(taxResults.finalTaxNew - taxResults.finalTaxOld).toLocaleString()} (${taxResults.finalTaxNew < taxResults.finalTaxOld ? 'New' : 'Old'} is better)`;
-  }, [fiscalYear, grossIncome, otherIncome, interestIncome, taxResults]);
+      `Total Gross Income: ${fmtIN(taxResults.totalGross)}\n` +
+      `Taxable Income (New Regime): ${fmtIN(taxResults.taxableNew)}\n` +
+      `Taxable Income (Old Regime): ${fmtIN(taxResults.taxableOld)}\n` +
+      `Final Tax (New Regime): ${fmtIN(taxResults.finalTaxNew)} (Effective: ${taxResults.effectiveRateNew.toFixed(1)}%)\n` +
+      `Final Tax (Old Regime): ${fmtIN(taxResults.finalTaxOld)} (Effective: ${taxResults.effectiveRateOld.toFixed(1)}%)\n` +
+      `Regime to Prefer: ${taxResults.finalTaxNew <= taxResults.finalTaxOld ? 'New Regime' : 'Old Regime'} saves ${fmtIN(Math.abs(taxResults.finalTaxNew - taxResults.finalTaxOld))}`;
+  }, [fiscalYear, taxResults]);
+
+  const deductionRows = [
+    { label: 'Standard Deduction (Salaried)', newVal: taxResults.totalDeductionsNew, oldVal: isSalaried ? 50000 : 0, note: 'Auto-applied' },
+    { label: 'Section 80C (PPF, ELSS, EPF)', newVal: 0, oldVal: Math.min(ded80C, 150000), note: 'Max ₹1.5L' },
+    { label: 'Section 80D (Health Premium)', newVal: 0, oldVal: Math.min(ded80D, 100000), note: 'Max ₹1L' },
+    { label: 'Section 80CCD(1B) (NPS)', newVal: 0, oldVal: Math.min(dedNps, 50000), note: 'Max ₹50k' },
+    { label: 'Section 24(b) (Home Loan Interest)', newVal: 0, oldVal: Math.min(homeLoanInterest, 200000), note: 'Max ₹2L' },
+    { label: 'HRA Exemption', newVal: 0, oldVal: hraExemption, note: 'Actual exempt portion' },
+    { label: 'LTA Exemption', newVal: 0, oldVal: ltaExemption, note: 'Actual exempt portion' },
+    { label: 'Section 80TTA (Savings Interest)', newVal: 0, oldVal: Math.min(ded80TTA, 10000), note: 'Max ₹10k' },
+    { label: 'Section 80E (Education Loan)', newVal: 0, oldVal: ded80E, note: 'Actual interest paid' },
+    { label: 'Section 80G (Donations)', newVal: 0, oldVal: ded80G, note: '50% / 100% deductible' },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Settings Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="space-y-1">
-          <h3 className="text-sm font-bold text-slate-800">Tax Regime Comparison & Planner</h3>
-          <p className="text-xs text-slate-500">Compare New vs. Old Regimes for FY 2024-25 and FY 2023-24</p>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4">
+        <div>
+          <h3 className="text-sm font-bold text-slate-800">Income Tax Calculator & Regime Planner</h3>
+          <p className="text-xs text-slate-500">Compare New vs Old Regime · FY 2023-24, 2024-25, 2025-26</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex rounded-lg bg-slate-100 p-1">
-            <button
-              onClick={() => setFiscalYear('2024-25')}
-              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
-                fiscalYear === '2024-25' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
-              }`}
-            >
-              FY 2024-25 (Revised)
+        <div className="flex rounded-lg bg-slate-100 p-1">
+          {(['2025-26', '2024-25', '2023-24'] as FiscalYear[]).map(fy => (
+            <button key={fy} onClick={() => setFiscalYear(fy)}
+              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${fiscalYear === fy ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}>
+              FY {fy}
             </button>
-            <button
-              onClick={() => setFiscalYear('2023-24')}
-              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
-                fiscalYear === '2023-24' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
-              }`}
-            >
-              FY 2023-24
-            </button>
-          </div>
+          ))}
         </div>
       </div>
+
+      {fiscalYear === '2025-26' && (
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800 font-semibold">
+          🎉 <strong>Budget 2025 Update:</strong> Under the New Regime, income up to ₹12 Lakhs is <strong>effectively tax-free</strong> (Sec 87A rebate). New slab structure applies (0–4L: 0%, 4–8L: 5%, 8–12L: 10%, 12–16L: 15%, 16–20L: 20%, 20–24L: 25%, 24L+: 30%).
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
-        <button
-          onClick={() => setActiveTab('estimator')}
-          className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'estimator' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          ⚖️ Regime Estimator
-        </button>
-        <button
-          onClick={() => setActiveTab('deductions-planner')}
-          className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'deductions-planner' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          📝 Deductions Planner
-        </button>
-        <button
-          onClick={() => setActiveTab('advance-tax')}
-          className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'advance-tax' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          🏦 Advance Tax & SA
-        </button>
+        {[
+          { key: 'estimator', label: '⚖️ Regime Estimator' },
+          { key: 'deductions-planner', label: '📝 Deductions Planner' },
+          { key: 'advance-tax', label: '🏦 Advance Tax & SA' },
+        ].map(t => (
+          <button key={t.key} onClick={() => setActiveTab(t.key as TaxTab)}
+            className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${activeTab === t.key ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Estimator Tab */}
+      {/* ── ESTIMATOR TAB ── */}
       {activeTab === 'estimator' && (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Inputs Panel */}
+          {/* Inputs */}
           <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Gross Income Details</h4>
+            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Income Sources</h4>
+
+            {/* Salary */}
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <span>Annual Base Salary</span>
-                <span className="text-indigo-600 font-bold">₹ {grossIncome.toLocaleString()}</span>
+              <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Annual {isSalaried ? 'Salary' : 'Business'} Income</span>
+                <span className="text-indigo-600">{fmtK(grossIncome)}</span>
               </div>
-              <input
-                type="range"
-                min="100000"
-                max="5000000"
-                step="50000"
-                value={grossIncome}
-                onChange={(e) => setGrossIncome(Number(e.target.value))}
-                className="w-full mt-2 accent-indigo-600"
-              />
-              <input
-                type="number"
-                value={grossIncome}
-                onChange={(e) => setGrossIncome(Number(e.target.value))}
-                className="tv-input mt-2"
-              />
+              <input type="range" min="100000" max="10000000" step="50000" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input type="number" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1500000 (15 Lakhs)" />
             </div>
-            <div className="flex items-center justify-between">
+
+            <div className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2">
               <label className="text-xs font-semibold text-slate-700" htmlFor="salaried-toggle">Salaried Employee?</label>
-              <input
-                id="salaried-toggle"
-                type="checkbox"
-                checked={isSalaried}
-                onChange={(e) => setIsSalaried(e.target.checked)}
-                className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
-              />
+              <input id="salaried-toggle" type="checkbox" checked={isSalaried} onChange={e => setIsSalaried(e.target.checked)} className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="tv-label" htmlFor="other-income">Other Income (Rent, etc.)</label>
-                <input
-                  id="other-income"
-                  type="number"
-                  value={otherIncome}
-                  onChange={(e) => setOtherIncome(Number(e.target.value))}
-                  className="tv-input mt-1"
-                />
+                <label className="tv-label" htmlFor="other-income">Other Income (₹)</label>
+                <input id="other-income" type="number" value={otherIncome} onChange={e => setOtherIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Business, freelance" />
               </div>
               <div>
-                <label className="tv-label" htmlFor="interest-income">FD/Savings Interest</label>
-                <input
-                  id="interest-income"
-                  type="number"
-                  value={interestIncome}
-                  onChange={(e) => setInterestIncome(Number(e.target.value))}
-                  className="tv-input mt-1"
-                />
+                <label className="tv-label" htmlFor="interest-income">Interest Income (₹)</label>
+                <input id="interest-income" type="number" value={interestIncome} onChange={e => setInterestIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="FD, savings bank" />
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="rental-income">Gross Rental Income (₹)</label>
+                <input id="rental-income" type="number" value={rentalIncome} onChange={e => setRentalIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Annual rent received" />
+                <p className="text-[10px] text-slate-400 mt-0.5">30% standard deduction applied</p>
+              </div>
+              <div>
+                <label className="tv-label" htmlFor="stcg-income">STCG (Equity, ₹)</label>
+                <input id="stcg-income" type="number" value={stcgIncome} onChange={e => setStcgIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Short-term gains" />
+                <p className="text-[10px] text-slate-400 mt-0.5">Taxed at flat 20%</p>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="tv-label" htmlFor="ltcg-income">LTCG — Equity/MF (₹)</label>
+                <input id="ltcg-income" type="number" value={ltcgIncome} onChange={e => setLtcgIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Long-term gains (₹1.25L exempt)" />
+                <p className="text-[10px] text-slate-400 mt-0.5">First ₹1.25L exempt; balance at 12.5%</p>
               </div>
             </div>
           </div>
 
           {/* Outputs */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5">
+            {/* Summary Cards */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
                 <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">New Regime Net Tax</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {taxResults.finalTaxNew.toLocaleString()}</span>
+                  <span className="text-3xl font-black text-indigo-700">{fmtIN(taxResults.finalTaxNew)}</span>
                 </div>
-                <div className="mt-3 text-[11px] text-slate-500 leading-normal font-mono">
-                  Base: ₹{taxResults.baseTaxNew.toLocaleString()} | Cess: ₹{Math.round(taxResults.cessNew).toLocaleString()}
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-indigo-100/50 pt-3">
+                  <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700">{fmtK(taxResults.taxableNew)}</span></div>
+                  <div><span className="block">Effective Rate</span><span className="font-bold text-indigo-700">{taxResults.effectiveRateNew.toFixed(1)}%</span></div>
+                  <div><span className="block">Cess (4%)</span><span className="font-bold text-slate-700">{fmtIN(taxResults.cessNew)}</span></div>
+                  {taxResults.rebateNew > 0 && <div><span className="block text-emerald-600">87A Rebate</span><span className="font-bold text-emerald-600">−{fmtIN(taxResults.rebateNew)}</span></div>}
+                  {taxResults.capitalGainsTax > 0 && <div className="col-span-2"><span className="block">Capital Gains Tax</span><span className="font-bold text-orange-600">{fmtIN(taxResults.capitalGainsTax)}</span></div>}
                 </div>
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
                 <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Old Regime Net Tax</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {taxResults.finalTaxOld.toLocaleString()}</span>
+                  <span className="text-3xl font-black text-violet-700">{fmtIN(taxResults.finalTaxOld)}</span>
                 </div>
-                <div className="mt-3 text-[11px] text-slate-500 leading-normal font-mono">
-                  Base: ₹{taxResults.baseTaxOld.toLocaleString()} | Cess: ₹{Math.round(taxResults.cessOld).toLocaleString()}
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-violet-100/50 pt-3">
+                  <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700">{fmtK(taxResults.taxableOld)}</span></div>
+                  <div><span className="block">Effective Rate</span><span className="font-bold text-violet-700">{taxResults.effectiveRateOld.toFixed(1)}%</span></div>
+                  <div><span className="block">Cess (4%)</span><span className="font-bold text-slate-700">{fmtIN(taxResults.cessOld)}</span></div>
+                  <div><span className="block">Total Deductions</span><span className="font-bold text-emerald-600">{fmtK(taxResults.totalDeductionsOld)}</span></div>
                 </div>
               </div>
             </div>
 
-            {/* Savings Notice Card */}
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-5 flex items-center justify-between">
+            {/* Recommendation */}
+            <div className={`rounded-2xl border p-5 flex items-center justify-between ${taxResults.finalTaxNew <= taxResults.finalTaxOld ? 'border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50' : 'border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50'}`}>
               <div className="space-y-1">
                 <div className="text-sm font-bold text-slate-800">
                   {taxResults.finalTaxNew < taxResults.finalTaxOld
-                    ? `Save ₹${(taxResults.finalTaxOld - taxResults.finalTaxNew).toLocaleString()} annually under the New Tax Regime!`
+                    ? `✅ New Regime saves ${fmtIN(taxResults.finalTaxOld - taxResults.finalTaxNew)} annually!`
                     : taxResults.finalTaxOld < taxResults.finalTaxNew
-                    ? `Save ₹${(taxResults.finalTaxNew - taxResults.finalTaxOld).toLocaleString()} annually under the Old Tax Regime!`
-                    : 'Tax is equal under both regimes.'}
+                      ? `✅ Old Regime saves ${fmtIN(taxResults.finalTaxNew - taxResults.finalTaxOld)} annually!`
+                      : '⚖️ Both regimes result in equal tax.'}
                 </div>
-                <p className="text-xs text-slate-500">Consider regime slab rules and deductions targets before final declaration.</p>
+                <p className="text-xs text-slate-500">Review deduction eligibility in the Deductions Planner tab for a refined estimate.</p>
               </div>
               <CopyBtn value={copyResultsText} />
             </div>
 
-            {/* Slab breakdowns comparison */}
+            {/* Slab breakdown */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">New Regime Slab breakdown</h5>
+                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">New Regime Slab Breakdown</h5>
                 <div className="space-y-1.5 font-mono text-[10px] text-slate-500">
                   {taxResults.slabsNew.map((s, idx) => (
                     <div key={idx} className="flex justify-between">
                       <span>{s.slab} ({s.rate}%)</span>
-                      <span className="font-semibold text-slate-700">₹ {Math.round(s.taxAmt).toLocaleString()}</span>
+                      <span className={`font-semibold ${s.taxAmt > 0 ? 'text-slate-700' : 'text-slate-400'}`}>{fmtIN(s.taxAmt)}</span>
                     </div>
                   ))}
+                  {taxResults.rebateNew > 0 && <div className="flex justify-between text-emerald-600"><span>87A Rebate</span><span>−{fmtIN(taxResults.rebateNew)}</span></div>}
+                  {taxResults.capitalGainsTax > 0 && (
+                    <>
+                      <div className="flex justify-between text-orange-600"><span>STCG (20%)</span><span>{fmtIN(taxResults.stcgTax)}</span></div>
+                      <div className="flex justify-between text-orange-600"><span>LTCG (12.5%)</span><span>{fmtIN(taxResults.ltcgTax)}</span></div>
+                    </>
+                  )}
                 </div>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">Old Regime Slab breakdown</h5>
+                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">Old Regime Slab Breakdown</h5>
                 <div className="space-y-1.5 font-mono text-[10px] text-slate-500">
                   {taxResults.slabsOld.map((s, idx) => (
                     <div key={idx} className="flex justify-between">
                       <span>{s.slab} ({s.rate}%)</span>
-                      <span className="font-semibold text-slate-700">₹ {Math.round(s.taxAmt).toLocaleString()}</span>
+                      <span className={`font-semibold ${s.taxAmt > 0 ? 'text-slate-700' : 'text-slate-400'}`}>{fmtIN(s.taxAmt)}</span>
                     </div>
                   ))}
+                  {taxResults.rebateOld > 0 && <div className="flex justify-between text-emerald-600"><span>87A Rebate</span><span>−{fmtIN(taxResults.rebateOld)}</span></div>}
+                  {taxResults.capitalGainsTax > 0 && (
+                    <>
+                      <div className="flex justify-between text-orange-600"><span>STCG (20%)</span><span>{fmtIN(taxResults.stcgTax)}</span></div>
+                      <div className="flex justify-between text-orange-600"><span>LTCG (12.5%)</span><span>{fmtIN(taxResults.ltcgTax)}</span></div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -471,171 +459,182 @@ export default function AdvancedTaxCalculator() {
         </div>
       )}
 
-      {/* Deductions Planner Tab */}
+      {/* ── DEDUCTIONS PLANNER TAB ── */}
       {activeTab === 'deductions-planner' && (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Deductions Inputs */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Deductions Portfolio (Old Regime)</h4>
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <span>Section 80C (PPF, ELSS, EPF)</span>
-                <span className="text-indigo-600 font-bold">₹ {ded80C.toLocaleString()} / Max 1.5L</span>
+          <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Deduction Portfolio (Old Regime)</h4>
+
+            {[
+              { label: 'Section 80C — PPF, ELSS, EPF, LIC', value: ded80C, onChange: setDed80C, max: 150000, note: 'Max ₹1.5L' },
+              { label: 'Section 80D — Health Insurance Premiums', value: ded80D, onChange: setDed80D, max: 100000, note: 'Max ₹1L (self + parents)' },
+              { label: 'Section 80CCD(1B) — NPS Contribution', value: dedNps, onChange: setDedNps, max: 50000, note: 'Max ₹50k' },
+              { label: 'Section 24(b) — Home Loan Interest', value: homeLoanInterest, onChange: setHomeLoanInterest, max: 200000, note: 'Max ₹2L (self-occupied)' },
+              { label: 'HRA Exemption', value: hraExemption, onChange: setHraExemption, max: 300000, note: 'Actual exempt portion' },
+              { label: 'LTA Exemption', value: ltaExemption, onChange: setLtaExemption, max: 100000, note: 'Actual exempt portion' },
+              { label: 'Section 80TTA — Savings Account Interest', value: ded80TTA, onChange: setDed80TTA, max: 10000, note: 'Max ₹10k' },
+              { label: 'Section 80E — Education Loan Interest', value: ded80E, onChange: setDed80E, max: 500000, note: 'No upper limit (actual interest)' },
+              { label: 'Section 80G — Donations', value: ded80G, onChange: setDed80G, max: 200000, note: '50% or 100% deductible' },
+            ].map(({ label, value, onChange, max, note }) => (
+              <div key={label}>
+                <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                  <span className="leading-tight">{label}</span>
+                  <span className="text-indigo-600 whitespace-nowrap ml-2">{fmtIN(Math.min(value, max))}</span>
+                </div>
+                <input type="range" min="0" max={max} step={max >= 100000 ? 5000 : 1000} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-indigo-600" />
+                <input type="number" value={value} onChange={e => onChange(Number(e.target.value))} className="tv-input mt-1" placeholder={`Enter amount (${note})`} />
+                <p className="text-[10px] text-slate-400 mt-0.5">{note}</p>
               </div>
-              <input
-                type="range"
-                min="0"
-                max="150000"
-                step="5000"
-                value={ded80C}
-                onChange={(e) => setDed80C(Number(e.target.value))}
-                className="w-full mt-2 accent-indigo-600"
-              />
-            </div>
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <span>Section 80D (Health Premium)</span>
-                <span className="text-indigo-600 font-bold">₹ {ded80D.toLocaleString()} / Max 1L</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="100000"
-                step="5000"
-                value={ded80D}
-                onChange={(e) => setDed80D(Number(e.target.value))}
-                className="w-full mt-2 accent-indigo-600"
-              />
-            </div>
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <span>Section 80CCD(1B) (NPS)</span>
-                <span className="text-indigo-600 font-bold">₹ {dedNps.toLocaleString()} / Max 50k</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="50000"
-                step="5000"
-                value={dedNps}
-                onChange={(e) => setDedNps(Number(e.target.value))}
-                className="w-full mt-2 accent-indigo-600"
-              />
-            </div>
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <span>Section 24(b) (Home Loan Interest)</span>
-                <span className="text-indigo-600 font-bold">₹ {homeLoanInterest.toLocaleString()} / Max 2L</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="200000"
-                step="10000"
-                value={homeLoanInterest}
-                onChange={(e) => setHomeLoanInterest(Number(e.target.value))}
-                className="w-full mt-2 accent-indigo-600"
-              />
-            </div>
+            ))}
           </div>
 
-          {/* Impact summary */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
               <h4 className="text-sm font-bold text-slate-800">Deductions Summary</h4>
-              <div className="flex justify-between text-xs border-b border-slate-100 pb-2">
-                <span className="text-slate-500">Total Declared Deductions:</span>
-                <span className="font-bold text-slate-850">₹ {taxResults.deductionsSumOld.toLocaleString()}</span>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                      <th className="pb-2 text-left">Deduction</th>
+                      <th className="pb-2 text-right">New Regime</th>
+                      <th className="pb-2 text-right">Old Regime</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50 text-[11px] text-slate-600">
+                    {deductionRows.filter(r => r.oldVal > 0 || r.newVal > 0).map((row, i) => (
+                      <tr key={i}>
+                        <td className="py-2 font-sans">{row.label}</td>
+                        <td className="py-2 text-right text-slate-400">{row.newVal > 0 ? fmtIN(row.newVal) : '—'}</td>
+                        <td className="py-2 text-right font-bold text-emerald-600">{row.oldVal > 0 ? fmtIN(row.oldVal) : '—'}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-slate-50 font-bold">
+                      <td className="py-2.5 font-sans text-slate-800">Total Deductions</td>
+                      <td className="py-2.5 text-right text-indigo-700">{fmtIN(taxResults.totalDeductionsNew)}</td>
+                      <td className="py-2.5 text-right text-emerald-700">{fmtIN(taxResults.totalDeductionsOld)}</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              <div className="flex justify-between text-xs border-b border-slate-100 pb-2">
-                <span className="text-slate-500">Taxable income (Old Regime):</span>
-                <span className="font-bold text-slate-850">₹ {taxResults.taxableOld.toLocaleString()}</span>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <h4 className="text-sm font-bold text-slate-800">Tax After Deductions</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center rounded-xl bg-indigo-50 border border-indigo-100 p-4">
+                  <div className="text-[10px] font-bold text-indigo-500 uppercase">New Regime</div>
+                  <div className="text-2xl font-black text-indigo-700 mt-1">{fmtK(taxResults.finalTaxNew)}</div>
+                  <div className="text-[10px] text-slate-500 mt-1">{taxResults.effectiveRateNew.toFixed(1)}% effective</div>
+                </div>
+                <div className="text-center rounded-xl bg-violet-50 border border-violet-100 p-4">
+                  <div className="text-[10px] font-bold text-violet-500 uppercase">Old Regime</div>
+                  <div className="text-2xl font-black text-violet-700 mt-1">{fmtK(taxResults.finalTaxOld)}</div>
+                  <div className="text-[10px] text-slate-500 mt-1">{taxResults.effectiveRateOld.toFixed(1)}% effective</div>
+                </div>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100 text-[11px] text-slate-500 leading-relaxed">
-                💡 <strong>Regime Comparison</strong>: Under the New regime, all deductions (except standard deduction) are bypassed to provide lower baseline rates. Check if your Old regime investments save more tax than the New regime standard discounts.
+              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100 text-[11px] text-slate-600 leading-relaxed">
+                💡 <strong>Regime Insight:</strong> The Old Regime is beneficial when total deductions exceed the New Regime standard deduction gap. For most salaried employees with significant 80C investments and home loan interest, the crossover point typically falls around ₹4–5L in total deductions.
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Advance Tax Tab */}
+      {/* ── ADVANCE TAX TAB ── */}
       {activeTab === 'advance-tax' && (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Settings / TDS Input */}
           <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
             <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">TDS & Taxes Paid</h4>
             <div>
-              <label className="tv-label" htmlFor="tds-paid">Total TDS Subtracted (by Employer / Clients)</label>
-              <input
-                id="tds-paid"
-                type="number"
-                value={tdsPaid}
-                onChange={(e) => setTdsPaid(Number(e.target.value))}
-                className="tv-input mt-1"
-                placeholder="Enter TDS amount"
-              />
+              <label className="tv-label" htmlFor="tds-paid">TDS Deducted (by Employer / Banks / Clients)</label>
+              <input id="tds-paid" type="number" value={tdsPaid} onChange={e => setTdsPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total TDS for the year" />
+              <p className="text-[10px] text-slate-400 mt-1">Check your Form 26AS or AIS on the Income Tax portal</p>
             </div>
             <div>
               <label className="tv-label" htmlFor="adv-tax-paid">Advance Tax Already Deposited</label>
-              <input
-                id="adv-tax-paid"
-                type="number"
-                value={advanceTaxPaid}
-                onChange={(e) => setAdvanceTaxPaid(Number(e.target.value))}
-                className="tv-input mt-1"
-                placeholder="Enter Advance Tax paid"
-              />
+              <input id="adv-tax-paid" type="number" value={advanceTaxPaid} onChange={e => setAdvanceTaxPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total advance tax paid so far" />
+            </div>
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-600 leading-relaxed">
+              ℹ️ Advance tax is required if net tax liability (Tax − TDS) exceeds <strong>₹10,000</strong>. Missing installments attract interest under <strong>Sec 234B (1% p.m.)</strong> and <strong>Sec 234C (1% p.m.)</strong>.
             </div>
           </div>
 
-          {/* Payouts Table */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-              <h4 className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Self-Assessment Liability</h4>
+          <div className="lg:col-span-7 space-y-5">
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+              <h4 className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Self-Assessment / Refund Status</h4>
               <div className="mt-2 text-2xl font-black text-indigo-700">
                 {taxResults.saTaxOwed > 0
-                  ? `₹ ${taxResults.saTaxOwed.toLocaleString()} Owed`
+                  ? `${fmtIN(taxResults.saTaxOwed)} Tax Owed`
                   : taxResults.refundOwed > 0
-                  ? `₹ ${taxResults.refundOwed.toLocaleString()} Refundable!`
-                  : 'Nil Outstanding'}
+                    ? `${fmtIN(taxResults.refundOwed)} Refundable!`
+                    : 'Nil Outstanding'}
               </div>
-              <p className="text-[11px] text-slate-500 mt-2 font-semibold">
-                * Based on New Regime total tax of ₹{taxResults.finalTaxNew.toLocaleString()}
-              </p>
+              <div className="mt-4 grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 text-[11px] text-slate-500">
+                <div><span className="block font-sans">Total Tax (New)</span><span className="font-bold text-slate-800">{fmtIN(taxResults.finalTaxNew)}</span></div>
+                <div><span className="block font-sans">TDS Paid</span><span className="font-bold text-slate-800">{fmtIN(tdsPaid)}</span></div>
+                <div><span className="block font-sans">Adv Tax Paid</span><span className="font-bold text-slate-800">{fmtIN(advanceTaxPaid)}</span></div>
+              </div>
             </div>
 
             {taxResults.isAdvanceTaxApplicable && (
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Advance Tax Installment Schedule</h4>
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Advance Tax Installment Schedule (FY {fiscalYear})</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase">
+                      <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
                         <th className="pb-2">Due Date</th>
-                        <th className="pb-2 text-right">Cumulative %</th>
-                        <th className="pb-2 text-right">Required Amount</th>
+                        <th className="pb-2 text-right">% of Liability</th>
+                        <th className="pb-2 text-right">Cumulative Amount</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-650">
+                    <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
                       {taxResults.installments.map((inst, idx) => (
-                        <tr key={idx}>
+                        <tr key={idx} className="hover:bg-slate-50">
                           <td className="py-2.5 font-sans text-slate-700">{inst.date}</td>
                           <td className="py-2.5 text-right">{inst.pct * 100}%</td>
-                          <td className="py-2.5 text-right font-bold text-indigo-700">₹ {inst.amt.toLocaleString()}</td>
+                          <td className="py-2.5 text-right font-bold text-indigo-700">{fmtIN(inst.amt)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
                 <div className="text-[10px] text-slate-400 mt-3 leading-relaxed">
-                  💡 Advance tax applies if net liability (Total Tax - TDS) exceeds ₹10,000. Interest under Sec 234B/C will accrue at 1% per month for missed targets.
+                  💡 The amounts shown are cumulative (e.g., September installment should bring total deposited to 45% of net liability). Shortfalls attract 1% monthly interest under Sec 234C.
                 </div>
+              </div>
+            )}
+
+            {!taxResults.isAdvanceTaxApplicable && (
+              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 text-center text-sm text-emerald-700">
+                ✅ Advance tax not required. Net tax liability after TDS is below ₹10,000.
               </div>
             )}
           </div>
         </div>
       )}
+
+      {/* Collapsible FAQ */}
+      <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm">
+        <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
+          <span>📖 Tax Concepts, HRA Calculation & FAQs</span>
+          <ChevronDown className="h-5 w-5 text-slate-500 transition-transform duration-300 group-open:rotate-180" />
+        </summary>
+        <div className="mt-6 border-t border-slate-100 pt-6 space-y-5 text-sm text-slate-600 leading-relaxed">
+          {[
+            { q: 'How is HRA exemption calculated?', a: 'HRA exemption = Minimum of: (a) Actual HRA received, (b) Rent paid − 10% of basic salary, (c) 50% of basic salary (metro cities) or 40% (non-metro). Enter the exempt portion in the Deductions Planner.' },
+            { q: 'What is Sec 87A rebate for FY 2025-26?', a: 'Under the New Regime, if total taxable income does not exceed ₹12 Lakhs, the full income tax liability is rebated (effectively nil tax). The standard deduction of ₹75,000 means salaried employees earning up to ₹12.75L/yr pay zero tax.' },
+            { q: 'When is the Old Regime better?', a: 'The Old Regime beats the New Regime when your total deductions (80C + 80D + HRA + home loan interest + NPS etc.) exceed approximately ₹4.25–5L for a ₹15L income. Always verify with actual numbers.' },
+            { q: 'How are capital gains taxed?', a: 'STCG on equity mutual funds/stocks (held < 1 year): 20% flat (w.e.f. Budget 2024). LTCG on equity (held > 1 year): 12.5% on gains exceeding ₹1.25L per year (exemption limit raised from ₹1L in Budget 2024).' },
+            { q: 'What is advance tax and when is it required?', a: 'If estimated income tax (minus TDS) exceeds ₹10,000 in a year, you must pay advance tax in installments: 15% by June 15, 45% by Sep 15, 75% by Dec 15, 100% by Mar 15. Failure attracts 1% monthly interest.' },
+          ].map((f, i) => (
+            <div key={i}>
+              <h5 className="font-semibold text-slate-700 text-xs">{f.q}</h5>
+              <p className="text-xs text-slate-500 mt-1">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

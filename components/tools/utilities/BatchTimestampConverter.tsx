@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { ResponsiveTable } from '@/components/tools/shared/ResponsiveGovernance';
 
 interface ParsedRow {
   line: number;
@@ -14,13 +15,13 @@ interface ParsedRow {
 
 function parseTimestamp(raw: string): { unix: number | null; iso: string | null; human: string | null; error: string | null } {
   const trimmed = raw.trim();
-  if (!trimmed) return { unix: null, iso: null, human: null, error: 'Empty line' };
+  if (!trimmed) return { unix: null, iso: null, human: null, error: 'Empty input line: Please enter a timestamp on this line.' };
   
   const n = Number(trimmed);
   if (!isNaN(n) && isFinite(n)) {
     const ms = n > 9_999_999_999 ? n : n * 1000; // auto-detect ms vs s
     const d = new Date(ms);
-    if (!isFinite(d.getTime())) return { unix: null, iso: null, human: null, error: 'Out of range' };
+    if (!isFinite(d.getTime())) return { unix: null, iso: null, human: null, error: 'Date out of range: The timestamp represents a date that is too large or too small for JavaScript Date objects.' };
     return {
       unix: Math.floor(ms / 1000),
       iso: d.toISOString(),
@@ -40,7 +41,7 @@ function parseTimestamp(raw: string): { unix: number | null; iso: string | null;
     };
   }
 
-  return { unix: null, iso: null, human: null, error: 'Invalid format (not a number or valid date string)' };
+  return { unix: null, iso: null, human: null, error: 'Unsupported layout: The input is not recognized as a Unix timestamp or a valid date string. Please verify formatting.' };
 }
 
 const SAMPLE = `1718578549
@@ -51,7 +52,7 @@ const SAMPLE = `1718578549
 1548979200`;
 
 export default function BatchTimestampConverter() {
-  const [input, setInput] = useState(SAMPLE);
+  const [input, setInput] = useState('');
   const [format, setFormat] = useState<'iso' | 'human'>('iso');
 
   const rows = useMemo<ParsedRow[]>(() => {
@@ -94,8 +95,8 @@ export default function BatchTimestampConverter() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           rows={6}
-          className="tv-input mt-3 font-mono text-sm"
-          placeholder={SAMPLE}
+          className="tv-textarea mt-3 font-mono text-sm"
+          placeholder={`Paste timestamps here (one per line). Examples:\n${SAMPLE}`}
           aria-label="Paste timestamps here"
         />
       </div>
@@ -124,24 +125,14 @@ export default function BatchTimestampConverter() {
             <CopyBtn value={copyAll} />
           </div>
           <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-100">
-            <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-slate-50">
-                <tr>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-500">#</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-500">Unix</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-500">{format === 'iso' ? 'ISO 8601' : 'Human Readable'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {validRows.map((row) => (
-                  <tr key={row.line} className="border-t border-slate-50 hover:bg-slate-50">
-                    <td className="px-3 py-2 text-slate-400">{row.line}</td>
-                    <td className="px-3 py-2 font-mono text-slate-600">{row.unix}</td>
-                    <td className="px-3 py-2 font-mono text-indigo-600">{format === 'iso' ? row.iso : row.human}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ResponsiveTable
+              headers={['#', 'Unix', format === 'iso' ? 'ISO 8601' : 'Human Readable']}
+              rows={validRows.map((row) => [
+                <span key="line" className="text-slate-400">{row.line}</span>,
+                <span key="unix" className="font-mono text-slate-600">{row.unix}</span>,
+                <span key="human" className="font-mono text-indigo-600">{format === 'iso' ? row.iso : row.human}</span>,
+              ])}
+            />
           </div>
         </div>
       )}

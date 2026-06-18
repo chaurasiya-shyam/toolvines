@@ -139,7 +139,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
       const bytes = await document.save();
       const safeName = sanitizeDownloadFilename(outputName, 'images-document.pdf');
-      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setPdfBlob(blob);
       triggerDownload(blob, safeName);
       setStatus(successStatus(`PDF created successfully: ${safeName}`));

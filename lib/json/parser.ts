@@ -18,8 +18,14 @@ function extractPosition(message: string) {
   };
 }
 
-export function parseJsonInput(input: string): JsonParseResult {
-  const trimmed = input.trim();
+export function parseJsonInput(input: string | undefined | null): JsonParseResult {
+  if (input === undefined || input === null) {
+    return {
+      ok: false,
+      error: 'Input is empty.',
+    };
+  }
+  const trimmed = String(input).trim();
   if (!trimmed) {
     return {
       ok: false,

@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import RegexTester from './RegexTester';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: RegexTester,
   toolId: 'regex-tester',
 });

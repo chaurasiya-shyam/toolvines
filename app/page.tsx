@@ -13,6 +13,7 @@ import {
 import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
+import { QuickAccessDashboard } from '@/components/QuickAccessDashboard';
 
 const featureIconMap = {
   zap: Zap,
@@ -24,14 +25,14 @@ const featureIconMap = {
 };
 
 export default function Home() {
-  const accessibleTools = tools.filter((tool) => isToolAccessible(tool));
+  const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
   const popularTools = [...accessibleTools]
     .sort((a, b) => {
       if ((b.featured ? 1 : 0) !== (a.featured ? 1 : 0)) {
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
       }
 
-      return b.reviews - a.reviews;
+      return a.name.localeCompare(b.name);
     })
     .slice(0, 8);
 
@@ -123,6 +124,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <QuickAccessDashboard />
 
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">

@@ -30,6 +30,7 @@ async function main() {
   const topLevelParams = generateTopLevelToolParams();
   const expectedTopLevelParamCount = new Set([
     ...accessibleTools.map((tool) => tool.id),
+    ...categories.map((category) => category.id),
     ...imageConverterAliasSlugs,
     ...toolIntentAliasSlugs,
   ]).size;

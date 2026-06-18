@@ -8,6 +8,8 @@ import { getSiteUrl } from '@/lib/site-url'
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
+import { ToastProvider } from '@/components/ui/ToastProvider'
+import ShortcutListener from '@/components/tools/shared/ShortcutListener'
 import './globals.css'
 
 const bodyFont = Manrope({ variable: '--font-body', subsets: ['latin'] })
@@ -162,11 +164,22 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }} />
-        <NavigationProgressProvider>
-          <Navbar />
-          {children}
-          <Footer />
-        </NavigationProgressProvider>
+        <ToastProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
+          >
+            Skip to Main Content
+          </a>
+          <ShortcutListener />
+          <NavigationProgressProvider>
+            <Navbar />
+            <main id="main-content" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+            <Footer />
+          </NavigationProgressProvider>
+        </ToastProvider>
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>
             <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />

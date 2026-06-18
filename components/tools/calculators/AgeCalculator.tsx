@@ -12,7 +12,7 @@ export default function AgeCalculator() {
       return '';
     }
     if (dob > targetDate) {
-      return 'Calculation date must be on or after date of birth.';
+      return 'Invalid date order: The calculation date is set before the date of birth. Please choose a calculation date that is equal to or after the date of birth.';
     }
     return '';
   }, [dob, targetDate]);

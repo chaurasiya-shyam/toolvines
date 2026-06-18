@@ -7,6 +7,7 @@ const DemoMinifier = dynamic(() => import('@/components/tools/developer/DemoMini
 const DemoFormatter = dynamic(() => import('@/components/tools/developer/DemoFormatter'));
 const DeveloperToolsEngine = dynamic(() => import('@/components/tools/developer/DeveloperToolsEngine'));
 const EncodingSecurityEngine = dynamic(() => import('@/components/tools/developer/EncodingSecurityEngine'));
+const Base64EncoderDecoder = dynamic(() => import('@/components/tools/developer/Base64EncoderDecoder'));
 const CssUiEngine = dynamic(() => import('@/components/tools/developer/CssUiEngine'));
 
 export const developerToolRenderers: ToolRendererMap = {
@@ -53,7 +54,7 @@ export const developerToolRenderers: ToolRendererMap = {
   'url-encoder': () => <UrlEncoder />,
   'demo-minifier': ({ tool }) => <DemoMinifier tool={tool} />,
   'demo-formatter': ({ tool }) => <DemoFormatter tool={tool} />,
-  'base64-encoder-decoder': (props) => <EncodingSecurityEngine {...props} />,
+  'base64-encoder-decoder': () => <Base64EncoderDecoder />,
   'hash-generator': (props) => <EncodingSecurityEngine {...props} />,
   'sha256-generator': (props) => <EncodingSecurityEngine {...props} />,
   'md5-generator': (props) => <EncodingSecurityEngine {...props} />,

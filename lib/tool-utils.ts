@@ -20,16 +20,98 @@ export function formatPercentChange(nextValue: number, previousValue: number): s
   return `${percent > 0 ? '+' : ''}${percent.toFixed(1)}%`;
 }
 
-export function triggerDownload(blob: Blob, filename: string) {
-  if (!(blob instanceof Blob) || blob.size <= 0) {
-    throw new Error('Download data is empty. Please try again.');
+import { toast } from '@/lib/toast';
+
+const MIME_MAP: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/webp': 'webp',
+  'application/zip': 'zip',
+  'text/csv': 'csv',
+  'text/plain': 'txt',
+  'application/json': 'json',
+  'text/xml': 'xml',
+  'application/xml': 'xml',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+};
+
+const exportedNames = new Set<string>();
+
+function resolveDuplicateFilename(filename: string): string {
+  if (!exportedNames.has(filename)) {
+    exportedNames.add(filename);
+    return filename;
   }
 
-  const safeName = sanitizeDownloadFilename(filename, 'download.bin');
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = safeName;
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const dotIndex = filename.lastIndexOf('.');
+  const base = dotIndex === -1 ? filename : filename.slice(0, dotIndex);
+  const ext = dotIndex === -1 ? '' : filename.slice(dotIndex);
+
+  let counter = 1;
+  let nextName = `${base}_${counter}${ext}`;
+  while (exportedNames.has(nextName)) {
+    counter++;
+    nextName = `${base}_${counter}${ext}`;
+  }
+  exportedNames.add(nextName);
+  return nextName;
+}
+
+export interface ExportOutputFileOptions {
+  blob: Blob;
+  filename: string;
+  mimeType?: string;
+  category?: string;
+  onRetry?: () => void;
+}
+
+export function exportOutputFile(options: ExportOutputFileOptions) {
+  const { blob, filename, mimeType, onRetry } = options;
+
+  if (!(blob instanceof Blob) || blob.size <= 0) {
+    const errorMsg = 'Download payload is empty.';
+    toast.error(errorMsg);
+    if (onRetry) {
+      toast.warning('Click download to retry processing.');
+    }
+    throw new Error(errorMsg);
+  }
+
+  let safeName = sanitizeDownloadFilename(filename, 'download.bin');
+
+  if (mimeType) {
+    const expectedExt = MIME_MAP[mimeType.toLowerCase()];
+    if (expectedExt) {
+      const dotIndex = safeName.lastIndexOf('.');
+      const currentExt = dotIndex === -1 ? '' : safeName.slice(dotIndex + 1).toLowerCase();
+      if (currentExt !== expectedExt) {
+        safeName = `${safeName}.${expectedExt}`;
+      }
+    }
+  }
+
+  const finalName = resolveDuplicateFilename(safeName);
+
+  try {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = finalName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+    toast.success(`Successfully exported: ${finalName}`);
+  } catch (err: any) {
+    const errorMsg = `Export failed: ${err.message || 'Unknown error'}`;
+    toast.error(errorMsg);
+    throw err;
+  }
+}
+
+export function triggerDownload(blob: Blob, filename: string) {
+  exportOutputFile({ blob, filename });
 }

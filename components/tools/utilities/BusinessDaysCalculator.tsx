@@ -84,11 +84,22 @@ export default function BusinessDaysCalculator() {
   const calculate = useCallback(async () => {
     setError('');
     setResult(null);
-    if (!startDate || !endDate) return;
+    if (!startDate) {
+      setError('Start date required: The start date field is empty. Please select a valid start date using the calendar input.');
+      return;
+    }
+    if (!endDate) {
+      setError('End date required: The end date field is empty. Please select a valid end date using the calendar input.');
+      return;
+    }
     const s = new Date(startDate + 'T00:00:00');
     const e = new Date(endDate + 'T00:00:00');
-    if (!isFinite(s.getTime()) || !isFinite(e.getTime()) || s > e) {
-      setError('End date must be after start date.');
+    if (!isFinite(s.getTime()) || !isFinite(e.getTime())) {
+      setError('Invalid date formatting: The entered dates are not recognized. Please check standard date inputs.');
+      return;
+    }
+    if (s > e) {
+      setError('Invalid date range: The selected end date occurs before the start date. Please choose an end date that is equal to or after the start date.');
       return;
     }
 

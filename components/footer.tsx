@@ -6,8 +6,8 @@ import { categories, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 
 export function Footer() {
-  const popularTools = [...tools.filter((tool) => isToolAccessible(tool))]
-    .sort((a, b) => b.reviews - a.reviews)
+  const popularTools = [...tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools')]
+    .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, 5);
 
   const topCategories = categories;
@@ -49,7 +49,7 @@ export function Footer() {
                 <p className="text-lg font-bold text-slate-900">
                   ToolVines
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Productivity Tools for Modern Workflows
                 </p>
               </div>
@@ -61,7 +61,7 @@ export function Footer() {
               Built for performance, clarity, and trust.
             </p>
 
-            <p className="mt-3 max-w-md text-xs leading-6 text-slate-500">
+            <p className="mt-3 max-w-md text-xs leading-6 text-slate-600">
               Developed and maintained by the ToolVines Team.
             </p>
           </div>
@@ -154,7 +154,7 @@ export function Footer() {
                 © 2026 ToolVines. All rights reserved.
               </p>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-600">
                 Fast, reliable, privacy-first tools for everyday work.
               </p>
             </div>
@@ -190,7 +190,7 @@ export function Footer() {
                 </Link>
               </div>
 
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-600">
                 Questions, feedback, bug reports, or feature requests?
               </div>
 
@@ -201,7 +201,7 @@ export function Footer() {
                 Contact Support
               </a>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 Usually responds within 24–48 hours.
               </p>
             </div>

@@ -67,14 +67,34 @@ HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
   fillText: vi.fn(),
 });
 
-// Mock Next.js dynamic loading so it renders synchronously
+// Mock Next.js dynamic loading so it renders synchronously/resolves correctly in tests
 vi.mock('next/dynamic', () => {
   return {
-    default: (fn: any) => {
-      // Resolve the dynamic component immediately if possible
+    default: (loader: any) => {
+      let resolvedComponent: any = null;
+
+      loader().then((module: any) => {
+        resolvedComponent = module.default;
+      }).catch(() => {});
+
       const LazyComponent = (props: any) => {
-        return null;
+        const [Component, setComponent] = React.useState(() => resolvedComponent);
+
+        React.useEffect(() => {
+          if (!Component) {
+            loader().then((module: any) => {
+              setComponent(() => module.default);
+            });
+          }
+        }, [Component]);
+
+        if (!Component) {
+          return null;
+        }
+
+        return <Component {...props} />;
       };
+
       return LazyComponent;
     },
   };

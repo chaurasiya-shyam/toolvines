@@ -8,7 +8,7 @@ export type JsonValidation = {
   suggestions: string[];
 };
 
-export function validateJsonInput(input: string): JsonValidation {
+export function validateJsonInput(input: string | undefined | null): JsonValidation {
   const parsed = parseJsonInput(input);
 
   if (parsed.ok) {

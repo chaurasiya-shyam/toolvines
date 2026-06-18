@@ -177,6 +177,7 @@ export default function WorldClock() {
   const [searchQuery, setSearchQuery] = useState('');
   const [use12Hour, setUse12Hour] = useState(true);
   const [showAddMenu, setShowAddMenu] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   // Set interval timer
   useEffect(() => {
@@ -218,6 +219,7 @@ export default function WorldClock() {
     if (cities.some((c) => c.tz === tz)) {
       setSearchQuery('');
       setShowAddMenu(false);
+      setActiveIndex(-1);
       return;
     }
     const name = tz.split('/').pop()?.replace(/_/g, ' ') || tz;
@@ -226,6 +228,7 @@ export default function WorldClock() {
     saveCities(updated);
     setSearchQuery('');
     setShowAddMenu(false);
+    setActiveIndex(-1);
   };
 
   const handleRemoveCity = (tz: string) => {
@@ -287,15 +290,40 @@ export default function WorldClock() {
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setShowAddMenu(true);
+                setActiveIndex(-1);
               }}
               onFocus={() => setShowAddMenu(true)}
+              onKeyDown={(e) => {
+                if (!showAddMenu || filteredTimezones.length === 0) return;
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setActiveIndex((prev) => (prev + 1) % filteredTimezones.length);
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setActiveIndex((prev) => (prev - 1 + filteredTimezones.length) % filteredTimezones.length);
+                } else if (e.key === 'Enter') {
+                  if (activeIndex >= 0 && activeIndex < filteredTimezones.length) {
+                    e.preventDefault();
+                    handleAddCity(filteredTimezones[activeIndex]);
+                  }
+                } else if (e.key === 'Escape') {
+                  setShowAddMenu(false);
+                  setActiveIndex(-1);
+                }
+              }}
               className="tv-input flex-1"
+              role="combobox"
+              aria-expanded={showAddMenu && filteredTimezones.length > 0}
+              aria-autocomplete="list"
+              aria-controls="timezone-listbox"
+              aria-activedescendant={activeIndex >= 0 ? `timezone-option-${activeIndex}` : undefined}
             />
             {searchQuery && (
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setShowAddMenu(false);
+                  setActiveIndex(-1);
                 }}
                 className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
               >
@@ -306,13 +334,25 @@ export default function WorldClock() {
 
           {/* Autocomplete Dropdown */}
           {showAddMenu && filteredTimezones.length > 0 && (
-            <div className="absolute left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
-              {filteredTimezones.map((tz) => (
+            <div
+              id="timezone-listbox"
+              role="listbox"
+              aria-label="Timezone suggestions"
+              className="absolute left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+            >
+              {filteredTimezones.map((tz, index) => (
                 <button
                   key={tz}
+                  id={`timezone-option-${index}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
                   type="button"
                   onClick={() => handleAddCity(tz)}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                  className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors focus:bg-indigo-50 focus:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                    index === activeIndex
+                      ? 'bg-indigo-50 text-indigo-600 ring-2 ring-indigo-500'
+                      : 'hover:bg-indigo-50 hover:text-indigo-600'
+                  }`}
                 >
                   <span className="font-mono">{tz}</span>
                   <span className="text-xs text-slate-400">{getFlagAndRegion(tz).flag} Add</span>

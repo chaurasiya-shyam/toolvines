@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isToolAccessible } from '@/lib/catalog/availability';
-import { getToolById, tools } from '@/lib/catalog';
+import { getToolById, tools, categories } from '@/lib/catalog';
 import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
 import { getToolIntentAlias, toolIntentAliasSlugs } from '@/lib/catalog/tool-intent-aliases';
-import { buildIntentRouteMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
+import { buildIntentRouteMetadata, buildNotFoundMetadata, buildCategoryMetadata } from '@/lib/seo/metadata';
 
 interface TopLevelToolPageProps {
   params: Promise<{ toolId: string }>;
@@ -24,6 +24,11 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
       routePath: `/${tool.id}`,
       canonicalPath: `/tools/${tool.id}`,
     });
+  }
+
+  const category = categories.find((c) => c.id === toolId);
+  if (category) {
+    return buildCategoryMetadata(category, category.description);
   }
 
   const alias = getImageConverterAliasConfig(toolId);
@@ -84,6 +89,11 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
     permanentRedirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
   }
 
+  const category = categories.find((c) => c.id === toolId);
+  if (category) {
+    permanentRedirect(`/categories/${category.id}`);
+  }
+
   const alias = getImageConverterAliasConfig(toolId);
   if (alias) {
     const query = new URLSearchParams();
@@ -141,6 +151,7 @@ export function generateStaticParams() {
 
   for (const toolId of [
     ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => tool.id),
+    ...categories.map((c) => c.id),
     ...imageConverterAliasSlugs,
     ...toolIntentAliasSlugs,
   ]) {

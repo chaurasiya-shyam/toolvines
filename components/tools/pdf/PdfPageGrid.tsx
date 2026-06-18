@@ -1,0 +1,460 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { RotateCw, Trash2, Undo2, Eye } from 'lucide-react';
+
+export interface GridPageItem {
+  id: string;
+  file: File;
+  pageIndex: number; // 0-based index of page in the specific file
+  label: string;     // e.g. "Doc A - Page 1"
+}
+
+interface PdfPageGridProps {
+  // Single-file mode
+  file?: File | null;
+  pageCount?: number;
+  pageOrder?: number[]; // indices 0-based
+  onPageOrderChange?: (newOrder: number[]) => void;
+
+  // Multi-file mode
+  pages?: GridPageItem[];
+  onPagesReorder?: (newPages: GridPageItem[]) => void;
+
+  // Selection Checkboxes
+  selectable?: boolean;
+  selectedPages?: Set<number>; // indices 0-based in the array
+  onSelectionChange?: (selected: Set<number>) => void;
+  // Page Deletion Overlays
+  deletable?: boolean;
+  deletedPages?: Set<number>; // indices 0-based in the array
+  onDeletedChange?: (deleted: Set<number>) => void;
+  // Live Rotatable Indicator controls
+  rotatable?: boolean;
+  rotations?: Record<number, number>; // index -> degrees (0, 90, 180, 270)
+  onRotationChange?: (rotations: Record<number, number>) => void;
+}
+
+const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
+const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function loadPdfJs() {
+  if (typeof window === 'undefined') return null;
+  if ((window as any).pdfjsLib) {
+    return (window as any).pdfjsLib;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = PDF_JS_SRC;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
+    document.head.appendChild(script);
+  });
+
+  const pdfjs = (window as any).pdfjsLib;
+  if (!pdfjs) {
+    throw new Error('Could not initialize PDF rendering engine.');
+  }
+
+  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
+  return pdfjs;
+}
+
+function PdfPageThumbnail({
+  doc,
+  pageNumber,
+  rotation = 0,
+}: {
+  doc: any;
+  pageNumber: number;
+  rotation?: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [rendered, setRendered] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !rendered && doc) {
+          observer.disconnect();
+          renderThumbnail();
+        }
+      },
+      { rootMargin: '100px' }
+    );
+
+    if (canvasRef.current) {
+      observer.observe(canvasRef.current);
+    }
+
+    async function renderThumbnail() {
+      try {
+        const page = await doc.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 0.3 });
+        const canvas = canvasRef.current;
+        if (!canvas || !active) return;
+
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        setRendered(true);
+      } catch (err) {
+        console.error('Thumbnail render error:', err);
+      }
+    }
+
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [doc, pageNumber, rendered]);
+
+  return (
+    <div className="relative overflow-hidden rounded-lg bg-slate-100 flex items-center justify-center border border-slate-200 aspect-[3/4] w-full p-2">
+      <canvas
+        ref={canvasRef}
+        className="max-h-full max-w-full transition-transform duration-200 shadow-sm"
+        style={{ transform: `rotate(${rotation}deg)` }}
+      />
+      {!rendered && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="h-5 w-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function PdfPageGrid({
+  file,
+  pageCount = 0,
+  pageOrder,
+  onPageOrderChange,
+  pages,
+  onPagesReorder,
+  selectable = false,
+  selectedPages,
+  onSelectionChange,
+  deletable = false,
+  deletedPages,
+  onDeletedChange,
+  rotatable = false,
+  rotations,
+  onRotationChange,
+}: PdfPageGridProps) {
+  // Cache of PDF.js documents mapped by File
+  const [docsCache, setDocsCache] = useState<Map<File, any>>(new Map());
+  const [loading, setLoading] = useState(true);
+  const dragItem = useRef<number | null>(null);
+  const dragOverItem = useRef<number | null>(null);
+  const [previewItem, setPreviewItem] = useState<{ file: File; pageIndex: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadDocs() {
+      setLoading(true);
+      const filesToLoad: File[] = [];
+      if (pages) {
+        pages.forEach((p) => {
+          if (!filesToLoad.includes(p.file)) {
+            filesToLoad.push(p.file);
+          }
+        });
+      } else if (file) {
+        filesToLoad.push(file);
+      }
+
+      const nextCache = new Map(docsCache);
+      let updated = false;
+
+      for (const f of filesToLoad) {
+        if (!nextCache.has(f)) {
+          try {
+            const pdfjs = await loadPdfJs();
+            if (!pdfjs) continue;
+            const arrayBuffer = await f.arrayBuffer();
+            const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+            nextCache.set(f, pdfDoc);
+            updated = true;
+          } catch (err) {
+            console.error('Failed to load PDF doc for thumbnails:', f.name, err);
+          }
+        }
+      }
+
+      if (active) {
+        if (updated) {
+          setDocsCache(nextCache);
+        }
+        setLoading(false);
+      }
+    }
+    loadDocs();
+    return () => {
+      active = false;
+    };
+  }, [file, pages]);
+
+  const isMultiFileMode = Boolean(pages);
+  const itemsCount = isMultiFileMode ? pages!.length : pageCount;
+  const indices = !isMultiFileMode ? (pageOrder || Array.from({ length: pageCount }, (_, i) => i)) : [];
+
+  // Drag & Drop Sorting handlers
+  function dragStart(index: number) {
+    dragItem.current = index;
+  }
+
+  function dragEnter(index: number) {
+    dragOverItem.current = index;
+  }
+
+  function dragEnd() {
+    if (dragItem.current === null || dragOverItem.current === null) return;
+    if (dragItem.current !== dragOverItem.current) {
+      if (isMultiFileMode && pages && onPagesReorder) {
+        const nextPages = [...pages];
+        const [moved] = nextPages.splice(dragItem.current, 1);
+        nextPages.splice(dragOverItem.current, 0, moved);
+        onPagesReorder(nextPages);
+      } else if (!isMultiFileMode && onPageOrderChange) {
+        const nextOrder = [...indices];
+        const [moved] = nextOrder.splice(dragItem.current, 1);
+        nextOrder.splice(dragOverItem.current, 0, moved);
+        onPageOrderChange(nextOrder);
+      }
+    }
+    dragItem.current = null;
+    dragOverItem.current = null;
+  }
+
+  // Operation toggles
+  function toggleSelection(index: number) {
+    if (!selectable || !selectedPages) return;
+    const nextSelected = new Set(selectedPages);
+    if (nextSelected.has(index)) {
+      nextSelected.delete(index);
+    } else {
+      nextSelected.add(index);
+    }
+    onSelectionChange?.(nextSelected);
+  }
+
+  function toggleDeletion(index: number) {
+    if (!deletable || !deletedPages) return;
+    const nextDeleted = new Set(deletedPages);
+    if (nextDeleted.has(index)) {
+      nextDeleted.delete(index);
+    } else {
+      nextDeleted.add(index);
+    }
+    onDeletedChange?.(nextDeleted);
+  }
+
+  function rotatePage(index: number) {
+    if (!rotatable || !rotations) return;
+    const nextRotations = { ...rotations };
+    const current = nextRotations[index] || 0;
+    nextRotations[index] = (current + 90) % 360;
+    onRotationChange?.(nextRotations);
+  }
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 space-y-3 bg-slate-50 border border-slate-200 rounded-2xl">
+        <div className="h-8 w-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-semibold text-slate-500">Preparing document thumbnails...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 max-h-[60vh] overflow-y-auto p-2 border border-slate-100 rounded-2xl bg-slate-50/50">
+      {Array.from({ length: itemsCount }).map((_, index) => {
+        const itemIdx = isMultiFileMode ? index : indices[index];
+        const pageItem = isMultiFileMode ? pages![itemIdx] : null;
+        
+        const currentFile = isMultiFileMode ? pageItem!.file : file;
+        const pageNumInFile = isMultiFileMode ? pageItem!.pageIndex + 1 : itemIdx + 1;
+        const pageLabel = isMultiFileMode ? pageItem!.label : `Page ${pageNumInFile}`;
+        const doc = docsCache.get(currentFile!);
+
+        const isDeleted = deletedPages?.has(itemIdx) ?? false;
+        const isSelected = selectedPages?.has(itemIdx) ?? false;
+        const rotation = rotations?.[itemIdx] ?? 0;
+
+        return (
+          <div
+            key={isMultiFileMode ? pageItem!.id : itemIdx}
+            draggable={!isDeleted}
+            onDragStart={() => dragStart(index)}
+            onDragEnter={() => dragEnter(index)}
+            onDragEnd={dragEnd}
+            onDragOver={(e) => e.preventDefault()}
+            className={`relative flex flex-col items-center p-3 rounded-xl border transition-all duration-200 bg-white group ${
+              isDeleted
+                ? 'border-red-200 opacity-60 bg-red-50/20'
+                : isSelected && selectable
+                ? 'border-indigo-500 ring-2 ring-indigo-200 shadow-md'
+                : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'
+            } ${!isDeleted ? 'cursor-grab active:cursor-grabbing' : ''}`}
+          >
+            {/* Thumbnail Canvas */}
+            <PdfPageThumbnail doc={doc} pageNumber={pageNumInFile} rotation={rotation} />
+
+            {/* Bottom Overlay Label / Info */}
+            <div className="mt-2 flex items-center justify-between w-full text-[11px] font-bold text-slate-500 leading-tight">
+              <span className="truncate pr-1 max-w-[70%]" title={pageLabel}>{pageLabel}</span>
+              <div className="flex items-center gap-0.5 shrink-0">
+                {!isDeleted && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewItem({ file: currentFile!, pageIndex: pageNumInFile - 1 })}
+                    className="rounded-lg p-0.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                    title="Preview Page"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {rotatable && !isDeleted && (
+                  <button
+                    type="button"
+                    onClick={() => rotatePage(itemIdx)}
+                    className="rounded-lg p-0.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                    title="Rotate Page 90°"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {deletable && !isDeleted && (
+                  <button
+                    type="button"
+                    onClick={() => toggleDeletion(itemIdx)}
+                    className="rounded-lg p-0.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                    title="Remove Page"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Checkbox overlay for selectable mode */}
+            {selectable && !isDeleted && (
+              <div className="absolute top-2.5 left-2.5 z-10">
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => toggleSelection(itemIdx)}
+                  className="h-4.5 w-4.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  aria-label={`Select page ${pageLabel}`}
+                />
+              </div>
+            )}
+
+            {/* Deleted state overlay */}
+            {isDeleted && deletable && (
+              <div className="absolute inset-0 bg-red-900/10 backdrop-blur-[1px] flex flex-col items-center justify-center rounded-xl p-2 animate-fade-in">
+                <span className="text-xs font-bold text-red-700 bg-white/95 px-2.5 py-1 rounded-full border border-red-200 shadow-sm flex items-center gap-1.5 select-none">
+                  <Trash2 className="h-3 w-3" /> Deleted
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleDeletion(itemIdx)}
+                  className="mt-2 text-[10px] font-bold text-indigo-700 bg-white/95 hover:bg-white border border-slate-200 rounded-lg px-2 py-1 flex items-center gap-1 shadow-xs transition"
+                >
+                  <Undo2 className="h-3 w-3" /> Undo
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      
+      {previewItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in"
+          onClick={() => setPreviewItem(null)}
+        >
+          <div
+            className="relative bg-white rounded-2xl p-4 max-w-lg w-full max-h-[85vh] overflow-hidden flex flex-col items-center gap-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between w-full border-b pb-2">
+              <span className="text-sm font-bold text-slate-800 truncate pr-4">
+                Page Preview: {previewItem.file.name} (Page {previewItem.pageIndex + 1})
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                className="text-slate-400 hover:text-slate-600 font-bold text-lg leading-none"
+              >
+                &times;
+              </button>
+            </div>
+            <div className="flex-1 overflow-auto flex items-center justify-center p-2 min-h-[300px] w-full bg-slate-50 rounded-xl">
+              <PdfLargePagePreview file={previewItem.file} pageNumber={previewItem.pageIndex + 1} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PdfLargePagePreview({ file, pageNumber }: { file: File; pageNumber: number }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function renderLarge() {
+      try {
+        const pdfjs = await loadPdfJs();
+        if (!pdfjs) return;
+        const arrayBuffer = await file.arrayBuffer();
+        const doc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        const page = await doc.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 0.8 });
+        const canvas = canvasRef.current;
+        if (!canvas || !active) return;
+
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        if (active) setLoading(false);
+      } catch (err) {
+        console.error('Large preview render error:', err);
+      }
+    }
+    renderLarge();
+    return () => {
+      active = false;
+    };
+  }, [file, pageNumber]);
+
+  return (
+    <div className="relative max-h-full max-w-full flex justify-center items-center">
+      <canvas ref={canvasRef} className="max-h-[55vh] max-w-full shadow-md rounded" />
+      {loading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
+          <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+    </div>
+  );
+}

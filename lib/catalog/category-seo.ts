@@ -61,20 +61,20 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     featuredToolIds: ['doc-text-cleaner', 'word-counter-pro'],
   },
   'ai-tools': {
-    intro: 'AI-assisted writing and summarization workflows for productivity-focused content tasks.',
-    seoDescription: 'Discover AI tools for summarization and rewriting, with guided interfaces and evolving capabilities.',
+    intro: 'AI-assisted writing and productivity workflows powered by OpenAI integrations.',
+    seoDescription: 'Discover production-ready AI tools for text summarization, rewriting, git commits, SQL queries, and code documentation.',
     faq: [
       {
-        question: 'Are AI tools available now?',
-        answer: 'Some AI tools are currently marked Coming Soon while underlying quality and safeguards are finalized.',
+        question: 'Do AI tools run securely?',
+        answer: 'Yes. You can supply your own OpenAI API key which is stored strictly on your local browser. All connection requests are encrypted and never shared.',
       },
       {
-        question: 'Will AI workflows support tone and summary controls?',
-        answer: 'Yes. Planned AI workflows include preset controls for output tone and concise summaries.',
+        question: 'Do these tools support custom tone settings?',
+        answer: 'Yes. Workflows like the Paragraph Rewriter and Text Summarizer include preset options for output tone (e.g. concise, professional, friendly) and length.',
       },
     ],
-    relatedCategoryIds: ['document-tools', 'utilities'],
-    featuredToolIds: ['ai-text-summarizer', 'ai-paragraph-rewriter'],
+    relatedCategoryIds: ['document-tools', 'developer-tools'],
+    featuredToolIds: ['ai-text-summarizer', 'ai-paragraph-rewriter', 'commit-message-generator'],
   },
   calculators: {
     intro: 'Daily-use calculators for age, BMI, and other quick numeric decisions.',

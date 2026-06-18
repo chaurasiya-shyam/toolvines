@@ -50,7 +50,7 @@ test.describe('PDF Utilities E2E Tests', () => {
     await page.goto('/tools/pdf-page-extractor');
 
     // Wait for the dropzone to be interactive and hydrated
-    const dropzone = page.locator('div[role="button"]:has-text("Upload")');
+    const dropzone = page.locator('div[role="button"]:has-text("Upload")').first();
     await expect(dropzone).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
 

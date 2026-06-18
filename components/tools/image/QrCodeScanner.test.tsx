@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import QrCodeScanner from './QrCodeScanner';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: QrCodeScanner,
   toolId: 'qr-code-scanner',
 });

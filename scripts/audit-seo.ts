@@ -27,7 +27,7 @@ function findDuplicates(values: string[]) {
 }
 
 function hasWeakKeyword(keyword: string) {
-  return keyword.trim().length < 3 || /^tool|online|free$/i.test(keyword.trim());
+  return keyword.trim().length < 3 || /^(tool|online|free)$/i.test(keyword.trim());
 }
 
 function clampScore(value: number) {

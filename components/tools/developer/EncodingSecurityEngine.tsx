@@ -227,7 +227,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     return tool.id as SecurityTab;
   });
 
-  const [inputText, setInputText] = useState<string>('Hello World! This is code context.');
+  const [inputText, setInputText] = useState<string>('');
   
   // Base64 specific options
   const [base64Mode, setBase64Mode] = useState<'encode' | 'decode'>('encode');
@@ -245,17 +245,18 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   const [jwtSecret, setJwtSecret] = useState<string>('secret-key');
 
   const base64Output = useMemo(() => {
+    if (!inputText) return '';
     if (base64Mode === 'encode') {
       try {
         return btoa(inputText);
       } catch (e) {
-        return 'Unable to base64 encode this payload. Check for non-ASCII characters.';
+        return 'Base64 encoding failed: The source string contains characters outside the ASCII range. Base64 encoding only supports standard ASCII characters natively in the browser.';
       }
     } else {
       try {
         return atob(inputText);
       } catch (e) {
-        return 'Invalid base64 payload.';
+        return 'Invalid base64 layout: The input string is not a valid base64-encoded value. Please verify that the characters are from the base64 alphabet (A-Z, a-z, 0-9, +, /, and padding =).';
       }
     }
   }, [inputText, base64Mode]);
@@ -326,16 +327,17 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   }, [inputText]);
 
   const jwtDecodeResult = useMemo(() => {
+    if (!inputText.trim()) return '';
     try {
       const segments = inputText.split('.');
       if (segments.length !== 3) {
-        return 'Invalid JWT layout. Token must contain exactly 3 segments separated by dots.';
+        return 'Invalid JWT token layout: The token does not contain exactly three segments separated by dots. A standard JWT consists of three parts (Header.Payload.Signature). Please ensure the token is complete.';
       }
       const header = atob(segments[0]);
       const payload = atob(segments[1]);
       return `Header:\n${JSON.stringify(JSON.parse(header), null, 2)}\n\nPayload:\n${JSON.stringify(JSON.parse(payload), null, 2)}`;
     } catch (e) {
-      return 'Failed to decode token segments. Ensure it is a valid base64-encoded JWT.';
+      return 'JWT decoding failed: The token segments could not be parsed. Please verify that the input is a valid base64-encoded JWT structure.';
     }
   }, [inputText]);
 
@@ -347,11 +349,12 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
       const signatureBase64 = btoa(sha256(`${headerBase64}.${payloadBase64}.${jwtSecret}`)).substring(0, 32);
       return `${headerBase64}.${payloadBase64}.${signatureBase64}`;
     } catch (e) {
-      return 'Invalid header or payload JSON syntax.';
+      return 'Invalid JSON syntax: The JWT header or payload contains syntax errors. Please make sure both are valid JSON structures with proper braces and quotes (e.g. {"key": "value"}).';
     }
   }, [jwtHeader, jwtPayload, jwtSecret]);
 
   const parsedUrlOutput = useMemo(() => {
+    if (!inputText.trim()) return '';
     try {
       const u = new URL(inputText);
       const params: string[] = [];
@@ -360,7 +363,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
       });
       return `Protocol: ${u.protocol}\nHost: ${u.host}\nHostname: ${u.hostname}\nPort: ${u.port || 'default'}\nPath: ${u.pathname}\nQuery Parameters:\n${params.length > 0 ? params.join('\n') : 'None'}\nHash: ${u.hash || 'None'}`;
     } catch (e) {
-      return 'Invalid URL format. Include protocol (e.g. https://).';
+      return 'Invalid URL layout: The input could not be parsed as a URL. Please ensure you have entered a valid URL including the protocol prefix (e.g., https://example.com/path).';
     }
   }, [inputText]);
 
@@ -440,7 +443,8 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   rows={6}
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  className="tv-input font-mono text-xs"
+                  className="tv-textarea font-mono text-xs"
+                  placeholder="e.g. Hello World! This is standard input text for base64 or hash generation."
                 />
               </div>
             )}
@@ -504,20 +508,20 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   <label className="tv-label" htmlFor="jwt-header-input">JWT Header (JSON)</label>
                   <textarea
                     id="jwt-header-input"
-                    rows={3}
+                    rows={4}
                     value={jwtHeader}
                     onChange={(e) => setJwtHeader(e.target.value)}
-                    className="tv-input font-mono text-xs"
+                    className="tv-textarea font-mono text-xs"
                   />
                 </div>
                 <div>
                   <label className="tv-label" htmlFor="jwt-payload-input">JWT Payload (JSON)</label>
                   <textarea
                     id="jwt-payload-input"
-                    rows={4}
+                    rows={5}
                     value={jwtPayload}
                     onChange={(e) => setJwtPayload(e.target.value)}
-                    className="tv-input font-mono text-xs"
+                    className="tv-textarea font-mono text-xs"
                   />
                 </div>
                 <div>
@@ -543,17 +547,26 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 Output Payload
               </span>
               
-              <textarea
-                aria-label="Output data"
-                readOnly
-                rows={10}
-                value={outputText}
-                className="tv-input mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
-              />
+              {outputText ? (
+                <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
+                      Output Payload
+                    </span>
+                    <CopyBtn value={outputText} />
+                  </div>
+                  <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                    <code>{outputText}</code>
+                  </pre>
+                </div>
+              ) : (
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
+                  Output payload appears here.
+                </div>
+              )}
             </div>
 
             <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
-              <CopyBtn value={outputText} />
             </div>
           </div>
         </div>

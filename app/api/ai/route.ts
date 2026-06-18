@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
+    // SECURITY: Strictly destructure ONLY the expected fields.
+    // Any model, temperature, or key options supplied by client are ignored here.
+    // This prevents API token misuse and cost abuse on our server-side key.
     const { systemPrompt, userPrompt, tone } = await request.json();
 
     // The server-side environment variable is secure and never exposed to the client
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       const message = errorData?.error?.message || `OpenAI failed with status ${response.status}`;
-      return NextResponse.json({ error: message }, { status: response.status });
+      return NextResponse.json({ error: sanitizeErrorMessage(message) }, { status: response.status });
     }
 
     const data = await response.json();
@@ -49,8 +52,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ content });
   } catch (error: any) {
     return NextResponse.json(
-      { error: error?.message || 'Server error during completion.' },
+      { error: sanitizeErrorMessage(error?.message || 'Server error during completion.') },
       { status: 500 }
     );
   }
+}
+
+function sanitizeErrorMessage(message: string): string {
+  if (!message) return message;
+  return message.replace(/sk-[a-zA-Z0-9-]{12,}/gi, 'sk-...[masked]');
 }

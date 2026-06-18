@@ -8,11 +8,14 @@ export default function WordCounter() {
 
   const stats = useMemo(() => {
     const trimmed = input.trim();
-    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const words = trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
     const chars = input.length;
-    const sentences = trimmed ? trimmed.split(/[.!?]+/).filter(Boolean).length : 0;
+    const charsNoSpaces = input.replace(/\s/g, '').length;
+    const sentences = trimmed ? trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 0).length : 0;
+    const paragraphs = trimmed ? trimmed.split(/\n+/).filter((p) => p.trim().length > 0).length : 0;
     const readingTime = Math.max(1, Math.ceil(words / 200));
-    return { words, chars, sentences, readingTime };
+    const speakingTime = Math.max(1, Math.ceil(words / 150));
+    return { words, chars, charsNoSpaces, sentences, paragraphs, readingTime, speakingTime };
   }, [input]);
 
   return (
@@ -23,11 +26,27 @@ export default function WordCounter() {
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <p className="mb-3 text-sm font-semibold text-slate-700">Live stats</p>
-        <div className="space-y-2 text-sm text-slate-700">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">Words: {stats.words}</div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">Characters: {stats.chars}</div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">Sentences: {stats.sentences}</div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">Reading time: {stats.readingTime} min</div>
+        <div className="grid gap-3 grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="block text-slate-400 text-[10px] font-bold uppercase">Words</span>
+            <span className="text-lg font-bold text-slate-700">{stats.words}</span>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="block text-slate-400 text-[10px] font-bold uppercase">Paragraphs</span>
+            <span className="text-lg font-bold text-slate-700">{stats.paragraphs}</span>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 col-span-2">
+            <span className="block text-slate-400 text-[10px] font-bold uppercase">Characters (with / no spaces)</span>
+            <span className="text-sm font-bold text-slate-700">{stats.chars} / {stats.charsNoSpaces}</span>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="block text-slate-400 text-[10px] font-bold uppercase">Sentences</span>
+            <span className="text-lg font-bold text-slate-700">{stats.sentences}</span>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="block text-slate-400 text-[10px] font-bold uppercase font-sans">Reading / Speaking</span>
+            <span className="text-xs font-bold text-indigo-700">{stats.readingTime}m read / {stats.speakingTime}m speak</span>
+          </div>
         </div>
       </div>
     </div>

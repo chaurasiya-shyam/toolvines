@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ImageToolsEngine from './ImageToolsEngine';
+import BarcodeGenerator from './BarcodeGenerator';
 
 defineToolTests({
-  Component: ImageToolsEngine,
+  Component: BarcodeGenerator,
   toolId: 'barcode-generator',
 });

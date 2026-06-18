@@ -15,7 +15,9 @@ import {
   CategoryQuickRoutesSection,
   CategoryToolGridSection,
   RelatedCategoriesSection,
+  CategoryGuideSection,
 } from '@/components/category-page-sections';
+import { generateCategoryContent } from '@/lib/seo/category-content-generator';
 
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
@@ -26,15 +28,13 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { id } = await params;
   const category = categories.find((item) => item.id === id);
-  const seoContent = getCategorySeoContent(id);
 
   if (!category) {
     return buildNotFoundMetadata('Category Not Found', 'The requested category page is unavailable on ToolVines.');
   }
 
-  const description = seoContent?.seoDescription ?? category.description;
-
-  return buildCategoryMetadata(category, description);
+  const generated = generateCategoryContent(id, category.name, category.description);
+  return buildCategoryMetadata(category, generated.seoDescription);
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
@@ -42,6 +42,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = categories.find((c) => c.id === id);
   const categoryTools = getToolsByCategory(id);
   const seoContent = getCategorySeoContent(id);
+  const generated = category ? generateCategoryContent(id, category.name, category.description) : null;
   const relatedCategories = seoContent
     ? categories.filter((item) => seoContent.relatedCategoryIds.includes(item.id) && item.id !== id)
     : [];
@@ -76,13 +77,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const categorySchema = category
     ? buildCollectionPageSchema({
         name: category.name,
-        description: seoContent?.seoDescription ?? category.description,
+        description: generated?.seoDescription ?? category.description,
         path: `/categories/${category.id}`,
       })
     : null;
 
-  const faqSchema = category && seoContent?.faq?.length
-    ? buildFaqSchema(seoContent.faq)
+  const faqSchema = category && generated?.faq?.length
+    ? buildFaqSchema(generated.faq)
     : null;
 
   if (!category) {
@@ -128,7 +129,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
         <RelatedCategoriesSection categories={relatedCategories} />
 
-        <CategoryFaqSection items={seoContent?.faq ?? []} />
+        {generated?.detailedContent && <CategoryGuideSection content={generated.detailedContent} />}
+
+        <CategoryFaqSection items={generated?.faq ?? []} />
       </div>
     </main>
   );

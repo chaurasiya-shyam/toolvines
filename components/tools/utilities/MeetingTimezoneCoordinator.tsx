@@ -219,6 +219,7 @@ export default function MeetingTimezoneCoordinator() {
   const [newMemberTz, setNewMemberTz] = useState('Europe/London');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddMenu, setShowAddMenu] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   const saveMembers = (updated: TeamMember[]) => {
     setMembers(updated);
@@ -266,6 +267,7 @@ export default function MeetingTimezoneCoordinator() {
     setNewMemberName('');
     setSearchQuery('');
     setShowAddMenu(false);
+    setActiveIndex(-1);
   };
 
   const handleRemoveMember = (id: string) => {
@@ -391,18 +393,54 @@ export default function MeetingTimezoneCoordinator() {
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setShowAddMenu(true);
+                  setActiveIndex(-1);
                 }}
                 onFocus={() => setShowAddMenu(true)}
+                onKeyDown={(e) => {
+                  if (!showAddMenu || filteredTimezones.length === 0) return;
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setActiveIndex((prev) => (prev + 1) % filteredTimezones.length);
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setActiveIndex((prev) => (prev - 1 + filteredTimezones.length) % filteredTimezones.length);
+                  } else if (e.key === 'Enter') {
+                    if (activeIndex >= 0 && activeIndex < filteredTimezones.length) {
+                      e.preventDefault();
+                      handleAddMember(filteredTimezones[activeIndex]);
+                    }
+                  } else if (e.key === 'Escape') {
+                    setShowAddMenu(false);
+                    setActiveIndex(-1);
+                  }
+                }}
                 className="tv-input bg-white"
+                role="combobox"
+                aria-expanded={showAddMenu && filteredTimezones.length > 0}
+                aria-autocomplete="list"
+                aria-controls="timezone-listbox"
+                aria-activedescendant={activeIndex >= 0 ? `timezone-option-${activeIndex}` : undefined}
               />
               {showAddMenu && filteredTimezones.length > 0 && (
-                <div className="absolute left-0 right-0 z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
-                  {filteredTimezones.map((tz) => (
+                <div
+                  id="timezone-listbox"
+                  role="listbox"
+                  aria-label="Timezone suggestions"
+                  className="absolute left-0 right-0 z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg"
+                >
+                  {filteredTimezones.map((tz, index) => (
                     <button
                       key={tz}
+                      id={`timezone-option-${index}`}
+                      role="option"
+                      aria-selected={index === activeIndex}
                       type="button"
                       onClick={() => handleAddMember(tz)}
-                      className="w-full px-3 py-2 text-left text-xs hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                      className={`w-full px-3 py-2 text-left text-xs transition-colors focus:bg-indigo-50 focus:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                        index === activeIndex
+                          ? 'bg-indigo-50 text-indigo-600 ring-2 ring-indigo-500'
+                          : 'hover:bg-indigo-50 hover:text-indigo-600'
+                      }`}
                     >
                       {tz}
                     </button>

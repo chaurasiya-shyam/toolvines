@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import PropertyValuationCalculator from '@/components/tools/land/PropertyValuationCalculator';
 
 type ToolTab = 'fsi' | 'carpet' | 'valuation';
 
@@ -218,56 +219,10 @@ export default function PropertyConstructionCalculators() {
       )}
 
       {activeTab === 'valuation' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="tv-label" htmlFor="cost-size-sqft">Plot Size (Sq Ft)</label>
-              <input id="cost-size-sqft" type="number" value={costArea} onChange={(e) => setCostArea(e.target.value)} className="tv-input" min="0" />
-            </div>
-            <div>
-              <label className="tv-label" htmlFor="price-sqft">Price Per Sq Ft ($)</label>
-              <input id="price-sqft" type="number" value={pricePerSqFt} onChange={(e) => setPricePerSqFt(e.target.value)} className="tv-input" min="0" />
-            </div>
-            <div>
-              <label className="tv-label" htmlFor="stamp-duty-pct">Stamp Duty Rate (%)</label>
-              <input id="stamp-duty-pct" type="number" value={stampDutyRate} onChange={(e) => setStampDutyRate(e.target.value)} className="tv-input" min="0" max="25" />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="tv-label" htmlFor="apprec-rate-pct">Annual Appreciation (%)</label>
-              <input id="apprec-rate-pct" type="number" value={appreciationRate} onChange={(e) => setAppreciationRate(e.target.value)} className="tv-input" min="0" max="100" />
-            </div>
-            <div>
-              <label className="tv-label" htmlFor="apprec-years">Projection Period (Years)</label>
-              <input id="apprec-years" type="number" value={years} onChange={(e) => setYears(e.target.value)} className="tv-input" min="0" max="50" />
-            </div>
-          </div>
-
-          {valuationResult.error ? (
-            <StatusBadge type="error">{valuationResult.error}</StatusBadge>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Plot Base Cost</p>
-                <p className="text-xl font-bold text-slate-700 mt-1">${valuationResult.base}</p>
-                <p className="text-[10px] text-slate-400 mt-1">Stamp Duty: ${valuationResult.stamp} ({stampDutyRate}%)</p>
-              </div>
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
-                <p className="text-[10px] font-bold text-indigo-400 uppercase">Initial Cost (With Taxes)</p>
-                <p className="text-2xl font-black text-indigo-700 mt-1">${valuationResult.total}</p>
-              </div>
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
-                <p className="text-[10px] font-bold text-emerald-400 uppercase">Projected Value ({years} Yr)</p>
-                <p className="text-2xl font-black text-emerald-700 mt-1">${valuationResult.future}</p>
-              </div>
-            </div>
-          )}
-        </div>
+        <PropertyValuationCalculator />
       )}
 
-      {copyText && (
+      {activeTab !== 'valuation' && copyText && (
         <div className="flex justify-end">
           <CopyBtn value={copyText} />
         </div>

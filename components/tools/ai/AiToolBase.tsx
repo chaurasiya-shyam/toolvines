@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
-import { checkServerAiStatus } from '@/lib/ai-service';
+import { useAiSettings } from '@/hooks/useAiSettings';
+import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
 
 type Tone = 'concise' | 'professional' | 'friendly';
 
@@ -18,7 +19,12 @@ export default function AiToolBase({
   placeholder: string;
   buttonLabel: string;
   showToneSelector?: boolean;
-  transform: (input: string, tone: Tone, apiKey: string) => string | Promise<string>;
+  transform: (
+    input: string,
+    tone: Tone,
+    apiKey: string,
+    options?: { model?: string; temperature?: number; hasAiSupport?: boolean }
+  ) => string | Promise<string>;
 }) {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
@@ -26,31 +32,11 @@ export default function AiToolBase({
   const [error, setError] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
 
-  // OpenAI API Key settings — read localStorage once via lazy initializer (SSR-safe)
-  const [apiKey, setApiKey] = useState(() =>
-    typeof window !== 'undefined' ? (localStorage.getItem('toolvines_openai_api_key') ?? '') : ''
-  );
-  const [isServerActive, setIsServerActive] = useState(false);
-  const [showApiKeyInput, setShowApiKeyInput] = useState(false);
-
-  // Only the async server-status probe goes in an effect (setState in .then() is allowed)
-  useEffect(() => {
-    checkServerAiStatus().then((active) => {
-      setIsServerActive(active);
-    });
-  }, []);
-
-  const effectiveApiKey = apiKey || process.env.NEXT_PUBLIC_OPENAI_API_KEY || '';
-  const hasAiSupport = Boolean(effectiveApiKey || isServerActive);
-
-  const saveApiKey = (key: string) => {
-    setApiKey(key);
-    localStorage.setItem('toolvines_openai_api_key', key);
-  };
+  const settings = useAiSettings();
 
   async function run() {
     if (!input.trim()) {
-      setError('Enter some text before generating output.');
+      setError('Please enter the text you\'d like to process — paste or type some content in the input field above.');
       return;
     }
 
@@ -62,7 +48,11 @@ export default function AiToolBase({
     setError('');
     setIsGenerating(true);
     try {
-      const result = await transform(input, tone, effectiveApiKey);
+      const result = await transform(input, tone, settings.effectiveApiKey, {
+        model: settings.model,
+        temperature: settings.temperature,
+        hasAiSupport: settings.hasAiSupport,
+      });
       setOutput(result);
     } catch (err: any) {
       setError(err?.message || 'AI generation failed. Please check your API key or network connection.');
@@ -73,60 +63,8 @@ export default function AiToolBase({
 
   return (
     <div className="space-y-5">
-      {/* API Key Panel */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">API Settings</span>
-            {apiKey ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                ● OpenAI Active (My Key)
-              </span>
-            ) : isServerActive ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                ● OpenAI Active (Secure Server)
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                ○ Demo Workflow Mode
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowApiKeyInput(!showApiKeyInput)}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            {showApiKeyInput ? 'Hide Settings' : 'Configure Custom Key'}
-          </button>
-        </div>
-
-        {showApiKeyInput && (
-          <div className="mt-3 space-y-2 border-t border-slate-200/60 pt-3">
-            <p className="text-xs text-slate-500">
-              Provide your own OpenAI API key if you want to override the server defaults. Your key is stored securely in your browser.
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                placeholder="sk-proj-..."
-                value={apiKey}
-                onChange={(e) => saveApiKey(e.target.value)}
-                className="tv-input max-w-md bg-white"
-              />
-              {apiKey && (
-                <button
-                  type="button"
-                  onClick={() => saveApiKey('')}
-                  className="rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-rose-600 hover:bg-slate-50"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      {/* API Settings Panel */}
+      <AiSettingsPanel settings={settings} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -145,6 +83,20 @@ export default function AiToolBase({
             placeholder={placeholder}
             disabled={isGenerating}
           />
+          <div className="mt-1 flex items-center justify-between">
+            <span className="text-[11px] text-slate-400">
+              {input.length.toLocaleString()} / {TEXT_LIMITS.maxInputChars.toLocaleString()} chars
+            </span>
+            {input.length > 0 && (
+              <button
+                type="button"
+                onClick={() => { setInput(''); setOutput(''); setError(''); }}
+                className="rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-300"
+              >
+                Clear
+              </button>
+            )}
+          </div>
           {showToneSelector ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Output tone</label>
@@ -157,7 +109,7 @@ export default function AiToolBase({
                   className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${
                     tone === option
                       ? 'border-indigo-600 bg-indigo-600 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-55'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {option}
@@ -176,33 +128,38 @@ export default function AiToolBase({
             </div>
           ) : null}
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="mb-2 text-sm font-semibold text-slate-700">Output</p>
-          {isGenerating ? (
-            <div className="flex h-[240px] flex-col items-center justify-center space-y-3 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-slate-500">Contacting OpenAI API...</p>
-            </div>
-          ) : (
-            <textarea
-              value={output}
-              readOnly
-              rows={10}
-              className="tv-textarea bg-slate-50"
-              placeholder="Generated output appears here"
-            />
-          )}
-          {output && !isGenerating ? (
-            <div className="mt-3">
-              <CopyBtn value={output} />
-            </div>
-          ) : null}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Output</p>
+            {isGenerating ? (
+              <div className="flex h-[240px] flex-col items-center justify-center space-y-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+                <p className="text-xs text-slate-500">Contacting OpenAI API...</p>
+              </div>
+            ) : output ? (
+              <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
+                    Output Template
+                  </span>
+                  <CopyBtn value={output} />
+                </div>
+                <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                  <code>{output}</code>
+                </pre>
+              </div>
+            ) : (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3 animate-pulse">
+                Generated output appears here.
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {output && !isGenerating ? (
-        <StatusBadge type={hasAiSupport ? 'success' : 'info'}>
-          {hasAiSupport
-            ? `Real AI response generated via ${apiKey ? 'your client-side API Key' : 'secure server-side API Key'}.`
+        <StatusBadge type={settings.hasAiSupport ? 'success' : 'info'}>
+          {settings.hasAiSupport
+            ? `Real AI response generated via ${settings.apiKey ? 'your client-side API Key' : 'secure server-side API Key'}.`
             : 'AI-style output generated locally for demo workflow.'}
         </StatusBadge>
       ) : null}

@@ -1,10 +1,14 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { callOpenAi, checkServerAiStatus } from '@/lib/ai-service';
+import { callOpenAi } from '@/lib/ai-service';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { useAiSettings } from '@/hooks/useAiSettings';
+import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
+import { useToast } from '@/lib/hooks/useToast';
+import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy } from 'lucide-react';
 
 type AiTab =
   | 'commit-message-generator' | 'readme-generator' | 'user-story-generator' | 'sql-query-generator'
@@ -35,52 +39,169 @@ const systemPrompts: Record<AiTab, string> = {
   'ai-documentation-generator': 'You are a senior engineer. Generate professional inline code documentation/docstrings (e.g. JSDoc/Docstring format) for the provided code snippet.',
 };
 
+const PROMPT_TEMPLATES = [
+  {
+    category: 'Writing & Editorial',
+    title: 'SEO Blog Outline',
+    desc: 'Create search outlines with target questions.',
+    prompt: 'Draft a comprehensive SEO outline for an article titled "10 Next.js Performance Hacks". Include target keywords (lighthouse, SSR, image optimization), structure with clear H2/H3 tags, and outline brief paragraph goals.',
+  },
+  {
+    category: 'Software Engineering',
+    title: 'Unit Test Suite',
+    desc: 'Write vitest test suites with mocks.',
+    prompt: 'Write clean React component unit tests using vitest and testing-library. Test a custom theme switch toggle. Cover rendering, click events, localStorage syncing, and state changes.',
+  },
+  {
+    category: 'Product Marketing',
+    title: 'LinkedIn Launch Hook',
+    desc: 'Engaging, metric-driven product release hooks.',
+    prompt: 'Write 3 variation hooks for a social media launch post about our new developer toolbox toolvines.com. Highlight that it runs 100% in-browser, is zero-install, and saves developers 4 hours/week.',
+  },
+];
+
 export default function AiProductivityEngine({ tool }: ToolRendererProps) {
+  const { success } = useToast();
   const [activeTab, setActiveTab] = useState<AiTab>(() => {
     if (!tool?.id) return 'commit-message-generator';
     return tool.id as AiTab;
   });
 
-  const [inputText, setInputText] = useState<string>('Refactored login module, optimized validation callbacks');
-  const [inputTitle, setInputTitle] = useState<string>('Auth Module Refresh');
-  const [inputKeywords, setInputKeywords] = useState<string>('login, validation, auth');
+  const [inputText, setInputText] = useState<string>('');
+  const [inputTitle, setInputTitle] = useState<string>('');
+  const [inputKeywords, setInputKeywords] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generatedOutput, setGeneratedOutput] = useState<string>('');
   const [error, setError] = useState<string>('');
+  const [resumeViewMode, setResumeViewMode] = useState<'text' | 'print'>('print');
 
-  // OpenAI API Key settings — read localStorage once via lazy initializer (SSR-safe)
-  const [apiKey, setApiKey] = useState(() =>
-    typeof window !== 'undefined' ? (localStorage.getItem('toolvines_openai_api_key') ?? '') : ''
-  );
-  const [isServerActive, setIsServerActive] = useState(false);
-  const [showApiKeyInput, setShowApiKeyInput] = useState(false);
+  // Tone & Length states
+  const [tone, setTone] = useState<string>('professional');
+  const [lengthLimit, setLengthLimit] = useState<string>('medium');
 
-  // Only the async server-status probe goes in an effect (setState in .then() is allowed)
-  useEffect(() => {
-    checkServerAiStatus().then((active) => {
-      setIsServerActive(active);
-    });
-  }, []);
+  // ATS Resume Analyzer specific states
+  const [resumeSubTab, setResumeSubTab] = useState<'points' | 'ats'>('points');
+  const [jobDescription, setJobDescription] = useState<string>('');
+  const [atsResult, setAtsResult] = useState<{ score: number; matched: string[]; missing: string[] } | null>(null);
 
-  const effectiveApiKey = apiKey || process.env.NEXT_PUBLIC_OPENAI_API_KEY || '';
-  const hasAiSupport = Boolean(effectiveApiKey || isServerActive);
+  const settings = useAiSettings();
 
-  const saveApiKey = (key: string) => {
-    setApiKey(key);
-    localStorage.setItem('toolvines_openai_api_key', key);
+  // Local ATS scoring fallback algorithm
+  const localAtsAnalyze = (resume: string, jobDesc: string) => {
+    const cleanWords = (text: string) => {
+      return text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 3 && !['with', 'this', 'that', 'from', 'your', 'about', 'their', 'will', 'have'].includes(w));
+    };
+
+    const resumeWords = new Set(cleanWords(resume));
+    const jobWords = Array.from(new Set(cleanWords(jobDesc)));
+
+    if (jobWords.length === 0) {
+      return { score: 0, matched: [], missing: [] };
+    }
+
+    const matched = jobWords.filter((w) => resumeWords.has(w));
+    const missing = jobWords.filter((w) => !resumeWords.has(w));
+    const score = Math.round((matched.length / jobWords.length) * 100);
+
+    return {
+      score: Math.min(100, Math.max(15, score)), // floor at 15% for mock sanity
+      matched: matched.slice(0, 15),
+      missing: missing.slice(0, 15),
+    };
   };
 
   const generateOutput = async () => {
-    setIsGenerating(true);
     setError('');
     setGeneratedOutput('');
+    setAtsResult(null);
 
-    if (hasAiSupport) {
+    // ATS mode verification
+    if (activeTab === 'ai-resume-builder' && resumeSubTab === 'ats') {
+      if (!inputText.trim()) {
+        setError('Resume Details required: Please paste your current resume text.');
+        return;
+      }
+      if (!jobDescription.trim()) {
+        setError('Job Description required: Please paste the target job description.');
+        return;
+      }
+
+      setIsGenerating(true);
+      const localResult = localAtsAnalyze(inputText, jobDescription);
+
+      if (settings.hasAiSupport) {
+        try {
+          const sysPrompt = `You are a professional ATS resume optimizer. Compare the resume text against the job description requirements. Highlight the exact match score as ${localResult.score}%, present a checklist of matched skills, a checklist of missing keywords, and draft 3 actionable improvements.`;
+          const usrPrompt = `Resume Content:\n${inputText}\n\nJob Description:\n${jobDescription}`;
+          const result = await callOpenAi({
+            apiKey: settings.effectiveApiKey || undefined,
+            model: settings.model,
+            temperature: settings.temperature,
+            systemPrompt: sysPrompt,
+            userPrompt: usrPrompt,
+          });
+          setGeneratedOutput(result);
+          setAtsResult(localResult);
+        } catch (err: any) {
+          setError(err?.message || 'AI ATS analysis failed.');
+        } finally {
+          setIsGenerating(false);
+        }
+      } else {
+        // Offline simulation
+        setTimeout(() => {
+          setIsGenerating(false);
+          setAtsResult(localResult);
+          
+          let mockReport = `### ATS Resume Matching Assessment\n\n`;
+          mockReport += `**Overall Compatibility Score**: ${localResult.score}%\n\n`;
+          mockReport += `#### 1. Matched Keywords & Competencies\n`;
+          if (localResult.matched.length > 0) {
+            mockReport += localResult.matched.map((w) => `- ✅ **${w}**`).join('\n') + '\n\n';
+          } else {
+            mockReport += `- No direct skill matches identified. Consider revising terminology.\n\n`;
+          }
+          mockReport += `#### 2. Missing Key Terms (Recommendation Checklist)\n`;
+          if (localResult.missing.length > 0) {
+            mockReport += localResult.missing.map((w) => `- ❌ *${w}*`).join('\n') + '\n\n';
+          } else {
+            mockReport += `- Excellent! Standard keywords match closely.\n\n`;
+          }
+          mockReport += `#### 3. Actionable Improvement Tips\n`;
+          mockReport += `1. Add missing key terms like ${localResult.missing.slice(0, 3).map((w) => `"${w}"`).join(', ')} directly into your professional experience headers.\n`;
+          mockReport += `2. Quantify achievement bullets (e.g. use metrics like "optimized latency by 20%").\n`;
+          mockReport += `3. Structure descriptions using active verb qualifiers (designed, consolidated, spearheaded).`;
+
+          setGeneratedOutput(mockReport);
+        }, 1000);
+      }
+      return;
+    }
+
+    // Default variable validation
+    if (!inputTitle.trim()) {
+      setError('Topic / Title required: Please enter a subject or title (e.g., "Auth Module Refresh") to guide the AI generation.');
+      return;
+    }
+    if (!inputText.trim()) {
+      setError('Key Details required: Please enter some context, code, or requirements (e.g., "Refactored login module") so the AI has information to draft from.');
+      return;
+    }
+
+    setIsGenerating(true);
+
+    if (settings.hasAiSupport) {
       try {
-        const sysPrompt = systemPrompts[activeTab] || 'You are a helpful AI assistant.';
+        const sysPrompt = `${systemPrompts[activeTab]} Ensure the output maintains a ${tone} tone. Keep the output length target at ${lengthLimit}.`;
         const usrPrompt = `Project/Topic Title: ${inputTitle}\nKeywords: ${inputKeywords}\nDetails/Objectives:\n${inputText}`;
         const result = await callOpenAi({
-          apiKey: effectiveApiKey || undefined, // Fallback to server proxy if empty
+          apiKey: settings.effectiveApiKey || undefined,
+          model: settings.model,
+          temperature: settings.temperature,
           systemPrompt: sysPrompt,
           userPrompt: usrPrompt,
         });
@@ -136,9 +257,22 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           res = `Processed AI template output for ${activeTab}.`;
         }
 
+        // Apply length simulation shifts
+        if (lengthLimit === 'short') {
+          res = res.split('\n').slice(0, 3).join('\n') + '\n... [Truncated for Short Length Limit]';
+        } else if (lengthLimit === 'long') {
+          res = res + `\n\n### Additional Detailed Guidelines\n- Verified styling compatibility under modern grid flex containers.\n- Protected edge variables with null safety parameters.`;
+        }
+
         setGeneratedOutput(res);
       }, 1000);
     }
+  };
+
+  const handleSelectTemplate = (templatePrompt: string) => {
+    setInputText(templatePrompt);
+    setInputTitle('Custom AI Prompt Template');
+    setInputKeywords('prompt, engineering, template');
   };
 
   return (
@@ -174,6 +308,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               setActiveTab(tab);
               setGeneratedOutput('');
               setError('');
+              setAtsResult(null);
             }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
@@ -186,114 +321,223 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         ))}
       </div>
 
-      {/* API Key Panel */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">API Settings</span>
-            {apiKey ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                ● OpenAI Active (My Key)
-              </span>
-            ) : isServerActive ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                ● OpenAI Active (Secure Server)
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                ○ Demo Workflow Mode
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowApiKeyInput(!showApiKeyInput)}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            {showApiKeyInput ? 'Hide Settings' : 'Configure Custom Key'}
-          </button>
-        </div>
-
-        {showApiKeyInput && (
-          <div className="mt-3 space-y-2 border-t border-slate-200/60 pt-3">
-            <p className="text-xs text-slate-500">
-              Provide your own OpenAI API key if you want to override the server defaults. Your key is stored securely in your browser.
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                placeholder="sk-proj-..."
-                value={apiKey}
-                onChange={(e) => saveApiKey(e.target.value)}
-                className="tv-input max-w-md bg-white"
-              />
-              {apiKey && (
-                <button
-                  type="button"
-                  onClick={() => saveApiKey('')}
-                  className="rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-rose-600 hover:bg-slate-55"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      {/* API Settings Panel */}
+      <AiSettingsPanel settings={settings} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-            Generator Variables
-          </h3>
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              {activeTab === 'ai-resume-builder' ? 'Resume Builder Settings' : 'Generator Variables'}
+            </h3>
+
+            {/* Resume Mode Toggles */}
+            {activeTab === 'ai-resume-builder' && (
+              <div className="flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResumeSubTab('points');
+                    setGeneratedOutput('');
+                  }}
+                  className={`px-2 py-1 rounded transition ${resumeSubTab === 'points' ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}
+                >
+                  Bullet Points
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResumeSubTab('ats');
+                    setGeneratedOutput('');
+                  }}
+                  className={`px-2 py-1 rounded transition ${resumeSubTab === 'ats' ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}
+                >
+                  ATS Analyzer
+                </button>
+              </div>
+            )}
+          </div>
 
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            {activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? (
+              // ATS Form Mode
+              <div className="space-y-4">
+                <div>
+                  <label className="tv-label" htmlFor="ats-resume-input">Paste Resume Text</label>
+                  <textarea
+                    id="ats-resume-input"
+                    rows={6}
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    className="tv-textarea mt-1 font-sans text-xs"
+                    placeholder="Paste your plain text resume details..."
+                    disabled={isGenerating}
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="ats-job-input">Paste Target Job Description</label>
+                  <textarea
+                    id="ats-job-input"
+                    rows={6}
+                    value={jobDescription}
+                    onChange={(e) => setJobDescription(e.target.value)}
+                    className="tv-textarea mt-1 font-sans text-xs"
+                    placeholder="Paste the target job details or qualifications..."
+                    disabled={isGenerating}
+                  />
+                </div>
+              </div>
+            ) : (
+              // Default Variables Mode
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="tv-label" htmlFor="project-title-input">Topic / Title</label>
+                    <input
+                      id="project-title-input"
+                      type="text"
+                      value={inputTitle}
+                      onChange={(e) => setInputTitle(e.target.value)}
+                      className="tv-input mt-1"
+                      placeholder="e.g. Auth Module Refresh"
+                      disabled={isGenerating}
+                    />
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="project-keywords-input">Keywords (comma list)</label>
+                    <input
+                      id="project-keywords-input"
+                      type="text"
+                      value={inputKeywords}
+                      onChange={(e) => setInputKeywords(e.target.value)}
+                      className="tv-input mt-1"
+                      placeholder="e.g. login, validation, auth"
+                      disabled={isGenerating}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="tv-label" htmlFor="project-details-input">Key Details / Source Code / Objectives</label>
+                  <textarea
+                    id="project-details-input"
+                    rows={6}
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    className="tv-textarea mt-1 font-mono text-xs"
+                    placeholder="e.g. Refactored login module, optimized validation callbacks. Added clean error boundary wrapper."
+                    disabled={isGenerating}
+                  />
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-400">
+                      {inputText.length.toLocaleString()} chars
+                    </span>
+                    {(inputTitle.length > 0 || inputText.length > 0 || inputKeywords.length > 0) && (
+                      <button
+                        type="button"
+                        disabled={isGenerating}
+                        onClick={() => {
+                          setInputTitle('');
+                          setInputText('');
+                          setInputKeywords('');
+                          setGeneratedOutput('');
+                          setError('');
+                        }}
+                        className="rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
+                      >
+                        Clear all
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Global configurations dropdowns */}
+            <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
               <div>
-                <label className="tv-label" htmlFor="project-title-input">Topic / Title</label>
-                <input
-                  id="project-title-input"
-                  type="text"
-                  value={inputTitle}
-                  onChange={(e) => setInputTitle(e.target.value)}
-                  className="tv-input"
+                <label className="tv-label" htmlFor="ai-tone-select">Tone Preference</label>
+                <select
+                  id="ai-tone-select"
+                  value={tone}
+                  onChange={(e) => setTone(e.target.value)}
+                  className="tv-input mt-1"
                   disabled={isGenerating}
-                />
+                >
+                  <option value="professional">Professional</option>
+                  <option value="casual">Casual</option>
+                  <option value="creative">Creative</option>
+                  <option value="technical">Technical</option>
+                </select>
               </div>
               <div>
-                <label className="tv-label" htmlFor="project-keywords-input">Keywords (comma list)</label>
-                <input
-                  id="project-keywords-input"
-                  type="text"
-                  value={inputKeywords}
-                  onChange={(e) => setInputKeywords(e.target.value)}
-                  className="tv-input"
+                <label className="tv-label" htmlFor="ai-length-select">Target Length</label>
+                <select
+                  id="ai-length-select"
+                  value={lengthLimit}
+                  onChange={(e) => setLengthLimit(e.target.value)}
+                  className="tv-input mt-1"
                   disabled={isGenerating}
-                />
+                >
+                  <option value="short">Short</option>
+                  <option value="medium">Medium</option>
+                  <option value="long">Long</option>
+                </select>
               </div>
             </div>
 
-            <div>
-              <label className="tv-label" htmlFor="project-details-input">Key Details / Source Code / Objectives</label>
-              <textarea
-                id="project-details-input"
-                rows={6}
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                className="tv-input font-mono text-xs"
-                disabled={isGenerating}
-              />
-            </div>
+            {/* Prompt Builder Presets layout cards */}
+            {(activeTab === 'prompt-generator' || activeTab === 'prompt-refiner') && (
+              <div className="border-t border-slate-100 pt-4 space-y-3">
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                  Prompt Builder Layout Templates
+                </span>
+                <div className="grid gap-2.5">
+                  {PROMPT_TEMPLATES.map((tmpl) => (
+                    <div key={tmpl.title} className="border border-slate-100 rounded-xl p-3 bg-slate-50/50 hover:bg-slate-50 transition text-xs flex flex-col justify-between gap-2">
+                      <div>
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-slate-700">{tmpl.title}</span>
+                          <span className="text-[9px] font-bold text-indigo-500 uppercase">{tmpl.category}</span>
+                        </div>
+                        <p className="text-[10px] text-slate-400 mt-1">{tmpl.desc}</p>
+                      </div>
+                      <div className="flex gap-2 justify-end mt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectTemplate(tmpl.prompt)}
+                          className="px-2.5 py-1 bg-white border border-slate-200 text-slate-600 rounded-lg font-bold hover:bg-slate-100 flex items-center gap-1 transition"
+                        >
+                          Use Preset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(tmpl.prompt);
+                            success(`Copied: ${tmpl.title}`);
+                          }}
+                          className="p-1 bg-white border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-100"
+                          title="Copy text template"
+                          aria-label="Copy preset prompt"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-violet-50/60 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
             <div>
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
-                Generated Template
+                {activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'ATS Feedback Report' : 'Generated Output'}
               </span>
 
               {isGenerating ? (
@@ -306,13 +550,108 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   <StatusBadge type="error">{error}</StatusBadge>
                 </div>
               ) : generatedOutput ? (
-                <textarea
-                  aria-label="Generated content"
-                  readOnly
-                  rows={10}
-                  value={generatedOutput}
-                  className="tv-input mt-3 font-mono text-xs bg-white cursor-default"
-                />
+                <div className="space-y-4">
+                  {/* ATS Summary visual card */}
+                  {atsResult && (
+                    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center gap-4 mt-3">
+                      <div className="relative flex items-center justify-center h-16 w-16 shrink-0 rounded-full bg-slate-50 border-4 border-indigo-500">
+                        <span className="text-lg font-black text-indigo-700 font-mono">{atsResult.score}%</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-400 block uppercase">ATS Keyword Match Index</span>
+                        <div className="flex gap-2 mt-1.5 text-[10px] font-bold">
+                          <span className="text-emerald-600 flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" /> {atsResult.matched.length} Matched
+                          </span>
+                          <span className="text-rose-500 flex items-center gap-1">
+                            <AlertTriangle className="h-3 w-3" /> {atsResult.missing.length} Missing
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && (
+                    <div className="flex gap-2 justify-center no-print mt-3">
+                      <button
+                        type="button"
+                        onClick={() => setResumeViewMode('print')}
+                        className={`px-3 py-1 text-xs font-semibold rounded-full border transition ${resumeViewMode === 'print' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700'}`}
+                      >
+                        Visual Layout (Print Ready)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setResumeViewMode('text')}
+                        className={`px-3 py-1 text-xs font-semibold rounded-full border transition ${resumeViewMode === 'text' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700'}`}
+                      >
+                        Plain Text
+                      </button>
+                    </div>
+                  )}
+
+                  {activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && resumeViewMode === 'print' ? (
+                    <>
+                      <style dangerouslySetInnerHTML={{__html: `
+                        @media print {
+                          body {
+                            background: white !important;
+                            color: black !important;
+                          }
+                          header, footer, nav, aside, button, .no-print, div[class*="Selector"], div[class*="Settings"], div[class*="Inputs"] {
+                            display: none !important;
+                          }
+                          #resume-print-area {
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            width: 100% !important;
+                            margin: 0 !important;
+                            padding: 2cm !important;
+                            box-shadow: none !important;
+                            border: none !important;
+                            background: white !important;
+                          }
+                        }
+                      `}} />
+                      <div id="resume-print-area" className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm text-slate-800 font-serif max-w-2xl mx-auto space-y-6">
+                        <div className="text-center space-y-1 border-b pb-4 border-slate-200">
+                          <h1 className="text-2xl font-bold uppercase tracking-wide text-slate-900">{inputTitle || 'Your Name'}</h1>
+                          <p className="text-sm font-semibold text-slate-600 tracking-wider uppercase">{inputText.split('\n')[0] || 'Professional Title'}</p>
+                          <div className="text-xs text-slate-500 flex flex-wrap justify-center gap-x-3 gap-y-1 font-sans">
+                            {inputKeywords.split(',').map((k) => k.trim()).filter(Boolean).map((item, idx) => (
+                              <span key={idx} className="flex items-center gap-1">
+                                {idx > 0 && <span>•</span>}
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <h2 className="text-xs font-black uppercase tracking-widest text-indigo-700 border-b border-indigo-100 pb-1 font-sans">Accomplishments & Scope</h2>
+                          <ul className="list-disc pl-5 space-y-2 text-xs md:text-sm text-slate-700 leading-relaxed">
+                            {generatedOutput.split('\n').map((line) => line.trim().replace(/^[-*•]\s*/, '')).filter(Boolean).map((b, idx) => (
+                              <li key={idx} className="pl-1">{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="relative rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden mt-3">
+                      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
+                          Output Report
+                        </span>
+                        <CopyBtn value={generatedOutput} />
+                      </div>
+                      <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                        <code>{generatedOutput}</code>
+                      </pre>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
                   Configure inputs and trigger &quot;Generate&quot; to compile custom text template.
@@ -320,23 +659,32 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               )}
             </div>
 
-            <div className="mt-5 flex justify-between items-center border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex justify-between items-center border-t border-indigo-100/50 pt-4 no-print">
               <button
                 disabled={isGenerating}
                 onClick={generateOutput}
-                className="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
+                className="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 flex items-center gap-1.5 transition"
               >
-                Generate Draft
+                <Sparkles className="h-3.5 w-3.5" />
+                {isGenerating ? 'Analyzing...' : activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'Analyze Resume' : 'Generate Draft'}
               </button>
-              {generatedOutput && !isGenerating && <CopyBtn value={generatedOutput} />}
+              {generatedOutput && activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                >
+                  Print / Save PDF
+                </button>
+              )}
             </div>
           </div>
         </div>
       </div>
       {generatedOutput && !isGenerating && (
-        <StatusBadge type={hasAiSupport ? 'success' : 'info'}>
-          {hasAiSupport
-            ? `Real AI response generated via ${apiKey ? 'your client-side API Key' : 'secure server-side API Key'}.`
+        <StatusBadge type={settings.hasAiSupport ? 'success' : 'info'}>
+          {settings.hasAiSupport
+            ? `Real AI response generated via ${settings.apiKey ? 'your client-side API Key' : 'secure server-side API Key'}.`
             : 'AI-style output generated locally for demo workflow.'}
         </StatusBadge>
       )}
