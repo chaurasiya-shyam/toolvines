@@ -14,7 +14,8 @@ export const aiTools: Tool[] = [
     rating: 4.6,
     reviews: 468,
     featured: true,
-    available: false,
+    available: true,
+    beta: true,
     keywords: ['ai summarizer', 'text summary', 'article summary'],
   },
   {
@@ -29,7 +30,8 @@ export const aiTools: Tool[] = [
     icon: '✍️',
     rating: 4.5,
     reviews: 255,
-    available: false,
+    available: true,
+    beta: true,
     keywords: ['rewrite text', 'ai rewriter', 'improve paragraph'],
   },
   {

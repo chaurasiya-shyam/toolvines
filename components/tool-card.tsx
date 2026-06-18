@@ -10,6 +10,7 @@ interface ToolCardProps {
   category: string;
   featured?: boolean;
   available?: boolean;
+  beta?: boolean;
   href?: string;
 }
 
@@ -22,7 +23,7 @@ const categoryStyles: Record<string, string> = {
   utilities: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
-export function ToolCard({ id, name, description, icon, categoryId, category, featured = false, available = true, href }: ToolCardProps) {
+export function ToolCard({ id, name, description, icon, categoryId, category, featured = false, available = true, beta = false, href }: ToolCardProps) {
   const categoryStyle = categoryStyles[categoryId ?? ''] ?? 'bg-slate-100 text-slate-700 border-slate-200';
   const cardClassName = `group h-full overflow-hidden rounded-2xl border bg-white transition-all duration-300
         ${featured ? 'border-indigo-200/80 shadow-[0_10px_24px_-18px_rgba(79,70,229,0.8)]' : 'border-slate-200'}
@@ -49,6 +50,11 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
             {featured && (
               <span className="rounded-full bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white">
                 Featured
+              </span>
+            )}
+            {beta && (
+              <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">
+                Beta
               </span>
             )}
             {!available && (

@@ -1,7 +1,8 @@
- 'use client';
+'use client';
 
 import type { Tool } from '@/lib/catalog';
 import AiToolBase from '@/components/tools/ai/AiToolBase';
+import { callOpenAi } from '@/lib/ai-service';
 
 export default function ParagraphRewriter({ tool: _tool }: { tool: Tool }) {
   void _tool;
@@ -10,7 +11,19 @@ export default function ParagraphRewriter({ tool: _tool }: { tool: Tool }) {
       placeholder="Paste the paragraph you want rewritten"
       buttonLabel="Rewrite"
       showToneSelector
-      transform={(input, tone) => `${tone.charAt(0).toUpperCase() + tone.slice(1)} tone:\n${input.replace(/\s+/g, ' ').trim()}`}
+      transform={async (input, tone, apiKey) => {
+        if (apiKey) {
+          return await callOpenAi({
+            apiKey,
+            systemPrompt: `You are a copywriter. Rewrite the user's paragraph in a ${tone} tone.`,
+            userPrompt: input,
+            tone,
+          });
+        }
+
+        // Local fallback
+        return `${tone.charAt(0).toUpperCase() + tone.slice(1)} tone:\n${input.replace(/\s+/g, ' ').trim()}`;
+      }}
     />
   );
 }

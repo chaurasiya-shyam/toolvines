@@ -1338,6 +1338,6 @@ export const utilityTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    keywords: ['currency converter', 'usd to eur', 'exchange rate calculator', 'currency conversion', 'money', 'forex', 'fx', 'exchange rate', 'cash'],
+    keywords: ['currency converter', 'usd to eur', 'exchange rate calculator', 'currency conversion', 'money', 'forex', 'forex rates', 'exchange rate', 'cash'],
   },
 ];
