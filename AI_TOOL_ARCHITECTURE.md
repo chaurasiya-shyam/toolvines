@@ -296,7 +296,22 @@ To ensure ToolVines release pipeline checks pass cleanly (with `--max-warnings=0
 ### C) Image Rendering inside Client Tools
 * **Use Standard HTML `<img>` elements for client-side processing**: For pixel extractions, image rotators, converters, exif readers, or background removals, Next.js optimized `<Image />` components are inappropriate as they require server optimization of static assets. ESLint is configured to allow `<img>` tags for this workspace (`@next/next/no-img-element: off`).
 
-## 14) Suggested Maintenance
+## 14) Phased Quality Standards & Common Failure Fixes
+
+To maintain a 100% green pipeline and certify all components as launch-ready:
+
+### A) Accessibility Standards (WCAG 2.2 Compliance)
+* **SVG Alternatives (`svg-img-alt`)**: Interactive SVGs generated programmatically or via templates (like `QRCodeSVG`) must provide a `<title>` tag inside the SVG and have an `aria-label` or `aria-describedby` attribute to make them accessible to screen readers.
+* **Color Contrast ratios**: Never use `text-slate-400` or `text-slate-500` for readable labels, options, unselected tabs, placeholder tips, or helper text (e.g. inside `DropZone` or card layouts). Upgrade them to at least `text-slate-600` or `text-slate-700` to satisfy the minimum 4.5:1 ratio under WCAG AA rules.
+
+### B) SEO Heading Hierarchy
+* **Single h1 Tag Restriction**: Every tool and category page must contain exactly one `<h1>` header corresponding to the main tool/category title. Do not duplicate `<h1>` tags in auxiliary guides or page description blocks (e.g., map them to standard semantic `<h2>` elements instead).
+
+### C) E2E Test Locator Practices
+* **Avoid Strict Mode Selector Failures**: Playwright E2E tests run in strict mode. When asserting elements that could exist in multiple responsive drawers, transitions, or viewports (such as `h1`, `data-testid="main-content"`, or `div[role="button"]:has-text("Upload")`), always use `.first()` or scope locators to a parent container to avoid test failures.
+
+## 15) Suggested Maintenance
 
 - Keep this file updated whenever architecture changes.
 - Keep [lib/catalog/manifests/NEW_TOOL_CHECKLIST.md](lib/catalog/manifests/NEW_TOOL_CHECKLIST.md) and this guide aligned.
+

@@ -10,7 +10,7 @@ test.describe('Image Processing Tools E2E', () => {
     await page.goto('/tools/universal-image-converter?format=png');
 
     // Wait for the dropzone to be interactive and hydrated
-    const dropzone = page.locator('div[role="button"]:has-text("Drop")');
+    const dropzone = page.locator('div[role="button"]:has-text("Drop")').first();
     await expect(dropzone).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
 

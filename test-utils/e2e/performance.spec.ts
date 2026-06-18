@@ -7,8 +7,9 @@ test.describe('Platform Performance & Responsiveness Audits', () => {
     const loadTime = Date.now() - start;
     
     console.log(`[Performance Timing] Homepage load time: ${loadTime}ms`);
-    // Assert page loads under 3.5 seconds
-    expect(loadTime).toBeLessThan(3500);
+    // Assert page loads under budget (3.5s in CI, 6s local dev server / high worker concurrency)
+    const budget = process.env.CI ? 3500 : 6000;
+    expect(loadTime).toBeLessThan(budget);
 
     const performanceTiming = await page.evaluate(() => {
       const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];

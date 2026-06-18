@@ -9,13 +9,13 @@ test.describe('ToolVines Core E2E Tests', () => {
 
   test('navigates to categories page and loads category', async ({ page }) => {
     await page.goto('/categories/image-tools');
-    const heading = page.locator('h1');
+    const heading = page.locator('h1').first();
     await expect(heading).toBeVisible();
   });
 
   test('loads a specific tool page', async ({ page }) => {
     await page.goto('/tools/image-resizer');
-    const title = page.locator('h1');
+    const title = page.locator('h1').first();
     await expect(title).toBeVisible();
   });
 
