@@ -7,6 +7,7 @@ const SipCalculator = dynamic(() => import('@/components/tools/finance/SipCalcul
 const GstCalculator = dynamic(() => import('@/components/tools/finance/GstCalculator'));
 const InvestmentCalculators = dynamic(() => import('@/components/tools/finance/InvestmentCalculators'));
 const InterestInflationCalculators = dynamic(() => import('@/components/tools/finance/InterestInflationCalculators'));
+const CompoundInterestSimulator = dynamic(() => import('@/components/tools/finance/CompoundInterestSimulator'));
 const BusinessTaxCalculators = dynamic(() => import('@/components/tools/finance/BusinessTaxCalculators'));
 
 const AdvancedSalaryCalculator = dynamic(() => import('@/components/tools/finance/AdvancedSalaryCalculator'));
@@ -25,7 +26,7 @@ export const financeToolRenderers: ToolRendererMap = {
   'rd-calculator': (props) => <InvestmentCalculators {...props} />,
   'cagr-calculator': () => <InterestInflationCalculators />,
   'inflation-calculator': () => <InterestInflationCalculators />,
-  'compound-interest-calculator': () => <InterestInflationCalculators />,
+  'compound-interest-calculator': () => <CompoundInterestSimulator />,
   'gst-calculator': () => <GstCalculator />,
   'salary-calculator': (props) => <BusinessTaxCalculators {...props} />,
   'tax-calculator': (props) => <BusinessTaxCalculators {...props} />,

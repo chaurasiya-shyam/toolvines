@@ -9,7 +9,10 @@ const EducationCalculators = dynamic(() => import('@/components/tools/calculator
 const PercentageCalculator = dynamic(() => import('@/components/tools/calculators/PercentageCalculator'));
 const BusinessCreatorCalculators = dynamic(() => import('@/components/tools/calculators/BusinessCreatorCalculators'));
 const PropertyConstructionCalculators = dynamic(() => import('@/components/tools/calculators/PropertyConstructionCalculators'));
+const RentVsBuySimulator = dynamic(() => import('@/components/tools/calculators/RentVsBuySimulator'));
 const VehicleEnergyCalculators = dynamic(() => import('@/components/tools/calculators/VehicleEnergyCalculators'));
+const EvVsPetrolSimulator = dynamic(() => import('@/components/tools/calculators/EvVsPetrolSimulator'));
+const LifeTimelineSimulator = dynamic(() => import('@/components/tools/calculators/LifeTimelineSimulator'));
 const EcommerceCreatorCalculators = dynamic(() => import('@/components/tools/calculators/EcommerceCreatorCalculators'));
 
 export const calculatorToolRenderers: ToolRendererMap = {
@@ -43,7 +46,7 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'business-valuation-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'home-loan-emi-calculator': (props) => <PropertyConstructionCalculators {...props} />,
   'property-tax-calculator': (props) => <PropertyConstructionCalculators {...props} />,
-  'rent-vs-buy-calculator': (props) => <PropertyConstructionCalculators {...props} />,
+  'rent-vs-buy-calculator': () => <RentVsBuySimulator />,
   'down-payment-calculator': (props) => <PropertyConstructionCalculators {...props} />,
   'mortgage-calculator': (props) => <PropertyConstructionCalculators {...props} />,
   'rental-yield-calculator': (props) => <PropertyConstructionCalculators {...props} />,
@@ -74,7 +77,8 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'car-loan-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'bike-loan-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'vehicle-depreciation-calculator': (props) => <VehicleEnergyCalculators {...props} />,
-  'ev-savings-calculator': (props) => <VehicleEnergyCalculators {...props} />,
+  'ev-savings-calculator': () => <EvVsPetrolSimulator />,
+  'life-timeline-simulator': () => <LifeTimelineSimulator />,
   'road-trip-planner-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'fuel-efficiency-converter': (props) => <VehicleEnergyCalculators {...props} />,
   'car-affordability-calculator': (props) => <VehicleEnergyCalculators {...props} />,

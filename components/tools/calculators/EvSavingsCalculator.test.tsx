@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import VehicleEnergyCalculators from './VehicleEnergyCalculators';
+import EvVsPetrolSimulator from './EvVsPetrolSimulator';
 
 defineToolTests({
-  Component: VehicleEnergyCalculators,
+  Component: EvVsPetrolSimulator,
   toolId: 'ev-savings-calculator',
 });

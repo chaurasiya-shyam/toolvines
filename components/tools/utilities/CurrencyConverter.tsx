@@ -59,12 +59,13 @@ export default function CurrencyConverter() {
 
   const [rates, setRates] = useState<Record<string, number>>(CURRENCY_CONVERSION);
   const [ratesStatus, setRatesStatus] = useState<'static' | 'live' | 'error'>('static');
+  const [ratesError, setRatesError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     fetch('https://open.er-api.com/v6/latest/USD')
       .then((res) => {
-        if (!res.ok) throw new Error('API failed');
+        if (!res.ok) throw new Error(`API returned status ${res.status}`);
         return res.json();
       })
       .then((data) => {
@@ -77,11 +78,13 @@ export default function CurrencyConverter() {
           });
           setRates(nextRates);
           setRatesStatus('live');
+          setRatesError(null);
         }
       })
-      .catch(() => {
+      .catch((err: any) => {
         if (active) {
           setRatesStatus('error');
+          setRatesError(err?.message || 'Network error');
         }
       });
     return () => {
@@ -132,6 +135,12 @@ export default function CurrencyConverter() {
             )}
           </div>
         </div>
+
+        {ratesStatus === 'error' && ratesError && (
+          <div className="rounded-xl bg-rose-50 border border-rose-100 p-3.5 text-xs text-rose-700 font-sans">
+            Warning: Failed to fetch live exchange rates ({ratesError}). Operating with static fallback rates.
+          </div>
+        )}
 
         <div className="space-y-4">
           <div>

@@ -370,9 +370,9 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                     setScanMode('camera');
                     startCamera();
                   }}
-                  className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 text-xs flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+                  className="tv-btn-primary w-full"
                 >
-                  <Camera className="h-4.5 w-4.5" /> Open Camera Directly
+                  <Camera className="h-4 w-4" /> Open Camera Directly
                 </button>
               </div>
 
@@ -421,7 +421,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                 <button
                   type="button"
                   onClick={startCamera}
-                  className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow hover:bg-indigo-700 flex items-center justify-center gap-2 transition"
+                  className="tv-btn-primary w-full"
                 >
                   <Play className="h-4 w-4" /> Start Camera Scan
                 </button>
@@ -429,7 +429,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                 <button
                   type="button"
                   onClick={stopCamera}
-                  className="w-full rounded-xl bg-rose-600 py-3 text-sm font-bold text-white shadow hover:bg-rose-700 flex items-center justify-center gap-2 transition"
+                  className="tv-btn-danger w-full"
                 >
                   <Square className="h-4 w-4" /> Stop Scanning
                 </button>
@@ -489,7 +489,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                       href={scanResult}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow hover:bg-indigo-700 transition"
+                      className="tv-btn-primary flex-1"
                     >
                       <ExternalLink className="h-4 w-4" /> Visit Link
                     </a>

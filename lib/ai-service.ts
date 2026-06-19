@@ -46,8 +46,18 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
         if (response.status === 429) {
           throw new Error('We are experiencing high traffic right now. Please try again after some time.');
         }
-        const errorData = await response.json().catch(() => ({}));
-        const message = errorData?.error?.message || `Request failed with status ${response.status}`;
+        let message = `Request failed with status ${response.status}`;
+        try {
+          const errorText = await response.text();
+          try {
+            const errorData = JSON.parse(errorText);
+            message = errorData?.error?.message || errorData?.error || errorText;
+          } catch {
+            if (errorText && errorText.trim().length < 200) {
+              message = errorText.trim();
+            }
+          }
+        } catch {}
         throw new Error(`OpenAI API Error: ${message}`);
       }
 
@@ -72,8 +82,18 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
       if (response.status === 429) {
         throw new Error('We are experiencing high traffic right now. Please try again after some time.');
       }
-      const errorData = await response.json().catch(() => ({}));
-      const message = errorData?.error || `Request failed with status ${response.status}`;
+      let message = `Request failed with status ${response.status}`;
+      try {
+        const errorText = await response.text();
+        try {
+          const errorData = JSON.parse(errorText);
+          message = errorData?.error || errorText;
+        } catch {
+          if (errorText && errorText.trim().length < 200) {
+            message = errorText.trim();
+          }
+        }
+      } catch {}
       throw new Error(message);
     }
 

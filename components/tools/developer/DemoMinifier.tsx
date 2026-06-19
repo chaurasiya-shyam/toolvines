@@ -128,9 +128,9 @@ export default function DemoMinifier({ tool }: ToolRendererProps) {
             <button
               type="button"
               onClick={handleMinify}
-              className="w-full py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-md hover:bg-indigo-700 transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className="tv-btn-primary w-full"
             >
-              Minify Code
+              ⚡ Minify Code
             </button>
           </div>
         </div>

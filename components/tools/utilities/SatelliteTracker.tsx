@@ -1,9 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import * as satellite from 'satellite.js';
 import type { EciVec3 } from 'satellite.js';
 import { Play, Pause, RefreshCw, Compass, ShieldAlert, Layers, Map as MapIcon, Globe, Search, Navigation, Info } from 'lucide-react';
+
+const SatelliteGlobe3D = dynamic(
+  () => import('./SatelliteGlobe3D'),
+  { ssr: false, loading: () => <div className="flex items-center justify-center h-full text-slate-500 font-mono">Loading 3D Radar Globe...</div> }
+);
 
 // Pre-seeded satellite TLE data for offline fallback
 const OFFLINE_TLES: Record<string, { name: string; id: string; cat: string; tle: string[] }> = {
@@ -131,11 +137,12 @@ export default function SatelliteTracker() {
   const [scrubOffset, setScrubOffset] = useState<number>(0); // offset in minutes
   const [timeMultiplier, setTimeMultiplier] = useState<number>(1);
   
-  // User Location
   const [userLat, setUserLat] = useState<number | null>(null);
   const [userLon, setUserLon] = useState<number | null>(null);
   const [userAlt, setUserAlt] = useState<number>(0);
   const [locating, setLocating] = useState(false);
+  const [isLive, setIsLive] = useState<boolean>(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   // Dynamic calculations are computed synchronously via useMemo below to satisfy the react-hooks/set-state-in-effect rule.
   
@@ -154,11 +161,7 @@ export default function SatelliteTracker() {
   const userMarkerRef = useRef<any>(null);
   const userFootprintRef = useRef<any>(null);
 
-  // 3D Globe references
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const globeRotationRef = useRef({ rx: 0.3, ry: 0 });
-  const isDraggingRef = useRef(false);
-  const dragStartRef = useRef({ x: 0, y: 0 });
+  // 3D Globe references removed - integrated via react-three-fiber foundation
 
   // 1. Fetch live TLE data from CelesTrak with dynamic local caching
   useEffect(() => {
@@ -173,13 +176,20 @@ export default function SatelliteTracker() {
         // Refresh cache every 12 hours
         if (cached && cachedTime && now - parseInt(cachedTime, 10) < 12 * 60 * 60 * 1000) {
           setSatellites(JSON.parse(cached));
+          setIsLive(true);
           return;
         }
 
-        // Fetch stations group via server-side proxy to bypass browser CORS blockages
-        const targetUrl = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle';
-        const response = await fetch(`/api/proxy?url=${encodeURIComponent(targetUrl)}`);
-        if (!response.ok) throw new Error('Fetch failed');
+        // Fetch stations group via server-side cached route to bypass browser CORS blockages
+        const response = await fetch('/api/satellite-data');
+        if (!response.ok) {
+          let errorMsg = `Server error status ${response.status}`;
+          try {
+            const errData = await response.json();
+            if (errData?.error) errorMsg = errData.error;
+          } catch {}
+          throw new Error(errorMsg);
+        }
         const text = await response.text();
         const lines = text.split('\n');
 
@@ -203,8 +213,19 @@ export default function SatelliteTracker() {
         localStorage.setItem(cacheKey, JSON.stringify(fetchedSats));
         localStorage.setItem(cacheTimeKey, now.toString());
         setSatellites(fetchedSats);
-      } catch (err) {
+        setIsLive(true);
+        setFetchError(null);
+      } catch (err: any) {
         console.warn('CelesTrak live fetch blocked or failed. Using pre-seeded offline fallback dataset.', err);
+        setFetchError(err?.message || 'Failed to connect to satellite data API.');
+        setIsLive(false);
+        // Fall back to stale cache if present
+        const cached = localStorage.getItem('tv_satellite_tles');
+        if (cached) {
+          try {
+            setSatellites(JSON.parse(cached));
+          } catch {}
+        }
       }
     };
     fetchLiveTles();
@@ -532,6 +553,31 @@ export default function SatelliteTracker() {
     collisionAlerts
   } = derivedData;
 
+  // Construct coordinates list for 3D globe visualization
+  const satellitesData = useMemo(() => {
+    return selectedIds
+      .map((id) => {
+        const sat = satellites[id];
+        if (!sat) return null;
+        const [tle1, tle2] = sat.tle;
+        try {
+          const s = satellite.twoline2satrec(tle1, tle2);
+          const posVal = satellite.propagate(s, activeDate);
+          const posEci = posVal && typeof posVal.position === 'object' ? (posVal.position as EciVec3<number>) : null;
+          return {
+            id,
+            name: sat.name,
+            posEci,
+            color: id === activeSatId ? '#22d3ee' : '#10b981',
+            isMain: id === activeSatId
+          };
+        } catch (e) {
+          return null;
+        }
+      })
+      .filter(Boolean) as { id: string; name: string; posEci: { x: number; y: number; z: number } | null; color: string; isMain: boolean }[];
+  }, [selectedIds, satellites, activeDate, activeSatId]);
+
   // 5.5 Accumulate historical telemetry logs for D3 charts
   useEffect(() => {
     if (!activeStats) return;
@@ -718,268 +764,7 @@ export default function SatelliteTracker() {
 
   }, [leafletLoaded, activeSatId, selectedIds, pastOrbitPoints, futureOrbitPoints, nightPolygonPoints, userLat, userLon, activeDate]);
 
-  // 7. Interactive 3D Canvas Globe rendering
-  useEffect(() => {
-    if (viewMode !== '3d' || !canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animFrame: number;
-
-    const renderGlobe = () => {
-      const width = canvas.width;
-      const height = canvas.height;
-      const radius = Math.min(width, height) * 0.35;
-      const cx = width / 2;
-      const cy = height / 2;
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Stars backdrop
-      ctx.fillStyle = '#020617';
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      for (let i = 0; i < 50; i++) {
-        const x = (Math.sin(i * 1234.56 + globeRotationRef.current.ry * 0.05) * 0.5 + 0.5) * width;
-        const y = (Math.cos(i * 789.01) * 0.5 + 0.5) * height;
-        ctx.fillRect(x, y, 1.5, 1.5);
-      }
-
-      // Globe background atmosphere glow
-      const gradGlow = ctx.createRadialGradient(cx, cy, radius * 0.98, cx, cy, radius * 1.15);
-      gradGlow.addColorStop(0, 'rgba(6, 182, 212, 0.45)');
-      gradGlow.addColorStop(0.3, 'rgba(6, 182, 212, 0.15)');
-      gradGlow.addColorStop(1, 'rgba(6, 182, 212, 0)');
-      ctx.fillStyle = gradGlow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.15, 0, 2 * Math.PI);
-      ctx.fill();
-
-      // Earth Sphere background
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-      ctx.fill();
-
-      const rx = globeRotationRef.current.rx;
-      const ry = globeRotationRef.current.ry;
-
-      // Project 3D points
-      const project = (lat: number, lon: number, altKm = 0) => {
-        const phi = lat * Math.PI / 180;
-        const theta = lon * Math.PI / 180;
-        const r = radius * (1 + altKm / 6378.137);
-
-        // Spherical to 3D Cartesian
-        const x = r * Math.cos(phi) * Math.cos(theta);
-        const y = r * Math.sin(phi);
-        const z = r * Math.cos(phi) * Math.sin(theta);
-
-        // Rotation around Y (longitude)
-        const x1 = x * Math.cos(ry) - z * Math.sin(ry);
-        const z1 = x * Math.sin(ry) + z * Math.cos(ry);
-
-        // Rotation around X (latitude)
-        const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
-        const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
-
-        return {
-          sx: cx + x1,
-          sy: cy - y2,
-          sz: z2,
-          visible: z2 > 0
-        };
-      };
-
-      // Draw Grid / Parallels & Meridians
-      ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
-      ctx.lineWidth = 0.5;
-
-      // Latitudes
-      for (let lat = -60; lat <= 60; lat += 20) {
-        ctx.beginPath();
-        let first = true;
-        for (let lon = -180; lon <= 180; lon += 5) {
-          const pt = project(lat, lon);
-          if (pt.visible) {
-            if (first) ctx.moveTo(pt.sx, pt.sy);
-            else ctx.lineTo(pt.sx, pt.sy);
-            first = false;
-          } else {
-            first = true;
-          }
-        }
-        ctx.stroke();
-      }
-
-      // Longitudes
-      for (let lon = -180; lon < 180; lon += 30) {
-        ctx.beginPath();
-        let first = true;
-        for (let lat = -80; lat <= 80; lat += 5) {
-          const pt = project(lat, lon);
-          if (pt.visible) {
-            if (first) ctx.moveTo(pt.sx, pt.sy);
-            else ctx.lineTo(pt.sx, pt.sy);
-            first = false;
-          } else {
-            first = true;
-          }
-        }
-        ctx.stroke();
-      }
-
-      // Draw Continents landmasses
-      ctx.strokeStyle = 'rgba(6, 182, 212, 0.7)';
-      ctx.fillStyle = 'rgba(6, 182, 212, 0.04)';
-      ctx.lineWidth = 1;
-
-      CONTINENTS.forEach((polygon) => {
-        ctx.beginPath();
-        let drawing = false;
-        polygon.forEach(([lon, lat], idx) => {
-          const pt = project(lat, lon);
-          if (pt.visible) {
-            if (!drawing) {
-              ctx.moveTo(pt.sx, pt.sy);
-              drawing = true;
-            } else {
-              ctx.lineTo(pt.sx, pt.sy);
-            }
-          } else {
-            drawing = false;
-          }
-        });
-        ctx.stroke();
-        ctx.fill();
-      });
-
-      // Draw Orbit Track Lines
-      // Past Orbit Track (dashed red)
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      let firstPast = true;
-      pastOrbitPoints.forEach(([lat, lon]) => {
-        const pt = project(lat, lon, 0); // project on surface
-        if (pt.visible) {
-          if (firstPast) ctx.moveTo(pt.sx, pt.sy);
-          else ctx.lineTo(pt.sx, pt.sy);
-          firstPast = false;
-        } else {
-          firstPast = true;
-        }
-      });
-      ctx.stroke();
-
-      // Future Orbit Track (solid cyan)
-      ctx.strokeStyle = 'rgba(6, 182, 212, 0.9)';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      let firstFut = true;
-      futureOrbitPoints.forEach(([lat, lon]) => {
-        const pt = project(lat, lon, activeStats?.alt || 400); // Orbit height
-        if (pt.visible) {
-          if (firstFut) ctx.moveTo(pt.sx, pt.sy);
-          else ctx.lineTo(pt.sx, pt.sy);
-          firstFut = false;
-        } else {
-          firstFut = true;
-        }
-      });
-      ctx.stroke();
-
-      // User location marker
-      if (userLat !== null && userLon !== null) {
-        const uPt = project(userLat, userLon, 0);
-        if (uPt.visible) {
-          ctx.fillStyle = '#f43f5e';
-          ctx.beginPath();
-          ctx.arc(uPt.sx, uPt.sy, 5, 0, 2 * Math.PI);
-          ctx.fill();
-
-          // Pulse ring
-          ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
-          ctx.beginPath();
-          ctx.arc(uPt.sx, uPt.sy, 8 + Math.sin(Date.now() / 200) * 3, 0, 2 * Math.PI);
-          ctx.stroke();
-        }
-      }
-
-      // Draw Selected Satellites
-      selectedIds.forEach((satId) => {
-        const sat = satellites[satId];
-        if (!sat) return;
-        const [tle1, tle2] = sat.tle;
-        const s = satellite.twoline2satrec(tle1, tle2);
-        const posVal = satellite.propagate(s, activeDate);
-        const pos = posVal && typeof posVal.position === 'object' ? posVal.position as EciVec3<number> : null;
-
-        if (pos) {
-          const g = satellite.gstime(activeDate);
-          const gd = satellite.eciToGeodetic(pos, g);
-          const lat = satellite.degreesLat(gd.latitude);
-          const lon = satellite.degreesLong(gd.longitude);
-          const alt = gd.height;
-
-          const pt = project(lat, lon, alt);
-          if (pt.visible) {
-            const isMain = satId === activeSatId;
-            ctx.fillStyle = isMain ? '#22d3ee' : '#34d399';
-            ctx.beginPath();
-            ctx.arc(pt.sx, pt.sy, isMain ? 7 : 5, 0, 2 * Math.PI);
-            ctx.fill();
-
-            // Glow circle
-            ctx.strokeStyle = isMain ? 'rgba(34, 211, 238, 0.4)' : 'rgba(52, 211, 153, 0.4)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.arc(pt.sx, pt.sy, (isMain ? 12 : 8) + Math.sin(Date.now() / 150) * 2, 0, 2 * Math.PI);
-            ctx.stroke();
-
-            // Render label
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = '10px monospace';
-            ctx.fillText(sat.name.split(' ')[0], pt.sx + 10, pt.sy + 3);
-          }
-        }
-      });
-
-      // Atmospheric limb ring overlay (semi-transparent border to clean up edges)
-      ctx.strokeStyle = 'rgba(6, 182, 212, 0.2)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-      ctx.stroke();
-
-      animFrame = requestAnimationFrame(renderGlobe);
-    };
-
-    renderGlobe();
-    return () => cancelAnimationFrame(animFrame);
-  }, [viewMode, activeSatId, selectedIds, activeStats, pastOrbitPoints, futureOrbitPoints, userLat, userLon, activeDate]);
-
-  // Drag interaction handlers for 3D Globe
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    isDraggingRef.current = true;
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!isDraggingRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    globeRotationRef.current.ry += dx * 0.005;
-    globeRotationRef.current.rx += dy * 0.005;
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handleMouseUpOrLeave = () => {
-    isDraggingRef.current = false;
-  };
+  // Old 2D-canvas 3D globe animation loop and dragging interaction handlers replaced with Three.js-based dynamic component
 
   // Crew simulator details for ISS Premium Dashboard
   const crewMembers = [
@@ -1002,11 +787,20 @@ export default function SatelliteTracker() {
         {/* Header Title */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-slate-800 pb-6 gap-4">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 text-xs font-semibold bg-cyan-500/20 text-cyan-400 rounded-full border border-cyan-500/30">
                 PRO MODE
               </span>
               <span className="text-slate-400 text-xs font-mono">NORAD LOCAL PROPAGATION</span>
+              {isLive ? (
+                <span className="px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30">
+                  ● LIVE DATA
+                </span>
+              ) : (
+                <span className="px-2.5 py-0.5 text-xs font-semibold bg-amber-500/20 text-amber-400 rounded-full border border-amber-500/30">
+                  ○ OFFLINE FALLBACK
+                </span>
+              )}
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
               Satellite Tracker & Orbit Visualizer
@@ -1033,6 +827,15 @@ export default function SatelliteTracker() {
             )}
           </div>
         </div>
+
+        {fetchError && (
+          <div className="flex items-center gap-3 bg-amber-500/10 border border-amber-500/20 text-amber-400 px-4 py-3 rounded-lg text-sm">
+            <Info className="w-5 h-5 flex-shrink-0" />
+            <div className="font-mono">
+              Warning: Live satellite telemetry fetch failed ({fetchError}). Operating with pre-seeded offline fallback dataset.
+            </div>
+          </div>
+        )}
 
         {/* Global Collision & Proximity Alerts Panel */}
         {collisionAlerts.length > 0 && (
@@ -1278,20 +1081,14 @@ export default function SatelliteTracker() {
                 />
 
                 {/* 3D Canvas Globe */}
-                <div className={`w-full h-full relative flex items-center justify-center bg-slate-950 transition-opacity duration-300 ${viewMode === '3d' ? 'opacity-100 z-10' : 'opacity-0 z-0 absolute pointer-events-none'}`}>
-                  <canvas
-                    ref={canvasRef}
-                    width={600}
-                    height={460}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUpOrLeave}
-                    onMouseLeave={handleMouseUpOrLeave}
-                    className="cursor-grab active:cursor-grabbing w-full h-full max-w-full"
-                  />
-                  <div className="absolute bottom-4 left-4 text-[10px] text-slate-500 font-mono pointer-events-none select-none">
-                    DRAG TO ROTATE GLOBE
-                  </div>
+                <div className={`w-full h-full relative bg-slate-950 transition-opacity duration-300 ${viewMode === '3d' ? 'opacity-100 z-10' : 'opacity-0 z-0 absolute pointer-events-none'}`}>
+                  {viewMode === '3d' && (
+                    <SatelliteGlobe3D
+                      satellitesData={satellitesData}
+                      futureTrack={futureOrbitPoints}
+                      pastTrack={pastOrbitPoints}
+                    />
+                  )}
                 </div>
               </div>
             </div>

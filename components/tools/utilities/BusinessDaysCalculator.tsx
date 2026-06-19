@@ -109,15 +109,18 @@ export default function BusinessDaysCalculator() {
       try {
         const years = new Set([s.getFullYear(), e.getFullYear()]);
         const results = await Promise.all(
-          [...years].map((y) =>
-            fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${country}`)
-              .then((r) => (r.ok ? r.json() : []))
-              .catch(() => []),
-          ),
+          [...years].map(async (y) => {
+            const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${country}`);
+            if (!r.ok) {
+              throw new Error(`Holiday API failed with status ${r.status}`);
+            }
+            return r.json();
+          }),
         );
         holidays = results.flat().map((h: { date: string; name: string }) => ({ date: h.date, name: h.name }));
-      } catch {
-        // silently fall back to no holidays
+      } catch (err: any) {
+        setError(`Failed to fetch public holidays: ${err?.message || 'Network error'}. Business days calculated excluding weekends only.`);
+        holidays = [];
       } finally {
         setLoading(false);
       }

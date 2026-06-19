@@ -9,6 +9,8 @@ import { developerTools, utilityTools } from '@/lib/catalog/tools/utilities';
 import { landTools } from '@/lib/catalog/tools/land';
 import { financeTools } from '@/lib/catalog/tools/finance';
 import { spaceAstronomyTools } from '@/lib/catalog/tools/space-astronomy';
+import { explainersTools } from '@/lib/catalog/tools/explainers';
+import { earthSimulationTools } from '@/lib/catalog/tools/earth-simulations';
 
 export const categories: Category[] = [
   {
@@ -79,6 +81,18 @@ export const categories: Category[] = [
     description: 'Track satellites in real-time, predict passes, and visualize orbits on 2D and 3D maps.',
     subdomain: 'space',
   },
+  {
+    id: 'explainers',
+    name: 'How It Works Explainers',
+    icon: '💡',
+    description: 'Visual step-by-step explainers detailing how modern technology, networks, and financial systems operate.',
+  },
+  {
+    id: 'earth-simulation-tools',
+    name: 'Earth, Geography & Simulation Tools',
+    icon: '🌍',
+    description: 'Explore geographic antipodes, day/night terminators, simulated internet routes, flood risks, and what-if scenarios.',
+  },
 ];
 
 export const tools: Tool[] = [
@@ -92,6 +106,8 @@ export const tools: Tool[] = [
   ...landTools,
   ...financeTools,
   ...spaceAstronomyTools,
+  ...explainersTools,
+  ...earthSimulationTools,
 ];
 
 export const faqs: FaqItem[] = [

@@ -218,6 +218,28 @@ export const strategicCrossLinks: Record<string, string[]> = {
   // Developer cluster
   'json-formatter':   ['json-validator', 'json-to-csv', 'json-schema-generator', 'json-compare'],
   'password-generator': ['password-strength-checker', 'hash-generator', 'uuid-generator'],
+
+  // Space & Astronomy cluster
+  'satellite-tracker':            ['how-gps-works', 'sky-at-your-birth', 'solar-system-explorer', 'birthday-universe-explorer'],
+  'birthday-universe-explorer':   ['sky-at-your-birth', 'solar-system-explorer', 'satellite-tracker'],
+  'sky-at-your-birth':            ['birthday-universe-explorer', 'solar-system-explorer', 'satellite-tracker'],
+  'solar-system-explorer':        ['birthday-universe-explorer', 'sky-at-your-birth', 'satellite-tracker'],
+
+  // How It Works / Educational cluster
+  'how-internet-works':           ['how-https-works', 'how-cloud-computing-works', 'internet-route-simulator'],
+  'how-https-works':              ['how-internet-works', 'how-upi-works', 'api-request-builder'],
+  'how-gps-works':                ['satellite-tracker', 'antipode-finder', 'earth-day-night-simulator'],
+  'how-upi-works':                ['how-banks-create-money', 'emi-calculator', 'gst-calculator'],
+  'how-cloud-computing-works':    ['how-internet-works', 'api-request-builder', 'how-https-works'],
+  'how-banks-create-money':       ['how-upi-works', 'sip-calculator', 'compound-interest-calculator'],
+  'human-body-explorer':          ['earth-history-timeline', 'life-timeline-simulator', 'world-population-simulator'],
+  'earth-history-timeline':       ['human-body-explorer', 'earth-day-night-simulator', 'world-population-simulator'],
+
+  // Earth / Geography cluster
+  'earth-day-night-simulator':    ['antipode-finder', 'earth-history-timeline', 'world-population-simulator'],
+  'antipode-finder':              ['earth-day-night-simulator', 'internet-route-simulator', 'how-gps-works'],
+  'internet-route-simulator':     ['how-internet-works', 'antipode-finder', 'how-cloud-computing-works'],
+  'world-population-simulator':   ['earth-history-timeline', 'life-timeline-simulator', 'earth-day-night-simulator'],
 };
 
 /**

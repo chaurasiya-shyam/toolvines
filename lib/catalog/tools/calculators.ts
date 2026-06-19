@@ -1216,4 +1216,18 @@ export const calculatorTools: Tool[] = [
     available: true,
     keywords: ['pregnancy week calculator', 'pregnancy weeks tracker', 'baby size milestones', 'gestational weeks calculator'],
   },
+  {
+    id: 'life-timeline-simulator',
+    name: 'Life Timeline Simulator',
+    description: 'Visualize your life lived and project time spent on work, sleep, and screen time.',
+    fullDescription: 'Life Timeline Simulator calculates the number of days you have lived and uses country-specific life expectancy datasets to project remaining time spent on screen time, sleep, and working years.',
+    categoryId: 'calculators',
+    category: 'Calculators',
+    family: 'calculator',
+    icon: '⏳',
+    rating: 4.9,
+    reviews: 0,
+    available: true,
+    keywords: ['life timeline calculator', 'life expectancy calculator', 'weeks of life left', 'how much time is left'],
+  },
 ];

@@ -14,6 +14,7 @@ import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { QuickAccessDashboard } from '@/components/QuickAccessDashboard';
+import { getDailyCuriosity } from '@/lib/catalog/daily-curiosity';
 
 const featureIconMap = {
   zap: Zap,
@@ -25,6 +26,7 @@ const featureIconMap = {
 };
 
 export default function Home() {
+  const dailyCuriosity = getDailyCuriosity();
   const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
   const popularTools = [...accessibleTools]
     .sort((a, b) => {
@@ -126,6 +128,38 @@ export default function Home() {
       </section>
 
       <QuickAccessDashboard />
+
+      {/* Daily Curiosity Section */}
+      <section className="px-4 py-8 sm:px-6 lg:px-8 bg-slate-50/30 dark:bg-slate-900/5">
+        <div className="mx-auto max-w-7xl">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
+            <div className="space-y-3 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black bg-indigo-500/10 text-indigo-650 dark:text-indigo-400 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                  {dailyCuriosity.badge}
+                </span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-500" /> Daily Curiosity
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white leading-tight">
+                {dailyCuriosity.question}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-650 dark:text-slate-350 leading-relaxed max-w-4xl flex items-start gap-1.5">
+                <span className="text-lg leading-none shrink-0" aria-hidden="true">{dailyCuriosity.icon}</span>
+                <span>{dailyCuriosity.fact}</span>
+              </p>
+            </div>
+            <Link
+              href={`/tools/${dailyCuriosity.toolId}`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-black text-white hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-600/10 self-stretch md:self-auto cursor-pointer shrink-0"
+            >
+              {dailyCuriosity.ctaText}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">

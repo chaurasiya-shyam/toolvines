@@ -2042,17 +2042,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'rent-vs-buy-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
+
   'down-payment-calculator': {
     validPresets: [
       {
@@ -2383,17 +2373,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'ev-savings-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
+
   'road-trip-planner-calculator': {
     validPresets: [
       {
@@ -2748,6 +2728,307 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
   },
   'satellite-tracker': {
     validPresets: [],
+    invalidPresets: [],
+  },
+  'birthday-universe-explorer': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="date"]', value: '1995-06-15' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'sky-at-your-birth': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="date"]', value: '1995-06-15' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'solar-system-explorer': {
+    validPresets: [
+      {
+        inputs: [],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'rocket-launch-simulator': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'LAUNCH',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'earth-day-night-simulator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="date"]', value: '2026-06-19' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'antipode-finder': {
+    validPresets: [
+      {
+        inputs: [],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'internet-route-simulator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="text"]', value: 'google.com' }
+        ],
+        actionButtonText: 'Start Trace',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'flood-simulator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'select', value: 'mumbai' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'world-population-simulator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'select', value: 'India' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'what-if-earth-stopped-spinning': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="range"]', value: '50' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'what-if-moon-disappeared': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="range"]', value: '50' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'what-if-gravity-doubled': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="range"]', value: '2' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'what-if-earth-was-twice-bigger': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="range"]', value: '1.5' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'what-if-humans-lived-200-years': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="range"]', value: '150' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'what-if-dinosaurs-never-went-extinct': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: 'input[type="range"]', value: '5' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'compound-interest-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { label: 'principal', value: '10000' },
+          { label: 'rate', value: '10' },
+          { label: 'tenure', value: '5' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'life-timeline-simulator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: '#dob', value: '1995-06-15' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'rent-vs-buy-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: '#home-price', value: '300000' },
+          { selector: '#down-payment', value: '20' },
+          { selector: '#monthly-rent', value: '1500' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'ev-savings-calculator': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: '#petrol-price-in', value: '1000000' },
+          { selector: '#ev-price-in', value: '1300000' }
+        ],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'random-curiosity-generator': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'Shuffle Random Fact',
+        expectedOutput: 'Fact'
+      }
+    ],
+    invalidPresets: [],
+  },
+  'how-internet-works': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'Next',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'how-https-works': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'Next',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'how-gps-works': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'Next',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'how-upi-works': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'Next',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'how-cloud-computing-works': {
+    validPresets: [
+      {
+        inputs: [],
+        actionButtonText: 'Next',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'how-banks-create-money': {
+    validPresets: [
+      {
+        inputs: [
+          { selector: '#initial-dep', value: '10000' },
+          { selector: '#res-ratio', value: '10' }
+        ],
+        actionButtonText: 'Next',
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'human-body-explorer': {
+    validPresets: [
+      {
+        inputs: [],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'earth-history-timeline': {
+    validPresets: [
+      {
+        inputs: [],
+        expectedOutput: ''
+      }
+    ],
     invalidPresets: [],
   },
 };

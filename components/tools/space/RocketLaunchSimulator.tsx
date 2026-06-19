@@ -1,0 +1,543 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Play, Pause, RotateCcw, AlertTriangle, Activity, Navigation, Wind } from 'lucide-react';
+
+interface RocketConfig {
+  name: string;
+  totalMass: number; // kg
+  emptyMass: number; // kg
+  thrust: number; // N
+  burnRate: number; // kg/s
+  srbSeparationTime?: number; // seconds
+  stage1Time: number; // seconds
+  stage2Time: number; // seconds
+  stage3Time?: number; // seconds
+  maxThrustStage2: number; // N
+  burnRateStage2: number; // kg/s
+  maxThrustStage3?: number; // N
+  burnRateStage3?: number; // kg/s
+}
+
+const ROCKETS: Record<string, RocketConfig> = {
+  'falcon9': {
+    name: 'Falcon 9',
+    totalMass: 549000,
+    emptyMass: 25000,
+    thrust: 7607000,
+    burnRate: 2500,
+    stage1Time: 162,
+    stage2Time: 559,
+    maxThrustStage2: 981000,
+    burnRateStage2: 300,
+  },
+  'saturnv': {
+    name: 'Saturn V',
+    totalMass: 2970000,
+    emptyMass: 130000,
+    thrust: 34500000,
+    burnRate: 13000,
+    stage1Time: 150,
+    stage2Time: 510,
+    stage3Time: 675,
+    maxThrustStage2: 5100000,
+    burnRateStage2: 1200,
+    maxThrustStage3: 1000000,
+    burnRateStage3: 250,
+  },
+  'sls': {
+    name: 'Space Launch System (SLS)',
+    totalMass: 2600000,
+    emptyMass: 150000,
+    thrust: 39000000,
+    burnRate: 12000,
+    srbSeparationTime: 126,
+    stage1Time: 480,
+    stage2Time: 750,
+    maxThrustStage2: 440000,
+    burnRateStage2: 110,
+  }
+};
+
+interface TelemetryPoint {
+  time: number;
+  altitude: number; // km
+  speed: number; // km/h
+}
+
+export default function RocketLaunchSimulator() {
+  const [selectedRocketId, setSelectedRocketId] = useState<string>('falcon9');
+  const [isRunning, setIsRunning] = useState<boolean>(false);
+  const [simTime, setSimTime] = useState<number>(0);
+  const [telemetry, setTelemetry] = useState<TelemetryPoint[]>([]);
+  
+  // Real-time Physics state
+  const [altitude, setAltitude] = useState<number>(0); // meters
+  const [velocity, setVelocity] = useState<number>(0); // m/s
+  const [mass, setMass] = useState<number>(549000); // kg
+  const [maxQTime, setMaxQTime] = useState<number | null>(null);
+  const [maxQVal, setMaxQVal] = useState<number>(0); // Pa
+  const [status, setStatus] = useState<string>('Ready for launch');
+  const [gForce, setGForce] = useState<number>(1);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animationRef = useRef<number | null>(null);
+  const particlesRef = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string }[]>([]);
+
+  const rocket = ROCKETS[selectedRocketId];
+
+  // Reset physics state
+  const handleReset = () => {
+    setIsRunning(false);
+    setSimTime(0);
+    setTelemetry([]);
+    setAltitude(0);
+    setVelocity(0);
+    setMass(rocket.totalMass);
+    setMaxQTime(null);
+    setMaxQVal(0);
+    setStatus('Ready for launch');
+    setGForce(1);
+    particlesRef.current = [];
+  };
+
+  useEffect(() => {
+    setTimeout(() => {
+      handleReset();
+    }, 0);
+  }, [selectedRocketId]);
+
+  // Main flight physics loop
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const interval = setInterval(() => {
+      setSimTime((prevTime) => {
+        const dt = 1; // 1 second step
+        const t = prevTime + dt;
+
+        // Gravity at current altitude
+        const g = 9.81 * Math.pow(6371000 / (6371000 + altitude), 2);
+        
+        // Air density approximation
+        const rho = 1.225 * Math.exp(-altitude / 8500);
+
+        let currentThrust = 0;
+        let currentBurnRate = 0;
+        let currentStatus = 'Powered Flight';
+
+        // Stage configurations
+        if (selectedRocketId === 'falcon9') {
+          if (t < rocket.stage1Time) {
+            currentThrust = rocket.thrust;
+            currentBurnRate = rocket.burnRate;
+            currentStatus = 'Stage 1 Propulsion';
+          } else if (t < rocket.stage2Time) {
+            currentThrust = rocket.maxThrustStage2;
+            currentBurnRate = rocket.burnRateStage2;
+            currentStatus = 'Stage 2 Active (S1 Separated)';
+          } else {
+            currentStatus = 'Orbit Achieved (Payload Deployed)';
+            setIsRunning(false);
+          }
+        } else if (selectedRocketId === 'saturnv') {
+          if (t < rocket.stage1Time) {
+            currentThrust = rocket.thrust;
+            currentBurnRate = rocket.burnRate;
+            currentStatus = 'S-IC Stage 1 Active';
+          } else if (t < (rocket.stage2Time || 0)) {
+            currentThrust = rocket.maxThrustStage2;
+            currentBurnRate = rocket.burnRateStage2;
+            currentStatus = 'S-II Stage 2 Active';
+          } else if (t < (rocket.stage3Time || 0)) {
+            currentThrust = rocket.maxThrustStage3 || 0;
+            currentBurnRate = rocket.burnRateStage3 || 0;
+            currentStatus = 'S-IVB Stage 3 Active';
+          } else {
+            currentStatus = 'Translunar Insertion Orbit Achieved';
+            setIsRunning(false);
+          }
+        } else if (selectedRocketId === 'sls') {
+          if (t < (rocket.srbSeparationTime || 0)) {
+            currentThrust = rocket.thrust;
+            currentBurnRate = rocket.burnRate;
+            currentStatus = 'Core Stage + SRBs Burning';
+          } else if (t < rocket.stage1Time) {
+            currentThrust = rocket.thrust * 0.4; // core only
+            currentBurnRate = rocket.burnRate * 0.3;
+            currentStatus = 'Core Stage Only (SRB Separation)';
+          } else if (t < rocket.stage2Time) {
+            currentThrust = rocket.maxThrustStage2;
+            currentBurnRate = rocket.burnRateStage2;
+            currentStatus = 'Upper Stage ICPS Active';
+          } else {
+            currentStatus = 'Orion Spacecraft Orbit Insertion';
+            setIsRunning(false);
+          }
+        }
+
+        // Calculate mass decrease
+        const nextMass = Math.max(rocket.emptyMass, mass - currentBurnRate * dt);
+        setMass(nextMass);
+
+        // Aerodynamic Drag
+        const cd = 0.3; // drag coefficient approximation
+        const area = 15; // rocket cross-sectional area
+        const drag = 0.5 * rho * Math.pow(velocity, 2) * cd * area;
+
+        // Dynamic Pressure (Q)
+        const q = 0.5 * rho * Math.pow(velocity, 2);
+        if (q > maxQVal && altitude > 100) {
+          setMaxQVal(q);
+          setMaxQTime(t);
+        }
+
+        // Force balance
+        const netForce = currentThrust - drag - nextMass * g;
+        const acc = netForce / nextMass;
+
+        // Update kinematic values
+        const nextVelocity = Math.max(0, velocity + acc * dt);
+        const nextAltitude = Math.max(0, altitude + nextVelocity * dt);
+        const nextGForce = Math.max(1, (currentThrust - drag) / (nextMass * 9.81));
+
+        setAltitude(nextAltitude);
+        setVelocity(nextVelocity);
+        setGForce(nextGForce);
+        setStatus(currentStatus);
+
+        // Record telemetry data point
+        const nextPoint: TelemetryPoint = {
+          time: t,
+          altitude: nextAltitude / 1000,
+          speed: nextVelocity * 3.6 // m/s to km/h
+        };
+        setTelemetry((prev) => [...prev, nextPoint]);
+
+        return t;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isRunning, altitude, velocity, mass, maxQVal, selectedRocketId]);
+
+  // Particle graphics simulation inside HTML5 Canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const render = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Darken atmosphere based on altitude (blue to pitch black space)
+      const altKm = altitude / 1000;
+      const spaceFactor = Math.min(1, altKm / 80); // space boundary around 80km
+      
+      const r = Math.floor(14 * (1 - spaceFactor));
+      const g = Math.floor(165 * (1 - spaceFactor));
+      const b = Math.floor(233 * (1 - spaceFactor));
+
+      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw starry sky when entering space boundary
+      if (spaceFactor > 0.15) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${spaceFactor * 0.7})`;
+        for (let i = 0; i < 40; i++) {
+          const x = (Math.sin(i * 456.78) * 0.5 + 0.5) * w;
+          const y = (Math.cos(i * 123.45) * 0.5 + 0.5) * h;
+          ctx.fillRect(x, y, 1.5, 1.5);
+        }
+      }
+
+      // Draw Earth horizon line
+      if (altKm < 60) {
+        const earthY = h - 20 + altKm * 1.5;
+        ctx.fillStyle = '#0f766e';
+        ctx.fillRect(0, earthY, w, 20);
+      }
+
+      // Generate booster flame particles
+      if (isRunning && velocity > 0) {
+        const flameCount = altKm > 70 ? 2 : 8; // less visual combustion in space
+        for (let i = 0; i < flameCount; i++) {
+          particlesRef.current.push({
+            x: w / 2 + (Math.random() - 0.5) * 6,
+            y: h / 2 + 35,
+            vx: (Math.random() - 0.5) * 3,
+            vy: 8 + Math.random() * 8,
+            life: 1,
+            color: Math.random() > 0.4 ? '#ef4444' : '#f59e0b'
+          });
+        }
+      }
+
+      // Render & update particles
+      particlesRef.current.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.05;
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.life * 5, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+      particlesRef.current = particlesRef.current.filter((p) => p.life > 0);
+
+      // Draw simple rocket silhouette
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      
+      const rx = w / 2;
+      const ry = h / 2 - 20;
+
+      // Rocket body cap nosecone
+      ctx.beginPath();
+      ctx.moveTo(rx, ry - 30);
+      ctx.lineTo(rx - 8, ry - 15);
+      ctx.lineTo(rx + 8, ry - 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Main stages body core cylinder
+      ctx.fillRect(rx - 8, ry - 15, 16, 50);
+      ctx.strokeRect(rx - 8, ry - 15, 16, 50);
+
+      // Fins details
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(rx - 8, ry + 25);
+      ctx.lineTo(rx - 16, ry + 35);
+      ctx.lineTo(rx - 8, ry + 35);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(rx + 8, ry + 25);
+      ctx.lineTo(rx + 16, ry + 35);
+      ctx.lineTo(rx + 8, ry + 35);
+      ctx.closePath();
+      ctx.fill();
+
+      // Stage boundary line indicator
+      if (altKm > 0 && altKm < 150) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rx - 8, ry + 10);
+        ctx.lineTo(rx + 8, ry + 10);
+        ctx.stroke();
+      }
+
+      animationRef.current = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, [isRunning, altitude, velocity]);
+
+  // Compile coordinates coordinates for SVG plots
+  const altitudeChartPoints = useMemo(() => {
+    if (telemetry.length === 0) return '';
+    const maxVal = Math.max(...telemetry.map((t) => t.altitude)) || 1;
+    const maxTime = Math.max(...telemetry.map((t) => t.time)) || 1;
+
+    return telemetry
+      .map((t) => {
+        const x = (t.time / maxTime) * 350;
+        const y = 90 - (t.altitude / maxVal) * 80;
+        return `${x},${y}`;
+      })
+      .join(' ');
+  }, [telemetry]);
+
+  const speedChartPoints = useMemo(() => {
+    if (telemetry.length === 0) return '';
+    const maxVal = Math.max(...telemetry.map((t) => t.speed)) || 1;
+    const maxTime = Math.max(...telemetry.map((t) => t.time)) || 1;
+
+    return telemetry
+      .map((t) => {
+        const x = (t.time / maxTime) * 350;
+        const y = 90 - (t.speed / maxVal) * 80;
+        return `${x},${y}`;
+      })
+      .join(' ');
+  }, [telemetry]);
+
+  return (
+    <div className="relative w-full bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden select-none">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black pointer-events-none z-0"></div>
+
+      <div className="relative z-10 p-6 sm:p-8 space-y-6">
+        
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Controls Sidebar */}
+          <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between">
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 border-b border-slate-800 pb-3">
+                <Activity className="w-4 h-4 text-cyan-400" />
+                Launch Director
+              </h3>
+
+              {/* Launcher Vehicle Selection */}
+              <div>
+                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Launch Vehicle</label>
+                <select
+                  value={selectedRocketId}
+                  onChange={(e) => setSelectedRocketId(e.target.value)}
+                  disabled={isRunning}
+                  className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer transition-all"
+                >
+                  {Object.entries(ROCKETS).map(([id, r]) => (
+                    <option key={id} value={id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Engine Status Drawer */}
+              <div className="bg-slate-950/60 p-3.5 rounded-lg border border-slate-900 space-y-2">
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">MISSION STATUS</span>
+                <div className="text-sm font-bold font-mono text-emerald-400">{status}</div>
+                {maxQTime && (
+                  <div className="text-[10px] text-slate-500 font-mono">
+                    MAX-Q DETECTED: <span className="text-amber-400 font-semibold">{maxQTime}s</span> ({(maxQVal / 1000).toFixed(1)} kPa)
+                  </div>
+                )}
+              </div>
+
+              {/* Launch Action Controls */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setIsRunning(!isRunning)}
+                  className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                    isRunning 
+                      ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' 
+                      : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  }`}
+                >
+                  {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  {isRunning ? 'HOLD' : 'LAUNCH'}
+                </button>
+                <button
+                  onClick={handleReset}
+                  aria-label="Reset Simulation"
+                  className="px-3.5 py-2.5 bg-slate-950 border border-slate-850 hover:border-cyan-500/50 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Stage timing details */}
+            <div className="pt-4 border-t border-slate-850 text-xs font-mono text-slate-500 space-y-1 mt-4">
+              <div>VEHICLE SPEC SHEET:</div>
+              <div>• Initial Mass: {(rocket.totalMass / 1000).toLocaleString()} t</div>
+              <div>• Booster Thrust: {(rocket.thrust / 1000).toLocaleString()} kN</div>
+              {rocket.srbSeparationTime && <div>• SRB Sep: {rocket.srbSeparationTime}s</div>}
+              <div>• Stage 1 separation: {rocket.stage1Time}s</div>
+            </div>
+          </div>
+
+          {/* Interactive flight simulation canvas */}
+          <div className="lg:col-span-2 relative bg-slate-950 border border-slate-900 rounded-2xl overflow-hidden h-[380px] flex items-center justify-center">
+            <canvas
+              ref={canvasRef}
+              width={400}
+              height={380}
+              className="w-full h-full max-w-full block"
+            />
+            {simTime > 0 && (
+              <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-cyan-400 pointer-events-none">
+                MET: {simTime} s
+              </div>
+            )}
+          </div>
+
+          {/* Real-time Telemetry values grid */}
+          <div className="space-y-4 flex flex-col justify-between">
+            {[
+              { label: 'Speed', val: `${(velocity * 3.6).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h`, icon: <Navigation className="w-3.5 h-3.5 text-cyan-400" /> },
+              { label: 'Altitude', val: `${(altitude / 1000).toFixed(2)} km`, icon: <Activity className="w-3.5 h-3.5 text-indigo-400" /> },
+              { label: 'Mass', val: `${Math.round(mass / 1000).toLocaleString()} t`, icon: <Wind className="w-3.5 h-3.5 text-amber-500" /> },
+              { label: 'G-Force', val: `${gForce.toFixed(2)} G`, icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> }
+            ].map((item, idx) => (
+              <div key={idx} className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-mono text-slate-500 uppercase block tracking-wider">{item.label}</span>
+                  <span className="text-xl font-bold font-mono text-slate-100 tracking-tight mt-1 block">
+                    {item.val}
+                  </span>
+                </div>
+                <div className="p-2 bg-slate-950/50 rounded-lg border border-slate-850">
+                  {item.icon}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Flight telemetry curves (Altitude/Velocity vs Time) */}
+        {telemetry.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Altitude Profile SVG Chart */}
+            <div className="bg-slate-900/40 border border-slate-850 p-4 rounded-xl space-y-2">
+              <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
+                <span>Altitude Flight Profile (km)</span>
+                <span className="text-indigo-400 font-bold">MAX: {(altitude / 1000).toFixed(1)} km</span>
+              </div>
+              <div className="h-24 w-full bg-slate-950 rounded-lg overflow-hidden border border-slate-900 relative">
+                <svg className="w-full h-full" viewBox="0 0 350 100" preserveAspectRatio="none">
+                  <line x1="0" y1="25" x2="350" y2="25" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                  <line x1="0" y1="50" x2="350" y2="50" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                  <line x1="0" y1="75" x2="350" y2="75" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+
+                  {altitudeChartPoints && (
+                    <polyline
+                      fill="none"
+                      stroke="#818cf8"
+                      strokeWidth="2"
+                      points={altitudeChartPoints}
+                    />
+                  )}
+                </svg>
+              </div>
+            </div>
+
+            {/* Velocity Profile SVG Chart */}
+            <div className="bg-slate-900/40 border border-slate-850 p-4 rounded-xl space-y-2">
+              <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
+                <span>Velocity Profile (km/h)</span>
+                <span className="text-cyan-400 font-bold">MAX: {(velocity * 3.6).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h</span>
+              </div>
+              <div className="h-24 w-full bg-slate-950 rounded-lg overflow-hidden border border-slate-900 relative">
+                <svg className="w-full h-full" viewBox="0 0 350 100" preserveAspectRatio="none">
+                  <line x1="0" y1="25" x2="350" y2="25" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                  <line x1="0" y1="50" x2="350" y2="50" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                  <line x1="0" y1="75" x2="350" y2="75" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+
+                  {speedChartPoints && (
+                    <polyline
+                      fill="none"
+                      stroke="#06b6d4"
+                      strokeWidth="2"
+                      points={speedChartPoints}
+                    />
+                  )}
+                </svg>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

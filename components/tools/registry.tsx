@@ -8,6 +8,7 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 import { utilityToolRenderers } from '@/components/tools/utilities/registry';
 import { landToolRenderers } from '@/components/tools/land/registry';
 import { financeToolRenderers } from '@/components/tools/finance/registry';
+import { educationToolRenderers } from '@/components/tools/education/registry';
 
 export const toolRenderers: ToolRendererMap = {
   ...imageToolRenderers,
@@ -19,6 +20,7 @@ export const toolRenderers: ToolRendererMap = {
   ...utilityToolRenderers,
   ...landToolRenderers,
   ...financeToolRenderers,
+  ...educationToolRenderers,
 };
 
 export const registeredToolRendererIds = Object.keys(toolRenderers);

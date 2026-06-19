@@ -78,6 +78,72 @@ export const programmaticSeoPages: ProgrammaticSeoPage[] = [
     breadcrumbLabel: 'Born in 2000 Age',
     workflowConfig: { birthDate: '2000-01-01' } as any,
   },
+  // Flood Simulator intents
+  {
+    toolId: 'flood-simulator',
+    intent: 'mumbai',
+    title: 'Mumbai Sea Level Rise & Flood Risk Map Simulator',
+    description: 'Simulate sea level rise impacts on Mumbai. Visualize flooding risks and contour boundaries for coastal Mumbai.',
+    breadcrumbLabel: 'Mumbai Flood Risk',
+    workflowConfig: { selectedCity: 'mumbai', height: 2 } as any,
+  },
+  {
+    toolId: 'flood-simulator',
+    intent: 'new-york',
+    title: 'New York Sea Level Rise & Flood Risk Map Simulator',
+    description: 'Simulate sea level rise impacts on New York City. Visualize flooding risks and contour boundaries for Manhattan and coastal NYC.',
+    breadcrumbLabel: 'NYC Flood Risk',
+    workflowConfig: { selectedCity: 'new-york', height: 2 } as any,
+  },
+  {
+    toolId: 'flood-simulator',
+    intent: 'london',
+    title: 'London Sea Level Rise & Flood Risk Map Simulator',
+    description: 'Simulate sea level rise impacts on London along the River Thames. Observe potential flooding zones.',
+    breadcrumbLabel: 'London Flood Risk',
+    workflowConfig: { selectedCity: 'london', height: 3 } as any,
+  },
+  {
+    toolId: 'flood-simulator',
+    intent: 'tokyo',
+    title: 'Tokyo Sea Level Rise & Flood Risk Map Simulator',
+    description: 'Simulate sea level rise impacts on Tokyo Bay. Map flooded districts and elevation boundaries.',
+    breadcrumbLabel: 'Tokyo Flood Risk',
+    workflowConfig: { selectedCity: 'tokyo', height: 2 } as any,
+  },
+  // World Population Simulator intents
+  {
+    toolId: 'world-population-simulator',
+    intent: 'india',
+    title: 'India Population Growth Simulator & Projections',
+    description: 'Track India\'s real-time population growth counter, demographics density, and future population projections.',
+    breadcrumbLabel: 'India Population',
+    workflowConfig: { selectedCountry: 'India' } as any,
+  },
+  {
+    toolId: 'world-population-simulator',
+    intent: 'china',
+    title: 'China Population Growth Simulator & Projections',
+    description: 'Track China\'s real-time population growth counter, demographics density, and future population projections.',
+    breadcrumbLabel: 'China Population',
+    workflowConfig: { selectedCountry: 'China' } as any,
+  },
+  {
+    toolId: 'world-population-simulator',
+    intent: 'united-states',
+    title: 'United States Population Growth Simulator & Projections',
+    description: 'Track US real-time population growth counter, demographics density, and future population projections.',
+    breadcrumbLabel: 'US Population',
+    workflowConfig: { selectedCountry: 'United States' } as any,
+  },
+  {
+    toolId: 'world-population-simulator',
+    intent: 'indonesia',
+    title: 'Indonesia Population Growth Simulator & Projections',
+    description: 'Track Indonesia\'s real-time population growth counter, demographics density, and future population projections.',
+    breadcrumbLabel: 'Indonesia Population',
+    workflowConfig: { selectedCountry: 'Indonesia' } as any,
+  },
 ];
 
 export function getProgrammaticPage(toolId: string, intent: string): ProgrammaticSeoPage | null {

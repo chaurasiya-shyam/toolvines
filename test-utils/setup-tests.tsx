@@ -43,10 +43,11 @@ if (typeof window !== 'undefined') {
   window.URL.revokeObjectURL = vi.fn();
 }
 
-// Mock Canvas getContext
+// Mock Canvas getContext — include all methods used by components
 HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
   drawImage: vi.fn(),
   fillRect: vi.fn(),
+  strokeRect: vi.fn(),
   clearRect: vi.fn(),
   getImageData: vi.fn(() => ({
     data: new Uint8ClampedArray(4),
@@ -56,15 +57,37 @@ HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
   setTransform: vi.fn(),
   drawImageWithCanvas: vi.fn(),
   beginPath: vi.fn(),
+  closePath: vi.fn(),
   moveTo: vi.fn(),
   lineTo: vi.fn(),
+  arc: vi.fn(),
+  roundRect: vi.fn(),
   stroke: vi.fn(),
   fill: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
   scale: vi.fn(),
   translate: vi.fn(),
   rotate: vi.fn(),
   measureText: vi.fn(() => ({ width: 100 })),
   fillText: vi.fn(),
+  strokeText: vi.fn(),
+  createLinearGradient: vi.fn(() => ({
+    addColorStop: vi.fn(),
+  })),
+  createRadialGradient: vi.fn(() => ({
+    addColorStop: vi.fn(),
+  })),
+  fillStyle: '',
+  strokeStyle: '',
+  lineWidth: 1,
+  font: '',
+  textAlign: 'start' as CanvasTextAlign,
+  globalAlpha: 1,
+  shadowColor: '',
+  shadowBlur: 0,
+  canvas: { toDataURL: vi.fn(() => 'data:image/png;base64,mock') },
+  toDataURL: vi.fn(() => 'data:image/png;base64,mock'),
 });
 
 // Mock Next.js dynamic loading so it renders synchronously/resolves correctly in tests
@@ -148,5 +171,42 @@ vi.mock('@/hooks/useToolAnalytics', () => ({
     trackCompleted: vi.fn(),
     trackFailed: vi.fn(),
     trackPresetUsed: vi.fn(),
+  }),
+}));
+
+// Mock @react-three/fiber — the reconciler crashes at module load time in jsdom
+// because react-reconciler cannot find ReactCurrentOwner on the server-side React bundle.
+vi.mock('@react-three/fiber', () => ({
+  Canvas: ({ children }: { children: React.ReactNode }) => React.createElement('div', { 'data-testid': 'r3f-canvas' }, children),
+  useThree: () => ({
+    camera: { position: { lerp: vi.fn(), set: vi.fn() }, lookAt: vi.fn() },
+    gl: { setSize: vi.fn(), render: vi.fn() },
+    scene: {},
+    size: { width: 800, height: 600 },
+  }),
+  useFrame: vi.fn(),
+  extend: vi.fn(),
+}));
+
+// Mock @react-three/drei — depends on @react-three/fiber internals
+vi.mock('@react-three/drei', () => ({
+  OrbitControls: () => null,
+  Stars: () => null,
+  Html: ({ children }: { children: React.ReactNode }) => React.createElement('div', null, children),
+  Text: ({ children }: { children: React.ReactNode }) => React.createElement('span', null, children),
+  useGLTF: vi.fn(() => ({ scene: {}, nodes: {}, materials: {} })),
+  useTexture: vi.fn(() => ({})),
+  PerspectiveCamera: () => null,
+  Environment: () => null,
+}));
+
+// Mock CurrencyContext so components using useCurrency() don't throw
+// when rendered without a CurrencyProvider wrapper in unit tests.
+vi.mock('@/lib/contexts/CurrencyContext', () => ({
+  CurrencyProvider: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
+  useCurrency: () => ({
+    currencySymbol: '₹',
+    currencyCode: 'INR',
+    setCurrency: vi.fn(),
   }),
 }));
