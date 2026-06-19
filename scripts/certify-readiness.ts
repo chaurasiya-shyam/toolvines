@@ -187,6 +187,7 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     else if (toolId === 'hijri-gregorian-converter') fileName = 'HijriGregorianConverter.tsx';
     else if (toolId === 'decimal-time-converter') fileName = 'DecimalTimeConverter.tsx';
     else if (toolId === 'currency-converter') fileName = 'CurrencyConverter.tsx';
+    else if (toolId === 'satellite-tracker') fileName = 'SatelliteTracker.tsx';
     else fileName = 'ConversionEngine.tsx';
   }
 

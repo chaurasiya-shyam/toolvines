@@ -543,6 +543,34 @@ function generateRequiredSeoAliases(): ToolIntentAlias[] {
       description: 'Resize photos for WhatsApp profile, chat wallpaper, and status dimensions (e.g. 500x500, 800x800).',
       query: { template: 'whatsapp' },
     },
+    {
+      slug: 'iss-tracker',
+      canonicalToolId: 'satellite-tracker',
+      title: 'Real-Time ISS Tracker & Orbit Position',
+      description: 'Track the International Space Station (ISS) live, check coordinates, current speed, altitude, and upcoming passes over your location.',
+      query: { mode: 'iss' },
+    },
+    {
+      slug: 'starlink-tracker',
+      canonicalToolId: 'satellite-tracker',
+      title: 'Live Starlink Satellite Tracker & Orbit Path',
+      description: 'Track Starlink satellite trains, launch groups, and orbital shells in real-time with full SGP4 local propagation.',
+      query: { mode: 'starlink' },
+    },
+    {
+      slug: 'satellite-pass-predictor',
+      canonicalToolId: 'satellite-tracker',
+      title: 'Satellite Pass Predictor & Overhead Visibility Calculator',
+      description: 'Calculate rise time, max elevation angle, duration, and visual visibility of active earth satellites based on your current coordinates.',
+      query: { tab: 'pass-prediction' },
+    },
+    {
+      slug: 'orbit-visualizer',
+      canonicalToolId: 'satellite-tracker',
+      title: '3D Orbit Visualizer & Satellite Path Calculator',
+      description: 'Visualize past, present, and future orbital ground tracks on interactive 2D maps and a 3D Earth Globe.',
+      query: { tab: 'orbit-visualizer' },
+    },
   ];
 }
 

@@ -1,3 +1,5 @@
+import { analytics } from './analytics';
+
 type ToolEventType =
   | 'tool_viewed'
   | 'tool_started'
@@ -70,13 +72,12 @@ export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
     ...payload,
   };
 
-  pushToDataLayer(type, eventPayload);
-  saveLocalEvent(type, payload.toolId, payload);
+  // Dispatch via multi-provider manager
+  analytics.track(type, eventPayload);
 
-  if (process.env.NODE_ENV !== 'production') {
-    console.info(`[analytics] ${type}`, eventPayload);
-  }
+  saveLocalEvent(type, payload.toolId, payload);
 }
+
 
 export function trackToolOpen(toolId: string, categoryId: string, family: string) {
   trackToolEvent('tool_open', { toolId, categoryId, family });

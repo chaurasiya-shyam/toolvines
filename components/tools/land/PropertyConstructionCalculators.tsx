@@ -1,14 +1,23 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import PropertyValuationCalculator from '@/components/tools/land/PropertyValuationCalculator';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 type ToolTab = 'fsi' | 'carpet' | 'valuation';
 
 export default function PropertyConstructionCalculators() {
   const [activeTab, setActiveTab] = useState<ToolTab>('fsi');
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // FAR / FSI
   const [plotArea, setPlotArea] = useState('2000');
@@ -123,9 +132,9 @@ export default function PropertyConstructionCalculators() {
       return `Carpet Area Conversion:\n- Carpet Area: ${carpetArea} sq ft\n- Built-up Area: ${areaConversions.builtup} sq ft\n- Super Built-up Area: ${areaConversions.superBuiltup} sq ft`;
     } else {
       if (valuationResult.error) return '';
-      return `Property Valuation Projections:\n- Initial Cost: $${valuationResult.total} (Base: $${valuationResult.base})\n- Value in ${years} Years: $${valuationResult.future} (@${appreciationRate}% annual growth)`;
+      return `Property Valuation Projections:\n- Initial Cost: ${currencySymbol}${valuationResult.total} (Base: ${currencySymbol}${valuationResult.base})\n- Value in ${years} Years: ${currencySymbol}${valuationResult.future} (@${appreciationRate}% annual growth)`;
     }
-  }, [activeTab, fsiResult, areaConversions, valuationResult, plotArea, builtUpArea, carpetArea, years, appreciationRate]);
+  }, [activeTab, fsiResult, areaConversions, valuationResult, plotArea, builtUpArea, carpetArea, years, appreciationRate, currencySymbol]);
 
   return (
     <div className="space-y-4">

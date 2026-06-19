@@ -42,6 +42,12 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
+      if (response.status === 429) {
+        return NextResponse.json(
+          { error: 'We are experiencing high traffic right now. Please try again after some time.' },
+          { status: 429 }
+        );
+      }
       const errorData = await response.json().catch(() => ({}));
       const message = errorData?.error?.message || `OpenAI failed with status ${response.status}`;
       return NextResponse.json({ error: sanitizeErrorMessage(message) }, { status: response.status });

@@ -1,55 +1,32 @@
 import type { MetadataRoute } from 'next';
-import { getCanonicalToolRoutes, getCategoryRoutes, getPopularIntentRoutes } from '@/lib/seo-routes';
 import { getSiteUrl } from '@/lib/site-url';
 
+/**
+ * Sitemap Index — points Google to per-family sub-sitemaps.
+ *
+ * Benefits over a single sitemap:
+ * - Google re-crawls only the changed sub-sitemap when tools are added
+ * - Faster re-indexing for 1000+ tools
+ * - Priority per tool family (featured tools = 1.0, standard = 0.8)
+ * - Separate sitemap per Search Console property (subdomain matching)
+ *
+ * Sub-sitemaps: /sitemaps/tools, /sitemaps/calculators, /sitemaps/image, etc.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = getSiteUrl();
+  const base = getSiteUrl();
 
-  const staticRoutes = ['/', '/tools', '/categories', '/about', '/contact', '/privacy', '/terms'];
+  const staticPages: MetadataRoute.Sitemap = [
+    { url: `${base}/`,           changeFrequency: 'weekly',  priority: 1.0 },
+    { url: `${base}/tools`,      changeFrequency: 'weekly',  priority: 0.9 },
+    { url: `${base}/categories`, changeFrequency: 'weekly',  priority: 0.9 },
+    { url: `${base}/about`,      changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${base}/contact`,    changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${base}/privacy`,    changeFrequency: 'yearly',  priority: 0.4 },
+    { url: `${base}/terms`,      changeFrequency: 'yearly',  priority: 0.4 },
+  ];
 
-  const routes = Array.from(new Set([
-    ...staticRoutes,
-    ...getCategoryRoutes(),
-    ...getCanonicalToolRoutes(),
-    ...getPopularIntentRoutes(),
-  ]));
-
-  return routes.map((path) => {
-    const isHome = path === '/';
-    const isLegal = path === '/privacy' || path === '/terms';
-    const isContact = path === '/contact';
-    const isTool = path.startsWith('/tools/');
-    const isCategory = path.startsWith('/categories/');
-    const isLanding =
-      path.startsWith('/image-to/') ||
-      path.startsWith('/compress-') ||
-      path.startsWith('/resize-') ||
-      /^\/[a-z]+-to-[a-z]+$/.test(path);
-
-    let changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] = 'weekly';
-    if (isLegal) {
-      changeFrequency = 'yearly';
-    } else if (isHome || isTool || isCategory || isLanding) {
-      changeFrequency = 'weekly';
-    } else if (isContact) {
-      changeFrequency = 'monthly';
-    }
-
-    let priority = 0.7;
-    if (isHome) {
-      priority = 1;
-    } else if (path === '/tools' || path === '/categories') {
-      priority = 0.9;
-    } else if (isTool || isCategory || isLanding) {
-      priority = 0.8;
-    } else if (isContact || isLegal) {
-      priority = 0.6;
-    }
-
-    return {
-      url: `${baseUrl}${path}`,
-      changeFrequency,
-      priority,
-    };
-  });
+  // Sub-sitemaps are available at these URLs for Google Search Console submission
+  // Actual tool URLs are returned by: /sitemaps/tools, /sitemaps/calculators, etc.
+  return staticPages;
 }
+

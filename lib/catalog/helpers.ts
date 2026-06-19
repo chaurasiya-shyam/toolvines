@@ -186,3 +186,47 @@ export function getToolLinkingSections(tool: Tool) {
 export function getToolsByCategory(categoryId: string) {
   return tools.filter((tool) => toolHasCategory(tool, categoryId));
 }
+
+/**
+ * Strategic cross-linking map: tools that should prominently link to each other.
+ *
+ * Why this matters: Internal links from high-traffic tools pass PageRank to
+ * related tools, lifting the entire catalog's average ranking. These are manually
+ * curated based on search intent clustering and conversion proximity.
+ *
+ * Add new entries as the catalog grows.
+ */
+export const strategicCrossLinks: Record<string, string[]> = {
+  // Health cluster
+  'bmi-calculator':      ['calorie-calculator', 'bmr-calculator', 'body-fat-calculator', 'ideal-weight-calculator'],
+  'calorie-calculator':  ['bmi-calculator', 'bmr-calculator', 'protein-calculator', 'water-intake-calculator'],
+
+  // Finance cluster (India-focused)
+  'emi-calculator':               ['loan-eligibility-calculator', 'sip-calculator', 'compound-interest-calculator', 'fd-calculator'],
+  'sip-calculator':               ['swp-calculator', 'emi-calculator', 'cagr-calculator', 'fd-calculator'],
+  'gst-calculator':               ['tax-calculator', 'advanced-tax-calculator', 'salary-calculator', 'freelancer-business-tax-calculator'],
+  'advanced-salary-calculator':   ['advanced-tax-calculator', 'payroll-benefits-calculator', 'emi-calculator', 'retirement-switch-calculator'],
+
+  // Image tools cluster
+  'image-resizer':    ['image-compressor', 'image-cropper', 'image-to-pdf', 'universal-image-converter'],
+  'image-compressor': ['image-resizer', 'pdf-compressor', 'image-to-pdf', 'image-watermark-tool'],
+
+  // PDF cluster
+  'pdf-merger':       ['pdf-splitter', 'pdf-compressor', 'pdf-rotator', 'image-to-pdf'],
+  'pdf-compressor':   ['pdf-merger', 'pdf-splitter', 'image-compressor'],
+
+  // Developer cluster
+  'json-formatter':   ['json-validator', 'json-to-csv', 'json-schema-generator', 'json-compare'],
+  'password-generator': ['password-strength-checker', 'hash-generator', 'uuid-generator'],
+};
+
+/**
+ * Get strategic cross-link tools for a given tool ID.
+ * Returns Tool objects (skips missing tool IDs gracefully).
+ */
+export function getStrategicCrossLinks(toolId: string): Tool[] {
+  const linkedIds = strategicCrossLinks[toolId] ?? [];
+  return linkedIds
+    .map((id) => tools.find((t) => t.id === id))
+    .filter((t): t is Tool => t !== undefined && isToolAvailable(t));
+}

@@ -118,14 +118,57 @@ export default function AiSettingsPanel({ settings }: AiSettingsPanelProps) {
             <div className="space-y-1">
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Model Selection</label>
               <select
-                value={model}
+                value={apiKey ? model : ''}
                 onChange={(e) => saveModel(e.target.value)}
                 disabled={!apiKey}
                 className="tv-input bg-white w-full disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed transition-all"
               >
-                <option value="gpt-4o-mini">gpt-4o-mini (Fast, smart, default)</option>
-                <option value="gpt-4o">gpt-4o (High intelligence & capability)</option>
-                <option value="gpt-3.5-turbo">gpt-3.5-turbo (Legacy chat model)</option>
+                {!apiKey ? (
+                  <option value="">Enter API key to view models</option>
+                ) : (
+                  <>
+                    <optgroup label="Google">
+                      <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                      <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                      <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                      <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                    </optgroup>
+                    <optgroup label="OpenAI">
+                      <option value="gpt-4o">GPT-4o</option>
+                      <option value="gpt-4o-mini">GPT-4o mini</option>
+                      <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                      <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                      <option value="o1">o1</option>
+                      <option value="o3-mini">o3-mini</option>
+                    </optgroup>
+                    <optgroup label="Anthropic">
+                      <option value="claude-opus-4">Claude Opus 4</option>
+                      <option value="claude-sonnet-4">Claude Sonnet 4</option>
+                      <option value="claude-haiku-3.5">Claude Haiku 3.5</option>
+                    </optgroup>
+                    <optgroup label="Meta">
+                      <option value="llama-3.3-70b">Llama 3.3 70B</option>
+                      <option value="llama-3.1-405b">Llama 3.1 405B</option>
+                    </optgroup>
+                    <optgroup label="Mistral">
+                      <option value="mistral-large">Mistral Large</option>
+                      <option value="mistral-small">Mistral Small</option>
+                      <option value="mixtral-8x7b">Mixtral 8x7B</option>
+                    </optgroup>
+                    <optgroup label="xAI">
+                      <option value="grok-2">Grok-2</option>
+                      <option value="grok-3">Grok-3</option>
+                    </optgroup>
+                    <optgroup label="Cohere">
+                      <option value="command-r-plus">Command R+</option>
+                      <option value="command-r">Command R</option>
+                    </optgroup>
+                    <optgroup label="DeepSeek">
+                      <option value="deepseek-v3">DeepSeek V3</option>
+                      <option value="deepseek-r1">DeepSeek R1</option>
+                    </optgroup>
+                  </>
+                )}
               </select>
             </div>
 

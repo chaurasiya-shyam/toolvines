@@ -15,6 +15,7 @@ export const calculatorTools: Tool[] = [
     reviews: 990,
     featured: true,
     keywords: ['age calculator', 'dob calculator', 'date difference'],
+    subdomainSlug: 'age-calculator',
   },
   {
     id: 'bmi-calculator',
@@ -29,6 +30,7 @@ export const calculatorTools: Tool[] = [
     rating: 4.7,
     reviews: 344,
     keywords: ['bmi calculator', 'health calculator', 'body mass index'],
+    subdomainSlug: 'bmi-calculator',
   },
   {
     id: 'calorie-calculator',

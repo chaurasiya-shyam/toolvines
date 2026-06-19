@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 type BusinessTab =
   | 'youtube'
@@ -27,6 +28,15 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
     if (tool.id === 'business-valuation-calculator') return 'valuation';
     return 'youtube';
   });
+
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // YouTube Money State
   const [dailyViews, setDailyViews] = useState<number>(20000);
@@ -189,7 +199,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
   const copyText = useMemo(() => {
     switch (activeTab) {
       case 'youtube':
-        return `YouTube Earnings Estimation\nDaily Income: $${youtubeResults.daily}\nMonthly Income: $${youtubeResults.monthly}\nAnnual Income: $${youtubeResults.annual}`;
+        return `YouTube Earnings Estimation\nDaily Income: ${currencySymbol}${youtubeResults.daily}\nMonthly Income: ${currencySymbol}${youtubeResults.monthly}\nAnnual Income: ${currencySymbol}${youtubeResults.annual}`;
       case 'electricity':
         return `Electricity Bill Estimate\nDaily Consumption: ${electricityResults.dailyUnits} kWh\nMonthly Bill: ${electricityResults.monthlyBill}`;
       case 'solar':
@@ -201,7 +211,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
       case 'cac-ltv':
         return `LTV:CAC Metrics Dashboard\nCAC: ${cacLtvResults.cac}\nCustomer LTV: ${cacLtvResults.ltv}\nLTV:CAC Ratio: ${cacLtvResults.ratio}x (${cacLtvResults.health})`;
       case 'saas':
-        return `SaaS Revenue Projections\nMRR: $${saasResults.mrr}\nARR: $${saasResults.arr}\nAvg Customer LTV: $${saasResults.ltv}`;
+        return `SaaS Revenue Projections\nMRR: ${currencySymbol}${saasResults.mrr}\nARR: ${currencySymbol}${saasResults.arr}\nAvg Customer LTV: ${currencySymbol}${saasResults.ltv}`;
       case 'valuation':
         return `Business Valuation Projections\nEBITDA: ${valuationResults.ebitda}\nMultiple Valuation: ${valuationResults.multipleValuation}\nDCF Valuation: ${valuationResults.dcfValuation}`;
     }
@@ -216,6 +226,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
     saasResults,
     valuationResults,
     tripDistance,
+    currencySymbol,
   ]);
 
   return (
@@ -283,7 +294,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
                   <span>Expected RPM (per 1,000 views)</span>
-                  <span className="text-indigo-600 font-bold">${rpm}</span>
+                  <span className="text-indigo-600 font-bold">{currencySymbol}{rpm}</span>
                 </div>
                 <input
                   type="range"
@@ -571,7 +582,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="tv-label" htmlFor="price-seat-input">Price Per Seat ($)</label>
+                  <label className="tv-label" htmlFor="price-seat-input">Price Per Seat ({currencySymbol})</label>
                   <input
                     id="price-seat-input"
                     type="number"
@@ -644,7 +655,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Estimated Monthly Earnings
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    ${youtubeResults.monthly.toLocaleString()}
+                    {currencySymbol}{youtubeResults.monthly.toLocaleString()}
                   </span>
                 </div>
 
@@ -652,13 +663,13 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Daily Projected Revenue</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ${youtubeResults.daily.toLocaleString()}
+                      {currencySymbol}{youtubeResults.daily.toLocaleString()}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Annual Projected Revenue</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ${youtubeResults.annual.toLocaleString()}
+                      {currencySymbol}{youtubeResults.annual.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -824,7 +835,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Monthly Recurring Revenue (MRR)
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    ${saasResults.mrr.toLocaleString()}
+                    {currencySymbol}{saasResults.mrr.toLocaleString()}
                   </span>
                 </div>
 
@@ -832,13 +843,13 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Annual Recurring Revenue (ARR)</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ${saasResults.arr.toLocaleString()}
+                      {currencySymbol}{saasResults.arr.toLocaleString()}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Customer Lifetime Value (LTV)</span>
                     <span className="text-sm font-bold text-emerald-700">
-                      ${saasResults.ltv.toLocaleString()}
+                      {currencySymbol}{saasResults.ltv.toLocaleString()}
                     </span>
                   </div>
                 </div>

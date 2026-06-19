@@ -15,6 +15,7 @@ export const pdfTools: Tool[] = [
     reviews: 551,
     featured: true,
     keywords: ['merge pdf', 'combine pdf files', 'pdf organizer'],
+    subdomainSlug: 'pdf-merger',
   },
   {
     id: 'pdf-page-extractor',

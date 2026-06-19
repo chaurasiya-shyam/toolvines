@@ -4,6 +4,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buildBreadcrumbSchema, buildToolBreadcrumbs } from '@/lib/breadcrumbs';
 import { buildFaqSchema, buildHowToSchema, buildSoftwareApplicationSchema } from '@/lib/seo/schema';
 import { ToolPageInteractive } from '@/components/tool-page-interactive';
+import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
   ToolAboutSection,
   ToolFaqSection,
@@ -153,12 +154,14 @@ export function ToolPageView({
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={activeBreadcrumbs} />
-        <ToolPageInteractive
-          tool={tool}
-          initialWorkflowConfig={initialWorkflowConfig}
-          assistantConfig={assistantConfig}
-          toolPresets={toolPresets}
-        />
+        <ErrorBoundary toolId={tool.id}>
+          <ToolPageInteractive
+            tool={tool}
+            initialWorkflowConfig={initialWorkflowConfig}
+            assistantConfig={assistantConfig}
+            toolPresets={toolPresets}
+          />
+        </ErrorBoundary>
 
         <ToolHeroSection tool={tool} />
 

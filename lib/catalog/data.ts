@@ -8,6 +8,7 @@ import { pdfTools } from '@/lib/catalog/tools/pdf-tools';
 import { developerTools, utilityTools } from '@/lib/catalog/tools/utilities';
 import { landTools } from '@/lib/catalog/tools/land';
 import { financeTools } from '@/lib/catalog/tools/finance';
+import { spaceAstronomyTools } from '@/lib/catalog/tools/space-astronomy';
 
 export const categories: Category[] = [
   {
@@ -15,12 +16,14 @@ export const categories: Category[] = [
     name: 'PDF Tools',
     icon: '📘',
     description: 'Split, merge, and convert PDF files with browser-based workflows.',
+    subdomain: 'pdf',
   },
   {
     id: 'image-tools',
     name: 'Image Tools',
     icon: '🖼️',
     description: 'Resize, compress, and optimize images without leaving your browser.',
+    subdomain: 'image',
   },
   {
     id: 'document-tools',
@@ -33,12 +36,14 @@ export const categories: Category[] = [
     name: 'AI Tools',
     icon: '🤖',
     description: 'Productivity-first AI helpers for summaries, rewrites, and idea generation.',
+    subdomain: 'ai',
   },
   {
     id: 'calculators',
     name: 'Calculators',
     icon: '🧮',
     description: 'Accurate everyday calculators for age, finance, and health metrics.',
+    subdomain: 'calculators',
   },
   {
     id: 'utilities',
@@ -51,18 +56,28 @@ export const categories: Category[] = [
     name: 'Developer Tools',
     icon: '🧪',
     description: 'Developer-focused tools for formatting, encoding, debugging, and productivity workflows.',
+    subdomain: 'developer',
   },
   {
     id: 'land-measurement-tools',
     name: 'Land & Property Tools',
     icon: '🏡',
     description: 'Convert regional land measurement units, calculate plot space ratios, and estimate construction volume.',
+    subdomain: 'land',
   },
   {
     id: 'finance-calculators',
     name: 'Finance Calculators',
     icon: '💵',
     description: 'Calculate loan EMIs, investment compounding returns, salary payouts, GST, and profit margins.',
+    subdomain: 'finance',
+  },
+  {
+    id: 'space-astronomy-tools',
+    name: 'Space & Astronomy Tools',
+    icon: '🌌',
+    description: 'Track satellites in real-time, predict passes, and visualize orbits on 2D and 3D maps.',
+    subdomain: 'space',
   },
 ];
 
@@ -76,6 +91,7 @@ export const tools: Tool[] = [
   ...utilityTools,
   ...landTools,
   ...financeTools,
+  ...spaceAstronomyTools,
 ];
 
 export const faqs: FaqItem[] = [

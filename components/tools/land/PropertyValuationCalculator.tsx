@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { useToast } from '@/lib/hooks/useToast';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
@@ -8,10 +8,20 @@ import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { Download, Calculator, Building2, Landmark, TrendingUp, HelpCircle } from 'lucide-react';
 import { exportOutputFile } from '@/lib/tool-utils';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 export default function PropertyValuationCalculator() {
   const { success, error: toastError, info } = useToast();
   const { loadPdfLib, loading: pdfLoading } = usePdfLib();
+
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Property details state
   const [landArea, setLandArea] = useState('2000');
@@ -151,11 +161,13 @@ export default function PropertyValuationCalculator() {
         color: primaryColor,
       });
 
+      const pdfCurrency = currencySymbol === '₹' ? 'INR ' : currencySymbol;
+
       const profileParams = [
         ['Land Area', `${landArea} Sq Ft`, 'Location Tier', LOCATION_FACTORS[locationTier].label],
         ['Built-up Area', `${builtUpArea} Sq Ft`, 'Construction Quality', QUALITY_FACTORS[constructionQuality].label],
-        ['Land Rate', `$${baseLandRate}/Sq Ft`, 'Annual Appreciation', `${appreciationRate}%`],
-        ['Construction Cost', `$${baseConstructionCost}/Sq Ft`, 'Annual Depreciation', `${depreciationRate}%`],
+        ['Land Rate', `${pdfCurrency}${baseLandRate}/Sq Ft`, 'Annual Appreciation', `${appreciationRate}%`],
+        ['Construction Cost', `${pdfCurrency}${baseConstructionCost}/Sq Ft`, 'Annual Depreciation', `${depreciationRate}%`],
         ['Building Age', `${buildingAge} Years`, 'Projection Period', `${projectionPeriod} Years`],
       ];
 
@@ -194,23 +206,23 @@ export default function PropertyValuationCalculator() {
       // Row 1: Initial Cost
       currentY -= 20;
       page.drawText('Initial Valuation', { x: 50, y: currentY, size: 9, color: { r: 0.15, g: 0.15, b: 0.15 } });
-      page.drawText(`$${results.initialLandCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 200, y: currentY, size: 9 });
-      page.drawText(`$${results.initialBuildingCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 340, y: currentY, size: 9 });
-      page.drawText(`$${results.initialTotalCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 470, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.initialLandCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 200, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.initialBuildingCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 340, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.initialTotalCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 470, y: currentY, size: 9 });
 
       // Row 2: Current Value
       currentY -= 20;
       page.drawText(`Current (${buildingAge} Yr)`, { x: 50, y: currentY, size: 9, color: { r: 0.15, g: 0.15, b: 0.15 } });
-      page.drawText(`$${results.currentLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 200, y: currentY, size: 9 });
-      page.drawText(`$${results.currentBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 340, y: currentY, size: 9 });
-      page.drawText(`$${results.currentTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 470, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.currentLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 200, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.currentBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 340, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.currentTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 470, y: currentY, size: 9 });
 
       // Row 3: Future Projected Value
       currentY -= 20;
       page.drawText(`Projected (+${projectionPeriod} Yr)`, { x: 50, y: currentY, size: 9, color: { r: 0.15, g: 0.15, b: 0.15 } });
-      page.drawText(`$${results.projectedLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 200, y: currentY, size: 9 });
-      page.drawText(`$${results.projectedBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 340, y: currentY, size: 9 });
-      page.drawText(`$${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 470, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.projectedLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 200, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.projectedBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 340, y: currentY, size: 9 });
+      page.drawText(`${pdfCurrency}${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, { x: 470, y: currentY, size: 9 });
 
       drawHorizontalLine(currentY - 8);
 
@@ -224,13 +236,13 @@ export default function PropertyValuationCalculator() {
       });
 
       currentY -= 20;
-      page.drawText(`• Over the last ${buildingAge} years, land value grew by $${(results.currentLandValue - results.initialLandCost).toLocaleString(undefined, { maximumFractionDigits: 0 })} due to appreciation.`, { x: 50, y: currentY, size: 9 });
+      page.drawText(`• Over the last ${buildingAge} years, land value grew by ${pdfCurrency}${(results.currentLandValue - results.initialLandCost).toLocaleString(undefined, { maximumFractionDigits: 0 })} due to appreciation.`, { x: 50, y: currentY, size: 9 });
       
       currentY -= 15;
-      page.drawText(`• Structure depreciated by $${(results.initialBuildingCost - results.currentBuildingValue).toLocaleString(undefined, { maximumFractionDigits: 0 })} based on structural age constraints.`, { x: 50, y: currentY, size: 9 });
+      page.drawText(`• Structure depreciated by ${pdfCurrency}${(results.initialBuildingCost - results.currentBuildingValue).toLocaleString(undefined, { maximumFractionDigits: 0 })} based on structural age constraints.`, { x: 50, y: currentY, size: 9 });
       
       currentY -= 15;
-      page.drawText(`• Ten-year forward valuation estimates the combined property will reach $${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}.`, { x: 50, y: currentY, size: 9 });
+      page.drawText(`• Ten-year forward valuation estimates the combined property will reach ${pdfCurrency}${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}.`, { x: 50, y: currentY, size: 9 });
 
       drawHorizontalLine(currentY - 15);
 
@@ -249,7 +261,7 @@ export default function PropertyValuationCalculator() {
       page.drawText('are highly volatile and dependent on micro-location indices, local zoning, and physical conditions.', { x: 50, y: currentY, size: 8, color: secondaryColor });
 
       const pdfBytes = await doc.save();
-      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
       const reportName = `property_valuation_report_${Date.now()}.pdf`;
       exportOutputFile({ blob, filename: reportName, mimeType: 'application/pdf' });
       success('Valuation report downloaded successfully.');
@@ -260,8 +272,8 @@ export default function PropertyValuationCalculator() {
 
   const copyText = useMemo(() => {
     if (results.error) return '';
-    return `Property Valuation Projections:\n- Current Valuation: $${results.currentTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}\n- Land Component: $${results.currentLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}\n- Building Component: $${results.currentBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}\n- Future Valuation (+${projectionPeriod} Yr): $${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-  }, [results, projectionPeriod]);
+    return `Property Valuation Projections:\n- Current Valuation: ${currencySymbol}${results.currentTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}\n- Land Component: ${currencySymbol}${results.currentLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}\n- Building Component: ${currencySymbol}${results.currentBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}\n- Future Valuation (+${projectionPeriod} Yr): ${currencySymbol}${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  }, [results, projectionPeriod, currencySymbol]);
 
   return (
     <div className="space-y-6">
@@ -286,11 +298,11 @@ export default function PropertyValuationCalculator() {
 
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="prop-land-rate" className="tv-label">Base Land Rate ($/Sq Ft)</label>
+              <label htmlFor="prop-land-rate" className="tv-label">Base Land Rate ({currencySymbol}/Sq Ft)</label>
               <input id="prop-land-rate" type="number" value={baseLandRate} onChange={(e) => setBaseLandRate(e.target.value)} className="tv-input mt-1" min="1" />
             </div>
             <div>
-              <label htmlFor="prop-construction-cost" className="tv-label">Base Cost ($/Sq Ft)</label>
+              <label htmlFor="prop-construction-cost" className="tv-label">Base Cost ({currencySymbol}/Sq Ft)</label>
               <input id="prop-construction-cost" type="number" value={baseConstructionCost} onChange={(e) => setBaseConstructionCost(e.target.value)} className="tv-input mt-1" min="1" />
             </div>
           </div>
@@ -367,28 +379,28 @@ export default function PropertyValuationCalculator() {
               <div className="rounded-xl border border-slate-100 bg-white p-4">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Initial Valuation</span>
                 <span className="text-xl font-bold text-slate-700 block mt-1">
-                  ${results.initialTotalCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  {currencySymbol}{results.initialTotalCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-slate-400 block mt-1">
-                  Land: ${results.initialLandCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })} | Struct: ${results.initialBuildingCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  Land: {currencySymbol}{results.initialLandCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })} | Struct: {currencySymbol}{results.initialBuildingCost?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
               </div>
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
                 <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider block">Current Valuation</span>
                 <span className="text-2xl font-black text-indigo-700 block mt-0.5">
-                  ${results.currentTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  {currencySymbol}{results.currentTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-indigo-400 block mt-1">
-                  Land: ${results.currentLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })} | Struct: ${results.currentBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  Land: {currencySymbol}{results.currentLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })} | Struct: {currencySymbol}{results.currentBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
                 <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider block">Projected (+{projectionPeriod} Yrs)</span>
                 <span className="text-2xl font-black text-emerald-700 block mt-0.5">
-                  ${results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  {currencySymbol}{results.projectedTotalValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-emerald-400 block mt-1">
-                  Land: ${results.projectedLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })} | Struct: ${results.projectedBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  Land: {currencySymbol}{results.projectedLandValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })} | Struct: {currencySymbol}{results.projectedBuildingValue?.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
               </div>
             </div>

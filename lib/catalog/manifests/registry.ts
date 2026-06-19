@@ -1,4 +1,4 @@
-﻿import type { ToolManifest } from '@/lib/catalog/types';
+import type { ToolManifest } from '@/lib/catalog/types';
 import { ageCalculatorManifest } from '@/lib/catalog/manifests/age-calculator.manifest';
 import { aiParagraphRewriterManifest } from '@/lib/catalog/manifests/ai-paragraph-rewriter.manifest';
 import { aiTextSummarizerManifest } from '@/lib/catalog/manifests/ai-text-summarizer.manifest';
@@ -295,6 +295,7 @@ import { examScorePredictorManifest } from '@/lib/catalog/manifests/exam-score-p
 import { rankPredictorManifest } from '@/lib/catalog/manifests/rank-predictor.manifest';
 import { proteinIntakeCalculatorManifest } from '@/lib/catalog/manifests/protein-intake-calculator.manifest';
 import { pregnancyWeekCalculatorManifest } from '@/lib/catalog/manifests/pregnancy-week-calculator.manifest';
+import { satelliteTrackerManifest } from '@/lib/catalog/manifests/satellite-tracker.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -607,6 +608,7 @@ const manifests: ToolManifest[] = [
   rankPredictorManifest,
   proteinIntakeCalculatorManifest,
   pregnancyWeekCalculatorManifest,
+  satelliteTrackerManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

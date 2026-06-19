@@ -52,10 +52,16 @@ export function buildPageMetadata({ title, description, canonicalPath, ogAlt, op
 }
 
 export function buildToolMetadata(tool: Tool): Metadata {
+  // Tools with a subdomainSlug get their canonical URL set to the subdomain.
+  // This tells Google that bmi-calculator.toolvines.com is the authoritative URL.
+  const canonicalPath = tool.subdomainSlug
+    ? `https://${tool.subdomainSlug}.toolvines.com`
+    : `/tools/${tool.id}`;
+
   return buildPageMetadata({
     title: tool.name,
     description: tool.description,
-    canonicalPath: `/tools/${tool.id}`,
+    canonicalPath,
     ogAlt: `${tool.name} on ${SITE_NAME}`,
     keywords: tool.keywords,
   });
