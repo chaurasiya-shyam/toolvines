@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import PropertyConstructionCalculators from './PropertyConstructionCalculators';
+import RentVsBuySimulator from './RentVsBuySimulator';
 
 defineToolTests({
-  Component: PropertyConstructionCalculators,
+  Component: RentVsBuySimulator,
   toolId: 'rent-vs-buy-calculator',
 });

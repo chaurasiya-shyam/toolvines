@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
+import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
@@ -11,6 +12,7 @@ import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
 import { ToastProvider } from '@/components/ui/ToastProvider'
+import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
 import 'leaflet/dist/leaflet.css'
 import './globals.css'
@@ -169,21 +171,29 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }} />
         <ToastProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
-          >
-            Skip to Main Content
-          </a>
-          <ShortcutListener />
-          <NavigationProgressProvider>
-            <Navbar />
-            <main id="main-content" tabIndex={-1} className="outline-none">
-              {children}
-            </main>
-            <Footer />
-            <FeedbackWidget />
-          </NavigationProgressProvider>
+          <CurrencyProvider>
+            <HideOnEmbed>
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
+              >
+                Skip to Main Content
+              </a>
+            </HideOnEmbed>
+            <ShortcutListener />
+            <NavigationProgressProvider>
+              <HideOnEmbed>
+                <Navbar />
+              </HideOnEmbed>
+              <main id="main-content" tabIndex={-1} className="outline-none">
+                {children}
+              </main>
+              <HideOnEmbed>
+                <Footer />
+                <FeedbackWidget />
+              </HideOnEmbed>
+            </NavigationProgressProvider>
+          </CurrencyProvider>
         </ToastProvider>
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>

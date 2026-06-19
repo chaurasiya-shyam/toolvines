@@ -184,6 +184,38 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['utilities', 'developer-tools'],
     featuredToolIds: ['satellite-tracker'],
   },
+  explainers: {
+    intro: 'Interactive visual explainers demonstrating how core technology systems work under the hood.',
+    seoDescription: 'Explore step-by-step visual explainers for HTTP/HTTPS, GPS satellite triangulation, UPI bank routing, cloud computing networks, and banking currency creation.',
+    faq: [
+      {
+        question: 'How do these visual explainers help?',
+        answer: 'They break down complex technology frameworks into animated, interactive steps so you can visually trace data packets, network routes, and logical sequences in real time.',
+      },
+      {
+        question: 'Do these simulators run locally?',
+        answer: 'Yes. All animated graphs, 3D globes, and interactive diagrams run entirely in your browser using modern vector and WebGL graphics.',
+      },
+    ],
+    relatedCategoryIds: ['utilities', 'developer-tools'],
+    featuredToolIds: ['how-internet-works', 'how-https-works', 'how-gps-works'],
+  },
+  'earth-simulation-tools': {
+    intro: 'Interactive scientific simulation tools mapping planetary climate changes, global populations, and hypothetical cosmic scenarios.',
+    seoDescription: 'Analyze sea level rise flooding impacts, follow global population tickers, trace international routing hops, and explore hypothetical Earth change events.',
+    faq: [
+      {
+        question: 'Are the climate and flood models realistic?',
+        answer: 'The simulations use simplified scientific algorithms (such as elevation threshold flooding) for educational demonstrations and visualization purposes.',
+      },
+      {
+        question: 'Can I test hypothetical "what-if" scenarios?',
+        answer: 'Yes. The simulators feature adjustable variables like slowdown duration, gravity constants, and asteroid diameters to visualize potential global consequences.',
+      },
+    ],
+    relatedCategoryIds: ['space-astronomy-tools', 'utilities'],
+    featuredToolIds: ['flood-simulator', 'internet-route-simulator', 'world-population-simulator'],
+  },
 };
 
 export function getCategorySeoContent(categoryId: string) {

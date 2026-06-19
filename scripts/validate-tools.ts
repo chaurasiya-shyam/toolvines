@@ -10,7 +10,7 @@ import { dedicatedIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, getPo
 import { intentLandingTemplates } from '../lib/intent-pages/templates';
 import { validateCatalogDataOrThrow } from '../lib/catalog/schemas';
 import { buildCategoryMetadata, buildIntentRouteMetadata, buildToolMetadata } from '../lib/seo/metadata';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer']);
@@ -249,8 +249,41 @@ function validateTools() {
         .map((segment: string) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
         .join('');
       const componentDirName = tool.family === 'calculator' ? 'calculators' : (tool.family === 'utility' ? 'utilities' : tool.family);
-      const testPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${pascalName}.test.tsx`);
-      if (!existsSync(testPath)) {
+      let testPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${pascalName}.test.tsx`);
+      let found = false;
+      if (existsSync(testPath)) {
+        found = true;
+      }
+      if (!found) {
+        const kebabPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${toolId}.test.tsx`);
+        if (existsSync(kebabPath)) {
+          testPath = kebabPath;
+          found = true;
+        }
+      }
+      if (!found) {
+        const toolsBaseDir = path.resolve(process.cwd(), 'components', 'tools');
+        if (existsSync(toolsBaseDir)) {
+          const subdirs = readdirSync(toolsBaseDir).filter((f) =>
+            statSync(path.join(toolsBaseDir, f)).isDirectory()
+          );
+          for (const dir of subdirs) {
+            const checkPascal = path.resolve(toolsBaseDir, dir, `${pascalName}.test.tsx`);
+            if (existsSync(checkPascal)) {
+              testPath = checkPascal;
+              found = true;
+              break;
+            }
+            const checkKebab = path.resolve(toolsBaseDir, dir, `${toolId}.test.tsx`);
+            if (existsSync(checkKebab)) {
+              testPath = checkKebab;
+              found = true;
+              break;
+            }
+          }
+        }
+      }
+      if (!found) {
         addIssue(issues, 'missing-test', `Tool ${toolId} is missing its test file: ${path.relative(process.cwd(), testPath)}`);
       }
     }

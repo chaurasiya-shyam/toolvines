@@ -663,7 +663,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               <button
                 disabled={isGenerating}
                 onClick={generateOutput}
-                className="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 flex items-center gap-1.5 transition"
+                className="tv-btn-primary"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {isGenerating ? 'Analyzing...' : activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'Analyze Resume' : 'Generate Draft'}

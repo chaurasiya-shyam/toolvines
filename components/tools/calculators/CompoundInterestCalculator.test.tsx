@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import InterestInflationCalculators from '@/components/tools/finance/InterestInflationCalculators';
+import CompoundInterestSimulator from '@/components/tools/finance/CompoundInterestSimulator';
 
 defineToolTests({
-  Component: InterestInflationCalculators,
+  Component: CompoundInterestSimulator,
   toolId: 'compound-interest-calculator',
 });

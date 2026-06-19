@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { MessageSquare, X, Send } from 'lucide-react';
+import { useToast } from '@/lib/hooks/useToast';
 
 interface FeedbackWidgetProps {
   toolId?: string;
 }
 
 export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
+  const { success, error: toastError } = useToast();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<'issue' | 'feature' | 'tool_request'>('issue');
   const [message, setMessage] = useState('');
@@ -17,26 +19,54 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+
+    const trimmedMsg = message.trim();
+    if (!trimmedMsg) {
+      toastError('Feedback message cannot be empty.');
+      return;
+    }
+
+    if (trimmedMsg.length > 1000) {
+      toastError('Feedback message cannot exceed 1000 characters.');
+      return;
+    }
+
+    const trimmedEmail = email.trim();
+    if (trimmedEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        toastError('Please enter a valid email address.');
+        return;
+      }
+    }
 
     setSubmitting(true);
     try {
+      const url = typeof window !== 'undefined' ? window.location.href : '';
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, message, email, toolId }),
+        body: JSON.stringify({ type, message: trimmedMsg, email: trimmedEmail, toolId, url }),
       });
+
+      const data = await response.json().catch(() => ({}));
+
       if (response.ok) {
         setSubmitted(true);
+        success('Thank you! Your feedback has been submitted.');
         setTimeout(() => {
           setOpen(false);
           setSubmitted(false);
           setMessage('');
           setEmail('');
         }, 2000);
+      } else {
+        const errorMsg = data.error || 'Failed to submit feedback.';
+        toastError(errorMsg);
       }
     } catch (err) {
       console.error('Failed to submit feedback:', err);
+      toastError('Network error. Please check your connection and try again.');
     } finally {
       setSubmitting(false);
     }

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { registeredToolRendererIds } from '../components/tools/registry';
 import { getCategorySeoContent } from '../lib/catalog/category-seo';
@@ -338,10 +338,43 @@ function certifyReadiness() {
     const pascalName = tool.id
       .split(/[^a-zA-Z0-9]+/)
       .filter(Boolean)
-      .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
+      .map((segment: string) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
       .join('');
     const componentDirName = tool.family === 'calculator' ? 'calculators' : (tool.family === 'utility' ? 'utilities' : tool.family);
-    const testPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${pascalName}.test.tsx`);
+    let testPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${pascalName}.test.tsx`);
+    let found = false;
+    if (existsSync(testPath)) {
+      found = true;
+    }
+    if (!found) {
+      const kebabPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${tool.id}.test.tsx`);
+      if (existsSync(kebabPath)) {
+        testPath = kebabPath;
+        found = true;
+      }
+    }
+    if (!found) {
+      const toolsBaseDir = path.resolve(process.cwd(), 'components', 'tools');
+      if (existsSync(toolsBaseDir)) {
+        const subdirs = readdirSync(toolsBaseDir).filter((f) =>
+          statSync(path.join(toolsBaseDir, f)).isDirectory()
+        );
+        for (const dir of subdirs) {
+          const checkPascal = path.resolve(toolsBaseDir, dir, `${pascalName}.test.tsx`);
+          if (existsSync(checkPascal)) {
+            testPath = checkPascal;
+            found = true;
+            break;
+          }
+          const checkKebab = path.resolve(toolsBaseDir, dir, `${tool.id}.test.tsx`);
+          if (existsSync(checkKebab)) {
+            testPath = checkKebab;
+            found = true;
+            break;
+          }
+        }
+      }
+    }
 
     const scan = scanComponentCode(componentPath);
 

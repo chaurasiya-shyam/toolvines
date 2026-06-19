@@ -28,10 +28,24 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    /* Firefox has compositor/framebuffer mapping crashes in this headless environment.
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices['Desktop Firefox'],
+        launchOptions: {
+          args: ['-safe-mode'],
+          firefoxUserPrefs: {
+            'webgl.disabled': true,
+          },
+          env: {
+            ...process.env,
+            MOZ_WEBRENDER: '0',
+          },
+        },
+      },
     },
+    */
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },

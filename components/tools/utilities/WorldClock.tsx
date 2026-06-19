@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { getCoordinatesForTimezone } from './timezone-coordinates';
+import { getCoordinatesForTimezone, CITY_SEARCH_MAP } from './timezone-coordinates';
 
 interface CityConfig {
   name: string;
@@ -24,37 +24,144 @@ const DEFAULT_CITIES: CityConfig[] = [
   { name: 'São Paulo', tz: 'America/Sao_Paulo', flag: '🇧🇷', region: 'Americas' },
 ];
 
+// Country/city flag + region lookup
+const TZ_META: Record<string, { flag: string; region: string }> = {
+  'America/New_York': { flag: '🇺🇸', region: 'Americas' },
+  'America/Los_Angeles': { flag: '🇺🇸', region: 'Americas' },
+  'America/Chicago': { flag: '🇺🇸', region: 'Americas' },
+  'America/Denver': { flag: '🇺🇸', region: 'Americas' },
+  'America/Phoenix': { flag: '🇺🇸', region: 'Americas' },
+  'America/Anchorage': { flag: '🇺🇸', region: 'Americas' },
+  'America/Detroit': { flag: '🇺🇸', region: 'Americas' },
+  'America/Toronto': { flag: '🇨🇦', region: 'Americas' },
+  'America/Vancouver': { flag: '🇨🇦', region: 'Americas' },
+  'America/Montreal': { flag: '🇨🇦', region: 'Americas' },
+  'America/Edmonton': { flag: '🇨🇦', region: 'Americas' },
+  'America/Winnipeg': { flag: '🇨🇦', region: 'Americas' },
+  'America/Halifax': { flag: '🇨🇦', region: 'Americas' },
+  'America/Mexico_City': { flag: '🇲🇽', region: 'Americas' },
+  'America/Monterrey': { flag: '🇲🇽', region: 'Americas' },
+  'America/Bogota': { flag: '🇨🇴', region: 'Americas' },
+  'America/Lima': { flag: '🇵🇪', region: 'Americas' },
+  'America/Santiago': { flag: '🇨🇱', region: 'Americas' },
+  'America/Sao_Paulo': { flag: '🇧🇷', region: 'Americas' },
+  'America/Argentina/Buenos_Aires': { flag: '🇦🇷', region: 'Americas' },
+  'America/Buenos_Aires': { flag: '🇦🇷', region: 'Americas' },
+  'America/Caracas': { flag: '🇻🇪', region: 'Americas' },
+  'America/Havana': { flag: '🇨🇺', region: 'Americas' },
+  'America/Panama': { flag: '🇵🇦', region: 'Americas' },
+  'America/Costa_Rica': { flag: '🇨🇷', region: 'Americas' },
+  'America/Guatemala': { flag: '🇬🇹', region: 'Americas' },
+  'America/Montevideo': { flag: '🇺🇾', region: 'Americas' },
+  'Europe/London': { flag: '🇬🇧', region: 'Europe' },
+  'Europe/Paris': { flag: '🇫🇷', region: 'Europe' },
+  'Europe/Berlin': { flag: '🇩🇪', region: 'Europe' },
+  'Europe/Madrid': { flag: '🇪🇸', region: 'Europe' },
+  'Europe/Rome': { flag: '🇮🇹', region: 'Europe' },
+  'Europe/Amsterdam': { flag: '🇳🇱', region: 'Europe' },
+  'Europe/Brussels': { flag: '🇧🇪', region: 'Europe' },
+  'Europe/Vienna': { flag: '🇦🇹', region: 'Europe' },
+  'Europe/Zurich': { flag: '🇨🇭', region: 'Europe' },
+  'Europe/Stockholm': { flag: '🇸🇪', region: 'Europe' },
+  'Europe/Oslo': { flag: '🇳🇴', region: 'Europe' },
+  'Europe/Copenhagen': { flag: '🇩🇰', region: 'Europe' },
+  'Europe/Helsinki': { flag: '🇫🇮', region: 'Europe' },
+  'Europe/Warsaw': { flag: '🇵🇱', region: 'Europe' },
+  'Europe/Prague': { flag: '🇨🇿', region: 'Europe' },
+  'Europe/Budapest': { flag: '🇭🇺', region: 'Europe' },
+  'Europe/Bucharest': { flag: '🇷🇴', region: 'Europe' },
+  'Europe/Athens': { flag: '🇬🇷', region: 'Europe' },
+  'Europe/Sofia': { flag: '🇧🇬', region: 'Europe' },
+  'Europe/Kyiv': { flag: '🇺🇦', region: 'Europe' },
+  'Europe/Kiev': { flag: '🇺🇦', region: 'Europe' },
+  'Europe/Moscow': { flag: '🇷🇺', region: 'Europe' },
+  'Europe/Istanbul': { flag: '🇹🇷', region: 'Europe' },
+  'Europe/Dublin': { flag: '🇮🇪', region: 'Europe' },
+  'Europe/Lisbon': { flag: '🇵🇹', region: 'Europe' },
+  'Europe/Belgrade': { flag: '🇷🇸', region: 'Europe' },
+  'Europe/Zagreb': { flag: '🇭🇷', region: 'Europe' },
+  'Europe/Vilnius': { flag: '🇱🇹', region: 'Europe' },
+  'Europe/Riga': { flag: '🇱🇻', region: 'Europe' },
+  'Europe/Tallinn': { flag: '🇪🇪', region: 'Europe' },
+  'Europe/Minsk': { flag: '🇧🇾', region: 'Europe' },
+  'Europe/Reykjavik': { flag: '🇮🇸', region: 'Europe' },
+  'Atlantic/Reykjavik': { flag: '🇮🇸', region: 'Europe' },
+  'Asia/Dubai': { flag: '🇦🇪', region: 'Middle East' },
+  'Asia/Riyadh': { flag: '🇸🇦', region: 'Middle East' },
+  'Asia/Kuwait': { flag: '🇰🇼', region: 'Middle East' },
+  'Asia/Bahrain': { flag: '🇧🇭', region: 'Middle East' },
+  'Asia/Qatar': { flag: '🇶🇦', region: 'Middle East' },
+  'Asia/Muscat': { flag: '🇴🇲', region: 'Middle East' },
+  'Asia/Jerusalem': { flag: '🇮🇱', region: 'Middle East' },
+  'Asia/Beirut': { flag: '🇱🇧', region: 'Middle East' },
+  'Asia/Amman': { flag: '🇯🇴', region: 'Middle East' },
+  'Asia/Baghdad': { flag: '🇮🇶', region: 'Middle East' },
+  'Asia/Tehran': { flag: '🇮🇷', region: 'Middle East' },
+  'Asia/Kolkata': { flag: '🇮🇳', region: 'Asia' },
+  'Asia/Tokyo': { flag: '🇯🇵', region: 'Asia' },
+  'Asia/Shanghai': { flag: '🇨🇳', region: 'Asia' },
+  'Asia/Singapore': { flag: '🇸🇬', region: 'Asia' },
+  'Asia/Hong_Kong': { flag: '🇭🇰', region: 'Asia' },
+  'Asia/Seoul': { flag: '🇰🇷', region: 'Asia' },
+  'Asia/Bangkok': { flag: '🇹🇭', region: 'Asia' },
+  'Asia/Taipei': { flag: '🇹🇼', region: 'Asia' },
+  'Asia/Kuala_Lumpur': { flag: '🇲🇾', region: 'Asia' },
+  'Asia/Jakarta': { flag: '🇮🇩', region: 'Asia' },
+  'Asia/Manila': { flag: '🇵🇭', region: 'Asia' },
+  'Asia/Karachi': { flag: '🇵🇰', region: 'Asia' },
+  'Asia/Dhaka': { flag: '🇧🇩', region: 'Asia' },
+  'Asia/Colombo': { flag: '🇱🇰', region: 'Asia' },
+  'Asia/Kathmandu': { flag: '🇳🇵', region: 'Asia' },
+  'Asia/Yangon': { flag: '🇲🇲', region: 'Asia' },
+  'Asia/Kabul': { flag: '🇦🇫', region: 'Asia' },
+  'Asia/Baku': { flag: '🇦🇿', region: 'Asia' },
+  'Asia/Tbilisi': { flag: '🇬🇪', region: 'Asia' },
+  'Asia/Tashkent': { flag: '🇺🇿', region: 'Asia' },
+  'Asia/Almaty': { flag: '🇰🇿', region: 'Asia' },
+  'Asia/Ho_Chi_Minh': { flag: '🇻🇳', region: 'Asia' },
+  'Asia/Ulaanbaatar': { flag: '🇲🇳', region: 'Asia' },
+  'Africa/Cairo': { flag: '🇪🇬', region: 'Africa' },
+  'Africa/Johannesburg': { flag: '🇿🇦', region: 'Africa' },
+  'Africa/Lagos': { flag: '🇳🇬', region: 'Africa' },
+  'Africa/Nairobi': { flag: '🇰🇪', region: 'Africa' },
+  'Africa/Casablanca': { flag: '🇲🇦', region: 'Africa' },
+  'Africa/Algiers': { flag: '🇩🇿', region: 'Africa' },
+  'Africa/Tunis': { flag: '🇹🇳', region: 'Africa' },
+  'Africa/Khartoum': { flag: '🇸🇩', region: 'Africa' },
+  'Africa/Addis_Ababa': { flag: '🇪🇹', region: 'Africa' },
+  'Africa/Dar_es_Salaam': { flag: '🇹🇿', region: 'Africa' },
+  'Africa/Accra': { flag: '🇬🇭', region: 'Africa' },
+  'Africa/Dakar': { flag: '🇸🇳', region: 'Africa' },
+  'Africa/Kampala': { flag: '🇺🇬', region: 'Africa' },
+  'Africa/Kinshasa': { flag: '🇨🇩', region: 'Africa' },
+  'Africa/Luanda': { flag: '🇦🇴', region: 'Africa' },
+  'Australia/Sydney': { flag: '🇦🇺', region: 'Pacific' },
+  'Australia/Melbourne': { flag: '🇦🇺', region: 'Pacific' },
+  'Australia/Brisbane': { flag: '🇦🇺', region: 'Pacific' },
+  'Australia/Perth': { flag: '🇦🇺', region: 'Pacific' },
+  'Australia/Adelaide': { flag: '🇦🇺', region: 'Pacific' },
+  'Australia/Darwin': { flag: '🇦🇺', region: 'Pacific' },
+  'Pacific/Auckland': { flag: '🇳🇿', region: 'Pacific' },
+  'Pacific/Fiji': { flag: '🇫🇯', region: 'Pacific' },
+  'Pacific/Guam': { flag: '🇬🇺', region: 'Pacific' },
+  'Pacific/Honolulu': { flag: '🇺🇸', region: 'Pacific' },
+  'UTC': { flag: '🌐', region: 'Global' },
+  'GMT': { flag: '🌐', region: 'Global' },
+};
+
 function getFlagAndRegion(tz: string): { flag: string; region: string } {
+  if (TZ_META[tz]) return TZ_META[tz];
   const parts = tz.split('/');
   const region = parts[0] || 'Global';
-  
-  // Basic emoji flags for popular regions
-  if (tz.includes('New_York') || tz.includes('Los_Angeles') || tz.includes('Chicago') || tz.includes('Denver')) {
-    return { flag: '🇺🇸', region: 'Americas' };
-  }
-  if (tz.includes('London')) return { flag: '🇬🇧', region: 'Europe' };
-  if (tz.includes('Tokyo')) return { flag: '🇯🇵', region: 'Asia' };
-  if (tz.includes('Kolkata')) return { flag: '🇮🇳', region: 'Asia' };
-  if (tz.includes('Dubai')) return { flag: '🇦🇪', region: 'Middle East' };
-  if (tz.includes('Sydney') || tz.includes('Melbourne')) return { flag: '🇦🇺', region: 'Pacific' };
-  if (tz.includes('Singapore')) return { flag: '🇸🇬', region: 'Asia' };
-  if (tz.includes('Paris') || tz.includes('Berlin') || tz.includes('Rome') || tz.includes('Madrid')) {
-    return { flag: '🇪🇺', region: 'Europe' };
-  }
-  if (tz.includes('Sao_Paulo')) return { flag: '🇧🇷', region: 'Americas' };
-  if (tz.includes('Cairo') || tz.includes('Johannesburg')) return { flag: '🇿🇦', region: 'Africa' };
-  if (tz.includes('Hong_Kong')) return { flag: '🇭🇰', region: 'Asia' };
-  
-  let emoji = '🌐';
-  if (region === 'America') emoji = '🌎';
-  else if (region === 'Europe') emoji = '🇪🇺';
-  else if (region === 'Asia') emoji = '🌏';
-  else if (region === 'Africa') emoji = '🌍';
-  else if (region === 'Australia') emoji = '🇦🇺';
-  else if (region === 'Pacific') emoji = '🏝️';
-  else if (region === 'Atlantic') emoji = '🌊';
-  
-  return { flag: emoji, region };
+  let flag = '🌐';
+  if (region === 'America') flag = '🌎';
+  else if (region === 'Europe') flag = '🇪🇺';
+  else if (region === 'Asia') flag = '🌏';
+  else if (region === 'Africa') flag = '🌍';
+  else if (region === 'Australia') flag = '🇦🇺';
+  else if (region === 'Pacific') flag = '🏝️';
+  else if (region === 'Atlantic') flag = '🌊';
+  return { flag, region };
 }
 
 function formatTime(tz: string, now: Date, hour12: boolean) {
@@ -96,53 +203,40 @@ function getOffsetMinutes(tz: string, date: Date): number {
   try {
     const formatter = new Intl.DateTimeFormat('en-US', {
       timeZone: tz,
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: false,
+      year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', hour12: false,
     });
     const parts = formatter.formatToParts(date);
     const getVal = (type: string) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
-    const year = getVal('year');
-    const month = getVal('month');
-    const day = getVal('day');
-    let hour = getVal('hour');
-    const minute = getVal('minute');
+    const year = getVal('year'), month = getVal('month'), day = getVal('day');
+    let hour = getVal('hour'); const minute = getVal('minute');
     if (hour === 24) hour = 0;
-
     const localUtc = Date.UTC(year, month - 1, day, hour, minute);
-    const actualUtc = Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      date.getUTCHours(),
-      date.getUTCMinutes()
-    );
+    const actualUtc = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes());
     return Math.round((localUtc - actualUtc) / 60000);
-  } catch {
-    return 0;
-  }
+  } catch { return 0; }
 }
 
 function isDSTActive(tz: string, date: Date): boolean {
   try {
     const dJan = new Date(date.getFullYear(), 0, 1);
-    const offsetJan = getOffsetMinutes(tz, dJan);
-
     const dJul = new Date(date.getFullYear(), 6, 1);
+    const offsetJan = getOffsetMinutes(tz, dJan);
     const offsetJul = getOffsetMinutes(tz, dJul);
-
     const currentOffset = getOffsetMinutes(tz, date);
     const maxOffset = Math.max(offsetJan, offsetJul);
     const minOffset = Math.min(offsetJan, offsetJul);
-
     if (maxOffset === minOffset) return false;
     return currentOffset === maxOffset;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
+}
+
+// ─── Search result type ────────────────────────────────────────────────────
+interface SearchResult {
+  tz: string;
+  cityName: string;   // human-readable city name (e.g. "New York")
+  flag: string;
+  region: string;
 }
 
 export default function WorldClock() {
@@ -155,9 +249,7 @@ export default function WorldClock() {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('tv_world_clock_cities');
       if (saved) {
-        try {
-          baseList = JSON.parse(saved);
-        } catch {}
+        try { baseList = JSON.parse(saved); } catch {}
       }
     }
     try {
@@ -166,21 +258,18 @@ export default function WorldClock() {
         const filtered = baseList.filter((c) => c.tz !== localTz);
         const { flag, region } = getFlagAndRegion(localTz);
         const localCityName = localTz.split('/').pop()?.replace(/_/g, ' ') || 'My Location';
-        return [
-          { name: `${localCityName} (Local)`, tz: localTz, flag, region },
-          ...filtered,
-        ];
+        return [{ name: `${localCityName} (Local)`, tz: localTz, flag, region }, ...filtered];
       }
     } catch {}
     return baseList;
   });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [use12Hour, setUse12Hour] = useState(true);
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-
-  // View state: 'split' = map side-by-side with clocks list, 'grid' = original clocks dashboard grid
   const [viewMode, setViewMode] = useState<'split' | 'grid'>('split');
+  const searchRef = useRef<HTMLDivElement>(null);
 
   // Leaflet state & refs
   const [leafletLoaded, setLeafletLoaded] = useState(false);
@@ -188,128 +277,130 @@ export default function WorldClock() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<Record<string, any>>({});
-
-  // Hover sync state
   const [hoveredTz, setHoveredTz] = useState<string | null>(null);
+  const [mapCollapsed, setMapCollapsed] = useState(false);
 
-  // Set interval timer
+  // ─── Tick clock ────────────────────────────────────────────────────────────
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  // Save to local storage whenever list changes
+  // ─── Save to localStorage ──────────────────────────────────────────────────
   const saveCities = (updated: CityConfig[]) => {
     setCities(updated);
     localStorage.setItem('tv_world_clock_cities', JSON.stringify(updated));
   };
 
-  // List of all timezones supported by browser
+  // ─── All IANA timezones (lazy, cached) ────────────────────────────────────
   const allTimezones = useMemo(() => {
-    try {
-      return Intl.supportedValuesOf('timeZone');
-    } catch {
-      // Fallback list of common timezones if supportedValuesOf is not supported
-      return [
-        'UTC', 'America/New_York', 'America/Los_Angeles', 'America/Chicago', 
-        'Europe/London', 'Europe/Paris', 'Europe/Berlin', 
-        'Asia/Tokyo', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Dubai',
-        'Australia/Sydney', 'Pacific/Auckland', 'America/Sao_Paulo'
-      ];
+    try { return Intl.supportedValuesOf('timeZone'); } catch {
+      return ['UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris',
+        'Asia/Tokyo', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Dubai', 'Australia/Sydney'];
     }
   }, []);
 
-  // Filter timezones based on query
-  const filteredTimezones = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    const lower = searchQuery.toLowerCase();
-    return allTimezones
-      .filter((tz) => tz.toLowerCase().includes(lower))
-      .slice(0, 10); // Limit to top 10 matches
+  // ─── Smart search: city names + IANA timezones ────────────────────────────
+  const searchResults = useMemo((): SearchResult[] => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+
+    const seen = new Set<string>();
+    const results: SearchResult[] = [];
+
+    // 1. City name search from our curated map (highest quality results)
+    for (const [city, tz] of Object.entries(CITY_SEARCH_MAP)) {
+      if (city.toLowerCase().includes(q)) {
+        if (!seen.has(tz)) {
+          seen.add(tz);
+          const meta = getFlagAndRegion(tz);
+          results.push({ tz, cityName: city, flag: meta.flag, region: meta.region });
+        }
+        if (results.length >= 8) break;
+      }
+    }
+
+    // 2. IANA timezone string search (fallback for power users)
+    if (results.length < 12) {
+      for (const tz of allTimezones) {
+        if (seen.has(tz)) continue;
+        if (tz.toLowerCase().includes(q)) {
+          seen.add(tz);
+          const meta = getFlagAndRegion(tz);
+          const cityName = tz.split('/').pop()?.replace(/_/g, ' ') || tz;
+          results.push({ tz, cityName, flag: meta.flag, region: meta.region });
+        }
+        if (results.length >= 12) break;
+      }
+    }
+
+    return results.slice(0, 12);
   }, [searchQuery, allTimezones]);
 
-  const handleAddCity = (tz: string) => {
-    if (cities.some((c) => c.tz === tz)) {
-      setSearchQuery('');
-      setShowAddMenu(false);
-      setActiveIndex(-1);
-      return;
+  // ─── Click outside to close dropdown ─────────────────────────────────────
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowAddMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  // ─── Add city ─────────────────────────────────────────────────────────────
+  const handleAddCity = useCallback((result: SearchResult) => {
+    if (!cities.some((c) => c.tz === result.tz)) {
+      const updated = [...cities, { name: result.cityName, tz: result.tz, flag: result.flag, region: result.region }];
+      saveCities(updated);
+      setTimeout(() => {
+        if (viewMode === 'split' && mapRef.current && now) {
+          const coords = getCoordinatesForTimezone(result.tz, now);
+          mapRef.current.setView(coords, 4, { animate: true, duration: 1.2 });
+        }
+      }, 100);
     }
-    const name = tz.split('/').pop()?.replace(/_/g, ' ') || tz;
-    const { flag, region } = getFlagAndRegion(tz);
-    const updated = [...cities, { name, tz, flag, region }];
-    saveCities(updated);
     setSearchQuery('');
     setShowAddMenu(false);
     setActiveIndex(-1);
+  }, [cities, viewMode, now]);
 
-    // Pan map to new city if split view is active
-    setTimeout(() => {
-      if (viewMode === 'split' && mapRef.current && now) {
-        const coords = getCoordinatesForTimezone(tz, now);
-        mapRef.current.setView(coords, 4, { animate: true, duration: 1.2 });
-      }
-    }, 100);
-  };
+  const handleRemoveCity = (tz: string) => saveCities(cities.filter((c) => c.tz !== tz));
+  const handleReset = () => saveCities(DEFAULT_CITIES);
 
-  const handleRemoveCity = (tz: string) => {
-    const updated = cities.filter((c) => c.tz !== tz);
-    saveCities(updated);
-  };
-
-  const handleReset = () => {
-    saveCities(DEFAULT_CITIES);
-  };
-
-  // Setup Leaflet client-side
+  // ─── Load Leaflet ─────────────────────────────────────────────────────────
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      import('leaflet').then((L) => {
-        LRef.current = L;
-        setLeafletLoaded(true);
-      });
+      import('leaflet').then((L) => { LRef.current = L; setLeafletLoaded(true); });
     }
   }, []);
 
-  // Initialize Map Instance & Cleanup
+  // ─── Init map ─────────────────────────────────────────────────────────────
   useEffect(() => {
     if (viewMode !== 'split' || !leafletLoaded || !mapContainerRef.current) {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        markersRef.current = {};
-      }
+      if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; markersRef.current = {}; }
       return;
     }
-
     const L = LRef.current;
-
     if (!mapRef.current) {
-      const map = L.map(mapContainerRef.current, {
-        zoomControl: true,
-        attributionControl: true
-      }).setView([20, 0], 2);
-
-      const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; CARTO &copy; OpenStreetMap'
-      });
-      darkLayer.addTo(map);
-
+      const map = L.map(mapContainerRef.current, { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CARTO &copy; OpenStreetMap',
+      }).addTo(map);
       mapRef.current = map;
     }
-  }, [leafletLoaded, viewMode]);
+    // Invalidate size when map is expanded from collapsed state
+    if (!mapCollapsed && mapRef.current) {
+      setTimeout(() => mapRef.current?.invalidateSize(), 320);
+    }
+  }, [leafletLoaded, viewMode, mapCollapsed]);
 
-  // Clean up map on unmount
+  // ─── Cleanup map on unmount ───────────────────────────────────────────────
   useEffect(() => {
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
+    return () => { if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; } };
   }, []);
 
-  // Draw & Update Map Markers dynamically
+  // ─── Draw/Update markers ──────────────────────────────────────────────────
   useEffect(() => {
     if (viewMode !== 'split' || !leafletLoaded || !mapRef.current || !now) return;
     const L = LRef.current;
@@ -324,28 +415,15 @@ export default function WorldClock() {
       const dst = isDSTActive(city.tz, now!);
       const timeStr = formatTime(city.tz, now!, use12Hour);
       const dateStr = formatDate(city.tz, now!);
-
       const isHovered = hoveredTz === city.tz;
 
       const markerHtml = `
         <div class="relative flex items-center justify-center">
           <div class="absolute w-8 h-8 rounded-full transition-all duration-200 ${
-            isHovered 
-              ? 'bg-indigo-500 scale-125 opacity-70' 
-              : isLocal
-                ? 'bg-indigo-400 opacity-40'
-                : day 
-                  ? 'bg-amber-400 opacity-30' 
-                  : 'bg-indigo-600 opacity-30'
+            isHovered ? 'bg-indigo-500 scale-125 opacity-70' : isLocal ? 'bg-indigo-400 opacity-40' : day ? 'bg-amber-400 opacity-30' : 'bg-indigo-600 opacity-30'
           }"></div>
           <div class="relative w-5 h-5 rounded-full border-2 shadow-lg flex items-center justify-center text-xs transition-all duration-200 ${
-            isHovered 
-              ? 'bg-indigo-400 border-white scale-110 shadow-indigo-500/50' 
-              : isLocal
-                ? 'bg-indigo-50 border-indigo-200 shadow-indigo-500/30'
-                : day 
-                  ? 'bg-amber-500 border-amber-200 shadow-amber-500/30 animate-pulse' 
-                  : 'bg-indigo-950 border-indigo-800 shadow-black/50'
+            isHovered ? 'bg-indigo-400 border-white scale-110 shadow-indigo-500/50' : isLocal ? 'bg-indigo-50 border-indigo-200 shadow-indigo-500/30' : day ? 'bg-amber-500 border-amber-200 shadow-amber-500/30 animate-pulse' : 'bg-indigo-950 border-indigo-800 shadow-black/50'
           }" style="font-size: 10px;">
             ${city.flag}
           </div>
@@ -367,76 +445,38 @@ export default function WorldClock() {
       `;
 
       if (!markersRef.current[city.tz]) {
-        const icon = L.divIcon({
-          className: 'custom-world-clock-marker',
-          html: markerHtml,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16]
-        });
-
+        const icon = L.divIcon({ className: 'custom-world-clock-marker', html: markerHtml, iconSize: [32, 32], iconAnchor: [16, 16] });
         const marker = L.marker(coords, { icon }).addTo(map);
-
-        marker.bindTooltip(tooltipContent, {
-          direction: 'top',
-          offset: [0, -10],
-          className: 'custom-leaflet-tooltip bg-white border border-slate-100 shadow-lg rounded-xl p-0'
-        });
-
-        marker.on('mouseover', () => {
-          setHoveredTz(city.tz);
-          marker.openTooltip();
-        });
-        marker.on('mouseout', () => {
-          setHoveredTz(null);
-          marker.closeTooltip();
-        });
-
+        marker.bindTooltip(tooltipContent, { direction: 'top', offset: [0, -10], className: 'custom-leaflet-tooltip bg-white border border-slate-100 shadow-lg rounded-xl p-0' });
+        marker.on('mouseover', () => { setHoveredTz(city.tz); marker.openTooltip(); });
+        marker.on('mouseout', () => { setHoveredTz(null); marker.closeTooltip(); });
         markersRef.current[city.tz] = marker;
       } else {
         const marker = markersRef.current[city.tz];
         marker.setLatLng(coords);
-        
-        const icon = L.divIcon({
-          className: 'custom-world-clock-marker',
-          html: markerHtml,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16]
-        });
-        marker.setIcon(icon);
+        marker.setIcon(L.divIcon({ className: 'custom-world-clock-marker', html: markerHtml, iconSize: [32, 32], iconAnchor: [16, 16] }));
         marker.setTooltipContent(tooltipContent);
-
-        if (isHovered) {
-          if (!marker.isTooltipOpen()) {
-            marker.openTooltip();
-          }
-        } else {
-          if (marker.isTooltipOpen() && hoveredTz !== city.tz) {
-            marker.closeTooltip();
-          }
-        }
+        if (isHovered && !marker.isTooltipOpen()) marker.openTooltip();
+        else if (!isHovered && marker.isTooltipOpen() && hoveredTz !== city.tz) marker.closeTooltip();
       }
     });
 
-    // Cleanup markers for removed cities
-    const activeTzs = new Set(cities.map(c => c.tz));
+    // Remove markers for deleted cities
+    const activeTzs = new Set(cities.map((c) => c.tz));
     Object.keys(markersRef.current).forEach((tz) => {
-      if (!activeTzs.has(tz)) {
-        map.removeLayer(markersRef.current[tz]);
-        delete markersRef.current[tz];
-      }
+      if (!activeTzs.has(tz)) { map.removeLayer(markersRef.current[tz]); delete markersRef.current[tz]; }
     });
   }, [cities, now, use12Hour, leafletLoaded, hoveredTz, viewMode]);
 
-  const copyText =
-    now
-      ? cities.map((c) => `${c.name}: ${formatTime(c.tz, now!, use12Hour)} (${getTzAbbr(c.tz, now!)})`).join('\n')
-      : '';
+  const copyText = now
+    ? cities.map((c) => `${c.name}: ${formatTime(c.tz, now!, use12Hour)} (${getTzAbbr(c.tz, now!)})`).join('\n')
+    : '';
 
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        
-        {/* Controls Header */}
+
+        {/* ── Controls Header ── */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🌍</span>
@@ -445,13 +485,13 @@ export default function WorldClock() {
               <p className="text-xs text-slate-500">Track and compare timezones in real time</p>
             </div>
           </div>
-          
+
           <div className="flex flex-wrap items-center gap-2">
-            {/* View switcher tabs */}
-            <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 mr-2">
+            {/* View switcher */}
+            <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               <button
                 onClick={() => setViewMode('split')}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === 'split'
                     ? 'bg-white text-indigo-600 shadow-sm border border-slate-200/50'
                     : 'text-slate-500 hover:text-slate-800 border border-transparent'
@@ -461,7 +501,7 @@ export default function WorldClock() {
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === 'grid'
                     ? 'bg-white text-indigo-600 shadow-sm border border-slate-200/50'
                     : 'text-slate-500 hover:text-slate-800 border border-transparent'
@@ -473,17 +513,17 @@ export default function WorldClock() {
 
             <button
               onClick={() => setUse12Hour(!use12Hour)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-100"
+              className="tv-btn-secondary h-8 px-3 text-xs"
             >
-              Format: {use12Hour ? '12-Hour' : '24-Hour'}
+              {use12Hour ? '12h' : '24h'}
             </button>
             <button
               onClick={handleReset}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-100"
+              className="tv-btn-secondary h-8 px-3 text-xs"
             >
-              Reset Defaults
+              Reset
             </button>
-            <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-600">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-600">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
               Live
             </div>
@@ -491,121 +531,170 @@ export default function WorldClock() {
           </div>
         </div>
 
-        {/* Add City Interface */}
-        <div className="mb-5 relative">
+        {/* ── Smart City Search ── */}
+        <div className="mb-5 relative" ref={searchRef}>
           <div className="flex gap-2">
-            <input
-              type="text"
-              placeholder="Search and add any city/timezone (e.g. Paris, Tokyo, UTC)..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setShowAddMenu(true);
-                setActiveIndex(-1);
-              }}
-              onFocus={() => setShowAddMenu(true)}
-              onKeyDown={(e) => {
-                if (!showAddMenu || filteredTimezones.length === 0) return;
-                if (e.key === 'ArrowDown') {
-                  e.preventDefault();
-                  setActiveIndex((prev) => (prev + 1) % filteredTimezones.length);
-                } else if (e.key === 'ArrowUp') {
-                  e.preventDefault();
-                  setActiveIndex((prev) => (prev - 1 + filteredTimezones.length) % filteredTimezones.length);
-                } else if (e.key === 'Enter') {
-                  if (activeIndex >= 0 && activeIndex < filteredTimezones.length) {
-                    e.preventDefault();
-                    handleAddCity(filteredTimezones[activeIndex]);
-                  }
-                } else if (e.key === 'Escape') {
-                  setShowAddMenu(false);
-                  setActiveIndex(-1);
-                }
-              }}
-              className="tv-input flex-1"
-              role="combobox"
-              aria-expanded={showAddMenu && filteredTimezones.length > 0}
-              aria-autocomplete="list"
-              aria-controls="timezone-listbox"
-              aria-activedescendant={activeIndex >= 0 ? `timezone-option-${activeIndex}` : undefined}
-            />
-            {searchQuery && (
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setShowAddMenu(false);
+            <div className="relative flex-1">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">🔍</span>
+              <input
+                type="text"
+                placeholder="Search city or timezone — e.g. New York, Tokyo, UTC, Asia/Kolkata..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowAddMenu(true);
                   setActiveIndex(-1);
                 }}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
+                onFocus={() => setShowAddMenu(true)}
+                onKeyDown={(e) => {
+                  if (!showAddMenu || searchResults.length === 0) return;
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIndex((p) => (p + 1) % searchResults.length); }
+                  else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIndex((p) => (p - 1 + searchResults.length) % searchResults.length); }
+                  else if (e.key === 'Enter' && activeIndex >= 0) { e.preventDefault(); handleAddCity(searchResults[activeIndex]); }
+                  else if (e.key === 'Escape') { setShowAddMenu(false); setActiveIndex(-1); }
+                }}
+                className="tv-input pl-10"
+                role="combobox"
+                aria-expanded={showAddMenu && searchResults.length > 0}
+                aria-autocomplete="list"
+                aria-controls="timezone-listbox"
+                aria-activedescendant={activeIndex >= 0 ? `tz-opt-${activeIndex}` : undefined}
+              />
+            </div>
+            {searchQuery && (
+              <button
+                onClick={() => { setSearchQuery(''); setShowAddMenu(false); setActiveIndex(-1); }}
+                className="tv-btn-secondary px-3 h-11 text-xs"
               >
-                Clear
+                ✕ Clear
               </button>
             )}
           </div>
 
-          {/* Autocomplete Dropdown */}
-          {showAddMenu && filteredTimezones.length > 0 && (
+          {/* ── Autocomplete Dropdown ── */}
+          {showAddMenu && searchResults.length > 0 && (
             <div
               id="timezone-listbox"
               role="listbox"
-              aria-label="Timezone suggestions"
-              className="absolute left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+              aria-label="City suggestions"
+              className="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60"
             >
-              {filteredTimezones.map((tz, index) => (
-                <button
-                  key={tz}
-                  id={`timezone-option-${index}`}
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  type="button"
-                  onClick={() => handleAddCity(tz)}
-                  className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors focus:bg-indigo-50 focus:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                    index === activeIndex
-                      ? 'bg-indigo-50 text-indigo-600 ring-2 ring-indigo-500'
-                      : 'hover:bg-indigo-50 hover:text-indigo-600'
-                  }`}
-                >
-                  <span className="font-mono">{tz}</span>
-                  <span className="text-xs text-slate-400">{getFlagAndRegion(tz).flag} Add</span>
-                </button>
-              ))}
+              {searchResults.map((result, index) => {
+                const alreadyAdded = cities.some((c) => c.tz === result.tz);
+                return (
+                  <button
+                    key={result.tz}
+                    id={`tz-opt-${index}`}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    type="button"
+                    onClick={() => handleAddCity(result)}
+                    disabled={alreadyAdded}
+                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors focus:outline-none ${
+                      alreadyAdded
+                        ? 'opacity-40 cursor-not-allowed bg-slate-50'
+                        : index === activeIndex
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'hover:bg-indigo-50 hover:text-indigo-700'
+                    }`}
+                  >
+                    <span className="text-xl shrink-0">{result.flag}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-sm truncate">{result.cityName}</div>
+                      <div className="text-[10px] text-slate-400 font-mono truncate">{result.tz}</div>
+                    </div>
+                    <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      alreadyAdded
+                        ? 'bg-slate-100 text-slate-400'
+                        : 'bg-indigo-50 text-indigo-600'
+                    }`}>
+                      {alreadyAdded ? 'Added' : result.region}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Empty state when typing but no results */}
+          {showAddMenu && searchQuery.trim() && searchResults.length === 0 && (
+            <div className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl p-4 text-center text-sm text-slate-400">
+              No cities found for &ldquo;<strong className="text-slate-600">{searchQuery}</strong>&rdquo;
             </div>
           )}
         </div>
 
-        {/* Dynamic Clocks Container */}
+        {/* ── Clock Display ── */}
         {!now ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {cities.map((c) => (
-              <div key={c.tz} className="h-28 animate-pulse rounded-xl bg-slate-100" />
-            ))}
+            {cities.map((c) => <div key={c.tz} className="h-28 animate-pulse rounded-xl bg-slate-100" />)}
           </div>
         ) : cities.length === 0 ? (
           <div className="py-12 text-center text-slate-400">
-            No cities added yet. Search a city above or reset to defaults.
+            No cities added. Search a city or timezone above, or <button onClick={handleReset} className="text-indigo-600 underline font-semibold">reset to defaults</button>.
           </div>
         ) : viewMode === 'split' ? (
-          /* Split Layout (Interactive Map + Scrollable Clocks List) */
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {/* Left: Map */}
-            <div className="lg:col-span-2 relative h-[380px] lg:h-[450px] rounded-xl overflow-hidden border border-slate-200 bg-slate-950 shadow-inner z-0">
-              <div ref={mapContainerRef} className="w-full h-full" />
-              {!leafletLoaded && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-2">
-                  <span className="text-3xl animate-pulse">🌏</span>
-                  <span className="text-[10px] font-semibold tracking-wider">LOADING TIMEZONE MAP...</span>
+          /* Split: Map + Clock List */
+          <div className="space-y-4">
+            {/* ── Map panel with collapsible header ── */}
+            <div className="rounded-xl border border-slate-200 bg-slate-950 overflow-hidden shadow-inner">
+              {/* Collapse toggle bar */}
+              <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900/80 border-b border-slate-800">
+                <div className="flex items-center gap-2 text-slate-300">
+                  <span className="text-sm">🌏</span>
+                  <span className="text-xs font-semibold tracking-wider text-slate-400">INTERACTIVE TIMEZONE MAP</span>
                 </div>
-              )}
+                <button
+                  onClick={() => setMapCollapsed((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-indigo-500/60 hover:text-indigo-400 transition-all"
+                  aria-expanded={!mapCollapsed}
+                  aria-controls="world-clock-map"
+                >
+                  {mapCollapsed ? (
+                    <><span>▶</span> Show Map</>
+                  ) : (
+                    <><span>▼</span> Hide Map</>
+                  )}
+                </button>
+              </div>
+
+              {/* Collapsible map body */}
+              <div
+                id="world-clock-map"
+                style={{
+                  height: mapCollapsed ? 0 : undefined,
+                  maxHeight: mapCollapsed ? 0 : '450px',
+                  transition: 'max-height 0.3s ease, opacity 0.3s ease',
+                  opacity: mapCollapsed ? 0 : 1,
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  className="relative w-full"
+                  style={{ height: mapCollapsed ? 0 : '420px' }}
+                >
+                  <div ref={mapContainerRef} className="w-full h-full" />
+                  {!leafletLoaded && !mapCollapsed && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-2">
+                      <span className="text-3xl animate-pulse">🌏</span>
+                      <span className="text-[10px] font-semibold tracking-wider">LOADING TIMEZONE MAP...</span>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
 
-            {/* Right: Scrollable Clocks list */}
-            <div className="lg:col-span-1 flex flex-col h-[380px] lg:h-[450px]">
+            {/* Clock list — always below map on mobile; on lg+ only shows when map is collapsed */}
+            <div>
               <div className="mb-2 flex items-center justify-between text-[10px] text-slate-400 font-bold tracking-wider px-1">
-                <span>DASHBOARD CITIES ({cities.length})</span>
-                <span>CLICK TO CENTER MAP</span>
+                <span>CITIES ({cities.length})</span>
+                <span className={mapCollapsed ? '' : 'hidden lg:block'}>CLICK CARD TO CENTER MAP</span>
               </div>
-              
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+              <div className={`gap-2 ${
+                mapCollapsed
+                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                  : 'flex flex-col'
+              }`}>
                 {cities.map((city) => {
                   const hour = getHour(city.tz, now!);
                   const day = isDaytime(hour);
@@ -613,62 +702,37 @@ export default function WorldClock() {
                   const isLocal = city.name.includes('(Local)');
                   const dst = isDSTActive(city.tz, now!);
                   const isHovered = hoveredTz === city.tz;
-
                   return (
                     <div
                       key={city.tz}
                       onMouseEnter={() => setHoveredTz(city.tz)}
                       onMouseLeave={() => setHoveredTz(null)}
                       onClick={() => {
-                        if (mapRef.current) {
+                        if (mapRef.current && !mapCollapsed) {
                           const coords = getCoordinatesForTimezone(city.tz, now!);
                           mapRef.current.setView(coords, 5, { animate: true, duration: 1 });
-                          const marker = markersRef.current[city.tz];
-                          if (marker) {
-                            marker.openTooltip();
-                          }
+                          markersRef.current[city.tz]?.openTooltip();
                         }
                       }}
-                      className={`group relative overflow-hidden rounded-xl border p-3 transition-all duration-200 cursor-pointer ${
-                        isHovered 
-                          ? 'border-indigo-400 bg-indigo-50/20 shadow-sm ring-1 ring-indigo-300/40' 
+                      className={`group relative overflow-hidden rounded-xl border p-3 transition-all duration-200 ${mapCollapsed ? '' : 'cursor-pointer'} ${
+                        isHovered
+                          ? 'border-indigo-400 bg-indigo-50/20 shadow-sm ring-1 ring-indigo-300/40'
                           : isLocal
-                            ? 'border-indigo-200 bg-indigo-50/5 hover:border-indigo-300'
-                            : 'border-slate-100 bg-gradient-to-r from-slate-50 to-white hover:border-indigo-200 hover:shadow-sm'
+                          ? 'border-indigo-200 bg-indigo-50/5 hover:border-indigo-300'
+                          : 'border-slate-100 bg-gradient-to-r from-slate-50 to-white hover:border-indigo-200 hover:shadow-sm'
                       }`}
                     >
-                      {/* Day/Night side indicator bar */}
-                      <div
-                        className={`absolute inset-y-0 left-0 w-1 transition-all ${
-                          day 
-                            ? 'bg-gradient-to-b from-amber-400 to-orange-400' 
-                            : 'bg-gradient-to-b from-indigo-400 to-violet-500'
-                        }`}
-                      />
-
+                      <div className={`absolute inset-y-0 left-0 w-1 ${day ? 'bg-gradient-to-b from-amber-400 to-orange-400' : 'bg-gradient-to-b from-indigo-400 to-violet-500'}`} />
                       <div className="pl-2 flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-lg">{city.flag}</span>
-                            <h3 className="text-xs font-semibold text-slate-700 truncate" title={city.name}>
-                              {city.name}
-                            </h3>
-                            {dst && (
-                              <span className="text-[8px] bg-amber-50 text-amber-700 border border-amber-100 px-1 py-0.2 rounded font-semibold">
-                                DST
-                              </span>
-                            )}
-                            {isLocal && (
-                              <span className="text-[8px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-1 py-0.2 rounded font-semibold">
-                                Local
-                              </span>
-                            )}
+                            <h3 className="text-xs font-semibold text-slate-700 truncate" title={city.name}>{city.name}</h3>
+                            {dst && <span className="text-[8px] bg-amber-50 text-amber-700 border border-amber-100 px-1 rounded font-semibold">DST</span>}
+                            {isLocal && <span className="text-[8px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-1 rounded font-semibold">Local</span>}
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1 truncate">
-                            {formatDate(city.tz, now!)} · {tzAbbr}
-                          </p>
+                          <p className="text-[10px] text-slate-400 mt-1 truncate">{formatDate(city.tz, now!)} · {tzAbbr}</p>
                         </div>
-
                         <div className="text-right min-w-[70px]">
                           <p className="font-mono text-xs font-bold tracking-tight text-slate-800 group-hover:text-indigo-600 transition-colors">
                             {formatTime(city.tz, now!, use12Hour)}
@@ -677,17 +741,11 @@ export default function WorldClock() {
                             {day ? '☀️ Day' : '🌙 Night'}
                           </span>
                         </div>
-
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemoveCity(city.tz);
-                          }}
+                          onClick={(e) => { e.stopPropagation(); handleRemoveCity(city.tz); }}
                           className="opacity-0 group-hover:opacity-100 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all"
-                          title="Remove from dashboard"
-                        >
-                          ✕
-                        </button>
+                          title="Remove"
+                        >✕</button>
                       </div>
                     </div>
                   );
@@ -696,7 +754,7 @@ export default function WorldClock() {
             </div>
           </div>
         ) : (
-          /* Grid Layout (Original Clocks Grid view) */
+          /* Grid view */
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cities.map((city) => {
               const hour = getHour(city.tz, now!);
@@ -704,44 +762,25 @@ export default function WorldClock() {
               const tzAbbr = getTzAbbr(city.tz, now!);
               const isLocal = city.name.includes('(Local)');
               const dst = isDSTActive(city.tz, now!);
-              const isHovered = hoveredTz === city.tz;
-
               return (
                 <div
                   key={city.tz}
                   onMouseEnter={() => setHoveredTz(city.tz)}
                   onMouseLeave={() => setHoveredTz(null)}
                   className={`group relative overflow-hidden rounded-xl border p-4 transition-all duration-200 hover:shadow-md ${
-                    isHovered
+                    hoveredTz === city.tz
                       ? 'border-indigo-400 bg-indigo-50/20 shadow-md ring-1 ring-indigo-300'
-                      : isLocal 
-                        ? 'border-indigo-300 bg-gradient-to-br from-indigo-50/40 via-slate-50 to-white shadow-sm ring-1 ring-indigo-200/50' 
-                        : 'border-slate-100 bg-gradient-to-br from-slate-50 to-white hover:border-indigo-200'
+                      : isLocal
+                      ? 'border-indigo-300 bg-gradient-to-br from-indigo-50/40 via-slate-50 to-white shadow-sm ring-1 ring-indigo-200/50'
+                      : 'border-slate-100 bg-gradient-to-br from-slate-50 to-white hover:border-indigo-200'
                   }`}
                 >
-                  {/* Day/Night indicator bar */}
-                  <div
-                    className={`absolute inset-x-0 top-0 h-0.5 transition-all ${
-                      day 
-                        ? 'bg-gradient-to-r from-amber-400 to-orange-400' 
-                        : 'bg-gradient-to-r from-indigo-400 to-violet-500'
-                    }`}
-                  />
-                  
-                  {/* Top row */}
+                  <div className={`absolute inset-x-0 top-0 h-0.5 ${day ? 'bg-gradient-to-r from-amber-400 to-orange-400' : 'bg-gradient-to-r from-indigo-400 to-violet-500'}`} />
                   <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xl" title={city.region}>{city.flag}</span>
-                      {dst && (
-                        <span className="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1 py-0.5 rounded font-semibold whitespace-nowrap">
-                          ☀️ DST
-                        </span>
-                      )}
-                      {isLocal && (
-                        <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.5 rounded font-semibold whitespace-nowrap">
-                          Local
-                        </span>
-                      )}
+                      <span className="text-xl">{city.flag}</span>
+                      {dst && <span className="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1 py-0.5 rounded font-semibold">☀️ DST</span>}
+                      {isLocal && <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.5 rounded font-semibold">Local</span>}
                     </div>
                     <div className="flex items-center gap-2">
                       <span className={`text-xs font-medium ${day ? 'text-amber-500' : 'text-indigo-400'}`}>
@@ -750,29 +789,17 @@ export default function WorldClock() {
                       <button
                         onClick={() => handleRemoveCity(city.tz)}
                         className="opacity-0 group-hover:opacity-100 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all"
-                        title="Remove from dashboard"
-                      >
-                        ✕
-                      </button>
+                        title="Remove"
+                      >✕</button>
                     </div>
                   </div>
-
-                  {/* City Name & TZ */}
-                  <h3 className="text-sm font-semibold text-slate-700 truncate" title={city.name}>
-                    {city.name}
-                  </h3>
-                  
-                  {/* Local Time Display */}
+                  <h3 className="text-sm font-semibold text-slate-700 truncate" title={city.name}>{city.name}</h3>
                   <p className="mt-1 font-mono text-lg font-bold tracking-tight text-slate-800 group-hover:text-indigo-600 transition-colors">
                     {formatTime(city.tz, now!, use12Hour)}
                   </p>
-                  
-                  {/* Footer (Date & Abbr) */}
                   <div className="mt-2 flex items-center justify-between border-t border-slate-50 pt-2 text-[10px]">
                     <span className="text-slate-400">{formatDate(city.tz, now!)}</span>
-                    <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-medium text-slate-500" title={city.tz}>
-                      {tzAbbr}
-                    </span>
+                    <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-medium text-slate-500" title={city.tz}>{tzAbbr}</span>
                   </div>
                 </div>
               );
@@ -783,8 +810,8 @@ export default function WorldClock() {
 
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
         <p>
-          ⚡ Fully customizable dashboard. Search from over <strong>400+ native IANA timezones</strong> globally. 
-          Your dashboard saves automatically to your browser&apos;s <code>localStorage</code>.
+          ⚡ Search by <strong>city name</strong> (New York, Mumbai, Tokyo) or <strong>IANA timezone</strong> (America/Chicago). 
+          Tracks <strong>200+ world cities</strong> plus all 400+ native IANA timezones. Dashboard saves to your browser automatically.
         </p>
       </div>
     </div>

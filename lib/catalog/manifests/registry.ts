@@ -296,6 +296,33 @@ import { rankPredictorManifest } from '@/lib/catalog/manifests/rank-predictor.ma
 import { proteinIntakeCalculatorManifest } from '@/lib/catalog/manifests/protein-intake-calculator.manifest';
 import { pregnancyWeekCalculatorManifest } from '@/lib/catalog/manifests/pregnancy-week-calculator.manifest';
 import { satelliteTrackerManifest } from '@/lib/catalog/manifests/satellite-tracker.manifest';
+import { lifeTimelineSimulatorManifest } from '@/lib/catalog/manifests/life-timeline-simulator.manifest';
+import { randomCuriosityGeneratorManifest } from '@/lib/catalog/manifests/random-curiosity-generator.manifest';
+import { howInternetWorksManifest } from '@/lib/catalog/manifests/how-internet-works.manifest';
+import { howHttpsWorksManifest } from '@/lib/catalog/manifests/how-https-works.manifest';
+import { howGpsWorksManifest } from '@/lib/catalog/manifests/how-gps-works.manifest';
+import { howUpiWorksManifest } from '@/lib/catalog/manifests/how-upi-works.manifest';
+import { howCloudComputingWorksManifest } from '@/lib/catalog/manifests/how-cloud-computing-works.manifest';
+import { howBanksCreateMoneyManifest } from '@/lib/catalog/manifests/how-banks-create-money.manifest';
+import { birthdayUniverseExplorerManifest } from '@/lib/catalog/manifests/birthday-universe-explorer.manifest';
+import { skyAtYourBirthManifest } from '@/lib/catalog/manifests/sky-at-your-birth.manifest';
+import { solarSystemExplorerManifest } from '@/lib/catalog/manifests/solar-system-explorer.manifest';
+import { rocketLaunchSimulatorManifest } from '@/lib/catalog/manifests/rocket-launch-simulator.manifest';
+import { earthDayNightSimulatorManifest } from '@/lib/catalog/manifests/earth-day-night-simulator.manifest';
+import { antipodeFinderManifest } from '@/lib/catalog/manifests/antipode-finder.manifest';
+import { internetRouteSimulatorManifest } from '@/lib/catalog/manifests/internet-route-simulator.manifest';
+import { floodSimulatorManifest } from '@/lib/catalog/manifests/flood-simulator.manifest';
+import { worldPopulationSimulatorManifest } from '@/lib/catalog/manifests/world-population-simulator.manifest';
+import {
+  whatIfEarthStoppedSpinningManifest,
+  whatIfMoonDisappearedManifest,
+  whatIfGravityDoubledManifest,
+  whatIfEarthWasTwiceBiggerManifest,
+  whatIfHumansLived200YearsManifest,
+  whatIfDinosaursNeverWentExtinctManifest
+} from '@/lib/catalog/manifests/what-if-scenarios.manifest';
+import { humanBodyExplorerManifest } from '@/lib/catalog/manifests/human-body-explorer.manifest';
+import { earthHistoryTimelineManifest } from '@/lib/catalog/manifests/earth-history-timeline.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -609,6 +636,31 @@ const manifests: ToolManifest[] = [
   proteinIntakeCalculatorManifest,
   pregnancyWeekCalculatorManifest,
   satelliteTrackerManifest,
+  lifeTimelineSimulatorManifest,
+  randomCuriosityGeneratorManifest,
+  howInternetWorksManifest,
+  howHttpsWorksManifest,
+  howGpsWorksManifest,
+  howUpiWorksManifest,
+  howCloudComputingWorksManifest,
+  howBanksCreateMoneyManifest,
+  birthdayUniverseExplorerManifest,
+  skyAtYourBirthManifest,
+  solarSystemExplorerManifest,
+  rocketLaunchSimulatorManifest,
+  earthDayNightSimulatorManifest,
+  antipodeFinderManifest,
+  internetRouteSimulatorManifest,
+  floodSimulatorManifest,
+  worldPopulationSimulatorManifest,
+  whatIfEarthStoppedSpinningManifest,
+  whatIfMoonDisappearedManifest,
+  whatIfGravityDoubledManifest,
+  whatIfEarthWasTwiceBiggerManifest,
+  whatIfHumansLived200YearsManifest,
+  whatIfDinosaursNeverWentExtinctManifest,
+  humanBodyExplorerManifest,
+  earthHistoryTimelineManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

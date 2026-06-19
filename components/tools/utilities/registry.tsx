@@ -1,3 +1,5 @@
+'use client';
+
 import dynamic from 'next/dynamic';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
@@ -19,6 +21,19 @@ const DecimalTimeConverter = dynamic(() => import('@/components/tools/utilities/
 const ConversionEngine = dynamic(() => import('@/components/tools/utilities/ConversionEngine'));
 const CurrencyConverter = dynamic(() => import('@/components/tools/utilities/CurrencyConverter'));
 const SatelliteTracker = dynamic(() => import('@/components/tools/utilities/SatelliteTracker'), { ssr: false });
+const RandomCuriosityGenerator = dynamic(() => import('@/components/tools/utilities/RandomCuriosityGenerator'));
+
+const BirthdayUniverseExplorer = dynamic(() => import('@/components/tools/space/BirthdayUniverseExplorer'), { ssr: false });
+const SkyAtYourBirth = dynamic(() => import('@/components/tools/space/SkyAtYourBirth'), { ssr: false });
+const SolarSystemExplorer = dynamic(() => import('@/components/tools/space/SolarSystemExplorer'), { ssr: false });
+const RocketLaunchSimulator = dynamic(() => import('@/components/tools/space/RocketLaunchSimulator'), { ssr: false });
+
+const EarthDayNightSimulator = dynamic(() => import('@/components/tools/earth/EarthDayNightSimulator'), { ssr: false });
+const AntipodeFinder = dynamic(() => import('@/components/tools/earth/AntipodeFinder'), { ssr: false });
+const InternetRouteSimulator = dynamic(() => import('@/components/tools/earth/InternetRouteSimulator'), { ssr: false });
+const FloodSimulator = dynamic(() => import('@/components/tools/earth/FloodSimulator'), { ssr: false });
+const WorldPopulationSimulator = dynamic(() => import('@/components/tools/earth/WorldPopulationSimulator'), { ssr: false });
+const WhatIfTemplate = dynamic(() => import('@/components/tools/earth/WhatIfTemplate'), { ssr: false });
 
 export const utilityToolRenderers: ToolRendererMap = {
   'temperature-converter': () => <TemperatureConverter />,
@@ -52,4 +67,20 @@ export const utilityToolRenderers: ToolRendererMap = {
   'area-converter': (props) => <ConversionEngine {...props} />,
   'currency-converter': () => <CurrencyConverter />,
   'satellite-tracker': () => <SatelliteTracker />,
+  'random-curiosity-generator': () => <RandomCuriosityGenerator />,
+  'birthday-universe-explorer': () => <BirthdayUniverseExplorer />,
+  'sky-at-your-birth': () => <SkyAtYourBirth />,
+  'solar-system-explorer': () => <SolarSystemExplorer />,
+  'rocket-launch-simulator': () => <RocketLaunchSimulator />,
+  'earth-day-night-simulator': () => <EarthDayNightSimulator />,
+  'antipode-finder': () => <AntipodeFinder />,
+  'internet-route-simulator': () => <InternetRouteSimulator />,
+  'flood-simulator': (props) => <FloodSimulator {...props} />,
+  'world-population-simulator': (props) => <WorldPopulationSimulator {...props} />,
+  'what-if-earth-stopped-spinning': () => <WhatIfTemplate scenario="stopped-spinning" />,
+  'what-if-moon-disappeared': () => <WhatIfTemplate scenario="moon-disappeared" />,
+  'what-if-gravity-doubled': () => <WhatIfTemplate scenario="gravity-doubled" />,
+  'what-if-earth-was-twice-bigger': () => <WhatIfTemplate scenario="earth-twice-bigger" />,
+  'what-if-humans-lived-200-years': () => <WhatIfTemplate scenario="lived-200-years" />,
+  'what-if-dinosaurs-never-went-extinct': () => <WhatIfTemplate scenario="dinosaurs-never-went-extinct" />,
 };

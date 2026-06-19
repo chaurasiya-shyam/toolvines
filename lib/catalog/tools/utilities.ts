@@ -1344,4 +1344,18 @@ export const utilityTools: Tool[] = [
     available: true,
     keywords: ['currency converter', 'usd to eur', 'exchange rate calculator', 'currency conversion', 'money', 'forex', 'forex rates', 'exchange rate', 'cash'],
   },
+  {
+    id: 'random-curiosity-generator',
+    name: 'Random Curiosity Generator',
+    description: 'Get random curious facts and links to related tools.',
+    fullDescription: 'Random Curiosity Generator displays daily deterministic facts or random curiosity facts, offering instant internal linking to tools on our platform.',
+    categoryId: 'utilities',
+    category: 'Utilities',
+    family: 'utility',
+    icon: '💡',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: ['random curiosity generator', 'daily curiosity', 'fun facts', 'did you know facts'],
+  },
 ];
