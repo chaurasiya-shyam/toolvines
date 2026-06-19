@@ -59,7 +59,10 @@ describe('SEO & Integration Verification', () => {
         const meta = buildToolMetadata(tool);
         expect(meta.title).toBe(tool.name);
         expect(meta.description).toBe(tool.description);
-        expect(meta.alternates?.canonical).toBe(`/tools/${tool.id}`);
+        const expectedCanonical = tool.subdomainSlug
+          ? `https://${tool.subdomainSlug}.toolvines.com`
+          : `/tools/${tool.id}`;
+        expect(meta.alternates?.canonical).toBe(expectedCanonical);
       }
     });
 

@@ -73,12 +73,12 @@ export class FuseSearchProvider implements SearchProvider {
     this.tools = tools;
     this.searchEngine = new SimpleFuzzySearch(tools);
   }
-
   async search(query: string, filters?: SearchFilters): Promise<SearchResult[]> {
+    const category = filters?.category;
     if (!query) {
       let filtered = this.tools;
-      if (filters?.category) {
-        filtered = filtered.filter(t => t.categoryId === filters.category || t.secondaryCategoryIds?.includes(filters.category));
+      if (category) {
+        filtered = filtered.filter(t => t.categoryId === category || t.secondaryCategoryIds?.includes(category));
       }
       return filtered.slice(0, 10).map(t => this.mapToResult(t));
     }
@@ -89,10 +89,10 @@ export class FuseSearchProvider implements SearchProvider {
 
     let results = this.searchEngine.search(query);
 
-    if (filters?.category) {
+    if (category) {
       results = results.filter(
-        r => r.item.categoryId === filters.category || 
-             r.item.secondaryCategoryIds?.includes(filters.category)
+        r => r.item.categoryId === category || 
+             r.item.secondaryCategoryIds?.includes(category)
       );
     }
 

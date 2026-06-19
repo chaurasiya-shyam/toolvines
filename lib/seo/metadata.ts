@@ -5,6 +5,9 @@ import { getSiteUrl } from '@/lib/site-url';
 const SITE_NAME = 'ToolVines';
 
 function toAbsoluteUrl(path: string) {
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
   return `${getSiteUrl()}${path}`;
 }
 

@@ -13,7 +13,9 @@ describe('WorkerBridge Framework', () => {
     };
 
     // Mock global Worker
-    vi.stubGlobal('Worker', vi.fn().mockImplementation(() => mockWorkerInstance));
+    vi.stubGlobal('Worker', vi.fn().mockImplementation(function (this: any) {
+      return mockWorkerInstance;
+    }));
     // Mock global URL
     vi.stubGlobal('URL', {
       createObjectURL: vi.fn().mockReturnValue('blob:mock-url'),

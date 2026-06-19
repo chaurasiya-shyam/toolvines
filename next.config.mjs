@@ -5,20 +5,7 @@ const nextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   webpack: (config, { isServer }) => {
-    if (isServer) {
-      const existing = Array.isArray(config.externals)
-        ? config.externals
-        : config.externals ? [config.externals] : [];
-      config.externals = [
-        ...existing,
-        ({ request }, callback) => {
-          if (request?.startsWith('node:')) return callback(null, `commonjs ${request}`);
-          callback();
-        },
-      ];
-    }
     if (!isServer) {
-      const mockPath = path.resolve(process.cwd(), 'lib/empty-mock.js');
       config.resolve.fallback = {
         ...config.resolve.fallback,
         module: false,
@@ -28,11 +15,12 @@ const nextConfig = {
       };
       config.resolve.alias = {
         ...config.resolve.alias,
-        'node:module': mockPath,
-        'node:worker_threads': mockPath,
-        'node:child_process': mockPath,
-        'node:process': mockPath,
-        'satellite.js/dist/wasm/index.js': mockPath,
+        'node:module': false,
+        'node:worker_threads': false,
+        'node:child_process': false,
+        'node:process': false,
+        'satellite.js/dist/wasm/index.js': false,
+        [path.resolve(process.cwd(), 'node_modules/satellite.js/dist/wasm/index.js')]: false,
       };
     }
     return config;
@@ -47,7 +35,7 @@ const nextConfig = {
     },
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'd3', 'framer-motion'],
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
   async redirects() {
     return [
@@ -66,13 +54,6 @@ const nextConfig = {
 
   async headers() {
     return [
-      // 1-year immutable cache for versioned static assets
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
       {
         source: '/fonts/:path*',
         headers: [

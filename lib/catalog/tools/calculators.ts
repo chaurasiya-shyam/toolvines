@@ -4,7 +4,7 @@ export const calculatorTools: Tool[] = [
   {
     id: 'age-calculator',
     name: 'Age Calculator',
-    description: 'Calculate exact age in years, months, and days.',
+    description: 'Calculate your exact age in years, months, weeks, days, hours, and minutes based on your date of birth, with a countdown to your next upcoming birthday.',
     fullDescription:
       'Enter date of birth and optionally a target date to calculate precise age. Great for forms, schools, and personal records.',
     categoryId: 'calculators',

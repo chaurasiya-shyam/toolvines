@@ -28,7 +28,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
     // Try logging to Sentry dynamically if available
     try {
-      // @ts-ignore
       import('@sentry/nextjs').then((Sentry) => {
         Sentry.withScope((scope) => {
           if (this.props.toolId) {

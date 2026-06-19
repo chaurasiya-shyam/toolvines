@@ -47,7 +47,7 @@ test.describe('SEO Metadata & Schema Validation', () => {
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toBeAttached();
     const href = await canonical.getAttribute('href');
-    expect(href).toContain('/tools/json-formatter');
+    expect(href).toContain('json-formatter.toolvines.com');
   });
 
   test('validates metadata elements on categories page', async ({ page }) => {

@@ -5,10 +5,9 @@ import { isToolAccessible } from '../lib/catalog/availability';
 import { getToolById, getToolLinkingSections } from '../lib/catalog/helpers';
 import { generateToolContent } from '../lib/seo/content-generator';
 import { buildSoftwareApplicationSchema } from '../lib/seo/schema';
-import { getToolManifest } from '../lib/catalog';
+import { getToolManifest, registeredToolManifestIds } from '../lib/catalog/manifests/registry';
 import { dedicatedIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, getPopularIntentRoutes } from '../lib/seo-routes';
 import { intentLandingTemplates } from '../lib/intent-pages/templates';
-import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
 import { validateCatalogDataOrThrow } from '../lib/catalog/schemas';
 import { buildCategoryMetadata, buildIntentRouteMetadata, buildToolMetadata } from '../lib/seo/metadata';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -122,12 +121,16 @@ function validateTools() {
       );
     }
 
-    if (tool.keywords.some((keyword) => keyword.trim().length < 3)) {
+    if (tool.keywords.some((keyword: string) => keyword.trim().length < 3)) {
       addIssue(issues, 'invalid-seo-metadata', `Tool ${tool.id} includes an overly short keyword`);
     }
 
+    const expectedCanonical = tool.subdomainSlug
+      ? `https://${tool.subdomainSlug}.toolvines.com`
+      : `/tools/${tool.id}`;
+
     const toolMetadata = buildToolMetadata(tool);
-    if (toolMetadata.alternates?.canonical !== `/tools/${tool.id}`) {
+    if (toolMetadata.alternates?.canonical !== expectedCanonical) {
       addIssue(issues, 'invalid-seo-metadata', `Tool ${tool.id} metadata canonical is incorrect`);
     }
 
@@ -243,7 +246,7 @@ function validateTools() {
       const pascalName = toolId
         .split(/[^a-zA-Z0-9]+/)
         .filter(Boolean)
-        .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
+        .map((segment: string) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
         .join('');
       const componentDirName = tool.family === 'calculator' ? 'calculators' : (tool.family === 'utility' ? 'utilities' : tool.family);
       const testPath = path.resolve(process.cwd(), 'components', 'tools', componentDirName, `${pascalName}.test.tsx`);

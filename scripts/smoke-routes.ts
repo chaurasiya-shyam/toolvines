@@ -19,8 +19,14 @@ async function main() {
   assert(firstTool, 'No accessible tools available for smoke test.');
 
   const toolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: firstTool.id }) });
-  assert(toolMetadata.alternates?.canonical === `/tools/${firstTool.id}`, 'Tool canonical metadata mismatch.');
-  assert(toolMetadata.openGraph?.url?.toString().endsWith(`/tools/${firstTool.id}`), 'Tool Open Graph URL mismatch.');
+  const expectedCanonical = firstTool.subdomainSlug
+    ? `https://${firstTool.subdomainSlug}.toolvines.com`
+    : `/tools/${firstTool.id}`;
+  assert(toolMetadata.alternates?.canonical === expectedCanonical, 'Tool canonical metadata mismatch.');
+  assert(
+    toolMetadata.openGraph?.url?.toString().endsWith(expectedCanonical),
+    'Tool Open Graph URL mismatch.',
+  );
 
   const unknownToolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: '__missing-tool__' }) });
   assert(unknownToolMetadata.title === 'Tool Not Found', 'Unknown tool metadata should return Tool Not Found.');
@@ -32,7 +38,6 @@ async function main() {
     ...accessibleTools.map((tool) => tool.id),
     ...categories.map((category) => category.id),
     ...imageConverterAliasSlugs,
-    ...toolIntentAliasSlugs,
   ]).size;
   assert(toolParams.length === accessibleTools.length, 'Tool static params should match accessible tool count.');
   assert(

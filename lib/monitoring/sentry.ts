@@ -11,7 +11,6 @@ export function initSentry() {
 
   // Dynamic import of Sentry to prevent runtime bundle/build issues if package is not yet installed.
   try {
-    // @ts-ignore
     import('@sentry/nextjs').then((Sentry) => {
       Sentry.init({
         dsn,

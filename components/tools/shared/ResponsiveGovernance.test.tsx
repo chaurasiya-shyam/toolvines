@@ -1,5 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import { screen } from '@testing-library/dom';
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveTable, ResponsiveModal } from './ResponsiveGovernance';
 
 describe('ResponsiveGovernance Component Suite', () => {

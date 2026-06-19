@@ -1,5 +1,6 @@
 import { test, expect, vi } from 'vitest';
-import { render, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/dom';
 import React from 'react';
 import { getToolById } from '@/lib/catalog/helpers';
 import { getToolManifest } from '@/lib/catalog/manifests/registry';
@@ -79,7 +80,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
 
         await act(async () => {
           if (preset.actionButtonText) {
-            const buttons = Array.from(container.querySelectorAll('button'));
+            const buttons = Array.from(container.querySelectorAll('button')) as HTMLButtonElement[];
             const actionBtn = buttons.find((btn) => btn.textContent?.includes(preset.actionButtonText!));
             if (actionBtn) {
               fireEvent.click(actionBtn);
@@ -95,8 +96,8 @@ export function runToolInteractionTests(config: ToolTestConfig) {
         if (preset.expectedOutput) {
           await waitFor(() => {
             const textContent = container.textContent || '';
-            const textareas = Array.from(container.querySelectorAll('textarea')).map((ta) => ta.value);
-            const inputs = Array.from(container.querySelectorAll('input')).map((inp) => inp.value);
+            const textareas = (Array.from(container.querySelectorAll('textarea')) as HTMLTextAreaElement[]).map((ta) => ta.value);
+            const inputs = (Array.from(container.querySelectorAll('input')) as HTMLInputElement[]).map((inp) => inp.value);
             const allPossibleContent = [textContent, ...textareas, ...inputs].join('\n');
             expect(allPossibleContent).toContain(preset.expectedOutput);
           });
@@ -117,7 +118,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
 
         await act(async () => {
           if (preset.actionButtonText) {
-            const buttons = Array.from(container.querySelectorAll('button'));
+            const buttons = Array.from(container.querySelectorAll('button')) as HTMLButtonElement[];
             const actionBtn = buttons.find((btn) => btn.textContent?.includes(preset.actionButtonText!));
             if (actionBtn) {
               fireEvent.click(actionBtn);
@@ -133,8 +134,8 @@ export function runToolInteractionTests(config: ToolTestConfig) {
         if (preset.expectedOutput) {
           await waitFor(() => {
             const textContent = container.textContent || '';
-            const textareas = Array.from(container.querySelectorAll('textarea')).map((ta) => ta.value);
-            const inputs = Array.from(container.querySelectorAll('input')).map((inp) => inp.value);
+            const textareas = (Array.from(container.querySelectorAll('textarea')) as HTMLTextAreaElement[]).map((ta) => ta.value);
+            const inputs = (Array.from(container.querySelectorAll('input')) as HTMLInputElement[]).map((inp) => inp.value);
             const allPossibleContent = [textContent, ...textareas, ...inputs].join('\n');
             expect(allPossibleContent).toContain(preset.expectedOutput);
           });
@@ -155,7 +156,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
     try {
       const { container } = render(React.createElement(Component, getComponentProps(toolId, tool, { workflowConfig: manifest.assistant })));
 
-      const copyBtn = Array.from(container.querySelectorAll('button')).find(
+      const copyBtn = (Array.from(container.querySelectorAll('button')) as HTMLButtonElement[]).find(
         (btn) => btn.textContent?.toLowerCase().includes('copy') || btn.querySelector('.lucide-copy') || btn.getAttribute('title')?.toLowerCase().includes('copy')
       );
 

@@ -316,14 +316,14 @@ export default function WorldClock() {
     const map = mapRef.current;
 
     cities.forEach((city) => {
-      const coords = getCoordinatesForTimezone(city.tz, now);
-      const hour = getHour(city.tz, now);
+      const coords = getCoordinatesForTimezone(city.tz, now!);
+      const hour = getHour(city.tz, now!);
       const day = isDaytime(hour);
-      const tzAbbr = getTzAbbr(city.tz, now);
+      const tzAbbr = getTzAbbr(city.tz, now!);
       const isLocal = city.name.includes('(Local)');
-      const dst = isDSTActive(city.tz, now);
-      const timeStr = formatTime(city.tz, now, use12Hour);
-      const dateStr = formatDate(city.tz, now);
+      const dst = isDSTActive(city.tz, now!);
+      const timeStr = formatTime(city.tz, now!, use12Hour);
+      const dateStr = formatDate(city.tz, now!);
 
       const isHovered = hoveredTz === city.tz;
 
@@ -429,7 +429,7 @@ export default function WorldClock() {
 
   const copyText =
     now
-      ? cities.map((c) => `${c.name}: ${formatTime(c.tz, now, use12Hour)} (${getTzAbbr(c.tz, now)})`).join('\n')
+      ? cities.map((c) => `${c.name}: ${formatTime(c.tz, now!, use12Hour)} (${getTzAbbr(c.tz, now!)})`).join('\n')
       : '';
 
   return (
@@ -607,11 +607,11 @@ export default function WorldClock() {
               
               <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
                 {cities.map((city) => {
-                  const hour = getHour(city.tz, now);
+                  const hour = getHour(city.tz, now!);
                   const day = isDaytime(hour);
-                  const tzAbbr = getTzAbbr(city.tz, now);
+                  const tzAbbr = getTzAbbr(city.tz, now!);
                   const isLocal = city.name.includes('(Local)');
-                  const dst = isDSTActive(city.tz, now);
+                  const dst = isDSTActive(city.tz, now!);
                   const isHovered = hoveredTz === city.tz;
 
                   return (
@@ -621,7 +621,7 @@ export default function WorldClock() {
                       onMouseLeave={() => setHoveredTz(null)}
                       onClick={() => {
                         if (mapRef.current) {
-                          const coords = getCoordinatesForTimezone(city.tz, now);
+                          const coords = getCoordinatesForTimezone(city.tz, now!);
                           mapRef.current.setView(coords, 5, { animate: true, duration: 1 });
                           const marker = markersRef.current[city.tz];
                           if (marker) {
@@ -665,13 +665,13 @@ export default function WorldClock() {
                             )}
                           </div>
                           <p className="text-[10px] text-slate-400 mt-1 truncate">
-                            {formatDate(city.tz, now)} · {tzAbbr}
+                            {formatDate(city.tz, now!)} · {tzAbbr}
                           </p>
                         </div>
 
                         <div className="text-right min-w-[70px]">
                           <p className="font-mono text-xs font-bold tracking-tight text-slate-800 group-hover:text-indigo-600 transition-colors">
-                            {formatTime(city.tz, now, use12Hour)}
+                            {formatTime(city.tz, now!, use12Hour)}
                           </p>
                           <span className={`text-[9px] font-medium ${day ? 'text-amber-500' : 'text-indigo-400'}`}>
                             {day ? '☀️ Day' : '🌙 Night'}
@@ -699,11 +699,11 @@ export default function WorldClock() {
           /* Grid Layout (Original Clocks Grid view) */
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cities.map((city) => {
-              const hour = getHour(city.tz, now);
+              const hour = getHour(city.tz, now!);
               const day = isDaytime(hour);
-              const tzAbbr = getTzAbbr(city.tz, now);
+              const tzAbbr = getTzAbbr(city.tz, now!);
               const isLocal = city.name.includes('(Local)');
-              const dst = isDSTActive(city.tz, now);
+              const dst = isDSTActive(city.tz, now!);
               const isHovered = hoveredTz === city.tz;
 
               return (
@@ -764,12 +764,12 @@ export default function WorldClock() {
                   
                   {/* Local Time Display */}
                   <p className="mt-1 font-mono text-lg font-bold tracking-tight text-slate-800 group-hover:text-indigo-600 transition-colors">
-                    {formatTime(city.tz, now, use12Hour)}
+                    {formatTime(city.tz, now!, use12Hour)}
                   </p>
                   
                   {/* Footer (Date & Abbr) */}
                   <div className="mt-2 flex items-center justify-between border-t border-slate-50 pt-2 text-[10px]">
-                    <span className="text-slate-400">{formatDate(city.tz, now)}</span>
+                    <span className="text-slate-400">{formatDate(city.tz, now!)}</span>
                     <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-medium text-slate-500" title={city.tz}>
                       {tzAbbr}
                     </span>

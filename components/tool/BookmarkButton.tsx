@@ -12,7 +12,9 @@ export function BookmarkButton({ toolId }: BookmarkButtonProps) {
   const [fav, setFav] = useState(false);
 
   useEffect(() => {
-    setFav(isFavorite(toolId));
+    const timer = setTimeout(() => {
+      setFav(isFavorite(toolId));
+    }, 0);
 
     const handleUpdate = () => {
       setFav(isFavorite(toolId));
@@ -20,6 +22,7 @@ export function BookmarkButton({ toolId }: BookmarkButtonProps) {
 
     window.addEventListener('favorites-updated', handleUpdate);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('favorites-updated', handleUpdate);
     };
   }, [toolId]);

@@ -59,7 +59,7 @@ function saveLocalEvent(event: string, toolId: string, extra: Record<string, any
 }
 
 export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
-  const eventPayload = {
+  const rawProps: Record<string, any> = {
     tool_id: payload.toolId,
     category_id: payload.categoryId ?? 'none',
     family: payload.family ?? 'none',
@@ -72,8 +72,17 @@ export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
     ...payload,
   };
 
+  const properties: Record<string, string | number | boolean> = {};
+  Object.entries(rawProps).forEach(([key, val]) => {
+    if (val !== undefined && val !== null) {
+      if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
+        properties[key] = val;
+      }
+    }
+  });
+
   // Dispatch via multi-provider manager
-  analytics.track(type, eventPayload);
+  analytics.track(type, properties);
 
   saveLocalEvent(type, payload.toolId, payload);
 }

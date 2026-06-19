@@ -18,7 +18,11 @@ export function useSearch(initialCategory?: string) {
       const saved = localStorage.getItem('tv_recent_searches');
       if (saved) {
         try {
-          setRecentSearches(JSON.parse(saved));
+          const parsed = JSON.parse(saved);
+          const timer = setTimeout(() => {
+            setRecentSearches(parsed);
+          }, 0);
+          return () => clearTimeout(timer);
         } catch (e) {
           console.error(e);
         }

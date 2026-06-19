@@ -8,9 +8,9 @@ export async function checkAiRateLimit(identifier: string) {
 
   if (upstashUrl && upstashToken) {
     try {
-      // @ts-ignore
+      // @ts-expect-error - upstash/redis package is loaded dynamically if credentials are provided
       const { Redis } = await import('@upstash/redis');
-      // @ts-ignore
+      // @ts-expect-error - upstash/ratelimit package is loaded dynamically if credentials are provided
       const { Ratelimit } = await import('@upstash/ratelimit');
 
       const redis = new Redis({ url: upstashUrl, token: upstashToken });
