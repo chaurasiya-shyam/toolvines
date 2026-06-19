@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 type VehicleEnergyTab =
   | 'solar-panel-calculator' | 'battery-backup-calculator' | 'ups-calculator' | 'inverter-calculator'
@@ -16,6 +17,15 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
     if (!tool?.id) return 'solar-panel-calculator';
     return tool.id as VehicleEnergyTab;
   });
+
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Common Inputs
   const [loadWatts, setLoadWatts] = useState<number>(500);
@@ -420,7 +430,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                     <label htmlFor="solar-bill-input">Avg Monthly Electricity Bill</label>
-                    <span>${solarBill}</span>
+                    <span>{currencySymbol}{solarBill}</span>
                   </div>
                   <input
                     id="solar-bill-input"
@@ -435,8 +445,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="solar-rate-input">Electricity Rate ($/kWh)</label>
-                    <span>${elecRate}</span>
+                    <label htmlFor="solar-rate-input">Electricity Rate ({currencySymbol}/kWh)</label>
+                    <span>{currencySymbol}{elecRate}</span>
                   </div>
                   <input
                     id="solar-rate-input"
@@ -456,8 +466,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
             {['energy-cost-calculator', 'ev-charging-cost-calculator', 'ev-savings-calculator'].includes(activeTab) && (
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                  <label htmlFor="elec-rate-input">Electricity Cost ($/kWh)</label>
-                  <span>${elecRate}</span>
+                  <label htmlFor="elec-rate-input">Electricity Cost ({currencySymbol}/kWh)</label>
+                  <span>{currencySymbol}{elecRate}</span>
                 </div>
                 <input
                   id="elec-rate-input"
@@ -636,7 +646,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                     <div>
                       <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                         <label htmlFor="fuel-price-input">Fuel Price per Unit</label>
-                        <span>${fuelPrice}</span>
+                        <span>{currencySymbol}{fuelPrice}</span>
                       </div>
                       <input
                         id="fuel-price-input"
@@ -679,8 +689,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                   <>
                     <div>
                       <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                        <label htmlFor="vehicle-price-input">Vehicle Price ($)</label>
-                        <span>${vehiclePrice.toLocaleString()}</span>
+                        <label htmlFor="vehicle-price-input">Vehicle Price ({currencySymbol})</label>
+                        <span>{currencySymbol}{vehiclePrice.toLocaleString()}</span>
                       </div>
                       <input
                         id="vehicle-price-input"
@@ -697,8 +707,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                       <>
                         <div>
                           <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                            <label htmlFor="downpayment-input">Down Payment ($)</label>
-                            <span>${downPayment.toLocaleString()}</span>
+                            <label htmlFor="downpayment-input">Down Payment ({currencySymbol})</label>
+                            <span>{currencySymbol}{downPayment.toLocaleString()}</span>
                           </div>
                           <input
                             id="downpayment-input"
@@ -769,7 +779,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                     <div>
                       <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                         <label htmlFor="monthly-budget-input">Affordable Monthly Payment</label>
-                        <span>${monthlyBudget} /month</span>
+                        <span>{currencySymbol}{monthlyBudget} /month</span>
                       </div>
                       <input
                         id="monthly-budget-input"
@@ -785,7 +795,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                     <div>
                       <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                         <label htmlFor="budget-downpayment-input">Available Down Payment</label>
-                        <span>${downPayment.toLocaleString()}</span>
+                        <span>{currencySymbol}{downPayment.toLocaleString()}</span>
                       </div>
                       <input
                         id="budget-downpayment-input"
@@ -823,7 +833,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                           ? `${val}%`
                           : key.toLowerCase().includes('kwh') || key.toLowerCase().includes('hours') || key.toLowerCase().includes('minutes') || key.toLowerCase().includes('panels') || key.toLowerCase().includes('years') || key.toLowerCase().includes('capacity') || key.toLowerCase().includes('hp') || key.toLowerCase().includes('kw') || key.toLowerCase().includes('mileage') || key.toLowerCase().includes('units')
                             ? val.toLocaleString()
-                            : `$${val.toLocaleString()}`
+                            : `${currencySymbol}${val.toLocaleString()}`
                         : String(val)}
                     </span>
                   </div>

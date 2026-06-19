@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 const WORK_WEEK_TYPES = {
   standard: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
@@ -63,18 +64,14 @@ export default function TimecardCalculator() {
   });
 
   const [rate, setRate] = useState('25');
-  const [currencySymbol, setCurrencySymbol] = useState(() => {
-    if (typeof window === 'undefined') return '$';
-    try {
-      const locale = navigator.language;
-      const country = locale.split('-')[1]?.toUpperCase();
-      if (country === 'IN') return '₹';
-      if (country === 'GB') return '£';
-      const euroCountries = ['AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'HR', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES'];
-      if (euroCountries.includes(country)) return '€';
-    } catch {}
-    return '$';
-  });
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Overtime states
   const [enableOvertime, setEnableOvertime] = useState(false);

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
+import { BookmarkButton } from '@/components/tool/BookmarkButton';
 
 function seoParagraph(tool: Tool) {
   return `${tool.name} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
@@ -13,12 +14,15 @@ export function ToolHeroSection({ tool }: { tool: Tool }) {
   return (
     <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="flex-1 min-w-[280px]">
           <p className="mb-2 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
             {tool.category}
           </p>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{tool.name}</h1>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">{tool.description}</p>
+        </div>
+        <div className="shrink-0">
+          <BookmarkButton toolId={tool.id} />
         </div>
       </div>
 

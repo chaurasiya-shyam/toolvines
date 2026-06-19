@@ -23,6 +23,8 @@ export interface Tool {
   faq?: FaqItem[];
   howToSteps?: ToolHowToStep[];
   keywords: string[];
+  /** If set, this tool gets its own subdomain: e.g. 'bmi-calculator' → bmi-calculator.toolvines.com */
+  subdomainSlug?: string;
 }
 
 export interface Category {
@@ -30,6 +32,8 @@ export interface Category {
   name: string;
   icon: string;
   description: string;
+  /** If set, this category gets its own subdomain hub: e.g. 'calculators' → calculators.toolvines.com */
+  subdomain?: string;
 }
 
 export interface HomeFeature {

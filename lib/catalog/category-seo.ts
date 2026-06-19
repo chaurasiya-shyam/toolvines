@@ -164,6 +164,26 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['calculators', 'utilities'],
     featuredToolIds: ['emi-calculator', 'sip-calculator', 'gst-calculator'],
   },
+  'space-astronomy-tools': {
+    intro: 'Track orbital spacecraft, monitor active constellations, and predict viewing conditions from your location.',
+    seoDescription: 'Use space and astronomy tools to track the ISS, Starlink trains, weather satellites, and GPS satellites. Compute precise orbits and viewing schedules locally in your browser.',
+    faq: [
+      {
+        question: 'How does local satellite tracking work?',
+        answer: 'ToolVines uses standard SGP4 orbital propagation algorithms calculated directly in your browser. By loading Two-Line Element (TLE) datasets, the satellite\'s current position, speed, and altitude are computed in real-time without relying on external location API servers.',
+      },
+      {
+        question: 'Where does the satellite orbit data come from?',
+        answer: 'The orbital elements are fetched from CelesTrak, the premier authority on orbital data. We store the TLE elements locally in your browser and automatically update them every 12 hours.',
+      },
+      {
+        question: 'How do I predict when a satellite will pass overhead?',
+        answer: 'By entering or sharing your local coordinates, our pass predictor calculates the elevation angle and relative path of the satellite. It displays the rise time, peak visibility duration, and set time for upcoming orbits.',
+      },
+    ],
+    relatedCategoryIds: ['utilities', 'developer-tools'],
+    featuredToolIds: ['satellite-tracker'],
+  },
 };
 
 export function getCategorySeoContent(categoryId: string) {

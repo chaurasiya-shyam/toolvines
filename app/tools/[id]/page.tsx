@@ -12,6 +12,7 @@ interface ToolDetailPageProps {
 }
 
 export const dynamicParams = false;
+export const revalidate = 86400; // 24h ISR — new tools regenerated on first visit, then cached
 
 export async function generateMetadata({ params }: ToolDetailPageProps): Promise<Metadata> {
   const { id } = await params;

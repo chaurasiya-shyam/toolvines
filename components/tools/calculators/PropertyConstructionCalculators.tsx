@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 type PropTab =
   | 'home-loan-emi-calculator' | 'property-tax-calculator' | 'rent-vs-buy-calculator' | 'down-payment-calculator'
@@ -16,6 +17,15 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
     if (!tool?.id) return 'home-loan-emi-calculator';
     return tool.id as PropTab;
   });
+
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Financial inputs
   const [price, setPrice] = useState<number>(300000);
@@ -175,7 +185,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                     <span>Property Value</span>
-                    <span>${price.toLocaleString()}</span>
+                    <span>{currencySymbol}{price.toLocaleString()}</span>
                   </div>
                   <input type="range" min="10000" max="2000000" step="5000" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full accent-indigo-600" />
                 </div>
@@ -204,7 +214,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                   <div>
                     <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                       <span>Monthly Rent</span>
-                      <span>${monthlyRent}</span>
+                      <span>{currencySymbol}{monthlyRent}</span>
                     </div>
                     <input type="range" min="300" max="10000" step="100" value={monthlyRent} onChange={(e) => setMonthlyRent(Number(e.target.value))} className="w-full accent-indigo-600" />
                   </div>
@@ -255,7 +265,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                   <div key={key} className="flex justify-between border-b border-indigo-100/50 pb-2">
                     <span className="text-slate-500 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
                     <span className="font-bold text-slate-800">
-                      {typeof val === 'number' ? (key.toLowerCase().includes('pct') || key.toLowerCase().includes('yield') ? `${val}%` : `$${val.toLocaleString()}`) : String(val)}
+                      {typeof val === 'number' ? (key.toLowerCase().includes('pct') || key.toLowerCase().includes('yield') ? `${val}%` : `${currencySymbol}${val.toLocaleString()}`) : String(val)}
                     </span>
                   </div>
                 ))}

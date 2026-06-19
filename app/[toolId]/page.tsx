@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools, categories } from '@/lib/catalog';
 import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
-import { getToolIntentAlias, toolIntentAliasSlugs } from '@/lib/catalog/tool-intent-aliases';
+import { getToolIntentAlias } from '@/lib/catalog/tool-intent-aliases';
 import { buildIntentRouteMetadata, buildNotFoundMetadata, buildCategoryMetadata } from '@/lib/seo/metadata';
 
 interface TopLevelToolPageProps {
@@ -11,7 +11,9 @@ interface TopLevelToolPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export const dynamicParams = false;
+// Allow unknown slugs to be resolved on-demand (aliases, intent slugs)
+// Only real tool/category pages are pre-rendered via generateStaticParams below
+export const dynamicParams = true;
 
 export async function generateMetadata({ params }: TopLevelToolPageProps): Promise<Metadata> {
   const { toolId } = await params;
@@ -144,8 +146,10 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
 }
 
 export function generateStaticParams() {
-  // Deduplicate: some toolIntentAlias slugs overlap with real tool IDs,
-  // which would produce duplicate params and fail the smoke-routes count check.
+  // Only pre-render real tool pages + categories + image converter aliases.
+  // Tool intent aliases (500+ redirect slugs) are NOT pre-rendered — they are
+  // resolved on-demand via permanentRedirect() since dynamicParams = true.
+  // Pre-rendering 500+ redirect pages was causing the build to hang.
   const seen = new Set<string>();
   const params: { toolId: string }[] = [];
 
@@ -153,7 +157,6 @@ export function generateStaticParams() {
     ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => tool.id),
     ...categories.map((c) => c.id),
     ...imageConverterAliasSlugs,
-    ...toolIntentAliasSlugs,
   ]) {
     if (!seen.has(toolId)) {
       seen.add(toolId);

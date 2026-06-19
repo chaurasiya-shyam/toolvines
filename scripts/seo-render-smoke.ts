@@ -134,7 +134,7 @@ async function main() {
 
     const toolPage = await fetchHtml('/tools/image-resizer');
     assert(toolPage.response.status === 200, 'Tool page should return 200.');
-    assert(canonicalEndsWith(toolPage.html, '/tools/image-resizer'), 'Tool page canonical tag mismatch.');
+    assert(canonicalEndsWith(toolPage.html, 'https://image-resizer.toolvines.com'), 'Tool page canonical tag mismatch.');
     assert(extractTitle(toolPage.html)?.includes('Image Resizer'), 'Tool page title mismatch.');
     assert(hasSchemaType(toolPage.html, 'FAQPage'), 'Tool page should render FAQ schema.');
     assert(hasSchemaType(toolPage.html, 'BreadcrumbList'), 'Tool page should render breadcrumb schema.');

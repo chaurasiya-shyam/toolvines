@@ -9,7 +9,22 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/admin/'],
+        disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
+      },
+      {
+        // Block OpenAI crawler from training on ToolVines content
+        userAgent: 'GPTBot',
+        disallow: '/',
+      },
+      {
+        // Block Common Crawl used by many AI training pipelines
+        userAgent: 'CCBot',
+        disallow: '/',
+      },
+      {
+        // Block Google Extended — AI training via Google products
+        userAgent: 'Google-Extended',
+        disallow: '/',
       },
     ],
     host: baseUrl,

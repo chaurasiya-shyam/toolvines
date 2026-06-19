@@ -17,8 +17,11 @@ export function runToolSeoTests(toolId: string) {
       expect(toolMetadata).toBeDefined();
       expect(toolMetadata.title).toContain(tool.name);
       expect(toolMetadata.description).toBe(tool.description);
-      expect(toolMetadata.alternates?.canonical).toBe(`/tools/${toolId}`);
-      expect(toolMetadata.openGraph?.url?.toString()).toContain(`/tools/${toolId}`);
+      const expectedCanonical = tool.subdomainSlug
+        ? `https://${tool.subdomainSlug}.toolvines.com`
+        : `/tools/${toolId}`;
+      expect(toolMetadata.alternates?.canonical).toBe(expectedCanonical);
+      expect(toolMetadata.openGraph?.url?.toString()).toContain(expectedCanonical);
     }
   });
 }

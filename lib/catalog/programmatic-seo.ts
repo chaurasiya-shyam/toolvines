@@ -1,0 +1,85 @@
+import { getToolById } from '@/lib/catalog';
+import type { ToolAssistantSuggestion } from '@/lib/tool-types';
+
+export interface ProgrammaticSeoPage {
+  toolId: string;
+  intent: string; // e.g., 'born-in-1990', '18-percent'
+  title: string;
+  description: string;
+  workflowConfig: ToolAssistantSuggestion;
+  breadcrumbLabel: string;
+}
+
+export const programmaticSeoPages: ProgrammaticSeoPage[] = [
+  // GST Calculator intents
+  {
+    toolId: 'gst-calculator',
+    intent: '18-percent',
+    title: '18% GST Calculator Online - Calculate GST Easily',
+    description: 'Quickly calculate 18% GST on any amount. Add or remove 18% GST with our online calculator.',
+    breadcrumbLabel: '18% GST Calculator',
+    workflowConfig: { rate: 18 } as any,
+  },
+  {
+    toolId: 'gst-calculator',
+    intent: '12-percent',
+    title: '12% GST Calculator Online - Calculate GST Easily',
+    description: 'Quickly calculate 12% GST on any amount. Add or remove 12% GST with our online calculator.',
+    breadcrumbLabel: '12% GST Calculator',
+    workflowConfig: { rate: 12 } as any,
+  },
+  {
+    toolId: 'gst-calculator',
+    intent: '5-percent',
+    title: '5% GST Calculator Online - Calculate GST Easily',
+    description: 'Quickly calculate 5% GST on any amount. Add or remove 5% GST with our online calculator.',
+    breadcrumbLabel: '5% GST Calculator',
+    workflowConfig: { rate: 5 } as any,
+  },
+  {
+    toolId: 'gst-calculator',
+    intent: '28-percent',
+    title: '28% GST Calculator Online - Calculate GST Easily',
+    description: 'Quickly calculate 28% GST on any amount. Add or remove 28% GST with our online calculator.',
+    breadcrumbLabel: '28% GST Calculator',
+    workflowConfig: { rate: 28 } as any,
+  },
+  // Image Resizer intents
+  {
+    toolId: 'image-resizer',
+    intent: 'passport-photo',
+    title: 'Passport Photo Resizer Online - 300x300 Pixels',
+    description: 'Resize your photo to standard passport size (300x300 pixels) online for free. Adjust crop and compress easily.',
+    breadcrumbLabel: 'Passport Photo Resizer',
+    workflowConfig: { width: 300, height: 300 } as any,
+  },
+  {
+    toolId: 'image-resizer',
+    intent: 'instagram-post',
+    title: 'Instagram Post Resizer Online - 1080x1080 Dimensions',
+    description: 'Resize your images for Instagram posts (1:1 aspect ratio, 1080x1080 px) without quality loss.',
+    breadcrumbLabel: 'Instagram Post Resizer',
+    workflowConfig: { width: 1080, height: 1080 } as any,
+  },
+  // Age Calculator intents
+  {
+    toolId: 'age-calculator',
+    intent: 'born-in-1990',
+    title: 'Age Calculator for Born in 1990 - How Old Am I Today?',
+    description: 'Find out exactly how old someone born in 1990 is today in years, months, weeks, and days.',
+    breadcrumbLabel: 'Born in 1990 Age',
+    workflowConfig: { birthDate: '1990-01-01' } as any,
+  },
+  {
+    toolId: 'age-calculator',
+    intent: 'born-in-2000',
+    title: 'Age Calculator for Born in 2000 - How Old Am I Today?',
+    description: 'Find out exactly how old someone born in 2000 is today in years, months, weeks, and days.',
+    breadcrumbLabel: 'Born in 2000 Age',
+    workflowConfig: { birthDate: '2000-01-01' } as any,
+  },
+];
+
+export function getProgrammaticPage(toolId: string, intent: string): ProgrammaticSeoPage | null {
+  return programmaticSeoPages.find(p => p.toolId === toolId && p.intent === intent) || null;
+}

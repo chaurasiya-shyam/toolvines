@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Plus, Trash2, X, ZapIcon } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Download } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
@@ -23,7 +23,23 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   const [outputName, setOutputName] = useState('merged-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
   const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
+  const [previewFile, setPreviewFile] = useState<File | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
+
+  // Handle escape key to close preview modal
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setPreviewFile(null);
+      }
+    }
+    if (previewFile) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [previewFile]);
 
   // Load pages dynamically when files list changes
   useEffect(() => {
@@ -172,8 +188,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
       const safeName = sanitizeDownloadFilename(outputName, 'merged-document.pdf');
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setMergedBlob(blob);
-      triggerDownload(blob, safeName);
-      setStatus(successStatus(`Merged ${activePages.length} pages into ${safeName}.`));
+      setStatus(successStatus(`Merged ${activePages.length} pages successfully. Preview your merged document below.`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Merge failed.';
       setStatus(errorStatus(message));
@@ -198,10 +213,24 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           {/* Files List */}
           <div className="flex flex-wrap gap-2">
             {files.map((entry, index) => (
-              <div key={entry.id} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 font-medium">
+              <div key={entry.id} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 font-medium hover:border-indigo-300 transition-colors">
                 <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px]">{index + 1}</span>
-                <span className="truncate max-w-44">{entry.file.name}</span>
-                <button type="button" onClick={() => remove(entry.id, entry.file.name)} className="text-slate-400 hover:text-red-500 transition"><X className="h-3.5 w-3.5" /></button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewFile(entry.file)}
+                  className="truncate max-w-44 hover:text-indigo-600 hover:underline cursor-pointer focus:outline-hidden text-left"
+                  title="Click to preview file"
+                >
+                  {entry.file.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(entry.id, entry.file.name)}
+                  className="text-slate-400 hover:text-red-500 transition focus:outline-hidden"
+                  aria-label={`Remove ${entry.file.name}`}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
             ))}
           </div>
@@ -228,23 +257,65 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <StickyActionBar>
-              <ActionBtn onClick={merge} loading={loading} disabled={pages.length - deletedPages.size < 2} icon={<ZapIcon className="h-4 w-4" />} className="flex-1 md:flex-initial">Merge Pages</ActionBtn>
-              <ActionBtn variant="ghost" onClick={() => setStatus(infoStatus('Use the drop zone above to add more PDF files.'))} icon={<Plus className="h-4 w-4" />} className="flex-1 md:flex-initial">Add more</ActionBtn>
-            </StickyActionBar>
+            <ActionBtn onClick={merge} loading={loading} disabled={pages.length - deletedPages.size < 2} icon={<ZapIcon className="h-4 w-4" />} className="flex-1 md:flex-initial">Merge PDFs</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => setStatus(infoStatus('Use the drop zone above to add more PDF files.'))} icon={<Plus className="h-4 w-4" />} className="flex-1 md:flex-initial">Add more</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
 
           {mergedBlob && (
-            <div className="mt-6 h-[380px] w-full">
-              <p className="tv-label">Preview Merged Document</p>
-              <PdfViewer file={mergedBlob} filename={outputName} />
+            <div className="mt-6 border-t border-slate-100 pt-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-indigo-50/50 p-4 rounded-xl border border-indigo-100/50">
+                <div>
+                  <h4 className="text-sm font-semibold text-indigo-950">Merged Document Ready</h4>
+                  <p className="text-xs text-slate-600">You can preview the document below or download it directly.</p>
+                </div>
+                <ActionBtn
+                  onClick={() => triggerDownload(mergedBlob, sanitizeDownloadFilename(outputName, 'merged-document.pdf'))}
+                  icon={<Download className="h-4 w-4" />}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
+                >
+                  Download Merged PDF
+                </ActionBtn>
+              </div>
+              <div className="h-[450px] w-full rounded-xl overflow-hidden border border-slate-200">
+                <PdfViewer file={mergedBlob} filename={outputName} />
+              </div>
             </div>
           )}
         </div>
       ) : null}
+
+      {/* Preview Modal for individual files */}
+      {previewFile && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Preview of ${previewFile.name}`}
+        >
+          <div className="relative flex flex-col bg-white rounded-2xl shadow-xl w-full max-w-4xl h-[85vh] overflow-hidden border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800 truncate pr-4">{previewFile.name}</h3>
+                <p className="text-xs text-slate-500">{formatBytes(previewFile.size)}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewFile(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                aria-label="Close preview"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-grow overflow-hidden p-4 bg-slate-50">
+              <PdfViewer file={previewFile} filename={previewFile.name} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

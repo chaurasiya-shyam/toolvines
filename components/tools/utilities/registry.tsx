@@ -18,6 +18,7 @@ const HijriGregorianConverter = dynamic(() => import('@/components/tools/utiliti
 const DecimalTimeConverter = dynamic(() => import('@/components/tools/utilities/DecimalTimeConverter'));
 const ConversionEngine = dynamic(() => import('@/components/tools/utilities/ConversionEngine'));
 const CurrencyConverter = dynamic(() => import('@/components/tools/utilities/CurrencyConverter'));
+const SatelliteTracker = dynamic(() => import('@/components/tools/utilities/SatelliteTracker'), { ssr: false });
 
 export const utilityToolRenderers: ToolRendererMap = {
   'temperature-converter': () => <TemperatureConverter />,
@@ -50,4 +51,5 @@ export const utilityToolRenderers: ToolRendererMap = {
   'angle-converter': (props) => <ConversionEngine {...props} />,
   'area-converter': (props) => <ConversionEngine {...props} />,
   'currency-converter': () => <CurrencyConverter />,
+  'satellite-tracker': () => <SatelliteTracker />,
 };

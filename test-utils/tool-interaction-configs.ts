@@ -2746,4 +2746,8 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
+  'satellite-tracker': {
+    validPresets: [],
+    invalidPresets: [],
+  },
 };

@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 type EcommerceCreatorTab =
   | 'amazon-fee-calculator' | 'flipkart-fee-calculator' | 'shopify-profit-calculator' | 'product-margin-calculator'
@@ -18,6 +19,15 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     if (!tool?.id) return 'amazon-fee-calculator';
     return tool.id as EcommerceCreatorTab;
   });
+
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // 1. E-Commerce / Pricing Inputs
   const [sellingPrice, setSellingPrice] = useState<number>(100);
@@ -397,8 +407,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="selling-price-input">Selling Price / Item Value ($)</label>
-                    <span>${sellingPrice}</span>
+                    <label htmlFor="selling-price-input">Selling Price / Item Value ({currencySymbol})</label>
+                    <span>{currencySymbol}{sellingPrice}</span>
                   </div>
                   <input
                     id="selling-price-input"
@@ -415,8 +425,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 {['amazon-fee-calculator', 'marketplace-fee-calculator', 'shopify-profit-calculator', 'product-margin-calculator', 'selling-price-calculator'].includes(activeTab) && (
                   <div>
                     <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="product-cost-input">Product Cost / Cost of Goods ($)</label>
-                      <span>${productCost}</span>
+                      <label htmlFor="product-cost-input">Product Cost / Cost of Goods ({currencySymbol})</label>
+                      <span>{currencySymbol}{productCost}</span>
                     </div>
                     <input
                       id="product-cost-input"
@@ -495,8 +505,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="fixed-costs-input">Fixed Costs ($)</label>
-                    <span>${fixedCosts.toLocaleString()}</span>
+                    <label htmlFor="fixed-costs-input">Fixed Costs ({currencySymbol})</label>
+                    <span>{currencySymbol}{fixedCosts.toLocaleString()}</span>
                   </div>
                   <input
                     id="fixed-costs-input"
@@ -511,8 +521,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="variable-cost-input">Variable Cost per Unit ($)</label>
-                    <span>${variableCost}</span>
+                    <label htmlFor="variable-cost-input">Variable Cost per Unit ({currencySymbol})</label>
+                    <span>{currencySymbol}{variableCost}</span>
                   </div>
                   <input
                     id="variable-cost-input"
@@ -527,8 +537,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="breakeven-price-input">Unit Selling Price ($)</label>
-                    <span>${sellingPrice}</span>
+                    <label htmlFor="breakeven-price-input">Unit Selling Price ({currencySymbol})</label>
+                    <span>{currencySymbol}{sellingPrice}</span>
                   </div>
                   <input
                     id="breakeven-price-input"
@@ -549,8 +559,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="invest-amt-input">Amount Invested ($)</label>
-                    <span>${investmentAmt.toLocaleString()}</span>
+                    <label htmlFor="invest-amt-input">Amount Invested ({currencySymbol})</label>
+                    <span>{currencySymbol}{investmentAmt.toLocaleString()}</span>
                   </div>
                   <input
                     id="invest-amt-input"
@@ -565,8 +575,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="return-amt-input">Amount Returned ($)</label>
-                    <span>${returnAmt.toLocaleString()}</span>
+                    <label htmlFor="return-amt-input">Amount Returned ({currencySymbol})</label>
+                    <span>{currencySymbol}{returnAmt.toLocaleString()}</span>
                   </div>
                   <input
                     id="return-amt-input"
@@ -751,8 +761,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="cpm-budget-input">Campaign Budget ($)</label>
-                    <span>${cpmBudget.toLocaleString()}</span>
+                    <label htmlFor="cpm-budget-input">Campaign Budget ({currencySymbol})</label>
+                    <span>{currencySymbol}{cpmBudget.toLocaleString()}</span>
                   </div>
                   <input
                     id="cpm-budget-input"
@@ -789,8 +799,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="starting-cash-input">Starting Cash ($)</label>
-                    <span>${startingCash.toLocaleString()}</span>
+                    <label htmlFor="starting-cash-input">Starting Cash ({currencySymbol})</label>
+                    <span>{currencySymbol}{startingCash.toLocaleString()}</span>
                   </div>
                   <input
                     id="starting-cash-input"
@@ -805,8 +815,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="ending-cash-input">Ending Cash ($)</label>
-                    <span>${endingCash.toLocaleString()}</span>
+                    <label htmlFor="ending-cash-input">Ending Cash ({currencySymbol})</label>
+                    <span>{currencySymbol}{endingCash.toLocaleString()}</span>
                   </div>
                   <input
                     id="ending-cash-input"
@@ -843,8 +853,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                    <label htmlFor="forecast-price-input">Average Order Value ($)</label>
-                    <span>${sellingPrice}</span>
+                    <label htmlFor="forecast-price-input">Average Order Value ({currencySymbol})</label>
+                    <span>{currencySymbol}{sellingPrice}</span>
                   </div>
                   <input
                     id="forecast-price-input"
@@ -913,7 +923,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     />
                   </div>
                   <div>
-                    <label htmlFor="invoice-rate-input" className="block text-[10px] font-semibold text-slate-500 mb-1">Unit Rate ($)</label>
+                    <label htmlFor="invoice-rate-input" className="block text-[10px] font-semibold text-slate-500 mb-1">Unit Rate ({currencySymbol})</label>
                     <input
                       id="invoice-rate-input"
                       type="number"
@@ -956,7 +966,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                           ? `${val.toLocaleString()}%`
                           : key.toLowerCase().includes('qty') || key.toLowerCase().includes('units') || key.toLowerCase().includes('lbs') || key.toLowerCase().includes('pixels') || key.toLowerCase().includes('months')
                             ? val.toLocaleString()
-                            : `$${val.toLocaleString()}`
+                            : `${currencySymbol}${val.toLocaleString()}`
                         : String(val)}
                     </span>
                   </div>

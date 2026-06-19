@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 
 type ToolTab = 'stamp-duty' | 'capital-gains';
 
@@ -36,6 +37,14 @@ const CII_TABLE: Record<number, number> = {
 
 export default function GovernmentRevenueTools() {
   const [activeTab, setActiveTab] = useState<ToolTab>('stamp-duty');
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrencySymbol(getLocalCurrencySymbol());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Stamp Duty inputs
   const [propValue, setPropValue] = useState('5000000'); // 50 Lakhs
@@ -139,12 +148,12 @@ export default function GovernmentRevenueTools() {
   const copyText = useMemo(() => {
     if (activeTab === 'stamp-duty') {
       if (stampResult.error) return '';
-      return `Stamp Duty Report:\n- Property Value: $${parseFloat(propValue).toLocaleString()}\n- State: ${STATE_TAXES[selectedState]?.name}\n- Buyer: ${buyerGender.toUpperCase()}\n- Total Fees: $${stampResult.total} (Stamp: $${stampResult.stamp}, Reg: $${stampResult.reg})`;
+      return `Stamp Duty Report:\n- Property Value: ${currencySymbol}${parseFloat(propValue).toLocaleString()}\n- State: ${STATE_TAXES[selectedState]?.name}\n- Buyer: ${buyerGender.toUpperCase()}\n- Total Fees: ${currencySymbol}${stampResult.total} (Stamp: ${currencySymbol}${stampResult.stamp}, Reg: ${currencySymbol}${stampResult.reg})`;
     } else {
       if (gainsResult.error) return '';
-      return `Capital Gains Tax Estimate:\n- Purchase: $${parseFloat(purchasePrice).toLocaleString()} (${purchaseYear})\n- Sale: $${parseFloat(salePrice).toLocaleString()} (${saleYear})\n- Profit: $${gainsResult.profit}\n- Indexed Gain: $${gainsResult.indexedProfit}\n- Estimated Tax: $${gainsResult.tax}`;
+      return `Capital Gains Tax Estimate:\n- Purchase: ${currencySymbol}${parseFloat(purchasePrice).toLocaleString()} (${purchaseYear})\n- Sale: ${currencySymbol}${parseFloat(salePrice).toLocaleString()} (${saleYear})\n- Profit: ${currencySymbol}${gainsResult.profit}\n- Indexed Gain: ${currencySymbol}${gainsResult.indexedProfit}\n- Estimated Tax: ${currencySymbol}${gainsResult.tax}`;
     }
-  }, [activeTab, stampResult, gainsResult, propValue, selectedState, buyerGender, purchasePrice, salePrice, purchaseYear, saleYear]);
+  }, [activeTab, stampResult, gainsResult, propValue, selectedState, buyerGender, purchasePrice, salePrice, purchaseYear, saleYear, currencySymbol]);
 
   return (
     <div className="space-y-4">
@@ -195,15 +204,15 @@ export default function GovernmentRevenueTools() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center">
-                <p className="text-xl font-bold text-slate-700">${stampResult.stamp}</p>
+                <p className="text-xl font-bold text-slate-700">{currencySymbol}{stampResult.stamp}</p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Stamp Duty ({stampResult.dutyPct}%)</p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center">
-                <p className="text-xl font-bold text-slate-700">${stampResult.reg}</p>
+                <p className="text-xl font-bold text-slate-700">{currencySymbol}{stampResult.reg}</p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Registration ({stampResult.regPct}%)</p>
               </div>
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-2xl font-black text-indigo-700">${stampResult.total}</p>
+                <p className="text-2xl font-black text-indigo-700">{currencySymbol}{stampResult.total}</p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1">Total Stamp & Registration</p>
               </div>
             </div>
@@ -248,17 +257,17 @@ export default function GovernmentRevenueTools() {
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
                 <p className="text-[10px] font-bold text-slate-400 uppercase">Indexed Acquisition Cost</p>
-                <p className="text-lg font-bold text-slate-700 mt-1">${gainsResult.indexedCost}</p>
+                <p className="text-lg font-bold text-slate-700 mt-1">{currencySymbol}{gainsResult.indexedCost}</p>
                 <p className="text-[9px] text-slate-400 mt-0.5">Adjusted for inflation using CII indices.</p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
                 <p className="text-[10px] font-bold text-slate-400 uppercase">Indexed Capital Gain</p>
-                <p className="text-lg font-bold text-slate-700 mt-1">${gainsResult.indexedProfit}</p>
-                <p className="text-[9px] text-slate-400 mt-0.5">Raw Profit: ${gainsResult.profit}</p>
+                <p className="text-lg font-bold text-slate-700 mt-1">{currencySymbol}{gainsResult.indexedProfit}</p>
+                <p className="text-[9px] text-slate-400 mt-0.5">Raw Profit: {currencySymbol}{gainsResult.profit}</p>
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
                 <p className="text-[10px] font-bold text-emerald-400 uppercase">Estimated Gain Tax</p>
-                <p className="text-2xl font-black text-emerald-700 mt-1">${gainsResult.tax}</p>
+                <p className="text-2xl font-black text-emerald-700 mt-1">{currencySymbol}{gainsResult.tax}</p>
                 <p className="text-[9px] text-emerald-500 mt-0.5">
                   {gainsResult.isLTCG ? 'LTCG Tax @ 20% indexed.' : 'STCG Tax @ 30% short-term flat.'}
                 </p>

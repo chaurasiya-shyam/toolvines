@@ -14,6 +14,7 @@ export const financeTools: Tool[] = [
     reviews: 210,
     featured: true,
     keywords: ['emi calculator', 'loan emi calculator', 'car loan emi', 'home loan calculator', 'amortization schedule'],
+    subdomainSlug: 'emi-calculator',
   },
   {
     id: 'loan-eligibility-calculator',
@@ -41,6 +42,7 @@ export const financeTools: Tool[] = [
     reviews: 340,
     featured: true,
     keywords: ['sip calculator', 'mutual fund sip calculator', 'wealth calculator', 'systematic investment plan'],
+    subdomainSlug: 'sip-calculator',
   },
   {
     id: 'swp-calculator',
@@ -134,6 +136,7 @@ export const financeTools: Tool[] = [
     reviews: 280,
     featured: true,
     keywords: ['gst calculator', 'calculate gst online', 'add gst remove gst', 'vat tax calculator'],
+    subdomainSlug: 'gst-calculator',
   },
   {
     id: 'salary-calculator',

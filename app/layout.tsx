@@ -4,18 +4,22 @@ import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
+import { Clarity } from '@/components/analytics/Clarity'
+import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
 import { getSiteUrl } from '@/lib/site-url'
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
+import 'leaflet/dist/leaflet.css'
 import './globals.css'
 
 const bodyFont = Manrope({ variable: '--font-body', subsets: ['latin'] })
 const displayFont = Space_Grotesk({ variable: '--font-display', subsets: ['latin'] })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
+const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
 const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? ''
 const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
@@ -178,11 +182,17 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <FeedbackWidget />
           </NavigationProgressProvider>
         </ToastProvider>
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>
             <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+          </Suspense>
+        ) : null}
+        {IS_INDEXABLE_SITE && CLARITY_PROJECT_ID ? (
+          <Suspense fallback={null}>
+            <Clarity projectId={CLARITY_PROJECT_ID} />
           </Suspense>
         ) : null}
         {IS_INDEXABLE_SITE && <Analytics />}

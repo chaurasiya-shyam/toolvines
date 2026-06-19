@@ -15,6 +15,7 @@ export const imageTools: Tool[] = [
     reviews: 842,
     featured: true,
     keywords: ['resize image', 'image dimensions', 'jpg resizer', 'png resizer'],
+    subdomainSlug: 'image-resizer',
   },
   {
     id: 'image-compressor',
@@ -391,6 +392,7 @@ export const imageTools: Tool[] = [
     reviews: 0,
     available: true,
     keywords: ['qr code generator', 'generate qr code', 'custom qr code maker', 'qr code for link'],
+    subdomainSlug: 'qr-code-generator',
   },
   {
     id: 'qr-code-scanner',
