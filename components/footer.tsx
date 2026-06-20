@@ -1,11 +1,21 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { categories, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
+import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
 
 export function Footer() {
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   const popularTools = [...tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools')]
     .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, 5);
@@ -74,31 +84,31 @@ export function Footer() {
 
             <ul className="space-y-2 text-sm text-slate-600">
               <li>
-                <Link href="/" className="hover:text-indigo-600">
+                <Link href={getAbsoluteUrl('/', undefined, isMounted)} className="hover:text-indigo-600">
                   Home
                 </Link>
               </li>
 
               <li>
-                <Link href="/tools" className="hover:text-indigo-600">
+                <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} className="hover:text-indigo-600">
                   All Tools
                 </Link>
               </li>
 
               <li>
-                <Link href="/categories" className="hover:text-indigo-600">
+                <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} className="hover:text-indigo-600">
                   Categories
                 </Link>
               </li>
 
               <li>
-                <Link href="/contact" className="hover:text-indigo-600">
+                <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} className="hover:text-indigo-600">
                   Contact
                 </Link>
               </li>
 
               <li>
-                <Link href="/about" className="hover:text-indigo-600">
+                <Link href={getAbsoluteUrl('/about', undefined, isMounted)} className="hover:text-indigo-600">
                   About
                 </Link>
               </li>
@@ -115,7 +125,7 @@ export function Footer() {
               {popularTools.map((tool) => (
                 <li key={tool.id}>
                   <Link
-                    href={`/tools/${tool.id}`}
+                    href={getToolLink(tool.id, isMounted)}
                     className="hover:text-indigo-600"
                   >
                     {tool.name}
@@ -135,7 +145,7 @@ export function Footer() {
               {topCategories.map((category) => (
                 <li key={category.id}>
                   <Link
-                    href={`/categories/${category.id}`}
+                    href={getCategoryLink(category.id, isMounted)}
                     className="hover:text-indigo-600"
                   >
                     {category.name}
@@ -162,28 +172,28 @@ export function Footer() {
             <div className="flex flex-col items-start gap-3 text-sm md:items-end">
               <div className="flex flex-wrap gap-4 text-slate-600">
                 <Link
-                  href="/privacy"
+                  href={getAbsoluteUrl('/privacy', undefined, isMounted)}
                   className="transition-colors hover:text-indigo-600"
                 >
                   Privacy Policy
                 </Link>
 
                 <Link
-                  href="/terms"
+                  href={getAbsoluteUrl('/terms', undefined, isMounted)}
                   className="transition-colors hover:text-indigo-600"
                 >
                   Terms of Service
                 </Link>
 
                 <Link
-                  href="/about"
+                  href={getAbsoluteUrl('/about', undefined, isMounted)}
                   className="transition-colors hover:text-indigo-600"
                 >
                   About
                 </Link>
 
                 <Link
-                  href="/contact"
+                  href={getAbsoluteUrl('/contact', undefined, isMounted)}
                   className="transition-colors hover:text-indigo-600"
                 >
                   Contact Us

@@ -173,7 +173,6 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
       const safeName = sanitizeDownloadFilename(outputName, 'extracted-pages.pdf');
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setExtractedBlob(blob);
-      triggerDownload(blob, safeName);
       setStatus(successStatus(`Pages extracted to ${safeName}.`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Extraction failed';
@@ -228,15 +227,29 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
 
           <div className="flex flex-wrap gap-3">
             <ActionBtn onClick={extract} loading={loading} icon={<Download className="h-4 w-4" />}>Extract Pages</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setSelectedPages(new Set()); setStatus(null); setExtractedBlob(null); }} icon={<X className="h-4 w-4" />}>New File</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
 
           {extractedBlob && (
-            <div className="mt-6 h-[380px] w-full">
-              <p className="tv-label">Preview Extracted Document</p>
-              <PdfViewer file={extractedBlob} filename={outputName} />
+            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-emerald-900">✅ Pages Extracted Successfully</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">Preview below. Change page range and re-extract, or load a new file.</p>
+                </div>
+                <ActionBtn
+                  onClick={() => triggerDownload(extractedBlob, sanitizeDownloadFilename(outputName, 'extracted-pages.pdf'))}
+                  icon={<Download className="h-4 w-4" />}
+                >
+                  Download PDF
+                </ActionBtn>
+              </div>
+              <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
+                <PdfViewer file={extractedBlob} filename={outputName} />
+              </div>
             </div>
           )}
         </div>

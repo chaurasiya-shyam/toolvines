@@ -26,12 +26,19 @@ export default function AntipodeFinder() {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.onload = () => {
+        import('leaflet').then((L) => {
+          LRef.current = L;
+          setLeafletLoaded(true);
+        });
+      };
+      link.onerror = () => {
+        import('leaflet').then((L) => {
+          LRef.current = L;
+          setLeafletLoaded(true);
+        });
+      };
       document.head.appendChild(link);
-
-      import('leaflet').then((L) => {
-        LRef.current = L;
-        setLeafletLoaded(true);
-      });
 
       return () => {
         if (document.head.contains(link)) {
@@ -92,6 +99,11 @@ export default function AntipodeFinder() {
       });
 
       map1Ref.current = map1;
+      setTimeout(() => {
+        map1.invalidateSize();
+      }, 100);
+    } else {
+      map1Ref.current.invalidateSize();
     }
 
     // Initialize Map 2 (Antipode)
@@ -104,6 +116,11 @@ export default function AntipodeFinder() {
       L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map2);
 
       map2Ref.current = map2;
+      setTimeout(() => {
+        map2.invalidateSize();
+      }, 100);
+    } else {
+      map2Ref.current.invalidateSize();
     }
 
     const map1 = map1Ref.current;

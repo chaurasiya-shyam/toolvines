@@ -1,12 +1,12 @@
 'use client';
 
-import { FileText, Images, RotateCcw } from 'lucide-react';
+import { FileText, Images, RotateCcw, Download } from 'lucide-react';
 import { useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { triggerDownload } from '@/lib/tool-utils';
+import { triggerDownload, formatBytes } from '@/lib/tool-utils';
 import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 
@@ -130,6 +130,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   const [quality, setQuality] = useState(92);
   const [status, setStatus] = useState<UiStatus>(null);
   const [running, setRunning] = useState(false);
+  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
+  const [zipName, setZipName] = useState('');
 
   async function onFiles(files: File[]) {
     const nextFile = files[0];
@@ -150,6 +152,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       setFile(nextFile);
       setPageCount(doc.numPages);
       setRanges(`1-${doc.numPages}`);
+      setZipBlob(null);
+      setZipName('');
       setStatus(null);
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Could not parse PDF file.';
@@ -217,7 +221,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
         `${file.name.replace(/\.[^.]+$/, '')}-${outputFormat}-pages.zip`,
         `pdf-pages-${outputFormat}.zip`,
       );
-      triggerDownload(zipBlob, zipName);
+      setZipBlob(zipBlob);
+      setZipName(zipName);
       setStatus(successStatus(`Converted ${pages.length} page(s) to ${outputFormat.toUpperCase()} images.`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'PDF to images conversion failed.';
@@ -271,10 +276,29 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
           <div className="mt-5 flex flex-wrap gap-3">
             <ActionBtn onClick={convert} loading={running} icon={<Images className="h-4 w-4" />}>Convert to Images</ActionBtn>
-            <ActionBtn variant="ghost" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setStatus(null); }} icon={<RotateCcw className="h-4 w-4" />}>Start over</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setStatus(null); setZipBlob(null); setZipName(''); }} icon={<RotateCcw className="h-4 w-4" />}>Start over</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
+
+          {zipBlob && (
+            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-emerald-900">✅ Images Converted Successfully</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Ready to download: <span className="font-mono text-slate-700 font-medium">{zipName}</span> ({formatBytes(zipBlob.size)})
+                  </p>
+                </div>
+                <ActionBtn
+                  onClick={() => triggerDownload(zipBlob, zipName)}
+                  icon={<Download className="h-4 w-4" />}
+                >
+                  Download ZIP
+                </ActionBtn>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

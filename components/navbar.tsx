@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
+import { getAbsoluteUrl, getCategoryLink, getToolLink, getSiteUrl } from '@/lib/site-url';
 
 const navigationGroups = [
   'pdf-tools',
@@ -45,23 +46,24 @@ export function Navbar() {
   const paletteRef = useFocusTrap(paletteOpen, () => setPaletteOpen(false));
 
   const navRef = useRef<HTMLElement | null>(null);
-  const [recent, setRecent] = useState<string[]>(() => {
-    if (typeof window === 'undefined') {
-      return [];
-    }
+  const [recent, setRecent] = useState<string[]>([]);
 
-    const stored = localStorage.getItem(RECENT_KEY);
-    if (!stored) {
-      return [];
-    }
-
+  // Sync recent searches from localStorage after mount (avoids SSR hydration mismatch)
+  useEffect(() => {
     try {
-      const parsed = JSON.parse(stored) as string[];
-      return Array.isArray(parsed) ? parsed.slice(0, 6) : [];
+      const stored = localStorage.getItem(RECENT_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as string[];
+        if (Array.isArray(parsed)) {
+          setTimeout(() => {
+            setRecent(parsed.slice(0, 6));
+          }, 0);
+        }
+      }
     } catch {
-      return [];
+      // ignore
     }
-  });
+  }, []);
 
   const menuGroups = navigationGroups
     .map((groupId) => {
@@ -84,12 +86,12 @@ export function Navbar() {
 
       const items = ranked
         .slice(0, 4)
-        .map((tool) => ({ label: tool.name, href: `/tools/${tool.id}`, available: tool.available !== false }));
+        .map((tool) => ({ label: tool.name, href: getToolLink(tool.id, isMounted), available: tool.available !== false }));
 
       return {
         id: category.id,
         label: category.name,
-        href: `/categories/${category.id}`,
+        href: getCategoryLink(category.id, isMounted),
         items,
       };
     })
@@ -114,15 +116,17 @@ export function Navbar() {
   }, [query]);
 
   useEffect(() => {
-    queueMicrotask(() => {
+    const timer = setTimeout(() => {
       setIsOpen(false);
-    });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   useEffect(() => {
-    queueMicrotask(() => {
+    const timer = setTimeout(() => {
       setIsMounted(true);
-    });
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -184,11 +188,27 @@ export function Navbar() {
   }, []);
 
   function isRouteActive(href: string) {
-    if (href === '/') {
+    let path = href;
+    if (href.startsWith('http://') || href.startsWith('https://')) {
+      try {
+        const url = new URL(href);
+        const siteUrl = getSiteUrl();
+        const siteHost = new URL(siteUrl).host;
+        const currentHost = typeof window !== 'undefined' ? window.location.host : siteHost;
+
+        if (url.host !== currentHost && url.host !== siteHost) {
+          return false;
+        }
+        path = url.pathname;
+      } catch {
+        path = href;
+      }
+    }
+    if (path === '/') {
       return pathname === '/';
     }
 
-    return pathname === href || pathname.startsWith(`${href}/`);
+    return pathname === path || pathname.startsWith(`${path}/`);
   }
 
   function getDesktopNavLinkClass(href: string) {
@@ -267,13 +287,13 @@ export function Navbar() {
               <p className="text-sm font-semibold text-slate-800">Navigation</p>
             </div>
             <div className="space-y-4 px-4 pt-4" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
-              <Link href="/tools" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/tools')}>
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
                 All Tools
               </Link>
-              <Link href="/categories" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/categories')}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
                 Categories
               </Link>
-              <Link href="/contact" onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass('/contact')}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
                 Contact
               </Link>
               {menuGroups.map((group) => {
@@ -360,7 +380,7 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
             <Link
-              href="/"
+              href={getAbsoluteUrl('/', undefined, isMounted)}
               onClick={(event) => handleNavigationClick(event)}
               aria-disabled={isNavigating}
               className={`shrink-0 pr-2 flex items-center gap-3 text-base font-bold text-slate-900 sm:text-lg xl:text-xl ${isNavigating ? 'cursor-progress opacity-70' : ''}`}
@@ -460,13 +480,13 @@ export function Navbar() {
                 </div>
               )}
 
-              <Link href="/tools" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/tools')}>
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
                 All Tools
               </Link>
-              <Link href="/categories" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/categories')}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
                 Categories
               </Link>
-              <Link href="/contact" onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass('/contact')}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
                 Contact
               </Link>
             </div>
@@ -584,7 +604,7 @@ export function Navbar() {
                       return (
                         <Link
                           key={tool.id}
-                          href={`/tools/${tool.id}`}
+                          href={getToolLink(tool.id, isMounted)}
                           onClick={(event) =>
                             handleNavigationClick(event, {
                               closePalette: true,
@@ -610,7 +630,7 @@ export function Navbar() {
                     {categories.map((category) => (
                       <Link
                         key={category.id}
-                        href={`/categories/${category.id}`}
+                        href={getCategoryLink(category.id, isMounted)}
                         onClick={(event) =>
                           handleNavigationClick(event, {
                             closePalette: true,

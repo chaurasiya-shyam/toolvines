@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { getToolLink } from '@/lib/site-url';
 
 interface ToolCardProps {
   id: string;
@@ -83,6 +84,6 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
     return content;
   }
 
-  const targetHref = href || `/tools/${id}`;
+  const targetHref = href || getToolLink(id);
   return <Link href={targetHref} className="cursor-pointer">{content}</Link>;
 }

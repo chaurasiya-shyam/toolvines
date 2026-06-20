@@ -40,7 +40,6 @@ export const developerTools: Tool[] = [
     featured: true,
     reviews: 421,
     keywords: ['json formatter', 'beautify json', 'format api payload'],
-    subdomainSlug: 'json-formatter',
   }),
   createDeveloperTool({
     id: 'json-validator',
@@ -509,7 +508,6 @@ export const developerTools: Tool[] = [
     reviews: 0,
     available: true,
     keywords: ['password generator', 'secure password maker', 'random password tool', 'generate password keys'],
-    subdomainSlug: 'password-generator',
   },
   {
     id: 'password-strength-checker',

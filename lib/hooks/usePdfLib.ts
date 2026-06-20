@@ -34,13 +34,77 @@ declare global {
 }
 
 const PDF_LIB_SRC = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
-const PDF_LOAD_TIMEOUT_MS = 15000;
+const PDF_LIB_FALLBACK_SRC = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+const PDF_LOAD_TIMEOUT_MS = 20000;
+
+/** Remove all pdf-lib script tags (for retries and fallback) */
+function removeAllPdfScripts() {
+  document.querySelectorAll(`script[src="${PDF_LIB_SRC}"], script[src="${PDF_LIB_FALLBACK_SRC}"]`).forEach((s) => s.remove());
+}
+
+// Module-level singleton promise so concurrent callers share one load attempt
+let loadPromise: Promise<PdfLibApi> | null = null;
+
+function buildLoadPromise(): Promise<PdfLibApi> {
+  return new Promise<PdfLibApi>((resolve, reject) => {
+    const timeoutId = window.setTimeout(() => {
+      removeAllPdfScripts();
+      loadPromise = null;
+      reject(new Error('Loading PDF tools timed out. Check your connection and try again.'));
+    }, PDF_LOAD_TIMEOUT_MS);
+
+    function done(callback: () => void) {
+      window.clearTimeout(timeoutId);
+      callback();
+    }
+
+    function injectScript(src: string, onSuccess: () => void, onFail: () => void) {
+      // Remove any stale errored script with this src
+      document.querySelector(`script[src="${src}"][data-pdf-status="error"]`)?.remove();
+
+      const existing = document.querySelector(`script[src="${src}"]`) as HTMLScriptElement | null;
+      if (existing) {
+        if (existing.dataset.pdfStatus === 'loaded' && window.PDFLib) {
+          onSuccess();
+          return;
+        }
+        existing.addEventListener('load', () => { existing.dataset.pdfStatus = 'loaded'; onSuccess(); }, { once: true });
+        existing.addEventListener('error', () => { existing.dataset.pdfStatus = 'error'; existing.remove(); onFail(); }, { once: true });
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = () => { script.dataset.pdfStatus = 'loaded'; onSuccess(); };
+      script.onerror = () => { script.dataset.pdfStatus = 'error'; script.remove(); onFail(); };
+      document.head.appendChild(script);
+    }
+
+    // Try primary CDN first, then fallback
+    injectScript(
+      PDF_LIB_SRC,
+      () => done(() => resolve(window.PDFLib!)),
+      () => {
+        // Primary failed — try jsDelivr fallback
+        injectScript(
+          PDF_LIB_FALLBACK_SRC,
+          () => done(() => resolve(window.PDFLib!)),
+          () => {
+            loadPromise = null;
+            done(() => reject(new Error('Failed to load PDF tools. Check your internet connection and try again.')));
+          },
+        );
+      },
+    );
+  });
+}
 
 export function usePdfLib() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   async function loadPdfLib() {
+    // Fast path: already available globally
     if (window.PDFLib) {
       return window.PDFLib;
     }
@@ -48,38 +112,20 @@ export function usePdfLib() {
     setLoading(true);
     setError('');
 
+    // Reuse an in-progress load; start a new one if none exists
+    if (!loadPromise) {
+      loadPromise = buildLoadPromise();
+    }
+
     try {
-      await new Promise<void>((resolve, reject) => {
-        const timeoutId = window.setTimeout(() => {
-          reject(new Error('Loading PDF tools timed out. Check your connection and try again.'));
-        }, PDF_LOAD_TIMEOUT_MS);
-
-        function done(callback: () => void) {
-          window.clearTimeout(timeoutId);
-          callback();
-        }
-
-        const existing = document.querySelector(`script[src="${PDF_LIB_SRC}"]`) as HTMLScriptElement | null;
-
-        if (existing) {
-          existing.addEventListener('load', () => done(resolve), { once: true });
-          existing.addEventListener('error', () => done(() => reject(new Error('Failed to load PDF tools.'))), { once: true });
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = PDF_LIB_SRC;
-        script.onload = () => done(resolve);
-        script.onerror = () => done(() => reject(new Error('Failed to load PDF tools.')));
-        document.head.appendChild(script);
-      });
-
-      if (!window.PDFLib) {
-        throw new Error('pdf-lib did not initialize correctly');
+      const lib = await loadPromise;
+      if (!lib) {
+        throw new Error('pdf-lib did not initialise correctly.');
       }
-
-      return window.PDFLib;
+      return lib;
     } catch (caughtError) {
+      // Clear so the next user interaction triggers a fresh attempt
+      loadPromise = null;
       const message = caughtError instanceof Error ? caughtError.message : 'Failed to load pdf-lib';
       setError(message);
       throw caughtError;

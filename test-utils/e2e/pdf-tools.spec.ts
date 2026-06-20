@@ -58,7 +58,7 @@ test.describe('PDF Utilities E2E Tests', () => {
     const pdfBuffer = createMockPdf(3, 'E2EDoc');
 
     // 2. Upload file to page input
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles({
       name: 'input.pdf',
       mimeType: 'application/pdf',
@@ -76,9 +76,16 @@ test.describe('PDF Utilities E2E Tests', () => {
     const extractBtn = page.locator('button:has-text("Extract"), button:has-text("Download")');
     await expect(extractBtn.first()).toBeVisible();
 
-    // 6. Intercept download
-    const downloadPromise = page.waitForEvent('download');
+    // 6. Click action to start processing
     await extractBtn.first().click();
+
+    // 7. Locate the manual download button
+    const downloadBtn = page.locator('button:has-text("Download PDF")');
+    await expect(downloadBtn.first()).toBeVisible({ timeout: 10000 });
+
+    // 8. Intercept download
+    const downloadPromise = page.waitForEvent('download');
+    await downloadBtn.first().click();
     const download = await downloadPromise;
 
     // 7. Save down the file and assert details

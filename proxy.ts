@@ -1,49 +1,20 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-/**
- * Proxy: Subdomain routing for ToolVines (Next.js 16 convention)
- *
- * Routes category subdomains → /zones/[category] zone layouts
- * Routes famous-tool subdomains → /tools/[id] tool pages
- *
- * Runs at edge — zero cold start, zero latency overhead.
- *
- * Production domains: *.toolvines.com
- * Local testing:
- *   Add to Windows hosts file:
- *   127.0.0.1 bmi-calculator.localhost
- *   127.0.0.1 calculators.localhost
- */
-
-/** Category subdomains → zone layout paths */
+/** Category subdomains → category route paths */
 const CATEGORY_SUBDOMAINS: Record<string, string> = {
-  image:       '/zones/image',
-  pdf:         '/zones/pdf',
-  calculators: '/zones/calculators',
-  finance:     '/zones/finance',
-  developer:   '/zones/developer',
-  ai:          '/zones/ai',
-  land:        '/zones/land',
-  space:       '/zones/space',
+  image:       '/categories/image-tools',
+  pdf:         '/categories/pdf-tools',
+  finance:     '/categories/finance-calculators',
+  developer:   '/categories/developer-tools',
+  space:       '/categories/space-astronomy-tools',
 };
 
-/**
- * Top tool subdomains (10M+/mo search volume each).
- * Only add tools with significant standalone search demand.
- * Most tools should live at /tools/[id], not on subdomains.
- */
+/** Tool subdomains → tool route paths */
 const TOOL_SUBDOMAINS: Record<string, string> = {
-  'bmi-calculator':      'bmi-calculator',
-  'age-calculator':      'age-calculator',
-  'emi-calculator':      'emi-calculator',
-  'gst-calculator':      'gst-calculator',
-  'image-resizer':       'image-resizer',
-  'qr-code-generator':   'qr-code-generator',
-  'pdf-merger':          'pdf-merger',
-  'sip-calculator':      'sip-calculator',
-  'json-formatter':      'json-formatter',
-  'password-generator':  'password-generator',
+  'image-resizer': 'image-resizer',
+  'pdf-merger': 'pdf-merger',
+  'qr-code-generator': 'qr-code-generator',
 };
 
 /** Domains that should pass through without subdomain processing */
@@ -113,20 +84,20 @@ export function proxy(request: NextRequest) {
   // Famous tool subdomain → rewrite to /tools/[id]
   const toolId = TOOL_SUBDOMAINS[subdomain];
   if (toolId) {
-    // /  → /tools/bmi-calculator
-    // /some-path → /tools/bmi-calculator/some-path (e.g. future intent pages)
+    // /  → /tools/image-resizer
+    // /some-path → /tools/image-resizer/some-path
     url.pathname = incomingPath === '/'
       ? `/tools/${toolId}`
       : `/tools/${toolId}${incomingPath}`;
     return withCurrencyCookie(request, NextResponse.rewrite(url));
   }
 
-  // Category subdomain → rewrite to /zones/[category]
-  const zonePath = CATEGORY_SUBDOMAINS[subdomain];
-  if (zonePath) {
+  // Category subdomain → rewrite to /categories/[id]
+  const categoryPath = CATEGORY_SUBDOMAINS[subdomain];
+  if (categoryPath) {
     url.pathname = incomingPath === '/'
-      ? zonePath
-      : `${zonePath}${incomingPath}`;
+      ? categoryPath
+      : `${categoryPath}${incomingPath}`;
     return withCurrencyCookie(request, NextResponse.rewrite(url));
   }
 

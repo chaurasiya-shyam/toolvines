@@ -115,12 +115,19 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.onload = () => {
+        import('leaflet').then((L) => {
+          LRef.current = L;
+          setLeafletLoaded(true);
+        });
+      };
+      link.onerror = () => {
+        import('leaflet').then((L) => {
+          LRef.current = L;
+          setLeafletLoaded(true);
+        });
+      };
       document.head.appendChild(link);
-
-      import('leaflet').then((L) => {
-        LRef.current = L;
-        setLeafletLoaded(true);
-      });
 
       return () => {
         if (document.head.contains(link)) {
@@ -168,8 +175,12 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
       L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
 
       mapRef.current = map;
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 100);
     } else {
       mapRef.current.setView(city.center, city.zoom);
+      mapRef.current.invalidateSize();
     }
 
     const map = mapRef.current;
