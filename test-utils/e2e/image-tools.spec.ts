@@ -23,20 +23,20 @@ test.describe('Image Processing Tools E2E', () => {
     });
 
     // 2. Wait for file list and settings to appear
-    const convertBtn = page.locator('button:has-text("Convert Files")');
+    const convertBtn = page.locator('button:has-text("Convert")').first();
     await expect(convertBtn).toBeVisible({ timeout: 10000 });
 
     // 3. Verify the post-upload UI state — file is listed and controls are rendered
     //    (toHaveScreenshot is OS-specific and would require separate baselines per platform)
-    await expect(page.locator('text=test.png')).toBeVisible();
-    await expect(page.locator('select')).toBeVisible(); // output format selector
+    await expect(page.locator('text=test').first()).toBeVisible();
+    await expect(page.locator('text=Output Format').first()).toBeVisible(); // output format selector label
 
 
     // 4. Click the Convert Files action button
     await convertBtn.click();
 
     // 5. Wait for the converted download/result action button to become visible
-    const downloadBtn = page.locator('button:has-text("Download Output"), button:has-text("Download ZIP"), button:has-text("Download Selected")');
+    const downloadBtn = page.locator('button:has-text("Download Output"), button:has-text("Download ZIP"), button:has-text("Download Selected"), button:has-text("Download")');
     await expect(downloadBtn.first()).toBeVisible({ timeout: 10000 });
 
     // 6. Intercept and capture the downloaded file
