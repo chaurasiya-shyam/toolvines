@@ -83,7 +83,11 @@ const COUNTRIES: Record<string, CountryData> = {
 
 export default function WorldPopulationSimulator({ workflowConfig }: { workflowConfig?: any }) {
   const [selectedCountryName, setSelectedCountryName] = useState<string>('India');
-  const [globalPopulation, setGlobalPopulation] = useState<number>(8118239500);
+  const [globalPopulation, setGlobalPopulation] = useState<number>(8178000000);
+  const [birthsToday, setBirthsToday] = useState<number>(0);
+  const [deathsToday, setDeathsToday] = useState<number>(0);
+  const [birthsSinceLoad, setBirthsSinceLoad] = useState<number>(0);
+  const [deathsSinceLoad, setDeathsSinceLoad] = useState<number>(0);
 
   // Support incoming programmatic SEO configurations
   useEffect(() => {
@@ -94,11 +98,55 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     }
   }, [workflowConfig]);
 
-  // Global Population Ticker (extrapolated client-side at ~2.5 net people/second)
+  // Global Population & Birth/Death Ticker (extrapolated from real timestamp)
   useEffect(() => {
+    // 8,140,000,000 is the estimated population on Jan 1, 2026.
+    const basePop = 8140000000;
+    const baseTime = new Date('2026-01-01T00:00:00Z').getTime();
+    const ratePerMs = 2.6 / 1000; // Net growth rate per ms
+
+    // Global birth rate: ~4.3 births per second
+    const birthRatePerMs = 4.3 / 1000;
+    // Global death rate: ~1.7 deaths per second
+    const deathRatePerMs = 1.7 / 1000;
+
+    const getPopulation = () => {
+      const elapsed = Date.now() - baseTime;
+      return Math.floor(basePop + elapsed * ratePerMs);
+    };
+
+    const getTodayStats = () => {
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const elapsedToday = Date.now() - startOfDay;
+      return {
+        births: Math.floor(elapsedToday * birthRatePerMs),
+        deaths: Math.floor(elapsedToday * deathRatePerMs),
+      };
+    };
+
+    // Initial computation
+    setTimeout(() => {
+      setGlobalPopulation(getPopulation());
+      const initialToday = getTodayStats();
+      setBirthsToday(initialToday.births);
+      setDeathsToday(initialToday.deaths);
+    }, 0);
+
+    const startTime = Date.now();
+
     const timer = setInterval(() => {
-      setGlobalPopulation((prev) => prev + Math.floor(Math.random() * 3) + 1);
-    }, 800);
+      const currentPop = getPopulation();
+      const today = getTodayStats();
+      const elapsedSinceLoad = Date.now() - startTime;
+
+      setGlobalPopulation(currentPop);
+      setBirthsToday(today.births);
+      setDeathsToday(today.deaths);
+      setBirthsSinceLoad(Math.floor(elapsedSinceLoad * birthRatePerMs));
+      setDeathsSinceLoad(Math.floor(elapsedSinceLoad * deathRatePerMs));
+    }, 100);
+
     return () => clearInterval(timer);
   }, []);
 
@@ -126,17 +174,38 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       <div className="relative z-10 p-6 sm:p-8 space-y-6">
         
         {/* Main Live Ticker Header */}
-        <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md text-center space-y-2">
-          <span className="text-xs font-mono text-slate-500 uppercase tracking-widest block flex items-center justify-center gap-1.5">
-            <Users className="w-4 h-4 text-emerald-400" />
-            WORLD POPULATION LIVE TICKER
-          </span>
-          <h2 className="text-3xl md:text-5xl font-extrabold font-mono tracking-tight text-emerald-400">
-            {globalPopulation.toLocaleString()}
-          </h2>
-          <span className="text-[10px] text-slate-500 font-mono block">
-            Extrapolated at net +2.6 people per second (Census Bureau + UN estimates)
-          </span>
+        <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md text-center space-y-4">
+          <div className="space-y-1">
+            <span className="text-xs font-mono text-slate-500 uppercase tracking-widest block flex items-center justify-center gap-1.5">
+              <Users className="w-4 h-4 text-emerald-400 animate-pulse" />
+              WORLD POPULATION LIVE TICKER
+            </span>
+            <h2 className="text-4xl md:text-6xl font-extrabold font-mono tracking-tight text-emerald-400">
+              {globalPopulation.toLocaleString()}
+            </h2>
+            <span className="text-[10px] text-slate-500 font-mono block">
+              Extrapolated from UN & US Census Bureau statistics (net +2.6 people/sec)
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-800/80 pt-4 text-left font-mono">
+            <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
+              <span className="text-[10px] text-slate-500 block uppercase">Births Today</span>
+              <span className="text-lg font-bold text-emerald-400">+{birthsToday.toLocaleString()}</span>
+            </div>
+            <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
+              <span className="text-[10px] text-slate-500 block uppercase">Deaths Today</span>
+              <span className="text-lg font-bold text-rose-400">-{deathsToday.toLocaleString()}</span>
+            </div>
+            <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
+              <span className="text-[10px] text-slate-500 block uppercase">Births Since Load</span>
+              <span className="text-lg font-bold text-emerald-500">+{birthsSinceLoad.toLocaleString()}</span>
+            </div>
+            <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
+              <span className="text-[10px] text-slate-500 block uppercase">Deaths Since Load</span>
+              <span className="text-lg font-bold text-rose-500">-{deathsSinceLoad.toLocaleString()}</span>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

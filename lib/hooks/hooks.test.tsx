@@ -28,7 +28,9 @@ describe('React Custom Hooks', () => {
         expect(result.current.copied).toBe(true);
 
         // Wait for timeout
-        await new Promise((resolve) => setTimeout(resolve, 150));
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        });
         expect(result.current.copied).toBe(false);
       } finally {
         Object.defineProperty(navigator, 'clipboard', {

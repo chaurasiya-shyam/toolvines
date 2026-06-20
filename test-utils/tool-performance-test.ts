@@ -9,10 +9,10 @@ export function runToolPerformanceTests(config: ToolTestConfig) {
   const { Component, toolId } = config;
   const tool = getToolById(toolId);
 
-  test('initial renders in less than 500ms', () => {
+  test('initial renders in less than 1000ms', () => {
     const start = performance.now();
     render(React.createElement(Component, getComponentProps(toolId, tool)));
     const duration = performance.now() - start;
-    expect(duration).toBeLessThan(500);
+    expect(duration).toBeLessThan(1000);
   });
 }

@@ -168,12 +168,12 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
-  const [mode, setMode] = useState<CompressionMode>('max-limit');
-  const [format, setFormat] = useState<OutputFormat>('jpeg');
+  const [mode, setMode] = useState<CompressionMode>(() => workflowConfig?.maxKb ? 'max-limit' : 'max-limit');
+  const [format, setFormat] = useState<OutputFormat>(() => workflowConfig?.format ?? 'jpeg');
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 72, 5, 100, 72));
   const [targetValue, setTargetValue] = useState(workflowConfig?.maxKb ? String(workflowConfig.maxKb) : '50');
   const [targetUnit, setTargetUnit] = useState<SizeUnit>('KB');
-  const [maxValue, setMaxValue] = useState('50');
+  const [maxValue, setMaxValue] = useState(workflowConfig?.maxKb ? String(workflowConfig.maxKb) : '50');
   const [maxUnit, setMaxUnit] = useState<SizeUnit>('KB');
   const [rangeMinValue, setRangeMinValue] = useState('20');
   const [rangeMaxValue, setRangeMaxValue] = useState('50');
@@ -186,6 +186,23 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const [dpiInput, setDpiInput] = useState('72');
   const [status, setStatus] = useState<UiStatus>(null);
   const [lastModeNote, setLastModeNote] = useState('');
+
+  useEffect(() => {
+    if (!workflowConfig) return;
+    setTimeout(() => {
+      if (workflowConfig.maxKb) {
+        setMaxValue(String(workflowConfig.maxKb));
+        setTargetValue(String(workflowConfig.maxKb));
+        setMode('max-limit');
+      }
+      if (workflowConfig.quality) {
+        setQuality(clampInteger(workflowConfig.quality, 5, 100, 72));
+      }
+      if (workflowConfig.format) {
+        setFormat(workflowConfig.format);
+      }
+    }, 0);
+  }, [workflowConfig]);
 
   const activeItem = useMemo(() => items.find((item) => item.id === activeId) ?? null, [activeId, items]);
 

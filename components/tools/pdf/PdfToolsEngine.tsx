@@ -837,7 +837,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               )}
             </div>
 
-            <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex flex-wrap justify-end gap-3 border-t border-indigo-100/50 pt-4">
               {pdfFile && (
                 <button
                   onClick={() => {
@@ -849,23 +849,24 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   Start Over
                 </button>
               )}
-              {processedBlob ? (
+              {processedBlob && (
                 <button
                   onClick={handleDownload}
-                  className="py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                  className="py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5"
                 >
-                  Download Result
+                  ⬇ Download Result
                 </button>
-              ) : (
-                <ActionBtn
-                  disabled={!pdfFile || running || pdfLibLoading}
-                  onClick={executeAction}
-                  loading={running || pdfLibLoading}
-                  icon={<ZapIcon className="h-4 w-4" />}
-                >
-                  {activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : actionButtonText}
-                </ActionBtn>
               )}
+              <ActionBtn
+                disabled={!pdfFile || running || pdfLibLoading}
+                onClick={executeAction}
+                loading={running || pdfLibLoading}
+                icon={<ZapIcon className="h-4 w-4" />}
+              >
+                {processedBlob
+                  ? (activeTab === 'pdf-metadata-viewer' ? 'Re-inspect Metadata' : `Re-run: ${actionButtonText}`)
+                  : (activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : actionButtonText)}
+              </ActionBtn>
             </div>
           </div>
         </div>

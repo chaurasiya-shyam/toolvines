@@ -8,7 +8,7 @@ import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
-import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-status';
+import { errorStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid, { type GridPageItem } from './PdfPageGrid';
@@ -258,7 +258,12 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
           <div className="flex flex-wrap gap-3">
             <ActionBtn onClick={merge} loading={loading} disabled={pages.length - deletedPages.size < 2} icon={<ZapIcon className="h-4 w-4" />} className="flex-1 md:flex-initial">Merge PDFs</ActionBtn>
-            <ActionBtn variant="ghost" onClick={() => setStatus(infoStatus('Use the drop zone above to add more PDF files.'))} icon={<Plus className="h-4 w-4" />} className="flex-1 md:flex-initial">Add more</ActionBtn>
+            <ActionBtn 
+              variant="ghost" 
+              onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }} 
+              icon={<Trash2 className="h-4 w-4" />} 
+              className="flex-1 md:flex-initial text-slate-600"
+            >Start Over</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
@@ -266,18 +271,26 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
           {mergedBlob && (
             <div className="mt-6 border-t border-slate-100 pt-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-indigo-50/50 p-4 rounded-xl border border-indigo-100/50">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
                 <div>
-                  <h4 className="text-sm font-semibold text-indigo-950">Merged Document Ready</h4>
-                  <p className="text-xs text-slate-600">You can preview the document below or download it directly.</p>
+                  <h4 className="text-sm font-semibold text-emerald-900">✅ Merged Document Ready</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">Preview below or download. Use the drop zone above to add more PDFs and merge again.</p>
                 </div>
-                <ActionBtn
-                  onClick={() => triggerDownload(mergedBlob, sanitizeDownloadFilename(outputName, 'merged-document.pdf'))}
-                  icon={<Download className="h-4 w-4" />}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
-                >
-                  Download Merged PDF
-                </ActionBtn>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <ActionBtn
+                    onClick={() => triggerDownload(mergedBlob, sanitizeDownloadFilename(outputName, 'merged-document.pdf'))}
+                    icon={<Download className="h-4 w-4" />}
+                  >
+                    Download PDF
+                  </ActionBtn>
+                  <ActionBtn
+                    variant="ghost"
+                    onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
+                    icon={<Plus className="h-4 w-4" />}
+                  >
+                    New Merge
+                  </ActionBtn>
+                </div>
               </div>
               <div className="h-[450px] w-full rounded-xl overflow-hidden border border-slate-200">
                 <PdfViewer file={mergedBlob} filename={outputName} />

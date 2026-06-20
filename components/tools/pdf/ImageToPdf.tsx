@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Download, FileImage, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, FileImage, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -141,7 +141,6 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
       const safeName = sanitizeDownloadFilename(outputName, 'images-document.pdf');
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setPdfBlob(blob);
-      triggerDownload(blob, safeName);
       setStatus(successStatus(`PDF created successfully: ${safeName}`));
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Image to PDF conversion failed.';
@@ -193,16 +192,29 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
           <div className="mt-4 flex flex-wrap gap-3">
             <ActionBtn onClick={convert} loading={loading} icon={<Download className="h-4 w-4" />}>Convert to PDF</ActionBtn>
-            <ActionBtn variant="ghost" onClick={() => { setStatus(null); setPdfBlob(null); }} icon={<RotateCcw className="h-4 w-4" />}>Reset status</ActionBtn>
+            <ActionBtn variant="ghost" onClick={() => { setItems([]); setPdfBlob(null); setStatus(null); }} icon={<Trash2 className="h-4 w-4" />}>New Conversion</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
 
           {pdfBlob && (
-            <div className="mt-6 h-[380px] w-full">
-              <p className="tv-label">Preview PDF Document</p>
-              <PdfViewer file={pdfBlob} filename={outputName} />
+            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-emerald-900">✅ PDF Created Successfully</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">Preview below or download. Add more images and convert again to replace.</p>
+                </div>
+                <ActionBtn
+                  onClick={() => triggerDownload(pdfBlob, sanitizeDownloadFilename(outputName, 'images-document.pdf'))}
+                  icon={<Download className="h-4 w-4" />}
+                >
+                  Download PDF
+                </ActionBtn>
+              </div>
+              <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
+                <PdfViewer file={pdfBlob} filename={outputName} />
+              </div>
             </div>
           )}
         </div>

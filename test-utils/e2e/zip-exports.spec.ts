@@ -36,7 +36,7 @@ test.describe('ZIP Archive Exports E2E Tests', () => {
     const pdfBuffer = createMockPdf(2, 'ZipTest');
 
     // 2. Upload file
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles({
       name: 'archive-input.pdf',
       mimeType: 'application/pdf',
@@ -47,9 +47,16 @@ test.describe('ZIP Archive Exports E2E Tests', () => {
     const convertBtn = page.locator('button:has-text("Convert"), button:has-text("Download")');
     await expect(convertBtn.first()).toBeVisible({ timeout: 10000 });
 
-    // 4. Intercept the download
-    const downloadPromise = page.waitForEvent('download');
+    // 4. Click action to start processing
     await convertBtn.first().click();
+
+    // 5. Locate the manual download button
+    const downloadBtn = page.locator('button:has-text("Download ZIP")');
+    await expect(downloadBtn.first()).toBeVisible({ timeout: 10000 });
+
+    // 6. Intercept the download
+    const downloadPromise = page.waitForEvent('download');
+    await downloadBtn.first().click();
     const download = await downloadPromise;
 
     // 5. Read downloaded file path

@@ -13,6 +13,7 @@ import {
 import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
+import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
 import { QuickAccessDashboard } from '@/components/QuickAccessDashboard';
 import { getDailyCuriosity } from '@/lib/catalog/daily-curiosity';
 
@@ -47,9 +48,6 @@ export default function Home() {
 
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-indigo-700">
-              ToolVines
-            </p>
             <h1 className="max-w-2xl text-4xl font-bold leading-tight text-slate-900 sm:text-5xl lg:text-6xl">
               Create, Convert, Simplify
             </h1>
@@ -59,14 +57,14 @@ export default function Home() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href="/tools"
+                href={getAbsoluteUrl('/tools')}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5 hover:bg-indigo-700"
               >
                 Explore Tools
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/categories"
+                href={getAbsoluteUrl('/categories')}
                 className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-700"
               >
                 Browse Categories
@@ -94,7 +92,7 @@ export default function Home() {
               <p className="text-sm font-semibold text-slate-700">Find a tool quickly</p>
               <p className="text-xs text-slate-500">No sign-up required</p>
             </div>
-            <form action="/tools" method="get" className="relative">
+            <form action={getAbsoluteUrl('/tools')} method="get" className="relative">
               <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
               <input
                 type="text"
@@ -113,7 +111,7 @@ export default function Home() {
               {categories.map((category) => (
                 <Link
                   key={category.id}
-                  href={`/categories/${category.id}`}
+                  href={getCategoryLink(category.id)}
                   className="flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   <span className="mr-2" aria-hidden>
@@ -151,7 +149,7 @@ export default function Home() {
               </p>
             </div>
             <Link
-              href={`/tools/${dailyCuriosity.toolId}`}
+              href={getToolLink(dailyCuriosity.toolId)}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-black text-white hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-600/10 self-stretch md:self-auto cursor-pointer shrink-0"
             >
               {dailyCuriosity.ctaText}
@@ -171,7 +169,7 @@ export default function Home() {
               </h2>
               <p className="mt-2 text-slate-600">Reliable favorites used for everyday productivity tasks.</p>
             </div>
-            <Link href="/tools" className="text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700">
+            <Link href={getAbsoluteUrl('/tools')} className="text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700">
               View all tools
             </Link>
           </div>

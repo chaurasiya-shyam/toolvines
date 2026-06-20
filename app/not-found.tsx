@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { buildNotFoundMetadata } from '@/lib/seo/metadata'
+import { getAbsoluteUrl, getCategoryLink } from '@/lib/site-url'
 
 export const metadata: Metadata = buildNotFoundMetadata(
   'Page Not Found',
@@ -19,25 +20,25 @@ export default function NotFoundPage() {
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <Link
-            href="/tools"
+            href={getAbsoluteUrl('/tools')}
             className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
           >
             Browse All Tools
           </Link>
           <Link
-            href="/categories"
+            href={getAbsoluteUrl('/categories')}
             className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-200 hover:text-indigo-700"
           >
             Browse Categories
           </Link>
           <Link
-            href="/categories/developer-tools"
+            href={getCategoryLink('developer-tools')}
             className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-200 hover:text-indigo-700"
           >
             Developer Tools
           </Link>
           <Link
-            href="/"
+            href={getAbsoluteUrl('/')}
             className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-200 hover:text-indigo-700"
           >
             Go Home

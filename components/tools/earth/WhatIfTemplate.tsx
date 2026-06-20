@@ -237,6 +237,218 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
     }, 800);
   };
 
+
+  const renderLifespanVisualizer = () => {
+    const activeGenerationsCount = Math.min(5, Math.floor(sliderVal / 40) + 1);
+
+    const generations = [
+      { label: 'Children / Youth (Age 0 - 30)', startAge: 0, endAge: 30, color: 'from-cyan-500 to-blue-500' },
+      { label: 'Parents / Mid-career (Age 30 - 70)', startAge: 30, endAge: 70, color: 'from-blue-500 to-indigo-500' },
+      { label: 'Grandparents / Late-career (Age 70 - 120)', startAge: 70, endAge: 120, color: 'from-indigo-500 to-purple-500' },
+      { label: 'Great-Grandparents (Age 120 - 180)', startAge: 120, endAge: 180, color: 'from-purple-500 to-pink-500' },
+      { label: 'Great-Great-Grandparents (Age 180 - 250)', startAge: 180, endAge: 250, color: 'from-pink-500 to-rose-500' },
+    ];
+
+    return (
+      <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-3.5">
+        <div className="flex justify-between items-center">
+          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">GENERATIONAL FAMILY OVERLAP</span>
+          <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+            {activeGenerationsCount} Generations Alive
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          {generations.map((gen, idx) => {
+            const isUnlocked = sliderVal >= gen.startAge;
+            const displayWidth = isUnlocked 
+              ? Math.min(100, ((Math.min(sliderVal, gen.endAge) - gen.startAge) / (gen.endAge - gen.startAge)) * 100) 
+              : 0;
+
+            return (
+              <div key={idx} className={`space-y-1 transition-opacity duration-300 ${isUnlocked ? 'opacity-100' : 'opacity-20'}`}>
+                <div className="flex justify-between text-[9px] font-mono text-slate-400">
+                  <span>{gen.label}</span>
+                  <span>{isUnlocked ? `${gen.startAge} - ${Math.min(Math.round(sliderVal), gen.endAge)} yrs` : 'Locked (Lifespan too short)'}</span>
+                </div>
+                <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-900">
+                  <div 
+                    className={`h-full bg-gradient-to-r ${gen.color} rounded-full transition-all duration-300`} 
+                    style={{ width: `${displayWidth}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="border-t border-slate-900 pt-2 flex justify-between text-[9px] font-mono text-slate-500">
+          <span>Workforce Active: {Math.min(140, Math.round(sliderVal * 0.6))} yrs</span>
+          <span>Retirement Phase: {Math.max(10, Math.round(sliderVal * 0.4))} yrs</span>
+        </div>
+      </div>
+    );
+  };
+
+  const renderDinosaurVisualizer = () => {
+    const isExtinct = sliderVal >= 5;
+
+    return (
+      <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-1.5">
+          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">EVOLUTIONARY BRANCHING</span>
+          <span className="text-[10px] font-mono text-slate-500">ASTEROID SIZE: {sliderVal} KM</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 flex-1 items-center">
+          {/* Dinosaur Branch */}
+          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
+            isExtinct 
+              ? 'bg-slate-950/20 border-slate-900 opacity-40' 
+              : 'bg-emerald-950/15 border-emerald-500/20 shadow-lg shadow-emerald-550/5'
+          }`}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-lg">🦖</span>
+              <div>
+                <h5 className={`text-xs font-bold ${isExtinct ? 'text-slate-400' : 'text-emerald-400'}`}>
+                  Reptilian Lineage
+                </h5>
+                <p className="text-[8px] font-mono text-slate-500">DINOSAUR BRANCH</p>
+              </div>
+            </div>
+            <div className="space-y-1.5 text-[10px] leading-relaxed">
+              <div className="flex justify-between font-mono text-[9px]">
+                <span>Status:</span>
+                <span className={isExtinct ? 'text-rose-400' : 'text-emerald-400 font-bold'}>
+                  {isExtinct ? 'Fossilized' : 'Dominant Species'}
+                </span>
+              </div>
+              {!isExtinct ? (
+                <div className="text-[9px] text-emerald-300/80 font-mono space-y-0.5">
+                  <div>• Theropod expansion</div>
+                  <div>• Avian lineage thrives</div>
+                  <div>• Continental gigantism</div>
+                </div>
+              ) : (
+                <div className="text-[9px] text-slate-500">Extinguished 66 million years ago due to impact winter.</div>
+              )}
+            </div>
+          </div>
+
+          {/* Mammalian Branch */}
+          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
+            !isExtinct 
+              ? 'bg-slate-950/20 border-slate-900 opacity-40' 
+              : 'bg-cyan-950/15 border-cyan-500/20 shadow-lg shadow-cyan-550/5'
+          }`}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-lg">🧑‍🚀</span>
+              <div>
+                <h5 className={`text-xs font-bold ${!isExtinct ? 'text-slate-400' : 'text-cyan-400'}`}>
+                  Mammalian Lineage
+                </h5>
+                <p className="text-[8px] font-mono text-slate-500">HOMINID BRANCH</p>
+              </div>
+            </div>
+            <div className="space-y-1.5 text-[10px] leading-relaxed">
+              <div className="flex justify-between font-mono text-[9px]">
+                <span>Status:</span>
+                <span className={!isExtinct ? 'text-rose-450 font-bold' : 'text-cyan-400 font-bold'}>
+                  {!isExtinct ? 'Blocked' : 'Civilization Era'}
+                </span>
+              </div>
+              {isExtinct ? (
+                <div className="text-[9px] text-cyan-300/80 font-mono space-y-0.5">
+                  <div>• Primate diversification</div>
+                  <div>• Hominid dawn</div>
+                  <div>• Global technology era</div>
+                </div>
+              ) : (
+                <div className="text-[9px] text-rose-400/80">Mammals remain small nocturnal burrowers. No ecological space for human evolution.</div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="text-[9px] font-mono text-slate-500 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">
+          {isExtinct 
+            ? 'Asteroid clears terrestrial space, triggering the Age of Mammals.' 
+            : 'Apex reptilian selection pressure prevents mammal brain-mass scaling.'}
+        </div>
+      </div>
+    );
+  };
+
+  const renderGravityVisualizer = () => {
+    const loadPercentage = ((sliderVal - 1.0) / 2.0) * 100;
+    const isFailed = sliderVal >= 2.3;
+    const stressColor = isFailed 
+      ? 'from-rose-500 to-red-600 bg-red-500' 
+      : sliderVal >= 1.6 
+        ? 'from-amber-405 to-orange-500 bg-orange-400' 
+        : 'from-emerald-400 to-teal-500 bg-emerald-400';
+
+    return (
+      <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-1.5">
+          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">STRUCTURAL LOAD & STRESS</span>
+          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+            isFailed ? 'text-red-400 bg-red-500/10 border border-red-500/20 animate-pulse' : 'text-emerald-400 bg-emerald-500/10'
+          }`}>
+            {isFailed ? 'COLLAPSE CRITICAL' : 'STRUCTURAL STABLE'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-6 flex-1">
+          {/* Structural Core Column */}
+          <div className="w-14 h-32 bg-slate-950 border border-slate-850 rounded-xl p-1.5 flex flex-col justify-end relative overflow-hidden shrink-0">
+            <div className="absolute inset-x-0 top-1 text-center text-[7px] font-mono text-slate-650 z-10 uppercase font-bold">
+              CORE LOAD
+            </div>
+            <div 
+              className={`w-full rounded-lg bg-gradient-to-t ${stressColor} transition-all duration-300`}
+              style={{ height: `${Math.max(10, loadPercentage)}%` }}
+            />
+          </div>
+
+          {/* Physical Metrics Breakdown */}
+          <div className="flex-1 space-y-3">
+            <div className="space-y-1">
+              <span className="text-[9px] font-mono text-slate-500 block uppercase">Stress Capacity</span>
+              <div className="flex justify-between items-end font-mono">
+                <span className="text-base font-bold text-slate-200">{Math.round(sliderVal * 100)}%</span>
+                <span className="text-[9px] text-slate-500">100% margin</span>
+              </div>
+              <div className="w-full h-1.5 bg-slate-950 rounded-full border border-slate-900 overflow-hidden">
+                <div 
+                  className={`h-full bg-gradient-to-r ${stressColor} transition-all duration-300`} 
+                  style={{ width: `${Math.min(100, (sliderVal / 3) * 100)}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-[9px] font-mono">
+              <div className="bg-slate-950 p-2 rounded-lg border border-slate-900">
+                <span className="text-slate-500 block text-[7px] uppercase">Effective Weight</span>
+                <span className="text-indigo-455 font-bold block mt-0.5">{Math.round(80 * sliderVal)} kg</span>
+              </div>
+              <div className="bg-slate-950 p-2 rounded-lg border border-slate-900">
+                <span className="text-slate-500 block text-[7px] uppercase">Tree Max Height</span>
+                <span className="text-indigo-455 font-bold block mt-0.5">{Math.max(5, Math.round(100 / sliderVal))} m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-[9px] font-mono text-slate-500 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">
+          {isFailed 
+            ? 'Concrete shear limits exceeded. High-rise structures experience buckling collapse.' 
+            : 'Static structure holds safely under current load capacity.'}
+        </div>
+      </div>
+    );
+  };
+
   const show3DGlobe = scenario === 'stopped-spinning' || scenario === 'moon-disappeared' || scenario === 'earth-twice-bigger';
 
   return (
@@ -286,7 +498,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
             <button
               onClick={handleDownloadCard}
               disabled={isGenerating}
-              className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-medium rounded-lg text-sm transition-all shadow-lg cursor-pointer"
+              className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-medium rounded-lg text-sm transition-all shadow-lg cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               {isGenerating ? 'Generating...' : 'Export Scenario Card'}
@@ -296,7 +508,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
           {/* Center visual display block */}
           <div className="lg:col-span-2 space-y-6">
             {/* Dynamic visual representation (3D globe or timeline details) */}
-            <div className="relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden min-h-[300px] flex flex-col justify-between">
+            <div className="relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden h-[400px] sm:h-[440px] flex flex-col">
               <div className="absolute top-4 left-4 z-20 pointer-events-none">
                 <span className="text-xs font-mono text-slate-500 uppercase tracking-wide">
                   VISUAL SIMULATION VIEWPORT
@@ -304,7 +516,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
               </div>
 
               {show3DGlobe ? (
-                <div className="flex-1 w-full h-full min-h-[300px]">
+                <div className="flex-1 w-full h-full min-h-0">
                   <Globe3D 
                     cameraPosition={[0, 0, 4]} 
                     autoRotate={scenario === 'stopped-spinning' ? sliderVal > 0 : true} 
@@ -323,17 +535,10 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
                   </Globe3D>
                 </div>
               ) : (
-                // Non-3D Illustrated timeline scroll narrative
-                <div className="flex-1 p-6 flex flex-col justify-center items-center text-center space-y-4 max-w-md mx-auto">
-                  <div className="p-3.5 bg-indigo-550/15 border border-indigo-500/25 rounded-full text-indigo-400">
-                    <Activity className="w-8 h-8 animate-pulse" />
-                  </div>
-                  <h4 className="font-bold text-slate-200">Historical Shift Timeline Details</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed font-mono">
-                    {scenario === 'lived-200-years' 
-                      ? 'Demographics shifts plot active workforce curves up to 140 years. Gen 1 overlaps with Gen 4 families.' 
-                      : 'Reptilian evolutionary trees expand. Early mammalian branches are forced to remain subterranean.'}
-                  </p>
+                <div className="flex-1 w-full flex flex-col min-h-0 overflow-y-auto">
+                  {scenario === 'lived-200-years' && renderLifespanVisualizer()}
+                  {scenario === 'dinosaurs-never-went-extinct' && renderDinosaurVisualizer()}
+                  {scenario === 'gravity-doubled' && renderGravityVisualizer()}
                 </div>
               )}
             </div>

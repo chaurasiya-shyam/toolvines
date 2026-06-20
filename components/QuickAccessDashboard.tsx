@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Star, Clock, Trash2, ArrowRight } from 'lucide-react';
 import { getToolById } from '@/lib/catalog';
 import { getRecentlyUsed, getFavorites, toggleFavorite } from '@/lib/cross-tool-history';
+import { getToolLink } from '@/lib/site-url';
 
 export function QuickAccessDashboard() {
   const [recents, setRecents] = useState<string[]>([]);
@@ -61,7 +62,7 @@ export function QuickAccessDashboard() {
                 {activeFavorites.map((tool) => (
                   <Link
                     key={tool.id}
-                    href={`/tools/${tool.id}`}
+                    href={getToolLink(tool.id)}
                     className="flex min-h-12 items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all group"
                   >
                     <div className="min-w-0 flex-1">
@@ -103,7 +104,7 @@ export function QuickAccessDashboard() {
                 {activeRecents.map((tool) => (
                   <Link
                     key={tool.id}
-                    href={`/tools/${tool.id}`}
+                    href={getToolLink(tool.id)}
                     className="flex min-h-12 items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all group"
                   >
                     <div className="min-w-0 flex-1">

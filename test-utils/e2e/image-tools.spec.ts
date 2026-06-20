@@ -15,7 +15,7 @@ test.describe('Image Processing Tools E2E', () => {
     await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
 
     // 1. Upload mock PNG image
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles({
       name: 'test.png',
       mimeType: 'image/png',
