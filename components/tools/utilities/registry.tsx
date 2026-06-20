@@ -34,6 +34,7 @@ const InternetRouteSimulator = dynamic(() => import('@/components/tools/earth/In
 const FloodSimulator = dynamic(() => import('@/components/tools/earth/FloodSimulator'), { ssr: false });
 const WorldPopulationSimulator = dynamic(() => import('@/components/tools/earth/WorldPopulationSimulator'), { ssr: false });
 const WhatIfTemplate = dynamic(() => import('@/components/tools/earth/WhatIfTemplate'), { ssr: false });
+const CountryStatsEngine = dynamic(() => import('@/components/tools/earth/CountryStatsEngine'), { ssr: false });
 
 export const utilityToolRenderers: ToolRendererMap = {
   'temperature-converter': () => <TemperatureConverter />,
@@ -77,6 +78,7 @@ export const utilityToolRenderers: ToolRendererMap = {
   'internet-route-simulator': () => <InternetRouteSimulator />,
   'flood-simulator': (props) => <FloodSimulator {...props} />,
   'world-population-simulator': (props) => <WorldPopulationSimulator {...props} />,
+  'country-stats': (props) => <CountryStatsEngine {...props} />,
   'what-if-earth-stopped-spinning': () => <WhatIfTemplate scenario="stopped-spinning" />,
   'what-if-moon-disappeared': () => <WhatIfTemplate scenario="moon-disappeared" />,
   'what-if-gravity-doubled': () => <WhatIfTemplate scenario="gravity-doubled" />,

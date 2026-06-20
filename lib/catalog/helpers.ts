@@ -239,7 +239,8 @@ export const strategicCrossLinks: Record<string, string[]> = {
   'earth-day-night-simulator':    ['antipode-finder', 'earth-history-timeline', 'world-population-simulator'],
   'antipode-finder':              ['earth-day-night-simulator', 'internet-route-simulator', 'how-gps-works'],
   'internet-route-simulator':     ['how-internet-works', 'antipode-finder', 'how-cloud-computing-works'],
-  'world-population-simulator':   ['earth-history-timeline', 'life-timeline-simulator', 'earth-day-night-simulator'],
+  'world-population-simulator':   ['earth-history-timeline', 'life-timeline-simulator', 'earth-day-night-simulator', 'country-stats'],
+  'country-stats':                ['world-population-simulator', 'inflation-calculator', 'earth-day-night-simulator'],
 };
 
 /**

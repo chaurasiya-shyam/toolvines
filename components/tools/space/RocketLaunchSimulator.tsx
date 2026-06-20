@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Play, Pause, RotateCcw, AlertTriangle, Activity, Navigation, Wind } from 'lucide-react';
+import { Play, Pause, RotateCcw, AlertTriangle, Activity, Navigation, Wind, Loader2 } from 'lucide-react';
 
 interface RocketConfig {
   name: string;
@@ -65,6 +65,52 @@ interface TelemetryPoint {
   speed: number; // km/h
 }
 
+function LaunchCountdown({ t0 }: { t0: string | null }) {
+  const [timeLeft, setTimeLeft] = useState<string>('');
+
+  useEffect(() => {
+    if (!t0) {
+      setTimeout(() => {
+        setTimeLeft('TBD');
+      }, 0);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const target = new Date(t0).getTime();
+      const now = new Date().getTime();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        setTimeLeft('LAUNCHED');
+        clearInterval(interval);
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      let parts: string[] = [];
+      if (days > 0) parts.push(`${days}d`);
+      if (hours > 0 || days > 0) parts.push(`${hours}h`);
+      parts.push(`${minutes}m`);
+      parts.push(`${seconds}s`);
+
+      setTimeLeft(parts.join(' '));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [t0]);
+
+  return (
+    <span className="font-mono text-emerald-400 font-bold bg-emerald-950/40 border border-emerald-500/20 px-2.5 py-0.5 rounded-md text-xs tracking-wider">
+      {timeLeft === 'LAUNCHED' ? '🚀 LAUNCHED' : timeLeft === 'TBD' ? '⏳ TBD' : `⏳ T-${timeLeft}`}
+    </span>
+  );
+}
+
 export default function RocketLaunchSimulator() {
   const [selectedRocketId, setSelectedRocketId] = useState<string>('falcon9');
   const [isRunning, setIsRunning] = useState<boolean>(false);
@@ -80,11 +126,49 @@ export default function RocketLaunchSimulator() {
   const [status, setStatus] = useState<string>('Ready for launch');
   const [gForce, setGForce] = useState<number>(1);
 
+  // Real-time space events API state
+  const [activeTab, setActiveTab] = useState<'physics' | 'schedule'>('physics');
+  const [launches, setLaunches] = useState<any[]>([]);
+  const [launchesLoading, setLaunchesLoading] = useState<boolean>(false);
+  const [launchesError, setLaunchesError] = useState<string | null>(null);
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
   const particlesRef = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string }[]>([]);
 
   const rocket = ROCKETS[selectedRocketId];
+
+  // Fetch upcoming launches
+  useEffect(() => {
+    let active = true;
+    const fetchUpcomingLaunches = async () => {
+      setLaunchesLoading(true);
+      setLaunchesError(null);
+      try {
+        const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const data = await res.json();
+        if (active && data && Array.isArray(data.launches)) {
+          setLaunches(data.launches);
+        } else if (active) {
+          throw new Error('Invalid response format');
+        }
+      } catch (err: any) {
+        if (active) {
+          setLaunchesError(err.message || 'Failed to fetch upcoming launches');
+        }
+      } finally {
+        if (active) {
+          setLaunchesLoading(false);
+        }
+      }
+    };
+
+    fetchUpcomingLaunches();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Reset physics state
   const handleReset = () => {
@@ -379,114 +463,218 @@ export default function RocketLaunchSimulator() {
 
       <div className="relative z-10 p-6 sm:p-8 space-y-6">
         
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Controls Sidebar */}
-          <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between">
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 border-b border-slate-800 pb-3">
-                <Activity className="w-4 h-4 text-cyan-400" />
-                Launch Director
-              </h3>
+        {/* Navigation Tab Bar */}
+        <div className="flex border-b border-slate-850 pb-2 flex-wrap items-center justify-between gap-4">
+          <div className="flex gap-2 font-mono">
+            <button
+              onClick={() => setActiveTab('physics')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'physics'
+                  ? 'bg-cyan-600/20 text-cyan-400 border border-cyan-500/30'
+                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              }`}
+            >
+              PHYSICS SIMULATOR
+            </button>
+            <button
+              onClick={() => setActiveTab('schedule')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'schedule'
+                  ? 'bg-cyan-600/20 text-cyan-400 border border-cyan-500/30'
+                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              }`}
+            >
+              <span>UPCOMING LAUNCHES</span>
+              {launchesLoading ? (
+                <Loader2 className="w-3 h-3 animate-spin text-cyan-400" />
+              ) : (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              )}
+            </button>
+          </div>
+          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest hidden sm:inline">
+            Telemetry & Guidance System
+          </span>
+        </div>
 
-              {/* Launcher Vehicle Selection */}
-              <div>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Launch Vehicle</label>
-                <select
-                  value={selectedRocketId}
-                  onChange={(e) => setSelectedRocketId(e.target.value)}
-                  disabled={isRunning}
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer transition-all"
-                >
-                  {Object.entries(ROCKETS).map(([id, r]) => (
-                    <option key={id} value={id}>{r.name}</option>
-                  ))}
-                </select>
+        {activeTab === 'physics' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            {/* Controls Sidebar */}
+            <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between">
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 border-b border-slate-800 pb-3">
+                  <Activity className="w-4 h-4 text-cyan-400" />
+                  Launch Director
+                </h3>
+
+                {/* Launcher Vehicle Selection */}
+                <div>
+                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Launch Vehicle</label>
+                  <select
+                    value={selectedRocketId}
+                    onChange={(e) => setSelectedRocketId(e.target.value)}
+                    disabled={isRunning}
+                    className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer transition-all"
+                  >
+                    {Object.entries(ROCKETS).map(([id, r]) => (
+                      <option key={id} value={id}>{r.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Engine Status Drawer */}
+                <div className="bg-slate-950/60 p-3.5 rounded-lg border border-slate-900 space-y-2">
+                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">MISSION STATUS</span>
+                  <div className="text-sm font-bold font-mono text-emerald-400">{status}</div>
+                  {maxQTime && (
+                    <div className="text-[10px] text-slate-500 font-mono">
+                      MAX-Q DETECTED: <span className="text-amber-400 font-semibold">{maxQTime}s</span> ({(maxQVal / 1000).toFixed(1)} kPa)
+                    </div>
+                  )}
+                </div>
+
+                {/* Launch Action Controls */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setIsRunning(!isRunning)}
+                    className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                      isRunning 
+                        ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' 
+                        : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                    }`}
+                  >
+                    {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                    {isRunning ? 'HOLD' : 'LAUNCH'}
+                  </button>
+                  <button
+                    onClick={handleReset}
+                    aria-label="Reset Simulation"
+                    className="px-3.5 py-2.5 bg-slate-950 border border-slate-850 hover:border-cyan-500/50 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
-              {/* Engine Status Drawer */}
-              <div className="bg-slate-950/60 p-3.5 rounded-lg border border-slate-900 space-y-2">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">MISSION STATUS</span>
-                <div className="text-sm font-bold font-mono text-emerald-400">{status}</div>
-                {maxQTime && (
-                  <div className="text-[10px] text-slate-500 font-mono">
-                    MAX-Q DETECTED: <span className="text-amber-400 font-semibold">{maxQTime}s</span> ({(maxQVal / 1000).toFixed(1)} kPa)
-                  </div>
-                )}
-              </div>
-
-              {/* Launch Action Controls */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setIsRunning(!isRunning)}
-                  className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                    isRunning 
-                      ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' 
-                      : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  }`}
-                >
-                  {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                  {isRunning ? 'HOLD' : 'LAUNCH'}
-                </button>
-                <button
-                  onClick={handleReset}
-                  aria-label="Reset Simulation"
-                  className="px-3.5 py-2.5 bg-slate-950 border border-slate-850 hover:border-cyan-500/50 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                </button>
+              {/* Stage timing details */}
+              <div className="pt-4 border-t border-slate-850 text-xs font-mono text-slate-500 space-y-1 mt-4">
+                <div>VEHICLE SPEC SHEET:</div>
+                <div>• Initial Mass: {(rocket.totalMass / 1000).toLocaleString()} t</div>
+                <div>• Booster Thrust: {(rocket.thrust / 1000).toLocaleString()} kN</div>
+                {rocket.srbSeparationTime && <div>• SRB Sep: {rocket.srbSeparationTime}s</div>}
+                <div>• Stage 1 separation: {rocket.stage1Time}s</div>
               </div>
             </div>
 
-            {/* Stage timing details */}
-            <div className="pt-4 border-t border-slate-850 text-xs font-mono text-slate-500 space-y-1 mt-4">
-              <div>VEHICLE SPEC SHEET:</div>
-              <div>• Initial Mass: {(rocket.totalMass / 1000).toLocaleString()} t</div>
-              <div>• Booster Thrust: {(rocket.thrust / 1000).toLocaleString()} kN</div>
-              {rocket.srbSeparationTime && <div>• SRB Sep: {rocket.srbSeparationTime}s</div>}
-              <div>• Stage 1 separation: {rocket.stage1Time}s</div>
+            {/* Interactive flight simulation canvas */}
+            <div className="lg:col-span-2 relative bg-slate-950 border border-slate-900 rounded-2xl overflow-hidden h-[380px] flex items-center justify-center">
+              <canvas
+                ref={canvasRef}
+                width={400}
+                height={380}
+                className="w-full h-full max-w-full block"
+              />
+              {simTime > 0 && (
+                <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-cyan-400 pointer-events-none">
+                  MET: {simTime} s
+                </div>
+              )}
+            </div>
+
+            {/* Real-time Telemetry values grid */}
+            <div className="space-y-4 flex flex-col justify-between">
+              {[
+                { label: 'Speed', val: `${(velocity * 3.6).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h`, icon: <Navigation className="w-3.5 h-3.5 text-cyan-400" /> },
+                { label: 'Altitude', val: `${(altitude / 1000).toFixed(2)} km`, icon: <Activity className="w-3.5 h-3.5 text-indigo-400" /> },
+                { label: 'Mass', val: `${Math.round(mass / 1000).toLocaleString()} t`, icon: <Wind className="w-3.5 h-3.5 text-amber-500" /> },
+                { label: 'G-Force', val: `${gForce.toFixed(2)} G`, icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-mono text-slate-500 uppercase block tracking-wider">{item.label}</span>
+                    <span className="text-xl font-bold font-mono text-slate-100 tracking-tight mt-1 block">
+                      {item.val}
+                    </span>
+                  </div>
+                  <div className="p-2 bg-slate-950/50 rounded-lg border border-slate-850">
+                    {item.icon}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
+        ) : (
+          <div className="space-y-4 font-sans">
+            {launchesLoading ? (
+              <div className="flex flex-col items-center justify-center py-20 text-slate-400">
+                <Loader2 className="w-10 h-10 animate-spin text-cyan-500 mb-3" />
+                <p className="text-sm font-semibold">Retrieving global launch calendar...</p>
+              </div>
+            ) : launchesError ? (
+              <div className="flex flex-col items-center justify-center py-16 text-slate-400 text-center">
+                <AlertTriangle className="w-10 h-10 text-rose-500 mb-3" />
+                <p className="text-sm font-semibold text-rose-400">Launch Feed Offline</p>
+                <p className="text-xs mt-1 max-w-md">{launchesError}. Please verify your network connection and try again.</p>
+              </div>
+            ) : launches.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {launches.map((launch) => (
+                  <div
+                    key={launch.id}
+                    className="relative overflow-hidden rounded-2xl border border-slate-850 bg-slate-900/40 p-5 hover:border-slate-750 transition-all flex flex-col justify-between min-h-[220px]"
+                  >
+                    <div className="absolute top-0 right-0 h-16 w-16 bg-gradient-to-br from-cyan-500/5 to-transparent rounded-full blur-xl pointer-events-none" />
+                    
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider block">
+                          {launch.provider?.name || 'Unknown Provider'}
+                        </span>
+                        <LaunchCountdown t0={launch.t0} />
+                      </div>
+                      
+                      <div>
+                        <h4 className="text-base font-bold text-slate-100 leading-snug line-clamp-1">
+                          {launch.name}
+                        </h4>
+                        <span className="text-xs text-slate-400 font-mono block mt-0.5">
+                          🚀 {launch.vehicle?.name || 'Unconfirmed Rocket'}
+                        </span>
+                      </div>
+                      
+                      <p className="text-xs text-slate-400 leading-relaxed min-h-[50px] line-clamp-3">
+                        {launch.launch_description || 'No detailed mission description available.'}
+                      </p>
+                    </div>
 
-          {/* Interactive flight simulation canvas */}
-          <div className="lg:col-span-2 relative bg-slate-950 border border-slate-900 rounded-2xl overflow-hidden h-[380px] flex items-center justify-center">
-            <canvas
-              ref={canvasRef}
-              width={400}
-              height={380}
-              className="w-full h-full max-w-full block"
-            />
-            {simTime > 0 && (
-              <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-cyan-400 pointer-events-none">
-                MET: {simTime} s
+                    <div className="mt-4 pt-3 border-t border-slate-850 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                      <div className="truncate pr-2">
+                        📍 {launch.pad?.location?.name || 'Launch Complex'}
+                      </div>
+                      {launch.slug && (
+                        <a
+                          href={`https://rocketlaunch.live/launch/${launch.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-cyan-500 hover:text-cyan-400 font-bold flex-shrink-0"
+                        >
+                          Details →
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-slate-500 text-sm font-mono">
+                No upcoming launches scheduled in current feed.
               </div>
             )}
           </div>
-
-          {/* Real-time Telemetry values grid */}
-          <div className="space-y-4 flex flex-col justify-between">
-            {[
-              { label: 'Speed', val: `${(velocity * 3.6).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h`, icon: <Navigation className="w-3.5 h-3.5 text-cyan-400" /> },
-              { label: 'Altitude', val: `${(altitude / 1000).toFixed(2)} km`, icon: <Activity className="w-3.5 h-3.5 text-indigo-400" /> },
-              { label: 'Mass', val: `${Math.round(mass / 1000).toLocaleString()} t`, icon: <Wind className="w-3.5 h-3.5 text-amber-500" /> },
-              { label: 'G-Force', val: `${gForce.toFixed(2)} G`, icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> }
-            ].map((item, idx) => (
-              <div key={idx} className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-mono text-slate-500 uppercase block tracking-wider">{item.label}</span>
-                  <span className="text-xl font-bold font-mono text-slate-100 tracking-tight mt-1 block">
-                    {item.val}
-                  </span>
-                </div>
-                <div className="p-2 bg-slate-950/50 rounded-lg border border-slate-850">
-                  {item.icon}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        )}
 
         {/* Flight telemetry curves (Altitude/Velocity vs Time) */}
-        {telemetry.length > 0 && (
+        {activeTab === 'physics' && telemetry.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Altitude Profile SVG Chart */}
             <div className="bg-slate-900/40 border border-slate-850 p-4 rounded-xl space-y-2">

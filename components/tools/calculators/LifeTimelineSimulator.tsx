@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { differenceInDays, differenceInWeeks, differenceInYears } from 'date-fns';
-import { Clock, HelpCircle, Heart, ShieldAlert } from 'lucide-react';
+import { Clock, HelpCircle, Heart, ShieldAlert, Loader2 } from 'lucide-react';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
 import { trackCalculate, trackToolView } from '@/lib/analytics';
@@ -34,6 +34,141 @@ export default function LifeTimelineSimulator() {
   const [workHours, setWorkHours] = useState<number>(8);   // hours per day
   const [screenHours, setScreenHours] = useState<number>(5); // hours per day
 
+  // REST Countries + World Bank states
+  const [countries, setCountries] = useState<Record<string, { name: string; cca2: string; flag: string }>>({
+    IN: { name: 'India', cca2: 'IN', flag: '🇮🇳' },
+    US: { name: 'United States', cca2: 'US', flag: '🇺🇸' },
+    GB: { name: 'United Kingdom', cca2: 'GB', flag: '🇬🇧' },
+    DE: { name: 'Germany', cca2: 'DE', flag: '🇩🇪' },
+    JP: { name: 'Japan', cca2: 'JP', flag: '🇯🇵' },
+    CN: { name: 'China', cca2: 'CN', flag: '🇨🇳' },
+    CA: { name: 'Canada', cca2: 'CA', flag: '🇨🇦' },
+    AU: { name: 'Australia', cca2: 'AU', flag: '🇦🇺' },
+    FR: { name: 'France', cca2: 'FR', flag: '🇫🇷' },
+  });
+  const [lifeExpectancyData, setLifeExpectancyData] = useState<Record<string, { name: string; male: number; female: number }>>(LIFE_EXPECTANCY_DATA);
+  const [searchQuery, setSearchQuery] = useState<string>('India');
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  const [isLoadingStats, setIsLoadingStats] = useState<boolean>(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Sync searchQuery when countryCode / countries loads
+  useEffect(() => {
+    if (countries[countryCode]) {
+      setTimeout(() => {
+        setSearchQuery(countries[countryCode].name);
+      }, 0);
+    }
+  }, [countryCode, countries]);
+
+  // Fetch full countries list from cache or REST Countries
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const cache = localStorage.getItem('tv_rest_countries');
+        if (cache) {
+          const list = JSON.parse(cache);
+          const parsed: Record<string, { name: string; cca2: string; flag: string }> = {};
+          Object.keys(list).forEach((k) => {
+            const item = list[k];
+            parsed[item.cca2] = {
+              name: item.name,
+              cca2: item.cca2,
+              flag: item.flag || '🌍',
+            };
+          });
+          setCountries((prev) => ({ ...prev, ...parsed }));
+          return;
+        }
+
+        const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,flags');
+        if (!res.ok) throw new Error('API failed');
+        const data = await res.json();
+
+        const parsed: Record<string, { name: string; cca2: string; flag: string }> = {};
+        data.forEach((item: any) => {
+          const name = item.name.common;
+          const cca2 = item.cca2;
+          if (!name || !cca2) return;
+          parsed[cca2] = {
+            name,
+            cca2,
+            flag: item.flags?.png || item.flags?.svg || '🌍',
+          };
+        });
+
+        setCountries((prev) => ({ ...prev, ...parsed }));
+      } catch (err) {
+        console.warn('Failed to load REST Countries. Operating with presets.', err);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  // Fetch World Bank indicators when countryCode changes
+  const loadWorldBankLifeExpectancy = async (cca2: string) => {
+    if (lifeExpectancyData[cca2] && lifeExpectancyData[cca2].male !== 68.7 && lifeExpectancyData[cca2].male !== 70.8) {
+      // Already fetched custom values, skip
+      return;
+    }
+    setIsLoadingStats(true);
+    try {
+      const fetchIndicator = async (code: string) => {
+        const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${code}?format=json&date=2018:2024`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) return null;
+        const record = data[1].find((r: any) => r.value !== null);
+        return record ? record.value : null;
+      };
+
+      const [maleLE, femaleLE] = await Promise.all([
+        fetchIndicator('SP.DYN.LE00.MA.IN'), // Male life expectancy
+        fetchIndicator('SP.DYN.LE00.FE.IN'), // Female life expectancy
+      ]);
+
+      if (maleLE || femaleLE) {
+        const countryName = countries[cca2]?.name || cca2;
+        const updatedMale = maleLE ? Number(maleLE) : (lifeExpectancyData[cca2]?.male || 70.8);
+        const updatedFemale = femaleLE ? Number(femaleLE) : (lifeExpectancyData[cca2]?.female || 76.0);
+        
+        setLifeExpectancyData((prev) => ({
+          ...prev,
+          [cca2]: {
+            name: countryName,
+            male: parseFloat(updatedMale.toFixed(1)),
+            female: parseFloat(updatedFemale.toFixed(1)),
+          }
+        }));
+      }
+    } catch (e) {
+      console.warn('World Bank life expectancy fetch failed for', cca2, e);
+    } finally {
+      setIsLoadingStats(false);
+    }
+  };
+
+  useEffect(() => {
+    if (countryCode && countryCode !== 'GLOBAL') {
+      setTimeout(() => {
+        loadWorldBankLifeExpectancy(countryCode);
+      }, 0);
+    }
+  }, [countryCode, countries]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsMounted(true);
@@ -54,8 +189,8 @@ export default function LifeTimelineSimulator() {
     const weeksLived = differenceInWeeks(today, dob);
     const yearsLived = differenceInYears(today, dob);
 
-    // Get life expectancy
-    const countryData = LIFE_EXPECTANCY_DATA[countryCode] || LIFE_EXPECTANCY_DATA.GLOBAL;
+    // Get life expectancy from state
+    const countryData = lifeExpectancyData[countryCode] || lifeExpectancyData.GLOBAL;
     let expectedYears = countryData.female;
     if (gender === 'male') {
       expectedYears = countryData.male;
@@ -102,7 +237,7 @@ export default function LifeTimelineSimulator() {
       remainingSleepHours,
       remainingScreenHours,
     };
-  }, [dobString, gender, countryCode, sleepHours, workHours, screenHours]);
+  }, [dobString, gender, countryCode, sleepHours, workHours, screenHours, lifeExpectancyData]);
 
   const handleCalculate = () => {
     trackCalculate('life-timeline-simulator', {
@@ -200,26 +335,90 @@ export default function LifeTimelineSimulator() {
             </div>
           </div>
 
-          {/* Country Selection */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="country">
+          {/* Country Searchable Dropdown */}
+          <div className="relative" ref={dropdownRef}>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="country-search">
               Country of Residence
             </label>
-            <select
-              id="country"
-              value={countryCode}
-              onChange={(e) => {
-                setCountryCode(e.target.value);
-                handleCalculate();
-              }}
-              className="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
-            >
-              {Object.entries(LIFE_EXPECTANCY_DATA).map(([code, data]) => (
-                <option key={code} value={code}>
-                  {data.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <input
+                id="country-search"
+                type="text"
+                placeholder="Search country..."
+                value={searchQuery}
+                onFocus={() => {
+                  setShowDropdown(true);
+                  setSearchQuery('');
+                }}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full text-sm border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
+              />
+              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 flex items-center justify-center">
+                {isLoadingStats ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-indigo-500" />
+                ) : (
+                  <span className="text-base leading-none">
+                    {countries[countryCode]?.flag?.startsWith('http') ? '🌍' : (countries[countryCode]?.flag || '🌍')}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDropdown(!showDropdown)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-500 hover:text-indigo-400"
+              >
+                {showDropdown ? 'Close' : 'Select'}
+              </button>
+            </div>
+
+            {isLoadingStats ? (
+              <span className="flex items-center gap-1 text-[10px] text-indigo-500 mt-1 font-mono">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Querying World Bank demographics...
+              </span>
+            ) : countryCode !== 'GLOBAL' && lifeExpectancyData[countryCode] ? (
+              <span className="flex items-center gap-1 text-[10px] text-emerald-500 mt-1 font-mono">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                World Bank active (LE: Male {lifeExpectancyData[countryCode].male} / Female {lifeExpectancyData[countryCode].female})
+              </span>
+            ) : null}
+
+            {showDropdown && (
+              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-800 dark:bg-slate-950">
+                {Object.keys(countries)
+                  .filter((code) => {
+                    const c = countries[code];
+                    return c.name.toLowerCase().includes(searchQuery.toLowerCase());
+                  })
+                  .map((code) => {
+                    const c = countries[code];
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => {
+                          setCountryCode(code);
+                          setSearchQuery(c.name);
+                          setShowDropdown(false);
+                          handleCalculate();
+                        }}
+                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors ${
+                          countryCode === code ? 'bg-indigo-50/50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-350'
+                        }`}
+                      >
+                        <span className="flex-shrink-0 w-4 text-center">
+                          {c.flag.startsWith('http') ? (
+                            <img src={c.flag} alt={c.name} className="w-4 h-3 object-cover rounded-sm inline-block" />
+                          ) : (
+                            c.flag
+                          )}
+                        </span>
+                        <span>{c.name}</span>
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
           </div>
 
           {/* Daily Time Allocations */}

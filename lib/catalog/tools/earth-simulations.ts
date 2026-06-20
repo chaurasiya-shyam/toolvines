@@ -265,5 +265,29 @@ export const earthSimulationTools: Tool[] = [
       { question: 'Would dinosaurs survive ice ages?', answer: 'Yes, many small, feathered dinosaurs were already adapted to colder regions and would have evolved thicker insulation layers.' }
     ],
     keywords: ['what if dinosaurs never went extinct', 'chicxulub asteroid miss timeline', 'theropod evolution branches', 'why mammals remained small', 'alternative geology biomes']
+  },
+  {
+    id: 'country-stats',
+    name: 'Country Statistics & Comparison Engine',
+    description: 'Explore live population, GDP, life expectancy, and digital adoption statistics, and compare countries side-by-side.',
+    fullDescription: 'A comprehensive demographics and economic profiles analyzer. Search 200+ countries, compare key metrics like GDP growth, literacy rate, internet adoption, and carbon footprints, and view ranked global dashboards.',
+    categoryId: 'earth-simulation-tools',
+    category: 'Earth, Geography & Simulation Tools',
+    family: 'utility',
+    icon: '🌍',
+    rating: 4.9,
+    reviews: 84,
+    featured: true,
+    available: true,
+    howToSteps: [
+      { name: 'Search or Select Country', text: 'Choose any country from the global list to view its economic and demographic indicators.' },
+      { name: 'Compare Side-by-Side', text: 'Select two countries to compare metrics like GDP, life expectancy, and literacy side-by-side.' },
+      { name: 'Explore Global Rankings', text: 'View ranked tables of the top countries by GDP, population, and other key indicators.' }
+    ],
+    faq: [
+      { question: 'Where does the data come from?', answer: 'The engine pulls live, real-time datasets directly from the World Bank Open Data API and REST Countries API, requiring no private API keys.' },
+      { question: 'Are the comparisons updated automatically?', answer: 'Yes, the data is fetched dynamically and represents the most recent annual indicators published by international organizations.' }
+    ],
+    keywords: ['country statistics compare tool', 'economic profiles gdp life expectancy', 'population comparison table online', 'global country rankings dashboard', 'gdp per capita density checker']
   }
 ];

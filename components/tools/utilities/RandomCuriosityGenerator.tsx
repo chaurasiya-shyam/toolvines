@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Calendar, Shuffle, ArrowRight, Info } from 'lucide-react';
+import { Sparkles, Calendar, Shuffle, ArrowRight, Info, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { trackCalculate, trackToolView } from '@/lib/analytics';
 
@@ -93,6 +93,12 @@ export default function RandomCuriosityGenerator() {
   const [currentFact, setCurrentFact] = useState<Fact | null>(null);
   const [animationKey, setAnimationKey] = useState(0);
 
+  // Live Useless Facts state
+  const [isLiveMode, setIsLiveMode] = useState(false);
+  const [liveFactText, setLiveFactText] = useState<string>('');
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+
   // Deterministic daily index based on date
   const dailyFact = useMemo(() => {
     if (typeof window === 'undefined') return FACTS[0];
@@ -110,7 +116,35 @@ export default function RandomCuriosityGenerator() {
     return () => clearTimeout(timer);
   }, [dailyFact]);
 
+  const fetchLiveFact = async () => {
+    setLiveLoading(true);
+    setLiveError(null);
+    try {
+      const res = await fetch('https://uselessfacts.jsph.pl/api/v2/facts/random?language=en');
+      if (!res.ok) throw new Error('API returned error status');
+      const data = await res.json();
+      if (data && data.text) {
+        setLiveFactText(data.text);
+      } else {
+        throw new Error('Fact text field empty');
+      }
+    } catch (err: any) {
+      setLiveError(err.message || 'Failed to connect to Useless Facts API');
+      setLiveFactText('Useless Facts API is currently unavailable. Operating in internal catalog mode.');
+    } finally {
+      setLiveLoading(false);
+      setAnimationKey((prev) => prev + 1);
+    }
+  };
+
   const handleGenerateRandom = () => {
+    if (isLiveMode) {
+      fetchLiveFact();
+      return;
+    }
+
+    setIsLiveMode(false);
+    setDailyMode(false);
     let nextFact = currentFact;
     // Ensure we pick a different fact
     while (nextFact?.id === currentFact?.id) {
@@ -118,7 +152,6 @@ export default function RandomCuriosityGenerator() {
       nextFact = FACTS[randomIndex];
     }
     
-    setDailyMode(false);
     setCurrentFact(nextFact);
     setAnimationKey((prev) => prev + 1);
 
@@ -129,6 +162,7 @@ export default function RandomCuriosityGenerator() {
   };
 
   const handleToggleDaily = () => {
+    setIsLiveMode(false);
     setDailyMode(true);
     setCurrentFact(dailyFact);
     setAnimationKey((prev) => prev + 1);
@@ -139,6 +173,16 @@ export default function RandomCuriosityGenerator() {
     });
   };
 
+  const handleToggleLive = () => {
+    setIsLiveMode(true);
+    setDailyMode(false);
+    fetchLiveFact();
+    
+    trackCalculate('random-curiosity-generator', {
+      mode: 'live',
+    });
+  };
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Mode Controls */}
@@ -146,20 +190,29 @@ export default function RandomCuriosityGenerator() {
         <button
           onClick={handleToggleDaily}
           className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-            dailyMode ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+            dailyMode && !isLiveMode ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           <Calendar className="h-3.5 w-3.5" />
-          <span>Today&apos;s Curiosity</span>
+          <span>Today&apos;s Fact</span>
         </button>
         <button
           onClick={handleGenerateRandom}
           className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-            !dailyMode ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+            !dailyMode && !isLiveMode ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           <Shuffle className="h-3.5 w-3.5" />
-          <span>Shuffle Random Fact</span>
+          <span>Random Fact</span>
+        </button>
+        <button
+          onClick={handleToggleLive}
+          className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            isLiveMode ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>Global Live Fact</span>
         </button>
       </div>
 
@@ -169,7 +222,7 @@ export default function RandomCuriosityGenerator() {
         <div className="absolute top-0 right-0 h-32 w-32 bg-gradient-to-br from-indigo-500/10 to-violet-500/10 rounded-full blur-2xl pointer-events-none" />
 
         <AnimatePresence mode="wait">
-          {isMounted && currentFact && (
+          {isMounted && (
             <motion.div
               key={animationKey}
               initial={{ opacity: 0, y: 10 }}
@@ -178,42 +231,93 @@ export default function RandomCuriosityGenerator() {
               transition={{ duration: 0.3 }}
               className="space-y-4 flex-grow flex flex-col justify-between"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block font-sans">
-                    {currentFact.category} Fact
-                  </span>
-                  {dailyMode && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-400">
-                      <Sparkles className="h-2.5 w-2.5" />
-                      Deterministic Daily Fact
+              {isLiveMode ? (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block font-sans">
+                      Live Global Trivia
                     </span>
-                  )}
-                </div>
-
-                <p className="mt-4 text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed font-sans">
-                  &ldquo;{currentFact.text}&rdquo;
-                </p>
-              </div>
-
-              {currentFact.toolId && currentFact.toolName && (
-                <div className="mt-6 border-t border-slate-100 dark:border-slate-800 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl">
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                      Calculate This Yourself
-                    </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                      Simulate these calculations with your custom values.
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Live API Connected
                     </span>
                   </div>
-                  <Link
-                    href={`/tools/${currentFact.toolId}`}
-                    className="tv-btn-primary"
-                  >
-                    <span>Try {currentFact.toolName}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+
+                  {liveLoading ? (
+                    <div className="flex flex-col items-center justify-center py-10 text-slate-400">
+                      <Loader2 className="w-6 h-6 animate-spin text-indigo-500 mb-2" />
+                      <p className="text-xs font-mono">Fetching live trivia...</p>
+                    </div>
+                  ) : liveError ? (
+                    <p className="mt-4 text-base sm:text-lg font-medium text-rose-500 dark:text-rose-400 leading-relaxed font-sans">
+                      Error: {liveError}. Useless Facts API is currently unreachable.
+                    </p>
+                  ) : (
+                    <p className="mt-4 text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed font-sans">
+                      &ldquo;{liveFactText}&rdquo;
+                    </p>
+                  )}
+
+                  {!liveLoading && (
+                    <div className="mt-6 border-t border-slate-100 dark:border-slate-800 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl">
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                          Miscellaneous Facts
+                        </span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                          Pulled in real-time from public useless facts archives.
+                        </span>
+                      </div>
+                      <button
+                        onClick={fetchLiveFact}
+                        className="tv-btn-primary"
+                      >
+                        <span>Next Live Fact</span>
+                        <Shuffle className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
+              ) : (
+                currentFact && (
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block font-sans">
+                        {currentFact.category} Fact
+                      </span>
+                      {dailyMode && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-400">
+                          <Sparkles className="h-2.5 w-2.5" />
+                          Deterministic Daily Fact
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-4 text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed font-sans">
+                      &ldquo;{currentFact.text}&rdquo;
+                    </p>
+
+                    {currentFact.toolId && currentFact.toolName && (
+                      <div className="mt-6 border-t border-slate-100 dark:border-slate-800 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl">
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                            Calculate This Yourself
+                          </span>
+                          <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                            Simulate these calculations with your custom values.
+                          </span>
+                        </div>
+                        <Link
+                          href={`/tools/${currentFact.toolId}`}
+                          className="tv-btn-primary"
+                        >
+                          <span>Try {currentFact.toolName}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                )
               )}
             </motion.div>
           )}

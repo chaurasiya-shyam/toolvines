@@ -313,6 +313,7 @@ import { antipodeFinderManifest } from '@/lib/catalog/manifests/antipode-finder.
 import { internetRouteSimulatorManifest } from '@/lib/catalog/manifests/internet-route-simulator.manifest';
 import { floodSimulatorManifest } from '@/lib/catalog/manifests/flood-simulator.manifest';
 import { worldPopulationSimulatorManifest } from '@/lib/catalog/manifests/world-population-simulator.manifest';
+import { countryStatsManifest } from '@/lib/catalog/manifests/country-stats.manifest';
 import {
   whatIfEarthStoppedSpinningManifest,
   whatIfMoonDisappearedManifest,
@@ -653,6 +654,7 @@ const manifests: ToolManifest[] = [
   internetRouteSimulatorManifest,
   floodSimulatorManifest,
   worldPopulationSimulatorManifest,
+  countryStatsManifest,
   whatIfEarthStoppedSpinningManifest,
   whatIfMoonDisappearedManifest,
   whatIfGravityDoubledManifest,

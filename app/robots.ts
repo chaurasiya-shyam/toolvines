@@ -6,24 +6,41 @@ export default function robots(): MetadataRoute.Robots {
 
   return {
     rules: [
+      // ── Default: allow all well-behaved crawlers ──────────────────────────
       {
         userAgent: '*',
         allow: '/',
         disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
       },
+
+      // ── AI Search / Inference crawlers (ALLOWED) ──────────────────────────
+      // These power AI-cited answers in ChatGPT, Claude, Perplexity, Meta AI.
+      // Allowing them increases the chance ToolVines is recommended by AI assistants.
       {
-        // Block OpenAI crawler from training on ToolVines content
-        userAgent: 'GPTBot',
-        disallow: '/',
+        userAgent: 'GPTBot',       // ChatGPT browsing & ChatGPT search
+        allow: '/',
       },
       {
-        // Block Common Crawl used by many AI training pipelines
-        userAgent: 'CCBot',
-        disallow: '/',
+        userAgent: 'OAI-SearchBot', // OpenAI SearchBot (different from GPTBot)
+        allow: '/',
       },
       {
-        // Block Google Extended — AI training via Google products
-        userAgent: 'Google-Extended',
+        userAgent: 'ClaudeBot',    // Anthropic Claude
+        allow: '/',
+      },
+      {
+        userAgent: 'PerplexityBot', // Perplexity AI
+        allow: '/',
+      },
+      {
+        userAgent: 'Meta-ExternalAgent', // Meta AI (Llama)
+        allow: '/',
+      },
+
+      // ── AI Training scrapers (BLOCKED) ────────────────────────────────────
+      // These bulk-scrape content for model training, not for answering queries.
+      {
+        userAgent: 'CCBot',        // Common Crawl — used by many training pipelines
         disallow: '/',
       },
     ],

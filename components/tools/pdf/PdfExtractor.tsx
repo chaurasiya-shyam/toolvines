@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, FileText, X, Key } from 'lucide-react';
+import { Download, FileText, X, Key, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -307,8 +307,20 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
               )}
 
               <div className="flex flex-wrap gap-3">
-                <ActionBtn onClick={extract} loading={loading} icon={<Download className="h-4 w-4" />}>Extract Pages</ActionBtn>
-                <ActionBtn variant="ghost" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setSelectedPages(new Set()); setStatus(null); setExtractedBlob(null); setRequiresPassword(false); setPdfPassword(''); }} icon={<X className="h-4 w-4" />}>New File</ActionBtn>
+                <ActionBtn
+                  onClick={extract}
+                  loading={loading}
+                  icon={<Download className="h-4 w-4" />}
+                >
+                  {extractedBlob ? 'Re-extract Pages' : 'Extract Pages'}
+                </ActionBtn>
+                <ActionBtn
+                  variant="ghost"
+                  onClick={() => { setFile(null); setPageCount(0); setRanges(''); setSelectedPages(new Set()); setStatus(null); setExtractedBlob(null); setRequiresPassword(false); setPdfPassword(''); }}
+                  icon={<RotateCcw className="h-4 w-4" />}
+                >
+                  Start Over
+                </ActionBtn>
               </div>
             </>
           )}
@@ -323,12 +335,22 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                   <h4 className="text-sm font-semibold text-emerald-900">✅ Pages Extracted Successfully</h4>
                   <p className="text-xs text-slate-600 mt-0.5">Preview below. Change page range and re-extract, or load a new file.</p>
                 </div>
-                <ActionBtn
-                  onClick={() => triggerDownload(extractedBlob, sanitizeDownloadFilename(outputName, 'extracted-pages.pdf'))}
-                  icon={<Download className="h-4 w-4" />}
-                >
-                  Download PDF
-                </ActionBtn>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <ActionBtn
+                    onClick={() => triggerDownload(extractedBlob, sanitizeDownloadFilename(outputName, 'extracted-pages.pdf'))}
+                    icon={<Download className="h-4 w-4" />}
+                  >
+                    Download PDF
+                  </ActionBtn>
+                  <ActionBtn
+                    variant="ghost"
+                    onClick={extract}
+                    loading={loading}
+                    icon={<Download className="h-4 w-4" />}
+                  >
+                    Re-extract
+                  </ActionBtn>
+                </div>
               </div>
               <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
                 <PdfViewer file={extractedBlob} filename={outputName} />

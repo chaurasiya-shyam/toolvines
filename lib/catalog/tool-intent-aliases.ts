@@ -574,11 +574,28 @@ function generateRequiredSeoAliases(): ToolIntentAlias[] {
   ];
 }
 
+function generateCountryAliases(): ToolIntentAlias[] {
+  const list: ToolIntentAlias[] = [];
+  const countries = ['india', 'china', 'united-states', 'indonesia', 'brazil', 'russia', 'japan', 'germany', 'united-kingdom', 'france'];
+  for (const c of countries) {
+    const titleCase = c.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    list.push({
+      slug: `${c}-country-statistics`,
+      canonicalToolId: 'country-stats',
+      title: `${titleCase} Statistics, GDP, Population & Life Expectancy`,
+      description: `View ${titleCase} live population census, GDP growth rate, literacy rate, internet users, and climate emissions.`,
+      query: { country: titleCase }
+    });
+  }
+  return list;
+}
+
 export const toolIntentAliases: ToolIntentAlias[] = [
   ...staticAliases,
   ...generateLandAliases(),
   ...generateFinanceAliases(),
   ...generateRequiredSeoAliases(),
+  ...generateCountryAliases(),
 ];
 
 const aliasMap = new Map(toolIntentAliases.map((alias) => [alias.slug, alias]));
