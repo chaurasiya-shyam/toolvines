@@ -29,15 +29,17 @@ export function getWorkflowConfigFromSearchParams(
   tool: Tool,
   searchParams?: Record<string, QueryValue>
 ): ToolAssistantSuggestion | null {
-  if (!searchParams || tool.family !== 'image') {
+  if (!searchParams) {
     return null;
   }
+
+  const isImage = tool.family === 'image';
 
   const targetRaw = readString(searchParams.target)?.toLowerCase() ?? '';
   const targetMatch = targetRaw.match(/^(\d{1,4})kb$/);
 
-  const formatParam = readString(searchParams.format)?.toLowerCase();
-  const universalFormat = formatParam === 'jpg' || formatParam === 'jpeg'
+  const formatParam = (readString(searchParams.format) || readString(searchParams.to))?.toLowerCase();
+  const universalFormat = isImage && (formatParam === 'jpg' || formatParam === 'jpeg'
     ? 'jpeg'
     : formatParam === 'png'
       ? 'png'
@@ -49,22 +51,35 @@ export function getWorkflowConfigFromSearchParams(
             ? 'bmp'
             : formatParam === 'tif' || formatParam === 'tiff'
               ? 'tiff'
-        : undefined;
+        : undefined);
 
   const format = universalFormat === 'jpeg' || universalFormat === 'png' || universalFormat === 'webp'
     ? universalFormat
     : undefined;
 
   const workflowConfig: ToolAssistantSuggestion = {
-    width: parseNumber(searchParams.width),
-    height: parseNumber(searchParams.height),
-    quality: parseNumber(searchParams.quality),
-    maxKb: targetMatch ? Number(targetMatch[1]) : parseNumber(searchParams.maxkb),
+    width: isImage ? parseNumber(searchParams.width) : undefined,
+    height: isImage ? parseNumber(searchParams.height) : undefined,
+    quality: isImage ? parseNumber(searchParams.quality) : undefined,
+    maxKb: isImage ? (targetMatch ? Number(targetMatch[1]) : parseNumber(searchParams.maxkb)) : undefined,
     format,
-    universalFormat,
+    universalFormat: universalFormat || undefined,
+    country: readString(searchParams.country),
+    to: isImage ? readString(searchParams.to) : undefined,
+    from: isImage ? readString(searchParams.from) : undefined,
   };
 
-  if (!workflowConfig.width && !workflowConfig.height && !workflowConfig.quality && !workflowConfig.maxKb && !workflowConfig.format) {
+  const hasAnyConfig =
+    workflowConfig.width !== undefined ||
+    workflowConfig.height !== undefined ||
+    workflowConfig.quality !== undefined ||
+    workflowConfig.maxKb !== undefined ||
+    workflowConfig.format !== undefined ||
+    workflowConfig.country !== undefined ||
+    workflowConfig.to !== undefined ||
+    workflowConfig.from !== undefined;
+
+  if (!hasAnyConfig) {
     return null;
   }
 

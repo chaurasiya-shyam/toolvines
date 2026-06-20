@@ -161,7 +161,7 @@ export function Footer() {
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-sm font-medium text-slate-900">
-                © 2026 ToolVines. All rights reserved.
+                © {isMounted ? new Date().getFullYear() : 2026} ToolVines. All rights reserved.
               </p>
 
               <p className="mt-1 text-sm text-slate-600">
@@ -170,7 +170,7 @@ export function Footer() {
             </div>
 
             <div className="flex flex-col items-start gap-3 text-sm md:items-end">
-              <div className="flex flex-wrap gap-4 text-slate-600">
+              <div className="flex flex-wrap gap-4 text-slate-600 items-center">
                 <Link
                   href={getAbsoluteUrl('/privacy', undefined, isMounted)}
                   className="transition-colors hover:text-indigo-600"
@@ -186,6 +186,13 @@ export function Footer() {
                 </Link>
 
                 <Link
+                  href={getAbsoluteUrl('/disclaimer', undefined, isMounted)}
+                  className="transition-colors hover:text-indigo-600"
+                >
+                  Disclaimer
+                </Link>
+
+                <Link
                   href={getAbsoluteUrl('/about', undefined, isMounted)}
                   className="transition-colors hover:text-indigo-600"
                 >
@@ -197,6 +204,13 @@ export function Footer() {
                   className="transition-colors hover:text-indigo-600"
                 >
                   Contact Us
+                </Link>
+
+                <Link
+                  href={getAbsoluteUrl('/disclaimer#cookie-preferences', undefined, isMounted)}
+                  className="text-slate-600 transition-colors hover:text-indigo-600 text-sm font-normal"
+                >
+                  Cookie Preferences
                 </Link>
               </div>
 

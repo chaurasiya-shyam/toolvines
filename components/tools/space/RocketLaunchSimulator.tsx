@@ -1,7 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Play, Pause, RotateCcw, AlertTriangle, Activity, Navigation, Wind, Loader2 } from 'lucide-react';
+import { Play, Pause, RotateCcw, AlertTriangle, Activity, Navigation, Wind, Loader2, WifiOff } from 'lucide-react';
+import {
+  readCache, writeCache, readExpiredCache,
+  TV_CACHE_KEYS, TV_CACHE_TTL, getInfraErrorMsg, getStaleCacheMsg
+} from '@/lib/apiCache';
 
 interface RocketConfig {
   name: string;
@@ -131,6 +135,7 @@ export default function RocketLaunchSimulator() {
   const [launches, setLaunches] = useState<any[]>([]);
   const [launchesLoading, setLaunchesLoading] = useState<boolean>(false);
   const [launchesError, setLaunchesError] = useState<string | null>(null);
+  const [launchesStaleMsg, setLaunchesStaleMsg] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
@@ -138,36 +143,53 @@ export default function RocketLaunchSimulator() {
 
   const rocket = ROCKETS[selectedRocketId];
 
-  // Fetch upcoming launches
+  // Fetch upcoming launches — 6h cache
   useEffect(() => {
     let active = true;
     const fetchUpcomingLaunches = async () => {
       setLaunchesLoading(true);
       setLaunchesError(null);
+      setLaunchesStaleMsg(null);
+
+      // 1. Check fresh cache
+      const cached = readCache<any[]>(TV_CACHE_KEYS.ROCKET_LAUNCHES, TV_CACHE_TTL.ROCKET_LAUNCHES);
+      if (cached && cached.length > 0) {
+        if (active) setLaunches(cached);
+        if (active) setLaunchesLoading(false);
+        return;
+      }
+
       try {
         const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
         if (!res.ok) throw new Error(`HTTP error ${res.status}`);
         const data = await res.json();
-        if (active && data && Array.isArray(data.launches)) {
-          setLaunches(data.launches);
-        } else if (active) {
-          throw new Error('Invalid response format');
-        }
+        if (!data || !Array.isArray(data.launches)) throw new Error('Invalid response format');
+
+        // Write to cache
+        writeCache(TV_CACHE_KEYS.ROCKET_LAUNCHES, data.launches);
+
+        if (active) setLaunches(data.launches);
       } catch (err: any) {
-        if (active) {
-          setLaunchesError(err.message || 'Failed to fetch upcoming launches');
+        console.warn('[RocketLaunches] API failed:', err);
+
+        // 2. Try stale cache
+        const stale = readExpiredCache<any[]>(TV_CACHE_KEYS.ROCKET_LAUNCHES);
+        if (stale && stale.length > 0) {
+          const staleMeta = localStorage.getItem(TV_CACHE_KEYS.ROCKET_LAUNCHES);
+          const staleTs = staleMeta ? JSON.parse(staleMeta)?.timestamp : null;
+          if (active) setLaunches(stale);
+          if (active && staleTs) setLaunchesStaleMsg(getStaleCacheMsg(staleTs));
+        } else {
+          // 3. No cache — generic infra error
+          if (active) setLaunchesError(getInfraErrorMsg('Rocket Launch Schedule'));
         }
       } finally {
-        if (active) {
-          setLaunchesLoading(false);
-        }
+        if (active) setLaunchesLoading(false);
       }
     };
 
     fetchUpcomingLaunches();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   // Reset physics state
@@ -611,13 +633,19 @@ export default function RocketLaunchSimulator() {
                 <p className="text-sm font-semibold">Retrieving global launch calendar...</p>
               </div>
             ) : launchesError ? (
-              <div className="flex flex-col items-center justify-center py-16 text-slate-400 text-center">
-                <AlertTriangle className="w-10 h-10 text-rose-500 mb-3" />
-                <p className="text-sm font-semibold text-rose-400">Launch Feed Offline</p>
-                <p className="text-xs mt-1 max-w-md">{launchesError}. Please verify your network connection and try again.</p>
+              <div className="flex flex-col items-center justify-center py-16 text-slate-400 text-center px-6">
+                <WifiOff className="w-10 h-10 text-rose-500 mb-3" />
+                <p className="text-sm font-semibold text-rose-400">Launch Feed Unavailable</p>
+                <p className="text-xs mt-2 max-w-md leading-relaxed">{launchesError}</p>
               </div>
             ) : launches.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {launchesStaleMsg && (
+                  <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 px-4 py-2.5 bg-amber-950/30 border border-amber-500/20 rounded-xl text-amber-400 text-xs font-mono">
+                    <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+                    {launchesStaleMsg}
+                  </div>
+                )}
                 {launches.map((launch) => (
                   <div
                     key={launch.id}

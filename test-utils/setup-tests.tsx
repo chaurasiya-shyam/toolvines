@@ -210,3 +210,78 @@ vi.mock('@/lib/contexts/CurrencyContext', () => ({
     setCurrency: vi.fn(),
   }),
 }));
+
+// Mock HTMLCanvasElement.prototype.toDataURL for jsdom compatibility
+HTMLCanvasElement.prototype.toDataURL = vi.fn().mockReturnValue('data:image/png;base64,mock');
+
+// Mock HTMLAnchorElement.prototype.click to prevent jsdom navigation unimplemented errors
+if (typeof window !== 'undefined') {
+  HTMLAnchorElement.prototype.click = vi.fn();
+}
+
+// Mock global fetch to handle relative and external APIs cleanly in test environments
+const originalFetch = global.fetch;
+global.fetch = vi.fn().mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === 'string'
+    ? input
+    : input instanceof URL
+      ? input.toString()
+      : (input as any).url || '';
+
+  const createMockResponse = (body: string, responseInit?: ResponseInit) => {
+    if (typeof Response !== 'undefined') {
+      return new Response(body, responseInit);
+    }
+    return {
+      ok: (responseInit?.status || 200) >= 200 && (responseInit?.status || 200) < 300,
+      status: responseInit?.status || 200,
+      text: () => Promise.resolve(body),
+      json: () => Promise.resolve(JSON.parse(body)),
+      headers: new Headers(responseInit?.headers),
+    } as unknown as Response;
+  };
+
+  if (url.includes('/api/satellite-data')) {
+    return Promise.resolve(createMockResponse(''));
+  }
+
+  if (url.includes('/api/feedback')) {
+    return Promise.resolve(createMockResponse(JSON.stringify({ success: true }), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+  }
+
+  if (url.includes('api.nasa.gov')) {
+    return Promise.resolve(createMockResponse(JSON.stringify({
+      title: 'Mock Astronomy Picture of the Day',
+      url: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=800&auto=format&fit=crop&q=80',
+      explanation: 'This is a mock explanation for testing.',
+      media_type: 'image'
+    }), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+  }
+
+  if (url.includes('api.wheretheiss.at')) {
+    return Promise.resolve(createMockResponse(JSON.stringify({
+      latitude: 0,
+      longitude: 0,
+      altitude: 400,
+      velocity: 28000,
+      timestamp: Date.now() / 1000
+    }), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+  }
+
+  if (originalFetch) {
+    try {
+      return originalFetch(input, init);
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+
+  return Promise.reject(new TypeError(`Failed to parse URL from ${url}`));
+});
+

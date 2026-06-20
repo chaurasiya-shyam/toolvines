@@ -29,6 +29,7 @@ const featureIconMap = {
 export default function Home() {
   const dailyCuriosity = getDailyCuriosity();
   const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
+  const roundedToolCount = Math.floor(accessibleTools.length / 25) * 25;
   const popularTools = [...accessibleTools]
     .sort((a, b) => {
       if ((b.featured ? 1 : 0) !== (a.featured ? 1 : 0)) {
@@ -73,7 +74,7 @@ export default function Home() {
 
             <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div>
-                <p className="text-xl font-bold text-slate-900">{accessibleTools.length}+</p>
+                <p className="text-xl font-bold text-slate-900">{roundedToolCount}+</p>
                 <p className="text-xs text-slate-500">Ready tools</p>
               </div>
               <div>

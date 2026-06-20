@@ -2,7 +2,13 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { Loader2, Info, TrendingUp, TrendingDown } from 'lucide-react';
+import { Loader2, Info, TrendingUp, TrendingDown, AlertTriangle, WifiOff } from 'lucide-react';
+import { useToolState } from '@/hooks/useToolState';
+import { ShareMenu } from '@/components/tools/shared/ShareMenu';
+import {
+  readCache, writeCache, readExpiredCache,
+  TV_CACHE_KEYS, TV_CACHE_TTL, getInfraErrorMsg, getStaleCacheMsg
+} from '@/lib/apiCache';
 
 type TabType = 'cagr' | 'inflation' | 'compound';
 
@@ -30,48 +36,77 @@ const INFLATION_COUNTRIES = [
 ];
 
 export default function InterestInflationCalculators() {
-  const [activeTab, setActiveTab] = useState<TabType>('cagr');
+  const [toolState, updateToolState] = useToolState('finance-calculators', {
+    tab: 'cagr' as TabType,
+    cagrInitial: 100000,
+    cagrFinal: 250000,
+    cagrYears: 5,
+    inflationAmount: 10000,
+    inflationRate: 6.5,
+    inflationYears: 10,
+    inflationType: 'future' as 'future' | 'past',
+    selectedCountryCode: '',
+    compPrincipal: 50000,
+    compRate: 8,
+    compYears: 10,
+    compInterval: 4,
+    compMonthlyAdd: 2000,
+  });
 
-  // CAGR State
-  const [cagrInitial, setCagrInitial] = useState<number>(100000); // 1 Lakh
-  const [cagrFinal, setCagrFinal] = useState<number>(250000); // 2.5 Lakhs
-  const [cagrYears, setCagrYears] = useState<number>(5); // 5 years
+  const {
+    tab: activeTab,
+    cagrInitial,
+    cagrFinal,
+    cagrYears,
+    inflationAmount,
+    inflationRate,
+    inflationYears,
+    inflationType,
+    selectedCountryCode,
+    compPrincipal,
+    compRate,
+    compYears,
+    compInterval,
+    compMonthlyAdd,
+  } = toolState;
 
-  // Inflation State
-  const [inflationAmount, setInflationAmount] = useState<number>(10000); // 10k
-  const [inflationRate, setInflationRate] = useState<number>(6.5); // 6.5% inflation
-  const [inflationYears, setInflationYears] = useState<number>(10); // 10 years
-  const [inflationType, setInflationType] = useState<'future' | 'past'>('future');
-  const [selectedCountryCode, setSelectedCountryCode] = useState<string>('');
+  const setActiveTab = (tab: TabType) => updateToolState({ tab });
+  const setCagrInitial = (cagrInitial: number) => updateToolState({ cagrInitial });
+  const setCagrFinal = (cagrFinal: number) => updateToolState({ cagrFinal });
+  const setCagrYears = (cagrYears: number) => updateToolState({ cagrYears });
+  const setInflationAmount = (inflationAmount: number) => updateToolState({ inflationAmount });
+  const setInflationRate = (inflationRate: number) => updateToolState({ inflationRate });
+  const setInflationYears = (inflationYears: number) => updateToolState({ inflationYears });
+  const setInflationType = (inflationType: 'future' | 'past') => updateToolState({ inflationType });
+  const setSelectedCountryCode = (selectedCountryCode: string) => updateToolState({ selectedCountryCode });
+  const setCompPrincipal = (compPrincipal: number) => updateToolState({ compPrincipal });
+  const setCompRate = (compRate: number) => updateToolState({ compRate });
+  const setCompYears = (compYears: number) => updateToolState({ compYears });
+  const setCompInterval = (compInterval: number) => updateToolState({ compInterval });
+  const setCompMonthlyAdd = (compMonthlyAdd: number) => updateToolState({ compMonthlyAdd });
+
+  // Separate non-query states
   const [historicalInflation, setHistoricalInflation] = useState<{ year: number; rate: number }[]>([]);
   const [isLoadingInflation, setIsLoadingInflation] = useState<boolean>(false);
   const [inflationError, setInflationError] = useState<string | null>(null);
+  const [inflationStaleMsg, setInflationStaleMsg] = useState<string | null>(null);
 
-  // Compound Interest State
-  const [compPrincipal, setCompPrincipal] = useState<number>(50000); // 50k
-  const [compRate, setCompRate] = useState<number>(8); // 8% returns
-  const [compYears, setCompYears] = useState<number>(10); // 10 years
-  const [compInterval, setCompInterval] = useState<number>(4); // Quarterly compound
-  const [compMonthlyAdd, setCompMonthlyAdd] = useState<number>(2000); // 2k monthly top-up
-
-  // Hook query parameters if custom intents are parsed
+  // Hook legacy query parameters if custom intents are parsed
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const query = new URLSearchParams(window.location.search);
     const qTool = query.get('tool');
     const qComp = query.get('compounding');
-    setTimeout(() => {
-      if (qTool === 'cagr-calculator') {
-        setActiveTab('cagr');
-      } else if (qTool === 'inflation-calculator') {
-        setActiveTab('inflation');
-      } else if (qTool === 'compound-interest-calculator' || qComp) {
-        setActiveTab('compound');
-      }
-    }, 0);
+    if (qTool === 'cagr-calculator') {
+      setActiveTab('cagr');
+    } else if (qTool === 'inflation-calculator') {
+      setActiveTab('inflation');
+    } else if (qTool === 'compound-interest-calculator' || qComp) {
+      setActiveTab('compound');
+    }
   }, []);
 
-  // Fetch inflation data from World Bank API
+  // Fetch inflation data from World Bank API — 24h localStorage cache per country
   useEffect(() => {
     if (!selectedCountryCode) {
       setTimeout(() => {
@@ -81,17 +116,30 @@ export default function InterestInflationCalculators() {
       return;
     }
 
+    const cacheKey = `${TV_CACHE_KEYS.WORLDBANK_PREFIX}${selectedCountryCode}_inflation`;
+
     const fetchInflationData = async () => {
       setIsLoadingInflation(true);
       setInflationError(null);
+      setInflationStaleMsg(null);
+
+      // 1. Check fresh cache first
+      const cached = readCache<{ year: number; rate: number }[]>(cacheKey, TV_CACHE_TTL.WORLDBANK);
+      if (cached && cached.length > 0) {
+        setHistoricalInflation(cached);
+        setInflationRate(Number(cached[cached.length - 1].rate.toFixed(2)));
+        setIsLoadingInflation(false);
+        return;
+      }
+
       try {
         const url = `https://api.worldbank.org/v2/country/${selectedCountryCode}/indicator/FP.CPI.TOTL.ZG?format=json&date=2000:2024`;
         const res = await fetch(url);
-        if (!res.ok) throw new Error('Network error fetching World Bank statistics');
+        if (!res.ok) throw new Error(`World Bank API error ${res.status}`);
         const data = await res.json();
 
         if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) {
-          throw new Error('Invalid format returned from API');
+          throw new Error('Invalid response format from World Bank API');
         }
 
         const records = data[1]
@@ -100,19 +148,30 @@ export default function InterestInflationCalculators() {
             year: Number(r.date),
             rate: Number(r.value)
           }))
-          .reverse(); // Chronological order
+          .reverse();
 
-        if (records.length === 0) {
-          throw new Error('No inflation statistics found for this country');
-        }
+        if (records.length === 0) throw new Error('No inflation data for this country');
+
+        // Save to cache
+        writeCache(cacheKey, records);
 
         setHistoricalInflation(records);
-        // Pre-fill with the latest rate (last element in chronological list)
-        const latestRate = records[records.length - 1].rate;
-        setInflationRate(Number(latestRate.toFixed(2)));
+        setInflationRate(Number(records[records.length - 1].rate.toFixed(2)));
       } catch (err: any) {
-        console.warn(err);
-        setInflationError(err.message || 'Failed to load inflation statistics.');
+        console.warn('[Inflation] API failed:', err);
+
+        // 2. Try stale (expired) cache as fallback
+        const stale = readExpiredCache<{ year: number; rate: number }[]>(cacheKey);
+        if (stale && stale.length > 0) {
+          const staleMeta = localStorage.getItem(cacheKey);
+          const staleTs = staleMeta ? JSON.parse(staleMeta)?.timestamp : null;
+          setHistoricalInflation(stale);
+          setInflationRate(Number(stale[stale.length - 1].rate.toFixed(2)));
+          if (staleTs) setInflationStaleMsg(getStaleCacheMsg(staleTs));
+        } else {
+          // 3. No cache at all — show generic infra message
+          setInflationError(getInfraErrorMsg('Inflation Data'));
+        }
       } finally {
         setIsLoadingInflation(false);
       }
@@ -319,8 +378,9 @@ export default function InterestInflationCalculators() {
                 </div>
               </div>
 
-              <div className="mt-5 flex justify-end">
+              <div className="mt-5 flex justify-end gap-2">
                 <CopyBtn value={cagrCopy} />
+                <ShareMenu toolId="cagr-calculator" title="Check out this CAGR Calculation on ToolVines!" />
               </div>
             </div>
           </div>
@@ -411,9 +471,15 @@ export default function InterestInflationCalculators() {
             </div>
 
             {inflationError && (
-              <div className="flex gap-2 p-3 bg-amber-50 border border-amber-250 text-amber-600 rounded-lg text-xs font-mono">
-                <Info className="w-4 h-4 flex-shrink-0" />
-                <span>{inflationError} Using default calculator parameters.</span>
+              <div className="flex gap-3 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
+                <WifiOff className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{inflationError} Using default calculator rate.</span>
+              </div>
+            )}
+            {inflationStaleMsg && (
+              <div className="flex gap-3 p-3 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl text-xs">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{inflationStaleMsg}</span>
               </div>
             )}
           </div>
@@ -437,8 +503,9 @@ export default function InterestInflationCalculators() {
                 </div>
               </div>
 
-              <div className="mt-5 flex justify-end">
+              <div className="mt-5 flex justify-end gap-2">
                 <CopyBtn value={inflationCopy} />
+                <ShareMenu toolId="inflation-calculator" title="Check out this Inflation Cost Adjustment on ToolVines!" />
               </div>
             </div>
 
@@ -598,8 +665,9 @@ export default function InterestInflationCalculators() {
                 </div>
               </div>
 
-              <div className="mt-5 flex justify-end">
+              <div className="mt-5 flex justify-end gap-2">
                 <CopyBtn value={compoundCopy} />
+                <ShareMenu toolId="compound-interest-calculator" title="Check out these Compound Interest Savings on ToolVines!" />
               </div>
             </div>
           </div>

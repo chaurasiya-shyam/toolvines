@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
 };
 
-const teamMembers = ['Neelam Chaurasiya', 'Shyam', 'Vishnu Chaurasiya'] as const;
+const teamMembers = ['Neelam', 'Shyam', 'Vishnu Chaurasiya'] as const;
 
 export default function AboutPage() {
   return (

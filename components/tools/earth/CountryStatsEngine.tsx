@@ -1,7 +1,13 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, Loader2, Globe, TrendingUp, HelpCircle, BarChart3, Scale, Award, Info } from 'lucide-react';
+import {
+  readCache, writeCache, readExpiredCache,
+  TV_CACHE_KEYS, TV_CACHE_TTL
+} from '@/lib/apiCache';
 
 interface IndicatorData {
   gdp: number | null;
@@ -47,19 +53,95 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
 
-  // Support programmatic loading from URL or intent suggestions
+  // Support programmatic loading from URL or intent suggestions, or browser locale / geoip / timezone auto-detection
   useEffect(() => {
-    if (workflowConfig && workflowConfig.country && Object.keys(countries).length > 0) {
-      const countryMatch = Object.keys(countries).find(
-        (c) => c.toLowerCase() === workflowConfig.country.toLowerCase()
+    if (isLoadingList || Object.keys(countries).length === 0) return;
+
+    let targetCountry: string | null = null;
+
+    // 1. Check URL country via workflowConfig
+    if (workflowConfig?.country) {
+      const urlMatch = Object.keys(countries).find(
+        (c) =>
+          c.toLowerCase() === workflowConfig.country.toLowerCase() ||
+          countries[c].cca2.toLowerCase() === workflowConfig.country.toLowerCase() ||
+          countries[c].cca3.toLowerCase() === workflowConfig.country.toLowerCase()
       );
-      if (countryMatch) {
-        setTimeout(() => {
-          setSelectedCountryName(countryMatch);
-        }, 0);
+      if (urlMatch) {
+        setSelectedCountryName(urlMatch);
+        return;
       }
     }
-  }, [workflowConfig, countries]);
+
+    // 2. Check Browser Locale country code
+    try {
+      const locale = navigator.language || (navigator.languages && navigator.languages[0]);
+      const countryCode = locale?.split('-')[1]?.toUpperCase();
+      if (countryCode) {
+        const match = Object.keys(countries).find(
+          (c) => countries[c].cca2 === countryCode
+        );
+        if (match) {
+          setSelectedCountryName(match);
+          return;
+        }
+      }
+    } catch {}
+
+    // Async check for GeoIP with fallback
+    const detectGeoIPAndFallback = async () => {
+      try {
+        const cachedGeoIP = localStorage.getItem('tv_geoip_country');
+        if (cachedGeoIP && countries[cachedGeoIP]) {
+          setSelectedCountryName(cachedGeoIP);
+          return;
+        }
+
+        const res = await fetch('https://ipapi.co/json/');
+        if (res.ok) {
+          const data = await res.json();
+          const countryCode = data.country_code?.toUpperCase();
+          if (countryCode) {
+            const match = Object.keys(countries).find(
+              (c) => countries[c].cca2 === countryCode
+            );
+            if (match) {
+              localStorage.setItem('tv_geoip_country', match);
+              setSelectedCountryName(match);
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('GeoIP detection failed:', err);
+      }
+
+      // 3. Fallback: Check Timezone
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        let tzMatch = '';
+        if (tz.includes('Kolkata')) tzMatch = 'India';
+        else if (tz.includes('London')) tzMatch = 'United Kingdom';
+        else if (tz.includes('Sydney')) tzMatch = 'Australia';
+        else if (tz.includes('Singapore')) tzMatch = 'Singapore';
+        else if (tz.includes('Paris')) tzMatch = 'France';
+        else if (tz.includes('Berlin')) tzMatch = 'Germany';
+        else if (tz.includes('Tokyo')) tzMatch = 'Japan';
+        else if (tz.includes('New_York') || tz.includes('Chicago') || tz.includes('Los_Angeles')) tzMatch = 'United States';
+
+        if (tzMatch && countries[tzMatch]) {
+          setSelectedCountryName(tzMatch);
+          return;
+        }
+      } catch {}
+
+      // 4. Fallback: Default to India if it exists
+      const finalDefault = countries['India'] ? 'India' : Object.keys(countries)[0];
+      setSelectedCountryName(finalDefault);
+    };
+
+    detectGeoIPAndFallback();
+  }, [workflowConfig, countries, isLoadingList]);
 
   // Tab 2: Comparison Selection
   const [compareCountryA, setCompareCountryA] = useState<string>('India');
@@ -69,6 +151,25 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
   const [showDropdownA, setShowDropdownA] = useState<boolean>(false);
   const [showDropdownB, setShowDropdownB] = useState<boolean>(false);
   const [isLoadingCompare, setIsLoadingCompare] = useState<boolean>(false);
+
+  // Synchronize search inputs with selected values when dropdowns are closed
+  useEffect(() => {
+    if (!showDropdown) {
+      setSearchQuery(selectedCountryName);
+    }
+  }, [selectedCountryName, showDropdown]);
+
+  useEffect(() => {
+    if (!showDropdownA) {
+      setSearchA(compareCountryA);
+    }
+  }, [compareCountryA, showDropdownA]);
+
+  useEffect(() => {
+    if (!showDropdownB) {
+      setSearchB(compareCountryB);
+    }
+  }, [compareCountryB, showDropdownB]);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownARef = useRef<HTMLDivElement>(null);
@@ -91,24 +192,23 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Load countries from REST Countries
+  // Load countries from REST Countries (24h unified cache)
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const cache = localStorage.getItem('tv_rest_countries');
-        if (cache) {
-          const list = JSON.parse(cache);
-          // Map REST Countries shape to Profile shape
+        // Try unified cache first
+        const cached = readCache<Record<string, any>>(TV_CACHE_KEYS.REST_COUNTRIES, TV_CACHE_TTL.REST_COUNTRIES);
+        if (cached && Object.keys(cached).length > 0) {
           const profiles: Record<string, CountryProfile> = {};
-          Object.keys(list).forEach((k) => {
-            const item = list[k];
-            profiles[k] = {
+          Object.values(cached).forEach((item: any) => {
+            if (!item?.name) return;
+            profiles[item.name] = {
               name: item.name,
-              cca2: item.cca2,
-              cca3: item.cca3,
-              flag: item.flag,
-              population: item.population,
-              area: item.density > 0 ? Math.round(item.population / item.density) : 1, // approximate
+              cca2: item.cca2 || '',
+              cca3: item.cca3 || '',
+              flag: item.flag || '',
+              population: item.population || 0,
+              area: item.density > 0 ? Math.round(item.population / item.density) : 1,
               region: item.region || 'N/A',
               subregion: 'N/A',
               capital: 'N/A',
@@ -123,10 +223,11 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
         }
 
         const res = await fetch('https://restcountries.com/v3.1/all');
-        if (!res.ok) throw new Error('REST countries fail');
+        if (!res.ok) throw new Error('REST countries API failed');
         const data = await res.json();
 
         const profiles: Record<string, CountryProfile> = {};
+        const forCache: Record<string, any> = {};
         data.forEach((item: any) => {
           const name = item.name?.common;
           if (!name) return;
@@ -150,11 +251,22 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
             currency: curString,
             indicators: null
           };
+
+          forCache[name] = {
+            name,
+            cca2: item.cca2 || '',
+            cca3: item.cca3 || '',
+            flag: item.flags?.png || item.flags?.svg || '',
+            population,
+            area,
+            region: item.region || 'N/A',
+          };
         });
 
+        writeCache(TV_CACHE_KEYS.REST_COUNTRIES, forCache);
         setCountries(profiles);
       } catch (err) {
-        console.warn('Failed to load REST Countries API', err);
+        console.warn('[CountryStats] REST Countries failed:', err);
       } finally {
         setIsLoadingList(false);
       }
@@ -162,8 +274,14 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
     fetchCountries();
   }, []);
 
-  // Fetch World Bank indicators for a country
+  // Fetch World Bank indicators for a country — 24h cache per cca2
   const fetchIndicators = async (cca2: string): Promise<IndicatorData> => {
+    const cacheKey = `${TV_CACHE_KEYS.WORLDBANK_PREFIX}${cca2}_stats`;
+
+    // 1. Fresh cache
+    const cached = readCache<IndicatorData>(cacheKey, TV_CACHE_TTL.WORLDBANK);
+    if (cached) return cached;
+
     const fetchVal = async (indicator: string) => {
       try {
         const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${indicator}?format=json&date=2018:2024`;
@@ -178,23 +296,29 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
       }
     };
 
-    const [gdp, gdpCap, life, lit, net, co2] = await Promise.all([
-      fetchVal('NY.GDP.MKTP.CD'),  // GDP current USD
-      fetchVal('NY.GDP.PCAP.CD'),  // GDP per capita
-      fetchVal('SP.DYN.LE00.IN'),  // Life expectancy
-      fetchVal('SE.ADT.LITR.ZS'),  // Literacy
-      fetchVal('IT.NET.USER.ZS'),  // Internet users %
-      fetchVal('EN.ATM.CO2E.PC')   // CO2 per capita
-    ]);
+    try {
+      const [gdp, gdpCap, life, lit, net, co2] = await Promise.all([
+        fetchVal('NY.GDP.MKTP.CD'),
+        fetchVal('NY.GDP.PCAP.CD'),
+        fetchVal('SP.DYN.LE00.IN'),
+        fetchVal('SE.ADT.LITR.ZS'),
+        fetchVal('IT.NET.USER.ZS'),
+        fetchVal('EN.ATM.CO2E.PC')
+      ]);
 
-    return {
-      gdp,
-      gdpPerCapita: gdpCap,
-      lifeExpectancy: life,
-      literacy: lit,
-      internetUsers: net,
-      co2
-    };
+      const result: IndicatorData = {
+        gdp, gdpPerCapita: gdpCap, lifeExpectancy: life,
+        literacy: lit, internetUsers: net, co2
+      };
+
+      // Write to cache
+      writeCache(cacheKey, result);
+      return result;
+    } catch {
+      // 2. Stale fallback
+      const stale = readExpiredCache<IndicatorData>(cacheKey);
+      return stale ?? DEFAULT_INDICATORS;
+    }
   };
 
   // Trigger indicator fetch for single country profile
@@ -339,7 +463,10 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                       type="text"
                       placeholder="Search 200+ countries..."
                       value={searchQuery}
-                      onFocus={() => setShowDropdown(true)}
+                      onFocus={() => {
+                        setSearchQuery('');
+                        setShowDropdown(true);
+                      }}
                       onChange={(e) => {
                         setSearchQuery(e.target.value);
                         setShowDropdown(true);
@@ -536,7 +663,10 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                     type="text"
                     placeholder="Search Country A..."
                     value={searchA}
-                    onFocus={() => setShowDropdownA(true)}
+                    onFocus={() => {
+                      setSearchA('');
+                      setShowDropdownA(true);
+                    }}
                     onChange={(e) => {
                       setSearchA(e.target.value);
                       setShowDropdownA(true);
@@ -583,7 +713,10 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                     type="text"
                     placeholder="Search Country B..."
                     value={searchB}
-                    onFocus={() => setShowDropdownB(true)}
+                    onFocus={() => {
+                      setSearchB('');
+                      setShowDropdownB(true);
+                    }}
                     onChange={(e) => {
                       setSearchB(e.target.value);
                       setShowDropdownB(true);

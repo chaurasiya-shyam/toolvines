@@ -1,7 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2 } from 'lucide-react';
+import { Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2, WifiOff, AlertTriangle } from 'lucide-react';
+import {
+  readCache, writeCache, readExpiredCache,
+  TV_CACHE_KEYS, TV_CACHE_TTL, getInfraErrorMsg
+} from '@/lib/apiCache';
 
 interface CountryData {
   name: string;
@@ -144,22 +148,19 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch full countries list from REST Countries
+  // Fetch full countries list from REST Countries (24h cache)
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const cache = localStorage.getItem('tv_rest_countries');
-        const cacheTime = localStorage.getItem('tv_rest_countries_time');
-
-        if (cache && cacheTime && Date.now() - Number(cacheTime) < 24 * 60 * 60 * 1000) {
-          const list = JSON.parse(cache);
-          setCountries((prev) => ({ ...prev, ...list }));
+        const cached = readCache<Record<string, CountryData>>(TV_CACHE_KEYS.REST_COUNTRIES, TV_CACHE_TTL.REST_COUNTRIES);
+        if (cached && Object.keys(cached).length > 0) {
+          setCountries((prev) => ({ ...prev, ...cached }));
           setIsLoadingList(false);
           return;
         }
 
         const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,population,area,flags,region');
-        if (!res.ok) throw new Error('API failed');
+        if (!res.ok) throw new Error('REST Countries API failed');
         const data = await res.json();
 
         const parsedCountries: Record<string, CountryData> = {};
@@ -170,8 +171,6 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           const population = item.population || 0;
           const area = item.area || 1;
           const density = Math.round(population / area);
-
-          // Standard fallbacks (World Bank API will override for selected)
           const birthRate = 17.0;
           const deathRate = 8.0;
           const lifeExpectancy = 72.0;
@@ -193,11 +192,10 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           };
         });
 
-        localStorage.setItem('tv_rest_countries', JSON.stringify(parsedCountries));
-        localStorage.setItem('tv_rest_countries_time', String(Date.now()));
+        writeCache(TV_CACHE_KEYS.REST_COUNTRIES, parsedCountries);
         setCountries((prev) => ({ ...prev, ...parsedCountries }));
       } catch (err) {
-        console.warn('Failed to load REST Countries. Operating with fallback presets.', err);
+        console.warn('[WorldPop] REST Countries failed — using fallback presets:', err);
       } finally {
         setIsLoadingList(false);
       }
@@ -206,11 +204,24 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     fetchCountries();
   }, []);
 
-  // Fetch World Bank indicators when a country is selected
+  // Fetch World Bank indicators when a country is selected — 24h cache per country
   const loadWorldBankIndicators = async (countryName: string, countryObj: CountryData) => {
     if (!countryObj.cca2) return;
-    setIsLoadingStats(true);
 
+    const cacheKey = `${TV_CACHE_KEYS.WORLDBANK_PREFIX}${countryObj.cca2}_pop`;
+
+    // 1. Check fresh cache
+    const cached = readCache<{ birthRate: number; deathRate: number; lifeExpectancy: number }>(cacheKey, TV_CACHE_TTL.WORLDBANK);
+    if (cached) {
+      const updatedProj = computeProjection(countryObj.population, cached.birthRate, cached.deathRate);
+      setCountries((prev) => ({
+        ...prev,
+        [countryName]: { ...countryObj, ...cached, projection: updatedProj }
+      }));
+      return;
+    }
+
+    setIsLoadingStats(true);
     try {
       const fetchIndicator = async (code: string) => {
         const url = `https://api.worldbank.org/v2/country/${countryObj.cca2}/indicator/${code}?format=json&date=2018:2024`;
@@ -223,16 +234,18 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       };
 
       const [br, dr, le] = await Promise.all([
-        fetchIndicator('SP.DYN.CBRT.IN'), // Birth rate
-        fetchIndicator('SP.DYN.CDRT.IN'), // Death rate
-        fetchIndicator('SP.DYN.LE00.IN')  // Life expectancy
+        fetchIndicator('SP.DYN.CBRT.IN'),
+        fetchIndicator('SP.DYN.CDRT.IN'),
+        fetchIndicator('SP.DYN.LE00.IN')
       ]);
 
       const updatedBirth = br ? Number(br) : countryObj.birthRate;
       const updatedDeath = dr ? Number(dr) : countryObj.deathRate;
       const updatedLife = le ? Number(le) : countryObj.lifeExpectancy;
-
       const updatedProj = computeProjection(countryObj.population, updatedBirth, updatedDeath);
+
+      // Cache the result
+      writeCache(cacheKey, { birthRate: updatedBirth, deathRate: updatedDeath, lifeExpectancy: updatedLife });
 
       setCountries((prev) => ({
         ...prev,
@@ -245,7 +258,16 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
         }
       }));
     } catch (e) {
-      console.warn('World Bank fetch failed', e);
+      // 2. Try stale fallback silently
+      const stale = readExpiredCache<{ birthRate: number; deathRate: number; lifeExpectancy: number }>(cacheKey);
+      if (stale) {
+        const updatedProj = computeProjection(countryObj.population, stale.birthRate, stale.deathRate);
+        setCountries((prev) => ({
+          ...prev,
+          [countryName]: { ...countryObj, ...stale, projection: updatedProj }
+        }));
+      }
+      console.warn('[WorldPop] World Bank fetch failed:', e);
     } finally {
       setIsLoadingStats(false);
     }

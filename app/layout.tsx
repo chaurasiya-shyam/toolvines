@@ -1,5 +1,4 @@
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import { VercelAnalyticsWrapper } from '@/components/analytics/VercelAnalyticsWrapper'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Manrope, Space_Grotesk } from 'next/font/google'
@@ -205,8 +204,7 @@ export default function RootLayout({
             <Clarity projectId={CLARITY_PROJECT_ID} />
           </Suspense>
         ) : null}
-        {IS_INDEXABLE_SITE && <Analytics />}
-        {IS_INDEXABLE_SITE && <SpeedInsights />}
+        {IS_INDEXABLE_SITE && <VercelAnalyticsWrapper />}
       </body>
     </html>
   )

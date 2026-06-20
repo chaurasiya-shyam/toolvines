@@ -2,6 +2,7 @@
 
 import { Download, ImageIcon, RefreshCcw, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useToolState } from '@/hooks/useToolState';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -181,38 +182,27 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 export default function UniversalImageConverter({ tool, workflowConfig, onResultChange }: Props) {
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
-  const [targetFormat, setTargetFormat] = useState<OutputFormat>(() => {
-    if (workflowConfig?.universalFormat === 'jpeg') {
+  const [toolState, updateToolState] = useToolState('universal-image-converter', {
+    to: (() => {
+      if (workflowConfig?.universalFormat === 'jpeg') return 'jpg';
+      if (workflowConfig?.universalFormat === 'png') return 'png';
+      if (workflowConfig?.universalFormat === 'webp') return 'webp';
+      if (workflowConfig?.universalFormat === 'avif') return 'avif';
+      if (workflowConfig?.universalFormat === 'bmp') return 'bmp';
+      if (workflowConfig?.universalFormat === 'tiff') return 'tiff';
+      if (workflowConfig?.format === 'jpeg') return 'jpg';
+      if (workflowConfig?.format === 'png') return 'png';
+      if (workflowConfig?.format === 'webp') return 'webp';
       return 'jpg';
-    }
-    if (workflowConfig?.universalFormat === 'png') {
-      return 'png';
-    }
-    if (workflowConfig?.universalFormat === 'webp') {
-      return 'webp';
-    }
-    if (workflowConfig?.universalFormat === 'avif') {
-      return 'avif';
-    }
-    if (workflowConfig?.universalFormat === 'bmp') {
-      return 'bmp';
-    }
-    if (workflowConfig?.universalFormat === 'tiff') {
-      return 'tiff';
-    }
-
-    if (workflowConfig?.format === 'jpeg') {
-      return 'jpg';
-    }
-    if (workflowConfig?.format === 'png') {
-      return 'png';
-    }
-    if (workflowConfig?.format === 'webp') {
-      return 'webp';
-    }
-    return 'png';
+    })() as OutputFormat,
+    quality: clampInteger(workflowConfig?.quality ?? 88, 5, 100, 88),
   });
-  const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 88, 5, 100, 88));
+
+  const targetFormat = toolState.to;
+  const setTargetFormat = (to: OutputFormat) => updateToolState({ to });
+
+  const quality = toolState.quality;
+  const setQuality = (quality: number) => updateToolState({ quality });
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
 

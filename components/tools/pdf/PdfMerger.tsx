@@ -12,7 +12,6 @@ import { errorStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid, { type GridPageItem } from './PdfPageGrid';
-import { StickyActionBar } from '@/components/tools/shared/StickyActionBar';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 
 export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
@@ -387,12 +386,12 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
             </div>
           </div>
 
-          <StickyActionBar>
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
             <ActionBtn
               variant="secondary"
               onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
               icon={<RotateCcw className="h-4 w-4" />}
-              className="flex-1 md:flex-initial"
+              className="flex-1 sm:flex-initial"
             >
               Start Over
             </ActionBtn>
@@ -401,11 +400,11 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               loading={loading}
               disabled={pages.length - deletedPages.size < 2}
               icon={<ZapIcon className="h-4 w-4" />}
-              className="flex-1 md:flex-initial"
+              className="flex-1 sm:flex-initial"
             >
               {mergedBlob ? 'Re-merge PDFs' : 'Merge PDFs'}
             </ActionBtn>
-          </StickyActionBar>
+          </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
