@@ -1,9 +1,33 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { Loader2, Info, TrendingUp, TrendingDown } from 'lucide-react';
 
 type TabType = 'cagr' | 'inflation' | 'compound';
+
+const INFLATION_COUNTRIES = [
+  { name: 'Global Average (Default 6.5%)', code: '' },
+  { name: 'India', code: 'IN' },
+  { name: 'United States', code: 'US' },
+  { name: 'United Kingdom', code: 'GB' },
+  { name: 'Germany', code: 'DE' },
+  { name: 'Japan', code: 'JP' },
+  { name: 'France', code: 'FR' },
+  { name: 'Canada', code: 'CA' },
+  { name: 'Australia', code: 'AU' },
+  { name: 'Brazil', code: 'BR' },
+  { name: 'Russia', code: 'RU' },
+  { name: 'China', code: 'CN' },
+  { name: 'South Africa', code: 'ZA' },
+  { name: 'Italy', code: 'IT' },
+  { name: 'Mexico', code: 'MX' },
+  { name: 'South Korea', code: 'KR' },
+  { name: 'Spain', code: 'ES' },
+  { name: 'Indonesia', code: 'ID' },
+  { name: 'Turkey', code: 'TR' },
+  { name: 'Saudi Arabia', code: 'SA' }
+];
 
 export default function InterestInflationCalculators() {
   const [activeTab, setActiveTab] = useState<TabType>('cagr');
@@ -18,6 +42,10 @@ export default function InterestInflationCalculators() {
   const [inflationRate, setInflationRate] = useState<number>(6.5); // 6.5% inflation
   const [inflationYears, setInflationYears] = useState<number>(10); // 10 years
   const [inflationType, setInflationType] = useState<'future' | 'past'>('future');
+  const [selectedCountryCode, setSelectedCountryCode] = useState<string>('');
+  const [historicalInflation, setHistoricalInflation] = useState<{ year: number; rate: number }[]>([]);
+  const [isLoadingInflation, setIsLoadingInflation] = useState<boolean>(false);
+  const [inflationError, setInflationError] = useState<string | null>(null);
 
   // Compound Interest State
   const [compPrincipal, setCompPrincipal] = useState<number>(50000); // 50k
@@ -27,19 +55,71 @@ export default function InterestInflationCalculators() {
   const [compMonthlyAdd, setCompMonthlyAdd] = useState<number>(2000); // 2k monthly top-up
 
   // Hook query parameters if custom intents are parsed
-  useState(() => {
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     const query = new URLSearchParams(window.location.search);
     const qTool = query.get('tool');
     const qComp = query.get('compounding');
-    if (qTool === 'cagr-calculator') {
-      setActiveTab('cagr');
-    } else if (qTool === 'inflation-calculator') {
-      setActiveTab('inflation');
-    } else if (qTool === 'compound-interest-calculator' || qComp) {
-      setActiveTab('compound');
+    setTimeout(() => {
+      if (qTool === 'cagr-calculator') {
+        setActiveTab('cagr');
+      } else if (qTool === 'inflation-calculator') {
+        setActiveTab('inflation');
+      } else if (qTool === 'compound-interest-calculator' || qComp) {
+        setActiveTab('compound');
+      }
+    }, 0);
+  }, []);
+
+  // Fetch inflation data from World Bank API
+  useEffect(() => {
+    if (!selectedCountryCode) {
+      setTimeout(() => {
+        setHistoricalInflation([]);
+        setInflationRate(6.5);
+      }, 0);
+      return;
     }
-  });
+
+    const fetchInflationData = async () => {
+      setIsLoadingInflation(true);
+      setInflationError(null);
+      try {
+        const url = `https://api.worldbank.org/v2/country/${selectedCountryCode}/indicator/FP.CPI.TOTL.ZG?format=json&date=2000:2024`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Network error fetching World Bank statistics');
+        const data = await res.json();
+
+        if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) {
+          throw new Error('Invalid format returned from API');
+        }
+
+        const records = data[1]
+          .filter((r: any) => r.value !== null)
+          .map((r: any) => ({
+            year: Number(r.date),
+            rate: Number(r.value)
+          }))
+          .reverse(); // Chronological order
+
+        if (records.length === 0) {
+          throw new Error('No inflation statistics found for this country');
+        }
+
+        setHistoricalInflation(records);
+        // Pre-fill with the latest rate (last element in chronological list)
+        const latestRate = records[records.length - 1].rate;
+        setInflationRate(Number(latestRate.toFixed(2)));
+      } catch (err: any) {
+        console.warn(err);
+        setInflationError(err.message || 'Failed to load inflation statistics.');
+      } finally {
+        setIsLoadingInflation(false);
+      }
+    };
+
+    fetchInflationData();
+  }, [selectedCountryCode]);
 
   // Calculate CAGR
   const cagrResults = useMemo(() => {
@@ -51,7 +131,6 @@ export default function InterestInflationCalculators() {
       return { cagr: 0, absoluteReturn: 0 };
     }
 
-    // Formula: CAGR = (Final / Initial)^(1/t) - 1
     const cagr = Math.pow(fin / init, 1 / t) - 1;
     const absReturn = (fin - init) / init;
 
@@ -73,10 +152,8 @@ export default function InterestInflationCalculators() {
 
     let result = 0;
     if (inflationType === 'future') {
-      // Future cost of same items (compounds up)
       result = amount * Math.pow(1 + rate, t);
     } else {
-      // Historical purchasing power (discounts down)
       result = amount / Math.pow(1 + rate, t);
     }
 
@@ -91,29 +168,23 @@ export default function InterestInflationCalculators() {
     const P = compPrincipal;
     const r = compRate / 100;
     const t = compYears;
-    const n = compInterval; // 12=monthly, 4=quarterly, 1=yearly
+    const n = compInterval;
     const add = compMonthlyAdd;
 
     if (P < 0 || r < 0 || t <= 0) {
       return { wealth: 0, invested: 0, interest: 0, investedPct: 50, interestPct: 50 };
     }
 
-    // Compound Interest with regular additions
-    // Let's do month-by-month calculation to support any compounding intervals cleanly
     let balance = P;
     let totalInvested = P;
 
     const totalMonths = t * 12;
     for (let m = 1; m <= totalMonths; m++) {
-      // Add monthly top-up at the beginning of the month
       balance += add;
       totalInvested += add;
 
-      // Compound checking: check if this month matches compounding interval
-      // compounding cycle duration in months: 12 / n
       const cycleMonths = 12 / n;
       if (m % cycleMonths === 0) {
-        // Compound interest earned on current balance
         const interest = balance * (r / n);
         balance += interest;
       }
@@ -131,6 +202,32 @@ export default function InterestInflationCalculators() {
       interestPct,
     };
   }, [compPrincipal, compRate, compYears, compInterval, compMonthlyAdd]);
+
+  // SVG Chart points calculation for historical inflation
+  const chartPoints = useMemo(() => {
+    if (historicalInflation.length === 0) return '';
+    const maxVal = Math.max(...historicalInflation.map((d) => d.rate), 1);
+    const minVal = Math.min(...historicalInflation.map((d) => d.rate), 0);
+    const range = maxVal - minVal || 1;
+
+    return historicalInflation
+      .map((d, i) => {
+        const x = (i / (historicalInflation.length - 1)) * 400;
+        const y = 90 - ((d.rate - minVal) / range) * 80;
+        return `${x},${y}`;
+      })
+      .join(' ');
+  }, [historicalInflation]);
+
+  const maxInflationYear = useMemo(() => {
+    if (historicalInflation.length === 0) return null;
+    return [...historicalInflation].sort((a, b) => b.rate - a.rate)[0];
+  }, [historicalInflation]);
+
+  const minInflationYear = useMemo(() => {
+    if (historicalInflation.length === 0) return null;
+    return [...historicalInflation].sort((a, b) => a.rate - b.rate)[0];
+  }, [historicalInflation]);
 
   // Copy helpers
   const cagrCopy = `CAGR Calculation\nInitial Balance: ₹ ${cagrInitial.toLocaleString()}\nFinal Balance: ₹ ${cagrFinal.toLocaleString()}\nDuration: ${cagrYears} Years\nCompound Annual Growth Rate: ${cagrResults.cagr}%\nAbsolute Returns: ${cagrResults.absoluteReturn}%`;
@@ -233,8 +330,28 @@ export default function InterestInflationCalculators() {
       {activeTab === 'inflation' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inflation Inputs */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 relative">
+            {isLoadingInflation && (
+              <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-2xl z-10">
+                <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+              </div>
+            )}
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Inflation Details</h3>
+
+            {/* Country Selector */}
+            <div>
+              <label className="tv-label font-bold" htmlFor="inf-country">Select Country Economy (API)</label>
+              <select
+                id="inf-country"
+                value={selectedCountryCode}
+                onChange={(e) => setSelectedCountryCode(e.target.value)}
+                className="tv-input cursor-pointer"
+              >
+                {INFLATION_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>{c.name}</option>
+                ))}
+              </select>
+            </div>
 
             <div>
               <label className="tv-label font-bold" htmlFor="inf-val">Baseline Amount</label>
@@ -256,7 +373,7 @@ export default function InterestInflationCalculators() {
                   value={inflationRate}
                   onChange={(e) => setInflationRate(Number(e.target.value))}
                   className="tv-input"
-                  step="0.1"
+                  step="0.01"
                 />
               </div>
               <div>
@@ -292,6 +409,13 @@ export default function InterestInflationCalculators() {
                 </button>
               </div>
             </div>
+
+            {inflationError && (
+              <div className="flex gap-2 p-3 bg-amber-50 border border-amber-250 text-amber-600 rounded-lg text-xs font-mono">
+                <Info className="w-4 h-4 flex-shrink-0" />
+                <span>{inflationError} Using default calculator parameters.</span>
+              </div>
+            )}
           </div>
 
           {/* Inflation Outputs */}
@@ -317,6 +441,60 @@ export default function InterestInflationCalculators() {
                 <CopyBtn value={inflationCopy} />
               </div>
             </div>
+
+            {/* Historical CPI Graph Card */}
+            {historicalInflation.length > 0 && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+                <div className="flex justify-between items-center text-xs font-mono text-slate-500 border-b border-slate-100 pb-2">
+                  <span className="flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
+                    HISTORICAL INFLATION (2000 - 2024)
+                  </span>
+                  <span className="text-indigo-600 font-bold">
+                    RANGE: {Math.min(...historicalInflation.map((d) => d.rate)).toFixed(1)}% - {Math.max(...historicalInflation.map((d) => d.rate)).toFixed(1)}%
+                  </span>
+                </div>
+
+                <div className="h-28 w-full bg-slate-50 rounded-lg overflow-hidden border border-slate-100 relative">
+                  <svg className="w-full h-full" viewBox="0 0 400 100" preserveAspectRatio="none">
+                    <line x1="0" y1="25" x2="400" y2="25" stroke="#e2e8f0" strokeWidth="0.5" strokeDasharray="3 3" />
+                    <line x1="0" y1="50" x2="400" y2="50" stroke="#e2e8f0" strokeWidth="0.5" strokeDasharray="3 3" />
+                    <line x1="0" y1="75" x2="400" y2="75" stroke="#e2e8f0" strokeWidth="0.5" strokeDasharray="3 3" />
+
+                    {chartPoints && (
+                      <polyline
+                        fill="none"
+                        stroke="#6366f1"
+                        strokeWidth="2.5"
+                        points={chartPoints}
+                      />
+                    )}
+                  </svg>
+                </div>
+
+                {/* Economic Insights */}
+                <div className="grid grid-cols-2 gap-2 text-left font-mono text-[10px] text-slate-600">
+                  {maxInflationYear && (
+                    <div className="bg-slate-50 p-2 rounded border border-slate-100 flex items-center gap-1.5">
+                      <TrendingUp className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+                      <div>
+                        <span className="text-[9px] text-slate-400 block uppercase">Peak Rate</span>
+                        <span className="font-bold text-slate-700">{maxInflationYear.rate.toFixed(1)}% ({maxInflationYear.year})</span>
+                      </div>
+                    </div>
+                  )}
+                  {minInflationYear && (
+                    <div className="bg-slate-50 p-2 rounded border border-slate-100 flex items-center gap-1.5">
+                      <TrendingDown className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                      <div>
+                        <span className="text-[9px] text-slate-400 block uppercase">lowest Rate</span>
+                        <span className="font-bold text-slate-700">{minInflationYear.rate.toFixed(1)}% ({minInflationYear.year})</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

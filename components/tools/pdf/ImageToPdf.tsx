@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Download, FileImage, Trash2, Eye, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, FileImage, Trash2, Eye, X, RotateCcw } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -237,8 +237,16 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-3">
-            <ActionBtn onClick={convert} loading={loading} icon={<Download className="h-4 w-4" />}>Convert to PDF</ActionBtn>
-            <ActionBtn variant="ghost" onClick={clearAllItems} icon={<Trash2 className="h-4 w-4" />}>New Conversion</ActionBtn>
+            <ActionBtn onClick={convert} loading={loading} icon={<Download className="h-4 w-4" />}>
+              {pdfBlob ? 'Re-convert to PDF' : 'Convert to PDF'}
+            </ActionBtn>
+            <ActionBtn
+              variant="ghost"
+              onClick={clearAllItems}
+              icon={<RotateCcw className="h-4 w-4" />}
+            >
+              Start Over
+            </ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
@@ -251,12 +259,22 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                   <h4 className="text-sm font-semibold text-emerald-900">✅ PDF Created Successfully</h4>
                   <p className="text-xs text-slate-600 mt-0.5">Preview below or download. Add more images and convert again to replace.</p>
                 </div>
-                <ActionBtn
-                  onClick={() => triggerDownload(pdfBlob, sanitizeDownloadFilename(outputName, 'images-document.pdf'))}
-                  icon={<Download className="h-4 w-4" />}
-                >
-                  Download PDF
-                </ActionBtn>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <ActionBtn
+                    onClick={() => triggerDownload(pdfBlob, sanitizeDownloadFilename(outputName, 'images-document.pdf'))}
+                    icon={<Download className="h-4 w-4" />}
+                  >
+                    Download PDF
+                  </ActionBtn>
+                  <ActionBtn
+                    variant="ghost"
+                    onClick={convert}
+                    loading={loading}
+                    icon={<RotateCcw className="h-4 w-4" />}
+                  >
+                    Re-convert
+                  </ActionBtn>
+                </div>
               </div>
               <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
                 <PdfViewer file={pdfBlob} filename={outputName} />

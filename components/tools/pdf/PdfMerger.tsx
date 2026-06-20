@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
@@ -387,15 +387,25 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <ActionBtn onClick={merge} loading={loading} disabled={pages.length - deletedPages.size < 2} icon={<ZapIcon className="h-4 w-4" />} className="flex-1 md:flex-initial">Merge PDFs</ActionBtn>
-            <ActionBtn 
-              variant="ghost" 
-              onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }} 
-              icon={<Trash2 className="h-4 w-4" />} 
-              className="flex-1 md:flex-initial text-slate-600"
-            >Start Over</ActionBtn>
-          </div>
+          <StickyActionBar>
+            <ActionBtn
+              variant="secondary"
+              onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
+              icon={<RotateCcw className="h-4 w-4" />}
+              className="flex-1 md:flex-initial"
+            >
+              Start Over
+            </ActionBtn>
+            <ActionBtn
+              onClick={merge}
+              loading={loading}
+              disabled={pages.length - deletedPages.size < 2}
+              icon={<ZapIcon className="h-4 w-4" />}
+              className="flex-1 md:flex-initial"
+            >
+              {mergedBlob ? 'Re-merge PDFs' : 'Merge PDFs'}
+            </ActionBtn>
+          </StickyActionBar>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
@@ -415,11 +425,19 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                     Download PDF
                   </ActionBtn>
                   <ActionBtn
-                    variant="ghost"
-                    onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
-                    icon={<Plus className="h-4 w-4" />}
+                    variant="secondary"
+                    onClick={merge}
+                    loading={loading}
+                    icon={<ZapIcon className="h-4 w-4" />}
                   >
-                    New Merge
+                    Re-merge
+                  </ActionBtn>
+                  <ActionBtn
+                    variant="secondary"
+                    onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
+                    icon={<RotateCcw className="h-4 w-4" />}
+                  >
+                    Start Over
                   </ActionBtn>
                 </div>
               </div>

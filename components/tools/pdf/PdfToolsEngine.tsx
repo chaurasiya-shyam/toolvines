@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, Type, Eye, Shield, Key } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key } from 'lucide-react';
 import type { Tool } from '@/lib/catalog';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
@@ -883,18 +883,18 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
                   <p className="text-xs text-slate-500 font-medium">Your modified PDF package is ready for download.</p>
                   <div className="pt-2 flex justify-center gap-2">
-                    <button
+                    <ActionBtn
                       onClick={handleDownload}
-                      className="py-1.5 px-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-semibold shadow-xs transition"
+                      icon={<span>⬇</span>}
                     >
                       Download Result
-                    </button>
-                    <button
+                    </ActionBtn>
+                    <ActionBtn
+                      variant="ghost"
                       onClick={() => setProcessedBlob(null)}
-                      className="py-1.5 px-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg text-xs font-semibold shadow-xs transition"
                     >
                       Clear Preview
-                    </button>
+                    </ActionBtn>
                   </div>
                 </div>
               ) : pdfFile ? (
@@ -910,23 +910,26 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
             <div className="mt-5 flex flex-wrap justify-end gap-3 border-t border-indigo-100/50 pt-4">
               {pdfFile && (
-                <button
+                <ActionBtn
+                  variant="ghost"
                   onClick={() => {
                     setPdfFile(null);
                     resetFileState();
                   }}
-                  className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition"
+                  icon={<RotateCcw className="h-4 w-4" />}
+                  className="text-slate-600"
                 >
                   Start Over
-                </button>
+                </ActionBtn>
               )}
               {processedBlob && (
-                <button
+                <ActionBtn
                   onClick={handleDownload}
-                  className="py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5"
+                  icon={<ZapIcon className="h-4 w-4" />}
+                  className="bg-green-600 hover:bg-green-700 focus:ring-green-300"
                 >
-                  ⬇ Download Result
-                </button>
+                  Download Result
+                </ActionBtn>
               )}
               <ActionBtn
                 disabled={!pdfFile || running || pdfLibLoading}

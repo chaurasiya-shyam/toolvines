@@ -574,6 +574,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 >
                   {running ? (
                     <><div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Converting…</>
+                  ) : zipBlob ? (
+                    <><RotateCcw className="h-4 w-4" />Re-convert to Images</>
                   ) : (
                     <><Images className="h-4 w-4" />Convert to Images</>
                   )}
@@ -584,8 +586,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
             {/* ZIP Download card */}
             {zipBlob && (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm space-y-2.5 animate-fade-in">
-                <p className="text-xs text-emerald-800 font-bold flex items-center gap-1">
-                  Check Output Ready
+                <p className="text-xs text-emerald-800 font-bold flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5" /> Conversion Complete
                 </p>
                 <p className="text-[10px] text-slate-600 leading-normal">
                   All pages compressed into a single ZIP package:
@@ -599,6 +601,14 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white shadow-md shadow-emerald-250 hover:bg-emerald-700 active:scale-95 transition-all"
                 >
                   <Download className="h-4 w-4" /> Download ZIP
+                </button>
+                <button
+                  type="button"
+                  onClick={convert}
+                  disabled={running}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 active:scale-95 transition-all disabled:opacity-60"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Re-convert
                 </button>
               </div>
             )}

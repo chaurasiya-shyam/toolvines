@@ -144,6 +144,49 @@ export default function SatelliteTracker() {
   const [isLive, setIsLive] = useState<boolean>(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
+  // ISS Live API State
+  const [liveIssData, setLiveIssData] = useState<{
+    latitude: number;
+    longitude: number;
+    altitude: number;
+    velocity: number;
+    timestamp: number;
+  } | null>(null);
+  const [isIssLiveStreamActive, setIsIssLiveStreamActive] = useState<boolean>(false);
+
+  // Poll wheretheiss.at for active ISS tracking
+  useEffect(() => {
+    if (activeSatId !== '25544') {
+      setTimeout(() => {
+        setIsIssLiveStreamActive(false);
+      }, 0);
+      return;
+    }
+
+    const pollIss = async () => {
+      try {
+        const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+        if (!res.ok) throw new Error('Failed to fetch ISS coordinates');
+        const data = await res.json();
+        setLiveIssData({
+          latitude: Number(data.latitude),
+          longitude: Number(data.longitude),
+          altitude: Number(data.altitude),
+          velocity: Number(data.velocity),
+          timestamp: Number(data.timestamp)
+        });
+        setIsIssLiveStreamActive(true);
+      } catch (e) {
+        console.warn('ISS live API fetch failed, falling back to TLE propagation', e);
+        setIsIssLiveStreamActive(false);
+      }
+    };
+
+    pollIss(); // Initial fetch
+    const interval = setInterval(pollIss, 5000);
+    return () => clearInterval(interval);
+  }, [activeSatId]);
+
   // Dynamic calculations are computed synchronously via useMemo below to satisfy the react-hooks/set-state-in-effect rule.
   
   // Historical stats log for charts
@@ -322,13 +365,21 @@ export default function SatelliteTracker() {
     const gmst = satellite.gstime(activeDate);
     const posGd = satellite.eciToGeodetic(posEci as EciVec3<number>, gmst);
 
-    const lat = satellite.degreesLat(posGd.latitude);
-    const lon = satellite.degreesLong(posGd.longitude);
-    const alt = posGd.height; // km
+    let lat = satellite.degreesLat(posGd.latitude);
+    let lon = satellite.degreesLong(posGd.longitude);
+    let alt = posGd.height; // km
 
-    const speed = Math.sqrt(
+    let speed = Math.sqrt(
       Math.pow(velEci.x, 2) + Math.pow(velEci.y, 2) + Math.pow(velEci.z, 2)
     ); // km/s
+
+    // Overwrite with live API stream if ISS is selected and stream is active
+    if (activeSatId === '25544' && isIssLiveStreamActive && liveIssData) {
+      lat = liveIssData.latitude;
+      lon = liveIssData.longitude;
+      alt = liveIssData.altitude; // already in km
+      speed = liveIssData.velocity / 3600; // km/s
+    }
 
     // apogee, perigee, inclination, period
     const semimajor = satrec.a * 6378.137;
@@ -542,7 +593,7 @@ export default function SatelliteTracker() {
       passList: passList.slice(0, 5),
       collisionAlerts
     };
-  }, [activeSatId, activeDate, satellites, userLat, userLon, selectedIds]);
+  }, [activeSatId, activeDate, satellites, userLat, userLon, selectedIds, isIssLiveStreamActive, liveIssData]);
 
   const {
     activeStats,
@@ -799,6 +850,11 @@ export default function SatelliteTracker() {
               ) : (
                 <span className="px-2.5 py-0.5 text-xs font-semibold bg-amber-500/20 text-amber-400 rounded-full border border-amber-500/30">
                   ○ OFFLINE FALLBACK
+                </span>
+              )}
+              {activeSatId === '25544' && isIssLiveStreamActive && (
+                <span className="px-2.5 py-0.5 text-xs font-semibold bg-cyan-500/20 text-cyan-400 rounded-full border border-cyan-500/30 animate-pulse">
+                  🛰️ ISS LIVE API ACTIVE
                 </span>
               )}
             </div>

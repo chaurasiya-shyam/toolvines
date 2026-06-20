@@ -1,22 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { Users, BarChart3, TrendingUp, Info } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2 } from 'lucide-react';
 
 interface CountryData {
   name: string;
-  population: number; // current baseline
-  density: number; // per km2
-  birthRate: number; // per 1000
-  deathRate: number; // per 1000
-  lifeExpectancy: number; // years
-  medianAge: number; // years
-  projection: { year: number; pop: number }[]; // projection to 2100 (in millions)
+  cca2: string;
+  cca3: string;
+  flag: string;
+  population: number;
+  density: number;
+  birthRate: number;
+  deathRate: number;
+  lifeExpectancy: number;
+  medianAge: number;
+  projection: { year: number; pop: number }[];
 }
 
-const COUNTRIES: Record<string, CountryData> = {
+const FALLBACK_COUNTRIES: Record<string, CountryData> = {
   'India': {
     name: 'India',
+    cca2: 'IN',
+    cca3: 'IND',
+    flag: '🇮🇳',
     population: 1441719800,
     density: 435,
     birthRate: 16.5,
@@ -33,6 +39,9 @@ const COUNTRIES: Record<string, CountryData> = {
   },
   'China': {
     name: 'China',
+    cca2: 'CN',
+    cca3: 'CHN',
+    flag: '🇨🇳',
     population: 1409670000,
     density: 150,
     birthRate: 6.4,
@@ -49,6 +58,9 @@ const COUNTRIES: Record<string, CountryData> = {
   },
   'United States': {
     name: 'United States',
+    cca2: 'US',
+    cca3: 'USA',
+    flag: '🇺🇸',
     population: 341814000,
     density: 37,
     birthRate: 11.0,
@@ -65,6 +77,9 @@ const COUNTRIES: Record<string, CountryData> = {
   },
   'Indonesia': {
     name: 'Indonesia',
+    cca2: 'ID',
+    cca3: 'IDN',
+    flag: '🇮🇩',
     population: 279798000,
     density: 148,
     birthRate: 15.8,
@@ -81,79 +96,257 @@ const COUNTRIES: Record<string, CountryData> = {
   }
 };
 
+const computeProjection = (basePop: number, birthRate: number, deathRate: number) => {
+  const years = [2026, 2040, 2060, 2080, 2100];
+  const netGrowthRate = (birthRate - deathRate) / 1000;
+
+  return years.map((year) => {
+    const t = year - 2026;
+    const decay = Math.max(0, 1 - t / 150);
+    const currentRate = netGrowthRate * decay;
+    const pop = basePop * Math.exp(currentRate * t);
+    return { year, pop: Math.max(0.1, Math.round(pop / 1000000)) };
+  });
+};
+
 export default function WorldPopulationSimulator({ workflowConfig }: { workflowConfig?: any }) {
+  const [countries, setCountries] = useState<Record<string, CountryData>>(FALLBACK_COUNTRIES);
   const [selectedCountryName, setSelectedCountryName] = useState<string>('India');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  const [isLoadingList, setIsLoadingList] = useState<boolean>(true);
+  const [isLoadingStats, setIsLoadingStats] = useState<boolean>(false);
+
+  // Global Ticker State
   const [globalPopulation, setGlobalPopulation] = useState<number>(8178000000);
   const [birthsToday, setBirthsToday] = useState<number>(0);
   const [deathsToday, setDeathsToday] = useState<number>(0);
   const [birthsSinceLoad, setBirthsSinceLoad] = useState<number>(0);
   const [deathsSinceLoad, setDeathsSinceLoad] = useState<number>(0);
 
+  // Local Country Ticker State
+  const [countryPopulation, setCountryPopulation] = useState<number>(1441719800);
+  const [countryBirthsToday, setCountryBirthsToday] = useState<number>(0);
+  const [countryDeathsToday, setCountryDeathsToday] = useState<number>(0);
+  const [countryBirthsSinceLoad, setCountryBirthsSinceLoad] = useState<number>(0);
+  const [countryDeathsSinceLoad, setCountryDeathsSinceLoad] = useState<number>(0);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Fetch full countries list from REST Countries
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const cache = localStorage.getItem('tv_rest_countries');
+        const cacheTime = localStorage.getItem('tv_rest_countries_time');
+
+        if (cache && cacheTime && Date.now() - Number(cacheTime) < 24 * 60 * 60 * 1000) {
+          const list = JSON.parse(cache);
+          setCountries((prev) => ({ ...prev, ...list }));
+          setIsLoadingList(false);
+          return;
+        }
+
+        const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,population,area,flags,region');
+        if (!res.ok) throw new Error('API failed');
+        const data = await res.json();
+
+        const parsedCountries: Record<string, CountryData> = {};
+        data.forEach((item: any) => {
+          const name = item.name.common;
+          if (!name) return;
+
+          const population = item.population || 0;
+          const area = item.area || 1;
+          const density = Math.round(population / area);
+
+          // Standard fallbacks (World Bank API will override for selected)
+          const birthRate = 17.0;
+          const deathRate = 8.0;
+          const lifeExpectancy = 72.0;
+          const medianAge = 30.0;
+          const projection = computeProjection(population, birthRate, deathRate);
+
+          parsedCountries[name] = {
+            name,
+            cca2: item.cca2 || '',
+            cca3: item.cca3 || '',
+            flag: item.flags?.png || item.flags?.svg || '',
+            population,
+            density,
+            birthRate,
+            deathRate,
+            lifeExpectancy,
+            medianAge,
+            projection
+          };
+        });
+
+        localStorage.setItem('tv_rest_countries', JSON.stringify(parsedCountries));
+        localStorage.setItem('tv_rest_countries_time', String(Date.now()));
+        setCountries((prev) => ({ ...prev, ...parsedCountries }));
+      } catch (err) {
+        console.warn('Failed to load REST Countries. Operating with fallback presets.', err);
+      } finally {
+        setIsLoadingList(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  // Fetch World Bank indicators when a country is selected
+  const loadWorldBankIndicators = async (countryName: string, countryObj: CountryData) => {
+    if (!countryObj.cca2) return;
+    setIsLoadingStats(true);
+
+    try {
+      const fetchIndicator = async (code: string) => {
+        const url = `https://api.worldbank.org/v2/country/${countryObj.cca2}/indicator/${code}?format=json&date=2018:2024`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) return null;
+        const record = data[1].find((r: any) => r.value !== null);
+        return record ? record.value : null;
+      };
+
+      const [br, dr, le] = await Promise.all([
+        fetchIndicator('SP.DYN.CBRT.IN'), // Birth rate
+        fetchIndicator('SP.DYN.CDRT.IN'), // Death rate
+        fetchIndicator('SP.DYN.LE00.IN')  // Life expectancy
+      ]);
+
+      const updatedBirth = br ? Number(br) : countryObj.birthRate;
+      const updatedDeath = dr ? Number(dr) : countryObj.deathRate;
+      const updatedLife = le ? Number(le) : countryObj.lifeExpectancy;
+
+      const updatedProj = computeProjection(countryObj.population, updatedBirth, updatedDeath);
+
+      setCountries((prev) => ({
+        ...prev,
+        [countryName]: {
+          ...countryObj,
+          birthRate: updatedBirth,
+          deathRate: updatedDeath,
+          lifeExpectancy: updatedLife,
+          projection: updatedProj
+        }
+      }));
+    } catch (e) {
+      console.warn('World Bank fetch failed', e);
+    } finally {
+      setIsLoadingStats(false);
+    }
+  };
+
+  const activeCountry = useMemo(() => {
+    return countries[selectedCountryName] || FALLBACK_COUNTRIES.India;
+  }, [selectedCountryName, countries]);
+
   // Support incoming programmatic SEO configurations
   useEffect(() => {
     if (workflowConfig && workflowConfig.selectedCountry) {
-      setTimeout(() => {
-        setSelectedCountryName(workflowConfig.selectedCountry);
-      }, 0);
+      const countryMatch = Object.keys(countries).find(
+        (c) => c.toLowerCase() === workflowConfig.selectedCountry.toLowerCase()
+      );
+      if (countryMatch) {
+        setTimeout(() => {
+          setSelectedCountryName(countryMatch);
+        }, 0);
+      }
     }
-  }, [workflowConfig]);
+  }, [workflowConfig, countries]);
 
-  // Global Population & Birth/Death Ticker (extrapolated from real timestamp)
+  // Handle country change
+  const handleSelectCountry = (name: string) => {
+    setSelectedCountryName(name);
+    setShowDropdown(false);
+    setSearchQuery('');
+    const target = countries[name];
+    if (target && target.birthRate === 17.0 && target.deathRate === 8.0 && target.cca2 !== 'IN' && target.cca2 !== 'US' && target.cca2 !== 'CN' && target.cca2 !== 'ID') {
+      loadWorldBankIndicators(name, target);
+    }
+  };
+
+  // Global & Local Tickers
   useEffect(() => {
-    // 8,140,000,000 is the estimated population on Jan 1, 2026.
-    const basePop = 8140000000;
+    const baseGlobalPop = 8140000000;
     const baseTime = new Date('2026-01-01T00:00:00Z').getTime();
-    const ratePerMs = 2.6 / 1000; // Net growth rate per ms
 
-    // Global birth rate: ~4.3 births per second
-    const birthRatePerMs = 4.3 / 1000;
-    // Global death rate: ~1.7 deaths per second
-    const deathRatePerMs = 1.7 / 1000;
+    // Global rates per ms
+    const globalRatePerMs = 2.6 / 1000;
+    const globalBirthRatePerMs = 4.3 / 1000;
+    const globalDeathRatePerMs = 1.7 / 1000;
 
-    const getPopulation = () => {
+    const startTime = Date.now();
+
+    const getGlobalPopulation = () => {
       const elapsed = Date.now() - baseTime;
-      return Math.floor(basePop + elapsed * ratePerMs);
+      return Math.floor(baseGlobalPop + elapsed * globalRatePerMs);
     };
 
-    const getTodayStats = () => {
+    const getGlobalTodayStats = () => {
       const now = new Date();
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const elapsedToday = Date.now() - startOfDay;
       return {
-        births: Math.floor(elapsedToday * birthRatePerMs),
-        deaths: Math.floor(elapsedToday * deathRatePerMs),
+        births: Math.floor(elapsedToday * globalBirthRatePerMs),
+        deaths: Math.floor(elapsedToday * globalDeathRatePerMs),
       };
     };
 
-    // Initial computation
-    setTimeout(() => {
-      setGlobalPopulation(getPopulation());
-      const initialToday = getTodayStats();
-      setBirthsToday(initialToday.births);
-      setDeathsToday(initialToday.deaths);
-    }, 0);
-
-    const startTime = Date.now();
-
     const timer = setInterval(() => {
-      const currentPop = getPopulation();
-      const today = getTodayStats();
+      const currentGlobal = getGlobalPopulation();
+      const todayGlobal = getGlobalTodayStats();
       const elapsedSinceLoad = Date.now() - startTime;
 
-      setGlobalPopulation(currentPop);
-      setBirthsToday(today.births);
-      setDeathsToday(today.deaths);
-      setBirthsSinceLoad(Math.floor(elapsedSinceLoad * birthRatePerMs));
-      setDeathsSinceLoad(Math.floor(elapsedSinceLoad * deathRatePerMs));
+      setGlobalPopulation(currentGlobal);
+      setBirthsToday(todayGlobal.births);
+      setDeathsToday(todayGlobal.deaths);
+      setBirthsSinceLoad(Math.floor(elapsedSinceLoad * globalBirthRatePerMs));
+      setDeathsSinceLoad(Math.floor(elapsedSinceLoad * globalDeathRatePerMs));
+
+      // Local ticker calculations
+      const countryPopRaw = activeCountry.population;
+      const cBirthRate = activeCountry.birthRate;
+      const cDeathRate = activeCountry.deathRate;
+
+      const countryBirthRatePerMs = ((countryPopRaw * cBirthRate) / 1000) / (365 * 24 * 3600 * 1000);
+      const countryDeathRatePerMs = ((countryPopRaw * cDeathRate) / 1000) / (365 * 24 * 3600 * 1000);
+      const countryGrowthRatePerMs = countryBirthRatePerMs - countryDeathRatePerMs;
+
+      const elapsedLocal = Date.now() - baseTime;
+      const currentLocalPop = Math.floor(countryPopRaw + elapsedLocal * countryGrowthRatePerMs);
+
+      const localNow = new Date();
+      const localStartOfDay = new Date(localNow.getFullYear(), localNow.getMonth(), localNow.getDate()).getTime();
+      const elapsedLocalToday = Date.now() - localStartOfDay;
+
+      setCountryPopulation(currentLocalPop);
+      setCountryBirthsToday(Math.floor(elapsedLocalToday * countryBirthRatePerMs));
+      setCountryDeathsToday(Math.floor(elapsedLocalToday * countryDeathRatePerMs));
+      setCountryBirthsSinceLoad(Math.floor(elapsedSinceLoad * countryBirthRatePerMs));
+      setCountryDeathsSinceLoad(Math.floor(elapsedSinceLoad * countryDeathRatePerMs));
     }, 100);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [activeCountry]);
 
-  const activeCountry = COUNTRIES[selectedCountryName] || COUNTRIES.India;
-
-  // Custom SVG projection chart path compiling
+  // Projection SVG Points calculation
   const projectionPoints = useMemo(() => {
+    if (!activeCountry.projection || activeCountry.projection.length === 0) return '';
     const maxVal = Math.max(...activeCountry.projection.map((d) => d.pop));
     const minVal = Math.min(...activeCountry.projection.map((d) => d.pop));
     const range = maxVal - minVal || 1;
@@ -167,12 +360,26 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       .join(' ');
   }, [activeCountry]);
 
+  // Top 10 Most Populous Countries List
+  const top10Populous = useMemo(() => {
+    return Object.values(countries)
+      .sort((a, b) => b.population - a.population)
+      .slice(0, 10);
+  }, [countries]);
+
+  // Filtering country list for search dropdown
+  const filteredCountries = useMemo(() => {
+    if (!searchQuery) return Object.keys(countries);
+    return Object.keys(countries).filter((c) =>
+      c.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, countries]);
+
   return (
     <div className="relative w-full bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden select-none">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/20 via-slate-950 to-black pointer-events-none z-0"></div>
 
       <div className="relative z-10 p-6 sm:p-8 space-y-6">
-        
         {/* Main Live Ticker Header */}
         <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md text-center space-y-4">
           <div className="space-y-1">
@@ -208,42 +415,110 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           </div>
         </div>
 
+        {/* Localized Country stats Dashboard */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Controls & Presets Panel */}
-          <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between">
+          {/* Controls & Country Selector Panel */}
+          <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between space-y-4">
             <div className="space-y-4">
               <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 border-b border-slate-800 pb-3">
                 <BarChart3 className="w-4 h-4 text-emerald-400" />
                 Demographics Panel
               </h3>
 
-              {/* Country Selection */}
-              <div>
+              {/* Country Selection Dropdown */}
+              <div className="relative" ref={dropdownRef}>
                 <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Country</label>
-                <select
-                  value={selectedCountryName}
-                  onChange={(e) => setSelectedCountryName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer transition-all"
-                >
-                  {Object.keys(COUNTRIES).map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Search 200+ countries..."
+                    value={searchQuery}
+                    onFocus={() => setShowDropdown(true)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setShowDropdown(true);
+                    }}
+                    className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
+                  />
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                  {isLoadingList && (
+                    <Loader2 className="w-4 h-4 text-slate-500 absolute right-3 top-2.5 animate-spin" />
+                  )}
+                </div>
+
+                {showDropdown && (
+                  <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
+                    {filteredCountries.length > 0 ? (
+                      filteredCountries.map((name) => (
+                        <button
+                          key={name}
+                          onClick={() => handleSelectCountry(name)}
+                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
+                        >
+                          {countries[name].flag && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={countries[name].flag}
+                              alt={name}
+                              className="w-5 h-3 object-cover rounded shadow-sm"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          )}
+                          <span className="font-medium text-slate-200">{name}</span>
+                          <span className="text-[10px] text-slate-500 font-mono ml-auto">
+                            {(countries[name].population / 1000000).toFixed(1)} M
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-4 py-3 text-xs text-slate-500 font-mono">No countries found</div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Country Telemetry stats */}
-              <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-900 space-y-2 text-xs font-mono text-slate-400">
-                <div className="flex justify-between">
-                  <span>POPULATION:</span>
-                  <span className="text-slate-200 font-bold">{(activeCountry.population / 1000000).toFixed(1)} M</span>
+              <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-900 space-y-3 text-xs font-mono text-slate-400 relative">
+                {isLoadingStats && (
+                  <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center rounded-lg z-15">
+                    <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                  </div>
+                )}
+                <div className="flex items-center gap-2 mb-1">
+                  {activeCountry.flag && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={activeCountry.flag}
+                      alt={activeCountry.name}
+                      className="w-6 h-4 object-cover rounded shadow"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  )}
+                  <span className="text-slate-200 font-bold uppercase">{activeCountry.name} Telemetry</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                  <span>CCA3 CODE:</span>
+                  <span className="text-slate-200 font-bold">{activeCountry.cca3}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-900 pb-1.5">
                   <span>DENSITY:</span>
                   <span className="text-slate-200 font-bold">{activeCountry.density} / km²</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                  <span>BIRTH RATE:</span>
+                  <span className="text-emerald-400 font-bold">{activeCountry.birthRate.toFixed(1)} / 1k</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                  <span>DEATH RATE:</span>
+                  <span className="text-rose-400 font-bold">{activeCountry.deathRate.toFixed(1)} / 1k</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-900 pb-1.5">
                   <span>LIFE EXPECTANCY:</span>
-                  <span className="text-slate-200 font-bold">{activeCountry.lifeExpectancy} yrs</span>
+                  <span className="text-slate-200 font-bold">{activeCountry.lifeExpectancy.toFixed(1)} yrs</span>
                 </div>
                 <div className="flex justify-between">
                   <span>MEDIAN AGE:</span>
@@ -253,7 +528,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
             </div>
 
             {/* General Info */}
-            <div className="flex gap-2 p-3 bg-emerald-950/15 border border-emerald-500/20 text-emerald-400 rounded-lg text-[10px] leading-relaxed font-mono mt-4">
+            <div className="flex gap-2 p-3 bg-emerald-950/15 border border-emerald-500/20 text-emerald-400 rounded-lg text-[10px] leading-relaxed font-mono">
               <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
               <span>Demographic transition curves suggest developing nations see rapid growth plateaus before declining, whereas developed markets contract.</span>
             </div>
@@ -261,18 +536,53 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
           {/* Interactive World Map & Chart Area */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Interactive Custom Choropleth SVG World Map */}
+            {/* Country Population Ticker Card */}
+            <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md">
+              <div className="flex items-center gap-2 mb-3">
+                <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                  {activeCountry.name} Live census estimate
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div className="md:col-span-6 space-y-1">
+                  <h3 className="text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
+                    {countryPopulation.toLocaleString()}
+                  </h3>
+                  <span className="text-[9px] text-slate-500 font-mono block">
+                    Calculated live using current World Bank indicator rates
+                  </span>
+                </div>
+                <div className="md:col-span-6 grid grid-cols-2 gap-2 text-left font-mono text-[11px]">
+                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                    <span className="text-slate-500 block uppercase text-[9px]">Births Today</span>
+                    <span className="font-bold text-emerald-400">+{countryBirthsToday}</span>
+                  </div>
+                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                    <span className="text-slate-500 block uppercase text-[9px]">Deaths Today</span>
+                    <span className="font-bold text-rose-400">-{countryDeathsToday}</span>
+                  </div>
+                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                    <span className="text-slate-500 block uppercase text-[9px]">Births (Session)</span>
+                    <span className="font-bold text-emerald-500">+{countryBirthsSinceLoad}</span>
+                  </div>
+                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                    <span className="text-slate-500 block uppercase text-[9px]">Deaths (Session)</span>
+                    <span className="font-bold text-rose-500">-{countryDeathsSinceLoad}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive World Map SVG */}
             <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md">
               <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-3">
                 REGIONAL DENSITY BRACKET MAP (CLICK TO FOCUS)
               </span>
 
-              {/* Simple stylized SVG world map layout */}
               <svg viewBox="0 0 800 400" className="w-full h-auto bg-slate-950/80 rounded-lg border border-slate-900">
-                {/* Oceans grid */}
                 <rect width="800" height="400" fill="transparent" />
 
-                {/* Continents custom coordinates paths */}
                 {/* North America (USA) */}
                 <path
                   d="M100,80 L200,60 L280,100 L250,150 L180,160 L120,130 Z"
@@ -280,11 +590,11 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   stroke={selectedCountryName === 'United States' ? '#10b981' : '#475569'}
                   strokeWidth="1.5"
                   className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => setSelectedCountryName('United States')}
+                  onClick={() => handleSelectCountry('United States')}
                 />
                 <text x="180" y="110" fill="#94a3b8" fontSize="10" fontFamily="monospace" pointerEvents="none">USA</text>
 
-                {/* Asia / Eurasia (China, India) */}
+                {/* Asia / Eurasia continent */}
                 <path
                   d="M400,60 L600,80 L700,120 L680,220 L580,250 L530,220 L480,180 Z"
                   fill="rgba(51, 65, 85, 0.15)"
@@ -300,7 +610,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   stroke={selectedCountryName === 'India' ? '#10b981' : '#475569'}
                   strokeWidth="1.5"
                   className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => setSelectedCountryName('India')}
+                  onClick={() => handleSelectCountry('India')}
                 />
                 <text x="495" y="190" fill="#94a3b8" fontSize="9" fontFamily="monospace" pointerEvents="none">IND</text>
 
@@ -311,7 +621,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   stroke={selectedCountryName === 'China' ? '#10b981' : '#475569'}
                   strokeWidth="1.5"
                   className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => setSelectedCountryName('China')}
+                  onClick={() => handleSelectCountry('China')}
                 />
                 <text x="570" y="135" fill="#94a3b8" fontSize="10" fontFamily="monospace" pointerEvents="none">CHN</text>
 
@@ -322,7 +632,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   stroke={selectedCountryName === 'Indonesia' ? '#10b981' : '#475569'}
                   strokeWidth="1.5"
                   className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => setSelectedCountryName('Indonesia')}
+                  onClick={() => handleSelectCountry('Indonesia')}
                 />
                 <text x="565" y="250" fill="#94a3b8" fontSize="8" fontFamily="monospace" pointerEvents="none">IDN</text>
               </svg>
@@ -336,7 +646,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   Growth Projection curve (2026 - 2100)
                 </span>
                 <span className="text-emerald-400 font-bold">
-                  PEAK: {Math.max(...activeCountry.projection.map((d) => d.pop))}M
+                  PEAK: {activeCountry.projection ? Math.max(...activeCountry.projection.map((d) => d.pop)) : 0}M
                 </span>
               </div>
 
@@ -357,6 +667,44 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                 </svg>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Top 10 Leaderboard Dashboard */}
+        <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md space-y-3">
+          <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-2">
+            <Users className="w-4 h-4 text-emerald-400" />
+            Top 10 Most Populous Countries Global Leaderboard
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {top10Populous.map((c, i) => (
+              <div
+                key={c.name}
+                onClick={() => handleSelectCountry(c.name)}
+                className={`bg-slate-950/60 border p-3 rounded-lg transition-all cursor-pointer hover:border-emerald-500/50 flex flex-col justify-between h-20 ${
+                  selectedCountryName === c.name ? 'border-emerald-500 bg-emerald-950/10' : 'border-slate-900'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-slate-500 font-mono font-bold">#{i + 1}</span>
+                  {c.flag && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={c.flag}
+                      alt={c.name}
+                      className="w-4 h-2.5 object-cover rounded"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  )}
+                </div>
+                <div className="truncate text-xs font-bold text-slate-200 mt-1">{c.name}</div>
+                <div className="text-[10px] text-emerald-400 font-mono font-semibold">
+                  {(c.population / 1000000).toFixed(0)} M
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

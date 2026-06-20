@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Globe3D from '@/components/tools/shared/Globe3D';
 import * as THREE from 'three';
-import { Calendar, Compass, Heart, Moon, Share2, ArrowRight, HelpCircle } from 'lucide-react';
+import { Calendar, Compass, Heart, Moon, Share2, ArrowRight, HelpCircle, Loader2, Info } from 'lucide-react';
 
 interface PlanetConfig {
   name: string;
@@ -80,6 +80,12 @@ export default function BirthdayUniverseExplorer() {
   const [isGeneratingCard, setIsGeneratingCard] = useState<boolean>(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // NASA APOD states
+  const [apodData, setApodData] = useState<any>(null);
+  const [apodLoading, setApodLoading] = useState<boolean>(false);
+  const [apodError, setApodError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'orbit' | 'apod'>('orbit');
+
   // Compute standard dates
   const birthDateTime = useMemo(() => {
     try {
@@ -147,6 +153,61 @@ export default function BirthdayUniverseExplorer() {
       birthDaysSinceEpoch
     };
   }, [birthDateTime]);
+
+  // Fetch NASA APOD on birthDate change
+  useEffect(() => {
+    if (!birthDate) return;
+    
+    let active = true;
+    const loadApod = async () => {
+      setApodLoading(true);
+      setApodError(null);
+      try {
+        const dateObj = new Date(birthDate);
+        let targetDateStr = birthDate;
+        let isFallback = false;
+        
+        // APOD launched on June 16, 1995
+        const apodLaunchDate = new Date('1995-06-16');
+        if (isNaN(dateObj.getTime())) {
+          throw new Error('Invalid birth date');
+        }
+        
+        if (dateObj < apodLaunchDate) {
+          isFallback = true;
+          // Use matching month/day from 1996 (first full year of APOD)
+          const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+          const day = String(dateObj.getDate()).padStart(2, '0');
+          targetDateStr = `1996-${month}-${day}`;
+        }
+        
+        const url = `https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=${targetDateStr}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const data = await res.json();
+        
+        if (active) {
+          setApodData({
+            ...data,
+            isFallback
+          });
+        }
+      } catch (err: any) {
+        if (active) {
+          setApodError(err.message || 'Failed to load astronomy picture');
+        }
+      } finally {
+        if (active) {
+          setApodLoading(false);
+        }
+      }
+    };
+    
+    loadApod();
+    return () => {
+      active = false;
+    };
+  }, [birthDate]);
 
   // Handle Share Card Canvas generation & download
   const handleDownloadCard = () => {
@@ -340,19 +401,118 @@ export default function BirthdayUniverseExplorer() {
             </button>
           </div>
 
-          {/* 3D Solar System Alignment view */}
-          <div className="lg:col-span-2 relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden min-h-[300px] lg:min-h-0 flex flex-col">
-            <div className="absolute top-4 left-4 z-20 pointer-events-none">
-              <span className="text-xs font-mono text-slate-500 uppercase tracking-wide">
-                ORBITAL ALIGNMENT SIMULATION
+          {/* Main Visual Panel: 3D Orbit or APOD Photo */}
+          <div className="lg:col-span-2 relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden min-h-[400px] flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-850 px-4 py-2 bg-slate-950/80 z-20">
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setActiveTab('orbit')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
+                    activeTab === 'orbit'
+                      ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30'
+                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  }`}
+                >
+                  3D ORBIT
+                </button>
+                <button
+                  onClick={() => setActiveTab('apod')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 ${
+                    activeTab === 'apod'
+                      ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30'
+                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  }`}
+                >
+                  <span>NASA APOD</span>
+                  {apodLoading ? (
+                    <Loader2 className="w-3 h-3 animate-spin text-indigo-400" />
+                  ) : (
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  )}
+                </button>
+              </div>
+              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide hidden sm:inline">
+                {activeTab === 'orbit' ? 'Positions at moment of birth' : 'Cosmic Snapshot'}
               </span>
-              <h4 className="text-sm font-bold text-slate-300">Positions at moment of birth</h4>
             </div>
 
-            <div className="flex-1 w-full h-full min-h-[300px]">
-              <Globe3D cameraPosition={[0, 4.5, 0]}>
-                <SolarSystemScene birthDaysSinceEpoch={stats.birthDaysSinceEpoch} />
-              </Globe3D>
+            <div className="flex-1 relative flex flex-col">
+              {activeTab === 'orbit' ? (
+                <div className="absolute inset-0 w-full h-full min-h-[300px]">
+                  <Globe3D cameraPosition={[0, 4.5, 0]}>
+                    <SolarSystemScene birthDaysSinceEpoch={stats.birthDaysSinceEpoch} />
+                  </Globe3D>
+                </div>
+              ) : (
+                <div className="p-5 flex-1 flex flex-col justify-between overflow-y-auto space-y-4 max-h-[420px] font-sans">
+                  {apodLoading ? (
+                    <div className="flex-1 flex flex-col items-center justify-center py-12 text-slate-400">
+                      <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-3" />
+                      <p className="text-sm font-medium">Querying NASA Cosmic Archives...</p>
+                    </div>
+                  ) : apodError ? (
+                    <div className="flex-1 flex flex-col items-center justify-center py-8 text-slate-400 text-center px-4">
+                      <Info className="w-8 h-8 text-rose-400 mb-2" />
+                      <p className="text-sm font-semibold text-rose-400">APOD Lookup Failed</p>
+                      <p className="text-xs mt-1 max-w-md">{apodError}. Operating with standard astronomical catalog.</p>
+                    </div>
+                  ) : apodData ? (
+                    <div className="space-y-4">
+                      {apodData.isFallback && (
+                        <div className="rounded-lg bg-amber-950/20 border border-amber-500/20 p-3 text-[11px] text-amber-300 font-mono">
+                          ℹ️ NASA APOD project launched in June 1995. Showing the cosmic event captured on your birthday month/day in 1996 ({apodData.date}).
+                        </div>
+                      )}
+                      
+                      <div className="relative group rounded-xl overflow-hidden border border-slate-800 bg-slate-950/50">
+                        {apodData.media_type === 'video' ? (
+                          <div className="aspect-video w-full">
+                            <iframe
+                              src={apodData.url}
+                              title={apodData.title}
+                              frameBorder="0"
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="w-full h-full"
+                            />
+                          </div>
+                        ) : (
+                          <img
+                            src={apodData.url}
+                            alt={apodData.title}
+                            className="w-full max-h-[220px] object-cover transition-transform duration-300 group-hover:scale-102"
+                          />
+                        )}
+                        <div className="absolute top-2 right-2 flex gap-1.5">
+                          {apodData.hdurl && (
+                            <a
+                              href={apodData.hdurl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-1.5 bg-slate-950/80 hover:bg-slate-900 text-xs text-sky-400 font-semibold rounded-lg transition-colors border border-slate-850 flex items-center gap-1"
+                            >
+                              Open HD
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <h4 className="text-base font-bold text-white leading-snug">{apodData.title}</h4>
+                        <span className="text-[10px] font-mono text-indigo-400 uppercase tracking-widest block">NASA Astronomy Pic of the Day</span>
+                        
+                        <p className="text-xs text-slate-400 leading-relaxed max-h-[140px] overflow-y-auto pr-1">
+                          {apodData.explanation}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center text-slate-500 text-xs">
+                      No birth date coordinates parsed yet.
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

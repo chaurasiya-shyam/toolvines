@@ -60,9 +60,44 @@ export default function CurrencyConverter() {
   const [rates, setRates] = useState<Record<string, number>>(CURRENCY_CONVERSION);
   const [ratesStatus, setRatesStatus] = useState<'static' | 'live' | 'error'>('static');
   const [ratesError, setRatesError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
+    const CACHE_DURATION = 12 * 60 * 60 * 1000; // 12 hours (twice a day)
+
+    const getCachedData = () => {
+      try {
+        const cachedRatesStr = localStorage.getItem('tv_currency_rates_cache');
+        const cachedTimeStr = localStorage.getItem('tv_currency_rates_timestamp');
+        if (cachedRatesStr && cachedTimeStr) {
+          const cachedRates = JSON.parse(cachedRatesStr);
+          const cachedTime = parseInt(cachedTimeStr, 10);
+          if (cachedRates && !isNaN(cachedTime)) {
+            return { rates: cachedRates, timestamp: cachedTime };
+          }
+        }
+      } catch (e) {
+        console.error('Failed to parse cached currency rates', e);
+      }
+      return null;
+    };
+
+    const cache = getCachedData();
+    const now = Date.now();
+
+    if (cache && now - cache.timestamp < CACHE_DURATION) {
+      setTimeout(() => {
+        if (active) {
+          setRates(cache.rates);
+          setRatesStatus('live');
+          setRatesError(null);
+          setLastUpdated(cache.timestamp);
+        }
+      }, 0);
+      return;
+    }
+
     fetch('https://open.er-api.com/v6/latest/USD')
       .then((res) => {
         if (!res.ok) throw new Error(`API returned status ${res.status}`);
@@ -76,17 +111,34 @@ export default function CurrencyConverter() {
               nextRates[code] = data.rates[code];
             }
           });
+          
+          try {
+            localStorage.setItem('tv_currency_rates_cache', JSON.stringify(nextRates));
+            localStorage.setItem('tv_currency_rates_timestamp', Date.now().toString());
+          } catch (e) {
+            console.error('Failed to write currency rates cache', e);
+          }
+
           setRates(nextRates);
           setRatesStatus('live');
           setRatesError(null);
+          setLastUpdated(Date.now());
         }
       })
       .catch((err: any) => {
         if (active) {
-          setRatesStatus('error');
-          setRatesError(err?.message || 'Network error');
+          if (cache) {
+            setRates(cache.rates);
+            setRatesStatus('live');
+            setRatesError(`Failed to update live rates: ${err?.message || 'Network error'}. Using cached rates.`);
+            setLastUpdated(cache.timestamp);
+          } else {
+            setRatesStatus('error');
+            setRatesError(err?.message || 'Network error');
+          }
         }
       });
+
     return () => {
       active = false;
     };
@@ -115,9 +167,16 @@ export default function CurrencyConverter() {
       {/* Left Inputs Panel */}
       <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-            Currency Converter
-          </h3>
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              Currency Converter
+            </h3>
+            {ratesStatus === 'live' && lastUpdated && (
+              <p className="text-[10px] text-slate-400 font-sans">
+                Rates cached: {new Date(lastUpdated).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+              </p>
+            )}
+          </div>
           <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
             {ratesStatus === 'live' ? (
               <span className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -135,6 +194,12 @@ export default function CurrencyConverter() {
             )}
           </div>
         </div>
+
+        {ratesStatus === 'live' && ratesError && (
+          <div className="rounded-xl bg-amber-50 border border-amber-100 p-3.5 text-xs text-amber-800 font-sans">
+            Notice: {ratesError}
+          </div>
+        )}
 
         {ratesStatus === 'error' && ratesError && (
           <div className="rounded-xl bg-rose-50 border border-rose-100 p-3.5 text-xs text-rose-700 font-sans">
