@@ -15,7 +15,9 @@ import { triggerDownload } from '@/lib/tool-utils';
 interface PdfViewerProps {
   file: File | Blob | string | null;
   filename?: string;
+  password?: string;
   onLoaded?: () => void;
+  pageRotations?: Record<number, number>;
 }
 
 const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
@@ -51,7 +53,7 @@ async function loadPdfJs() {
   return pdfjs;
 }
 
-export default function PdfViewer({ file, filename, onLoaded }: PdfViewerProps) {
+export default function PdfViewer({ file, filename, password, onLoaded, pageRotations }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [pdfDoc, setPdfDoc] = useState<any>(null);
   const [numPages, setNumPages] = useState<number>(0);
@@ -86,9 +88,9 @@ export default function PdfViewer({ file, filename, onLoaded }: PdfViewerProps) 
         let docData: any;
         if (file instanceof File || file instanceof Blob) {
           const buffer = await file.arrayBuffer();
-          docData = { data: new Uint8Array(buffer) };
+          docData = { data: new Uint8Array(buffer), password };
         } else {
-          docData = { url: file };
+          docData = { url: file, password };
         }
 
         const loadingTask = pdfjs.getDocument(docData);
@@ -116,7 +118,7 @@ export default function PdfViewer({ file, filename, onLoaded }: PdfViewerProps) 
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [file, onLoaded]);
+  }, [file, password, onLoaded]);
 
   // Render all pages in the container when document, scale or rotation changes
   useEffect(() => {
@@ -133,13 +135,14 @@ export default function PdfViewer({ file, filename, onLoaded }: PdfViewerProps) 
           if (!isMounted) break;
 
           const page = await pdfDoc.getPage(pageNum);
+          const pageSpecificRotation = pageRotations?.[pageNum - 1] || 0;
           const viewport = page.getViewport({
             scale,
-            rotation: (page.rotate || 0) + rotation,
+            rotation: (page.rotate || 0) + pageSpecificRotation + rotation,
           });
 
           const canvas = document.createElement('canvas');
-          canvas.className = 'shadow-md border border-slate-200 bg-white rounded-lg transition-transform mx-auto block mb-4';
+          canvas.className = 'shadow-md border border-slate-200 bg-white rounded-lg transition-transform mx-auto block mb-4 max-w-full';
           const context = canvas.getContext('2d');
 
           if (context) {
@@ -173,7 +176,7 @@ export default function PdfViewer({ file, filename, onLoaded }: PdfViewerProps) 
     return () => {
       isMounted = false;
     };
-  }, [pdfDoc, scale, rotation]);
+  }, [pdfDoc, scale, rotation, pageRotations]);
 
   // Handle scroll to track current page
   const handleScroll = () => {

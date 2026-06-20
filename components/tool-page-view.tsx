@@ -154,16 +154,18 @@ export function ToolPageView({
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={activeBreadcrumbs} />
-        <ErrorBoundary toolId={tool.id}>
-          <ToolPageInteractive
-            tool={tool}
-            initialWorkflowConfig={initialWorkflowConfig}
-            assistantConfig={assistantConfig}
-            toolPresets={toolPresets}
-          />
-        </ErrorBoundary>
-
         <ToolHeroSection tool={tool} />
+
+        <div className="mt-6 sm:mt-8">
+          <ErrorBoundary toolId={tool.id}>
+            <ToolPageInteractive
+              tool={tool}
+              initialWorkflowConfig={initialWorkflowConfig}
+              assistantConfig={assistantConfig}
+              toolPresets={toolPresets}
+            />
+          </ErrorBoundary>
+        </div>
 
         <ToolIntroductionSection introduction={generatedContent.introduction} />
 

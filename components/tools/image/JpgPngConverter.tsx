@@ -292,10 +292,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 92, 5, 100, 92));
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>('white');
   const [customBackground, setCustomBackground] = useState('#FFFFFF');
-  const [enforceSizeRange, setEnforceSizeRange] = useState(false);
-  const [minOutputKb, setMinOutputKb] = useState('');
   const [maxOutputKb, setMaxOutputKb] = useState('');
-  const [strictSizeLimit, setStrictSizeLimit] = useState(false);
   const [resizeEnabled, setResizeEnabled] = useState(false);
   const [maxWidthInput, setMaxWidthInput] = useState('');
   const [maxHeightInput, setMaxHeightInput] = useState('');
@@ -363,12 +360,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
   async function convertOne(item: BatchItem) {
     const outputFormat = resolveOutputFormat(item.inputFormat, converterMode);
     const image = await readImageElement(item.src);
-    const minKb = enforceSizeRange ? parseOptionalKb(minOutputKb, 'Min output size') : null;
-    const maxKb = enforceSizeRange ? parseOptionalKb(maxOutputKb, 'Max output size') : null;
-
-    if (minKb !== null && maxKb !== null && minKb > maxKb) {
-      throw new Error('Min output size cannot be greater than max output size.');
-    }
+    const maxKb = maxOutputKb.trim() ? parseOptionalKb(maxOutputKb, 'Max output size') : null;
 
     const dimensions = computeOutputSize(image.width, image.height, {
       resizeEnabled,
@@ -417,20 +409,8 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
     const outputSizeKb = outputBlob.size / 1024;
     const sizeWarnings: string[] = [];
 
-    if (minKb !== null && outputSizeKb < minKb) {
-      const message = `Output is ${outputSizeKb.toFixed(1)}KB, below minimum ${minKb}KB.`;
-      if (strictSizeLimit) {
-        throw new Error(message);
-      }
-      sizeWarnings.push(message);
-    }
-
     if (maxKb !== null && outputSizeKb > maxKb) {
-      const message = `Output is ${outputSizeKb.toFixed(1)}KB, above maximum ${maxKb}KB.`;
-      if (strictSizeLimit) {
-        throw new Error(message);
-      }
-      sizeWarnings.push(message);
+      sizeWarnings.push(`Output is ${outputSizeKb.toFixed(1)}KB, above targeted maximum of ${maxKb}KB.`);
     }
 
     const baseMessage =
@@ -509,10 +489,6 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
     onResultChange?.(null);
   }
 
-  function applyMaxSizePreset(kb: number) {
-    setEnforceSizeRange(true);
-    setMaxOutputKb(String(kb));
-  }
 
   function downloadOne(item: BatchItem) {
     if (!item.outputBlob || !item.outputFormat) {
@@ -573,380 +549,293 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
   }, [converterMode, doneItems, items.length, onResultChange, percentSaved, tool.name, totalInputBytes, totalOutputBytes]);
 
   return (
-    <div className="min-w-0 w-full max-w-full space-y-5">
+    <div className="min-w-0 w-full max-w-full">
       {!items.length ? (
         <DropZone
           accept={ACCEPTED_INPUT}
           multiple
           onFiles={onFiles}
-          label="Drop JPG or PNG image(s)"
-          sublabel="Batch supported. Convert JPG ↔ PNG in your browser"
-          icon={<ImageIcon className="h-5 w-5" />}
+          label="Drop JPG or PNG images to convert"
+          sublabel="JPG ↔ PNG · Batch supported · 100% private, runs in your browser"
+          icon={<ArrowLeftRight className="h-5 w-5" />}
         />
       ) : (
-        <>
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-slate-900">Conversion settings</h3>
-              <p className="text-xs text-slate-500">Client-side conversion with preserved dimensions and resolution.</p>
-            </div>
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_340px]">
 
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => setConverterMode('auto')}
-                className={`min-h-11 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                  converterMode === 'auto'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                }`}
-              >
-                Auto (JPG↔PNG)
-              </button>
-              <button
-                type="button"
-                onClick={() => setConverterMode('to-png')}
-                className={`min-h-11 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                  converterMode === 'to-png'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                }`}
-              >
-                Force PNG
-              </button>
-              <button
-                type="button"
-                onClick={() => setConverterMode('to-jpg')}
-                className={`min-h-11 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                  converterMode === 'to-jpg'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
-                }`}
-              >
-                Force JPG
-              </button>
-            </div>
+          {/* ════ LEFT — previews ════ */}
+          <div className="min-w-0 space-y-4 order-2 lg:order-1">
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label className="tv-label">JPG quality {quality}%</label>
-                <input
-                  type="range"
-                  min={5}
-                  max={100}
-                  value={quality}
-                  onChange={(event) => setQuality(Number(event.target.value))}
-                  className="mt-1 w-full accent-indigo-600"
-                />
-              </div>
-
-              <div>
-                <label className="tv-label">PNG to JPG background</label>
-                <select
-                  value={backgroundMode}
-                  onChange={(event) => setBackgroundMode(event.target.value as BackgroundMode)}
-                  className="tv-input"
-                >
-                  <option value="white">White</option>
-                  <option value="black">Black</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="tv-label">Custom background color</label>
-                <input
-                  type="text"
-                  value={customBackground}
-                  onChange={(event) => setCustomBackground(event.target.value)}
-                  className="tv-input"
-                  placeholder="#FFFFFF"
-                  disabled={backgroundMode !== 'custom'}
-                />
-              </div>
-            </div>
-
-            <details className="group mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-slate-800">
-                Optional output size range
-                <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="mt-2">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={enforceSizeRange}
-                    onChange={(event) => setEnforceSizeRange(event.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300"
-                  />
-                  Enable
-                </label>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {MAX_SIZE_PRESETS_KB.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => applyMaxSizePreset(preset)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
-                      maxOutputKb === String(preset) && enforceSizeRange
-                        ? 'border-indigo-400 bg-indigo-100 text-indigo-700'
-                        : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+            {/* Thumbnail strip */}
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {items.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <button key={item.id} type="button" onClick={() => setActiveId(item.id)}
+                    className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 w-[72px] transition-all ${
+                      isActive ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100' : 'border-transparent bg-white hover:border-slate-200'
                     }`}
                   >
-                    {preset >= 1024 ? `${Math.round(preset / 1024)}MB` : `${preset}KB`}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label className="tv-label">Min output (KB)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={minOutputKb}
-                    onChange={(event) => setMinOutputKb(event.target.value)}
-                    className="tv-input"
-                    placeholder="e.g. 80"
-                    disabled={!enforceSizeRange}
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Max output (KB)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={maxOutputKb}
-                    onChange={(event) => setMaxOutputKb(event.target.value)}
-                    className="tv-input"
-                    placeholder="e.g. 100"
-                    disabled={!enforceSizeRange}
-                  />
-                </div>
-                <div className="flex items-end sm:col-span-2 lg:col-span-1">
-                  <label className="inline-flex items-start gap-2 wrap-break-word text-xs text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={strictSizeLimit}
-                      onChange={(event) => setStrictSizeLimit(event.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300"
-                      disabled={!enforceSizeRange}
-                    />
-                    Strict mode (fail if out of range)
-                  </label>
-                </div>
-              </div>
-              {enforceSizeRange ? (
-                <p className="mt-2 text-xs text-slate-600">
-                  PNG output is lossless. Exact size targets may not always be achievable without resizing.
-                </p>
-              ) : null}
-            </details>
-
-            <details className="group mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-slate-800">
-                Optional pixel and ratio controls
-                <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="mt-2">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={resizeEnabled}
-                    onChange={(event) => setResizeEnabled(event.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300"
-                  />
-                  Enable resize
-                </label>
-              </div>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                <div>
-                  <label className="tv-label">Max width (px)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={maxWidthInput}
-                    onChange={(event) => setMaxWidthInput(event.target.value)}
-                    className="tv-input"
-                    placeholder="e.g. 1920"
-                    disabled={!resizeEnabled}
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Max height (px)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={maxHeightInput}
-                    onChange={(event) => setMaxHeightInput(event.target.value)}
-                    className="tv-input"
-                    placeholder="e.g. 1080"
-                    disabled={!resizeEnabled}
-                  />
-                </div>
-                <div>
-                  <label className="tv-label">Aspect ratio</label>
-                  <select
-                    value={ratioMode}
-                    onChange={(event) => setRatioMode(event.target.value as RatioMode)}
-                    className="tv-input"
-                    disabled={!resizeEnabled}
-                  >
-                    <option value="original">Original</option>
-                    <option value="1:1">1:1</option>
-                    <option value="4:3">4:3</option>
-                    <option value="16:9">16:9</option>
-                    <option value="custom">Custom</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="tv-label">Custom ratio</label>
-                  <input
-                    type="text"
-                    value={customRatio}
-                    onChange={(event) => setCustomRatio(event.target.value)}
-                    className="tv-input"
-                    placeholder="e.g. 3:2"
-                    disabled={!resizeEnabled || ratioMode !== 'custom'}
-                  />
-                </div>
-                <div className="flex items-end sm:col-span-2 xl:col-span-1">
-                  <label className="inline-flex items-start gap-2 wrap-break-word text-xs text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={lockAspect}
-                      onChange={(event) => setLockAspect(event.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300"
-                      disabled={!resizeEnabled || ratioMode !== 'original'}
-                    />
-                    Keep original aspect ratio
-                  </label>
-                </div>
-              </div>
-            </details>
-
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ActionBtn onClick={convertAll} loading={running} icon={<ArrowLeftRight className="h-4 w-4" />}>Convert Files</ActionBtn>
-              <ActionBtn variant="secondary" onClick={downloadAll} disabled={!doneItems.length} icon={<Download className="h-4 w-4" />}>
-                {doneItems.length > 1 ? 'Download ZIP' : 'Download Output'}
-              </ActionBtn>
-              <ActionBtn variant="ghost" onClick={resetAll} icon={<RotateCcw className="h-4 w-4" />}>Start over</ActionBtn>
-            </div>
-
-            {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
-            {processorError && !status ? <div className="mt-4"><StatusBadge type="error">{processorError}</StatusBadge></div> : null}
-            {backgroundMode === 'custom' ? (
-              <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Custom color applies only when output is JPG.
-              </div>
-            ) : null}
-          </div>
-
-          <ResultsSummaryCard
-            result={doneItems.length ? {
-              title: `${tool.name} results ready`,
-              inputSizeBytes: totalInputBytes,
-              outputSizeBytes: totalOutputBytes,
-              percentSaved,
-              outputFormat: converterMode === 'to-png' ? 'png' : converterMode === 'to-jpg' ? 'jpg' : 'mixed',
-              modeLabel: converterMode === 'auto' ? 'Auto direction' : converterMode === 'to-png' ? 'Convert to PNG' : 'Convert to JPG',
-              targetLabel: converterMode === 'auto' ? 'JPG->PNG, PNG->JPG' : converterMode === 'to-png' ? 'All to PNG' : 'All to JPG',
-              statusLabel: `${doneItems.length}/${items.length} complete`,
-              outputCount: doneItems.length,
-            } : null}
-          />
-
-          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="text-sm font-semibold text-slate-900">Batch files ({items.length})</h3>
-              <div className="mt-3 max-h-80 space-y-2 overflow-auto pr-1">
-                {items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveId(item.id)}
-                    className={`w-full rounded-xl border p-3 text-left ${
-                      activeId === item.id
-                        ? 'border-indigo-300 bg-indigo-50'
-                        : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-indigo-50/40'
-                    }`}
-                  >
-                    <p className="truncate text-sm font-semibold text-slate-800">{item.file.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{formatBytes(item.file.size)}</p>
-                    <p className="mt-1 text-xs font-medium text-slate-600">
-                      {item.status === 'done'
-                        ? 'Ready'
-                        : item.status === 'error'
-                          ? 'Failed'
-                          : item.status === 'processing'
-                            ? 'Processing'
-                            : 'Pending'}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="min-w-0 space-y-4">
-              {activeItem ? (
-                <>
-                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-                      <PreviewPanel title="Original" src={activeItem.src} alt="Original" emptyLabel="Original preview" />
-                      <div className="mt-3 space-y-1">
-                        <StatRow label="Original size" value={formatBytes(activeItem.file.size)} />
-                        <StatRow label="Resolution" value={`${activeItem.width} x ${activeItem.height}px`} />
-                        <StatRow label="Input format" value={getInputLabel(activeItem.inputFormat)} />
-                      </div>
-                    </div>
-
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-                      <PreviewPanel title="Converted" src={activeItem.outputDataUrl} alt="Converted" emptyLabel="Convert to preview output" />
-                      {activeItem.outputBlob ? (
-                        <div className="mt-3 space-y-1">
-                          <StatRow label="Converted size" value={formatBytes(activeItem.outputSize)} highlight />
-                          <StatRow label="Resolution" value={`${activeItem.outputWidth} x ${activeItem.outputHeight}px`} />
-                          <StatRow label="Output format" value={activeItem.outputFormat ? getOutputLabel(activeItem.outputFormat) : '-'} />
+                    <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0">
+                      <img src={item.src} alt="" className="h-full w-full object-cover" />
+                      {item.status === 'processing' && (
+                        <div className="absolute inset-0 bg-indigo-600/60 flex items-center justify-center">
+                          <div className="h-3 w-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         </div>
-                      ) : null}
+                      )}
+                      {item.status === 'done' && (
+                        <div className="absolute top-0 right-0 h-4 w-4 bg-emerald-500 rounded-bl-lg flex items-center justify-center">
+                          <span className="text-white text-[8px] font-black">✓</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="w-full truncate text-[9px] font-semibold text-slate-600 leading-none">{item.file.name.replace(/\.[^.]+$/, '')}</p>
+                    <span className={`text-[9px] font-bold px-1 py-0.5 rounded-full leading-none ${
+                      item.status === 'done' ? 'bg-emerald-100 text-emerald-700'
+                      : item.status === 'error' ? 'bg-red-100 text-red-600'
+                      : item.status === 'processing' ? 'bg-indigo-100 text-indigo-600'
+                      : 'bg-slate-100 text-slate-400'
+                    }`}>
+                      {item.status === 'done'
+                        ? item.inputFormat.toUpperCase() + '→' + (item.outputFormat ?? '?').toUpperCase()
+                        : item.status === 'error' ? 'Error'
+                        : item.status === 'processing' ? '…' : 'Pending'}
+                    </span>
+                  </button>
+                );
+              })}
+              <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white">
+                <span className="text-lg leading-none font-light">+</span>
+                <span className="text-[9px] font-semibold">Add more</span>
+                <input type="file" accept={ACCEPTED_INPUT} multiple className="sr-only"
+                  onChange={(e) => e.target.files && onFiles(Array.from(e.target.files))} />
+              </label>
+            </div>
+
+            {activeItem && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* BEFORE */}
+                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Original</span>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{getInputLabel(activeItem.inputFormat)}</span>
+                    </div>
+                    <PreviewPanel
+                      title="Original"
+                      src={activeItem.src}
+                      alt="Original"
+                      emptyLabel="Original"
+                      onCrop={(croppedBlob, croppedDataUrl) => {
+                        const croppedFile = new File([croppedBlob], activeItem.file.name, { type: croppedBlob.type });
+                        const img = new Image();
+                        img.onload = () => {
+                          setItems((prev) =>
+                            prev.map((item) =>
+                              item.id === activeItem.id
+                                ? {
+                                    ...item,
+                                    file: croppedFile,
+                                    src: croppedDataUrl,
+                                    width: img.width,
+                                    height: img.height,
+                                    outputBlob: null,
+                                    outputDataUrl: '',
+                                    outputSize: 0,
+                                    status: 'pending',
+                                    message: undefined,
+                                  }
+                                : item
+                            )
+                          );
+                        };
+                        img.src = croppedDataUrl;
+                      }}
+                    />
+                    <div className="px-3 py-2.5 space-y-1 border-t border-slate-50">
+                      <StatRow label="Size" value={formatBytes(activeItem.file.size)} />
+                      <StatRow label="Dimensions" value={`${activeItem.width} × ${activeItem.height}px`} />
                     </div>
                   </div>
 
-                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                      <h3 className="text-base font-semibold text-slate-900">Output actions</h3>
-                      <ActionBtn variant="secondary" onClick={() => downloadOne(activeItem)} disabled={!activeItem.outputBlob} icon={<Files className="h-4 w-4" />}>
-                        Download Selected
-                      </ActionBtn>
+                  {/* AFTER */}
+                  <div className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm transition-all ${
+                    activeItem.status === 'done' ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'
+                  }`}>
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Converted</span>
+                      {activeItem.outputFormat
+                        ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">{getOutputLabel(activeItem.outputFormat)}</span>
+                        : <span className="text-[10px] text-slate-400 italic">not yet</span>}
                     </div>
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-                        Mode: {converterMode === 'auto' ? 'Auto direction' : converterMode === 'to-png' ? 'Force PNG' : 'Force JPG'}
+                    {activeItem.outputDataUrl ? (
+                      <>
+                        <PreviewPanel title="Converted" src={activeItem.outputDataUrl} alt="Converted" emptyLabel="" />
+                        <div className="px-3 py-2.5 space-y-1 border-t border-slate-50">
+                          <StatRow label="Size" value={formatBytes(activeItem.outputSize)} highlight />
+                          <StatRow label="Dimensions" value={`${activeItem.outputWidth} × ${activeItem.outputHeight}px`} />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-10 text-center px-4">
+                        {activeItem.status === 'processing' ? (
+                          <>
+                            <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3" />
+                            <p className="text-xs font-semibold text-indigo-600">Converting…</p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                              <ArrowLeftRight className="h-5 w-5 text-slate-300" />
+                            </div>
+                            <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600">Convert</span> to preview</p>
+                          </>
+                        )}
                       </div>
-                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-                        Input: {getInputLabel(activeItem.inputFormat)}
-                      </div>
-                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-                        Output: {activeItem.outputFormat ? getOutputLabel(activeItem.outputFormat) : '-'}
-                      </div>
-                      <div className="min-w-0 wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-                        Status: {activeItem.status === 'done' ? 'Success' : activeItem.status === 'error' ? 'Error' : activeItem.status}
-                      </div>
-                    </div>
-
-                    {activeItem.message ? (
-                      <div className="mt-3">
-                        <StatusBadge type={activeItem.status === 'error' ? 'error' : 'info'}>{activeItem.message}</StatusBadge>
-                      </div>
-                    ) : null}
+                    )}
                   </div>
-                </>
-              ) : null}
+                </div>
+
+                {/* Result bar */}
+                {activeItem.status === 'done' && activeItem.outputBlob && (
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-6 flex-wrap">
+                        <div className="text-center">
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Input</p>
+                          <p className="text-base font-black text-slate-700">{getInputLabel(activeItem.inputFormat)}</p>
+                        </div>
+                        <div className="text-slate-300 font-light text-xl">→</div>
+                        <div className="text-center">
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Output</p>
+                          <p className="text-base font-black text-emerald-600">{activeItem.outputFormat ? getOutputLabel(activeItem.outputFormat) : '—'}</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Size</p>
+                          <p className="text-base font-black text-slate-700 tabular-nums">{formatBytes(activeItem.outputSize)}</p>
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => downloadOne(activeItem)}
+                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-700 active:scale-95 transition-all"
+                      >
+                        <Download className="h-4 w-4" /> Download
+                      </button>
+                    </div>
+                    {activeItem.message && (
+                      <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
+                        <Sparkles className="h-3 w-3 shrink-0" />{activeItem.message}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {activeItem.status === 'error' && activeItem.message && <StatusBadge type="error">{activeItem.message}</StatusBadge>}
+              </>
+            )}
+
+            {items.length > 1 && doneItems.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                <div className="text-sm text-slate-600">
+                  <span className="font-black text-emerald-600">{doneItems.length}</span><span className="text-slate-400"> / {items.length} converted</span>
+                </div>
+                <button type="button" onClick={downloadAll} disabled={!doneItems.length}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40"
+                >
+                  <Download className="h-3.5 w-3.5" />{doneItems.length > 1 ? `Download ZIP (${doneItems.length})` : 'Download Output'}
+                </button>
+              </div>
+            )}
+
+            {status && <StatusBadge type={status.type}>{status.message}</StatusBadge>}
+            {processorError && !status && <StatusBadge type="error">{processorError}</StatusBadge>}
+          </div>
+
+          {/* ════ RIGHT — Sticky sidebar ════ */}
+          <div className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
+
+            {/* Conversion Direction */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">Conversion Direction</label>
+              <div className="space-y-1.5">
+                {([
+                  { value: 'auto' as const, label: 'Auto (JPG ↔ PNG)', desc: 'Detects input and flips format' },
+                  { value: 'to-png' as const, label: 'Force → PNG', desc: 'All files output as PNG (lossless)' },
+                  { value: 'to-jpg' as const, label: 'Force → JPG', desc: 'All files output as JPG (smaller)' },
+                ]).map((opt) => (
+                  <button key={opt.value} type="button" onClick={() => setConverterMode(opt.value)}
+                    className={`w-full flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${
+                      converterMode === opt.value ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white'
+                    }`}
+                  >
+                    <div className={`h-3.5 w-3.5 rounded-full border-2 shrink-0 flex items-center justify-center ${
+                      converterMode === opt.value ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300 bg-white'
+                    }`}>
+                      {converterMode === opt.value && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`text-xs font-bold leading-tight ${converterMode === opt.value ? 'text-indigo-700' : 'text-slate-700'}`}>{opt.label}</p>
+                      <p className="text-[10px] text-slate-400 leading-tight mt-0.5">{opt.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* JPG Quality */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">JPG Quality</label>
+                <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+              </div>
+              <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
+              <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
+              <p className="text-[10px] text-slate-400">PNG output is always lossless.</p>
+            </div>
+
+            {/* PNG→JPG Background */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">PNG→JPG Background</label>
+              <div className="flex gap-2">
+                {(['white', 'black', 'custom'] as const).map((bg) => (
+                  <button key={bg} type="button" onClick={() => setBackgroundMode(bg)}
+                    className={`flex-1 rounded-xl py-2 text-xs font-bold capitalize transition-all ${
+                      backgroundMode === bg ? 'bg-indigo-600 text-white shadow-sm' : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                    }`}
+                  >{bg}</button>
+                ))}
+              </div>
+              {backgroundMode === 'custom' && (
+                <div className="flex gap-2 items-center">
+                  <input type="text" value={customBackground} onChange={(e) => setCustomBackground(e.target.value)} className="tv-input flex-1 font-mono text-sm" placeholder="#FFFFFF" />
+                  {parseHexColor(customBackground) && <div className="h-9 w-9 rounded-xl border border-slate-200 shrink-0" style={{ backgroundColor: customBackground }} />}
+                </div>
+              )}
+            </div>
+
+            {/* Primary action */}
+            <button type="button" onClick={convertAll} disabled={running}
+              className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {running ? (
+                <><div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Converting…</>
+              ) : (
+                <><ArrowLeftRight className="h-4 w-4" />{items.length > 1 ? `Convert ${items.length} Files` : 'Convert File'}</>
+              )}
+            </button>
+
+            {/* Secondary actions */}
+            <div className="flex gap-2">
+              <button type="button" onClick={downloadAll} disabled={!doneItems.length}
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 active:scale-95 transition-all disabled:opacity-40 shadow-sm"
+              >
+                <Download className="h-3.5 w-3.5" />{doneItems.length > 1 ? 'Download ZIP' : 'Download'}
+              </button>
+              <button type="button" onClick={resetAll}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 active:scale-95 transition-all shadow-sm"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />Reset
+              </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

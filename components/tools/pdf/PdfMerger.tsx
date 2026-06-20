@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Plus, Trash2, X, ZapIcon, Download } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
@@ -24,6 +24,12 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   const [status, setStatus] = useState<UiStatus>(null);
   const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
+  
+  const [filePasswords, setFilePasswords] = useState<Record<string, string>>({});
+  const [tempPasswords, setTempPasswords] = useState<Record<string, string>>({});
+  const [encryptedFiles, setEncryptedFiles] = useState<Set<string>>(new Set());
+  const [unlockedFiles, setUnlockedFiles] = useState<Set<string>>(new Set());
+  const [passwordErrors, setPasswordErrors] = useState<Set<string>>(new Set());
   const { loadPdfLib, loading, error } = usePdfLib();
 
   // Handle escape key to close preview modal
@@ -41,13 +47,16 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     };
   }, [previewFile]);
 
-  // Load pages dynamically when files list changes
+  // Load pages dynamically when files list changes or passwords are added
   useEffect(() => {
     let active = true;
     async function syncPages() {
       if (files.length === 0) {
         setPages([]);
         setDeletedPages(new Set());
+        setEncryptedFiles(new Set());
+        setUnlockedFiles(new Set());
+        setPasswordErrors(new Set());
         return;
       }
 
@@ -66,20 +75,58 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
         for (let i = 0; i < files.length; i++) {
           const item = files[i];
           const cached = filePageMap.get(item.file.name);
-          if (cached) {
+          
+          if (cached && (!encryptedFiles.has(item.id) || unlockedFiles.has(item.id))) {
             // Re-use already loaded pages to preserve reordering/selections
             nextPages.push(...cached);
           } else {
             const buffer = await item.file.arrayBuffer();
-            const doc = await pdfLib.PDFDocument.load(buffer);
-            const count = doc.getPageCount();
-            for (let pageIdx = 0; pageIdx < count; pageIdx++) {
-              nextPages.push({
-                id: `${item.file.name}-${pageIdx}-${Date.now()}-${Math.random()}`,
-                file: item.file,
-                pageIndex: pageIdx,
-                label: `${files.length > 1 ? `Doc ${i + 1} - ` : ''}Page ${pageIdx + 1}`
-              });
+            const password = filePasswords[item.id] || '';
+            try {
+              const doc = await pdfLib.PDFDocument.load(buffer, password ? { password } : undefined);
+              const count = doc.getPageCount();
+              for (let pageIdx = 0; pageIdx < count; pageIdx++) {
+                nextPages.push({
+                  id: `${item.file.name}-${pageIdx}-${Date.now()}-${Math.random()}`,
+                  file: item.file,
+                  pageIndex: pageIdx,
+                  label: `${files.length > 1 ? `Doc ${i + 1} - ` : ''}Page ${pageIdx + 1}`
+                });
+              }
+              if (encryptedFiles.has(item.id) || password) {
+                setUnlockedFiles((prev) => {
+                  const next = new Set(prev);
+                  next.add(item.id);
+                  return next;
+                });
+                setPasswordErrors((prev) => {
+                  const next = new Set(prev);
+                  next.delete(item.id);
+                  return next;
+                });
+              }
+            } catch (err: any) {
+              if (
+                err.name === 'PasswordRequiredError' ||
+                err.message?.toLowerCase().includes('password') ||
+                err.message?.toLowerCase().includes('encrypt') ||
+                err.message?.toLowerCase().includes('decrypt')
+              ) {
+                setEncryptedFiles((prev) => {
+                  const next = new Set(prev);
+                  next.add(item.id);
+                  return next;
+                });
+                if (password) {
+                  setPasswordErrors((prev) => {
+                    const next = new Set(prev);
+                    next.add(item.id);
+                    return next;
+                  });
+                }
+                continue;
+              }
+              throw err;
             }
           }
         }
@@ -103,7 +150,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     return () => {
       active = false;
     };
-  }, [files]);
+  }, [files, filePasswords]);
 
   async function onFiles(newFiles: File[]) {
     if (newFiles.length === 0) {
@@ -137,6 +184,11 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     });
   }
 
+  function handleUnlockFile(entryId: string) {
+    const pw = tempPasswords[entryId] || '';
+    setFilePasswords((prev) => ({ ...prev, [entryId]: pw }));
+  }
+
   function remove(id: string, fileName: string) {
     if (status?.type === 'error') {
       setStatus(null);
@@ -144,6 +196,31 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     setMergedBlob(null);
     setFiles((previous) => previous.filter((entry) => entry.id !== id));
     setPages((previous) => previous.filter((p) => p.file.name !== fileName));
+    setFilePasswords((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    setTempPasswords((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    setEncryptedFiles((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    setUnlockedFiles((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    setPasswordErrors((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   }
 
   async function merge() {
@@ -176,7 +253,9 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
         let doc = docCache.get(p.file);
         if (!doc) {
           const buffer = await p.file.arrayBuffer();
-          doc = await pdfLib.PDFDocument.load(buffer);
+          const item = files.find(f => f.file === p.file);
+          const password = item ? filePasswords[item.id] : '';
+          doc = await pdfLib.PDFDocument.load(buffer, password ? { password } : undefined);
           docCache.set(p.file, doc);
         }
 
@@ -196,6 +275,8 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   }
 
   const totalSize = files.reduce((sum, entry) => sum + entry.file.size, 0);
+  const previewEntry = previewFile ? files.find((f) => f.file === previewFile) : null;
+  const previewPassword = previewEntry ? filePasswords[previewEntry.id] : '';
 
   return (
     <div className="space-y-5 pb-20 md:pb-0">
@@ -211,28 +292,75 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           </div>
 
           {/* Files List */}
-          <div className="flex flex-wrap gap-2">
-            {files.map((entry, index) => (
-              <div key={entry.id} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 font-medium hover:border-indigo-300 transition-colors">
-                <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px]">{index + 1}</span>
-                <button
-                  type="button"
-                  onClick={() => setPreviewFile(entry.file)}
-                  className="truncate max-w-44 hover:text-indigo-600 hover:underline cursor-pointer focus:outline-hidden text-left"
-                  title="Click to preview file"
-                >
-                  {entry.file.name}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(entry.id, entry.file.name)}
-                  className="text-slate-400 hover:text-red-500 transition focus:outline-hidden"
-                  aria-label={`Remove ${entry.file.name}`}
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
+          <div className="flex flex-wrap gap-3">
+            {files.map((entry, index) => {
+              const isEncrypted = encryptedFiles.has(entry.id);
+              const isUnlocked = unlockedFiles.has(entry.id);
+              const hasError = passwordErrors.has(entry.id);
+              const requiresPw = isEncrypted && !isUnlocked;
+
+              return (
+                <div key={entry.id} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700 font-medium hover:border-indigo-300 transition-colors w-full sm:w-auto min-w-[200px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px]">{index + 1}</span>
+                      <span className="truncate max-w-[150px] text-slate-800" title={entry.file.name}>{entry.file.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {!requiresPw && (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewFile(entry.file)}
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden"
+                          title="Preview PDF"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => remove(entry.id, entry.file.name)}
+                        className="text-slate-400 hover:text-red-500 transition focus:outline-hidden"
+                        aria-label={`Remove ${entry.file.name}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {requiresPw && (
+                    <div className="mt-1 space-y-1.5">
+                      <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600">
+                        <Key className="h-3 w-3" /> Password Required
+                      </div>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="password"
+                          placeholder="Password"
+                          value={tempPasswords[entry.id] || ''}
+                          onChange={(e) => setTempPasswords((prev) => ({ ...prev, [entry.id]: e.target.value }))}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleUnlockFile(entry.id);
+                            }
+                          }}
+                          className={`tv-input !py-1 !px-2 text-[11px] h-7 w-28 ${hasError ? 'border-red-400 focus:ring-red-200' : ''}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleUnlockFile(entry.id)}
+                          className="h-7 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-semibold transition"
+                        >
+                          Unlock
+                        </button>
+                      </div>
+                      {hasError && <p className="text-[10px] text-red-500">Incorrect password.</p>}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {/* Pages Grid (Drag-and-drop sortable & deletable) */}
@@ -242,6 +370,9 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               <PdfPageGrid
                 pages={pages}
                 onPagesReorder={setPages}
+                passwords={Object.fromEntries(
+                  files.map((f) => [f.file.name, filePasswords[f.id] || ''])
+                )}
                 deletable
                 deletedPages={deletedPages}
                 onDeletedChange={setDeletedPages}
@@ -324,7 +455,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               </button>
             </div>
             <div className="flex-grow overflow-hidden p-4 bg-slate-50">
-              <PdfViewer file={previewFile} filename={previewFile.name} />
+              <PdfViewer file={previewFile} filename={previewFile.name} password={previewPassword} />
             </div>
           </div>
         </div>

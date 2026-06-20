@@ -16,6 +16,8 @@ interface PdfPageGridProps {
   pageCount?: number;
   pageOrder?: number[]; // indices 0-based
   onPageOrderChange?: (newOrder: number[]) => void;
+  password?: string;
+  passwords?: Record<string, string>;
 
   // Multi-file mode
   pages?: GridPageItem[];
@@ -142,6 +144,8 @@ export default function PdfPageGrid({
   pageCount = 0,
   pageOrder,
   onPageOrderChange,
+  password,
+  passwords,
   pages,
   onPagesReorder,
   selectable = false,
@@ -160,6 +164,15 @@ export default function PdfPageGrid({
   const dragItem = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
   const [previewItem, setPreviewItem] = useState<{ file: File; pageIndex: number } | null>(null);
+
+  // Clear cache if password changes to force reload with new password
+  const [prevPasswordsStr, setPrevPasswordsStr] = useState('');
+  const passwordsStr = JSON.stringify({ password, passwords });
+
+  if (passwordsStr !== prevPasswordsStr) {
+    setPrevPasswordsStr(passwordsStr);
+    setDocsCache(new Map());
+  }
 
   useEffect(() => {
     let active = true;
@@ -185,7 +198,8 @@ export default function PdfPageGrid({
             const pdfjs = await loadPdfJs();
             if (!pdfjs) continue;
             const arrayBuffer = await f.arrayBuffer();
-            const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+            const docPassword = passwords?.[f.name] || password;
+            const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer, password: docPassword }).promise;
             nextCache.set(f, pdfDoc);
             updated = true;
           } catch (err) {
@@ -205,7 +219,7 @@ export default function PdfPageGrid({
     return () => {
       active = false;
     };
-  }, [file, pages]);
+  }, [file, pages, password, passwords, docsCache]);
 
   const isMultiFileMode = Boolean(pages);
   const itemsCount = isMultiFileMode ? pages!.length : pageCount;
@@ -404,7 +418,7 @@ export default function PdfPageGrid({
               </button>
             </div>
             <div className="flex-1 overflow-auto flex items-center justify-center p-2 min-h-[300px] w-full bg-slate-50 rounded-xl">
-              <PdfLargePagePreview file={previewItem.file} pageNumber={previewItem.pageIndex + 1} />
+              <PdfLargePagePreview file={previewItem.file} password={passwords?.[previewItem.file.name] || password} pageNumber={previewItem.pageIndex + 1} />
             </div>
           </div>
         </div>
@@ -413,7 +427,7 @@ export default function PdfPageGrid({
   );
 }
 
-function PdfLargePagePreview({ file, pageNumber }: { file: File; pageNumber: number }) {
+function PdfLargePagePreview({ file, password, pageNumber }: { file: File; password?: string; pageNumber: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -424,7 +438,7 @@ function PdfLargePagePreview({ file, pageNumber }: { file: File; pageNumber: num
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         const arrayBuffer = await file.arrayBuffer();
-        const doc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        const doc = await pdfjs.getDocument({ data: arrayBuffer, password }).promise;
         const page = await doc.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 0.8 });
         const canvas = canvasRef.current;

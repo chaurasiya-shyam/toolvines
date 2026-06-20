@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { getSiteUrl } from './lib/site-url-base';
 
 /** Category subdomains → category route paths */
 const CATEGORY_SUBDOMAINS: Record<string, string> = {
@@ -8,6 +9,9 @@ const CATEGORY_SUBDOMAINS: Record<string, string> = {
   finance:     '/categories/finance-calculators',
   developer:   '/categories/developer-tools',
   space:       '/categories/space-astronomy-tools',
+  property:    '/categories/land-measurement-tools',
+  ai:          '/categories/ai-tools',
+  calculators: '/categories/calculators',
 };
 
 /** Tool subdomains → tool route paths */
@@ -84,20 +88,31 @@ export function proxy(request: NextRequest) {
   // Famous tool subdomain → rewrite to /tools/[id]
   const toolId = TOOL_SUBDOMAINS[subdomain];
   if (toolId) {
-    // /  → /tools/image-resizer
-    // /some-path → /tools/image-resizer/some-path
-    url.pathname = incomingPath === '/'
-      ? `/tools/${toolId}`
-      : `/tools/${toolId}${incomingPath}`;
+    const targetPath = `/tools/${toolId}`;
+    if (incomingPath === targetPath) {
+      return withCurrencyCookie(request, NextResponse.next());
+    }
+    if (incomingPath !== '/') {
+      const rootSiteUrl = getSiteUrl();
+      const redirectUrl = new URL(incomingPath + url.search, rootSiteUrl);
+      return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
+    }
+    url.pathname = targetPath;
     return withCurrencyCookie(request, NextResponse.rewrite(url));
   }
 
   // Category subdomain → rewrite to /categories/[id]
   const categoryPath = CATEGORY_SUBDOMAINS[subdomain];
   if (categoryPath) {
-    url.pathname = incomingPath === '/'
-      ? categoryPath
-      : `${categoryPath}${incomingPath}`;
+    if (incomingPath === categoryPath) {
+      return withCurrencyCookie(request, NextResponse.next());
+    }
+    if (incomingPath !== '/') {
+      const rootSiteUrl = getSiteUrl();
+      const redirectUrl = new URL(incomingPath + url.search, rootSiteUrl);
+      return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
+    }
+    url.pathname = categoryPath;
     return withCurrencyCookie(request, NextResponse.rewrite(url));
   }
 
@@ -117,6 +132,6 @@ export const config = {
      * - api routes (handled separately)
      * - public assets
      */
-    '/((?!_next/static|_next/image|favicon\\.ico|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|otf|css|js)).*)',
+    '/((?!_next/static|_next/image|favicon\\.ico|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|otf|css|js|webmanifest|xml|txt)).*)',
   ],
 };

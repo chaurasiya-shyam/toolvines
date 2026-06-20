@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, ImageIcon, RefreshCcw, Shuffle } from 'lucide-react';
+import { Download, ImageIcon, RefreshCcw, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -413,7 +413,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
   }, [doneItems, items.length, onResultChange, percentSaved, targetFormat, tool.name, totalInputBytes, totalOutputBytes]);
 
   return (
-    <div className="min-w-0 w-full max-w-full space-y-5">
+    <div className="min-w-0 w-full max-w-full">
       {!items.length ? (
         <DropZone
           accept={ACCEPTED_INPUT}
@@ -424,122 +424,261 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
           icon={<ImageIcon className="h-5 w-5" />}
         />
       ) : (
-        <>
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label className="tv-label">Output format</label>
-                <select value={targetFormat} onChange={(event) => setTargetFormat(event.target.value as OutputFormat)} className="tv-input">
-                  <option value="jpg">JPG</option>
-                  <option value="png">PNG</option>
-                  <option value="webp">WebP</option>
-                  <option value="avif">AVIF</option>
-                  <option value="bmp">BMP</option>
-                  <option value="tiff">TIFF</option>
-                </select>
-              </div>
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_340px]">
 
-              <div>
-                <label className="tv-label">Quality {quality}%</label>
-                <input
-                  type="range"
-                  min={5}
-                  max={100}
-                  value={quality}
-                  onChange={(event) => setQuality(Number(event.target.value))}
-                  className="mt-1 w-full accent-indigo-600"
-                  disabled={!usesLossyQuality}
-                />
-              </div>
-            </div>
+          {/* ════ LEFT — previews ════ */}
+          <div className="min-w-0 space-y-4 order-2 lg:order-1">
 
-            <div className="text-xs text-slate-600 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-              Browser support for AVIF, BMP, and TIFF export can vary. When unsupported, the converter auto-falls back to PNG and shows a note per file.
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ActionBtn onClick={convertAll} loading={running} icon={<Shuffle className="h-4 w-4" />}>Convert Files</ActionBtn>
-              <ActionBtn variant="secondary" onClick={downloadAll} disabled={!doneItems.length} icon={<Download className="h-4 w-4" />}>
-                {doneItems.length > 1 ? 'Download ZIP' : 'Download Output'}
-              </ActionBtn>
-              <ActionBtn variant="ghost" onClick={resetAll} icon={<RefreshCcw className="h-4 w-4" />}>Start over</ActionBtn>
-            </div>
-
-            {status ? <StatusBadge type={status.type}>{status.message}</StatusBadge> : null}
-          </div>
-
-          <ResultsSummaryCard
-            result={doneItems.length ? {
-              title: `${tool.name} results ready`,
-              inputSizeBytes: totalInputBytes,
-              outputSizeBytes: totalOutputBytes,
-              percentSaved,
-              outputFormat: outputFormatLabel(targetFormat),
-              modeLabel: 'Universal format conversion',
-              targetLabel: `Target ${outputFormatLabel(targetFormat)}`,
-              statusLabel: `${doneItems.length}/${items.length} complete`,
-              outputCount: doneItems.length,
-            } : null}
-          />
-
-          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="text-sm font-semibold text-slate-900">Batch files ({items.length})</h3>
-              <div className="mt-3 max-h-80 space-y-2 overflow-auto pr-1">
-                {items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveId(item.id)}
-                    className={`w-full rounded-xl border p-3 text-left ${
-                      activeId === item.id
-                        ? 'border-indigo-300 bg-indigo-50'
-                        : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-indigo-50/40'
+            {/* Thumbnail strip */}
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {items.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <button key={item.id} type="button" onClick={() => setActiveId(item.id)}
+                    className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 w-[72px] transition-all ${
+                      isActive ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100' : 'border-transparent bg-white hover:border-slate-200'
                     }`}
                   >
-                    <p className="truncate text-sm font-semibold text-slate-800">{item.file.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{formatBytes(item.file.size)}</p>
+                    <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0">
+                      <img src={item.src} alt="" className="h-full w-full object-cover" />
+                      {item.status === 'processing' && (
+                        <div className="absolute inset-0 bg-indigo-600/60 flex items-center justify-center">
+                          <div className="h-3 w-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      )}
+                      {item.status === 'done' && (
+                        <div className="absolute top-0 right-0 h-4 w-4 bg-emerald-500 rounded-bl-lg flex items-center justify-center">
+                          <span className="text-white text-[8px] font-black">✓</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="w-full truncate text-[9px] font-semibold text-slate-600 leading-none">{item.file.name.replace(/\.[^.]+$/, '')}</p>
+                    <span className={`text-[9px] font-bold px-1 py-0.5 rounded-full leading-none ${
+                      item.status === 'done' ? 'bg-emerald-100 text-emerald-700'
+                      : item.status === 'error' ? 'bg-red-100 text-red-600'
+                      : item.status === 'processing' ? 'bg-indigo-100 text-indigo-600'
+                      : 'bg-slate-100 text-slate-400'
+                    }`}>
+                      {item.status === 'done'
+                        ? item.inputLabel.toUpperCase() + '→' + (item.outputFormat ?? '?').toUpperCase()
+                        : item.status === 'error' ? 'Error'
+                        : item.status === 'processing' ? '…' : 'Pending'}
+                    </span>
+                  </button>
+                );
+              })}
+              <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white">
+                <span className="text-lg leading-none font-light">+</span>
+                <span className="text-[9px] font-semibold">Add more</span>
+                <input type="file" accept={ACCEPTED_INPUT} multiple className="sr-only"
+                  onChange={(e) => e.target.files && onFiles(Array.from(e.target.files))} />
+              </label>
+            </div>
+
+            {activeItem && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* BEFORE */}
+                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Original</span>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{activeItem.inputLabel}</span>
+                    </div>
+                    <PreviewPanel
+                      title="Original"
+                      src={activeItem.src}
+                      alt="Original"
+                      emptyLabel="Original"
+                      onCrop={(croppedBlob, croppedDataUrl) => {
+                        const croppedFile = new File([croppedBlob], activeItem.file.name, { type: croppedBlob.type });
+                        const img = new Image();
+                        img.onload = () => {
+                          setItems((prev) =>
+                            prev.map((item) =>
+                              item.id === activeItem.id
+                                ? {
+                                    ...item,
+                                    file: croppedFile,
+                                    src: croppedDataUrl,
+                                    width: img.width,
+                                    height: img.height,
+                                    inputLabel: normalizeInputLabel(croppedFile),
+                                    outputBlob: null,
+                                    outputDataUrl: '',
+                                    outputSize: 0,
+                                    outputFormat: null,
+                                    status: 'pending',
+                                    message: undefined,
+                                  }
+                                : item
+                            )
+                          );
+                        };
+                        img.src = croppedDataUrl;
+                      }}
+                    />
+                    <div className="px-3 py-2.5 space-y-1 border-t border-slate-50">
+                      <StatRow label="Size" value={formatBytes(activeItem.file.size)} />
+                      <StatRow label="Dimensions" value={`${activeItem.width} × ${activeItem.height}px`} />
+                    </div>
+                  </div>
+
+                  {/* AFTER */}
+                  <div className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm transition-all ${
+                    activeItem.status === 'done' ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'
+                  }`}>
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Converted</span>
+                      {activeItem.outputFormat
+                        ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">{outputFormatLabel(activeItem.outputFormat)}</span>
+                        : <span className="text-[10px] text-slate-400 italic">not yet</span>}
+                    </div>
+                    {activeItem.outputDataUrl ? (
+                      <>
+                        <PreviewPanel title="Converted" src={activeItem.outputDataUrl} alt="Converted" emptyLabel="" />
+                        <div className="px-3 py-2.5 space-y-1 border-t border-slate-50">
+                          <StatRow label="Size" value={formatBytes(activeItem.outputSize)} highlight />
+                          <StatRow label="Dimensions" value={`${activeItem.width} × ${activeItem.height}px`} />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-10 text-center px-4">
+                        {activeItem.status === 'processing' ? (
+                          <>
+                            <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3" />
+                            <p className="text-xs font-semibold text-indigo-600">Converting…</p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                              <Shuffle className="h-5 w-5 text-slate-300" />
+                            </div>
+                            <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600">Convert</span> to preview</p>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Result bar */}
+                {activeItem.status === 'done' && activeItem.outputBlob && (
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-6 flex-wrap">
+                        <div className="text-center">
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Input</p>
+                          <p className="text-base font-black text-slate-700">{activeItem.inputLabel}</p>
+                        </div>
+                        <div className="text-slate-300 font-light text-xl">→</div>
+                        <div className="text-center">
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Output</p>
+                          <p className="text-base font-black text-emerald-600">{activeItem.outputFormat ? outputFormatLabel(activeItem.outputFormat) : '—'}</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Size</p>
+                          <p className="text-base font-black text-slate-700 tabular-nums">{formatBytes(activeItem.outputSize)}</p>
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => downloadOne(activeItem)}
+                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-700 active:scale-95 transition-all"
+                      >
+                        <Download className="h-4 w-4" /> Download
+                      </button>
+                    </div>
+                    {activeItem.message && (
+                      <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
+                        <Sparkles className="h-3 w-3 shrink-0" />{activeItem.message}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {activeItem.status === 'error' && activeItem.message && <StatusBadge type="error">{activeItem.message}</StatusBadge>}
+              </>
+            )}
+
+            {items.length > 1 && doneItems.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                <div className="text-sm text-slate-600">
+                  <span className="font-black text-emerald-600">{doneItems.length}</span><span className="text-slate-400"> / {items.length} converted</span>
+                </div>
+                <button type="button" onClick={downloadAll} disabled={!doneItems.length}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40"
+                >
+                  <Download className="h-3.5 w-3.5" />{doneItems.length > 1 ? `Download ZIP (${doneItems.length})` : 'Download Output'}
+                </button>
+              </div>
+            )}
+
+            {status && <StatusBadge type={status.type}>{status.message}</StatusBadge>}
+          </div>
+
+          {/* ════ RIGHT — Sticky sidebar ════ */}
+          <div className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
+
+            {/* Output format */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">Output Format</label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(['jpg', 'png', 'webp', 'avif', 'bmp', 'tiff'] as const).map((fmt) => (
+                  <button key={fmt} type="button" onClick={() => setTargetFormat(fmt)}
+                    className={`rounded-xl border py-2 text-xs font-bold uppercase transition-all ${
+                      targetFormat === fmt
+                        ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-bold shadow-sm'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white'
+                    }`}
+                  >
+                    {fmt}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="min-w-0 space-y-4">
-              {activeItem ? (
-                <>
-                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-                      <PreviewPanel title="Original" src={activeItem.src} alt="Original" emptyLabel="Original preview" />
-                      <div className="mt-3 space-y-1">
-                        <StatRow label="Input size" value={formatBytes(activeItem.file.size)} />
-                        <StatRow label="Resolution" value={`${activeItem.width} x ${activeItem.height}px`} />
-                        <StatRow label="Input format" value={activeItem.inputLabel} />
-                      </div>
-                    </div>
+            {/* Quality Slider for lossy formats */}
+            {usesLossyQuality && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quality</label>
+                  <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+                </div>
+                <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
+                <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
+              </div>
+            )}
 
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-                      <PreviewPanel title="Converted" src={activeItem.outputDataUrl} alt="Converted" emptyLabel="Convert files to preview output" />
-                      {activeItem.outputBlob ? (
-                        <div className="mt-3 space-y-1">
-                          <StatRow label="Output size" value={formatBytes(activeItem.outputSize)} highlight />
-                          <StatRow label="Output format" value={activeItem.outputFormat ? outputFormatLabel(activeItem.outputFormat) : '-'} />
-                          <StatRow label="Resolution" value={`${activeItem.width} x ${activeItem.height}px`} />
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
+            {/* Warning notes */}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+              <p className="text-[11px] text-slate-500 leading-normal">
+                Browser support for AVIF, BMP, and TIFF export can vary. When unsupported, the converter auto-falls back to PNG and shows a note per file.
+              </p>
+            </div>
 
-                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-                    <ActionBtn variant="secondary" onClick={() => downloadOne(activeItem)} disabled={!activeItem.outputBlob} icon={<Download className="h-4 w-4" />}>
-                      Download Selected
-                    </ActionBtn>
-                    {activeItem.message ? <StatusBadge type={activeItem.status === 'error' ? 'error' : 'info'}>{activeItem.message}</StatusBadge> : null}
-                  </div>
-                </>
-              ) : null}
+            {/* Primary action */}
+            <button type="button" onClick={convertAll} disabled={running}
+              className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {running ? (
+                <><div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Converting…</>
+              ) : (
+                <><Shuffle className="h-4 w-4" />{items.length > 1 ? `Convert ${items.length} Files` : 'Convert File'}</>
+              )}
+            </button>
+
+            {/* Secondary actions */}
+            <div className="flex gap-2">
+              <button type="button" onClick={downloadAll} disabled={!doneItems.length}
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 active:scale-95 transition-all disabled:opacity-40 shadow-sm"
+              >
+                <Download className="h-3.5 w-3.5" />{doneItems.length > 1 ? 'Download ZIP' : 'Download'}
+              </button>
+              <button type="button" onClick={resetAll}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 active:scale-95 transition-all shadow-sm"
+              >
+                <RefreshCcw className="h-3.5 w-3.5" />Reset
+              </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

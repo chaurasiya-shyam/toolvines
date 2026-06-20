@@ -24,7 +24,7 @@ declare global {
   interface PdfLibApi {
     PDFDocument: {
       create: () => Promise<PdfDocumentLike>;
-      load: (input: ArrayBuffer) => Promise<PdfDocumentLike>;
+      load: (input: ArrayBuffer, options?: any) => Promise<PdfDocumentLike>;
     };
   }
 

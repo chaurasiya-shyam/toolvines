@@ -194,7 +194,7 @@ export function Navbar() {
         const url = new URL(href);
         const siteUrl = getSiteUrl();
         const siteHost = new URL(siteUrl).host;
-        const currentHost = typeof window !== 'undefined' ? window.location.host : siteHost;
+        const currentHost = isMounted && typeof window !== 'undefined' ? window.location.host : siteHost;
 
         if (url.host !== currentHost && url.host !== siteHost) {
           return false;

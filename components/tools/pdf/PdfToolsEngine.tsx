@@ -12,6 +12,8 @@ import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
+import Link from 'next/link';
+import { getToolLink } from '@/lib/site-url';
 
 type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
@@ -50,7 +52,7 @@ async function loadPdfJs() {
   return pdfjs;
 }
 
-function LiveWatermarkPreview({ file, text, size, color, rotation, opacity }: any) {
+function LiveWatermarkPreview({ file, password, text, size, color, rotation, opacity }: any) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [doc, setDoc] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ function LiveWatermarkPreview({ file, text, size, color, rotation, opacity }: an
         setLoading(true);
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
-        const pdfDoc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pdfDoc = await pdfjs.getDocument({ data: await file.arrayBuffer(), password }).promise;
         setDoc(pdfDoc);
       } catch (err) {
         console.error(err);
@@ -70,7 +72,7 @@ function LiveWatermarkPreview({ file, text, size, color, rotation, opacity }: an
       }
     }
     if (file) load();
-  }, [file]);
+  }, [file, password]);
 
   useEffect(() => {
     let active = true;
@@ -181,6 +183,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   // Password Options
   const [pdfPassword, setPdfPassword] = useState<string>('');
+  const [requiresPassword, setRequiresPassword] = useState<boolean>(false);
 
   // Watermark Options
   const [watermarkText, setWatermarkText] = useState<string>('CONFIDENTIAL');
@@ -217,6 +220,33 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
     setCompressedSize(null);
   };
 
+  const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
+    try {
+      const pdfLib = await loadPdfLib();
+      const buffer = await file.arrayBuffer();
+      const doc = await pdfLib.PDFDocument.load(buffer, { password: passwordKey });
+      const count = doc.getPageCount();
+      setPdfPagesCount(count);
+      setPageRange(`1-${count}`);
+      
+      // Auto-select all pages by default for splitter
+      setSelectedPages(new Set(Array.from({ length: count }, (_, i) => i)));
+      setRequiresPassword(false);
+      return true;
+    } catch (err: any) {
+      if (
+        err.name === 'PasswordRequiredError' ||
+        err.message?.toLowerCase().includes('password') ||
+        err.message?.toLowerCase().includes('encrypt') ||
+        err.message?.toLowerCase().includes('decrypt')
+      ) {
+        setRequiresPassword(true);
+        return false;
+      }
+      throw err;
+    }
+  };
+
   const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -228,18 +258,13 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
       setPdfFile(file);
       resetFileState();
+      setRequiresPassword(false);
+      setPdfPassword('');
 
       try {
-        const pdfLib = await loadPdfLib();
-        const doc = await pdfLib.PDFDocument.load(await file.arrayBuffer());
-        const count = doc.getPageCount();
-        setPdfPagesCount(count);
-        setPageRange(`1-${count}`);
-        
-        // Auto-select all pages by default for splitter
-        setSelectedPages(new Set(Array.from({ length: count }, (_, i) => i)));
+        await tryLoadPdf(file, '');
       } catch (err: any) {
-        setStatus(errorStatus('Could not read PDF file properties. It may be encrypted or corrupted.'));
+        setStatus(errorStatus('Could not read PDF file properties. The file may be corrupted.'));
       }
     }
   };
@@ -318,10 +343,10 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       
       let doc;
       try {
-        doc = await pdfLib.PDFDocument.load(arrayBuffer, activeTab === 'pdf-unlocker' ? { password: pdfPassword } : undefined);
+        doc = await pdfLib.PDFDocument.load(arrayBuffer, pdfPassword ? { password: pdfPassword } : undefined);
       } catch (err: any) {
-        if (err.message?.includes('password')) {
-          throw new Error('This PDF is password protected. Please verify the password key.');
+        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt') || err.name === 'PasswordRequiredError') {
+          throw new Error('This PDF is password protected. Please enter the correct password key.');
         }
         throw err;
       }
@@ -451,7 +476,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         return;
       } else if (activeTab === 'pdf-ocr-tool') {
         const pdfjs = await loadPdfJs();
-        const pdoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        const pdoc = await pdfjs.getDocument({ data: arrayBuffer, password: pdfPassword }).promise;
         let textChunks = [];
         for (let pageNum = 1; pageNum <= Math.min(3, pdoc.numPages); pageNum++) {
           const page = await pdoc.getPage(pageNum);
@@ -491,7 +516,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
     switch (activeTab) {
       case 'pdf-compressor': return 'Compress PDF File';
       case 'pdf-splitter': return 'Split PDF Pages';
-      case 'pdf-rotator': return 'Rotate PDF Pages';
+      case 'pdf-rotator': return 'Apply Rotation';
       case 'pdf-page-remover': return 'Remove PDF Pages';
       case 'pdf-unlocker': return 'Unlock Secure PDF';
       case 'pdf-protector': return 'Password Protect PDF';
@@ -505,7 +530,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   return (
     <div className="space-y-6">
       {/* Selector Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
+      <div className="flex overflow-x-auto gap-1.5 p-1.5 bg-slate-100 rounded-2xl md:grid md:grid-cols-5 scrollbar-none select-none">
         {(
           [
             ['pdf-compressor', '🗜️ Compress'],
@@ -520,17 +545,17 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             ['pdf-ocr-tool', '👁️ OCR Text'],
           ] as const
         ).map(([tab, label]) => (
-          <button
+          <Link
             key={tab}
-            onClick={() => { setActiveTab(tab); resetFileState(); }}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
+            href={getToolLink(tab)}
+            className={`py-2 px-3 md:px-1 text-center text-xs font-bold rounded-xl transition-all shrink-0 ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             {label}
-          </button>
+          </Link>
         ))}
       </div>
 
@@ -557,6 +582,50 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                 </p>
               </div>
             </div>
+
+            {/* Password input when PDF is encrypted */}
+            {requiresPassword && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in">
+                <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider">
+                  <Key className="h-4 w-4 text-amber-600" />
+                  <span>Password Required</span>
+                </div>
+                <p className="text-xs text-amber-700">This PDF is password-protected. Enter the password below to load it.</p>
+                <div className="flex gap-2">
+                  <input
+                    type="password"
+                    placeholder="Enter PDF Password"
+                    value={pdfPassword}
+                    onChange={(e) => setPdfPassword(e.target.value)}
+                    onKeyDown={async (e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
+                        if (unlocked) {
+                          setStatus(successStatus('PDF decrypted successfully!'));
+                        } else {
+                          setStatus(errorStatus('Incorrect password. Please try again.'));
+                        }
+                      }
+                    }}
+                    className="tv-input !py-1.5"
+                  />
+                  <ActionBtn
+                    onClick={async () => {
+                      const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
+                      if (unlocked) {
+                        setStatus(successStatus('PDF decrypted successfully!'));
+                      } else {
+                        setStatus(errorStatus('Incorrect password. Please try again.'));
+                      }
+                    }}
+                    className="!py-1.5 !px-4"
+                  >
+                    Unlock
+                  </ActionBtn>
+                </div>
+              </div>
+            )}
 
             {/* Compressor options */}
             {activeTab === 'pdf-compressor' && pdfFile && (
@@ -693,7 +762,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             )}
 
             {/* Visual Page Selector Grid for Splitter, Rotator, Remover */}
-            {pdfFile && ['pdf-splitter', 'pdf-rotator', 'pdf-page-remover'].includes(activeTab) && (
+            {pdfFile && !requiresPassword && ['pdf-splitter', 'pdf-rotator', 'pdf-page-remover'].includes(activeTab) && (
               <div className="space-y-2 pt-2 border-t border-slate-100">
                 <label className="tv-label">
                   {activeTab === 'pdf-splitter' && 'Visual Selection Grid (Pick pages to keep)'}
@@ -703,6 +772,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                 <PdfPageGrid
                   file={pdfFile}
                   pageCount={pdfPagesCount}
+                  password={pdfPassword}
                   selectable={activeTab === 'pdf-splitter'}
                   selectedPages={selectedPages}
                   onSelectionChange={handleSplitSelectionChange}
@@ -732,6 +802,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   <span className="block text-[11px] font-sans font-bold text-slate-400 uppercase tracking-wider mb-1">Live Document Stamp Preview</span>
                   <LiveWatermarkPreview
                     file={pdfFile}
+                    password={pdfPassword}
                     text={watermarkText}
                     size={watermarkSize}
                     color={watermarkColor}
@@ -828,7 +899,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                 </div>
               ) : pdfFile ? (
                 <div className="h-[320px] w-full">
-                  <PdfViewer file={pdfFile} filename={pdfFile.name} />
+                  <PdfViewer file={pdfFile} filename={pdfFile.name} password={pdfPassword} pageRotations={activeTab === 'pdf-rotator' ? rotations : undefined} />
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">

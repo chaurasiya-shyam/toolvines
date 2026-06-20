@@ -35,6 +35,10 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   const [naturalWidth, setNaturalWidth] = useState<number>(0);
   const [naturalHeight, setNaturalHeight] = useState<number>(0);
 
+  // Rendered dimensions of the image on screen to bind the crop box exactly
+  const [renderedWidth, setRenderedWidth] = useState<number>(0);
+  const [renderedHeight, setRenderedHeight] = useState<number>(0);
+
   // Crop configuration states
   const [cropBox, setCropBox] = useState<CropBox>({ x: 10, y: 10, w: 80, h: 80 });
   const [aspectPreset, setAspectPreset] = useState<string>('free');
@@ -51,6 +55,27 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   const cropContainerRef = useRef<HTMLDivElement | null>(null);
   const sourceImageRef = useRef<HTMLImageElement | null>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const updateRenderedSize = useCallback(() => {
+    if (sourceImageRef.current) {
+      setRenderedWidth(sourceImageRef.current.clientWidth);
+      setRenderedHeight(sourceImageRef.current.clientHeight);
+    }
+  }, []);
+
+  // Sync rendered size on window resize
+  useEffect(() => {
+    window.addEventListener('resize', updateRenderedSize);
+    return () => window.removeEventListener('resize', updateRenderedSize);
+  }, [updateRenderedSize]);
+
+  // Sync rendered size when transformation state changes
+  useEffect(() => {
+    if (imageSrc) {
+      const timer = setTimeout(updateRenderedSize, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [imageSrc, rotation, zoom, flipH, flipV, updateRenderedSize]);
 
   // Load image file source
   const handleFilesSelected = (files: File[]) => {
@@ -72,6 +97,8 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
       setFlipV(false);
       setCompareMode(false);
       setPreviewSrc('');
+      setRenderedWidth(0);
+      setRenderedHeight(0);
     };
     reader.readAsDataURL(file);
   };
@@ -81,6 +108,8 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
     setImageSrc('');
     setNaturalWidth(0);
     setNaturalHeight(0);
+    setRenderedWidth(0);
+    setRenderedHeight(0);
     setPreviewSrc('');
     info('Workspace cleared.');
   };
@@ -89,11 +118,16 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
     const img = e.currentTarget;
     setNaturalWidth(img.naturalWidth);
     setNaturalHeight(img.naturalHeight);
+    setRenderedWidth(img.clientWidth);
+    setRenderedHeight(img.clientHeight);
   };
 
   // Dragging cropbox boundaries
   const startDrag = (e: React.MouseEvent | React.TouchEvent, handle: string) => {
-    e.preventDefault();
+    // Only prevent default on mouse event to prevent text/image selection
+    if (e.cancelable && !('touches' in e)) {
+      e.preventDefault();
+    }
     const isTouch = 'touches' in e;
     const clientX = isTouch ? e.touches[0].clientX : e.clientX;
     const clientY = isTouch ? e.touches[0].clientY : e.clientY;
@@ -107,6 +141,9 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
     const containerRatio = rect.width / rect.height;
 
     const onMove = (moveEvent: MouseEvent | TouchEvent) => {
+      if (moveEvent.cancelable) {
+        moveEvent.preventDefault(); // Prevent scrolling while actively dragging the crop box
+      }
       const moveIsTouch = 'touches' in moveEvent;
       const moveX = moveIsTouch ? moveEvent.touches[0].clientX : moveEvent.clientX;
       const moveY = moveIsTouch ? moveEvent.touches[0].clientY : moveEvent.clientY;
@@ -325,155 +362,18 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   };
 
   return (
-    <div className="space-y-6 pb-20 md:pb-0">
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Settings Side Panel */}
-        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              Crop Designer Panel
-            </h3>
-            {imageSrc && (
-              <button
-                type="button"
-                onClick={handleClearImage}
-                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Clear Image
-              </button>
-            )}
-          </div>
-
-          {!imageSrc ? (
-            <DropZone
-              accept="image/*"
-              onFilesSelected={handleFilesSelected}
-              label="Upload source image to crop"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP formats up to 25MB"
-            />
-          ) : (
-            <div className="space-y-4">
-              {/* Presets Grid */}
-              <div>
-                <label className="tv-label">Aspect Ratio Presets</label>
-                <div className="grid grid-cols-2 gap-2 mt-1 sm:grid-cols-3">
-                  {ASPECT_RATIO_PRESETS.map((preset) => (
-                    <button
-                      key={preset.value}
-                      type="button"
-                      onClick={() => handlePresetChange(preset.value)}
-                      className={`rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all ${
-                        aspectPreset === preset.value
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Sliders and Flips */}
-              <div className="border-t border-slate-100 pt-4 space-y-4">
-                <div className="flex items-center gap-2">
-                  <Sliders className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    Transformations
-                  </span>
-                </div>
-
-                {/* Rotation angle */}
-                <div>
-                  <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>Rotate Angle</span>
-                    <span className="font-mono">{rotation}°</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="-180"
-                    max="180"
-                    value={rotation}
-                    onChange={(e) => setRotation(Number(e.target.value))}
-                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
-                  />
-                </div>
-
-                {/* Zoom factor */}
-                <div>
-                  <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>DPI Output Zoom</span>
-                    <span className="font-mono">{zoom.toFixed(1)}x</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1.0"
-                    max="4.0"
-                    step="0.1"
-                    value={zoom}
-                    onChange={(e) => setZoom(Number(e.target.value))}
-                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
-                  />
-                </div>
-
-                {/* Flips */}
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setFlipH(!flipH)}
-                    className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
-                      flipH
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <FlipHorizontal className="h-4 w-4" /> Flip Horiz
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFlipV(!flipV)}
-                    className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
-                      flipV
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <FlipVertical className="h-4 w-4" /> Flip Vert
-                  </button>
-                </div>
-              </div>
-
-              {/* Reset Control */}
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={resetAllTransforms}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 py-2.5 text-xs font-bold text-slate-500 hover:border-slate-400 hover:text-slate-700 transition"
-                >
-                  <RotateCcw className="h-4 w-4" /> Reset All Changes
-                </button>
-              </div>
-
-              {/* Action output buttons */}
-              <div className="border-t border-slate-100 pt-4 flex gap-2">
-                <StickyActionBar>
-                  <ActionBtn
-                    onClick={handleDownloadCrop}
-                    disabled={isProcessing}
-                    className="flex-1 py-3 text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-100 md:max-w-xs"
-                  >
-                    <Download className="h-4 w-4" />
-                    {isProcessing ? 'Cropping...' : 'Export & Save'}
-                  </ActionBtn>
-                </StickyActionBar>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Live Canvas Preview Panel */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          {imageSrc && (
+    <div className="min-w-0 w-full max-w-full">
+      {!imageSrc ? (
+        <DropZone
+          accept="image/*"
+          onFilesSelected={handleFilesSelected}
+          label="Upload source image to crop"
+          sublabel="Supports JPG, JPEG, PNG, and WEBP formats up to 25MB"
+        />
+      ) : (
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_340px]">
+          {/* ════ LEFT — Crop Editor / Preview ════ */}
+          <div className="min-w-0 space-y-4 order-1 lg:order-1">
             <div className="flex items-center justify-between bg-slate-100 p-2.5 rounded-2xl">
               <span className="text-xs font-bold text-slate-600 px-2">
                 {compareMode ? 'Preview of Cropped Outcome' : 'Crop Boundaries Drag Area'}
@@ -491,130 +391,257 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
                 {compareMode ? 'View Boundaries Editor' : 'Live Preview Cropped'}
               </button>
             </div>
-          )}
 
-          <div className="flex-1 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
-            {!imageSrc ? (
-              <div className="text-center text-slate-400 max-w-xs">
-                <span className="text-4xl block mb-2">✂️</span>
-                <p className="text-xs font-medium">Upload an image on the left to activate the interactive crop boundaries overlay.</p>
-              </div>
-            ) : compareMode ? (
-              // Live cropped output preview panel
-              <div className="flex flex-col items-center gap-4 w-full">
-                {previewSrc ? (
-                  <img
-                    src={previewSrc}
-                    alt="Cropped preview"
-                    className="max-h-[380px] object-contain rounded-xl border border-slate-200 shadow bg-white"
-                  />
-                ) : (
-                  <div className="h-44 w-full flex items-center justify-center text-xs text-slate-400">
-                    Generating preview...
-                  </div>
-                )}
-                {naturalWidth > 0 && (
-                  <p className="text-[10px] text-slate-400 font-mono">
-                    Estimated Resolution: {Math.round(naturalWidth * (cropBox.w / 100))} × {Math.round(naturalHeight * (cropBox.h / 100))}px
-                  </p>
-                )}
-              </div>
-            ) : (
-              // Crop drag boundingbox selection
-              <div
-                ref={cropContainerRef}
-                className="relative select-none max-h-[380px] w-full flex items-center justify-center"
-              >
-                <img
-                  ref={sourceImageRef}
-                  src={imageSrc}
-                  alt="Source file crop boundaries"
-                  onLoad={handleImageLoad}
-                  style={{
-                    transform: `rotate(${rotation}deg) scale(${zoom}) ${flipH ? 'scaleX(-1)' : ''} ${flipV ? 'scaleY(-1)' : ''}`,
-                    transition: 'transform 0.1s ease-out',
-                  }}
-                  className="max-h-[350px] max-w-full object-contain rounded-xl shadow border border-slate-200 bg-white"
-                />
-
-                {/* Bounding box wrapper */}
+            <div className="flex-1 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+              {compareMode ? (
+                // Live cropped output preview panel
+                <div className="flex flex-col items-center gap-4 w-full">
+                  {previewSrc ? (
+                    <img
+                      src={previewSrc}
+                      alt="Cropped preview"
+                      className="max-h-[380px] object-contain rounded-xl border border-slate-200 shadow bg-white"
+                    />
+                  ) : (
+                    <div className="h-44 w-full flex items-center justify-center text-xs text-slate-400">
+                      Generating preview...
+                    </div>
+                  )}
+                  {naturalWidth > 0 && (
+                    <p className="text-[10px] text-slate-400 font-mono">
+                      Estimated Resolution: {Math.round(naturalWidth * (cropBox.w / 100))} × {Math.round(naturalHeight * (cropBox.h / 100))}px
+                    </p>
+                  )}
+                </div>
+              ) : (
+                // Crop drag boundingbox selection
                 <div
+                  ref={cropContainerRef}
                   style={{
-                    left: `${cropBox.x}%`,
-                    top: `${cropBox.y}%`,
-                    width: `${cropBox.w}%`,
-                    height: `${cropBox.h}%`,
+                    width: renderedWidth ? `${renderedWidth}px` : 'auto',
+                    height: renderedHeight ? `${renderedHeight}px` : 'auto',
                   }}
-                  className="absolute border-2 border-indigo-600 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] cursor-move"
-                  onMouseDown={(e) => startDrag(e, 'move')}
-                  onTouchStart={(e) => startDrag(e, 'move')}
+                  className="relative select-none overflow-hidden max-h-[350px] max-w-full flex items-center justify-center"
                 >
-                  {/* Grid Lines helper for rule of thirds */}
-                  <div className="absolute inset-0 grid grid-cols-3 pointer-events-none opacity-30">
-                    <div className="border-r border-dashed border-white" />
-                    <div className="border-r border-dashed border-white" />
-                    <div />
-                  </div>
-                  <div className="absolute inset-0 grid grid-rows-3 pointer-events-none opacity-30">
-                    <div className="border-b border-dashed border-white" />
-                    <div className="border-b border-dashed border-white" />
-                    <div />
-                  </div>
+                  <img
+                    ref={sourceImageRef}
+                    src={imageSrc}
+                    alt="Source file crop boundaries"
+                    onLoad={handleImageLoad}
+                    style={{
+                      transform: `rotate(${rotation}deg) scale(${zoom}) ${flipH ? 'scaleX(-1)' : ''} ${flipV ? 'scaleY(-1)' : ''}`,
+                      transition: 'transform 0.1s ease-out',
+                    }}
+                    className="max-h-[350px] max-w-full object-contain rounded-xl shadow border border-slate-200 bg-white"
+                  />
 
-                  {/* Top left corner handle */}
+                  {/* Bounding box wrapper */}
                   <div
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'nw');
+                    style={{
+                      left: `${cropBox.x}%`,
+                      top: `${cropBox.y}%`,
+                      width: `${cropBox.w}%`,
+                      height: `${cropBox.h}%`,
                     }}
-                    onTouchStart={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'nw');
-                    }}
-                    className="absolute -left-2 -top-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nwse-resize shadow"
-                  />
-                  {/* Top right corner handle */}
-                  <div
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'ne');
-                    }}
-                    onTouchStart={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'ne');
-                    }}
-                    className="absolute -right-2 -top-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nesw-resize shadow"
-                  />
-                  {/* Bottom left corner handle */}
-                  <div
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'sw');
-                    }}
-                    onTouchStart={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'sw');
-                    }}
-                    className="absolute -left-2 -bottom-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nesw-resize shadow"
-                  />
-                  {/* Bottom right corner handle */}
-                  <div
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'se');
-                    }}
-                    onTouchStart={(e) => {
-                      e.stopPropagation();
-                      startDrag(e, 'se');
-                    }}
-                    className="absolute -right-2 -bottom-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nwse-resize shadow"
-                  />
+                    className="absolute border-2 border-indigo-600 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] cursor-move touch-none z-10"
+                    onMouseDown={(e) => startDrag(e, 'move')}
+                    onTouchStart={(e) => startDrag(e, 'move')}
+                  >
+                    {/* Grid Lines helper for rule of thirds */}
+                    <div className="absolute inset-0 grid grid-cols-3 pointer-events-none opacity-30">
+                      <div className="border-r border-dashed border-white" />
+                      <div className="border-r border-dashed border-white" />
+                      <div />
+                    </div>
+                    <div className="absolute inset-0 grid grid-rows-3 pointer-events-none opacity-30">
+                      <div className="border-b border-dashed border-white" />
+                      <div className="border-b border-dashed border-white" />
+                      <div />
+                    </div>
+
+                    {/* Top left corner handle */}
+                    <div
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'nw');
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'nw');
+                      }}
+                      className="absolute -left-2 -top-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nwse-resize shadow touch-none z-20"
+                    />
+                    {/* Top right corner handle */}
+                    <div
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'ne');
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'ne');
+                      }}
+                      className="absolute -right-2 -top-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nesw-resize shadow touch-none z-20"
+                    />
+                    {/* Bottom left corner handle */}
+                    <div
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'sw');
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'sw');
+                      }}
+                      className="absolute -left-2 -bottom-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nesw-resize shadow touch-none z-20"
+                    />
+                    {/* Bottom right corner handle */}
+                    <div
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'se');
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        startDrag(e, 'se');
+                      }}
+                      className="absolute -right-2 -bottom-2 h-4 w-4 rounded-full border-2 border-white bg-indigo-600 cursor-nwse-resize shadow touch-none z-20"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ════ RIGHT — Settings Panel ════ */}
+          <div className="order-2 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">
+                  Settings Panel
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleClearImage}
+                  className="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Clear
+                </button>
+              </div>
+
+              {/* Presets Grid */}
+              <div>
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+                  Aspect Ratio Presets
+                </label>
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  {ASPECT_RATIO_PRESETS.map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => handlePresetChange(preset.value)}
+                      className={`rounded-xl border py-2 px-2 text-left text-xs font-bold transition-all truncate ${
+                        aspectPreset === preset.value
+                          ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-bold shadow-sm'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
+
+              {/* Transformations */}
+              <div className="border-t border-slate-100 pt-3 space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                  Transformations
+                </label>
+
+                {/* Rotation angle */}
+                <div>
+                  <div className="flex justify-between text-xs font-bold text-slate-600">
+                    <span>Rotate Angle</span>
+                    <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{rotation}°</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="-180"
+                    max="180"
+                    value={rotation}
+                    onChange={(e) => setRotation(Number(e.target.value))}
+                    className="w-full accent-indigo-600 cursor-pointer mt-1"
+                  />
+                </div>
+
+                {/* Zoom factor */}
+                <div>
+                  <div className="flex justify-between text-xs font-bold text-slate-600">
+                    <span>Output Zoom</span>
+                    <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{zoom.toFixed(1)}x</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1.0"
+                    max="4.0"
+                    step="0.1"
+                    value={zoom}
+                    onChange={(e) => setZoom(Number(e.target.value))}
+                    className="w-full accent-indigo-600 cursor-pointer mt-1"
+                  />
+                </div>
+
+                {/* Flips */}
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFlipH(!flipH)}
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition-all ${
+                      flipH
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <FlipHorizontal className="h-3.5 w-3.5" /> Flip Horiz
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFlipV(!flipV)}
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition-all ${
+                      flipV
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <FlipVertical className="h-3.5 w-3.5" /> Flip Vert
+                  </button>
+                </div>
+              </div>
+
+              {/* Reset Control */}
+              <button
+                type="button"
+                onClick={resetAllTransforms}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 py-2.5 text-xs font-bold text-slate-500 hover:border-indigo-300 hover:text-indigo-600 transition"
+              >
+                <RotateCcw className="h-4 w-4" /> Reset Changes
+              </button>
+            </div>
+
+            {/* Action Buttons */}
+            <StickyActionBar>
+              <ActionBtn
+                onClick={handleDownloadCrop}
+                disabled={isProcessing}
+                className="w-full py-4 text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-100"
+              >
+                <Download className="h-4 w-4" />
+                {isProcessing ? 'Cropping...' : 'Apply Crop & Save'}
+              </ActionBtn>
+            </StickyActionBar>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

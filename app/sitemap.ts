@@ -1,16 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
+import { buildToolFamilySitemap, buildCategorySitemap, buildIntentPageSitemap } from '@/lib/seo/sitemap-helpers';
 
 /**
- * Sitemap Index — points Google to per-family sub-sitemaps.
- *
- * Benefits over a single sitemap:
- * - Google re-crawls only the changed sub-sitemap when tools are added
- * - Faster re-indexing for 1000+ tools
- * - Priority per tool family (featured tools = 1.0, standard = 0.8)
- * - Separate sitemap per Search Console property (subdomain matching)
- *
- * Sub-sitemaps: /sitemaps/tools, /sitemaps/calculators, /sitemaps/image, etc.
+ * Main Sitemap — points Google to all static pages, tool categories, specific tools, and popular search intents.
+ * Aggregating these ensures Google re-crawling discovers all 500+ URLs directly.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();
@@ -25,8 +19,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/terms`,      changeFrequency: 'yearly',  priority: 0.4 },
   ];
 
-  // Sub-sitemaps are available at these URLs for Google Search Console submission
-  // Actual tool URLs are returned by: /sitemaps/tools, /sitemaps/calculators, etc.
-  return staticPages;
+  const categoryPages = buildCategorySitemap();
+  const toolPages = buildToolFamilySitemap({}, { priority: 0.8, changeFrequency: 'weekly' });
+  const intentPages = buildIntentPageSitemap();
+
+  return [
+    ...staticPages,
+    ...categoryPages,
+    ...toolPages,
+    ...intentPages,
+  ];
 }
 

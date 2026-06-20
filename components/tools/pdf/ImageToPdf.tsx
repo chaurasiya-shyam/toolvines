@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Download, FileImage, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowDown, ArrowUp, Download, FileImage, Trash2, Eye, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -14,6 +14,7 @@ import { sanitizeDownloadFilename } from '@/lib/validation';
 type Item = {
   id: string;
   file: File;
+  src?: string;
 };
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -73,7 +74,17 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [outputName, setOutputName] = useState('images-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [previewItem, setPreviewItem] = useState<Item | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
+
+  // Cleanup object URLs to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      items.forEach((item) => {
+        if (item.src) URL.revokeObjectURL(item.src);
+      });
+    };
+  }, [items]);
 
   async function onFiles(files: File[]) {
     const valid = files.filter((file) => file.type.startsWith('image/'));
@@ -83,7 +94,15 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
     }
 
     setPdfBlob(null);
-    setItems(valid.map((file, index) => ({ id: `${Date.now()}-${index}-${file.name}`, file })));
+
+    // Create object URLs for thumbnails & preview popups
+    const nextItems = valid.map((file, index) => ({
+      id: `${Date.now()}-${index}-${file.name}`,
+      file,
+      src: URL.createObjectURL(file),
+    }));
+
+    setItems(nextItems);
     setStatus(null);
   }
 
@@ -102,7 +121,21 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
   function remove(index: number) {
     setPdfBlob(null);
+    const item = items[index];
+    if (item?.src) {
+      URL.revokeObjectURL(item.src);
+    }
     setItems((previous) => previous.filter((_, currentIndex) => currentIndex !== index));
+  }
+
+  function clearAllItems() {
+    items.forEach((item) => {
+      if (item.src) URL.revokeObjectURL(item.src);
+    });
+    setItems([]);
+    setPdfBlob(null);
+    setPreviewItem(null);
+    setStatus(null);
   }
 
   async function convert() {
@@ -161,23 +194,36 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
         icon={<FileImage className="h-5 w-5" />}
       />
 
-      {items.length ? (
+       {items.length ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-slate-800">{items.length} image(s) queued</p>
               <p className="text-xs text-slate-500">Total size: {formatBytes(totalSize)}</p>
             </div>
-            <ActionBtn variant="ghost" onClick={() => { setItems([]); setPdfBlob(null); }} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
+            <ActionBtn variant="ghost" onClick={clearAllItems} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
           </div>
 
           <ul className="mt-4 space-y-2">
             {items.map((item, index) => (
               <li key={item.id} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                {item.src && (
+                  <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">
+                    <img src={item.src} alt={item.file.name} className="h-full w-full object-cover" />
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800">{item.file.name}</p>
                   <p className="text-xs text-slate-500">{formatBytes(item.file.size)}</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewItem(item)}
+                  className="tv-icon-btn hover:text-indigo-600"
+                  title="Preview Image"
+                >
+                  <Eye className="h-4 w-4" />
+                </button>
                 <button type="button" onClick={() => move(index, -1)} className="tv-icon-btn"><ArrowUp className="h-4 w-4" /></button>
                 <button type="button" onClick={() => move(index, 1)} className="tv-icon-btn"><ArrowDown className="h-4 w-4" /></button>
                 <button type="button" onClick={() => remove(index)} className="tv-icon-btn"><Trash2 className="h-4 w-4" /></button>
@@ -192,7 +238,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
           <div className="mt-4 flex flex-wrap gap-3">
             <ActionBtn onClick={convert} loading={loading} icon={<Download className="h-4 w-4" />}>Convert to PDF</ActionBtn>
-            <ActionBtn variant="ghost" onClick={() => { setItems([]); setPdfBlob(null); setStatus(null); }} icon={<Trash2 className="h-4 w-4" />}>New Conversion</ActionBtn>
+            <ActionBtn variant="ghost" onClick={clearAllItems} icon={<Trash2 className="h-4 w-4" />}>New Conversion</ActionBtn>
           </div>
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
@@ -219,6 +265,41 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           )}
         </div>
       ) : null}
+
+      {/* Image Preview Modal */}
+      {previewItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewItem(null)}
+        >
+          <div
+            className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden border border-slate-200 animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800 truncate max-w-md">{previewItem.file.name}</h3>
+                <p className="text-xs text-slate-500">{formatBytes(previewItem.file.size)}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                aria-label="Close preview"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-grow overflow-auto p-6 bg-slate-100/50 flex items-center justify-center">
+              {previewItem.src && (
+                <img src={previewItem.src} alt={previewItem.file.name} className="max-h-[60vh] max-w-full object-contain rounded-lg shadow-sm border border-slate-200 bg-white" />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
