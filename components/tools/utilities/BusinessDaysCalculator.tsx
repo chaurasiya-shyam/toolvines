@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { trackError } from '@/lib/analytics/tool-events';
 
 const SUPPORTED_COUNTRIES = [
   { code: 'US', name: 'United States' },
@@ -110,14 +111,75 @@ export default function BusinessDaysCalculator() {
         const years = new Set([s.getFullYear(), e.getFullYear()]);
         const results = await Promise.all(
           [...years].map(async (y) => {
-            const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${country}`);
-            if (!r.ok) {
-              throw new Error(`Holiday API failed with status ${r.status}`);
+            const cacheKey = `tv_holidays_${country}_${y}`;
+            if (typeof window !== 'undefined') {
+              try {
+                const cached = localStorage.getItem(cacheKey);
+                if (cached) {
+                  const { data, timestamp } = JSON.parse(cached);
+                  if (Date.now() - timestamp < 2592000000) { // 30 days
+                    return data;
+                  }
+                }
+              } catch (e) {
+                console.warn('Failed to parse cached holidays', e);
+              }
             }
-            return r.json();
+
+            // Try Nager.Date API
+            try {
+              const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${country}`);
+              if (r.ok) {
+                const data = await r.json();
+                const mapped = data.map((h: { date: string; name: string }) => ({
+                  date: h.date,
+                  name: h.name,
+                }));
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem(cacheKey, JSON.stringify({ data: mapped, timestamp: Date.now() }));
+                }
+                return mapped;
+              }
+            } catch (err) {
+              console.warn('Nager.Date fetch failed, trying Open Holidays API...', err);
+            }
+
+            // Try Open Holidays API
+            try {
+              const fallbackUrl = `https://openholidaysapi.org/PublicHolidays?countryIsoCode=${country}&validFrom=${y}-01-01&validTo=${y}-12-31`;
+              const r = await fetch(fallbackUrl);
+              if (r.ok) {
+                const data = await r.json();
+                const mapped = data.map((h: any) => ({
+                  date: h.startDate,
+                  name: h.name?.[0]?.text || h.name || 'Public Holiday',
+                }));
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem(cacheKey, JSON.stringify({ data: mapped, timestamp: Date.now() }));
+                }
+                return mapped;
+              }
+            } catch (err) {
+              console.warn('Open Holidays API fetch failed', err);
+            }
+
+            // Fallback to expired cache
+            if (typeof window !== 'undefined') {
+              try {
+                const cached = localStorage.getItem(cacheKey);
+                if (cached) {
+                  const { data } = JSON.parse(cached);
+                  return data;
+                }
+              } catch (e) {}
+            }
+
+            // If everything fails, track error and throw
+            trackError('business-days-calculator', `Failed to fetch holidays for ${country} in ${y}`);
+            throw new Error(`Holiday APIs and cache fallback failed for ${country} in ${y}`);
           }),
         );
-        holidays = results.flat().map((h: { date: string; name: string }) => ({ date: h.date, name: h.name }));
+        holidays = results.flat();
       } catch (err: any) {
         setError(`Failed to fetch public holidays: ${err?.message || 'Network error'}. Business days calculated excluding weekends only.`);
         holidays = [];

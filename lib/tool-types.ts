@@ -25,6 +25,9 @@ export type ToolAssistantSuggestion = {
   universalFormat?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'tiff';
   quality?: number;
   notes?: string;
+  country?: string;
+  to?: string;
+  from?: string;
 };
 
 export type ToolPreset = {

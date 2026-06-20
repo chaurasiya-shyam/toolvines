@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-const updatedOn = 'June 14, 2026';
+const updatedOn = 'June 21, 2026';
 
 export default function PrivacyPage() {
   return (
@@ -61,47 +61,62 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-slate-900">2. Information We Collect</h2>
+              <h2 className="text-lg font-semibold text-slate-900">2. Information We Collect &amp; Store</h2>
               <p className="mt-2">We collect limited information required to operate and improve the website, including:</p>
               <ul className="mt-2 list-disc space-y-1 pl-6">
                 <li>Basic analytics events (page views, referrers, device/browser type, and approximate region).</li>
                 <li>Technical logs for performance, uptime monitoring, and error diagnostics.</li>
                 <li>Information you explicitly share through email support requests.</li>
               </ul>
+              <p className="mt-2">
+                <strong>Browser-Local Storage:</strong> We use browser-based storage mechanisms (such as `localStorage` and `sessionStorage`) to cache API responses and retain user preferences locally on your device. This cached data includes public data (like currency exchange rates, country stats, holiday databases, and solar calculation parameters) to optimize performance and respect external API rate limits. No personal identifiers are stored in this cache.
+              </p>
               <p className="mt-2">We do not require account creation for normal tool usage.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-slate-900">3. Browser-Based Processing</h2>
               <p className="mt-2">
-                Most ToolVines tools process files directly in your browser. This means your files usually do not leave your device during
-                processing, which reduces privacy risk and improves user control.
+                Most ToolVines tools process files directly in your browser. This means your files (such as PDFs, images, or document uploads) do not leave your device during processing, which reduces privacy risk and improves user control.
               </p>
               <p className="mt-2">
-                If a tool workflow ever requires server-side processing in the future, we will update this policy and clearly disclose
-                processing behavior in the interface.
+                If a tool workflow ever requires server-side processing in the future, we will update this policy and clearly disclose processing behavior in the interface.
               </p>
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-slate-900">4. Cookies &amp; Analytics</h2>
+              <h2 className="text-lg font-semibold text-slate-900">4. Cookies, Analytics &amp; Tracking</h2>
               <p className="mt-2">
-                ToolVines may use essential cookies and privacy-conscious analytics to understand product performance and improve usability.
-                Cookies are not used to sell personal data.
+                ToolVines uses essential cookies and privacy-conscious analytics to understand product performance, detect errors, and improve usability. These analytics tools are only loaded after you provide consent through our cookie banner:
               </p>
+              <ul className="mt-2 list-disc space-y-1 pl-6">
+                <li><strong>Google Analytics (GA4):</strong> Helps us measure traffic and user engagement patterns.</li>
+                <li><strong>Microsoft Clarity:</strong> Helps us analyze user behavior and identify UI friction through session recordings and heatmaps.</li>
+                <li><strong>Vercel Analytics:</strong> Measures web vitals, speed performance, and page view statistics.</li>
+              </ul>
               <p className="mt-2">
-                You can manage cookies through your browser settings, though disabling some cookies may affect parts of site functionality.
+                You can manage cookies and revoke your consent at any time via your browser settings or by clearing your cookies.
               </p>
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-slate-900">5. Third-Party Services</h2>
+              <h2 className="text-lg font-semibold text-slate-900">5. Third-Party APIs &amp; Data Disclosures</h2>
               <p className="mt-2">
-                We may use third-party infrastructure providers for hosting, analytics, and delivery. These providers process limited
-                operational data under their own privacy terms and security controls.
+                To deliver real-time data, some of our tools make direct API requests to external, third-party services. When you interact with these tools, the following third-party APIs may process minimal technical details:
               </p>
+              <ul className="mt-2 list-disc space-y-1 pl-6">
+                <li><strong>ipapi.co (Geolocation API):</strong> Used to detect your approximate location (country, region) based on your IP address to pre-fill regional preferences (e.g., currency, timezone, country parameters). Your IP is shared temporarily to fulfill this request.</li>
+                <li><strong>open.er-api.com (Exchange Rate API):</strong> Used to fetch current exchange rates for our Currency Converter.</li>
+                <li><strong>restcountries.com:</strong> Sourced for country list information and regional statistics.</li>
+                <li><strong>api.worldbank.org:</strong> Fetched to provide country developmental indicators and average life expectancies.</li>
+                <li><strong>openholidaysapi.org:</strong> Sourced for public and business holiday dates globally.</li>
+                <li><strong>fdo.rocketlaunch.live:</strong> Sourced for live rocket launch scheduling data.</li>
+                <li><strong>wheretheiss.at:</strong> Sourced for real-time ISS tracking telemetry.</li>
+                <li><strong>NASA Open APIs:</strong> Sourced for the Astronomy Picture of the Day (APOD) imagery.</li>
+                <li><strong>uselessfacts.jsph.pl:</strong> Sourced for fun trivia widgets.</li>
+              </ul>
               <p className="mt-2">
-                We choose providers based on reliability and data protection practices appropriate for production web services.
+                These third-party providers process requested data under their own respective privacy policies.
               </p>
             </section>
 

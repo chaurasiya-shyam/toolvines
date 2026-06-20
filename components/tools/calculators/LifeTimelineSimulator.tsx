@@ -7,6 +7,10 @@ import { Clock, HelpCircle, Heart, ShieldAlert, Loader2 } from 'lucide-react';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
 import { trackCalculate, trackToolView } from '@/lib/analytics';
+import {
+  readCache, writeCache, readExpiredCache,
+  TV_CACHE_KEYS, TV_CACHE_TTL
+} from '@/lib/apiCache';
 
 const LIFE_EXPECTANCY_DATA: Record<string, { name: string; male: number; female: number }> = {
   IN: { name: 'India', male: 68.7, female: 71.5 },
@@ -72,57 +76,60 @@ export default function LifeTimelineSimulator() {
     }
   }, [countryCode, countries]);
 
-  // Fetch full countries list from cache or REST Countries
+  // Fetch full countries list from cache or REST Countries (24h unified cache)
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const cache = localStorage.getItem('tv_rest_countries');
-        if (cache) {
-          const list = JSON.parse(cache);
+        // First try the unified 24h cache
+        const cached = readCache<Record<string, any>>(TV_CACHE_KEYS.REST_COUNTRIES, TV_CACHE_TTL.REST_COUNTRIES);
+        if (cached && Object.keys(cached).length > 0) {
           const parsed: Record<string, { name: string; cca2: string; flag: string }> = {};
-          Object.keys(list).forEach((k) => {
-            const item = list[k];
-            parsed[item.cca2] = {
-              name: item.name,
-              cca2: item.cca2,
-              flag: item.flag || '🌍',
-            };
+          Object.values(cached).forEach((item: any) => {
+            if (item?.cca2) {
+              parsed[item.cca2] = { name: item.name, cca2: item.cca2, flag: item.flag || '🌍' };
+            }
           });
           setCountries((prev) => ({ ...prev, ...parsed }));
           return;
         }
 
         const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,flags');
-        if (!res.ok) throw new Error('API failed');
+        if (!res.ok) throw new Error('REST Countries API failed');
         const data = await res.json();
 
         const parsed: Record<string, { name: string; cca2: string; flag: string }> = {};
+        const forCache: Record<string, any> = {};
         data.forEach((item: any) => {
           const name = item.name.common;
           const cca2 = item.cca2;
           if (!name || !cca2) return;
-          parsed[cca2] = {
-            name,
-            cca2,
-            flag: item.flags?.png || item.flags?.svg || '🌍',
-          };
+          const flag = item.flags?.png || item.flags?.svg || '🌍';
+          parsed[cca2] = { name, cca2, flag };
+          forCache[name] = { name, cca2, flag };
         });
 
+        writeCache(TV_CACHE_KEYS.REST_COUNTRIES, forCache);
         setCountries((prev) => ({ ...prev, ...parsed }));
       } catch (err) {
-        console.warn('Failed to load REST Countries. Operating with presets.', err);
+        console.warn('[LifeTimeline] REST Countries failed — using presets:', err);
       }
     };
 
     fetchCountries();
   }, []);
 
-  // Fetch World Bank indicators when countryCode changes
+  // Fetch World Bank life expectancy per country — 24h cache per cca2
   const loadWorldBankLifeExpectancy = async (cca2: string) => {
-    if (lifeExpectancyData[cca2] && lifeExpectancyData[cca2].male !== 68.7 && lifeExpectancyData[cca2].male !== 70.8) {
-      // Already fetched custom values, skip
+    const cacheKey = `${TV_CACHE_KEYS.WORLDBANK_PREFIX}${cca2}_le`;
+
+    // 1. Check fresh cache
+    const cached = readCache<{ male: number; female: number }>(cacheKey, TV_CACHE_TTL.WORLDBANK);
+    if (cached) {
+      const countryName = countries[cca2]?.name || cca2;
+      setLifeExpectancyData((prev) => ({ ...prev, [cca2]: { name: countryName, ...cached } }));
       return;
     }
+
     setIsLoadingStats(true);
     try {
       const fetchIndicator = async (code: string) => {
@@ -136,26 +143,32 @@ export default function LifeTimelineSimulator() {
       };
 
       const [maleLE, femaleLE] = await Promise.all([
-        fetchIndicator('SP.DYN.LE00.MA.IN'), // Male life expectancy
-        fetchIndicator('SP.DYN.LE00.FE.IN'), // Female life expectancy
+        fetchIndicator('SP.DYN.LE00.MA.IN'),
+        fetchIndicator('SP.DYN.LE00.FE.IN'),
       ]);
 
       if (maleLE || femaleLE) {
         const countryName = countries[cca2]?.name || cca2;
         const updatedMale = maleLE ? Number(maleLE) : (lifeExpectancyData[cca2]?.male || 70.8);
         const updatedFemale = femaleLE ? Number(femaleLE) : (lifeExpectancyData[cca2]?.female || 76.0);
-        
-        setLifeExpectancyData((prev) => ({
-          ...prev,
-          [cca2]: {
-            name: countryName,
-            male: parseFloat(updatedMale.toFixed(1)),
-            female: parseFloat(updatedFemale.toFixed(1)),
-          }
-        }));
+        const entry = {
+          name: countryName,
+          male: parseFloat(updatedMale.toFixed(1)),
+          female: parseFloat(updatedFemale.toFixed(1)),
+        };
+
+        // Cache the result
+        writeCache(cacheKey, { male: entry.male, female: entry.female });
+        setLifeExpectancyData((prev) => ({ ...prev, [cca2]: entry }));
       }
     } catch (e) {
-      console.warn('World Bank life expectancy fetch failed for', cca2, e);
+      // 2. Try stale fallback silently
+      const stale = readExpiredCache<{ male: number; female: number }>(cacheKey);
+      if (stale) {
+        const countryName = countries[cca2]?.name || cca2;
+        setLifeExpectancyData((prev) => ({ ...prev, [cca2]: { name: countryName, ...stale } }));
+      }
+      console.warn('[LifeTimeline] World Bank LE fetch failed for', cca2, e);
     } finally {
       setIsLoadingStats(false);
     }

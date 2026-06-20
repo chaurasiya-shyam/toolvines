@@ -9,6 +9,7 @@ export function ActionBtn({
   children,
   icon,
   fullWidth = false,
+  className,
   ...props
 }: {
   onClick?: () => void;
@@ -19,6 +20,7 @@ export function ActionBtn({
   children?: React.ReactNode;
   icon?: React.ReactNode;
   fullWidth?: boolean;
+  className?: string;
 } & React.ComponentPropsWithoutRef<'button'>) {
   const base =
     'relative inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 select-none ' +
@@ -56,7 +58,7 @@ export function ActionBtn({
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
-      className={`${base} ${sizes[size]} ${variants[variant]} ${fullWidth ? 'w-full' : ''}`}
+      className={`${base} ${sizes[size]} ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className || ''}`}
       {...props}
     >
       {/* shimmer overlay on primary */}
