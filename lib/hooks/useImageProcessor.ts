@@ -134,74 +134,76 @@ export function useImageProcessor() {
     setError('');
     setLoading(true);
 
-    const isWorkerSupported =
-      typeof window !== 'undefined' &&
-      'Worker' in window &&
-      'OffscreenCanvas' in window &&
-      'createImageBitmap' in window &&
-      'URL' in window;
+    try {
+      const isWorkerSupported =
+        typeof window !== 'undefined' &&
+        'Worker' in window &&
+        'OffscreenCanvas' in window &&
+        'createImageBitmap' in window &&
+        'URL' in window;
 
-    if (isWorkerSupported) {
-      try {
-        const img = new Image();
-        img.src = src;
-        await img.decode();
-        const imageBitmap = await createImageBitmap(img);
+      if (isWorkerSupported) {
+        try {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          const imageBitmap = await createImageBitmap(img);
 
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          let worker: Worker | null = null;
-          try {
-            worker = createWorker(workerCode);
-            worker.onmessage = (e) => {
-              if (e.data.success) {
-                resolve(e.data.blob);
-              } else {
-                reject(new Error(e.data.error || 'Failed to process image in worker'));
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            let worker: Worker | null = null;
+            try {
+              worker = createWorker(workerCode);
+              worker.onmessage = (e) => {
+                if (e.data.success) {
+                  resolve(e.data.blob);
+                } else {
+                  reject(new Error(e.data.error || 'Failed to process image in worker'));
+                }
+                worker?.terminate();
+              };
+              worker.onerror = (err) => {
+                reject(new Error(err.message || 'Web Worker error'));
+                worker?.terminate();
+              };
+              worker.postMessage(
+                {
+                  imageBitmap,
+                  width: Math.max(1, width),
+                  height: Math.max(1, height),
+                  mimeType,
+                  quality: quality / 100,
+                },
+                [imageBitmap]
+              );
+            } catch (e) {
+              if (worker) {
+                worker.terminate();
               }
-              worker?.terminate();
-            };
-            worker.onerror = (err) => {
-              reject(new Error(err.message || 'Web Worker error'));
-              worker?.terminate();
-            };
-            worker.postMessage(
-              {
-                imageBitmap,
-                width: Math.max(1, width),
-                height: Math.max(1, height),
-                mimeType,
-                quality: quality / 100,
-              },
-              [imageBitmap]
-            );
-          } catch (e) {
-            if (worker) {
-              worker.terminate();
+              reject(new Error('fallback_to_main'));
             }
-            reject(new Error('fallback_to_main'));
-          }
-        });
+          });
 
-        const dataUrl = await blobToDataUrl(blob);
-        return { dataUrl, blob, width: Math.max(1, width), height: Math.max(1, height) };
-      } catch (caughtError) {
-        if (caughtError instanceof Error && caughtError.message === 'fallback_to_main') {
-          // Fall through to main thread execution
-        } else {
-          const message = caughtError instanceof Error ? caughtError.message : 'Image processing failed.';
-          setError(message);
-          throw new Error(message);
+          const dataUrl = await blobToDataUrl(blob);
+          return { dataUrl, blob, width: Math.max(1, width), height: Math.max(1, height) };
+        } catch (caughtError) {
+          if (caughtError instanceof Error && caughtError.message === 'fallback_to_main') {
+            // Fall through to main thread execution
+          } else {
+            const message = caughtError instanceof Error ? caughtError.message : 'Image processing failed.';
+            setError(message);
+            throw new Error(message);
+          }
         }
       }
-    }
 
-    // Main thread execution fallback
-    try {
-      return await processOnMainThread(src, width, height, mimeType, quality);
-    } catch (caughtError) {
-      const message = caughtError instanceof Error ? caughtError.message : 'Image processing failed.';
-      setError(message);
-      throw new Error(message);
+      // Main thread execution fallback
+      try {
+        return await processOnMainThread(src, width, height, mimeType, quality);
+      } catch (caughtError) {
+        const message = caughtError instanceof Error ? caughtError.message : 'Image processing failed.';
+        setError(message);
+        throw new Error(message);
+      }
     } finally {
       setLoading(false);
     }

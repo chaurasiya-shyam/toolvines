@@ -68,18 +68,18 @@ export function AIRequirementAssistant({
 
   return (
     <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start lg:gap-1.5">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1 py-1 text-left text-xl font-bold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="flex min-h-11 items-center gap-2 rounded-xl px-1 py-1 text-left text-lg sm:text-xl lg:text-base font-bold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
           aria-expanded={expanded}
         >
-          <ChevronDown className={`h-5 w-5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
-          {title}
+          <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          <span className="line-clamp-2">{title}</span>
         </button>
-        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-          <Sparkles className="h-3.5 w-3.5" />
+        <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs lg:text-[11px] lg:px-2.5 lg:py-0.5 font-semibold text-indigo-700 self-start sm:self-auto lg:self-start">
+          <Sparkles className="h-3.5 w-3.5 shrink-0" />
           {badgeText}
         </span>
       </div>

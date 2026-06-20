@@ -296,7 +296,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
   return (
     <div className="space-y-6">
       {/* Subcategory switcher tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
+      <div className="flex overflow-x-auto gap-1.5 p-1.5 bg-slate-100 rounded-2xl md:grid md:grid-cols-5 scrollbar-none select-none">
         {(
           [
             ['length', '📏 Length'],
@@ -319,7 +319,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
           <Link
             key={tab}
             href={TAB_ROUTES[tab]}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
+            className={`py-2 px-3 md:px-1 text-center text-xs font-bold rounded-xl transition-all shrink-0 ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'

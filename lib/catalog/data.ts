@@ -65,7 +65,7 @@ export const categories: Category[] = [
     name: 'Land & Property Tools',
     icon: '🏡',
     description: 'Convert regional land measurement units, calculate plot space ratios, and estimate construction volume.',
-    subdomain: 'land',
+    subdomain: 'property',
   },
   {
     id: 'finance-calculators',

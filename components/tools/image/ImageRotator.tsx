@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
-import { Download, FlipHorizontal, FlipVertical, RotateCcw, RotateCw, Trash2, LayoutGrid, Check } from 'lucide-react';
+import { useState } from 'react';
+import { Download, FlipHorizontal, FlipVertical, RotateCcw, RotateCw, Trash2, LayoutGrid } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
@@ -14,7 +14,7 @@ interface ImageFileItem {
   src: string;
   width: number;
   height: number;
-  rotation: number; // custom per image, initialized from global value
+  rotation: number;
   flipH: boolean;
   flipV: boolean;
 }
@@ -25,16 +25,15 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
   const [images, setImages] = useState<ImageFileItem[]>([]);
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
 
-  // Global settings which can be applied to all or single
-  const [globalRotation, setGlobalRotation] = useState<number>(90);
+  // Global settings applied live to selected image
+  const [rotation, setRotation] = useState<number>(0);
   const [customAngle, setCustomAngle] = useState<number>(0);
   const [useCustomAngle, setUseCustomAngle] = useState<boolean>(false);
-  const [globalFlipH, setGlobalFlipH] = useState<boolean>(false);
-  const [globalFlipV, setGlobalFlipV] = useState<boolean>(false);
+  const [flipH, setFlipH] = useState<boolean>(false);
+  const [flipV, setFlipV] = useState<boolean>(false);
 
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
-  // Handle image files selection from DropZone
   const handleFilesSelected = async (files: File[]) => {
     const loadedItems: ImageFileItem[] = [];
 
@@ -57,21 +56,26 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
         src,
         width: dimensions.w,
         height: dimensions.h,
-        rotation: useCustomAngle ? customAngle : globalRotation,
-        flipH: globalFlipH,
-        flipV: globalFlipV,
+        rotation: useCustomAngle ? customAngle : rotation,
+        flipH,
+        flipV,
       });
     }
 
-    setImages((prev) => [...prev, ...loadedItems]);
-    success(`Uploaded ${files.length} images.`);
+    setImages((prev) => {
+      const next = [...prev, ...loadedItems];
+      return next;
+    });
+    // Auto-select the first newly added image if none selected
+    if (images.length === 0) {
+      setSelectedIdx(0);
+    }
+    success(`Uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`);
   };
 
   const handleRemoveImage = (idx: number) => {
     setImages((prev) => prev.filter((_, i) => i !== idx));
-    if (selectedIdx >= images.length - 1) {
-      setSelectedIdx(Math.max(0, images.length - 2));
-    }
+    setSelectedIdx((prev) => Math.max(0, Math.min(prev, images.length - 2)));
   };
 
   const handleClearAll = () => {
@@ -80,16 +84,20 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
     info('All images removed.');
   };
 
-  // Sync global actions to the selected image or all images
-  const applyRotation = (deg: number) => {
+  // ── Rotation helpers ──────────────────────────────────────────────
+
+  /** Apply a preset degree to selected image and update live preview */
+  const applyPreset = (deg: number) => {
     setUseCustomAngle(false);
-    setGlobalRotation(deg);
+    setRotation(deg);
+    setCustomAngle(0);
     setImages((prev) =>
       prev.map((item, i) => (i === selectedIdx ? { ...item, rotation: deg } : item))
     );
   };
 
-  const applyCustomAngle = (deg: number) => {
+  /** Apply the custom slider angle to selected image */
+  const applyCustom = (deg: number) => {
     setUseCustomAngle(true);
     setCustomAngle(deg);
     setImages((prev) =>
@@ -97,17 +105,43 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
     );
   };
 
+  /** Rotate the selected image by +90° (relative to current) */
+  const rotateCW = () => {
+    setUseCustomAngle(false);
+    setImages((prev) =>
+      prev.map((item, i) => {
+        if (i !== selectedIdx) return item;
+        const next = ((item.rotation + 90) % 360 + 360) % 360;
+        setRotation(next);
+        return { ...item, rotation: next };
+      })
+    );
+  };
+
+  /** Rotate the selected image by -90° (relative to current) */
+  const rotateCCW = () => {
+    setUseCustomAngle(false);
+    setImages((prev) =>
+      prev.map((item, i) => {
+        if (i !== selectedIdx) return item;
+        const next = ((item.rotation - 90) % 360 + 360) % 360;
+        setRotation(next);
+        return { ...item, rotation: next };
+      })
+    );
+  };
+
   const toggleFlipH = () => {
-    const nextVal = !globalFlipH;
-    setGlobalFlipH(nextVal);
+    const nextVal = !flipH;
+    setFlipH(nextVal);
     setImages((prev) =>
       prev.map((item, i) => (i === selectedIdx ? { ...item, flipH: nextVal } : item))
     );
   };
 
   const toggleFlipV = () => {
-    const nextVal = !globalFlipV;
-    setGlobalFlipV(nextVal);
+    const nextVal = !flipV;
+    setFlipV(nextVal);
     setImages((prev) =>
       prev.map((item, i) => (i === selectedIdx ? { ...item, flipV: nextVal } : item))
     );
@@ -115,33 +149,29 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
 
   const applyToAll = () => {
     if (images.length === 0) return;
-    const targetDeg = useCustomAngle ? customAngle : globalRotation;
+    const targetDeg = useCustomAngle ? customAngle : rotation;
     setImages((prev) =>
       prev.map((item) => ({
         ...item,
         rotation: targetDeg,
-        flipH: globalFlipH,
-        flipV: globalFlipV,
+        flipH,
+        flipV,
       }))
     );
-    success('Settings applied to all uploaded images.');
+    success('Rotation & flip applied to all images.');
   };
 
-  // Generate rotated image blob using canvas
+  // ── Canvas rendering ──────────────────────────────────────────────
+
   const generateRotatedBlob = (item: ImageFileItem): Promise<Blob | null> => {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(null);
-          return;
-        }
+        if (!ctx) { resolve(null); return; }
 
         const angleRad = (item.rotation * Math.PI) / 180;
-        
-        // Calculate new canvas boundaries to fit the rotated bounding box
         const absCos = Math.abs(Math.cos(angleRad));
         const absSin = Math.abs(Math.sin(angleRad));
         const newWidth = Math.round(item.width * absCos + item.height * absSin);
@@ -149,33 +179,19 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
 
         canvas.width = newWidth;
         canvas.height = newHeight;
-
-        ctx.clearRect(0, 0, newWidth, newHeight);
         ctx.save();
-
-        // Move target focus to canvas center
         ctx.translate(newWidth / 2, newHeight / 2);
-
-        // Flips
         ctx.scale(item.flipH ? -1 : 1, item.flipV ? -1 : 1);
-
-        // Rotation angles
         ctx.rotate(angleRad);
-
-        // Draw centered image
         ctx.drawImage(img, -item.width / 2, -item.height / 2, item.width, item.height);
-
         ctx.restore();
 
-        canvas.toBlob((blob) => {
-          resolve(blob);
-        }, item.file.type || 'image/png');
+        canvas.toBlob((blob) => resolve(blob), item.file.type || 'image/png');
       };
       img.src = item.src;
     });
   };
 
-  // Export processed outputs
   const handleExportAll = async () => {
     if (images.length === 0) return;
     setIsProcessing(true);
@@ -184,63 +200,50 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
 
     try {
       if (images.length > 1 && typeof (window as any).JSZip !== 'undefined') {
-        // ZIP exporter fallback
         const JSZip = (window as any).JSZip;
         const zip = new JSZip();
-
         for (const item of images) {
           const blob = await generateRotatedBlob(item);
-          if (blob) {
-            zip.file(`rotated_${item.file.name}`, blob);
-            successCount++;
-          }
+          if (blob) { zip.file(`rotated_${item.file.name}`, blob); successCount++; }
         }
-
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         const zipName = `rotated_images_${Date.now()}.zip`;
-        exportOutputFile({
-          blob: zipBlob,
-          filename: zipName,
-          mimeType: 'application/zip',
-        });
+        exportOutputFile({ blob: zipBlob, filename: zipName, mimeType: 'application/zip' });
         trackDownload(tool.id, zipName, zipBlob.size, Date.now() - startMs);
       } else {
-        // Individual sequential downloads
         for (const item of images) {
           const blob = await generateRotatedBlob(item);
           if (blob) {
             const outName = `rotated_${item.file.name}`;
-            exportOutputFile({
-              blob,
-              filename: outName,
-              mimeType: item.file.type,
-            });
+            exportOutputFile({ blob, filename: outName, mimeType: item.file.type });
             trackDownload(tool.id, outName, blob.size, Date.now() - startMs);
             successCount++;
           }
         }
       }
-
       trackSuccess(tool.id, Date.now() - startMs);
-      success(`Successfully exported ${successCount} processed images.`);
+      success(`Successfully saved ${successCount} rotated image${successCount > 1 ? 's' : ''}.`);
     } catch (err: any) {
       trackError(tool.id, err.message || 'Rotation export failure');
-      toastError(err.message || 'Failed to complete export rotation.');
+      toastError(err.message || 'Failed to export rotated images.');
     } finally {
       setIsProcessing(false);
     }
   };
 
   const activeImage = images[selectedIdx];
+  const currentRotation = activeImage?.rotation ?? 0;
+  const currentFlipH = activeImage?.flipH ?? false;
+  const currentFlipV = activeImage?.flipV ?? false;
 
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Settings side panel */}
+        {/* ── Settings Panel (left) ─────────────────────────────────── */}
         <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              Rotator Configs
+              Rotation Settings
             </h3>
             {images.length > 0 && (
               <button
@@ -257,92 +260,118 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
             accept="image/*"
             allowMultiple={true}
             onFilesSelected={handleFilesSelected}
-            label="Upload source images"
-            sublabel="Upload single or multiple images to rotate in batch"
+            label="Upload images to rotate"
+            sublabel="Single or batch — rotate, flip, and download"
           />
 
           {images.length > 0 && (
-            <div className="space-y-4 pt-2">
-              {/* Presets buttons */}
+            <div className="space-y-5 pt-1">
+              {/* ── Quick Rotate CW/CCW ── */}
               <div>
-                <label className="tv-label">Rotation Presets</label>
+                <label className="tv-label">Quick Rotate</label>
+                <div className="grid grid-cols-2 gap-2 mt-1">
+                  <button
+                    type="button"
+                    onClick={rotateCCW}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all"
+                  >
+                    <RotateCcw className="h-4 w-4" /> −90°
+                  </button>
+                  <button
+                    type="button"
+                    onClick={rotateCW}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all"
+                  >
+                    <RotateCw className="h-4 w-4" /> +90°
+                  </button>
+                </div>
+              </div>
+
+              {/* ── Preset Angles ── */}
+              <div>
+                <label className="tv-label">Preset Angle</label>
                 <div className="grid grid-cols-4 gap-2 mt-1">
-                  {[
-                    [0, '0°'],
-                    [90, '90°'],
-                    [180, '180°'],
-                    [270, '270°'],
-                  ].map(([deg, label]) => (
+                  {([0, 90, 180, 270] as const).map((deg) => (
                     <button
                       key={deg}
                       type="button"
-                      onClick={() => applyRotation(Number(deg))}
+                      onClick={() => applyPreset(deg)}
                       className={`rounded-xl border py-2 text-center text-xs font-bold transition-all ${
-                        !useCustomAngle && globalRotation === deg
+                        !useCustomAngle && currentRotation === deg
                           ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700'
                       }`}
                     >
-                      {label}
+                      {deg}°
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Custom Rotation Slider */}
+              {/* ── Custom Angle Slider ── */}
               <div>
-                <div className="flex justify-between text-xs font-bold text-slate-600">
-                  <span>Custom Angle Slider</span>
-                  <span className="font-mono">{useCustomAngle ? customAngle : 0}°</span>
+                <div className="flex justify-between items-center mb-1">
+                  <label className="tv-label !mb-0">Custom Angle</label>
+                  <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded font-mono">
+                    {useCustomAngle ? customAngle : currentRotation}°
+                  </span>
                 </div>
                 <input
                   type="range"
                   min="-180"
                   max="180"
-                  value={useCustomAngle ? customAngle : 0}
-                  onChange={(e) => applyCustomAngle(Number(e.target.value))}
-                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                  value={useCustomAngle ? customAngle : currentRotation}
+                  onChange={(e) => applyCustom(Number(e.target.value))}
+                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
+                <div className="flex justify-between text-[10px] text-slate-400 px-1 mt-0.5 font-medium">
+                  <span>−180°</span>
+                  <span>0°</span>
+                  <span>+180°</span>
+                </div>
               </div>
 
-              {/* Flips */}
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={toggleFlipH}
-                  className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
-                    globalFlipH
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  <FlipHorizontal className="h-4 w-4" /> Flip Horiz
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleFlipV}
-                  className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
-                    globalFlipV
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  <FlipVertical className="h-4 w-4" /> Flip Vert
-                </button>
+              {/* ── Flip Buttons ── */}
+              <div>
+                <label className="tv-label">Flip</label>
+                <div className="grid grid-cols-2 gap-3 mt-1">
+                  <button
+                    type="button"
+                    onClick={toggleFlipH}
+                    className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
+                      currentFlipH
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200'
+                    }`}
+                  >
+                    <FlipHorizontal className="h-4 w-4" /> Horizontal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleFlipV}
+                    className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
+                      currentFlipV
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200'
+                    }`}
+                  >
+                    <FlipVertical className="h-4 w-4" /> Vertical
+                  </button>
+                </div>
               </div>
 
-              {/* Apply parameters to batch */}
+              {/* ── Apply to All (batch) ── */}
               {images.length > 1 && (
                 <button
                   type="button"
                   onClick={applyToAll}
                   className="w-full rounded-xl border border-dashed border-indigo-200 bg-indigo-50/20 py-2.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition"
                 >
-                  Apply Settings to All Uploaded
+                  Apply Settings to All {images.length} Images
                 </button>
               )}
 
-              {/* Action buttons */}
+              {/* ── Primary Action ── */}
               <div className="border-t border-slate-100 pt-4">
                 <ActionBtn
                   onClick={handleExportAll}
@@ -351,28 +380,35 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
                 >
                   <Download className="h-4 w-4" />
                   {isProcessing
-                    ? 'Processing...'
+                    ? 'Processing…'
                     : images.length > 1
-                    ? `Export Rotated (${images.length} Files)`
-                    : 'Export & Save'}
+                    ? `Apply Rotation & Export All (${images.length})`
+                    : 'Apply Rotation & Save'}
                 </ActionBtn>
               </div>
             </div>
           )}
         </div>
 
-        {/* Live preview grid / workspace panel */}
+        {/* ── Live Preview Panel (right) ──────────────────────────────── */}
         <div className="lg:col-span-7 space-y-4 flex flex-col min-h-[400px]">
+          {/* Batch image strip */}
           {images.length > 0 && (
             <div className="bg-slate-100 p-2.5 rounded-2xl flex items-center gap-2 overflow-x-auto max-w-full">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 pl-2 pr-4 shrink-0">
-                Batch Images Queue ({images.length})
+                Queue ({images.length})
               </span>
               <div className="flex gap-2">
                 {images.map((item, idx) => (
                   <div
                     key={idx}
-                    onClick={() => setSelectedIdx(idx)}
+                    onClick={() => {
+                      setSelectedIdx(idx);
+                      setRotation(item.rotation);
+                      setFlipH(item.flipH);
+                      setFlipV(item.flipV);
+                      setUseCustomAngle(false);
+                    }}
                     className={`relative cursor-pointer h-12 w-12 rounded-lg border overflow-hidden shrink-0 transition ${
                       selectedIdx === idx ? 'border-indigo-600 ring-2 ring-indigo-100' : 'border-slate-200 bg-white'
                     }`}
@@ -395,32 +431,41 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
             </div>
           )}
 
+          {/* Main preview canvas */}
           <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6">
             {!activeImage ? (
               <div className="text-center text-slate-400 max-w-xs">
                 <LayoutGrid className="h-10 w-10 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs font-semibold">Upload one or more images on the left to rotate, flip, and download them in batch.</p>
+                <p className="text-xs font-semibold">
+                  Upload one or more images to rotate, flip, and download.
+                </p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-4 w-full max-w-md">
-                <div className="relative border border-slate-200 bg-white p-2.5 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full">
+                {/* Live preview with CSS transform */}
+                <div className="relative border border-slate-200 bg-white p-3 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full">
                   <img
                     src={activeImage.src}
-                    alt="Current file preview"
+                    alt="Rotation preview"
                     style={{
-                      transform: `rotate(${activeImage.rotation}deg) ${
-                        activeImage.flipH ? 'scaleX(-1)' : ''
-                      } ${activeImage.flipV ? 'scaleY(-1)' : ''}`,
-                      transition: 'transform 0.15s ease-out',
+                      transform: `rotate(${activeImage.rotation}deg) scaleX(${activeImage.flipH ? -1 : 1}) scaleY(${activeImage.flipV ? -1 : 1})`,
+                      transition: 'transform 0.2s ease-out',
+                      maxHeight: '250px',
+                      maxWidth: '100%',
+                      objectFit: 'contain',
+                      borderRadius: '8px',
                     }}
-                    className="max-h-[250px] max-w-full object-contain rounded-lg"
                   />
+                  {/* Rotation badge */}
+                  <div className="absolute top-2 right-2 bg-slate-800/75 text-white text-[10px] font-mono font-bold px-2 py-1 rounded-lg backdrop-blur-sm">
+                    {activeImage.rotation}°
+                    {activeImage.flipH ? ' ↔' : ''}
+                    {activeImage.flipV ? ' ↕' : ''}
+                  </div>
                 </div>
                 <div className="flex items-center justify-between w-full text-[10px] text-slate-400 font-mono">
-                  <span>Name: {activeImage.file.name}</span>
-                  <span>
-                    Dim: {activeImage.width}×{activeImage.height}px
-                  </span>
+                  <span className="truncate max-w-[60%]">{activeImage.file.name}</span>
+                  <span>{activeImage.width} × {activeImage.height}px</span>
                 </div>
               </div>
             )}
