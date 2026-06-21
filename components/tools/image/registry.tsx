@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const ImageResizer = dynamic(() => import('@/components/tools/image/ImageResizer'));
+const SocialMediaResizer = dynamic(() => import('@/components/tools/image/SocialMediaResizer'));
 const ImageCompressor = dynamic(() => import('@/components/tools/image/ImageCompressor'));
 const JpgPngConverter = dynamic(() => import('@/components/tools/image/JpgPngConverter'));
 const UniversalImageConverter = dynamic(() => import('@/components/tools/image/UniversalImageConverter'));
@@ -20,6 +21,10 @@ const BarcodeGenerator = dynamic(() => import('./BarcodeGenerator'));
 export const imageToolRenderers: ToolRendererMap = {
   'image-resizer': ({ tool, workflowConfig, onResultChange }) => (
     <ImageResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+
+  'social-media-resizer': ({ tool, workflowConfig, onResultChange }) => (
+    <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
 
   'image-compressor': ({ tool, workflowConfig, onResultChange }) => (

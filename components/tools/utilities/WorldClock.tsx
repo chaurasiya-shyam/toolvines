@@ -278,7 +278,7 @@ export default function WorldClock() {
   const mapRef = useRef<any>(null);
   const markersRef = useRef<Record<string, any>>({});
   const [hoveredTz, setHoveredTz] = useState<string | null>(null);
-  const [mapCollapsed, setMapCollapsed] = useState(false);
+  const [mapCollapsed, setMapCollapsed] = useState(true);
 
   // ─── Tick clock ────────────────────────────────────────────────────────────
   useEffect(() => {

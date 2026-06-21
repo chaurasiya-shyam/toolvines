@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 type HealthTab =
@@ -538,18 +539,12 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
           {/* Pregnancy & Ovulation specific */}
           {(activeTab === 'pregnancy-due-date' || activeTab === 'ovulation') && (
             <div className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1.5" htmlFor="lmp-date">
-                  First Day of Last Menstrual Period (LMP)
-                </label>
-                <input
-                  id="lmp-date"
-                  type="date"
-                  value={lmpDate}
-                  onChange={(e) => setLmpDate(e.target.value)}
-                  className="tv-input"
-                />
-              </div>
+              <LocalDateInput
+                value={lmpDate}
+                onChange={setLmpDate}
+                label="First Day of Last Menstrual Period (LMP)"
+                id="lmp-date"
+              />
 
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">

@@ -19,6 +19,7 @@ interface CountryData {
   lifeExpectancy: number;
   medianAge: number;
   projection: { year: number; pop: number }[];
+  area?: number;
 }
 
 const FALLBACK_COUNTRIES: Record<string, CountryData> = {
@@ -152,24 +153,55 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const cached = readCache<Record<string, CountryData>>(TV_CACHE_KEYS.REST_COUNTRIES, TV_CACHE_TTL.REST_COUNTRIES);
+        const cached = readCache<Record<string, any>>(TV_CACHE_KEYS.REST_COUNTRIES, TV_CACHE_TTL.REST_COUNTRIES);
         if (cached && Object.keys(cached).length > 0) {
-          setCountries((prev) => ({ ...prev, ...cached }));
+          const parsed: Record<string, CountryData> = {};
+          Object.values(cached).forEach((item: any) => {
+            if (!item?.name) return;
+            const population = item.population || 0;
+            const area = item.area || (item.density > 0 ? Math.round(population / item.density) : 1);
+            const density = item.density || Math.round(population / area);
+            parsed[item.name] = {
+              name: item.name,
+              cca2: item.cca2 || '',
+              cca3: item.cca3 || '',
+              flag: item.flag || '',
+              population,
+              density,
+              birthRate: item.birthRate || 17.0,
+              deathRate: item.deathRate || 8.0,
+              lifeExpectancy: item.lifeExpectancy || 72.0,
+              medianAge: item.medianAge || 30.0,
+              projection: item.projection || computeProjection(population, item.birthRate || 17.0, item.deathRate || 8.0)
+            };
+          });
+          setCountries((prev) => ({ ...prev, ...parsed }));
           setIsLoadingList(false);
           return;
         }
 
-        const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,population,area,flags,region');
-        if (!res.ok) throw new Error('REST Countries API failed');
-        const data = await res.json();
+        const fetchPage = async (offset: number) => {
+          const url = `/api/countries?limit=100&offset=${offset}`;
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`REST Countries page at offset ${offset} failed with status ${response.status}`);
+          const rootData = await response.json();
+          if (rootData && rootData.data) {
+            if (Array.isArray(rootData.data.objects)) return rootData.data.objects;
+            if (Array.isArray(rootData.data)) return rootData.data;
+          }
+          return Array.isArray(rootData) ? rootData : [];
+        };
+
+        const pages = await Promise.all([fetchPage(0), fetchPage(100), fetchPage(200)]);
+        const data = pages.flat();
 
         const parsedCountries: Record<string, CountryData> = {};
         data.forEach((item: any) => {
-          const name = item.name.common;
+          const name = item.names?.common || item.name?.common;
           if (!name) return;
 
           const population = item.population || 0;
-          const area = item.area || 1;
+          const area = (typeof item.area === 'object' ? item.area?.kilometers : item.area) || 1;
           const density = Math.round(population / area);
           const birthRate = 17.0;
           const deathRate = 8.0;
@@ -177,12 +209,17 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           const medianAge = 30.0;
           const projection = computeProjection(population, birthRate, deathRate);
 
+          const cca2 = item.codes?.alpha_2 || item.cca2 || '';
+          const cca3 = item.codes?.alpha_3 || item.cca3 || '';
+          const flag = item.flag?.url_png || item.flag?.url_svg || item.flags?.png || item.flags?.svg || '';
+
           parsedCountries[name] = {
             name,
-            cca2: item.cca2 || '',
-            cca3: item.cca3 || '',
-            flag: item.flags?.png || item.flags?.svg || '',
+            cca2,
+            cca3,
+            flag,
             population,
+            area,
             density,
             birthRate,
             deathRate,

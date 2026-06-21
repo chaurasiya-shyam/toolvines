@@ -694,19 +694,19 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { label: 'birthDate', value: '1995-06-15' },
+          { label: 'Date of Birth', value: '1995-06-15' },
+          { label: 'Calculate Age on Date', value: '2026-06-21' },
         ],
         actionButtonText: 'Calculate',
-        expectedOutput: '31 years',
+        expectedOutput: '31',
       },
     ],
     invalidPresets: [
       {
         inputs: [
-          { label: 'birthDate', value: '' },
+          { label: 'Date of Birth', value: '' },
         ],
-        actionButtonText: 'Calculate',
-        expectedOutput: 'Enter DOB',
+        expectedOutput: 'Please enter your Date of Birth',
       },
     ],
   },

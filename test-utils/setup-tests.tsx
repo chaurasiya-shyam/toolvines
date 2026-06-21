@@ -41,6 +41,51 @@ window.ResizeObserver = MockResizeObserver;
 if (typeof window !== 'undefined') {
   window.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
   window.URL.revokeObjectURL = vi.fn();
+
+  // Seed localStorage with mock REST Countries data to prevent asynchronous fetch
+  // calls on mount, which trigger act(...) warnings and TypeError invalid URL.
+  const mockCountries = {
+    'India': {
+      name: 'India',
+      cca2: 'IN',
+      cca3: 'IND',
+      flag: '🇮🇳',
+      population: 1441719800,
+      density: 435,
+      birthRate: 16.5,
+      deathRate: 7.3,
+      lifeExpectancy: 70.8,
+      medianAge: 28.7,
+    },
+    'China': {
+      name: 'China',
+      cca2: 'CN',
+      cca3: 'CHN',
+      flag: '🇨🇳',
+      population: 1409670000,
+      density: 150,
+      birthRate: 6.4,
+      deathRate: 7.9,
+      lifeExpectancy: 78.2,
+      medianAge: 38.4,
+    },
+    'United States': {
+      name: 'United States',
+      cca2: 'US',
+      cca3: 'USA',
+      flag: '🇺🇸',
+      population: 341814000,
+      density: 37,
+      birthRate: 11.0,
+      deathRate: 8.3,
+      lifeExpectancy: 77.5,
+      medianAge: 38.5,
+    }
+  };
+  window.localStorage.setItem('tv_rest_countries', JSON.stringify({
+    data: mockCountries,
+    timestamp: Date.now()
+  }));
 }
 
 // Mock Canvas getContext — include all methods used by components
@@ -243,6 +288,65 @@ global.fetch = vi.fn().mockImplementation((input: RequestInfo | URL, init?: Requ
 
   if (url.includes('/api/satellite-data')) {
     return Promise.resolve(createMockResponse(''));
+  }
+
+  if (url.includes('/api/countries')) {
+    const mockCountries = [
+      {
+        names: { common: 'India' },
+        name: { common: 'India' },
+        population: 1441719800,
+        area: 3287263,
+        cca2: 'IN',
+        cca3: 'IND',
+        flag: { png: 'https://flagcdn.com/w320/in.png' }
+      },
+      {
+        names: { common: 'China' },
+        name: { common: 'China' },
+        population: 1409670000,
+        area: 9596961,
+        cca2: 'CN',
+        cca3: 'CHN',
+        flag: { png: 'https://flagcdn.com/w320/cn.png' }
+      },
+      {
+        names: { common: 'United States' },
+        name: { common: 'United States' },
+        population: 341814000,
+        area: 9833517,
+        cca2: 'US',
+        cca3: 'USA',
+        flag: { png: 'https://flagcdn.com/w320/us.png' }
+      }
+    ];
+    return Promise.resolve(createMockResponse(JSON.stringify({
+      data: {
+        objects: mockCountries
+      }
+    }), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+  }
+
+  if (url.includes('api.worldbank.org')) {
+    return Promise.resolve(createMockResponse(JSON.stringify([
+      { page: 1, pages: 1, per_page: 50, total: 1 },
+      [
+        {
+          indicator: { id: 'generic', value: 'Mock Indicator' },
+          country: { id: 'IN', value: 'India' },
+          countryiso3code: 'IND',
+          date: '2022',
+          value: 16.5,
+          unit: '',
+          obs_status: '',
+          decimal: 1
+        }
+      ]
+    ]), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
   }
 
   if (url.includes('/api/feedback')) {
