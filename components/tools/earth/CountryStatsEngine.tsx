@@ -48,16 +48,15 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
   const [isLoadingList, setIsLoadingList] = useState<boolean>(true);
 
   // Tab 1: Profile Selection
-  const [selectedCountryName, setSelectedCountryName] = useState<string>('India');
+  const [selectedCountryName, setSelectedCountryName] = useState<string>('');
+  const [pendingCountryName, setPendingCountryName] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
 
-  // Support programmatic loading from URL or intent suggestions, or browser locale / geoip / timezone auto-detection
+  // Support programmatic loading from URL or intent suggestions
   useEffect(() => {
     if (isLoadingList || Object.keys(countries).length === 0) return;
-
-    let targetCountry: string | null = null;
 
     // 1. Check URL country via workflowConfig
     if (workflowConfig?.country) {
@@ -69,107 +68,41 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
       );
       if (urlMatch) {
         setSelectedCountryName(urlMatch);
+        setPendingCountryName(urlMatch);
         return;
       }
     }
-
-    // 2. Check Browser Locale country code
-    try {
-      const locale = navigator.language || (navigator.languages && navigator.languages[0]);
-      const countryCode = locale?.split('-')[1]?.toUpperCase();
-      if (countryCode) {
-        const match = Object.keys(countries).find(
-          (c) => countries[c].cca2 === countryCode
-        );
-        if (match) {
-          setSelectedCountryName(match);
-          return;
-        }
-      }
-    } catch {}
-
-    // Async check for GeoIP with fallback
-    const detectGeoIPAndFallback = async () => {
-      try {
-        const cachedGeoIP = localStorage.getItem('tv_geoip_country');
-        if (cachedGeoIP && countries[cachedGeoIP]) {
-          setSelectedCountryName(cachedGeoIP);
-          return;
-        }
-
-        const res = await fetch('https://ipapi.co/json/');
-        if (res.ok) {
-          const data = await res.json();
-          const countryCode = data.country_code?.toUpperCase();
-          if (countryCode) {
-            const match = Object.keys(countries).find(
-              (c) => countries[c].cca2 === countryCode
-            );
-            if (match) {
-              localStorage.setItem('tv_geoip_country', match);
-              setSelectedCountryName(match);
-              return;
-            }
-          }
-        }
-      } catch (err) {
-        console.warn('GeoIP detection failed:', err);
-      }
-
-      // 3. Fallback: Check Timezone
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        let tzMatch = '';
-        if (tz.includes('Kolkata')) tzMatch = 'India';
-        else if (tz.includes('London')) tzMatch = 'United Kingdom';
-        else if (tz.includes('Sydney')) tzMatch = 'Australia';
-        else if (tz.includes('Singapore')) tzMatch = 'Singapore';
-        else if (tz.includes('Paris')) tzMatch = 'France';
-        else if (tz.includes('Berlin')) tzMatch = 'Germany';
-        else if (tz.includes('Tokyo')) tzMatch = 'Japan';
-        else if (tz.includes('New_York') || tz.includes('Chicago') || tz.includes('Los_Angeles')) tzMatch = 'United States';
-
-        if (tzMatch && countries[tzMatch]) {
-          setSelectedCountryName(tzMatch);
-          return;
-        }
-      } catch {}
-
-      // 4. Fallback: Default to India if it exists
-      const finalDefault = countries['India'] ? 'India' : Object.keys(countries)[0];
-      setSelectedCountryName(finalDefault);
-    };
-
-    detectGeoIPAndFallback();
   }, [workflowConfig, countries, isLoadingList]);
 
   // Tab 2: Comparison Selection
-  const [compareCountryA, setCompareCountryA] = useState<string>('India');
-  const [compareCountryB, setCompareCountryB] = useState<string>('United States');
+  const [compareCountryA, setCompareCountryA] = useState<string>('');
+  const [compareCountryB, setCompareCountryB] = useState<string>('');
+  const [pendingCompareA, setPendingCompareA] = useState<string>('');
+  const [pendingCompareB, setPendingCompareB] = useState<string>('');
   const [searchA, setSearchA] = useState<string>('');
   const [searchB, setSearchB] = useState<string>('');
   const [showDropdownA, setShowDropdownA] = useState<boolean>(false);
   const [showDropdownB, setShowDropdownB] = useState<boolean>(false);
   const [isLoadingCompare, setIsLoadingCompare] = useState<boolean>(false);
 
-  // Synchronize search inputs with selected values when dropdowns are closed
+  // Synchronize search inputs when dropdowns are closed
   useEffect(() => {
     if (!showDropdown) {
-      setSearchQuery(selectedCountryName);
+      setSearchQuery(pendingCountryName || selectedCountryName);
     }
-  }, [selectedCountryName, showDropdown]);
+  }, [selectedCountryName, pendingCountryName, showDropdown]);
 
   useEffect(() => {
     if (!showDropdownA) {
-      setSearchA(compareCountryA);
+      setSearchA(pendingCompareA || compareCountryA);
     }
-  }, [compareCountryA, showDropdownA]);
+  }, [compareCountryA, pendingCompareA, showDropdownA]);
 
   useEffect(() => {
     if (!showDropdownB) {
-      setSearchB(compareCountryB);
+      setSearchB(pendingCompareB || compareCountryB);
     }
-  }, [compareCountryB, showDropdownB]);
+  }, [compareCountryB, pendingCompareB, showDropdownB]);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownARef = useRef<HTMLDivElement>(null);
@@ -202,13 +135,15 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
           const profiles: Record<string, CountryProfile> = {};
           Object.values(cached).forEach((item: any) => {
             if (!item?.name) return;
+            const population = item.population || 0;
+            const area = item.area || (item.density > 0 ? Math.round(population / item.density) : 1);
             profiles[item.name] = {
               name: item.name,
               cca2: item.cca2 || '',
               cca3: item.cca3 || '',
               flag: item.flag || '',
-              population: item.population || 0,
-              area: item.density > 0 ? Math.round(item.population / item.density) : 1,
+              population,
+              area,
               region: item.region || 'N/A',
               subregion: 'N/A',
               capital: 'N/A',
@@ -222,43 +157,87 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
           return;
         }
 
-        const res = await fetch('https://restcountries.com/v3.1/all');
-        if (!res.ok) throw new Error('REST countries API failed');
-        const data = await res.json();
+        const fetchPage = async (offset: number) => {
+          const url = `/api/countries?limit=100&offset=${offset}`;
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`REST Countries page at offset ${offset} failed with status ${response.status}`);
+          const rootData = await response.json();
+          if (rootData && rootData.data) {
+            if (Array.isArray(rootData.data.objects)) return rootData.data.objects;
+            if (Array.isArray(rootData.data)) return rootData.data;
+          }
+          return Array.isArray(rootData) ? rootData : [];
+        };
+
+        const pages = await Promise.all([fetchPage(0), fetchPage(100), fetchPage(200)]);
+        const data = pages.flat();
 
         const profiles: Record<string, CountryProfile> = {};
         const forCache: Record<string, any> = {};
         data.forEach((item: any) => {
-          const name = item.name?.common;
+          const name = item.names?.common || item.name?.common;
           if (!name) return;
 
           const population = item.population || 0;
-          const area = item.area || 1;
-          const currencies = item.currencies ? Object.keys(item.currencies) : [];
-          const curString = currencies.length > 0 ? `${currencies[0]} (${item.currencies[currencies[0]].name || ''})` : 'N/A';
+          const area = (typeof item.area === 'object' ? item.area?.kilometers : item.area) || 1;
+          
+          let curString = 'N/A';
+          if (item.currencies) {
+            if (Array.isArray(item.currencies)) {
+              if (item.currencies.length > 0) {
+                const c = item.currencies[0];
+                curString = `${c.code || ''} (${c.name || ''})`;
+              }
+            } else {
+              const keys = Object.keys(item.currencies);
+              if (keys.length > 0) {
+                const key = keys[0];
+                curString = `${key} (${item.currencies[key].name || ''})`;
+              }
+            }
+          }
+
+          const cca2 = item.codes?.alpha_2 || item.cca2 || '';
+          const cca3 = item.codes?.alpha_3 || item.cca3 || '';
+          const flag = item.flag?.url_png || item.flag?.url_svg || item.flags?.png || item.flags?.svg || '';
+
+          const subregion = item.subregion || 'N/A';
+          const capital = item.capitals && item.capitals.length > 0
+            ? item.capitals[0].name
+            : (item.capital ? item.capital[0] : 'N/A');
+
+          let languages: string[] = [];
+          if (item.languages) {
+            if (Array.isArray(item.languages)) {
+              languages = item.languages.map((l: any) => l.name || '');
+            } else {
+              languages = Object.values(item.languages);
+            }
+          }
 
           profiles[name] = {
             name,
-            cca2: item.cca2 || '',
-            cca3: item.cca3 || '',
-            flag: item.flags?.png || item.flags?.svg || '',
+            cca2,
+            cca3,
+            flag,
             population,
             area,
             region: item.region || 'N/A',
-            subregion: item.subregion || 'N/A',
-            capital: item.capital ? item.capital[0] : 'N/A',
-            languages: item.languages ? Object.values(item.languages) : [],
+            subregion,
+            capital,
+            languages,
             currency: curString,
             indicators: null
           };
 
           forCache[name] = {
             name,
-            cca2: item.cca2 || '',
-            cca3: item.cca3 || '',
-            flag: item.flags?.png || item.flags?.svg || '',
+            cca2,
+            cca3,
+            flag,
             population,
             area,
+            density: area > 0 ? Math.round(population / area) : 0,
             region: item.region || 'N/A',
           };
         });
@@ -456,7 +435,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                 </h3>
 
                 {/* Country Search Select */}
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative animate-fadeIn" ref={dropdownRef}>
                   <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Country</label>
                   <div className="relative">
                     <input
@@ -485,9 +464,9 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                         <button
                           key={name}
                           onClick={() => {
-                            setSelectedCountryName(name);
+                            setPendingCountryName(name);
+                            setSearchQuery(name);
                             setShowDropdown(false);
-                            setSearchQuery('');
                           }}
                           className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
                         >
@@ -508,6 +487,20 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                     </div>
                   )}
                 </div>
+
+                {/* Load Country Profile Submit Button */}
+                <button
+                  onClick={() => {
+                    if (pendingCountryName) {
+                      setSelectedCountryName(pendingCountryName);
+                    }
+                  }}
+                  disabled={!pendingCountryName || pendingCountryName === selectedCountryName}
+                  className="w-full bg-indigo-600 hover:bg-indigo-550 disabled:bg-slate-900 disabled:text-slate-600 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-xs font-mono tracking-wider uppercase flex items-center justify-center gap-1.5 shadow"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  Load Country Profile
+                </button>
 
                 {/* Info Card */}
                 {activeCountry && (
@@ -643,7 +636,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
               ) : (
                 <div className="text-center py-12 bg-slate-900/60 border border-slate-850 rounded-xl">
                   <Globe className="w-8 h-8 text-slate-700 mx-auto mb-2 animate-pulse" />
-                  <p className="text-xs text-slate-500 font-mono">Select a country profile to get started</p>
+                  <p className="text-xs text-slate-500 font-mono">Select a country and click &apos;Load Country Profile&apos; to get started</p>
                 </div>
               )}
             </div>
@@ -654,106 +647,123 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
         {activeTab === 'compare' && (
           <div className="space-y-6">
             {/* Selection Panel */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md">
-              {/* Country A Selection */}
-              <div className="relative" ref={dropdownARef}>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Country A</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search Country A..."
-                    value={searchA}
-                    onFocus={() => {
-                      setSearchA('');
-                      setShowDropdownA(true);
-                    }}
-                    onChange={(e) => {
-                      setSearchA(e.target.value);
-                      setShowDropdownA(true);
-                    }}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
-                  />
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
-                </div>
-                {showDropdownA && (
-                  <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
-                    {filteredList(searchA).map((name) => (
-                      <button
-                        key={name}
-                        onClick={() => {
-                          setCompareCountryA(name);
-                          setShowDropdownA(false);
-                          setSearchA('');
-                        }}
-                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
-                      >
-                        {countries[name].flag && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={countries[name].flag}
-                            alt={name}
-                            className="w-5 h-3 object-cover rounded shadow-sm"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                        )}
-                        <span className="font-medium text-slate-200">{name}</span>
-                      </button>
-                    ))}
+            <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-t-xl backdrop-blur-md space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Country A Selection */}
+                <div className="relative" ref={dropdownARef}>
+                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Country A</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search Country A..."
+                      value={searchA}
+                      onFocus={() => {
+                        setSearchA('');
+                        setShowDropdownA(true);
+                      }}
+                      onChange={(e) => {
+                        setSearchA(e.target.value);
+                        setShowDropdownA(true);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
+                    />
+                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
                   </div>
-                )}
+                  {showDropdownA && (
+                    <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
+                      {filteredList(searchA).map((name) => (
+                        <button
+                          key={name}
+                          onClick={() => {
+                            setPendingCompareA(name);
+                            setSearchA(name);
+                            setShowDropdownA(false);
+                          }}
+                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
+                        >
+                          {countries[name].flag && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={countries[name].flag}
+                              alt={name}
+                              className="w-5 h-3 object-cover rounded shadow-sm"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          )}
+                          <span className="font-medium text-slate-200">{name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Country B Selection */}
+                <div className="relative" ref={dropdownBRef}>
+                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Country B</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search Country B..."
+                      value={searchB}
+                      onFocus={() => {
+                        setSearchB('');
+                        setShowDropdownB(true);
+                      }}
+                      onChange={(e) => {
+                        setSearchB(e.target.value);
+                        setShowDropdownB(true);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
+                    />
+                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                  </div>
+                  {showDropdownB && (
+                    <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
+                      {filteredList(searchB).map((name) => (
+                        <button
+                          key={name}
+                          onClick={() => {
+                            setPendingCompareB(name);
+                            setSearchB(name);
+                            setShowDropdownB(false);
+                          }}
+                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
+                        >
+                          {countries[name].flag && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={countries[name].flag}
+                              alt={name}
+                              className="w-5 h-3 object-cover rounded shadow-sm"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          )}
+                          <span className="font-medium text-slate-200">{name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Country B Selection */}
-              <div className="relative" ref={dropdownBRef}>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Country B</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search Country B..."
-                    value={searchB}
-                    onFocus={() => {
-                      setSearchB('');
-                      setShowDropdownB(true);
-                    }}
-                    onChange={(e) => {
-                      setSearchB(e.target.value);
-                      setShowDropdownB(true);
-                    }}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
-                  />
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
-                </div>
-                {showDropdownB && (
-                  <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
-                    {filteredList(searchB).map((name) => (
-                      <button
-                        key={name}
-                        onClick={() => {
-                          setCompareCountryB(name);
-                          setShowDropdownB(false);
-                          setSearchB('');
-                        }}
-                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
-                      >
-                        {countries[name].flag && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={countries[name].flag}
-                            alt={name}
-                            className="w-5 h-3 object-cover rounded shadow-sm"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                        )}
-                        <span className="font-medium text-slate-200">{name}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {/* Compare Button */}
+              <button
+                onClick={() => {
+                  if (pendingCompareA && pendingCompareB) {
+                    setCompareCountryA(pendingCompareA);
+                    setCompareCountryB(pendingCompareB);
+                  }
+                }}
+                disabled={!pendingCompareA || !pendingCompareB || (pendingCompareA === compareCountryA && pendingCompareB === compareCountryB)}
+                className="w-full bg-indigo-650 hover:bg-indigo-600 disabled:bg-slate-900 disabled:text-slate-600 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-xs font-mono tracking-wider uppercase flex items-center justify-center gap-1.5 shadow"
+              >
+                <Scale className="w-3.5 h-3.5" />
+                Compare Selected Countries
+              </button>
             </div>
 
             {/* Comparison Grid view */}

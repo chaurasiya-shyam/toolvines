@@ -30,15 +30,21 @@ export default function Home() {
   const dailyCuriosity = getDailyCuriosity();
   const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
   const roundedToolCount = Math.floor(accessibleTools.length / 25) * 25;
-  const popularTools = [...accessibleTools]
-    .sort((a, b) => {
-      if ((b.featured ? 1 : 0) !== (a.featured ? 1 : 0)) {
-        return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
-      }
 
-      return a.name.localeCompare(b.name);
-    })
-    .slice(0, 8);
+  const popularToolIds = [
+    'age-calculator',
+    'birthday-universe-explorer',
+    'pdf-merger',
+    'pdf-compressor',
+    'image-compressor',
+    'image-resizer',
+    'image-cropper',
+    'pdf-splitter',
+  ];
+
+  const popularTools = popularToolIds
+    .map((id) => accessibleTools.find((tool) => tool.id === id))
+    .filter((tool): tool is typeof tools[number] => !!tool);
 
   return (
     <main data-testid="main-content" className="min-h-screen">

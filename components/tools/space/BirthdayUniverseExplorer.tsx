@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Globe3D from '@/components/tools/shared/Globe3D';
+import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
 import * as THREE from 'three';
 import { Calendar, Compass, Heart, Moon, Share2, ArrowRight, HelpCircle, Loader2, Info, User, MessageSquare, Printer } from 'lucide-react';
 import { useToolState } from '@/hooks/useToolState';
@@ -516,15 +517,13 @@ export default function BirthdayUniverseExplorer() {
             </h3>
             
             <div className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Date</label>
-                <input
-                  type="date"
-                  value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none transition-all"
-                />
-              </div>
+              <LocalDateInput
+                value={birthDate}
+                onChange={setBirthDate}
+                label="Birth Date"
+                id="birthDate"
+                className="w-full text-slate-200"
+              />
 
               <div>
                 <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Time (Optional)</label>

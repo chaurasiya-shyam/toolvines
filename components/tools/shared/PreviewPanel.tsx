@@ -8,17 +8,20 @@ export function PreviewPanel({
   alt,
   emptyLabel,
   onCrop,
+  cropAspectRatio = 'free',
 }: {
   title: string;
   src?: string;
   alt: string;
   emptyLabel: string;
   onCrop?: (croppedBlob: Blob, croppedDataUrl: string) => void;
+  cropAspectRatio?: number | 'free';
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
   const [cropBox, setCropBox] = useState({ x: 10, y: 10, w: 80, h: 80 });
-  const [aspectRatio, setAspectRatio] = useState<number | 'free'>('free');
+  const [localAspectRatio, setLocalAspectRatio] = useState<number | 'free'>('free');
+  const aspectRatio = cropAspectRatio !== 'free' ? cropAspectRatio : localAspectRatio;
   const [renderedWidth, setRenderedWidth] = useState(0);
   const [renderedHeight, setRenderedHeight] = useState(0);
 
@@ -63,6 +66,30 @@ export function PreviewPanel({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (isCropping && typeof aspectRatio === 'number') {
+      const timer = setTimeout(() => {
+        const rect = cropContainerRef.current?.getBoundingClientRect();
+        if (rect) {
+          const containerRatio = rect.width / rect.height;
+          let targetW = 80;
+          let targetH = (targetW * containerRatio) / aspectRatio;
+          if (targetH > 80) {
+            targetH = 80;
+            targetW = (targetH * aspectRatio) / containerRatio;
+          }
+          setCropBox({
+            x: (100 - targetW) / 2,
+            y: (100 - targetH) / 2,
+            w: targetW,
+            h: targetH,
+          });
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isCropping, aspectRatio]);
 
   const startDrag = (e: React.MouseEvent | React.TouchEvent, handle: string) => {
     if (e.cancelable && !('touches' in e)) {
@@ -221,41 +248,47 @@ export function PreviewPanel({
                   <div className="flex items-center gap-1.5 shrink-0 ml-3">
                     {isCropping ? (
                       <>
-                        <select
-                          value={aspectRatio === 'free' ? 'free' : String(aspectRatio)}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            if (val === 'free') {
-                              setAspectRatio('free');
-                            } else {
-                              const num = Number(val);
-                              setAspectRatio(num);
-                              const rect = cropContainerRef.current?.getBoundingClientRect();
-                              if (rect) {
-                                const containerRatio = rect.width / rect.height;
-                                let targetW = 60;
-                                let targetH = (targetW * containerRatio) / num;
-                                if (targetH > 80) {
-                                  targetH = 80;
-                                  targetW = (targetH * num) / containerRatio;
+                        {cropAspectRatio === 'free' ? (
+                          <select
+                            value={aspectRatio === 'free' ? 'free' : String(aspectRatio)}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === 'free') {
+                                setLocalAspectRatio('free');
+                              } else {
+                                const num = Number(val);
+                                setLocalAspectRatio(num);
+                                const rect = cropContainerRef.current?.getBoundingClientRect();
+                                if (rect) {
+                                  const containerRatio = rect.width / rect.height;
+                                  let targetW = 60;
+                                  let targetH = (targetW * containerRatio) / num;
+                                  if (targetH > 80) {
+                                    targetH = 80;
+                                    targetW = (targetH * num) / containerRatio;
+                                  }
+                                  setCropBox({
+                                    x: (100 - targetW) / 2,
+                                    y: (100 - targetH) / 2,
+                                    w: targetW,
+                                    h: targetH,
+                                  });
                                 }
-                                setCropBox({
-                                  x: (100 - targetW) / 2,
-                                  y: (100 - targetH) / 2,
-                                  w: targetW,
-                                  h: targetH,
-                                });
                               }
-                            }
-                          }}
-                          className="text-[10px] sm:text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1 outline-hidden"
-                        >
-                          <option value="free">Free Ratio</option>
-                          <option value="1">1:1 Square</option>
-                          <option value="1.7777777777777777">16:9 Wide</option>
-                          <option value="0.5625">9:16 Portrait</option>
-                          <option value="1.3333333333333333">4:3 Standard</option>
-                        </select>
+                            }}
+                            className="text-[10px] sm:text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1 outline-hidden"
+                          >
+                            <option value="free">Free Ratio</option>
+                            <option value="1">1:1 Square</option>
+                            <option value="1.7777777777777777">16:9 Wide</option>
+                            <option value="0.5625">9:16 Portrait</option>
+                            <option value="1.3333333333333333">4:3 Standard</option>
+                          </select>
+                        ) : (
+                          <span className="text-[10px] sm:text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1 select-none">
+                            Locked Ratio
+                          </span>
+                        )}
                         <button
                           type="button"
                           onClick={handleApplyCrop}

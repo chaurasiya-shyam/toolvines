@@ -16,6 +16,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
 
   // Helper to find input by selector or label
   function setupInput(container: HTMLElement, inputConfig: { label?: string; selector?: string; value: string }) {
+    console.log('setupInput: label =', inputConfig.label, 'selector =', inputConfig.selector, 'value =', inputConfig.value);
     if (inputConfig.selector) {
       let element = container.querySelector(inputConfig.selector);
       if (element) {
@@ -29,6 +30,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
         if (element.getAttribute('type') === 'file') {
           return;
         }
+        console.log('setupInput changing selector element:', element.tagName, 'id:', element.id, 'to value:', inputConfig.value);
         fireEvent.change(element, { target: { value: inputConfig.value } });
         return;
       }
@@ -38,12 +40,15 @@ export function runToolInteractionTests(config: ToolTestConfig) {
       const elementByPlaceholder = container.querySelector(`[placeholder*="${inputConfig.label}"]`) ||
                                    container.querySelector(`[aria-label*="${inputConfig.label}"]`);
       if (elementByPlaceholder) {
+        console.log('setupInput changing elementByPlaceholder:', elementByPlaceholder.tagName, 'id:', elementByPlaceholder.id, 'to value:', inputConfig.value);
         fireEvent.change(elementByPlaceholder, { target: { value: inputConfig.value } });
         return;
       }
 
       const labels = Array.from(container.querySelectorAll('label'));
+      console.log('setupInput labels count:', labels.length);
       for (const label of labels) {
+        console.log('setupInput checking label text:', label.textContent, 'htmlFor:', label.htmlFor);
         if (label.textContent?.includes(inputConfig.label)) {
           let associatedInput = label.htmlFor ? container.querySelector(`#${label.htmlFor}`) : label.querySelector('input, select, textarea');
           if (!associatedInput) {
@@ -55,6 +60,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
             }
           }
           if (associatedInput) {
+            console.log('setupInput matched label text:', label.textContent, 'associatedInput id:', associatedInput.id, 'tag:', associatedInput.tagName);
             fireEvent.change(associatedInput, { target: { value: inputConfig.value } });
             return;
           }
@@ -64,6 +70,7 @@ export function runToolInteractionTests(config: ToolTestConfig) {
 
     const firstInput = container.querySelector('textarea, input[type="text"], input:not([type="file"])');
     if (firstInput) {
+      console.log('setupInput falling back to firstInput id:', firstInput.id);
       fireEvent.change(firstInput, { target: { value: inputConfig.value } });
     }
   }
@@ -79,14 +86,17 @@ export function runToolInteractionTests(config: ToolTestConfig) {
         });
 
         await act(async () => {
+          console.log('valid workflow preset click act: preset.actionButtonText =', preset.actionButtonText);
           if (preset.actionButtonText) {
             const buttons = Array.from(container.querySelectorAll('button')) as HTMLButtonElement[];
             const actionBtn = buttons.find((btn) => btn.textContent?.includes(preset.actionButtonText!));
+            console.log('valid workflow preset click act: actionBtn text =', actionBtn?.textContent, 'title =', actionBtn?.getAttribute('title'));
             if (actionBtn) {
               fireEvent.click(actionBtn);
             }
           } else {
             const firstBtn = container.querySelector('button');
+            console.log('valid workflow preset click act fallback: firstBtn text =', firstBtn?.textContent, 'title =', firstBtn?.getAttribute('title'));
             if (firstBtn) {
               fireEvent.click(firstBtn);
             }

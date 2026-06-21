@@ -13,6 +13,7 @@ import { excelToJsonManifest } from '@/lib/catalog/manifests/excel-to-json.manif
 import { imageCollageMakerManifest } from '@/lib/catalog/manifests/image-collage-maker.manifest';
 import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
 import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
+import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
 import { imageToPdfManifest } from '@/lib/catalog/manifests/image-to-pdf.manifest';
 import { jpgPngConverterManifest } from '@/lib/catalog/manifests/jpg-png-converter.manifest';
 import { jpgWebpConverterManifest } from '@/lib/catalog/manifests/jpg-webp-converter.manifest';
@@ -354,6 +355,7 @@ const manifests: ToolManifest[] = [
   imageCollageMakerManifest,
   imageCompressorManifest,
   imageResizerManifest,
+  socialMediaResizerManifest,
   imageToPdfManifest,
   jpgPngConverterManifest,
   jpgWebpConverterManifest,

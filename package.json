@@ -32,7 +32,9 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "accessibility": "playwright test test-utils/e2e/accessibility.spec.ts",
-    "performance": "playwright test test-utils/e2e/performance.spec.ts"
+    "performance": "playwright test test-utils/e2e/performance.spec.ts",
+    "build-countries": "node build-countries.js",
+    "generate-og": "node scripts/generate-og-image.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

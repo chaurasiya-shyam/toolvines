@@ -1,64 +1,776 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
+import {
+  Calendar,
+  Clock,
+  Heart,
+  Moon,
+  Sparkles,
+  Award,
+  Hourglass,
+  CalendarDays,
+  Flame,
+  Activity,
+  Smile
+} from 'lucide-react';
+
+interface ZodiacInfo {
+  name: string;
+  emoji: string;
+  element: string;
+  traits: string;
+}
+
+function getZodiac(month: number, day: number): ZodiacInfo {
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19))
+    return { name: 'Aries', emoji: '♈', element: 'Fire', traits: 'Courageous, determined, confident, enthusiastic, optimistic, honest, passionate.' };
+  if ((month === 4 && day >= 20) || (month === 5 && day <= 20))
+    return { name: 'Taurus', emoji: '♉', element: 'Earth', traits: 'Reliable, patient, practical, devoted, responsible, stable.' };
+  if ((month === 5 && day >= 21) || (month === 6 && day <= 20))
+    return { name: 'Gemini', emoji: '♊', element: 'Air', traits: 'Gentle, affectionate, curious, adaptable, ability to learn quickly and exchange ideas.' };
+  if ((month === 6 && day >= 21) || (month === 7 && day <= 22))
+    return { name: 'Cancer', emoji: '♋', element: 'Water', traits: 'Tenacious, highly imaginative, loyal, sympathetic, persuasive.' };
+  if ((month === 7 && day >= 23) || (month === 8 && day <= 22))
+    return { name: 'Leo', emoji: '♌', element: 'Fire', traits: 'Creative, passionate, generous, warm-hearted, cheerful, humorous.' };
+  if ((month === 8 && day >= 23) || (month === 9 && day <= 22))
+    return { name: 'Virgo', emoji: '♍', element: 'Earth', traits: 'Loyal, analytical, kind, hardworking, practical.' };
+  if ((month === 9 && day >= 23) || (month === 10 && day <= 22))
+    return { name: 'Libra', emoji: '♎', element: 'Air', traits: 'Cooperative, diplomatic, gracious, fair-minded, social.' };
+  if ((month === 10 && day >= 23) || (month === 11 && day <= 21))
+    return { name: 'Scorpio', emoji: '♏', element: 'Water', traits: 'Resourceful, brave, passionate, stubborn, a true friend.' };
+  if ((month === 11 && day >= 22) || (month === 12 && day <= 21))
+    return { name: 'Sagittarius', emoji: '♐', element: 'Fire', traits: 'Generous, idealistic, great sense of humor.' };
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19))
+    return { name: 'Capricorn', emoji: '♑', element: 'Earth', traits: 'Responsible, disciplined, self-control, good managers.' };
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18))
+    return { name: 'Aquarius', emoji: '♒', element: 'Air', traits: 'Progressive, original, independent, humanitarian.' };
+  return { name: 'Pisces', emoji: '♓', element: 'Water', traits: 'Compassionate, artistic, intuitive, gentle, wise, musical.' };
+}
+
+interface ChineseZodiacInfo {
+  name: string;
+  emoji: string;
+  traits: string;
+}
+
+function getChineseZodiac(year: number): ChineseZodiacInfo {
+  const animals = [
+    { name: 'Rat', emoji: '🐀', traits: 'Quick-witted, resourceful, versatile, kind.' },
+    { name: 'Ox', emoji: '🐂', traits: 'Diligent, dependable, strong, determined.' },
+    { name: 'Tiger', emoji: '🐅', traits: 'Brave, confident, competitive, unpredictable.' },
+    { name: 'Rabbit', emoji: '🐇', traits: 'Quiet, elegant, kind, responsible.' },
+    { name: 'Dragon', emoji: '🐉', traits: 'Confident, intelligent, enthusiastic.' },
+    { name: 'Snake', emoji: '🐍', traits: 'Enigmatic, intelligent, wise.' },
+    { name: 'Horse', emoji: '🐎', traits: 'Animated, active, energetic.' },
+    { name: 'Goat', emoji: '🐐', traits: 'Gentle, shy, stable, sympathetic.' },
+    { name: 'Monkey', emoji: '🐒', traits: 'Sharp, smart, curious.' },
+    { name: 'Rooster', emoji: '🐓', traits: 'Observant, hardworking, courageous.' },
+    { name: 'Dog', emoji: '🐕', traits: 'Lovely, honest, prudent.' },
+    { name: 'Pig', emoji: '🐖', traits: 'Compassionate, generous, diligent.' },
+  ];
+  return animals[(year - 4) % 12];
+}
+
+interface BirthstoneFlowerInfo {
+  stone: string;
+  flower: string;
+}
+
+function getBirthstoneAndFlower(month: number): BirthstoneFlowerInfo {
+  const data: Record<number, BirthstoneFlowerInfo> = {
+    1: { stone: 'Garnet', flower: 'Carnation' },
+    2: { stone: 'Amethyst', flower: 'Violet' },
+    3: { stone: 'Aquamarine', flower: 'Daffodil' },
+    4: { stone: 'Diamond', flower: 'Daisy' },
+    5: { stone: 'Emerald', flower: 'Lily of the Valley' },
+    6: { stone: 'Pearl', flower: 'Rose' },
+    7: { stone: 'Ruby', flower: 'Larkspur' },
+    8: { stone: 'Peridot', flower: 'Gladiolus' },
+    9: { stone: 'Sapphire', flower: 'Aster' },
+    10: { stone: 'Opal', flower: 'Marigold' },
+    11: { stone: 'Topaz', flower: 'Chrysanthemum' },
+    12: { stone: 'Turquoise', flower: 'Narcissus' },
+  };
+  return data[month] || { stone: 'Unknown', flower: 'Unknown' };
+}
+
+const WEEKDAY_RHYMES: Record<string, string> = {
+  'Monday': 'Fair of face — full of charm and natural beauty.',
+  'Tuesday': 'Full of grace — elegant, polite, and well-mannered.',
+  'Wednesday': 'Loving and giving — compassionate and generous.',
+  'Thursday': 'Has far to go — ambitious, adventurous, and traveling.',
+  'Friday': 'Loving and giving — affectionate, artistic, and social.',
+  'Saturday': 'Works hard for a living — dedicated, reliable, and persistent.',
+  'Sunday': 'Blithe and bonny, good and gay — happy, bright, and cheerful.'
+};
 
 export default function AgeCalculator() {
   const [dob, setDob] = useState('');
+  const [dobError, setDobError] = useState('');
+  const [birthTime, setBirthTime] = useState('00:00');
   const [targetDate, setTargetDate] = useState(new Date().toISOString().slice(0, 10));
+  const [targetDateError, setTargetDateError] = useState('');
+  const [activeTab, setActiveTab] = useState<'overview' | 'breakdown' | 'milestones' | 'astrology' | 'upcoming'>('overview');
+
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
+
+  // Sync a ticking clock if the target calculation date is today
+  const isTargetToday = useMemo(() => {
+    if (!targetDate) return false;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    return targetDate === todayStr;
+  }, [targetDate]);
+
+  useEffect(() => {
+    if (!isTargetToday) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCurrentTime(null);
+      return;
+    }
+    
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentTime(new Date());
+
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [isTargetToday]);
+
+  const dobDate = useMemo(() => {
+    if (!dob) return null;
+    const [y, m, d] = dob.split('-').map(Number);
+    const [h, min] = birthTime.split(':').map(Number);
+    return new Date(y, m - 1, d, h || 0, min || 0, 0, 0);
+  }, [dob, birthTime]);
+
+  const targetDateObj = useMemo(() => {
+    if (!targetDate) return null;
+    if (isTargetToday && currentTime) {
+      return currentTime;
+    }
+    const [y, m, d] = targetDate.split('-').map(Number);
+    return new Date(y, m - 1, d, 23, 59, 59, 999);
+  }, [targetDate, isTargetToday, currentTime]);
 
   const error = useMemo(() => {
-    if (!dob || !targetDate) {
-      return '';
-    }
-    if (dob > targetDate) {
+    if (dobError) return dobError;
+    if (targetDateError) return targetDateError;
+    if (!dobDate || !targetDateObj) return '';
+    if (dobDate > targetDateObj) {
       return 'Invalid date order: The calculation date is set before the date of birth. Please choose a calculation date that is equal to or after the date of birth.';
     }
     return '';
-  }, [dob, targetDate]);
+  }, [dobError, targetDateError, dobDate, targetDateObj]);
 
-  const result = useMemo(() => {
-    if (!dob) {
+  const stats = useMemo(() => {
+    console.log('STATS CALCULATION id=dob:', {
+      dob,
+      targetDate,
+      dobDate: dobDate?.toISOString(),
+      targetDateObj: targetDateObj?.toISOString(),
+      currentTime: currentTime?.toISOString(),
+    });
+    if (!dobDate || !targetDateObj || dobDate > targetDateObj) {
+      console.log('STATS RETURNED NULL because:', {
+        noDobDate: !dobDate,
+        noTargetDateObj: !targetDateObj,
+        invalidOrder: dobDate && targetDateObj && dobDate > targetDateObj
+      });
       return null;
     }
 
-    const start = new Date(dob);
-    const end = new Date(targetDate);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
-      return null;
-    }
+    const start = new Date(dobDate);
+    const end = new Date(targetDateObj);
 
     let years = end.getFullYear() - start.getFullYear();
     let months = end.getMonth() - start.getMonth();
     let days = end.getDate() - start.getDate();
+    let hours = end.getHours() - start.getHours();
+    let minutes = end.getMinutes() - start.getMinutes();
+    let seconds = end.getSeconds() - start.getSeconds();
+
+    if (seconds < 0) {
+      minutes -= 1;
+      seconds += 60;
+    }
+    if (minutes < 0) {
+      hours -= 1;
+      minutes += 60;
+    }
+    if (hours < 0) {
+      days -= 1;
+      hours += 24;
+    }
     if (days < 0) {
       months -= 1;
-      days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+      const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+      days += prevMonth.getDate();
     }
     if (months < 0) {
       years -= 1;
       months += 12;
     }
 
-    return `${years} years, ${months} months, ${days} days`;
-  }, [dob, targetDate]);
+    const diffMs = end.getTime() - start.getTime();
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    const totalHours = Math.floor(totalMinutes / 60);
+    const totalDays = Math.floor(totalHours / 24);
+    const totalWeeks = Math.floor(totalDays / 7);
+    const remainingDays = totalDays % 7;
+    const totalMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+
+    // Next birthday countdown
+    const currentYear = end.getFullYear();
+    let nextBday = new Date(currentYear, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
+    if (nextBday < end) {
+      nextBday.setFullYear(currentYear + 1);
+    }
+
+    const isBirthdayToday = start.getMonth() === end.getMonth() && start.getDate() === end.getDate();
+
+    const diffToBdayMs = nextBday.getTime() - end.getTime();
+    const bdayTotalSecs = Math.max(0, Math.floor(diffToBdayMs / 1000));
+    const bdayDays = Math.floor(bdayTotalSecs / (24 * 3600));
+    const bdayHours = Math.floor((bdayTotalSecs % (24 * 3600)) / 3600);
+    const bdayMins = Math.floor((bdayTotalSecs % 3600) / 60);
+    const bdaySecs = bdayTotalSecs % 60;
+
+    // Percentage of current birthday year elapsed
+    const prevBday = new Date(nextBday);
+    prevBday.setFullYear(nextBday.getFullYear() - 1);
+    const totalYearMs = nextBday.getTime() - prevBday.getTime();
+    const elapsedMs = end.getTime() - prevBday.getTime();
+    const yearProgress = Math.max(0, Math.min(100, (elapsedMs / totalYearMs) * 100));
+
+    // Astrology profiles
+    const birthMonthIndex = start.getMonth() + 1;
+    const birthDayIndex = start.getDate();
+    const zodiac = getZodiac(birthMonthIndex, birthDayIndex);
+    const chineseZodiac = getChineseZodiac(start.getFullYear());
+    const birthstoneFlower = getBirthstoneAndFlower(birthMonthIndex);
+
+    // Weekday details
+    const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const weekdayBorn = weekdayNames[start.getDay()];
+    const weekdayRhyme = WEEKDAY_RHYMES[weekdayBorn] || '';
+
+    // Next birthday details
+    const nextBdayWeekday = weekdayNames[nextBday.getDay()];
+
+    // Milestone stats
+    const heartbeats = totalDays * 115200; // 80 bpm average
+    const breaths = totalDays * 23040; // 16 breaths/min average
+    const sleepYears = (totalDays * 8) / 24 / 365.25; // 8 hours per day
+    const meals = totalDays * 3;
+    const lunarOrbits = totalDays / 27.32;
+
+    return {
+      years,
+      months,
+      days,
+      hours,
+      minutes,
+      seconds,
+      totalMonths,
+      totalWeeks,
+      remainingDays,
+      totalDays,
+      totalHours,
+      totalMinutes,
+      totalSeconds,
+      nextBday,
+      nextBdayWeekday,
+      isBirthdayToday,
+      yearProgress,
+      zodiac,
+      chineseZodiac,
+      birthstoneFlower,
+      weekdayBorn,
+      weekdayRhyme,
+      countdown: {
+        days: bdayDays,
+        hours: bdayHours,
+        minutes: bdayMins,
+        seconds: bdaySecs
+      },
+      milestones: {
+        heartbeats,
+        breaths,
+        sleepYears,
+        meals,
+        lunarOrbits
+      }
+    };
+  }, [dobDate, targetDateObj]);
+
+  const upcomingBirthdays = useMemo(() => {
+    if (!dobDate || !targetDateObj) return [];
+    const birthdays = [];
+    const currentYear = targetDateObj.getFullYear();
+    const dobMonth = dobDate.getMonth();
+    const dobDay = dobDate.getDate();
+
+    let startYear = currentYear;
+    const bdayThisYear = new Date(currentYear, dobMonth, dobDay);
+    if (bdayThisYear < targetDateObj) {
+      startYear = currentYear + 1;
+    }
+
+    const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    for (let i = 0; i < 10; i++) {
+      const year = startYear + i;
+      const bdayDate = new Date(year, dobMonth, dobDay);
+      const ageAtBday = year - dobDate.getFullYear();
+      birthdays.push({
+        year,
+        dateStr: bdayDate.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+        weekday: weekdayNames[bdayDate.getDay()],
+        age: ageAtBday,
+        daysUntil: Math.ceil((bdayDate.getTime() - targetDateObj.getTime()) / (1000 * 3600 * 24))
+      });
+    }
+    return birthdays;
+  }, [dobDate, targetDateObj]);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="tv-label">Date of birth</label>
-          <input type="date" value={dob} max={targetDate} onChange={(event) => setDob(event.target.value)} className="tv-input" />
+    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+      {/* Controls Card */}
+      <div className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <Calendar className="h-5 w-5 text-indigo-650" />
+          Birth details
+        </h2>
+        
+        <div className="space-y-4">
+          <LocalDateInput
+            value={dob}
+            onChange={setDob}
+            label="Date of Birth"
+            id="dob"
+            onError={setDobError}
+          />
+
+          <div>
+            <label htmlFor="birth-time" className="tv-label text-slate-700 font-medium">Birth Time (Optional)</label>
+            <input
+              type="time"
+              id="birth-time"
+              value={birthTime}
+              onChange={(e) => setBirthTime(e.target.value)}
+              className="tv-input mt-1.5 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <LocalDateInput
+              value={targetDate}
+              onChange={setTargetDate}
+              label="Calculate Age on Date"
+              id="target-date"
+              onError={setTargetDateError}
+            />
+            {isTargetToday && (
+              <span className="mt-1 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                Live clock tracking active
+              </span>
+            )}
+          </div>
         </div>
-        <div>
-          <label className="tv-label">Calculate on date</label>
-          <input type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} className="tv-input" />
+
+        {error && (
+          <div className="mt-4">
+            <StatusBadge type="error">{error}</StatusBadge>
+          </div>
+        )}
+
+        <div className="mt-6 rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-xs text-slate-500 leading-relaxed space-y-2">
+          <p>💡 <strong>Did you know?</strong> Dates are processed in your local timezone to avoid the common timezone shifting errors seen on standard web calculators.</p>
+          <p>🎯 Change the <strong>Calculate Age on Date</strong> field to verify your age at graduation, retirement, or any other past/future lifecycle event.</p>
         </div>
       </div>
-      {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
-      <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Result</p>
-        <p className="mt-1 text-lg font-semibold text-slate-900">{result ?? 'Enter DOB to calculate age.'}</p>
+
+      {/* Results / Dashboard Grid */}
+      <div className="space-y-6">
+        {!stats ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 border-dashed bg-slate-50/50 p-12 text-center h-[420px]">
+            {error ? (
+              <>
+                <div className="h-16 w-16 rounded-full bg-red-50 flex items-center justify-center text-3xl mb-4 shadow-xs text-red-655">
+                  ⚠️
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Calculation Error</h3>
+                <p className="max-w-md text-sm leading-relaxed text-red-600 font-semibold">
+                  {error}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="h-16 w-16 rounded-full bg-indigo-50 flex items-center justify-center text-3xl mb-4 shadow-xs text-indigo-600">
+                  🎂
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Age Dashboard Ready</h3>
+                <p className="max-w-md text-sm leading-relaxed text-slate-500">
+                  Please enter your Date of Birth on the left to generate your precise lifetime metrics, age countdown, and custom astrology profiles.
+                </p>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Tabs Header */}
+            <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
+              {[
+                { id: 'overview', label: 'Overview', icon: Smile },
+                { id: 'breakdown', label: 'Detailed Units', icon: Hourglass },
+                { id: 'milestones', label: 'Life Milestones', icon: Activity },
+                { id: 'astrology', label: 'Astrology & Fun', icon: Sparkles },
+                { id: 'upcoming', label: 'Next 10 Birthdays', icon: CalendarDays },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all border outline-none
+                      ${
+                        activeTab === tab.id
+                          ? 'border-indigo-200 bg-indigo-50 text-indigo-700 shadow-xs'
+                          : 'border-transparent bg-white text-slate-650 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Birthday Mode Overlay */}
+            {stats.isBirthdayToday && (
+              <div className="rounded-2xl border border-pink-200 bg-linear-to-r from-pink-50 via-purple-50 to-indigo-50 p-5 shadow-xs relative overflow-hidden animate-fade-in">
+                <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-20 text-7xl select-none">
+                  🎉
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">🥳</div>
+                  <div>
+                    <h3 className="text-base font-black text-pink-700">Happy Birthday!</h3>
+                    <p className="text-xs text-purple-750 font-medium">
+                      Wishing you a fantastic day! You are officially completing your {stats.years}th year and starting year {stats.years + 1}!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Overview */}
+            {activeTab === 'overview' && (
+              <div className="grid gap-6">
+                {/* Main Age Card */}
+                <div className="rounded-2xl border border-indigo-100 bg-linear-to-br from-indigo-50 via-white to-cyan-50 p-6 shadow-sm">
+                  <span className="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                    Exact Age Profile
+                  </span>
+                  
+                  <div className="mt-5 grid grid-cols-3 gap-4 text-center">
+                    <div className="rounded-xl bg-white/70 backdrop-blur-xs p-4 border border-slate-100 shadow-xs">
+                      <div className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-none">
+                        {stats.years}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-500 mt-2">Years</div>
+                    </div>
+                    
+                    <div className="rounded-xl bg-white/70 backdrop-blur-xs p-4 border border-slate-100 shadow-xs">
+                      <div className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-none">
+                        {stats.months}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-500 mt-2">Months</div>
+                    </div>
+                    
+                    <div className="rounded-xl bg-white/70 backdrop-blur-xs p-4 border border-slate-100 shadow-xs">
+                      <div className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-none">
+                        {stats.days}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-500 mt-2">Days</div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-slate-900 p-3 text-xs font-mono text-cyan-400 font-bold shadow-inner">
+                    <Clock className="h-4 w-4 text-cyan-400 animate-spin" style={{ animationDuration: '6s' }} />
+                    <span>
+                      {stats.hours.toString().padStart(2, '0')}h : {stats.minutes.toString().padStart(2, '0')}m : {stats.seconds.toString().padStart(2, '0')}s
+                    </span>
+                  </div>
+                  
+                  <div className="mt-4 text-center text-xs text-slate-500">
+                    Calculated for <span className="font-semibold text-slate-700">{targetDateObj?.toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+                  </div>
+                </div>
+
+                {/* Next Birthday & Countdown */}
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-bold text-slate-800">Birthday Countdown</h3>
+                        <span className="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                          {stats.nextBdayWeekday}
+                        </span>
+                      </div>
+                      
+                      <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+                        <div className="bg-slate-50 rounded-lg p-2">
+                          <div className="text-lg font-black text-slate-850">{stats.countdown.days}</div>
+                          <div className="text-[9px] font-semibold text-slate-550">Days</div>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-2">
+                          <div className="text-lg font-black text-slate-850">{stats.countdown.hours}</div>
+                          <div className="text-[9px] font-semibold text-slate-550">Hrs</div>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-2">
+                          <div className="text-lg font-black text-slate-850">{stats.countdown.minutes}</div>
+                          <div className="text-[9px] font-semibold text-slate-550">Min</div>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-2">
+                          <div className="text-lg font-black text-slate-850">{stats.countdown.seconds}</div>
+                          <div className="text-[9px] font-semibold text-slate-550">Sec</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 space-y-2">
+                      <div className="flex justify-between text-xs font-semibold text-slate-650">
+                        <span>Year progress</span>
+                        <span>{stats.yearProgress.toFixed(0)}%</span>
+                      </div>
+                      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-indigo-600 transition-all duration-1000"
+                          style={{ width: `${stats.yearProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Day of Birth profile */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-800">Day You Were Born</h3>
+                      <div className="mt-3 flex items-center gap-3">
+                        <div className="h-11 w-11 rounded-xl bg-purple-50 flex items-center justify-center text-xl font-bold text-purple-700">
+                          {stats.weekdayBorn[0]}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-slate-850">Born on a {stats.weekdayBorn}</p>
+                          <p className="text-xs text-slate-500 leading-snug mt-0.5">
+                            {stats.weekdayRhyme}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2.5 text-xs text-slate-500">
+                      <Award className="h-4 w-4 text-amber-500 shrink-0" />
+                      <span>
+                        Your next birthday falls on a <strong className="text-slate-700">{stats.nextBdayWeekday}</strong>, celebrating your <strong className="text-slate-700">{stats.years + 1}</strong> years.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Breakdown */}
+            {activeTab === 'breakdown' && (
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                {[
+                  { label: 'Total Months', value: stats.totalMonths.toLocaleString(), suffix: 'months lived', color: 'border-cyan-150 bg-cyan-50/40 text-cyan-800' },
+                  { label: 'Total Weeks', value: `${stats.totalWeeks.toLocaleString()} weeks`, suffix: `${stats.remainingDays} days remaining`, color: 'border-indigo-150 bg-indigo-50/40 text-indigo-800' },
+                  { label: 'Total Days', value: stats.totalDays.toLocaleString(), suffix: 'days since birth', color: 'border-violet-150 bg-violet-50/40 text-violet-800' },
+                  { label: 'Total Hours', value: stats.totalHours.toLocaleString(), suffix: 'hours compiled', color: 'border-emerald-150 bg-emerald-50/40 text-emerald-800' },
+                  { label: 'Total Minutes', value: stats.totalMinutes.toLocaleString(), suffix: 'minutes of life', color: 'border-amber-150 bg-amber-50/40 text-amber-800' },
+                  { label: 'Total Seconds', value: stats.totalSeconds.toLocaleString(), suffix: 'seconds ticked (live)', color: 'border-pink-150 bg-pink-50/40 text-pink-800 animate-pulse' },
+                ].map((item, index) => (
+                  <div key={index} className={`rounded-xl border p-4 shadow-2xs flex flex-col justify-between bg-white ${item.color}`}>
+                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-80">{item.label}</p>
+                    <div className="mt-3">
+                      <p className="text-xl font-extrabold tracking-tight leading-none">{item.value}</p>
+                      <p className="text-[11px] font-medium opacity-70 mt-1.5">{item.suffix}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* TAB: Milestones */}
+            {activeTab === 'milestones' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <h3 className="text-sm font-bold text-slate-800 mb-4">Cosmic & Lifespan Statistics</h3>
+                  
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Heart className="h-5 w-5 text-rose-500 mt-0.5 shrink-0 animate-pulse" />
+                      <div>
+                        <p className="text-xs font-bold text-slate-500">Estimated Heartbeats</p>
+                        <p className="text-base font-extrabold text-slate-850 mt-1">{stats.milestones.heartbeats.toLocaleString()}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Based on a baseline average resting rate of 80 BPM</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Activity className="h-5 w-5 text-cyan-500 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold text-slate-500">Estimated Breaths Taken</p>
+                        <p className="text-base font-extrabold text-slate-850 mt-1">{stats.milestones.breaths.toLocaleString()}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Based on average of 16 breaths per minute</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Moon className="h-5 w-5 text-indigo-500 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold text-slate-500">Time Spent Sleeping</p>
+                        <p className="text-base font-extrabold text-slate-850 mt-1">{stats.milestones.sleepYears.toFixed(1)} Years</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Assuming healthy average of 8 sleep hours per day</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Flame className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold text-slate-500">Meals Consumed</p>
+                        <p className="text-base font-extrabold text-slate-850 mt-1">{stats.milestones.meals.toLocaleString()}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Assuming average 3 standard meals daily</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-3 p-3.5 rounded-xl bg-linear-to-r from-purple-50 to-indigo-50 border border-purple-100">
+                    <span className="text-xl shrink-0">🌙</span>
+                    <div className="text-xs leading-relaxed text-purple-900 font-medium">
+                      Since your birth, the Moon completed approximately <strong className="text-indigo-700">{stats.milestones.lunarOrbits.toFixed(1)}</strong> full orbits around the Earth!
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Astrology */}
+            {activeTab === 'astrology' && (
+              <div className="grid gap-6 sm:grid-cols-2">
+                {/* Zodiac Sign */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-slate-800">Sun Sign (Western)</h3>
+                      <span className="h-7 w-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold border border-amber-250">
+                        {stats.zodiac.emoji}
+                      </span>
+                    </div>
+                    <div className="mt-3">
+                      <h4 className="text-base font-black text-slate-850">{stats.zodiac.name}</h4>
+                      <p className="text-xs text-slate-500 mt-1">Element: <strong>{stats.zodiac.element}</strong></p>
+                      <p className="text-xs text-slate-650 leading-relaxed mt-2.5 bg-slate-50 border border-slate-100 p-3 rounded-lg font-medium italic">
+                        &ldquo;{stats.zodiac.traits}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Chinese Zodiac */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-slate-800">Chinese Zodiac</h3>
+                      <span className="text-lg">
+                        {stats.chineseZodiac.emoji}
+                      </span>
+                    </div>
+                    <div className="mt-3">
+                      <h4 className="text-base font-black text-slate-850">{stats.chineseZodiac.name}</h4>
+                      <p className="text-xs text-slate-500 mt-1">Shengxiao Cycle</p>
+                      <p className="text-xs text-slate-650 leading-relaxed mt-2.5 bg-slate-50 border border-slate-100 p-3 rounded-lg font-medium">
+                        <strong>Key Traits:</strong> {stats.chineseZodiac.traits}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Birthstones */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:col-span-2">
+                  <h3 className="text-sm font-bold text-slate-800 mb-4">Birth Month Tokens</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <span className="text-xl">💎</span>
+                      <div>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase">Birthstone</p>
+                        <p className="text-sm font-extrabold text-slate-800 mt-0.5">{stats.birthstoneFlower.stone}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <span className="text-xl">🌸</span>
+                      <div>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase">Birth Flower</p>
+                        <p className="text-sm font-extrabold text-slate-800 mt-0.5">{stats.birthstoneFlower.flower}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Upcoming */}
+            {activeTab === 'upcoming' && (
+              <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+                <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50">
+                  <h3 className="text-sm font-bold text-slate-850">Your Next 10 Birthdays</h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Quick overview of weekdays and age benchmarks</p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-100 text-slate-400 bg-slate-50/20 font-bold uppercase tracking-wider text-[10px]">
+                        <th className="px-5 py-3">Year</th>
+                        <th className="px-5 py-3">Date</th>
+                        <th className="px-5 py-3">Weekday</th>
+                        <th className="px-5 py-3">Age reached</th>
+                        <th className="px-5 py-3 text-right">Days left</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
+                      {upcomingBirthdays.map((item, index) => (
+                        <tr key={index} className="hover:bg-slate-50/40 transition-colors">
+                          <td className="px-5 py-3.5 font-bold text-indigo-700">{item.year}</td>
+                          <td className="px-5 py-3.5 text-slate-800">{item.dateStr}</td>
+                          <td className="px-5 py-3.5">{item.weekday}</td>
+                          <td className="px-5 py-3.5 font-bold">{item.age} years old</td>
+                          <td className="px-5 py-3.5 text-right text-slate-500 font-semibold">
+                            {item.daysUntil === 0 ? (
+                              <span className="text-pink-600 font-extrabold">Today! 🎉</span>
+                            ) : (
+                              `In ${item.daysUntil.toLocaleString()} days`
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

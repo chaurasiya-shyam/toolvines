@@ -6,6 +6,7 @@ import { differenceInDays, differenceInWeeks, differenceInYears } from 'date-fns
 import { Clock, HelpCircle, Heart, ShieldAlert, Loader2 } from 'lucide-react';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
+import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
 import { trackCalculate, trackToolView } from '@/lib/analytics';
 import {
   readCache, writeCache, readExpiredCache,
@@ -93,17 +94,28 @@ export default function LifeTimelineSimulator() {
           return;
         }
 
-        const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,flags');
-        if (!res.ok) throw new Error('REST Countries API failed');
-        const data = await res.json();
+        const fetchPage = async (offset: number) => {
+          const url = `/api/countries?limit=100&offset=${offset}`;
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`REST Countries page at offset ${offset} failed with status ${response.status}`);
+          const rootData = await response.json();
+          if (rootData && rootData.data) {
+            if (Array.isArray(rootData.data.objects)) return rootData.data.objects;
+            if (Array.isArray(rootData.data)) return rootData.data;
+          }
+          return Array.isArray(rootData) ? rootData : [];
+        };
+
+        const pages = await Promise.all([fetchPage(0), fetchPage(100), fetchPage(200)]);
+        const data = pages.flat();
 
         const parsed: Record<string, { name: string; cca2: string; flag: string }> = {};
         const forCache: Record<string, any> = {};
         data.forEach((item: any) => {
-          const name = item.name.common;
-          const cca2 = item.cca2;
+          const name = item.names?.common || item.name?.common;
+          const cca2 = item.codes?.alpha_2 || item.cca2;
           if (!name || !cca2) return;
-          const flag = item.flags?.png || item.flags?.svg || '🌍';
+          const flag = item.flag?.url_png || item.flag?.url_svg || item.flags?.png || item.flags?.svg || '🌍';
           parsed[cca2] = { name, cca2, flag };
           forCache[name] = { name, cca2, flag };
         });
@@ -306,21 +318,16 @@ export default function LifeTimelineSimulator() {
           </h3>
 
           {/* DOB */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="dob">
-              Date of Birth
-            </label>
-            <input
-              id="dob"
-              type="date"
-              value={dobString}
-              onChange={(e) => {
-                setDobString(e.target.value);
-                handleCalculate();
-              }}
-              className="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
-            />
-          </div>
+          <LocalDateInput
+            value={dobString}
+            onChange={(val) => {
+              setDobString(val);
+              handleCalculate();
+            }}
+            label="Date of Birth"
+            id="dob"
+            className="w-full text-slate-905"
+          />
 
           {/* Gender */}
           <div>
