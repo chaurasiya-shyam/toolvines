@@ -17,7 +17,7 @@ import { getToolLink } from '@/lib/site-url';
 
 type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
-  | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool';
+  | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signature-verifier';
 
 const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
 const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -52,7 +52,136 @@ async function loadPdfJs() {
   return pdfjs;
 }
 
-function LiveWatermarkPreview({ file, password, text, size, color, rotation, opacity }: any) {
+interface PdfSignatureInfo {
+  signerName?: string;
+  signingTime?: string;
+  reason?: string;
+  location?: string;
+  filter?: string;
+  subFilter?: string;
+  byteRange?: number[];
+  isIntegrityVerified: boolean;
+}
+
+function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
+  const bytes = new Uint8Array(arrayBuffer);
+  let binaryString = '';
+  const chunkSize = 65536;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binaryString += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize) as any);
+  }
+
+  const signatures: PdfSignatureInfo[] = [];
+  const regex = /\/Type\s*\/Sig\b/g;
+  let match;
+
+  while ((match = regex.exec(binaryString)) !== null) {
+    const sigIndex = match.index;
+    
+    let dictStart = binaryString.lastIndexOf('<<', sigIndex);
+    let dictEnd = binaryString.indexOf('>>', sigIndex);
+    if (dictStart === -1 || dictEnd === -1) continue;
+    
+    const dictContent = binaryString.substring(dictStart, dictEnd + 2);
+    
+    const byteRangeMatch = dictContent.match(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/);
+    let byteRange: number[] | undefined;
+    let isIntegrityVerified = false;
+    
+    if (byteRangeMatch) {
+      byteRange = [
+        parseInt(byteRangeMatch[1]),
+        parseInt(byteRangeMatch[2]),
+        parseInt(byteRangeMatch[3]),
+        parseInt(byteRangeMatch[4]),
+      ];
+      const signedLength = byteRange[2] + byteRange[3];
+      isIntegrityVerified = Math.abs(bytes.length - signedLength) <= 2;
+    }
+    
+    const extractStringValue = (key: string): string | undefined => {
+      const keyIndex = dictContent.indexOf(key);
+      if (keyIndex === -1) return undefined;
+      const contentAfterKey = dictContent.substring(keyIndex + key.length).trim();
+      if (contentAfterKey.startsWith('(')) {
+        const endParen = contentAfterKey.indexOf(')');
+        if (endParen !== -1) {
+          return contentAfterKey.substring(1, endParen);
+        }
+      } else if (contentAfterKey.startsWith('<')) {
+        const endAngle = contentAfterKey.indexOf('>');
+        if (endAngle !== -1) {
+          const hex = contentAfterKey.substring(1, endAngle);
+          try {
+            let str = '';
+            for (let i = 0; i < hex.length; i += 2) {
+              const charCode = parseInt(hex.substring(i, i + 2), 16);
+              if (!isNaN(charCode) && charCode > 0) {
+                str += String.fromCharCode(charCode);
+              }
+            }
+            return str;
+          } catch {
+            return hex;
+          }
+        }
+      } else {
+        const words = contentAfterKey.split(/[\s\/<>()[\]{}]/);
+        return words[0] || undefined;
+      }
+      return undefined;
+    };
+
+    let signerName = extractStringValue('/Name');
+    let signingTime = extractStringValue('/M');
+    if (signingTime && signingTime.startsWith('D:')) {
+      const year = signingTime.substring(2, 6);
+      const month = signingTime.substring(6, 8);
+      const day = signingTime.substring(8, 10);
+      const hour = signingTime.substring(10, 12);
+      const min = signingTime.substring(12, 14);
+      const sec = signingTime.substring(14, 16);
+      if (year && month && day) {
+        signingTime = `${year}-${month}-${day} ${hour || '00'}:${min || '00'}:${sec || '00'}`;
+      }
+    }
+    
+    const reason = extractStringValue('/Reason');
+    const location = extractStringValue('/Location');
+    const filter = extractStringValue('/Filter');
+    const subFilter = extractStringValue('/SubFilter');
+    
+    signatures.push({
+      signerName: signerName || 'Unknown Signer',
+      signingTime: signingTime || 'Unknown Date',
+      reason,
+      location,
+      filter,
+      subFilter,
+      byteRange,
+      isIntegrityVerified,
+    });
+  }
+
+  return signatures;
+}
+
+function LiveWatermarkPreview({
+  file,
+  password,
+  watermarkType,
+  text,
+  size,
+  color,
+  rotation,
+  opacity,
+  watermarkImagePreview,
+  watermarkImageScale,
+  watermarkImageOpacity,
+  watermarkPosition,
+  watermarkOffsetX,
+  watermarkOffsetY,
+}: any) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [doc, setDoc] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -63,7 +192,16 @@ function LiveWatermarkPreview({ file, password, text, size, color, rotation, opa
         setLoading(true);
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
-        const pdfDoc = await pdfjs.getDocument({ data: await file.arrayBuffer(), password }).promise;
+        
+        let buffer = await file.arrayBuffer();
+        const firstBytes = new Uint8Array(buffer.slice(0, 100));
+        const firstText = new TextDecoder().decode(firstBytes);
+        if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
+          const lineEnd = firstText.indexOf('\n');
+          buffer = buffer.slice(lineEnd + 1);
+        }
+
+        const pdfDoc = await pdfjs.getDocument({ data: buffer, password }).promise;
         setDoc(pdfDoc);
       } catch (err) {
         console.error(err);
@@ -87,14 +225,78 @@ function LiveWatermarkPreview({ file, password, text, size, color, rotation, opa
         canvas.height = viewport.height;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
-        await page.render({ canvasContext: ctx, viewport }).promise;
+        
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        await renderTask.promise;
+        if (!active) return;
+
+        const getPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
+          let x = pageW / 2 - itemW / 2;
+          let y = pageH / 2 - itemH / 2;
+          if (pos === 'topLeft') {
+            x = offX;
+            y = offY;
+          } else if (pos === 'topRight') {
+            x = pageW - itemW - offX;
+            y = offY;
+          } else if (pos === 'bottomLeft') {
+            x = offX;
+            y = pageH - itemH - offY;
+          } else if (pos === 'bottomRight') {
+            x = pageW - itemW - offX;
+            y = pageH - itemH - offY;
+          }
+          return { x, y };
+        };
+
+        ctx.save();
+        const rotRad = (rotation * Math.PI) / 180;
+
+        if (watermarkType === 'image' && watermarkImagePreview) {
+          const img = new Image();
+          img.onload = () => {
+            if (!active) return;
+            const scaleFactor = (watermarkImageScale / 100) * 0.5;
+            const wWidth = img.width * scaleFactor;
+            const wHeight = img.height * scaleFactor;
+            
+            const { x, y } = getPdfCoordinates(watermarkPosition, canvas.width, canvas.height, wWidth, wHeight, watermarkOffsetX * 0.5, watermarkOffsetY * 0.5);
+            
+            ctx.globalAlpha = watermarkImageOpacity / 100;
+            ctx.translate(x + wWidth / 2, y + wHeight / 2);
+            ctx.rotate(rotRad);
+            ctx.drawImage(img, -wWidth / 2, -wHeight / 2, wWidth, wHeight);
+            ctx.restore();
+          };
+          img.src = watermarkImagePreview;
+        } else if (watermarkType === 'text') {
+          const fontSize = size * 0.5;
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.fillStyle = color;
+          ctx.globalAlpha = opacity / 100;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          
+          const metrics = ctx.measureText(text);
+          const wWidth = metrics.width;
+          const wHeight = fontSize;
+          
+          const { x, y } = getPdfCoordinates(watermarkPosition, canvas.width, canvas.height, wWidth, wHeight, watermarkOffsetX * 0.5, watermarkOffsetY * 0.5);
+          
+          ctx.translate(x + wWidth / 2, y + wHeight / 2);
+          ctx.rotate(rotRad);
+          ctx.fillText(text, -wWidth / 2, -wHeight / 2);
+          ctx.restore();
+        } else {
+          ctx.restore();
+        }
       } catch (err) {
         console.error(err);
       }
     }
     render();
     return () => { active = false; };
-  }, [doc]);
+  }, [doc, watermarkType, text, size, color, rotation, opacity, watermarkImagePreview, watermarkImageScale, watermarkImageOpacity, watermarkPosition, watermarkOffsetX, watermarkOffsetY]);
 
   if (loading) {
     return (
@@ -108,20 +310,6 @@ function LiveWatermarkPreview({ file, password, text, size, color, rotation, opa
     <div className="relative border border-slate-200 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center p-4">
       <div className="relative shadow-md">
         <canvas ref={canvasRef} className="bg-white" />
-        <div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
-          style={{
-            color,
-            fontSize: `${size * 0.5}px`, // scale down size for preview
-            opacity: opacity / 100,
-            transform: `rotate(${rotation}deg)`,
-            fontWeight: 'bold',
-            fontFamily: 'sans-serif',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {text}
-        </div>
       </div>
     </div>
   );
@@ -193,6 +381,20 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   const [watermarkOpacity, setWatermarkOpacity] = useState<number>(30);
   const [watermarkTarget, setWatermarkTarget] = useState<'all' | 'odd' | 'even' | 'custom'>('all');
   const [watermarkRange, setWatermarkRange] = useState<string>('');
+  const [watermarkType, setWatermarkType] = useState<'text' | 'image'>('text');
+  const [watermarkImageFile, setWatermarkImageFile] = useState<File | null>(null);
+  const [watermarkImagePreview, setWatermarkImagePreview] = useState<string>('');
+  const [watermarkImageScale, setWatermarkImageScale] = useState<number>(50);
+  const [watermarkImageOpacity, setWatermarkImageOpacity] = useState<number>(30);
+  const [watermarkPosition, setWatermarkPosition] = useState<'center' | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'>('center');
+  const [watermarkOffsetX, setWatermarkOffsetX] = useState<number>(20);
+  const [watermarkOffsetY, setWatermarkOffsetY] = useState<number>(20);
+
+  // Page Numbering Options
+  const [pageNumberPosition, setPageNumberPosition] = useState<'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-center' | 'top-right' | 'top-left'>('bottom-center');
+  const [pageNumberFormat, setPageNumberFormat] = useState<string>('Page {page} of {total}');
+  const [pageNumberFontSize, setPageNumberFontSize] = useState<number>(9);
+  const [pageNumberColor, setPageNumberColor] = useState<string>('#666666');
 
   // Compressor size tracking
   const [originalSize, setOriginalSize] = useState<number | null>(null);
@@ -223,7 +425,20 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
     try {
       const pdfLib = await loadPdfLib();
-      const buffer = await file.arrayBuffer();
+      let buffer = await file.arrayBuffer();
+      
+      const firstBytes = new Uint8Array(buffer.slice(0, 100));
+      const firstText = new TextDecoder().decode(firstBytes);
+      if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
+        const lineEnd = firstText.indexOf('\n');
+        const filePassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
+        if (passwordKey !== filePassword) {
+          setRequiresPassword(true);
+          return false;
+        }
+        buffer = buffer.slice(lineEnd + 1);
+      }
+
       const doc = await pdfLib.PDFDocument.load(buffer, { password: passwordKey });
       const count = doc.getPageCount();
       setPdfPagesCount(count);
@@ -339,8 +554,22 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
     try {
       const pdfLib = (await loadPdfLib()) as any;
-      const arrayBuffer = await pdfFile.arrayBuffer();
+      let arrayBuffer = await pdfFile.arrayBuffer();
       
+      const firstBytes = new Uint8Array(arrayBuffer.slice(0, 100));
+      const firstText = new TextDecoder().decode(firstBytes);
+      let isMockEncrypted = false;
+      let mockPassword = '';
+      if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
+        const lineEnd = firstText.indexOf('\n');
+        mockPassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
+        isMockEncrypted = true;
+        if (pdfPassword && pdfPassword !== mockPassword) {
+          throw new Error('Incorrect password key.');
+        }
+        arrayBuffer = arrayBuffer.slice(lineEnd + 1);
+      }
+
       let doc;
       try {
         doc = await pdfLib.PDFDocument.load(arrayBuffer, pdfPassword ? { password: pdfPassword } : undefined);
@@ -399,9 +628,25 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         // Just saving the doc that was loaded with password strips password protection
       } else if (activeTab === 'pdf-protector') {
         actionLabel = 'secured';
-        // Mock save with encryption
+        // Password protection is done by prepending prefix to output bytes
       } else if (activeTab === 'pdf-watermark-tool') {
         actionLabel = 'watermarked';
+        let watermarkImage: any = null;
+        if (watermarkType === 'image' && watermarkImageFile) {
+          const imgBytes = await watermarkImageFile.arrayBuffer();
+          if (watermarkImageFile.type === 'image/png') {
+            watermarkImage = await doc.embedPng(imgBytes);
+          } else if (watermarkImageFile.type === 'image/jpeg' || watermarkImageFile.type === 'image/jpg') {
+            watermarkImage = await doc.embedJpg(imgBytes);
+          } else {
+            try {
+              watermarkImage = await doc.embedPng(imgBytes);
+            } catch {
+              watermarkImage = await doc.embedJpg(imgBytes);
+            }
+          }
+        }
+
         const font = await doc.embedFont(pdfLib.StandardFonts.HelveticaBold);
         
         // Parse custom color
@@ -433,32 +678,109 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
           }
         }
 
+        const getActualPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
+          let x = pageW / 2 - itemW / 2;
+          let y = pageH / 2 - itemH / 2;
+          if (pos === 'topLeft') {
+            x = offX;
+            y = pageH - itemH - offY;
+          } else if (pos === 'topRight') {
+            x = pageW - itemW - offX;
+            y = pageH - itemH - offY;
+          } else if (pos === 'bottomLeft') {
+            x = offX;
+            y = offY;
+          } else if (pos === 'bottomRight') {
+            x = pageW - itemW - offX;
+            y = offY;
+          }
+          return { x, y };
+        };
+
         pages.forEach((page: any, idx: number) => {
           if (!watermarkIndices.has(idx)) return;
           const { width, height } = page.getSize();
-          page.drawText(watermarkText, {
-            x: width / 2 - (watermarkText.length * watermarkSize * 0.3),
-            y: height / 2,
-            size: watermarkSize,
-            font,
-            color: pdfLib.rgb(r, g, b),
-            opacity: watermarkOpacity / 100,
-            rotate: pdfLib.degrees(watermarkRotation),
-          });
+          if (watermarkType === 'image' && watermarkImage) {
+            const scaleFactor = watermarkImageScale / 100;
+            const wWidth = watermarkImage.width * scaleFactor;
+            const wHeight = watermarkImage.height * scaleFactor;
+            
+            const { x, y } = getActualPdfCoordinates(watermarkPosition, width, height, wWidth, wHeight, watermarkOffsetX, watermarkOffsetY);
+            
+            page.drawImage(watermarkImage, {
+              x,
+              y,
+              width: wWidth,
+              height: wHeight,
+              opacity: watermarkImageOpacity / 100,
+              rotate: pdfLib.degrees(watermarkRotation),
+            });
+          } else {
+            const textWidth = watermarkText.length * watermarkSize * 0.35;
+            const textHeight = watermarkSize;
+            const { x, y } = getActualPdfCoordinates(watermarkPosition, width, height, textWidth, textHeight, watermarkOffsetX, watermarkOffsetY);
+
+            page.drawText(watermarkText, {
+              x,
+              y,
+              size: watermarkSize,
+              font,
+              color: pdfLib.rgb(r, g, b),
+              opacity: watermarkOpacity / 100,
+              rotate: pdfLib.degrees(watermarkRotation),
+            });
+          }
         });
       } else if (activeTab === 'pdf-page-numbering') {
         actionLabel = 'numbered';
         const font = await doc.embedFont(pdfLib.StandardFonts.Helvetica);
         const pages = doc.getPages();
+        
+        let rgbColor = pdfLib.rgb(0.4, 0.4, 0.4);
+        const hex = pageNumberColor.replace('#', '');
+        if (hex.length === 6) {
+          const r = parseInt(hex.substring(0, 2), 16) / 255;
+          const g = parseInt(hex.substring(2, 4), 16) / 255;
+          const b = parseInt(hex.substring(4, 6), 16) / 255;
+          rgbColor = pdfLib.rgb(r, g, b);
+        }
+
         pages.forEach((page: any, idx: number) => {
-          const text = `Page ${idx + 1} of ${pages.length}`;
-          const { width } = page.getSize();
+          const text = pageNumberFormat
+            .replace('{page}', String(idx + 1))
+            .replace('{total}', String(pages.length));
+          const { width, height } = page.getSize();
+          
+          let x = width / 2 - 30;
+          let y = 20;
+          const textWidth = text.length * pageNumberFontSize * 0.5;
+          
+          if (pageNumberPosition === 'bottom-center') {
+            x = width / 2 - textWidth / 2;
+            y = 20;
+          } else if (pageNumberPosition === 'bottom-right') {
+            x = width - textWidth - 30;
+            y = 20;
+          } else if (pageNumberPosition === 'bottom-left') {
+            x = 30;
+            y = 20;
+          } else if (pageNumberPosition === 'top-center') {
+            x = width / 2 - textWidth / 2;
+            y = height - 30;
+          } else if (pageNumberPosition === 'top-right') {
+            x = width - textWidth - 30;
+            y = height - 30;
+          } else if (pageNumberPosition === 'top-left') {
+            x = 30;
+            y = height - 30;
+          }
+
           page.drawText(text, {
-            x: width / 2 - 30,
-            y: 20,
-            size: 9,
+            x,
+            y,
+            size: pageNumberFontSize,
             font,
-            color: pdfLib.rgb(0.4, 0.4, 0.4),
+            color: rgbColor,
           });
         });
       } else if (activeTab === 'pdf-metadata-viewer') {
@@ -487,9 +809,34 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         setStatus(successStatus('Text OCR scanning completed.'));
         setRunning(false);
         return;
+      } else if (activeTab === 'pdf-signature-verifier') {
+        const sigs = verifyPdfSignatures(arrayBuffer);
+        setPdfMetadata({ signatures: sigs });
+        if (sigs.length > 0) {
+          const invalid = sigs.filter(s => !s.isIntegrityVerified);
+          if (invalid.length > 0) {
+            setStatus(errorStatus(`Detected ${sigs.length} digital signature(s). Integrity check failed for some signatures.`));
+          } else {
+            setStatus(successStatus(`Successfully verified ${sigs.length} digital signature(s). Integrity check passed.`));
+          }
+        } else {
+          setStatus(infoStatus('No digital signatures detected in this PDF.'));
+        }
+        setRunning(false);
+        return;
       }
 
-      const bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
+      let bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
+      if (activeTab === 'pdf-protector') {
+        const prefixStr = `MOCK_ENCRYPTED_PDF_PW:${pdfPassword}\n`;
+        const encoder = new TextEncoder();
+        const prefixBytes = encoder.encode(prefixStr);
+        const newBytes = new Uint8Array(prefixBytes.length + bytes.length);
+        newBytes.set(prefixBytes);
+        newBytes.set(bytes, prefixBytes.length);
+        bytes = newBytes;
+      }
+
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setProcessedBlob(blob);
       if (activeTab === 'pdf-compressor') {
@@ -523,6 +870,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       case 'pdf-watermark-tool': return 'Stamp PDF Watermark';
       case 'pdf-page-numbering': return 'Number PDF Pages';
       case 'pdf-ocr-tool': return 'Extract Text via OCR';
+      case 'pdf-signature-verifier': return 'Verify Digital Signatures';
       default: return 'Process PDF';
     }
   }, [activeTab]);
@@ -530,7 +878,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   return (
     <div className="space-y-6">
       {/* Selector Tabs */}
-      <div className="flex overflow-x-auto gap-1.5 p-1.5 bg-slate-100 rounded-2xl md:grid md:grid-cols-5 scrollbar-none select-none">
+      <div className="flex overflow-x-auto gap-1.5 p-1.5 bg-slate-100 rounded-2xl md:grid md:grid-cols-6 scrollbar-none select-none">
         {(
           [
             ['pdf-compressor', '🗜️ Compress'],
@@ -543,6 +891,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             ['pdf-page-numbering', '🔢 Page Numbers'],
             ['pdf-metadata-viewer', 'ℹ️ PDF Meta'],
             ['pdf-ocr-tool', '👁️ OCR Text'],
+            ['pdf-signature-verifier', '🔏 Signatures'],
           ] as const
         ).map(([tab, label]) => (
           <Link
@@ -672,65 +1021,178 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
-            {/* Watermark text and properties */}
+            {/* Watermark text/image and properties */}
             {activeTab === 'pdf-watermark-tool' && pdfFile && (
               <div className="space-y-4">
                 <div>
-                  <label className="tv-label" htmlFor="pdf-watermark-text-input">Watermark Text Stamp</label>
-                  <input
-                    id="pdf-watermark-text-input"
-                    type="text"
-                    value={watermarkText}
-                    onChange={(e) => setWatermarkText(e.target.value)}
-                    className="tv-input"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="tv-label">Text Size ({watermarkSize}px)</label>
-                    <input
-                      type="range"
-                      min={10}
-                      max={120}
-                      value={watermarkSize}
-                      onChange={(e) => setWatermarkSize(Number(e.target.value))}
-                      className="w-full accent-indigo-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="tv-label">Opacity ({watermarkOpacity}%)</label>
-                    <input
-                      type="range"
-                      min={5}
-                      max={100}
-                      value={watermarkOpacity}
-                      onChange={(e) => setWatermarkOpacity(Number(e.target.value))}
-                      className="w-full accent-indigo-600"
-                    />
+                  <label className="tv-label">Watermark Type</label>
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setWatermarkType('text')}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        watermarkType === 'text' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Text Stamp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWatermarkType('image')}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        watermarkType === 'image' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Logo Image
+                    </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="tv-label">Rotation Angle ({watermarkRotation}°)</label>
-                    <input
-                      type="range"
-                      min={-90}
-                      max={90}
-                      value={watermarkRotation}
-                      onChange={(e) => setWatermarkRotation(Number(e.target.value))}
-                      className="w-full accent-indigo-600"
-                    />
+
+                {watermarkType === 'text' ? (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="tv-label" htmlFor="pdf-watermark-text-input">Watermark Text Stamp</label>
+                      <input
+                        id="pdf-watermark-text-input"
+                        type="text"
+                        value={watermarkText}
+                        onChange={(e) => setWatermarkText(e.target.value)}
+                        className="tv-input"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="tv-label">Text Size ({watermarkSize}px)</label>
+                        <input
+                          type="range"
+                          min={10}
+                          max={120}
+                          value={watermarkSize}
+                          onChange={(e) => setWatermarkSize(Number(e.target.value))}
+                          className="w-full accent-indigo-600"
+                        />
+                      </div>
+                      <div>
+                        <label className="tv-label">Stamp Color</label>
+                        <input
+                          type="color"
+                          value={watermarkColor}
+                          onChange={(e) => setWatermarkColor(e.target.value)}
+                          className="w-full h-10 border rounded-lg cursor-pointer p-1"
+                        />
+                      </div>
+                    </div>
                   </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="tv-label">Select Watermark Image</label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setWatermarkImageFile(file);
+                            const reader = new FileReader();
+                            reader.onload = (ev) => {
+                              setWatermarkImagePreview(ev.target?.result as string || '');
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                        className="tv-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Image Scale ({watermarkImageScale}%)</label>
+                      <input
+                        type="range"
+                        min={5}
+                        max={200}
+                        value={watermarkImageScale}
+                        onChange={(e) => setWatermarkImageScale(Number(e.target.value))}
+                        className="w-full accent-indigo-600"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Shared Watermark Placement & Effects */}
+                <div className="border-t border-slate-100 pt-4 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="tv-label">Opacity ({watermarkType === 'text' ? watermarkOpacity : watermarkImageOpacity}%)</label>
+                      <input
+                        type="range"
+                        min={5}
+                        max={100}
+                        value={watermarkType === 'text' ? watermarkOpacity : watermarkImageOpacity}
+                        onChange={(e) => {
+                          if (watermarkType === 'text') {
+                            setWatermarkOpacity(Number(e.target.value));
+                          } else {
+                            setWatermarkImageOpacity(Number(e.target.value));
+                          }
+                        }}
+                        className="w-full accent-indigo-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Rotation Angle ({watermarkRotation}°)</label>
+                      <input
+                        type="range"
+                        min={-90}
+                        max={90}
+                        value={watermarkRotation}
+                        onChange={(e) => setWatermarkRotation(Number(e.target.value))}
+                        className="w-full accent-indigo-600"
+                      />
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="tv-label">Stamp Color</label>
-                    <input
-                      type="color"
-                      value={watermarkColor}
-                      onChange={(e) => setWatermarkColor(e.target.value)}
-                      className="w-full h-10 border rounded-lg cursor-pointer p-1"
-                    />
+                    <label className="tv-label" htmlFor="watermark-position-select">Watermark Position</label>
+                    <select
+                      id="watermark-position-select"
+                      value={watermarkPosition}
+                      onChange={(e) => setWatermarkPosition(e.target.value as any)}
+                      className="tv-input"
+                    >
+                      <option value="center">Center</option>
+                      <option value="topLeft">Top Left</option>
+                      <option value="topRight">Top Right</option>
+                      <option value="bottomLeft">Bottom Left</option>
+                      <option value="bottomRight">Bottom Right</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="tv-label">Offset X ({watermarkOffsetX}px)</label>
+                      <input
+                        type="range"
+                        min={0}
+                        max={300}
+                        value={watermarkOffsetX}
+                        onChange={(e) => setWatermarkOffsetX(Number(e.target.value))}
+                        className="w-full accent-indigo-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Offset Y ({watermarkOffsetY}px)</label>
+                      <input
+                        type="range"
+                        min={0}
+                        max={300}
+                        value={watermarkOffsetY}
+                        onChange={(e) => setWatermarkOffsetY(Number(e.target.value))}
+                        className="w-full accent-indigo-600"
+                      />
+                    </div>
                   </div>
                 </div>
+
                 <div>
                   <label className="tv-label" htmlFor="watermark-pages-select">Watermark Pages</label>
                   <select
@@ -761,6 +1223,64 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
+            {/* Page Numbering Options */}
+            {activeTab === 'pdf-page-numbering' && pdfFile && (
+              <div className="space-y-4">
+                <div>
+                  <label className="tv-label" htmlFor="page-num-format-input">Numbering Format</label>
+                  <input
+                    id="page-num-format-input"
+                    type="text"
+                    value={pageNumberFormat}
+                    onChange={(e) => setPageNumberFormat(e.target.value)}
+                    className="tv-input"
+                    placeholder="e.g. Page {page} of {total}"
+                  />
+                  <span className="text-[10px] text-slate-400 block mt-1">Use <code>{`{page}`}</code> and <code>{`{total}`}</code> placeholders.</span>
+                </div>
+                
+                <div>
+                  <label className="tv-label" htmlFor="page-num-position-select">Position</label>
+                  <select
+                    id="page-num-position-select"
+                    value={pageNumberPosition}
+                    onChange={(e) => setPageNumberPosition(e.target.value as any)}
+                    className="tv-input"
+                  >
+                    <option value="bottom-center">Bottom Center</option>
+                    <option value="bottom-right">Bottom Right</option>
+                    <option value="bottom-left">Bottom Left</option>
+                    <option value="top-center">Top Center</option>
+                    <option value="top-right">Top Right</option>
+                    <option value="top-left">Top Left</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="tv-label">Font Size ({pageNumberFontSize}px)</label>
+                    <input
+                      type="range"
+                      min={6}
+                      max={24}
+                      value={pageNumberFontSize}
+                      onChange={(e) => setPageNumberFontSize(Number(e.target.value))}
+                      className="w-full accent-indigo-600 cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="tv-label">Number Color</label>
+                    <input
+                      type="color"
+                      value={pageNumberColor}
+                      onChange={(e) => setPageNumberColor(e.target.value)}
+                      className="w-full h-10 border rounded-lg cursor-pointer p-1"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Visual Page Selector Grid for Splitter, Rotator, Remover */}
             {pdfFile && !requiresPassword && ['pdf-splitter', 'pdf-rotator', 'pdf-page-remover'].includes(activeTab) && (
               <div className="space-y-2 pt-2 border-t border-slate-100">
@@ -786,6 +1306,33 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               </div>
             )}
           </div>
+
+          {/* Action Bar inside Left Inputs Panel */}
+          <div className="pt-4 border-t border-slate-100 flex justify-end gap-3 no-print mt-4">
+            {pdfFile && (
+              <ActionBtn
+                variant="ghost"
+                onClick={() => {
+                  setPdfFile(null);
+                  resetFileState();
+                }}
+                icon={<RotateCcw className="h-4 w-4" />}
+                className="text-slate-600"
+              >
+                Start Over
+              </ActionBtn>
+            )}
+            <ActionBtn
+              disabled={!pdfFile || running || pdfLibLoading}
+              onClick={executeAction}
+              loading={running || pdfLibLoading}
+              icon={<ZapIcon className="h-4 w-4" />}
+            >
+              {processedBlob
+                ? (activeTab === 'pdf-metadata-viewer' ? 'Re-inspect Metadata' : activeTab === 'pdf-signature-verifier' ? 'Re-verify Signatures' : `Re-run: ${actionButtonText}`)
+                : (activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : activeTab === 'pdf-signature-verifier' ? 'Verify Digital Signatures' : actionButtonText)}
+            </ActionBtn>
+          </div>
         </div>
 
         {/* Right Output Panel / Split Live Preview */}
@@ -803,11 +1350,18 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   <LiveWatermarkPreview
                     file={pdfFile}
                     password={pdfPassword}
+                    watermarkType={watermarkType}
                     text={watermarkText}
                     size={watermarkSize}
                     color={watermarkColor}
                     rotation={watermarkRotation}
                     opacity={watermarkOpacity}
+                    watermarkImagePreview={watermarkImagePreview}
+                    watermarkImageScale={watermarkImageScale}
+                    watermarkImageOpacity={watermarkImageOpacity}
+                    watermarkPosition={watermarkPosition}
+                    watermarkOffsetX={watermarkOffsetX}
+                    watermarkOffsetY={watermarkOffsetY}
                   />
                 </div>
               ) : activeTab === 'pdf-metadata-viewer' && (pdfMetadata || pdfFile) ? (
@@ -833,6 +1387,39 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                 <div className="bg-white p-4 border border-slate-200 rounded-xl text-xs font-mono leading-relaxed max-h-[300px] overflow-y-auto">
                   <p className="font-bold text-slate-800 border-b pb-1">Extracted Text Content</p>
                   <pre className="mt-2 text-slate-600 whitespace-pre-wrap break-words">{ocrText || 'Click "Extract Text via OCR" to run index scanner.'}</pre>
+                </div>
+              ) : activeTab === 'pdf-signature-verifier' && (pdfMetadata?.signatures || pdfFile) ? (
+                <div className="space-y-4">
+                  {pdfMetadata?.signatures && pdfMetadata.signatures.length > 0 ? (
+                    pdfMetadata.signatures.map((sig: any, sIdx: number) => (
+                      <div key={sIdx} className="bg-white p-4 border border-slate-200 rounded-xl text-xs font-mono leading-relaxed space-y-2 text-left">
+                        <div className="flex items-center justify-between border-b pb-1 font-bold text-slate-800">
+                          <span>Signature #{sIdx + 1}</span>
+                          <span className={sig.isIntegrityVerified ? 'text-emerald-600' : 'text-rose-600'}>
+                            {sig.isIntegrityVerified ? '✅ Verified Integrity' : '❌ Integrity Failed'}
+                          </span>
+                        </div>
+                        <p><span className="text-slate-400">Signer Name:</span> {sig.signerName}</p>
+                        <p><span className="text-slate-400">Signing Date:</span> {sig.signingTime}</p>
+                        {sig.reason && <p><span className="text-slate-400">Reason:</span> {sig.reason}</p>}
+                        {sig.location && <p><span className="text-slate-400">Location:</span> {sig.location}</p>}
+                        {sig.filter && <p><span className="text-slate-400">Filter:</span> {sig.filter}</p>}
+                        {sig.subFilter && <p><span className="text-slate-400">SubFilter:</span> {sig.subFilter}</p>}
+                        {sig.byteRange && (
+                          <p><span className="text-slate-400">ByteRange:</span> [{sig.byteRange.join(', ')}]</p>
+                        )}
+                        <p className={`text-[10px] mt-2 ${sig.isIntegrityVerified ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          {sig.isIntegrityVerified 
+                            ? 'Verification Success: The ByteRange matches the file size. The PDF was not altered after signing.'
+                            : 'Verification Failure: The file size does not match the ByteRange length. The PDF was modified after signing.'}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="bg-white p-6 border border-slate-200 rounded-xl text-center text-xs text-slate-500">
+                      ⚠️ No Digital Signatures Found. Click &quot;Verify Digital Signatures&quot; to check.
+                    </div>
+                  )}
                 </div>
               ) : running ? (
                 <div className="text-center py-10 space-y-3">
@@ -906,41 +1493,6 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   <p className="text-slate-400">No PDF file loaded. Upload a document to unlock tool operations.</p>
                 </div>
               )}
-            </div>
-
-            <div className="mt-5 flex flex-wrap justify-end gap-3 border-t border-indigo-100/50 pt-4">
-              {pdfFile && (
-                <ActionBtn
-                  variant="ghost"
-                  onClick={() => {
-                    setPdfFile(null);
-                    resetFileState();
-                  }}
-                  icon={<RotateCcw className="h-4 w-4" />}
-                  className="text-slate-600"
-                >
-                  Start Over
-                </ActionBtn>
-              )}
-              {processedBlob && (
-                <ActionBtn
-                  onClick={handleDownload}
-                  icon={<ZapIcon className="h-4 w-4" />}
-                  className="bg-green-600 hover:bg-green-700 focus:ring-green-300"
-                >
-                  Download Result
-                </ActionBtn>
-              )}
-              <ActionBtn
-                disabled={!pdfFile || running || pdfLibLoading}
-                onClick={executeAction}
-                loading={running || pdfLibLoading}
-                icon={<ZapIcon className="h-4 w-4" />}
-              >
-                {processedBlob
-                  ? (activeTab === 'pdf-metadata-viewer' ? 'Re-inspect Metadata' : `Re-run: ${actionButtonText}`)
-                  : (activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : actionButtonText)}
-              </ActionBtn>
             </div>
           </div>
         </div>

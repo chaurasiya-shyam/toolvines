@@ -222,7 +222,6 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
         }
       }
       trackSuccess(tool.id, Date.now() - startMs);
-      success(`Successfully saved ${successCount} rotated image${successCount > 1 ? 's' : ''}.`);
     } catch (err: any) {
       trackError(tool.id, err.message || 'Rotation export failure');
       toastError(err.message || 'Failed to export rotated images.');

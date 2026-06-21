@@ -22,4 +22,5 @@ export const pdfToolRenderers: ToolRendererMap = {
   'pdf-page-numbering': (props) => <PdfToolsEngine {...props} />,
   'pdf-metadata-viewer': (props) => <PdfToolsEngine {...props} />,
   'pdf-ocr-tool': (props) => <PdfToolsEngine {...props} />,
+  'pdf-signature-verifier': (props) => <PdfToolsEngine {...props} />,
 };

@@ -12,14 +12,13 @@ import { useToast } from '@/lib/hooks/useToast';
 import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy } from 'lucide-react';
 
 type AiTab =
-  | 'commit-message-generator' | 'readme-generator' | 'user-story-generator' | 'sql-query-generator'
+  | 'readme-generator' | 'user-story-generator' | 'sql-query-generator'
   | 'bash-command-generator' | 'excel-formula-generator' | 'meta-description-generator' | 'blog-title-generator'
   | 'email-generator' | 'meeting-notes-summarizer' | 'prompt-generator' | 'prompt-refiner'
   | 'ai-email-writer' | 'ai-resume-builder' | 'ai-cover-letter-generator' | 'ai-action-item-extractor'
   | 'ai-job-description-generator' | 'ai-sop-generator' | 'ai-documentation-generator';
 
 const systemPrompts: Record<AiTab, string> = {
-  'commit-message-generator': 'You are a professional git commit message generator. Generate a clean, conventional commit message based on the user\'s input code changes/details.',
   'readme-generator': 'You are a software documentation assistant. Generate a professional markdown README based on the project title, keywords, and key details provided.',
   'user-story-generator': 'You are an Agile Product Owner. Generate structured agile user stories with Gherkin-style Acceptance Criteria (Given/When/Then) based on the feature description.',
   'sql-query-generator': 'You are an expert database administrator. Translate the user\'s natural language request into a clean SQL query (using MySQL/PostgreSQL best practices).',
@@ -69,12 +68,6 @@ interface TabMetadata {
 }
 
 const tabMetadata: Record<AiTab, TabMetadata> = {
-  'commit-message-generator': {
-    titleLabel: 'Commit Topic',
-    titlePlaceholder: 'e.g. Auth Module Refactor',
-    detailsLabel: 'Code Changes / Diff / Highlights',
-    detailsPlaceholder: 'e.g. Refactored validation callbacks, added error boundaries, improved state loading hooks.',
-  },
   'readme-generator': {
     titleLabel: 'Project Title',
     titlePlaceholder: 'e.g. ToolVines Toolbox',
@@ -185,15 +178,45 @@ const tabMetadata: Record<AiTab, TabMetadata> = {
   },
 };
 
+const TAB_CATEGORIES: Record<AiTab, 'dev' | 'writing' | 'business'> = {
+  'readme-generator': 'dev',
+  'sql-query-generator': 'dev',
+  'bash-command-generator': 'dev',
+  'excel-formula-generator': 'dev',
+  'ai-documentation-generator': 'dev',
+  'meta-description-generator': 'writing',
+  'blog-title-generator': 'writing',
+  'email-generator': 'writing',
+  'ai-email-writer': 'writing',
+  'prompt-generator': 'writing',
+  'prompt-refiner': 'writing',
+  'user-story-generator': 'business',
+  'meeting-notes-summarizer': 'business',
+  'ai-resume-builder': 'business',
+  'ai-cover-letter-generator': 'business',
+  'ai-action-item-extractor': 'business',
+  'ai-job-description-generator': 'business',
+  'ai-sop-generator': 'business',
+};
+
+const CATEGORIES = [
+  { id: 'all', label: 'All AI Tools' },
+  { id: 'dev', label: '💻 Developer' },
+  { id: 'writing', label: '✍️ Writing & SEO' },
+  { id: 'business', label: '💼 Business & PM' },
+];
+
 export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const { success } = useToast();
   const router = useRouter();
   
   const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<AiTab>(() => {
-    if (!tool?.id) return 'commit-message-generator';
+    if (!tool?.id) return 'readme-generator';
     return tool.id as AiTab;
   });
+
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'dev' | 'writing' | 'business'>('all');
 
   const [inputText, setInputText] = useState<string>('');
   const [inputTitle, setInputTitle] = useState<string>('');
@@ -345,9 +368,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
     const getLocalStaticFallback = () => {
       let res = '';
-      if (activeTab === 'commit-message-generator') {
-        res = `feat(auth): optimize login validation callbacks\n\n- Refactor inputs verification logic\n- Clean up error boundaries inside auth callbacks\n- Improve loading state performance`;
-      } else if (activeTab === 'readme-generator') {
+      if (activeTab === 'readme-generator') {
         res = `# ${inputTitle}\n\n${inputText}\n\n## Features\n- Fast clientside processing\n- Premium UI aesthetics\n- Optimized keywords: ${inputKeywords}\n\n## Tech Stack\n- React / Next.js\n- Tailwind CSS`;
       } else if (activeTab === 'user-story-generator') {
         res = `As a registered user,\nI want to log in using the validation module,\nSo that I can access secure dashboard states.\n\nAcceptance Criteria:\n1. Given validation is successful, then route to home page.\n2. Given incorrect parameters, then display error label.`;
@@ -430,11 +451,28 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
+      {/* Category Filter */}
+      <div className="flex flex-wrap gap-1.5 p-1 bg-slate-100/80 rounded-xl border border-slate-200/50 self-start no-print">
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => setSelectedCategory(cat.id as any)}
+            className={`py-1 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              selectedCategory === cat.id
+                ? 'bg-white text-indigo-700 shadow-xs'
+                : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
       {/* Selector Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl no-print">
         {(
           [
-            ['commit-message-generator', '💻 Git Commit'],
             ['readme-generator', '📖 README Gen'],
             ['user-story-generator', '🙋 User Story'],
             ['sql-query-generator', '📊 SQL Query'],
@@ -454,24 +492,26 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
             ['ai-sop-generator', '📚 SOP Template'],
             ['ai-documentation-generator', '📄 Code Doc'],
           ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            onClick={() => {
-              router.push(`/tools/${tab}`);
-              setGeneratedOutput('');
-              setError('');
-              setAtsResult(null);
-            }}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-              activeTab === tab
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+        )
+          .filter(([tab]) => selectedCategory === 'all' || TAB_CATEGORIES[tab] === selectedCategory)
+          .map(([tab, label]) => (
+            <button
+              key={tab}
+              onClick={() => {
+                router.push(`/tools/${tab}`);
+                setGeneratedOutput('');
+                setError('');
+                setAtsResult(null);
+              }}
+              className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
+                activeTab === tab
+                  ? 'bg-white text-indigo-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
       </div>
 
       {/* API Settings Panel */}
@@ -682,6 +722,17 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                 </div>
               </div>
             )}
+            {/* Main execution button located at the bottom of input section */}
+            <div className="pt-4 border-t border-slate-100 flex justify-end no-print">
+              <button
+                disabled={isGenerating}
+                onClick={generateOutput}
+                className="tv-btn-primary w-full sm:w-auto"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {isGenerating ? 'Analyzing...' : activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'Analyze Resume' : 'Generate Draft'}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -812,16 +863,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               )}
             </div>
 
-            <div className="mt-5 flex justify-between items-center border-t border-indigo-100/50 pt-4 no-print">
-              <button
-                disabled={isGenerating}
-                onClick={generateOutput}
-                className="tv-btn-primary"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                {isGenerating ? 'Analyzing...' : activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'Analyze Resume' : 'Generate Draft'}
-              </button>
-              {generatedOutput && activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && (
+            {generatedOutput && activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && (
+              <div className="mt-5 flex justify-end items-center border-t border-indigo-100/50 pt-4 no-print">
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -829,8 +872,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                 >
                   Print / Save PDF
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -49,7 +49,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [quality, setQuality] = useState(90);
   const [outputFormat, setOutputFormat] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
   const [useTargetSize, setUseTargetSize] = useState(true);
-  const [targetKb, setTargetKb] = useState('100');
+  const [targetKb, setTargetKb] = useState('');
   const [sizeNote, setSizeNote] = useState('');
   const [locked, setLocked] = useState(true);
   const [status, setStatus] = useState<UiStatus>(null);

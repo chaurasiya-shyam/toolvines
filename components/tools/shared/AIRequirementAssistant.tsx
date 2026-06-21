@@ -1,9 +1,9 @@
-'use client';
-
 import { ChevronDown, Sparkles, Wand2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
+import { useAiSettings } from '@/hooks/useAiSettings';
+import { callOpenAi } from '@/lib/ai-service';
 
 type Props = {
   onApply: (suggestion: ToolAssistantSuggestion) => void;
@@ -54,14 +54,54 @@ export function AIRequirementAssistant({
   const [prompt, setPrompt] = useState('');
   const [lastSuggestion, setLastSuggestion] = useState<ToolAssistantSuggestion | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const settings = useAiSettings();
 
   const computedHints = useMemo(
     () => hints ?? ['100x120 under 50KB JPG', 'passport photo 300x300 png', 'webp quality 70 1200x800'],
     [hints]
   );
 
-  function applyPrompt() {
-    const suggestion = parsePrompt(prompt);
+  async function applyPrompt() {
+    if (!prompt.trim()) return;
+
+    let suggestion: ToolAssistantSuggestion;
+    if (settings.hasAiSupport) {
+      setLoading(true);
+      try {
+        const responseText = await callOpenAi({
+          apiKey: settings.effectiveApiKey || undefined,
+          model: settings.model,
+          temperature: 0.1,
+          systemPrompt: "You are an AI assistant that parses image processing requirements from user prompts. Extract the following fields as JSON: width (number of pixels or null), height (number of pixels or null), maxKb (file size limit in KB or null), quality (1-100 or null), format (one of: 'jpeg', 'png', 'webp' or null), notes (string or null). Only return a valid JSON object matching this schema. If a field is not specified or cannot be inferred, set it to null.",
+          userPrompt: prompt,
+          tool: 'requirement-parser',
+        });
+
+        let cleanJson = responseText.trim();
+        if (cleanJson.startsWith('```')) {
+          cleanJson = cleanJson.replace(/^```(json)?/, '').replace(/```$/, '').trim();
+        }
+        const data = JSON.parse(cleanJson);
+        suggestion = {
+          width: typeof data.width === 'number' && !isNaN(data.width) ? data.width : undefined,
+          height: typeof data.height === 'number' && !isNaN(data.height) ? data.height : undefined,
+          maxKb: typeof data.maxKb === 'number' && !isNaN(data.maxKb) ? data.maxKb : undefined,
+          quality: typeof data.quality === 'number' && !isNaN(data.quality) ? Math.min(100, Math.max(5, data.quality)) : undefined,
+          format: ['jpeg', 'png', 'webp'].includes(data.format) ? data.format : undefined,
+          notes: typeof data.notes === 'string' ? data.notes : undefined,
+        };
+      } catch (err) {
+        console.error('AI parsing failed, falling back to local parsing:', err);
+        suggestion = parsePrompt(prompt);
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      suggestion = parsePrompt(prompt);
+    }
+
     setLastSuggestion(suggestion);
     onApply(suggestion);
   }
@@ -94,6 +134,7 @@ export function AIRequirementAssistant({
             rows={3}
             className="tv-textarea"
             placeholder={placeholder}
+            disabled={loading}
           />
           <div className="flex flex-wrap gap-2">
             {computedHints.map((hint) => (
@@ -101,7 +142,8 @@ export function AIRequirementAssistant({
                 key={hint}
                 type="button"
                 onClick={() => setPrompt(hint)}
-                className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
+                disabled={loading}
+                className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 disabled:opacity-50"
               >
                 {hint}
               </button>
@@ -109,11 +151,16 @@ export function AIRequirementAssistant({
           </div>
           <button
             type="button"
+            disabled={loading}
             onClick={applyPrompt}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 disabled:opacity-50"
           >
-            <Wand2 className="h-4 w-4" />
-            {ctaLabel}
+            {loading ? (
+              <div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+            ) : (
+              <Wand2 className="h-4 w-4" />
+            )}
+            {loading ? 'Analyzing...' : ctaLabel}
           </button>
         </div>
       ) : null}

@@ -52,14 +52,10 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
       const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
-        setSubmitted(true);
         success('Thank you! Your feedback has been submitted.');
-        setTimeout(() => {
-          setOpen(false);
-          setSubmitted(false);
-          setMessage('');
-          setEmail('');
-        }, 2000);
+        setOpen(false);
+        setMessage('');
+        setEmail('');
       } else {
         const errorMsg = data.error || 'Failed to submit feedback.';
         toastError(errorMsg);

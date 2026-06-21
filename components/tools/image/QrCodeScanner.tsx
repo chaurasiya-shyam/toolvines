@@ -205,22 +205,37 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
   const startCamera = async () => {
     setCameraError('');
     setQrScanResult('');
-    try {
-      const constraints = { video: { facingMode: 'environment' } };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      streamRef.current = stream;
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.setAttribute('playsinline', 'true');
-        videoRef.current.play();
-        setIsScanningCamera(true);
-        animationFrameId.current = requestAnimationFrame(scanCameraFrame);
-      }
-    } catch (err: any) {
-      setCameraError(err.message || 'Camera access denied. Please allow permissions in settings.');
-      toastError('Could not initialize camera stream.');
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Camera access is not supported on this browser or connection.');
+      toastError('Camera access not supported.');
+      return;
     }
+
+    setIsScanningCamera(true);
+
+    setTimeout(async () => {
+      try {
+        const constraints = { video: { facingMode: 'environment' } };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        streamRef.current = stream;
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.setAttribute('playsinline', 'true');
+          videoRef.current.play();
+          animationFrameId.current = requestAnimationFrame(scanCameraFrame);
+        } else {
+          stream.getTracks().forEach((track) => track.stop());
+          setIsScanningCamera(false);
+          setCameraError('Video element initialization failed.');
+        }
+      } catch (err: any) {
+        setIsScanningCamera(false);
+        setCameraError(err.message || 'Camera access denied. Please allow permissions in settings.');
+        toastError('Could not initialize camera stream.');
+      }
+    }, 50);
   };
 
   const stopCamera = () => {
@@ -339,8 +354,11 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
             <button
               type="button"
               onClick={() => {
-                handleClearWorkspace();
+                setImageFile(null);
+                setImageSrc('');
+                setQrScanResult('');
                 setScanMode('camera');
+                startCamera();
               }}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 scanMode === 'camera'

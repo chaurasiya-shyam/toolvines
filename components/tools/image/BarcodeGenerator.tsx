@@ -55,30 +55,37 @@ const CODE39_DICT: Record<string, string> = {
   '$': '100100100101', '/': '100100101001', '+': '100101001001', '%': '101001001001'
 };
 
-function renderBinaryBarcodeSvg(binary: string, code: string, showText = true, height = 80): string {
+function renderBinaryBarcodeSvg(binary: string, code: string, showText = true, height = 80, topLabel = ''): string {
   const moduleWidth = 2;
   const padding = 20;
   const totalWidth = binary.length * moduleWidth + padding * 2;
   const rects: string[] = [];
+  const startY = topLabel ? 30 : 10;
 
   for (let i = 0; i < binary.length; i++) {
     if (binary[i] === '1') {
       const x = padding + i * moduleWidth;
-      rects.push(`<rect x="${x}" y="10" width="${moduleWidth}" height="${height}" fill="#111827"/>`);
+      rects.push(`<rect x="${x}" y="${startY}" width="${moduleWidth}" height="${height}" fill="#111827"/>`);
     }
+  }
+
+  let topLabelElement = '';
+  if (topLabel) {
+    const textX = totalWidth / 2;
+    topLabelElement = `<text x="${textX}" y="20" font-family="sans-serif" font-size="11" font-weight="bold" fill="#4B5563" text-anchor="middle">${topLabel}</text>`;
   }
 
   let textElement = '';
   if (showText) {
     const textX = totalWidth / 2;
-    textElement = `<text x="${textX}" y="${height + 25}" font-family="monospace" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="3">${code}</text>`;
+    textElement = `<text x="${textX}" y="${startY + height + 15}" font-family="monospace" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="3">${code}</text>`;
   }
 
-  const svgHeight = height + (showText ? 35 : 20);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${svgHeight}" width="${totalWidth}" height="${svgHeight}">${rects.join('')}${textElement}</svg>`;
+  const svgHeight = height + (showText ? 25 : 10) + (topLabel ? 35 : 15);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${svgHeight}" width="${totalWidth}" height="${svgHeight}">${topLabelElement}${rects.join('')}${textElement}</svg>`;
 }
 
-function buildCode128Svg(text: string, showText = true, height = 80): string | null {
+function buildCode128Svg(text: string, showText = true, height = 80, topLabel = ''): string | null {
   try {
     const codes: number[] = [104];
     let checksum = 104;
@@ -118,28 +125,34 @@ function buildCode128Svg(text: string, showText = true, height = 80): string | n
     const totalWidth = bars.reduce((sum, b) => sum + b.width * moduleWidth, 0) + 40;
     let x = 20;
     const rects: string[] = [];
+    const startY = topLabel ? 30 : 10;
 
     for (const bar of bars) {
       const w = bar.width * moduleWidth;
       if (bar.isBar) {
-        rects.push(`<rect x="${x}" y="10" width="${w}" height="${height}" fill="#111827"/>`);
+        rects.push(`<rect x="${x}" y="${startY}" width="${w}" height="${height}" fill="#111827"/>`);
       }
       x += w;
     }
 
-    let textElement = '';
-    if (showText) {
-      textElement = `<text x="${totalWidth / 2}" y="${height + 25}" font-family="monospace" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="3">${text}</text>`;
+    let topLabelElement = '';
+    if (topLabel) {
+      topLabelElement = `<text x="${totalWidth / 2}" y="20" font-family="sans-serif" font-size="11" font-weight="bold" fill="#4B5563" text-anchor="middle">${topLabel}</text>`;
     }
 
-    const svgHeight = height + (showText ? 35 : 20);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${svgHeight}" width="${totalWidth}" height="${svgHeight}">${rects.join('')}${textElement}</svg>`;
+    let textElement = '';
+    if (showText) {
+      textElement = `<text x="${totalWidth / 2}" y="${startY + height + 15}" font-family="monospace" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="3">${text}</text>`;
+    }
+
+    const svgHeight = height + (showText ? 25 : 10) + (topLabel ? 35 : 15);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${svgHeight}" width="${totalWidth}" height="${svgHeight}">${topLabelElement}${rects.join('')}${textElement}</svg>`;
   } catch {
     return null;
   }
 }
 
-function buildCode39Svg(text: string, showText = true, height = 80): string | null {
+function buildCode39Svg(text: string, showText = true, height = 80, topLabel = ''): string | null {
   const upper = text.toUpperCase();
   if (!upper) return null;
   const formatted = `*${upper}*`;
@@ -152,10 +165,10 @@ function buildCode39Svg(text: string, showText = true, height = 80): string | nu
     binary += pattern + '0';
   }
 
-  return renderBinaryBarcodeSvg(binary, upper, showText, height);
+  return renderBinaryBarcodeSvg(binary, upper, showText, height, topLabel);
 }
 
-function buildEan13Svg(text: string, showText = true, height = 80): string | null {
+function buildEan13Svg(text: string, showText = true, height = 80, topLabel = ''): string | null {
   const clean = text.replace(/[^0-9]/g, '');
   if (clean.length < 12) return null;
   const digits = clean.slice(0, 12).split('').map(Number);
@@ -195,10 +208,10 @@ function buildEan13Svg(text: string, showText = true, height = 80): string | nul
   }
   binary += '101';
 
-  return renderBinaryBarcodeSvg(binary, code, showText, height);
+  return renderBinaryBarcodeSvg(binary, code, showText, height, topLabel);
 }
 
-function buildUpcaSvg(text: string, showText = true, height = 80): string | null {
+function buildUpcaSvg(text: string, showText = true, height = 80, topLabel = ''): string | null {
   const clean = text.replace(/[^0-9]/g, '');
   if (clean.length < 11) return null;
   const digits = clean.slice(0, 11).split('').map(Number);
@@ -224,10 +237,10 @@ function buildUpcaSvg(text: string, showText = true, height = 80): string | null
   }
   binary += '101';
 
-  return renderBinaryBarcodeSvg(binary, code, showText, height);
+  return renderBinaryBarcodeSvg(binary, code, showText, height, topLabel);
 }
 
-function buildUpceSvg(text: string, showText = true, height = 80): string | null {
+function buildUpceSvg(text: string, showText = true, height = 80, topLabel = ''): string | null {
   const clean = text.replace(/[^0-9]/g, '');
   if (clean.length < 6) return null;
   const code = clean.slice(0, 6);
@@ -244,7 +257,7 @@ function buildUpceSvg(text: string, showText = true, height = 80): string | null
   }
   binary += '010101'; // Stop pattern
 
-  return renderBinaryBarcodeSvg(binary, code, showText, height);
+  return renderBinaryBarcodeSvg(binary, code, showText, height, topLabel);
 }
 
 export default function BarcodeGenerator({ tool }: ToolRendererProps) {
@@ -252,6 +265,7 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
 
   const [barcodeType, setBarcodeType] = useState<BarcodeType>('code128');
   const [inputText, setInputText] = useState<string>('TOOLVINES-1234');
+  const [topLabel, setTopLabel] = useState<string>('');
   const [showText, setShowText] = useState<boolean>(true);
   const [barHeight, setBarHeight] = useState<number>(80);
 
@@ -312,18 +326,18 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
     if (validationError) return null;
     switch (barcodeType) {
       case 'code39':
-        return buildCode39Svg(inputText, showText, barHeight);
+        return buildCode39Svg(inputText, showText, barHeight, topLabel);
       case 'ean13':
-        return buildEan13Svg(inputText, showText, barHeight);
+        return buildEan13Svg(inputText, showText, barHeight, topLabel);
       case 'upca':
-        return buildUpcaSvg(inputText, showText, barHeight);
+        return buildUpcaSvg(inputText, showText, barHeight, topLabel);
       case 'upce':
-        return buildUpceSvg(inputText, showText, barHeight);
+        return buildUpceSvg(inputText, showText, barHeight, topLabel);
       case 'code128':
       default:
-        return buildCode128Svg(inputText, showText, barHeight);
+        return buildCode128Svg(inputText, showText, barHeight, topLabel);
     }
-  }, [inputText, barcodeType, showText, barHeight, validationError]);
+  }, [inputText, barcodeType, showText, barHeight, topLabel, validationError]);
 
   // Save as PNG
   const handleExportPng = () => {
@@ -494,6 +508,19 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
             {validationError && (
               <p id="barcode-validation-error" role="alert" className="mt-1 text-xs text-rose-600 font-medium">{validationError}</p>
             )}
+          </div>
+
+          {/* Top Tag / Label */}
+          <div>
+            <label className="tv-label" htmlFor="barcode-top-label-input">Top Label / Tag (Optional)</label>
+            <input
+              id="barcode-top-label-input"
+              type="text"
+              value={topLabel}
+              onChange={(e) => setTopLabel(e.target.value)}
+              className="tv-input mt-1"
+              placeholder="e.g. PROPERTY OF COMPANY"
+            />
           </div>
 
           {/* Sizing customizations */}
