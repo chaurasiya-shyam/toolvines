@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { callOpenAi } from '@/lib/ai-service';
@@ -60,8 +61,135 @@ const PROMPT_TEMPLATES = [
   },
 ];
 
+interface TabMetadata {
+  titleLabel: string;
+  titlePlaceholder: string;
+  detailsLabel: string;
+  detailsPlaceholder: string;
+}
+
+const tabMetadata: Record<AiTab, TabMetadata> = {
+  'commit-message-generator': {
+    titleLabel: 'Commit Topic',
+    titlePlaceholder: 'e.g. Auth Module Refactor',
+    detailsLabel: 'Code Changes / Diff / Highlights',
+    detailsPlaceholder: 'e.g. Refactored validation callbacks, added error boundaries, improved state loading hooks.',
+  },
+  'readme-generator': {
+    titleLabel: 'Project Title',
+    titlePlaceholder: 'e.g. ToolVines Toolbox',
+    detailsLabel: 'Project Description & Features',
+    detailsPlaceholder: 'e.g. A fast developer utility toolbox featuring SEO audits, unit testing bridges, and image compression tools.',
+  },
+  'user-story-generator': {
+    titleLabel: 'Feature Title',
+    titlePlaceholder: 'e.g. User Profile Edit Page',
+    detailsLabel: 'Feature Description & Goal',
+    detailsPlaceholder: 'e.g. Users should be able to update their profile picture, display name, and bio. Changes must save immediately.',
+  },
+  'sql-query-generator': {
+    titleLabel: 'Database Topic',
+    titlePlaceholder: 'e.g. Active Users Retrieval',
+    detailsLabel: 'Query Description',
+    detailsPlaceholder: 'e.g. Find all users who registered in the last 30 days and have made at least 3 successful payments, ordered by spending.',
+  },
+  'bash-command-generator': {
+    titleLabel: 'Script Topic',
+    titlePlaceholder: 'e.g. Log Cleanup Automation',
+    detailsLabel: 'Shell Task Description',
+    detailsPlaceholder: 'e.g. Find and delete all log files older than 7 days in the logs directory recursively, then restart the pm2 process.',
+  },
+  'excel-formula-generator': {
+    titleLabel: 'Spreadsheet Task',
+    titlePlaceholder: 'e.g. Overdue Invoices Check',
+    detailsLabel: 'Formula Objective Description',
+    detailsPlaceholder: 'e.g. If column A status is "Pending" and column B due date is in the past, return "Overdue", else return "Pending Review".',
+  },
+  'meta-description-generator': {
+    titleLabel: 'Page Subject',
+    titlePlaceholder: 'e.g. Ev Charging Cost Calculator Page',
+    detailsLabel: 'Target Content & Focus Keywords',
+    detailsPlaceholder: 'e.g. Learn how to calculate electric vehicle charging costs online. Keywords: EV charging, fuel costs, electricity bill.',
+  },
+  'blog-title-generator': {
+    titleLabel: 'Blog Niche',
+    titlePlaceholder: 'e.g. Next.js performance tips',
+    detailsLabel: 'Article Concept & Core Keywords',
+    detailsPlaceholder: 'e.g. 10 tips to optimize Next.js rendering speed, SSR caching, and image resizing. Keywords: speed, lighthouse, web-vitals.',
+  },
+  'email-generator': {
+    titleLabel: 'Email Subject',
+    titlePlaceholder: 'e.g. Project Delivery Update',
+    detailsLabel: 'Key Points / Call to Action',
+    detailsPlaceholder: 'e.g. Let the client know that Sprint 4 is complete. Request a review meeting on Tuesday morning at 10 AM.',
+  },
+  'ai-email-writer': {
+    titleLabel: 'Email Topic',
+    titlePlaceholder: 'e.g. Follow-up after interview',
+    detailsLabel: 'Key Details & Tone Notes',
+    detailsPlaceholder: 'e.g. Thank the hiring manager for their time. Reiterate interest in the senior frontend engineer position.',
+  },
+  'meeting-notes-summarizer': {
+    titleLabel: 'Meeting Topic',
+    titlePlaceholder: 'e.g. Q3 Roadmap Review',
+    detailsLabel: 'Raw Meeting Transcript',
+    detailsPlaceholder: 'e.g. John: We need to ship the SEO crawler by next Friday. Sarah: I will finish the metadata schemas by Wednesday...',
+  },
+  'prompt-generator': {
+    titleLabel: 'Prompt Goal',
+    titlePlaceholder: 'e.g. Code Review Assistant',
+    detailsLabel: 'Requirements & Expected Behavior',
+    detailsPlaceholder: 'e.g. Create a prompt for an AI to act as a senior code reviewer. It should focus on performance, memory leaks, and readability.',
+  },
+  'prompt-refiner': {
+    titleLabel: 'Original Prompt',
+    titlePlaceholder: 'e.g. write a nodejs server',
+    detailsLabel: 'Raw Prompt to Optimize',
+    detailsPlaceholder: 'e.g. Write a nodejs server that reads a file and serves it on port 3000. Make it fast and handle errors.',
+  },
+  'ai-resume-builder': {
+    titleLabel: 'Job Title / Target Role',
+    titlePlaceholder: 'e.g. Senior React Developer',
+    detailsLabel: 'Raw Experience / Accomplishments',
+    detailsPlaceholder: 'e.g. Led a team of 4 to migrate the legacy portal to Next.js. Sped up page loading and improved SEO.',
+  },
+  'ai-cover-letter-generator': {
+    titleLabel: 'Target Job Title',
+    titlePlaceholder: 'e.g. Lead Software Engineer',
+    detailsLabel: 'Candidate Experience & Skills Highlights',
+    detailsPlaceholder: 'e.g. 8 years experience in React/Node. Designed architecture for high-traffic SaaS systems.',
+  },
+  'ai-action-item-extractor': {
+    titleLabel: 'Meeting/Conversation Title',
+    titlePlaceholder: 'e.g. Sync Call June 21',
+    detailsLabel: 'Transcript or Notes Text',
+    detailsPlaceholder: 'e.g. Dev agreed to fix the signup bug by Monday. QA lead will write regression tests. PM will update board EOD.',
+  },
+  'ai-job-description-generator': {
+    titleLabel: 'Job Role / Title',
+    titlePlaceholder: 'e.g. Senior UX/UI Designer',
+    detailsLabel: 'Key Responsibilities & Skills',
+    detailsPlaceholder: 'e.g. 5+ years experience, Figma proficiency, component library design, collaboration with frontend teams.',
+  },
+  'ai-sop-generator': {
+    titleLabel: 'Procedure Goal',
+    titlePlaceholder: 'e.g. Evaporative cooling checklist',
+    detailsLabel: 'Process Steps & Rules',
+    detailsPlaceholder: 'e.g. Inspect filters for dust, clean the reservoir tank, verify water pump voltage, test fan speed settings.',
+  },
+  'ai-documentation-generator': {
+    titleLabel: 'Function/Module Name',
+    titlePlaceholder: 'e.g. calculateInterestRates',
+    detailsLabel: 'Source Code Snippet',
+    detailsPlaceholder: 'e.g. function calc(p, r, t) { return p * Math.pow(1 + r, t); }',
+  },
+};
+
 export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const { success } = useToast();
+  const router = useRouter();
+  
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<AiTab>(() => {
     if (!tool?.id) return 'commit-message-generator';
     return tool.id as AiTab;
@@ -84,7 +212,27 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [jobDescription, setJobDescription] = useState<string>('');
   const [atsResult, setAtsResult] = useState<{ score: number; matched: string[]; missing: string[] } | null>(null);
 
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    setActiveTab(tool.id as AiTab);
+    setInputText('');
+    setInputTitle('');
+    setInputKeywords('');
+    setGeneratedOutput('');
+    setError('');
+    setAtsResult(null);
+  }
+
   const settings = useAiSettings();
+
+  const meta = useMemo(() => {
+    return tabMetadata[activeTab] || {
+      titleLabel: 'Topic / Title',
+      titlePlaceholder: 'e.g. Auth Module Refresh',
+      detailsLabel: 'Key Details / Source Code / Objectives',
+      detailsPlaceholder: 'e.g. Refactored login module, optimized validation callbacks. Added clean error boundary wrapper.'
+    };
+  }, [activeTab]);
 
   // Local ATS scoring fallback algorithm
   const localAtsAnalyze = (resume: string, jobDesc: string) => {
@@ -135,14 +283,15 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
       if (settings.hasAiSupport) {
         try {
-          const sysPrompt = `You are a professional ATS resume optimizer. Compare the resume text against the job description requirements. Highlight the exact match score as ${localResult.score}%, present a checklist of matched skills, a checklist of missing keywords, and draft 3 actionable improvements.`;
-          const usrPrompt = `Resume Content:\n${inputText}\n\nJob Description:\n${jobDescription}`;
+          const sysPrompt = `ATS optimizer. Match resume to job description. Show match score (${localResult.score}%), matched skills list, missing keywords list, and 3 improvements.`;
+          const usrPrompt = `Resume:\n${inputText}\n\nJob:\n${jobDescription}`;
           const result = await callOpenAi({
             apiKey: settings.effectiveApiKey || undefined,
             model: settings.model,
             temperature: settings.temperature,
             systemPrompt: sysPrompt,
             userPrompt: usrPrompt,
+            tool: 'ai-resume-builder',
           });
           setGeneratedOutput(result);
           setAtsResult(localResult);
@@ -184,30 +333,83 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
     // Default variable validation
     if (!inputTitle.trim()) {
-      setError('Topic / Title required: Please enter a subject or title (e.g., "Auth Module Refresh") to guide the AI generation.');
+      setError(`${meta.titleLabel} required: Please enter a subject or title to guide the AI generation.`);
       return;
     }
     if (!inputText.trim()) {
-      setError('Key Details required: Please enter some context, code, or requirements (e.g., "Refactored login module") so the AI has information to draft from.');
+      setError(`${meta.detailsLabel} required: Please enter details or requirements so the AI has information to draft from.`);
       return;
     }
 
     setIsGenerating(true);
 
+    const getLocalStaticFallback = () => {
+      let res = '';
+      if (activeTab === 'commit-message-generator') {
+        res = `feat(auth): optimize login validation callbacks\n\n- Refactor inputs verification logic\n- Clean up error boundaries inside auth callbacks\n- Improve loading state performance`;
+      } else if (activeTab === 'readme-generator') {
+        res = `# ${inputTitle}\n\n${inputText}\n\n## Features\n- Fast clientside processing\n- Premium UI aesthetics\n- Optimized keywords: ${inputKeywords}\n\n## Tech Stack\n- React / Next.js\n- Tailwind CSS`;
+      } else if (activeTab === 'user-story-generator') {
+        res = `As a registered user,\nI want to log in using the validation module,\nSo that I can access secure dashboard states.\n\nAcceptance Criteria:\n1. Given validation is successful, then route to home page.\n2. Given incorrect parameters, then display error label.`;
+      } else if (activeTab === 'sql-query-generator') {
+        res = `SELECT * FROM users\nWHERE status = 'active'\n  AND validation_date >= NOW() - INTERVAL '30 days'\nORDER BY created_at DESC;`;
+      } else if (activeTab === 'bash-command-generator') {
+        res = `#!/bin/bash\n# Automation command for: ${inputText}\necho "Initializing deployment tasks..."\nfind . -name "*.log" -type f -delete\nnpm run build`;
+      } else if (activeTab === 'excel-formula-generator') {
+        res = `=IFERROR(VLOOKUP(A2, B2:D100, 3, FALSE), "No Records Match")`;
+      } else if (activeTab === 'meta-description-generator') {
+        res = `Discover the optimized ${inputTitle} tool. Learn how to parse ${inputKeywords} easily in your browser with zero latency. Try it now!`;
+      } else if (activeTab === 'blog-title-generator') {
+        res = `1. 10 Mistakes to Avoid When Working With ${inputTitle}\n2. The Ultimate Guide to Formatting ${inputKeywords} Effectively\n3. Boost Productivity: How ${inputTitle} Saves Hours of Coding`;
+      } else if (activeTab === 'email-generator' || activeTab === 'ai-email-writer') {
+        res = `Subject: Quick updates on: ${inputTitle}\n\nHi Team,\n\nHope this is helpful. I wanted to share some details on: ${inputText}.\n\nKeywords checked: ${inputKeywords}.\n\nBest regards,\n[Your Name]`;
+      } else if (activeTab === 'meeting-notes-summarizer') {
+        res = `## Meeting Summary: ${inputTitle}\n\n- **Objective**: Discuss optimization of validation callbacks.\n- **Decisions**: Implement client-side rule validation.\n- **Action Items**:\n  - Clean up formatting bugs (Owner: Dev, Due: EOD)`;
+      } else if (activeTab === 'prompt-generator') {
+        res = `Act as an expert software architect. Draft a clean code structure for the following requirements:\nTopic: ${inputText}\nConstraints:\n- Strictly run client-side\n- Do not use third party library dependencies\n- Format output as clean code blocks`;
+      } else if (activeTab === 'prompt-refiner') {
+        res = `Role: Senior Developer\nInstructions: Refactor the following script for improved clarity and runtime efficiency:\nInput Code:\n${inputText}\nTarget Guidelines:\n- Keep complexity minimal\n- Avoid code redundancy`;
+      } else if (activeTab === 'ai-resume-builder') {
+        res = `- Refactored the core login module for ${inputTitle}, boosting validation speeds by 25%.\n- Authored 20+ automated unit test files ensuring full test coverage code bounds.\n- Consolidated 11 frontend React engines, optimizing client footprint.`;
+      } else if (activeTab === 'ai-cover-letter-generator') {
+        res = `Dear Hiring Manager,\n\nI am writing to apply for the Engineer position. I was excited to learn about your goals in ${inputTitle}. My background in optimizing ${inputKeywords} matches the qualifications you are looking for.\n\nThank you for your time.`;
+      } else if (activeTab === 'ai-action-item-extractor') {
+        res = `| Task Description | Assigned Owner | Priority | Target Timeline |\n| --- | --- | --- | --- |\n| Optimize validation callbacks | Dev Team | High | Next Sprint |\n| Write unit tests for calculators | QA Lead | Medium | EOD |`;
+      } else if (activeTab === 'ai-job-description-generator') {
+        res = `## Role: Senior Frontend Engineer (${inputTitle})\n\n### Responsibilities\n- Design and implement consolidated React UI engines\n- Refactor legacy code matching specifications: ${inputText}\n- Coordinate SEO metadata updates`;
+      } else if (activeTab === 'ai-sop-generator') {
+        res = `# Standard Operating Procedure: ${inputTitle}\n\n## 1. Objective\nOutline rules to safely execute validation checks.\n\n## 2. Steps\n1. Receive inputs payload.\n2. Trigger local sanitization checks.\n3. Log outputs coordinates.`;
+      } else if (activeTab === 'ai-documentation-generator') {
+        res = `/**\n * @function validateInputs\n * @description Analyzes input parameters for validation compliance.\n * @param {string} payload - Raw input text coordinates.\n * @returns {boolean} True if syntax complies with rules.\n */`;
+      } else {
+        res = `Processed AI template output for ${activeTab}.`;
+      }
+ 
+      // Apply length simulation shifts
+      if (lengthLimit === 'short') {
+        res = res.split('\n').slice(0, 3).join('\n') + '\n... [Truncated for Short Length Limit]';
+      } else if (lengthLimit === 'long') {
+        res = res + `\n\n### Additional Detailed Guidelines\n- Verified styling compatibility under modern grid flex containers.\n- Protected edge variables with null safety parameters.`;
+      }
+      return res;
+    };
+ 
     if (settings.hasAiSupport) {
       try {
-        const sysPrompt = `${systemPrompts[activeTab]} Ensure the output maintains a ${tone} tone. Keep the output length target at ${lengthLimit}.`;
-        const usrPrompt = `Project/Topic Title: ${inputTitle}\nKeywords: ${inputKeywords}\nDetails/Objectives:\n${inputText}`;
+        const sysPrompt = `${systemPrompts[activeTab]} Tone: ${tone}. Length: ${lengthLimit}.`;
+        const usrPrompt = `Title: ${inputTitle}\nKeywords: ${inputKeywords}\nTone: ${tone}\nLength: ${lengthLimit}\nInput:\n${inputText}`;
         const result = await callOpenAi({
           apiKey: settings.effectiveApiKey || undefined,
           model: settings.model,
           temperature: settings.temperature,
           systemPrompt: sysPrompt,
           userPrompt: usrPrompt,
+          tool: activeTab,
         });
         setGeneratedOutput(result);
       } catch (err: any) {
-        setError(err?.message || 'AI generation failed. Please check your API key or network connection.');
+        setGeneratedOutput(getLocalStaticFallback());
+        setError(`AI generation failed (${err?.message || 'network connection'}). Displaying local static template fallback.`);
       } finally {
         setIsGenerating(false);
       }
@@ -215,56 +417,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       // Offline fallback mock
       setTimeout(() => {
         setIsGenerating(false);
-
-        let res = '';
-        if (activeTab === 'commit-message-generator') {
-          res = `feat(auth): optimize login validation callbacks\n\n- Refactor inputs verification logic\n- Clean up error boundaries inside auth callbacks\n- Improve loading state performance`;
-        } else if (activeTab === 'readme-generator') {
-          res = `# ${inputTitle}\n\n${inputText}\n\n## Features\n- Fast clientside processing\n- Premium UI aesthetics\n- Optimized keywords: ${inputKeywords}\n\n## Tech Stack\n- React / Next.js\n- Tailwind CSS`;
-        } else if (activeTab === 'user-story-generator') {
-          res = `As a registered user,\nI want to log in using the validation module,\nSo that I can access secure dashboard states.\n\nAcceptance Criteria:\n1. Given validation is successful, then route to home page.\n2. Given incorrect parameters, then display error label.`;
-        } else if (activeTab === 'sql-query-generator') {
-          res = `SELECT * FROM users\nWHERE status = 'active'\n  AND validation_date >= NOW() - INTERVAL '30 days'\nORDER BY created_at DESC;`;
-        } else if (activeTab === 'bash-command-generator') {
-          res = `#!/bin/bash\n# Automation command for: ${inputText}\necho "Initializing deployment tasks..."\nfind . -name "*.log" -type f -delete\nnpm run build`;
-        } else if (activeTab === 'excel-formula-generator') {
-          res = `=IFERROR(VLOOKUP(A2, B2:D100, 3, FALSE), "No Records Match")`;
-        } else if (activeTab === 'meta-description-generator') {
-          res = `Discover the optimized ${inputTitle} tool. Learn how to parse ${inputKeywords} easily in your browser with zero latency. Try it now!`;
-        } else if (activeTab === 'blog-title-generator') {
-          res = `1. 10 Mistakes to Avoid When Working With ${inputTitle}\n2. The Ultimate Guide to Formatting ${inputKeywords} Effectively\n3. Boost Productivity: How ${inputTitle} Saves Hours of Coding`;
-        } else if (activeTab === 'email-generator' || activeTab === 'ai-email-writer') {
-          res = `Subject: Quick updates on: ${inputTitle}\n\nHi Team,\n\nHope this is helpful. I wanted to share some details on: ${inputText}.\n\nKeywords checked: ${inputKeywords}.\n\nBest regards,\n[Your Name]`;
-        } else if (activeTab === 'meeting-notes-summarizer') {
-          res = `## Meeting Summary: ${inputTitle}\n\n- **Objective**: Discuss optimization of validation callbacks.\n- **Decisions**: Implement client-side rule validation.\n- **Action Items**:\n  - Clean up formatting bugs (Owner: Dev, Due: EOD)`;
-        } else if (activeTab === 'prompt-generator') {
-          res = `Act as an expert software architect. Draft a clean code structure for the following requirements:\nTopic: ${inputText}\nConstraints:\n- Strictly run client-side\n- Do not use third party library dependencies\n- Format output as clean code blocks`;
-        } else if (activeTab === 'prompt-refiner') {
-          res = `Role: Senior Developer\nInstructions: Refactor the following script for improved clarity and runtime efficiency:\nInput Code:\n${inputText}\nTarget Guidelines:\n- Keep complexity minimal\n- Avoid code redundancy`;
-        } else if (activeTab === 'ai-resume-builder') {
-          res = `- Refactored the core login module for ${inputTitle}, boosting validation speeds by 25%.\n- Authored 20+ automated unit test files ensuring full test coverage code bounds.\n- Consolidated 11 frontend React engines, optimizing client footprint.`;
-        } else if (activeTab === 'ai-cover-letter-generator') {
-          res = `Dear Hiring Manager,\n\nI am writing to apply for the Engineer position. I was excited to learn about your goals in ${inputTitle}. My background in optimizing ${inputKeywords} matches the qualifications you are looking for.\n\nThank you for your time.`;
-        } else if (activeTab === 'ai-action-item-extractor') {
-          res = `| Task Description | Assigned Owner | Priority | Target Timeline |\n| --- | --- | --- | --- |\n| Optimize validation callbacks | Dev Team | High | Next Sprint |\n| Write unit tests for calculators | QA Lead | Medium | EOD |`;
-        } else if (activeTab === 'ai-job-description-generator') {
-          res = `## Role: Senior Frontend Engineer (${inputTitle})\n\n### Responsibilities\n- Design and implement consolidated React UI engines\n- Refactor legacy code matching specifications: ${inputText}\n- Coordinate SEO metadata updates`;
-        } else if (activeTab === 'ai-sop-generator') {
-          res = `# Standard Operating Procedure: ${inputTitle}\n\n## 1. Objective\nOutline rules to safely execute validation checks.\n\n## 2. Steps\n1. Receive inputs payload.\n2. Trigger local sanitization checks.\n3. Log outputs coordinates.`;
-        } else if (activeTab === 'ai-documentation-generator') {
-          res = `/**\n * @function validateInputs\n * @description Analyzes input parameters for validation compliance.\n * @param {string} payload - Raw input text coordinates.\n * @returns {boolean} True if syntax complies with rules.\n */`;
-        } else {
-          res = `Processed AI template output for ${activeTab}.`;
-        }
-
-        // Apply length simulation shifts
-        if (lengthLimit === 'short') {
-          res = res.split('\n').slice(0, 3).join('\n') + '\n... [Truncated for Short Length Limit]';
-        } else if (lengthLimit === 'long') {
-          res = res + `\n\n### Additional Detailed Guidelines\n- Verified styling compatibility under modern grid flex containers.\n- Protected edge variables with null safety parameters.`;
-        }
-
-        setGeneratedOutput(res);
+        setGeneratedOutput(getLocalStaticFallback());
       }, 1000);
     }
   };
@@ -305,7 +458,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           <button
             key={tab}
             onClick={() => {
-              setActiveTab(tab);
+              router.push(`/tools/${tab}`);
               setGeneratedOutput('');
               setError('');
               setAtsResult(null);
@@ -393,14 +546,14 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               <>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="tv-label" htmlFor="project-title-input">Topic / Title</label>
+                    <label className="tv-label" htmlFor="project-title-input">{meta.titleLabel}</label>
                     <input
                       id="project-title-input"
                       type="text"
                       value={inputTitle}
                       onChange={(e) => setInputTitle(e.target.value)}
                       className="tv-input mt-1"
-                      placeholder="e.g. Auth Module Refresh"
+                      placeholder={meta.titlePlaceholder}
                       disabled={isGenerating}
                     />
                   </div>
@@ -419,14 +572,14 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                 </div>
 
                 <div>
-                  <label className="tv-label" htmlFor="project-details-input">Key Details / Source Code / Objectives</label>
+                  <label className="tv-label" htmlFor="project-details-input">{meta.detailsLabel}</label>
                   <textarea
                     id="project-details-input"
                     rows={6}
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     className="tv-textarea mt-1 font-mono text-xs"
-                    placeholder="e.g. Refactored login module, optimized validation callbacks. Added clean error boundary wrapper."
+                    placeholder={meta.detailsPlaceholder}
                     disabled={isGenerating}
                   />
                   <div className="mt-1 flex items-center justify-between">

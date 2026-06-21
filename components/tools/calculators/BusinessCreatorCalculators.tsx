@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
@@ -15,7 +16,19 @@ type BusinessTab =
   | 'saas'
   | 'valuation';
 
+const TAB_ROUTES: Record<BusinessTab, string> = {
+  youtube: 'youtube-money-calculator',
+  electricity: 'electricity-bill-calculator',
+  solar: 'solar-roi-calculator',
+  fuel: 'fuel-cost-calculator',
+  runway: 'startup-runway-calculator',
+  'cac-ltv': 'cac-ltv-calculator',
+  saas: 'saas-pricing-calculator',
+  valuation: 'business-valuation-calculator',
+};
+
 export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<BusinessTab>(() => {
     if (!tool?.id) return 'youtube';
     if (tool.id === 'youtube-money-calculator') return 'youtube';
@@ -28,6 +41,18 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
     if (tool.id === 'business-valuation-calculator') return 'valuation';
     return 'youtube';
   });
+
+  const router = useRouter();
+
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    const foundTab = Object.keys(TAB_ROUTES).find(
+      (key) => TAB_ROUTES[key as BusinessTab] === tool.id
+    ) as BusinessTab | undefined;
+    if (foundTab) {
+      setActiveTab(foundTab);
+    }
+  }
 
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
@@ -247,7 +272,9 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
         ).map(([tab, label]) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => {
+              router.push('/tools/' + TAB_ROUTES[tab]);
+            }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'

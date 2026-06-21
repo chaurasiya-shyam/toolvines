@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
@@ -13,10 +14,18 @@ type PropTab =
   | 'steel-weight-calculator' | 'excavation-calculator' | 'plaster-calculator' | 'aggregate-calculator';
 
 export default function PropertyConstructionCalculators({ tool }: ToolRendererProps) {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<PropTab>(() => {
     if (!tool?.id) return 'home-loan-emi-calculator';
     return tool.id as PropTab;
   });
+
+  const router = useRouter();
+
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    setActiveTab(tool.id as PropTab);
+  }
 
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
@@ -159,7 +168,9 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
         ).map(([tab, label]) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => {
+              router.push('/tools/' + tab);
+            }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'

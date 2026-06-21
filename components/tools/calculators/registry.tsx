@@ -31,7 +31,7 @@ export const calculatorToolRenderers: ToolRendererMap = {
   // Hub B: Education & Grade Engine
   'gpa-calculator': (props) => <EducationCalculators {...props} />,
   'cgpa-calculator': (props) => <EducationCalculators {...props} />,
-  'percentage-calculator': () => <PercentageCalculator />,
+  'percentage-calculator': (props) => <EducationCalculators {...props} />,
   'grade-calculator': (props) => <EducationCalculators {...props} />,
   'attendance-calculator': (props) => <EducationCalculators {...props} />,
 

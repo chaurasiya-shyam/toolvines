@@ -1,9 +1,14 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { callOpenAi } from '@/lib/ai-service';
+import { useAiSettings } from '@/hooks/useAiSettings';
+import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
+import { Sparkles } from 'lucide-react';
 
 type EcommerceCreatorTab =
   | 'amazon-fee-calculator' | 'flipkart-fee-calculator' | 'shopify-profit-calculator' | 'product-margin-calculator'
@@ -15,12 +20,124 @@ type EcommerceCreatorTab =
   | 'invoice-generator' | 'quote-generator';
 
 export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps) {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<EcommerceCreatorTab>(() => {
     if (!tool?.id) return 'amazon-fee-calculator';
     return tool.id as EcommerceCreatorTab;
   });
 
+  const router = useRouter();
+
   const [currencySymbol, setCurrencySymbol] = useState('₹');
+  const [nicheTopic, setNicheTopic] = useState<string>('tech reviews');
+
+  const settings = useAiSettings();
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiOutput, setAiOutput] = useState('');
+  const [aiError, setAiError] = useState('');
+
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    setActiveTab(tool.id as EcommerceCreatorTab);
+    setAiOutput('');
+    setAiError('');
+  }
+
+  const nicheMetadata = useMemo(() => {
+    switch (activeTab) {
+      case 'youtube-tag-generator':
+        return {
+          label: 'YouTube Video Topic / Keywords',
+          placeholder: 'e.g. Next.js performance hacks, coding tutorial',
+        };
+      case 'youtube-title-generator':
+        return {
+          label: 'YouTube Video Subject / Niche',
+          placeholder: 'e.g. 10 Mistakes to Avoid in React, web development',
+        };
+      case 'hashtag-generator':
+      default:
+        return {
+          label: 'Social Media Topic / Brand',
+          placeholder: 'e.g. fitness motivation, healthy recipes, travel vlogs',
+        };
+    }
+  }, [activeTab]);
+
+  const generateAiContent = async () => {
+    if (!nicheTopic.trim()) return;
+    setIsGenerating(true);
+    setAiError('');
+    setAiOutput('');
+
+    const getLocalStaticFallback = () => {
+      if (activeTab === 'youtube-tag-generator') {
+        return [
+          `${nicheTopic} tutorial`,
+          `${nicheTopic} review`,
+          `best ${nicheTopic}`,
+          `${nicheTopic} tips`,
+          `${nicheTopic} 2026`,
+          `how to start ${nicheTopic}`,
+          `${nicheTopic} tutorial for beginners`,
+          `why ${nicheTopic} matters`,
+        ].join(', ');
+      } else if (activeTab === 'youtube-title-generator') {
+        return [
+          `1. Mastering ${nicheTopic}: The Ultimate 2026 Beginner's Guide`,
+          `2. 10 Epic ${nicheTopic} Tips You Need to Know in 2026`,
+          `3. How to Master ${nicheTopic} in Under 10 Minutes!`,
+          `4. I Tried the Best ${nicheTopic.toUpperCase()}... Here's What Happened!`,
+        ].join('\n');
+      } else {
+        const clean = nicheTopic.replace(/\s+/g, '').toLowerCase();
+        return [
+          `#${clean}`,
+          `#${clean}tips`,
+          `#${clean}trends`,
+          `#${clean}lifestyle`,
+          `#${clean}community`,
+          `#viral${clean}`,
+          `#explorepage`,
+          `#trending`,
+        ].join(' ');
+      }
+    };
+
+    if (settings.hasAiSupport) {
+      try {
+        const sysPrompt = activeTab === 'youtube-tag-generator'
+          ? 'Generate high-ranking SEO tags/keywords for a YouTube video. Return as comma-separated list.'
+          : activeTab === 'youtube-title-generator'
+          ? 'Generate 4 click-worthy, SEO-optimized YouTube video titles (clickbait, listicle, how-to, standard).'
+          : 'Generate popular, relevant social media hashtags for input topic. Return only hashtags.';
+
+        const usrPrompt = `Topic: ${nicheTopic}`;
+
+        const res = await callOpenAi({
+          apiKey: settings.effectiveApiKey || undefined,
+          model: settings.model,
+          temperature: settings.temperature,
+          systemPrompt: sysPrompt,
+          userPrompt: usrPrompt,
+          tool: activeTab,
+        });
+
+        setAiOutput(res);
+      } catch (err: any) {
+        setAiOutput(getLocalStaticFallback());
+        setAiError(`AI Generation failed (${err?.message || 'network connection'}). Using local static template output instead.`);
+      } finally {
+        setIsGenerating(false);
+      }
+    } else {
+      // Offline fallback mock
+      setTimeout(() => {
+        setIsGenerating(false);
+        setAiOutput(getLocalStaticFallback());
+      }, 800);
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -53,7 +170,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
 
   // 4. Video & Content Details
   const [ytUrl, setYtUrl] = useState<string>('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-  const [nicheTopic, setNicheTopic] = useState<string>('tech reviews');
   const [aspectWidth, setAspectWidth] = useState<number>(1920);
   const [aspectHeight, setAspectHeight] = useState<number>(1080);
 
@@ -348,41 +464,107 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     return `Tool: ${activeTab}\nResults: ${JSON.stringify(results, null, 2)}`;
   }, [activeTab, results]);
 
+  const ECOMMERCE_TABS = useMemo(() => [
+    'amazon-fee-calculator',
+    'flipkart-fee-calculator',
+    'shopify-profit-calculator',
+    'product-margin-calculator',
+    'break-even-calculator',
+    'roi-calculator',
+    'selling-price-calculator',
+    'commission-calculator',
+    'shipping-cost-calculator',
+    'marketplace-fee-calculator',
+  ], []);
+
+  const CREATOR_TABS = useMemo(() => [
+    'youtube-thumbnail-downloader',
+    'youtube-tag-generator',
+    'youtube-title-generator',
+    'instagram-engagement-calculator',
+    'tiktok-engagement-calculator',
+    'hashtag-generator',
+    'thumbnail-aspect-ratio-calculator',
+    'influencer-rate-calculator',
+    'cpm-calculator',
+  ], []);
+
+  const BUSINESS_TABS = useMemo(() => [
+    'burn-rate-calculator',
+    'profit-forecast-calculator',
+    'invoice-generator',
+    'quote-generator',
+  ], []);
+
+  const { visibleTabs, hubTitle, gridClass } = useMemo(() => {
+    if (CREATOR_TABS.includes(activeTab as any)) {
+      return {
+        visibleTabs: [
+          ['youtube-thumbnail-downloader', '🖼️ YT Thumbnail'],
+          ['youtube-tag-generator', '🏷️ YT Tag Gen'],
+          ['youtube-title-generator', '📝 YT Title Gen'],
+          ['instagram-engagement-calculator', '📸 IG Engagement'],
+          ['tiktok-engagement-calculator', '🎵 TikTok Eng'],
+          ['hashtag-generator', '#️⃣ Hashtag Gen'],
+          ['thumbnail-aspect-ratio-calculator', '📐 Aspect Ratio'],
+          ['influencer-rate-calculator', '⭐ Influencer Rates'],
+          ['cpm-calculator', '📊 CPM Calculator'],
+        ] as const,
+        hubTitle: 'Social Media & Creator AI Hub',
+        gridClass: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl',
+      };
+    }
+    if (BUSINESS_TABS.includes(activeTab as any)) {
+      return {
+        visibleTabs: [
+          ['burn-rate-calculator', '🔥 Burn & Runway'],
+          ['profit-forecast-calculator', '📈 Profit Forecast'],
+          ['invoice-generator', '📄 Invoice Gen'],
+          ['quote-generator', '💬 Quote Gen'],
+        ] as const,
+        hubTitle: 'Business Operations & Invoicing',
+        gridClass: 'grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-slate-100 rounded-2xl',
+      };
+    }
+    return {
+      visibleTabs: [
+        ['amazon-fee-calculator', '📦 Amazon FBA Fees'],
+        ['flipkart-fee-calculator', '🛍️ Flipkart Fees'],
+        ['shopify-profit-calculator', '🏷️ Shopify Profit'],
+        ['product-margin-calculator', '📈 Product Margin'],
+        ['break-even-calculator', '⚖️ Break Even'],
+        ['roi-calculator', '💰 ROI Calculator'],
+        ['selling-price-calculator', '🏷️ Selling Price'],
+        ['commission-calculator', '🤝 Commission'],
+        ['shipping-cost-calculator', '🚚 Shipping cost'],
+        ['marketplace-fee-calculator', '🛒 Marketplace Fee'],
+      ] as const,
+      hubTitle: 'E-Commerce Fees & Pricing Hub',
+      gridClass: 'grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl',
+    };
+  }, [activeTab, CREATOR_TABS, BUSINESS_TABS]);
+
   return (
     <div className="space-y-6">
+      {/* Category Hub Title */}
+      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">
+          📍 {hubTitle}
+        </span>
+        <span className="text-[10px] text-slate-400 font-medium">
+          Showing {visibleTabs.length} related calculators
+        </span>
+      </div>
+
       {/* Tabs list */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
-        {(
-          [
-            ['amazon-fee-calculator', '📦 Amazon FBA Fees'],
-            ['flipkart-fee-calculator', '🛍️ Flipkart Fees'],
-            ['shopify-profit-calculator', '🏷️ Shopify Profit'],
-            ['product-margin-calculator', '📈 Product Margin'],
-            ['break-even-calculator', '⚖️ Break Even'],
-            ['roi-calculator', '💰 ROI Calculator'],
-            ['selling-price-calculator', '🏷️ Selling Price'],
-            ['commission-calculator', '🤝 Commission'],
-            ['shipping-cost-calculator', '🚚 Shipping cost'],
-            ['marketplace-fee-calculator', '🛒 Marketplace Fee'],
-            ['youtube-thumbnail-downloader', '🖼️ YT Thumbnail'],
-            ['youtube-tag-generator', '🏷️ YT Tag Gen'],
-            ['youtube-title-generator', '📝 YT Title Gen'],
-            ['instagram-engagement-calculator', '📸 IG Engagement'],
-            ['tiktok-engagement-calculator', '🎵 TikTok Eng'],
-            ['hashtag-generator', '#️⃣ Hashtag Gen'],
-            ['thumbnail-aspect-ratio-calculator', '📐 Aspect Ratio'],
-            ['influencer-rate-calculator', '⭐ Influencer Rates'],
-            ['cpm-calculator', '📊 CPM Calculator'],
-            ['burn-rate-calculator', '🔥 Burn & Runway'],
-            ['profit-forecast-calculator', '📈 Profit Forecast'],
-            ['invoice-generator', '📄 Invoice Gen'],
-            ['quote-generator', '💬 Quote Gen'],
-          ] as const
-        ).map(([tab, label]) => (
+      <div className={gridClass}>
+        {visibleTabs.map(([tab, label]) => (
           <button
             key={tab}
             id={`tab-btn-${tab}`}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => {
+              router.push('/tools/' + tab);
+            }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'
@@ -393,6 +575,9 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           </button>
         ))}
       </div>
+
+      {/* API Settings Panel */}
+      <AiSettingsPanel settings={settings} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
@@ -718,14 +903,16 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
             {/* 7. YouTube tag/title niche topics */}
             {['youtube-tag-generator', 'youtube-title-generator', 'hashtag-generator'].includes(activeTab) && (
               <div>
-                <label htmlFor="niche-topic-input" className="block text-xs font-semibold text-slate-500 mb-1">Niche Topic / Keywords</label>
+                <label htmlFor="niche-topic-input" className="block text-xs font-semibold text-slate-500 mb-1">
+                  {nicheMetadata.label}
+                </label>
                 <input
                   id="niche-topic-input"
                   type="text"
                   value={nicheTopic}
                   onChange={(e) => setNicheTopic(e.target.value)}
                   className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-indigo-500"
-                  placeholder="e.g. baking cupcakes, web design, travel vlogs"
+                  placeholder={nicheMetadata.placeholder}
                 />
               </div>
             )}
@@ -987,6 +1174,57 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     (e.target as HTMLImageElement).src = results.standardResolutionUrl;
                   }}
                 />
+              </div>
+            )}
+
+            {/* AI Enhancement Section */}
+            {['youtube-tag-generator', 'youtube-title-generator', 'hashtag-generator'].includes(activeTab) && (
+              <div className="mt-6 border-t border-indigo-100/50 pt-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider flex items-center gap-1">
+                    <Sparkles className="h-3 w-3" /> Advanced AI Generator
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isGenerating || !nicheTopic.trim()}
+                    onClick={generateAiContent}
+                    className="py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition disabled:opacity-50 flex items-center gap-1 cursor-pointer"
+                  >
+                    {isGenerating ? 'Generating...' : '✨ Generate with AI'}
+                  </button>
+                </div>
+
+                {aiError && (
+                  <div className="mt-2 text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2.5">
+                    {aiError}
+                  </div>
+                )}
+
+                {isGenerating && (
+                  <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 animate-pulse">
+                    Analyzing topic &quot;{nicheTopic}&quot; and generating tags...
+                  </div>
+                )}
+
+                {aiOutput && !isGenerating && (
+                  <div className="relative rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden mt-3">
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                        AI Output
+                      </span>
+                      <CopyBtn value={aiOutput} />
+                    </div>
+                    <pre className="max-h-[300px] overflow-auto p-4 font-mono text-xs text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                      <code>{aiOutput}</code>
+                    </pre>
+                  </div>
+                )}
+
+                {aiOutput && !isGenerating && (
+                  <div className="mt-2 text-[10px] text-slate-400 font-medium">
+                    Generated via {settings.apiKey ? 'your API key' : 'secure server-side key'}. {settings.apiKey ? '' : 'Cached for 24h.'}
+                  </div>
+                )}
               </div>
             )}
 

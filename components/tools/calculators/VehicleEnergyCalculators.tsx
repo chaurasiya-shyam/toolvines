@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
@@ -13,10 +14,18 @@ type VehicleEnergyTab =
   | 'fuel-efficiency-converter' | 'car-affordability-calculator';
 
 export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<VehicleEnergyTab>(() => {
     if (!tool?.id) return 'solar-panel-calculator';
     return tool.id as VehicleEnergyTab;
   });
+
+  const router = useRouter();
+
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    setActiveTab(tool.id as VehicleEnergyTab);
+  }
 
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
@@ -308,7 +317,9 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           <button
             key={tab}
             id={`tab-btn-${tab}`}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => {
+              router.push('/tools/' + tab);
+            }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'

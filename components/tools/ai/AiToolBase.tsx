@@ -55,7 +55,17 @@ export default function AiToolBase({
       });
       setOutput(result);
     } catch (err: any) {
-      setError(err?.message || 'AI generation failed. Please check your API key or network connection.');
+      try {
+        const fallbackResult = await transform(input, tone, '', {
+          model: settings.model,
+          temperature: settings.temperature,
+          hasAiSupport: false,
+        });
+        setOutput(fallbackResult);
+        setError(`AI generation failed (${err?.message || 'network connection'}). Displaying local static template fallback.`);
+      } catch (fallbackErr) {
+        setError(err?.message || 'AI generation failed. Please check your API key or network connection.');
+      }
     } finally {
       setIsGenerating(false);
     }

@@ -187,6 +187,10 @@ export function ToolsPageClient() {
 
     // Add intent aliases mapped to custom card configs
     toolIntentAliases.forEach((alias) => {
+      // Skip if the alias slug is identical to the canonical tool ID to avoid duplication
+      if (alias.slug === alias.canonicalToolId) {
+        return;
+      }
       const canonical = accessibleTools.find((t) => t.id === alias.canonicalToolId);
       if (canonical) {
         items.push({
