@@ -37,6 +37,10 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
   let fileName = '';
   let componentDirName = family === 'calculator' ? 'calculators' : (family === 'utility' ? 'utilities' : family);
 
+  const socialResizerIds = new Set([
+    'social-media-resizer', 'instagram-resizer', 'facebook-resizer', 
+    'youtube-resizer', 'linkedin-resizer', 'twitter-resizer'
+  ]);
   const landToolIds = new Set([
     'land-unit-converter', 'bigha-state-converter', 'land-area-calculator', 
     'property-construction-calculators', 'survey-gis-tools', 
@@ -52,7 +56,10 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     'advanced-wealth-calculator'
   ]);
 
-  if (landToolIds.has(toolId)) {
+  if (socialResizerIds.has(toolId)) {
+    componentDirName = 'image';
+    fileName = 'SocialMediaResizer.tsx';
+  } else if (landToolIds.has(toolId)) {
     componentDirName = 'land';
     if (toolId === 'land-unit-converter') fileName = 'UniversalLandUnitConverter.tsx';
     else if (toolId === 'bigha-state-converter') fileName = 'BighaStateConverter.tsx';

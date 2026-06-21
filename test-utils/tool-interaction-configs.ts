@@ -777,6 +777,30 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [],
     invalidPresets: [],
   },
+  'social-media-resizer': {
+    validPresets: [],
+    invalidPresets: [],
+  },
+  'instagram-resizer': {
+    validPresets: [],
+    invalidPresets: [],
+  },
+  'facebook-resizer': {
+    validPresets: [],
+    invalidPresets: [],
+  },
+  'youtube-resizer': {
+    validPresets: [],
+    invalidPresets: [],
+  },
+  'linkedin-resizer': {
+    validPresets: [],
+    invalidPresets: [],
+  },
+  'twitter-resizer': {
+    validPresets: [],
+    invalidPresets: [],
+  },
 
   // PDF Tools
   'pdf-page-extractor': {
