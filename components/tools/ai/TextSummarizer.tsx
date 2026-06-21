@@ -18,6 +18,7 @@ export default function TextSummarizer({ tool: _tool }: { tool: Tool }) {
             temperature: options.temperature,
             systemPrompt: 'You are a summarizing assistant. Condense the user\'s text into a concise summary focusing on the key points.',
             userPrompt: input,
+            tool: 'ai-text-summarizer',
           });
         }
 

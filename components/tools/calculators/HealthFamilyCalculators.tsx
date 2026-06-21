@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
@@ -13,7 +14,18 @@ type HealthTab =
   | 'ovulation'
   | 'water-intake';
 
+const TAB_ROUTES: Record<HealthTab, string> = {
+  calorie: 'calorie-calculator',
+  bmr: 'bmr-calculator',
+  'body-fat': 'body-fat-calculator',
+  'ideal-weight': 'ideal-weight-calculator',
+  'pregnancy-due-date': 'pregnancy-due-date-calculator',
+  ovulation: 'ovulation-calculator',
+  'water-intake': 'water-intake-calculator',
+};
+
 export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<HealthTab>(() => {
     if (!tool?.id) return 'calorie';
     if (tool.id === 'calorie-calculator') return 'calorie';
@@ -25,6 +37,18 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
     if (tool.id === 'water-intake-calculator') return 'water-intake';
     return 'calorie';
   });
+
+  const router = useRouter();
+
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    const foundTab = Object.keys(TAB_ROUTES).find(
+      (key) => TAB_ROUTES[key as HealthTab] === tool.id
+    ) as HealthTab | undefined;
+    if (foundTab) {
+      setActiveTab(foundTab);
+    }
+  }
 
   // Common User Profile Settings
   const [gender, setGender] = useState<'male' | 'female'>('male');
@@ -291,7 +315,9 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
         ).map(([tab, label]) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => {
+              router.push('/tools/' + TAB_ROUTES[tab]);
+            }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
                 ? 'bg-white text-indigo-700 shadow-sm'

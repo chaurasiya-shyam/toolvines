@@ -11,6 +11,7 @@ export interface OpenAiCompletionParams {
   tone?: string;
   model?: string;
   temperature?: number;
+  tool?: string; // Optional tool identifier
 }
 
 export function sanitizeErrorMessage(message: string): string {
@@ -20,7 +21,7 @@ export function sanitizeErrorMessage(message: string): string {
 
 export async function callOpenAi(params: OpenAiCompletionParams): Promise<string> {
   try {
-    const { apiKey, systemPrompt, userPrompt, tone, model = 'gpt-4o-mini', temperature = 0.7 } = params;
+    const { apiKey, systemPrompt, userPrompt, tone, model = 'gpt-4o-mini', temperature = 0.7, tool } = params;
 
     // If a client API key is provided, execute direct browser-to-OpenAI request
     if (apiKey) {
@@ -66,39 +67,28 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
     }
 
     // If no client API key is provided, proxy securely through the Next.js API route
-    const response = await fetch('/api/ai', {
+    const response = await fetch('/api/ai/process', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        systemPrompt,
-        userPrompt,
-        tone,
+        tool: tool || 'generic-ai',
+        prompt: userPrompt,
       }),
     });
 
     if (!response.ok) {
-      if (response.status === 429) {
-        throw new Error('We are experiencing high traffic right now. Please try again after some time.');
-      }
       let message = `Request failed with status ${response.status}`;
       try {
-        const errorText = await response.text();
-        try {
-          const errorData = JSON.parse(errorText);
-          message = errorData?.error || errorText;
-        } catch {
-          if (errorText && errorText.trim().length < 200) {
-            message = errorText.trim();
-          }
-        }
+        const errorData = await response.json();
+        message = errorData?.message || errorData?.error || message;
       } catch {}
       throw new Error(message);
     }
 
     const data = await response.json();
-    return data.content || '';
+    return data.data || '';
   } catch (error: any) {
     throw new Error(sanitizeErrorMessage(error?.message || 'AI generation failed.'));
   }

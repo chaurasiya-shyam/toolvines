@@ -45,14 +45,25 @@ const GRADE_POINTS: Record<string, number> = {
 };
 
 export default function EducationCalculators({ tool }: ToolRendererProps) {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<EducationTab>(() => {
     if (!tool?.id) return 'gpa';
     if (tool.id === 'gpa-calculator') return 'gpa';
     if (tool.id === 'cgpa-calculator') return 'cgpa';
+    if (tool.id === 'percentage-calculator') return 'percentage';
     if (tool.id === 'grade-calculator') return 'grade';
     if (tool.id === 'attendance-calculator') return 'attendance';
     return 'gpa';
   });
+
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    if (tool.id === 'gpa-calculator') setActiveTab('gpa');
+    else if (tool.id === 'cgpa-calculator') setActiveTab('cgpa');
+    else if (tool.id === 'percentage-calculator') setActiveTab('percentage');
+    else if (tool.id === 'grade-calculator') setActiveTab('grade');
+    else if (tool.id === 'attendance-calculator') setActiveTab('attendance');
+  }
 
   // GPA Calculator State
   const [gpaRows, setGpaRows] = useState<GpaRow[]>([

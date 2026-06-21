@@ -18,8 +18,9 @@ export default function ParagraphRewriter({ tool: _tool }: { tool: Tool }) {
             model: options.model,
             temperature: options.temperature,
             systemPrompt: `You are a copywriter. Rewrite the user's paragraph in a ${tone} tone.`,
-            userPrompt: input,
+            userPrompt: input + (tone ? `\n\nTone constraint: Maintain a ${tone} tone.` : ''),
             tone,
+            tool: 'ai-paragraph-rewriter',
           });
         }
 
