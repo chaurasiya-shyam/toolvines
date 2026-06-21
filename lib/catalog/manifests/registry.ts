@@ -14,6 +14,11 @@ import { imageCollageMakerManifest } from '@/lib/catalog/manifests/image-collage
 import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
 import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
 import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
+import { instagramResizerManifest } from '@/lib/catalog/manifests/instagram-resizer.manifest';
+import { facebookResizerManifest } from '@/lib/catalog/manifests/facebook-resizer.manifest';
+import { youtubeResizerManifest } from '@/lib/catalog/manifests/youtube-resizer.manifest';
+import { linkedinResizerManifest } from '@/lib/catalog/manifests/linkedin-resizer.manifest';
+import { twitterResizerManifest } from '@/lib/catalog/manifests/twitter-resizer.manifest';
 import { imageToPdfManifest } from '@/lib/catalog/manifests/image-to-pdf.manifest';
 import { jpgPngConverterManifest } from '@/lib/catalog/manifests/jpg-png-converter.manifest';
 import { jpgWebpConverterManifest } from '@/lib/catalog/manifests/jpg-webp-converter.manifest';
@@ -356,6 +361,11 @@ const manifests: ToolManifest[] = [
   imageCompressorManifest,
   imageResizerManifest,
   socialMediaResizerManifest,
+  instagramResizerManifest,
+  facebookResizerManifest,
+  youtubeResizerManifest,
+  linkedinResizerManifest,
+  twitterResizerManifest,
   imageToPdfManifest,
   jpgPngConverterManifest,
   jpgWebpConverterManifest,

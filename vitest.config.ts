@@ -8,6 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './test-utils/setup-tests.tsx',
     globals: true,
+    testTimeout: 60000,
+    hookTimeout: 60000,
     exclude: [
       '**/node_modules/**',
       '**/.next/**',

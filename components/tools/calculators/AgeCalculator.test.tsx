@@ -23,10 +23,10 @@ defineToolTests({
     });
 
     test('DOB and Target Date inputs sync correctly and trigger age calculation', () => {
-      render(<AgeCalculator />);
+      const { container } = render(<AgeCalculator />);
 
-      const dobInput = document.getElementById('dob') as HTMLInputElement;
-      const targetDateInput = document.getElementById('target-date') as HTMLInputElement;
+      const dobInput = container.querySelector('#dob') as HTMLInputElement;
+      const targetDateInput = container.querySelector('#target-date') as HTMLInputElement;
 
       expect(dobInput).toBeDefined();
       expect(targetDateInput).toBeDefined();
@@ -42,14 +42,10 @@ defineToolTests({
       expect(targetDateInput.value).toBe('06/21/2026');
 
       // Verify calculation runs and dashboard renders age results
-      const yearsResult = screen.getByText('31');
-      expect(yearsResult).toBeInTheDocument();
-
-      const monthsResult = screen.getByText('0');
-      expect(monthsResult).toBeInTheDocument();
-
-      const daysResult = screen.getByText('6');
-      expect(daysResult).toBeInTheDocument();
+      const text = container.textContent || '';
+      expect(text).toContain('31Years');
+      expect(text).toContain('0Months');
+      expect(text).toContain('6Days');
     });
   }
 });

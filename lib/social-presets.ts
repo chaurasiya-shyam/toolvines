@@ -39,7 +39,7 @@ export const SOCIAL_PLATFORMS: SocialPlatform[] = [
     label: 'YouTube',
     presets: [
       { id: 'yt-thumbnail', label: 'Video Thumbnail', width: 1280, height: 720 },
-      { id: 'yt-banner', label: 'Channel Art / Banner', width: 2048, height: 1152 },
+      { id: 'yt-banner', label: 'Channel Art / Banner', width: 2560, height: 1440 },
       { id: 'yt-profile', label: 'Profile Picture', width: 800, height: 800 },
     ],
   },

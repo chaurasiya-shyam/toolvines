@@ -26,11 +26,39 @@ export default function SocialMediaResizer({ tool, onResultChange }: Props) {
   const [preview, setPreview] = useState(''); // current source
   const [origW, setOrigW] = useState(0);
   const [origH, setOrigH] = useState(0);
-  const [platformId, setPlatformId] = useState(SOCIAL_PLATFORMS[0].id);
-  const [preset, setPreset] = useState<SocialPreset>(SOCIAL_PLATFORMS[0].presets[0]);
+  const defaultPlatformId = (() => {
+    if (tool.id.startsWith('instagram')) return 'instagram';
+    if (tool.id.startsWith('facebook')) return 'facebook';
+    if (tool.id.startsWith('youtube')) return 'youtube';
+    if (tool.id.startsWith('linkedin')) return 'linkedin';
+    if (tool.id.startsWith('twitter') || tool.id.startsWith('x-')) return 'twitter';
+    return SOCIAL_PLATFORMS[0].id;
+  })();
+  const defaultPlatform = SOCIAL_PLATFORMS.find(p => p.id === defaultPlatformId) || SOCIAL_PLATFORMS[0];
+
+  const [platformId, setPlatformId] = useState(defaultPlatform.id);
+  const [preset, setPreset] = useState<SocialPreset>(defaultPlatform.presets[0]);
   const [output, setOutput] = useState('');
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState<UiStatus>(null);
+  const [prevToolId, setPrevToolId] = useState(tool.id);
+
+  if (tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    const nextPlatformId = (() => {
+      if (tool.id.startsWith('instagram')) return 'instagram';
+      if (tool.id.startsWith('facebook')) return 'facebook';
+      if (tool.id.startsWith('youtube')) return 'youtube';
+      if (tool.id.startsWith('linkedin')) return 'linkedin';
+      if (tool.id.startsWith('twitter') || tool.id.startsWith('x-')) return 'twitter';
+      return SOCIAL_PLATFORMS[0].id;
+    })();
+    const nextPlatform = SOCIAL_PLATFORMS.find(p => p.id === nextPlatformId) || SOCIAL_PLATFORMS[0];
+    setPlatformId(nextPlatform.id);
+    setPreset(nextPlatform.presets[0]);
+    setOutput('');
+    setOutputBlob(null);
+  }
 
   const platform = SOCIAL_PLATFORMS.find(p => p.id === platformId)!;
 

@@ -82,30 +82,24 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
   }, [localError, onError]);
 
   // Sync state during render when value prop changes from outside (e.g., preset or date picker)
-  console.log('RENDER id:', id, 'value:', value, 'prevValue:', prevValue, 'isInternal:', isInternal, 'textValue:', textValue);
   if (value !== prevValue) {
-    console.log('SYNC TRIGGERED id:', id, 'value:', value, 'prevValue:', prevValue, 'isInternal:', isInternal);
     setPrevValue(value);
     if (!isInternal) {
       if (value) {
         const formatted = formatToLocalDateStr(value, format);
-        console.log('SYNC SETTING textValue id:', id, 'formatted:', formatted);
         setTextValue(formatted);
         setLocalError('');
       } else {
-        console.log('SYNC CLEARING textValue id:', id);
         setTextValue('');
         setLocalError('');
       }
     }
     setIsInternal(false);
   } else if (isInternal) {
-    console.log('RESETTING isInternal id:', id);
     setIsInternal(false);
   }
 
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('handleTextChange id:', id, 'val:', e.target.value);
     setIsInternal(true);
     let val = e.target.value;
     
@@ -189,16 +183,19 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
 
   const handleHiddenInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value; // YYYY-MM-DD
-    console.log('handleHiddenInputChange id:', id, 'val:', val);
+    setIsInternal(true);
     if (val) {
-      setIsInternal(true);
+      setTextValue(formatToLocalDateStr(val, format));
       onChange(val);
+      setLocalError('');
+    } else {
+      setTextValue('');
+      onChange('');
       setLocalError('');
     }
   };
 
   const handleClear = () => {
-    console.log('handleClear id:', id);
     setIsInternal(true);
     setTextValue('');
     setLocalError('');

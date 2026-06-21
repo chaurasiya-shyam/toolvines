@@ -27,6 +27,26 @@ export const imageToolRenderers: ToolRendererMap = {
     <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
 
+  'instagram-resizer': ({ tool, workflowConfig, onResultChange }) => (
+    <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+
+  'facebook-resizer': ({ tool, workflowConfig, onResultChange }) => (
+    <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+
+  'youtube-resizer': ({ tool, workflowConfig, onResultChange }) => (
+    <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+
+  'linkedin-resizer': ({ tool, workflowConfig, onResultChange }) => (
+    <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+
+  'twitter-resizer': ({ tool, workflowConfig, onResultChange }) => (
+    <SocialMediaResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+
   'image-compressor': ({ tool, workflowConfig, onResultChange }) => (
     <ImageCompressor tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
