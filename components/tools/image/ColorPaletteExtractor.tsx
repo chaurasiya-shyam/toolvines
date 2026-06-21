@@ -135,7 +135,7 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
         const pixelData = ctx.getImageData(0, 0, w, h).data;
 
         // Group pixels into color buckets of similarity
-        const colorBuckets: Record<string, number> = {};
+        const colorMap: Record<string, number> = {};
         const step = 4; // Sample every 4th pixel to speed up compilation
 
         for (let i = 0; i < pixelData.length; i += 4 * step) {
@@ -146,24 +146,72 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
 
           if (a < 128) continue; // Skip transparency
 
-          // Quantize values to bucket similar colors together
-          const quantR = Math.round(r / 16) * 16;
-          const quantG = Math.round(g / 16) * 16;
-          const quantB = Math.round(b / 16) * 16;
+          // Quantize values to bucket similar colors before clustering
+          const quantR = Math.round(r / 4) * 4;
+          const quantG = Math.round(g / 4) * 4;
+          const quantB = Math.round(b / 4) * 4;
 
           const key = `${quantR},${quantG},${quantB}`;
-          colorBuckets[key] = (colorBuckets[key] || 0) + 1;
+          colorMap[key] = (colorMap[key] || 0) + 1;
         }
 
-        const sortedBuckets = Object.entries(colorBuckets)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, paletteCount);
-
-        const totalSamples = Object.values(colorBuckets).reduce((sum, v) => sum + v, 0);
-
-        const colors: ExtractedColor[] = sortedBuckets.map(([key, count]) => {
+        const rawColors = Object.entries(colorMap).map(([key, count]) => {
           const [r, g, b] = key.split(',').map(Number);
-          const pct = parseFloat(((count / totalSamples) * 100).toFixed(1));
+          return { r, g, b, count };
+        });
+
+        // Sort raw colors by frequency descending to prioritize dominant centers
+        rawColors.sort((a, b) => b.count - a.count);
+
+        interface Cluster {
+          r: number;
+          g: number;
+          b: number;
+          weight: number;
+        }
+
+        const clusters: Cluster[] = [];
+        const deltaEThreshold = 36;
+
+        for (const item of rawColors) {
+          let merged = false;
+          for (const cluster of clusters) {
+            const dist = Math.sqrt(
+              (cluster.r - item.r) ** 2 +
+              (cluster.g - item.g) ** 2 +
+              (cluster.b - item.b) ** 2
+            );
+            if (dist < deltaEThreshold) {
+              const newWeight = cluster.weight + item.count;
+              cluster.r = (cluster.r * cluster.weight + item.r * item.count) / newWeight;
+              cluster.g = (cluster.g * cluster.weight + item.g * item.count) / newWeight;
+              cluster.b = (cluster.b * cluster.weight + item.b * item.count) / newWeight;
+              cluster.weight = newWeight;
+              merged = true;
+              break;
+            }
+          }
+
+          if (!merged) {
+            clusters.push({
+              r: item.r,
+              g: item.g,
+              b: item.b,
+              weight: item.count,
+            });
+          }
+        }
+
+        clusters.sort((a, b) => b.weight - a.weight);
+
+        const totalSamples = clusters.reduce((sum, c) => sum + c.weight, 0);
+        const topClusters = clusters.slice(0, paletteCount);
+
+        const colors: ExtractedColor[] = topClusters.map((c) => {
+          const r = Math.round(c.r);
+          const g = Math.round(c.g);
+          const b = Math.round(c.b);
+          const pct = totalSamples > 0 ? parseFloat(((c.weight / totalSamples) * 100).toFixed(1)) : 0;
 
           return {
             hex: rgbToHex(r, g, b),

@@ -3,12 +3,13 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const TextSummarizer = dynamic(() => import('@/components/tools/ai/TextSummarizer'));
 const ParagraphRewriter = dynamic(() => import('@/components/tools/ai/ParagraphRewriter'));
+const CommitMessageGenerator = dynamic(() => import('@/components/tools/ai/CommitMessageGenerator'));
 const AiProductivityEngine = dynamic(() => import('@/components/tools/ai/AiProductivityEngine'));
 
 export const aiToolRenderers: ToolRendererMap = {
   'ai-text-summarizer': ({ tool }) => <TextSummarizer tool={tool} />,
   'ai-paragraph-rewriter': ({ tool }) => <ParagraphRewriter tool={tool} />,
-  'commit-message-generator': (props) => <AiProductivityEngine {...props} />,
+  'commit-message-generator': (props) => <CommitMessageGenerator {...props} />,
   'readme-generator': (props) => <AiProductivityEngine {...props} />,
   'user-story-generator': (props) => <AiProductivityEngine {...props} />,
   'sql-query-generator': (props) => <AiProductivityEngine {...props} />,

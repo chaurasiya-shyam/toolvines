@@ -3,8 +3,8 @@ import type { Tool } from '@/lib/catalog/types';
 export const calculatorTools: Tool[] = [
   {
     id: 'age-calculator',
-    name: 'Age Calculator',
-    description: 'Calculate your exact age in years, months, weeks, days, hours, and minutes based on your date of birth, with a countdown to your next upcoming birthday.',
+    name: 'Advanced Age & Life Milestones Calculator',
+    description: 'Calculate your exact age down to the second, countdown to upcoming birthdays, explore zodiac signs, birthstones, life milestones, and astrological traits.',
     fullDescription:
       'Enter date of birth and optionally a target date to calculate precise age. Great for forms, schools, and personal records.',
     categoryId: 'calculators',

@@ -382,15 +382,17 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                       </select>
                     </div>
                     <div>
-                      <label className="tv-label" htmlFor="font-size-input">Font Size (px)</label>
+                      <div className="flex justify-between items-center">
+                        <label className="tv-label !mb-0" htmlFor="font-size-input">Font Size ({fontSize}px)</label>
+                      </div>
                       <input
                         id="font-size-input"
-                        type="number"
+                        type="range"
                         min="12"
                         max="200"
                         value={fontSize}
                         onChange={(e) => setFontSize(Number(e.target.value))}
-                        className="tv-input mt-1"
+                        className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
                       />
                     </div>
                   </div>
@@ -507,27 +509,27 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                 {/* Offsets inputs */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="tv-label" htmlFor="offset-x-input">Offset X (px)</label>
+                    <label className="tv-label" htmlFor="offset-x-input">Offset X ({offsetX}px)</label>
                     <input
                       id="offset-x-input"
-                      type="number"
+                      type="range"
                       min="0"
                       max="500"
                       value={offsetX}
                       onChange={(e) => setOffsetX(Number(e.target.value))}
-                      className="tv-input mt-1"
+                      className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
                     />
                   </div>
                   <div>
-                    <label className="tv-label" htmlFor="offset-y-input">Offset Y (px)</label>
+                    <label className="tv-label" htmlFor="offset-y-input">Offset Y ({offsetY}px)</label>
                     <input
                       id="offset-y-input"
-                      type="number"
+                      type="range"
                       min="0"
                       max="500"
                       value={offsetY}
                       onChange={(e) => setOffsetY(Number(e.target.value))}
-                      className="tv-input mt-1"
+                      className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
                     />
                   </div>
                 </div>
