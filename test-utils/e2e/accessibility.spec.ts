@@ -96,6 +96,11 @@ test.describe('Real-Browser Accessibility Validation (WCAG 2.2 AA)', () => {
 
   routes.forEach((route) => {
     test(`verifies accessibility compliance on route: ${route}`, async ({ page }) => {
+      // Prevent transient cookie consent animation from causing contrast false-positives
+      await page.addInitScript(() => {
+        window.localStorage.setItem('tv_cookie_consent', 'accepted');
+      });
+
       await page.goto(route);
       totalScanned++;
 
