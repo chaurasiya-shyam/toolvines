@@ -7,7 +7,7 @@ import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
 import { getSiteUrl } from '@/lib/site-url'
-import { CookieConsent } from '@/components/ui/CookieConsent'
+
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
@@ -213,7 +213,7 @@ export default function RootLayout({
             </NavigationProgressProvider>
           </CurrencyProvider>
         </ToastProvider>
-        <CookieConsent />
+
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>
             <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />

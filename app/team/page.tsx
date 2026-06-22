@@ -48,7 +48,7 @@ export default function TeamPage() {
       {
         '@type': 'Person',
         'name': 'Neelam Chaurasiya',
-        'jobTitle': 'Co-Founder & Director',
+        'jobTitle': 'Co-Founder',
         'worksFor': {
           '@type': 'Organization',
           'name': 'ToolVines'
@@ -100,7 +100,7 @@ export default function TeamPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }} />
 
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
-        
+
         {/* Intro */}
         <section className="text-center max-w-3xl mx-auto space-y-3">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Our People</p>
@@ -112,7 +112,7 @@ export default function TeamPage() {
 
         {/* Detailed Team profiles */}
         <section className="space-y-8">
-          
+
           {/* Neelam */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs flex flex-col md:flex-row gap-6 items-center md:items-start group hover:border-indigo-200 transition-colors">
             <div className="shrink-0">
@@ -121,7 +121,7 @@ export default function TeamPage() {
             <div className="flex-1 space-y-3 text-center md:text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Neelam Chaurasiya</h2>
-                <p className="text-sm text-indigo-650 font-bold mt-0.5">Co-Founder & Director</p>
+                <p className="text-sm text-indigo-650 font-bold mt-0.5">Co-Founder</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                 Neelam oversees business operations, strategic planning, partnerships, and growth initiatives at ToolVines. She works closely with the product and engineering teams to help deliver practical digital solutions that simplify everyday workflows.
@@ -199,7 +199,7 @@ export default function TeamPage() {
             <h2 className="text-lg font-black text-slate-900 tracking-tight">Our Technical Philosophy</h2>
             <p className="text-xs text-slate-500 mt-0.5">How Shyam and Vishnu design ToolVines for efficiency and safety.</p>
           </div>
-          
+
           <div className="grid gap-6 sm:grid-cols-3 text-xs leading-relaxed text-slate-600">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-indigo-600 font-bold">
