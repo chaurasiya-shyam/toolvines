@@ -17,9 +17,10 @@ export function Footer() {
     return () => clearTimeout(timer);
   }, []);
 
-  const popularTools = [...tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools')]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .slice(0, 5);
+  const popularIds = ['json-formatter', 'pdf-merger', 'image-compressor', 'age-calculator', 'qr-code-generator'];
+  const popularTools = popularIds
+    .map((id) => tools.find((t) => t.id === id))
+    .filter((t): t is typeof tools[number] => !!t && isToolAccessible(t));
 
   const topCategories = categories;
 

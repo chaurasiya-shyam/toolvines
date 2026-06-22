@@ -71,7 +71,7 @@ export default function AboutPage() {
       {
         '@type': 'Person',
         'name': 'Neelam Chaurasiya',
-        'jobTitle': 'Co-Founder & Director',
+        'jobTitle': 'Co-Founder',
         'worksFor': {
           '@type': 'Organization',
           'name': 'ToolVines'
@@ -123,7 +123,7 @@ export default function AboutPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }} />
 
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
-        
+
         {/* Core Company Identity */}
         <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs sm:p-10 space-y-6">
           <div className="border-b border-slate-100 pb-6">
@@ -175,7 +175,7 @@ export default function AboutPage() {
                 <AvatarNeelam />
                 <div>
                   <h3 className="text-base font-black text-slate-850">Neelam Chaurasiya</h3>
-                  <p className="text-xs text-indigo-650 font-bold mt-0.5">Co-Founder & Director</p>
+                  <p className="text-xs text-indigo-650 font-bold mt-0.5">Co-Founder</p>
                 </div>
                 <p className="text-xs leading-relaxed text-slate-550 text-justify">
                   Neelam oversees business operations, strategic planning, partnerships, and growth initiatives at ToolVines. She works closely with the product and engineering teams to help deliver practical digital solutions that simplify everyday workflows.

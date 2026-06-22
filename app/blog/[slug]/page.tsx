@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  
+
   if (!post) {
     notFound();
   }
@@ -54,7 +54,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 py-12 sm:py-16">
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
-        
+
         {/* Navigation & Breadcrumbs */}
         <div className="flex flex-col gap-3">
           <Link
@@ -63,7 +63,7 @@ export default async function BlogPostPage({ params }: Props) {
           >
             <ArrowLeft className="h-4 w-4" /> Back to Blog
           </Link>
-          
+
           <nav className="text-[10px] sm:text-xs font-bold text-slate-400 flex items-center gap-1.5">
             <Link href="/" className="hover:text-indigo-600">Home</Link>
             <span>/</span>
@@ -90,8 +90,8 @@ export default async function BlogPostPage({ params }: Props) {
 
         {/* Article Body */}
         <article className="text-slate-700 dark:text-slate-350 leading-relaxed text-sm sm:text-base space-y-5 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/85 dark:border-slate-800 shadow-2xs">
-          <div 
-            dangerouslySetInnerHTML={{ __html: post.content }} 
+          <div
+            dangerouslySetInnerHTML={{ __html: post.content }}
             className="space-y-4"
           />
         </article>
@@ -108,7 +108,7 @@ export default async function BlogPostPage({ params }: Props) {
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-black text-slate-900 leading-tight">{post.author}</p>
                 <p className="text-[10px] text-slate-500 font-bold leading-tight">
-                  {post.author === 'Shyam Chaurasiya' ? 'Lead Software Architect' : 'Director & Business Planner'}
+                  {post.author === 'Shyam Chaurasiya' ? 'Lead Software Architect' : ' Business Planner'}
                 </p>
                 <p className="text-[10px] leading-relaxed text-slate-650 pt-0.5">
                   Contributing guides and security commits to simplify development and calculation workflows at ToolVines.
