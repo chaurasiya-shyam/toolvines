@@ -1,23 +1,22 @@
 import { VercelAnalyticsWrapper } from '@/components/analytics/VercelAnalyticsWrapper'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Manrope, Space_Grotesk } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
 import { getSiteUrl } from '@/lib/site-url'
+import { CookieConsent } from '@/components/ui/CookieConsent'
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
-import 'leaflet/dist/leaflet.css'
 import './globals.css'
 
-const bodyFont = Manrope({ variable: '--font-body', subsets: ['latin'] })
-const displayFont = Space_Grotesk({ variable: '--font-display', subsets: ['latin'] })
+const sansFont = Inter({ variable: '--font-sans', subsets: ['latin'] })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
@@ -47,16 +46,30 @@ export const metadata: Metadata = {
   creator: 'ToolVines',
   publisher: 'ToolVines',
   description:
-    'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
+    'Free online tools for PDFs, images, text, calculators and developer workflows. Fast, secure, privacy-focused tools to boost productivity and simplify everyday work.',
   keywords: [
     'ToolVines',
-    'image tools',
-    'PDF tools',
-    'online tools',
-    'browser tools',
+    'free online tools',
+    'image tools online',
+    'PDF tools free',
+    'online calculators',
+    'browser utilities',
     'productivity tools',
-    'utility tools',
-    'document tools',
+    'web developer tools',
+    'document conversion',
+    'image compressor',
+    'image resizer',
+    'pdf merger',
+    'pdf splitter',
+    'gpa calculator',
+    'age calculator',
+    'salary calculator',
+    'base64 decoder',
+    'json formatter',
+    'case converter',
+    'qr code generator',
+    'privacy-first tools',
+    'client-side web tools',
   ],
   alternates: {
     canonical: SITE_URL,
@@ -78,7 +91,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
+      'Free online tools for PDFs, images, text, calculators and developer workflows. Fast, secure, privacy-focused tools to boost productivity and simplify everyday work.',
     url: SITE_URL,
     siteName: 'ToolVines',
     type: 'website',
@@ -95,7 +108,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Powerful online tools for images, PDFs, documents, calculators, and developer workflows. Fast, private, and built for everyday productivity.',
+      'Free online tools for PDFs, images, text, calculators and developer workflows. Fast, secure, privacy-focused tools to boost productivity and simplify everyday work.',
     images: ['/og-image.png'],
   },
   icons: {
@@ -134,7 +147,13 @@ export default function RootLayout({
     name: 'ToolVines',
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    sameAs: [],
+    sameAs: [
+      'https://www.linkedin.com/company/toolvines',
+      'https://www.facebook.com/toolvines',
+      'https://www.instagram.com/toolvines',
+      'https://www.youtube.com/@toolvinesofficial',
+      'https://x.com/toolvines'
+    ],
   }
 
   const webSiteJsonLd = {
@@ -164,7 +183,7 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable} bg-background`}>
+    <html lang="en" className={`${sansFont.variable} bg-background`}>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
@@ -194,6 +213,7 @@ export default function RootLayout({
             </NavigationProgressProvider>
           </CurrencyProvider>
         </ToastProvider>
+        <CookieConsent />
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>
             <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />

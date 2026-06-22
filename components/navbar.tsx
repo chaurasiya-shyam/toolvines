@@ -2,14 +2,54 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { ChevronDown, Command, Menu, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { getAbsoluteUrl, getCategoryLink, getToolLink, getSiteUrl } from '@/lib/site-url';
+
+interface SearchResultItem {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  type: 'tool' | 'category';
+  score: number;
+  url: string;
+}
+
+// Escapes regex characters
+function escapeRegExp(string: string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Highlight matching query portions case-insensitively
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  if (!query) return <span>{text}</span>;
+
+  const escaped = escapeRegExp(query.trim());
+  if (!escaped) return <span>{text}</span>;
+
+  const regex = new RegExp(`(${escaped})`, 'gi');
+  const parts = text.split(regex);
+
+  return (
+    <span>
+      {parts.map((part, i) =>
+        regex.test(part) ? (
+          <strong key={i} className="text-indigo-650 font-extrabold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
+            {part}
+          </strong>
+        ) : (
+          part
+        )
+      )}
+    </span>
+  );
+}
 
 const navigationGroups = [
   'pdf-tools',
@@ -20,7 +60,7 @@ const navigationGroups = [
   'utilities',
 ];
 
-const primaryGroupIds = ['pdf-tools', 'image-tools', 'document-tools', 'developer-tools'];
+const primaryGroupIds = ['pdf-tools', 'image-tools', 'developer-tools'];
 const RECENT_KEY = 'tv-recent-searches';
 
 const pinnedToolsByCategory: Record<string, string[]> = {
@@ -34,6 +74,7 @@ const pinnedToolsByCategory: Record<string, string[]> = {
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { isNavigating, startNavigation } = useNavigationProgress();
   const [isOpen, setIsOpen] = useState(false);
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
@@ -41,6 +82,7 @@ export function Navbar() {
   const [menuTop, setMenuTop] = useState(64);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(-1);
   
   const mobileMenuRef = useFocusTrap(isOpen, () => setIsOpen(false));
   const paletteRef = useFocusTrap(paletteOpen, () => setPaletteOpen(false));
@@ -104,16 +146,123 @@ export function Navbar() {
     return ['image resizer', 'pdf merger', 'json formatter', 'word counter', 'bmi calculator'];
   }, []);
 
-  const filteredTools = useMemo(() => {
-    if (!query.trim()) {
-      return tools.slice(0, 8);
-    }
+  // Search logic and scoring
+  const searchResults = useMemo((): SearchResultItem[] => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return [];
 
-    const lower = query.toLowerCase();
-    return tools
-      .filter((tool) => tool.name.toLowerCase().includes(lower) || tool.keywords.some((keyword) => keyword.includes(lower)))
+    const items: SearchResultItem[] = [];
+
+    // Filter accessible tools
+    const accessibleTools = tools.filter((t) => t.available !== false && t.categoryId !== 'ai-tools');
+
+    // Search Tools
+    accessibleTools.forEach((tool) => {
+      let score = 0;
+      const nameLower = tool.name.toLowerCase();
+      const descLower = tool.description.toLowerCase();
+      const categoryLower = tool.category.toLowerCase();
+
+      // 1. Exact Name Match
+      if (nameLower === normalized) {
+        score += 1000;
+      }
+      // 2. Starts With Name
+      else if (nameLower.startsWith(normalized)) {
+        score += 800;
+      }
+      // 3. Contains Name
+      else if (nameLower.includes(normalized)) {
+        score += 600;
+      }
+
+      // 4. Keyword matches
+      if (tool.keywords && Array.isArray(tool.keywords)) {
+        tool.keywords.forEach((keyword) => {
+          const kwLower = keyword.toLowerCase();
+          if (kwLower === normalized) {
+            score += 400;
+          } else if (kwLower.startsWith(normalized)) {
+            score += 300;
+          } else if (kwLower.includes(normalized)) {
+            score += 200;
+          }
+        });
+      }
+
+      // 5. Category matches
+      if (categoryLower.includes(normalized)) {
+        score += 100;
+      }
+
+      // 6. Description matches
+      if (descLower.includes(normalized)) {
+        score += 50;
+      }
+
+      if (score > 0) {
+        items.push({
+          id: tool.id,
+          name: tool.name,
+          description: tool.description,
+          icon: tool.icon || '⚙️',
+          type: 'tool',
+          score,
+          url: getToolLink(tool.id),
+        });
+      }
+    });
+
+    // Search Categories
+    categories.forEach((cat) => {
+      let score = 0;
+      const nameLower = cat.name.toLowerCase();
+      const descLower = cat.description.toLowerCase();
+
+      if (nameLower === normalized) {
+        score += 500;
+      } else if (nameLower.startsWith(normalized)) {
+        score += 400;
+      } else if (nameLower.includes(normalized)) {
+        score += 300;
+      }
+
+      if (descLower.includes(normalized)) {
+        score += 50;
+      }
+
+      if (score > 0) {
+        items.push({
+          id: cat.id,
+          name: `${cat.name} Category`,
+          description: cat.description,
+          icon: cat.icon || '📁',
+          type: 'category',
+          score,
+          url: getCategoryLink(cat.id),
+        });
+      }
+    });
+
+    // Sort by score descending, and alphabetically for ties
+    return items
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
       .slice(0, 10);
   }, [query]);
+
+  const saveRecent = useCallback((value: string) => {
+    if (!value.trim()) {
+      return;
+    }
+
+    setRecent((prevRecent) => {
+      const next = [value, ...prevRecent.filter((item) => item !== value)].slice(0, 6);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -174,18 +323,69 @@ export function Navbar() {
       const openShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
       if (openShortcut) {
         event.preventDefault();
-        setPaletteOpen((previous) => !previous);
+        setPaletteOpen((previous) => {
+          if (!previous) {
+            setQuery('');
+            setActiveIndex(-1);
+          }
+          return !previous;
+        });
+        return;
       }
 
       if (event.key === 'Escape') {
         setIsOpen(false);
         setPaletteOpen(false);
+        setActiveIndex(-1);
+        return;
+      }
+
+      if (paletteOpen) {
+        const itemsCount = searchResults.length;
+        if (itemsCount === 0) return;
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setActiveIndex((prev) => (prev + 1) % itemsCount);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActiveIndex((prev) => (prev - 1 + itemsCount) % itemsCount);
+        } else if (event.key === 'Enter') {
+          const index = activeIndex >= 0 ? activeIndex : 0;
+          if (searchResults[index]) {
+            event.preventDefault();
+            const item = searchResults[index];
+            if (item.type === 'tool') {
+              router.push(getToolLink(item.id));
+            } else {
+              router.push(getCategoryLink(item.id));
+            }
+            setPaletteOpen(false);
+            saveRecent(query || item.name.toLowerCase());
+            setQuery('');
+            setActiveIndex(-1);
+          }
+        } else if (event.key === 'Tab') {
+          if (activeIndex >= 0 && searchResults[activeIndex]) {
+            event.preventDefault();
+            const item = searchResults[activeIndex];
+            if (item.type === 'tool') {
+              router.push(getToolLink(item.id));
+            } else {
+              router.push(getCategoryLink(item.id));
+            }
+            setPaletteOpen(false);
+            saveRecent(query || item.name.toLowerCase());
+            setQuery('');
+            setActiveIndex(-1);
+          }
+        }
       }
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [paletteOpen, searchResults, activeIndex, query, router, isMounted, saveRecent]);
 
   function isRouteActive(href: string) {
     let path = href;
@@ -254,15 +454,6 @@ export function Navbar() {
     startNavigation();
   }
 
-  function saveRecent(value: string) {
-    if (!value.trim()) {
-      return;
-    }
-
-    const next = [value, ...recent.filter((item) => item !== value)].slice(0, 6);
-    setRecent(next);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-  }
 
   const mobileMenu =
     isMounted && isOpen
@@ -533,123 +724,190 @@ export function Navbar() {
         paletteOpen ? (
           <div
             ref={paletteRef}
-            className="fixed inset-0 z-70 bg-slate-900/40 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-70 bg-slate-900/50 p-4 backdrop-blur-md flex items-start justify-center overflow-y-auto"
             role="dialog"
             aria-modal="true"
           >
-            <div className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl sm:mt-20">
-              <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-                <Search className="h-4 w-4 text-slate-600" />
+            <div className="mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl sm:mt-20 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200">
+              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3 bg-white dark:bg-slate-900">
+                <Search className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                 <input
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search tools and categories"
-                  className="tv-input h-11 border-0 bg-transparent px-0 shadow-none focus:ring-0"
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setActiveIndex(-1);
+                  }}
+                  type="text"
+                  role="combobox"
+                  aria-expanded={paletteOpen}
+                  aria-autocomplete="list"
+                  aria-controls="palette-search-results"
+                  aria-activedescendant={activeIndex >= 0 ? `palette-opt-${activeIndex}` : undefined}
+                  placeholder="Search tools and categories..."
+                  className="w-full h-11 bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-450 outline-none focus:ring-0 border-0"
                   autoFocus
                 />
-                <button type="button" onClick={() => setPaletteOpen(false)} className="tv-icon-btn h-9 min-w-9 border-slate-200 bg-transparent text-slate-600 hover:bg-slate-100">
+                <button 
+                  type="button" 
+                  onClick={() => {
+                    setPaletteOpen(false);
+                    setQuery('');
+                    setActiveIndex(-1);
+                  }} 
+                  className="h-8 w-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-transparent text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                  aria-label="Close search"
+                >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="max-h-[60vh] space-y-4 overflow-y-auto p-4">
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent Searches</p>
-                  <div className="flex flex-wrap gap-2">
-                    {(recent.length > 0 ? recent : popularSearches).map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setQuery(item)}
-                        className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div id="palette-search-results" role="listbox" className="max-h-[60vh] space-y-4 overflow-y-auto p-4 bg-slate-50/50 dark:bg-slate-950/20">
+                {query.trim() === '' ? (
+                  <>
+                    {recent.length > 0 && (
+                      <div>
+                        <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">Recent Searches</p>
+                        <div className="flex flex-wrap gap-2">
+                          {recent.map((item) => (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => {
+                                setQuery(item);
+                                setActiveIndex(-1);
+                              }}
+                              className="min-h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-500 dark:hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer transition shadow-xs"
+                            >
+                              {item}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Popular Searches</p>
-                  <div className="flex flex-wrap gap-2">
-                    {popularSearches.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setQuery(item)}
-                        className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 cursor-pointer"
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                    <div>
+                      <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">Popular Searches</p>
+                      <div className="flex flex-wrap gap-2">
+                        {popularSearches.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => {
+                              setQuery(item);
+                              setActiveIndex(-1);
+                            }}
+                            className="min-h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-500 dark:hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer transition shadow-xs"
+                          >
+                            {item}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Tool Results</p>
-                  <div className="space-y-2">
-                    {filteredTools.map((tool) => {
-                      if (tool.available === false) {
-                        return (
-                          <div key={tool.id} className="block cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-80">
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="text-sm font-semibold text-slate-700">{tool.name}</p>
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                    <div>
+                      <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">Popular Categories</p>
+                      <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+                        {categories.slice(0, 4).map((cat) => (
+                          <Link
+                            key={cat.id}
+                            href={getCategoryLink(cat.id, isMounted)}
+                            onClick={(event) =>
+                              handleNavigationClick(event, {
+                                closePalette: true,
+                              })
+                            }
+                            className="flex items-center gap-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/20 dark:hover:bg-indigo-950/10 transition shadow-xs"
+                          >
+                            <span className="text-xl shrink-0" aria-hidden="true">{cat.icon || '📁'}</span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-slate-900 dark:text-slate-100">{cat.name}</p>
+                              <p className="text-[10px] text-slate-450 dark:text-slate-400 truncate">{cat.description}</p>
                             </div>
-                            <p className="mt-1 text-xs text-slate-500">{tool.description}</p>
-                          </div>
-                        );
-                      }
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div className="px-1 py-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                      Search Results ({searchResults.length})
+                    </div>
 
-                      return (
-                        <Link
-                          key={tool.id}
-                          href={getToolLink(tool.id, isMounted)}
-                          onClick={(event) =>
-                            handleNavigationClick(event, {
-                              closePalette: true,
-                              recentValue: query || tool.name.toLowerCase(),
-                            })
-                          }
-                          aria-disabled={isNavigating}
-                          className={`block rounded-xl border border-slate-200 bg-slate-50 p-3 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer hover:border-indigo-200 hover:bg-indigo-50'
+                    {searchResults.length > 0 ? (
+                      searchResults.map((item, idx) => {
+                        const isSelected = idx === activeIndex;
+                        return (
+                          <button
+                            key={item.id}
+                            id={`palette-opt-${idx}`}
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              if (item.type === 'tool') {
+                                router.push(getToolLink(item.id));
+                              } else {
+                                router.push(getCategoryLink(item.id));
+                              }
+                              setPaletteOpen(false);
+                              saveRecent(query || item.name.toLowerCase());
+                              setQuery('');
+                              setActiveIndex(-1);
+                            }}
+                            className={`flex w-full items-center justify-between gap-3.5 rounded-xl px-4 py-2.5 text-left transition-all outline-none border ${
+                              isSelected 
+                                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10 border-indigo-650' 
+                                : 'hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-800 dark:hover:text-white text-slate-700 dark:text-slate-350 bg-white dark:bg-slate-900 border-slate-150 dark:border-slate-850 shadow-xs'
                             }`}
-                        >
-                          <p className="text-sm font-semibold text-slate-900">{tool.name}</p>
-                          <p className="mt-1 text-xs text-slate-600">{tool.description}</p>
-                        </Link>
-                      );
-                    })}
-                    {filteredTools.length === 0 ? <p className="text-sm text-slate-500">No ToolVines tools found for that search.</p> : null}
-                  </div>
-                </div>
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <span className="text-2xl shrink-0" aria-hidden="true">{item.icon || '⚙️'}</span>
+                              <div className="min-w-0">
+                                <p className={`text-xs font-black leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
+                                  <HighlightedText text={item.name} query={query} />
+                                </p>
+                                <p className={`text-[10px] mt-0.5 leading-snug truncate ${isSelected ? 'text-indigo-150' : 'text-slate-450 dark:text-slate-400'}`}>
+                                  {item.description}
+                                </p>
+                              </div>
+                            </div>
 
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {categories.map((category) => (
-                      <Link
-                        key={category.id}
-                        href={getCategoryLink(category.id, isMounted)}
-                        onClick={(event) =>
-                          handleNavigationClick(event, {
-                            closePalette: true,
-                            recentValue: query || category.name.toLowerCase(),
-                          })
-                        }
-                        aria-disabled={isNavigating}
-                        className={`rounded-xl border border-slate-200 bg-white p-3 ${isNavigating ? 'cursor-progress opacity-70' : 'hover:border-indigo-200 hover:bg-indigo-50'
-                          }`}
-                      >
-                        <p className="text-sm font-semibold text-slate-900">{category.name}</p>
-                        <p className="mt-1 text-xs text-slate-600">{category.description}</p>
-                      </Link>
-                    ))}
+                            <span className={`shrink-0 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                              isSelected 
+                                ? 'bg-white/20 text-white' 
+                                : 'bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-slate-400'
+                            }`}>
+                              {item.type === 'category' ? 'Category' : 'Use'}
+                              {isSelected && <CornerDownLeft className="h-2.5 w-2.5 ml-0.5" />}
+                            </span>
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div className="py-8 text-center text-sm font-bold text-slate-400">
+                        No tools found for &ldquo;<span className="text-slate-650 dark:text-slate-300">{query}</span>&rdquo;
+                      </div>
+                    )}
+
+                    {searchResults.length >= 10 && (
+                      <div className="mt-2.5 border-t border-slate-200 dark:border-slate-850 pt-3 px-1 text-center">
+                        <Link
+                          href={`/tools?query=${encodeURIComponent(query)}`}
+                          onClick={() => {
+                            setPaletteOpen(false);
+                            setQuery('');
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-black text-indigo-650 hover:text-indigo-850 dark:text-indigo-400 dark:hover:text-indigo-300 hover:underline"
+                        >
+                          View all matching tools <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
               </div>
             </div>
-          </div >
+          </div>
         ) : null
       }
     </>

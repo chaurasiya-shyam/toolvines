@@ -52,9 +52,12 @@ Primary source files:
 - app/categories/[id]/page.tsx: category hub + schema + featured/related sections.
 - app/image-to/[target]/page.tsx: dynamic image-target intent route.
 - app/compress-*/page.tsx, app/resize-*/page.tsx, app/temperature-converter/page.tsx: dedicated landing routes.
-- app/sitemap.ts: sitemap generation.
+- app/sitemap.ts: sitemap generation (includes dynamic blog articles).
 - app/robots.ts: robots generation.
 - app/manifest.ts: web app manifest.
+- app/blog/page.tsx: blog posts list page.
+- app/blog/[slug]/page.tsx: dynamic blog post details page (uses Next.js 15 async params).
+
 
 ### Catalog and manifests
 - lib/catalog/types.ts: Tool, Category, ToolManifest contracts.
@@ -79,6 +82,7 @@ Primary source files:
 - lib/seo-routes.ts: canonical tool/category/popular intent route generators.
 - lib/intent-pages/framework.ts: intent template validation + resolve helpers.
 - lib/intent-pages/templates.ts: curated intent templates.
+- lib/blog-posts.ts: central blog posts datastore and helpers.
 
 ### Validation, audits, and automation
 - scripts/validate-tools.ts
@@ -733,5 +737,44 @@ To maintain a 100% green pipeline and certify all components as launch-ready:
 
 ### 3) E2E Test Locator Practices
 * **Avoid Strict Mode Selector Failures**: Playwright E2E tests run in strict mode. When asserting elements that could exist in multiple responsive drawers, transitions, or viewports (such as `h1`, `data-testid="main-content"`, or `div[role="button"]:has-text("Upload")`), always use `.first()` or scope locators to a parent container to avoid test failures.
+
+
+## 22) Blog System Architecture & Adding Blog Articles
+
+ToolVines includes a fully structured, SEO-optimized blog system:
+
+### 1. Data Store
+- **File**: `lib/blog-posts.ts`
+- **Purpose**: Houses the database of all blog posts, containing parameters like `slug`, `title`, `excerpt`, `date`, `author`, `readTime`, `category`, and HTML/Markdown `content`.
+- **Workflow for New Blogs**:
+  To add a new article in the future, simply append a new object entry into the `blogPosts` array inside [blog-posts.ts](file:///d:/poc/TVREPO/lib/blog-posts.ts).
+  
+  Example structure:
+  ```typescript
+  {
+    slug: 'my-new-article-slug',
+    title: 'How to Build High-Performance Web Apps',
+    excerpt: 'A brief 1-2 sentence preview text for search and listing pages.',
+    date: 'July 15, 2026',
+    author: 'Shyam Chaurasiya',
+    readTime: '6 min read',
+    category: 'Engineering',
+    content: `
+      <p class="lead font-medium text-slate-600 dark:text-slate-350">My introduction paragraph...</p>
+      <h3 class="text-lg font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Subheading</h3>
+      <p>Body copy goes here...</p>
+    `
+  }
+  ```
+
+### 2. Page & Dynamic Route Architecture
+- **Listing Page**: [app/blog/page.tsx](file:///d:/poc/TVREPO/app/blog/page.tsx) renders the list cards, mapped from the central `blogPosts` database.
+- **Dynamic Detail Page**: [app/blog/[slug]/page.tsx](file:///d:/poc/TVREPO/app/blog/[slug]/page.tsx) dynamically loads posts using Next.js static generation params.
+  - **Next.js 15 Async Params Constraints**: Dynamic route parameters are Promises in Next.js 15. The `params` parameter must be typed as `Promise<{ slug: string }>` and unwrapped using `const { slug } = await params;` inside both `generateMetadata` and the `BlogPostPage` component function (which must be defined as an `async` function).
+  - Pre-renders static files during build using `generateStaticParams`.
+
+### 3. Sitemap Autodiscovery
+- **Sitemap**: [app/sitemap.ts](file:///d:/poc/TVREPO/app/sitemap.ts) automatically maps over `blogPosts` and appends their canonical `/blog/[slug]` URLs to the generated XML sitemap. No manual sitemap registration is necessary when adding new articles.
+
 
 

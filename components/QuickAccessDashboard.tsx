@@ -47,14 +47,14 @@ export function QuickAccessDashboard() {
   };
 
   return (
-    <section className="px-4 py-8 sm:px-6 lg:px-8 border-b border-slate-200/50 bg-slate-50/30">
+    <section className="px-4 py-8 sm:px-6 lg:px-8 border-b border-border/50 bg-slate-50/30 dark:bg-slate-900/10">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-8 md:grid-cols-2">
           {/* Favorites Column */}
           {activeFavorites.length > 0 && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <h3 className="text-sm font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-500" /> Favorites
                 </h3>
               </div>
@@ -63,18 +63,18 @@ export function QuickAccessDashboard() {
                   <Link
                     key={tool.id}
                     href={getToolLink(tool.id)}
-                    className="flex min-h-12 items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all group"
+                    className="flex min-h-12 items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs hover:border-indigo-300 dark:hover:border-slate-700 hover:shadow-md transition-all group"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-900 truncate group-hover:text-indigo-600">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
                         {tool.name}
                       </p>
-                      <p className="text-[10px] text-slate-500 truncate">{tool.category}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{tool.category}</p>
                     </div>
                     <button
                       type="button"
                       onClick={(e) => handleToggleFav(e, tool.id)}
-                      className="ml-3 shrink-0 p-1.5 rounded-lg text-amber-500 hover:bg-slate-50"
+                      className="ml-3 shrink-0 p-1.5 rounded-lg text-amber-500 hover:bg-slate-50 dark:hover:bg-slate-800"
                       aria-label="Remove favorite"
                     >
                       <Star className="h-4 w-4 fill-amber-400" />
@@ -89,7 +89,7 @@ export function QuickAccessDashboard() {
           {activeRecents.length > 0 && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <h3 className="text-sm font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
                   <Clock className="h-4 w-4 text-indigo-500" /> Recently Used
                 </h3>
                 <button
@@ -105,15 +105,15 @@ export function QuickAccessDashboard() {
                   <Link
                     key={tool.id}
                     href={getToolLink(tool.id)}
-                    className="flex min-h-12 items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all group"
+                    className="flex min-h-12 items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs hover:border-indigo-300 dark:hover:border-slate-700 hover:shadow-md transition-all group"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-900 truncate group-hover:text-indigo-600">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
                         {tool.name}
                       </p>
-                      <p className="text-[10px] text-slate-500 truncate">{tool.category}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{tool.category}</p>
                     </div>
-                    <span className="text-slate-400 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5 pr-1.5">
+                    <span className="text-slate-400 dark:text-slate-500 group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition-transform group-hover:translate-x-0.5 pr-1.5">
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>

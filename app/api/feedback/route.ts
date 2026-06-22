@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { type, message, email, toolId, url } = body;
+    const { type, message, email, toolId, url, attachment } = body;
 
     // 2. Validate Feedback Type
     const validTypes = ['issue', 'feature', 'tool_request'];
@@ -107,7 +107,10 @@ export async function POST(request: Request) {
     }
 
     // 8. Build rich Discord Embed structure (Fixes the Slack field format issue)
-    const discordPayload = {
+    const hasAttachment = attachment && attachment.data;
+    const attachmentFileName = attachment?.name || 'screenshot.png';
+
+    const discordPayload: any = {
       embeds: [
         {
           title: '📝 New Feedback Submitted',
@@ -125,15 +128,48 @@ export async function POST(request: Request) {
       ]
     };
 
+    if (hasAttachment) {
+      discordPayload.embeds[0].image = {
+        url: `attachment://${attachmentFileName}`
+      };
+    }
+
     // 9. Dispatch webhook call and measure API latency
     const webhookCallStart = Date.now();
     let response;
-    try {
-      response = await fetch(webhookUrl, {
+    let fetchOptions: RequestInit;
+
+    if (hasAttachment) {
+      const formData = new FormData();
+      formData.append('payload_json', JSON.stringify(discordPayload));
+
+      const matches = attachment.data.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+      if (matches && matches.length === 3) {
+        const mimeType = matches[1];
+        const base64Data = matches[2];
+        const buffer = Buffer.from(base64Data, 'base64');
+        const blob = new Blob([buffer], { type: mimeType });
+        formData.append('files[0]', blob, attachmentFileName);
+      } else {
+        const buffer = Buffer.from(attachment.data, 'base64');
+        const blob = new Blob([buffer], { type: attachment.type || 'image/png' });
+        formData.append('files[0]', blob, attachmentFileName);
+      }
+
+      fetchOptions = {
+        method: 'POST',
+        body: formData,
+      };
+    } else {
+      fetchOptions = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(discordPayload),
-      });
+      };
+    }
+
+    try {
+      response = await fetch(webhookUrl, fetchOptions);
     } catch (fetchError: any) {
       console.error('[FEEDBACK API] Failed to contact Discord webhook endpoint:', fetchError.message || fetchError);
       return NextResponse.json(

@@ -1,7 +1,7 @@
 'use client'
 
 import Script from 'next/script'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 
 declare global {
@@ -18,22 +18,9 @@ type GoogleAnalyticsProps = {
 export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [consent, setConsent] = useState<boolean | null>(null)
 
   useEffect(() => {
-    const checkConsent = () => {
-      if (typeof window !== 'undefined') {
-        const val = localStorage.getItem('tv_cookie_consent')
-        setConsent(val === 'accepted')
-      }
-    }
-    checkConsent()
-    window.addEventListener('cookie-consent-changed', checkConsent)
-    return () => window.removeEventListener('cookie-consent-changed', checkConsent)
-  }, [])
-
-  useEffect(() => {
-    if (!consent || !measurementId || typeof window === 'undefined' || typeof window.gtag !== 'function') {
+    if (!measurementId || typeof window === 'undefined' || typeof window.gtag !== 'function') {
       return
     }
 
@@ -45,9 +32,9 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       page_location: window.location.href,
       page_title: document.title,
     })
-  }, [consent, measurementId, pathname, searchParams])
+  }, [measurementId, pathname, searchParams])
 
-  if (consent !== true || !measurementId) {
+  if (!measurementId) {
     return null
   }
 
@@ -70,3 +57,4 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     </>
   )
 }
+

@@ -46,6 +46,7 @@ export default async function ProgrammaticDetailPage({ params }: ProgrammaticDet
       tool={tool}
       initialWorkflowConfig={page.workflowConfig}
       titleOverride={page.title}
+      descriptionOverride={page.description}
       routePathOverride={`/${toolId}/${intent}`}
       breadcrumbsOverride={[
         { label: 'Home', href: '/' },

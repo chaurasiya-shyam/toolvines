@@ -31,3 +31,6 @@ test_output.png
 public/all-tools.json
 scratch/scaffold_tools.js
 git_status_output.txt
+
+.vercel
+.env*

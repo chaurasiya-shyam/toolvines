@@ -1,0 +1,140 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, Calendar, User, Clock, ShieldCheck, Heart } from 'lucide-react';
+import { getSiteUrl } from '@/lib/site-url';
+import { blogPosts, getPostBySlug } from '@/lib/blog-posts';
+
+const SITE_URL = getSiteUrl();
+
+interface Props {
+  params: Promise<{
+    slug: string;
+  }>;
+}
+
+export async function generateStaticParams() {
+  return blogPosts.map((post) => ({
+    slug: post.slug,
+  }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) {
+    return {};
+  }
+
+  return {
+    title: `${post.title} | ToolVines Blog`,
+    description: post.excerpt,
+    alternates: {
+      canonical: `${SITE_URL}/blog/${slug}`,
+    },
+    openGraph: {
+      title: `${post.title} | ToolVines Blog`,
+      description: post.excerpt,
+      url: `${SITE_URL}/blog/${slug}`,
+      type: 'article',
+      publishedTime: new Date(post.date).toISOString(),
+      authors: [post.author],
+    },
+  };
+}
+
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  
+  if (!post) {
+    notFound();
+  }
+
+  return (
+    <main className="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 py-12 sm:py-16">
+      <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        {/* Navigation & Breadcrumbs */}
+        <div className="flex flex-col gap-3">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-550 hover:text-indigo-650 transition w-fit"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to Blog
+          </Link>
+          
+          <nav className="text-[10px] sm:text-xs font-bold text-slate-400 flex items-center gap-1.5">
+            <Link href="/" className="hover:text-indigo-600">Home</Link>
+            <span>/</span>
+            <Link href="/blog" className="hover:text-indigo-600">Blog</Link>
+            <span>/</span>
+            <span className="text-slate-500 truncate max-w-64 sm:max-w-xs">{post.title}</span>
+          </nav>
+        </div>
+
+        {/* Article Header */}
+        <header className="space-y-4 border-b border-slate-200/80 pb-6 sm:pb-8">
+          <span className="inline-block font-bold text-indigo-650 bg-indigo-50 border border-indigo-150 px-2.5 py-0.5 rounded-full text-xs uppercase tracking-wider">
+            {post.category}
+          </span>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight sm:text-4xl leading-tight">
+            {post.title}
+          </h1>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-450 pt-1">
+            <span className="flex items-center gap-1"><Calendar className="h-4 w-4 text-slate-400" /> {post.date}</span>
+            <span className="flex items-center gap-1"><User className="h-4 w-4 text-slate-400" /> {post.author}</span>
+            <span className="flex items-center gap-1"><Clock className="h-4 w-4 text-slate-400" /> {post.readTime}</span>
+          </div>
+        </header>
+
+        {/* Article Body */}
+        <article className="text-slate-700 dark:text-slate-350 leading-relaxed text-sm sm:text-base space-y-5 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/85 dark:border-slate-800 shadow-2xs">
+          <div 
+            dangerouslySetInnerHTML={{ __html: post.content }} 
+            className="space-y-4"
+          />
+        </article>
+
+        {/* Author Card & Legitimacy Guarantee */}
+        <section className="grid gap-6 sm:grid-cols-2">
+          {/* Author Details */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-2xs">
+            <h3 className="text-xs font-black uppercase text-slate-800 tracking-wider">About the Author</h3>
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 shrink-0 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center font-black text-indigo-650 text-sm">
+                {post.author.split(' ').map((n) => n[0]).join('')}
+              </div>
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-black text-slate-900 leading-tight">{post.author}</p>
+                <p className="text-[10px] text-slate-500 font-bold leading-tight">
+                  {post.author === 'Shyam Chaurasiya' ? 'Lead Software Architect' : 'Director & Business Planner'}
+                </p>
+                <p className="text-[10px] leading-relaxed text-slate-650 pt-0.5">
+                  Contributing guides and security commits to simplify development and calculation workflows at ToolVines.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Privacy Guarantee Card */}
+          <div className="rounded-2xl border border-indigo-100 bg-indigo-50/20 p-5 space-y-2.5 flex flex-col justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-black text-slate-800 uppercase tracking-wider">
+                <ShieldCheck className="h-4.5 w-4.5 text-indigo-600 shrink-0" />
+                <span>ToolVines Sandbox Guarantee</span>
+              </div>
+              <p className="text-[10px] leading-relaxed text-slate-600 font-medium">
+                We believe that personal calculations and files should not reside in remote databases. Every utility on our platform runs within browser sandboxes under your full control.
+              </p>
+            </div>
+            <div className="flex items-center gap-1 text-[9px] font-bold text-slate-400">
+              <Heart className="h-3 w-3 text-red-500 fill-red-500" /> Powered by client-side APIs
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  );
+}
