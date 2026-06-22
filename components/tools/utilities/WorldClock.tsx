@@ -371,6 +371,13 @@ export default function WorldClock() {
   // ─── Load Leaflet ─────────────────────────────────────────────────────────
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      if (!document.getElementById('leaflet-css-link')) {
+        const link = document.createElement('link');
+        link.id = 'leaflet-css-link';
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(link);
+      }
       import('leaflet').then((L) => { LRef.current = L; setLeafletLoaded(true); });
     }
   }, []);

@@ -30,13 +30,6 @@ export function CookieConsent() {
   const handleAccept = () => {
     localStorage.setItem('tv_cookie_consent', 'accepted');
     setIsVisible(false);
-    // Dispatch a custom event to let analytics components know consent has been given
-    window.dispatchEvent(new Event('cookie-consent-changed'));
-  };
-
-  const handleDecline = () => {
-    localStorage.setItem('tv_cookie_consent', 'declined');
-    setIsVisible(false);
     window.dispatchEvent(new Event('cookie-consent-changed'));
   };
 
@@ -56,7 +49,7 @@ export function CookieConsent() {
                 We value your privacy
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                ToolVines uses privacy-conscious cookies and analytics (Google Analytics, Clarity, Vercel) to debug UI issues, measure speed, and optimize tools.
+                ToolVines uses cookies and analytics (Google Analytics, Clarity, Vercel) to debug UI issues, measure speed, and optimize tools. By continuing to use our website, you agree to our use of these tools.
                 You can review our{' '}
                 <Link
                   href="/privacy"
@@ -67,18 +60,12 @@ export function CookieConsent() {
                 to see how we handle third-party APIs.
               </p>
             </div>
-            <div className="flex items-center justify-end gap-3 mt-1">
-              <button
-                onClick={handleDecline}
-                className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100/80 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-900/80 dark:active:bg-slate-800 transition-colors cursor-pointer min-h-[36px]"
-              >
-                Reject Non-Essential
-              </button>
+            <div className="flex items-center justify-end mt-1">
               <button
                 onClick={handleAccept}
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all cursor-pointer min-h-[36px]"
+                className="w-full sm:w-auto rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-2.5 text-xs font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all cursor-pointer min-h-[38px] text-center"
               >
-                Accept All
+                Got it, thanks!
               </button>
             </div>
           </div>
@@ -87,3 +74,4 @@ export function CookieConsent() {
     </AnimatePresence>
   );
 }
+

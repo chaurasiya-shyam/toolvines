@@ -15,7 +15,23 @@ interface LocalDateInputProps {
 }
 
 export function getLocalDateFormat(): 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD' {
-  return 'MM/DD/YYYY';
+  if (typeof window === 'undefined') {
+    return 'DD/MM/YYYY';
+  }
+  try {
+    const locale = navigator.language || 'en-US';
+    const formatter = new Intl.DateTimeFormat(locale);
+    const parts = formatter.formatToParts(new Date(2020, 11, 25)); // 25 Dec 2020
+    const firstPart = parts.find(p => p.type === 'month' || p.type === 'day' || p.type === 'year');
+    if (firstPart?.type === 'month') {
+      return 'MM/DD/YYYY';
+    } else if (firstPart?.type === 'year') {
+      return 'YYYY-MM-DD';
+    }
+  } catch (e) {
+    // Fallback
+  }
+  return 'DD/MM/YYYY';
 }
 
 function isValidDate(year: number, month: number, day: number): boolean {
@@ -62,7 +78,7 @@ export function formatToLocalDateStr(isoDate: string, format: 'DD/MM/YYYY' | 'MM
 }
 
 export function LocalDateInput({ value, onChange, label, max, min, id, className = '', onError }: LocalDateInputProps) {
-  const format = useMemo(() => getLocalDateFormat(), []);
+  const [format, setFormat] = useState<'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD'>('DD/MM/YYYY');
   
   const placeholder = useMemo(() => {
     if (format === 'YYYY-MM-DD') return 'YYYY-MM-DD';
@@ -70,7 +86,7 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
     return 'DD/MM/YYYY';
   }, [format]);
 
-  const [textValue, setTextValue] = useState(() => value ? formatToLocalDateStr(value, format) : '');
+  const [textValue, setTextValue] = useState(() => value ? formatToLocalDateStr(value, 'DD/MM/YYYY') : '');
   const [localError, setLocalError] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const hiddenInputRef = useRef<HTMLInputElement>(null);
@@ -80,6 +96,20 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
   useEffect(() => {
     onError?.(localError);
   }, [localError, onError]);
+
+  // Sync format and textValue on mount or value changes
+  useEffect(() => {
+    const detectedFormat = getLocalDateFormat();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFormat(detectedFormat);
+    if (value) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTextValue(formatToLocalDateStr(value, detectedFormat));
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTextValue('');
+    }
+  }, [value]);
 
   // Sync state during render when value prop changes from outside (e.g., preset or date picker)
   if (value !== prevValue) {
@@ -107,6 +137,18 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
     if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
       const [y, m, d] = val.split('-').map(Number);
       if (isValidDate(y, m, d)) {
+        if (max && val > max) {
+          const formattedMax = formatToLocalDateStr(max, format);
+          setLocalError(`Date cannot be after ${formattedMax}.`);
+          onChange('');
+          return;
+        }
+        if (min && val < min) {
+          const formattedMin = formatToLocalDateStr(min, format);
+          setLocalError(`Date cannot be before ${formattedMin}.`);
+          onChange('');
+          return;
+        }
         setLocalError('');
         setTextValue(formatToLocalDateStr(val, format));
         onChange(val);
@@ -146,9 +188,19 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
       }
 
       if (isValidDate(y, m, d)) {
-        setLocalError('');
         const isoDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        onChange(isoDate);
+        if (max && isoDate > max) {
+          const formattedMax = formatToLocalDateStr(max, format);
+          setLocalError(`Date cannot be after ${formattedMax}.`);
+          onChange('');
+        } else if (min && isoDate < min) {
+          const formattedMin = formatToLocalDateStr(min, format);
+          setLocalError(`Date cannot be before ${formattedMin}.`);
+          onChange('');
+        } else {
+          setLocalError('');
+          onChange(isoDate);
+        }
       } else {
         setLocalError('Invalid calendar date.');
         onChange('');
@@ -185,6 +237,18 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
     const val = e.target.value; // YYYY-MM-DD
     setIsInternal(true);
     if (val) {
+      if (max && val > max) {
+        const formattedMax = formatToLocalDateStr(max, format);
+        setLocalError(`Date cannot be after ${formattedMax}.`);
+        onChange('');
+        return;
+      }
+      if (min && val < min) {
+        const formattedMin = formatToLocalDateStr(min, format);
+        setLocalError(`Date cannot be before ${formattedMin}.`);
+        onChange('');
+        return;
+      }
       setTextValue(formatToLocalDateStr(val, format));
       onChange(val);
       setLocalError('');

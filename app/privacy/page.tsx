@@ -144,10 +144,10 @@ export default function PrivacyPage() {
               <h2 className="text-lg font-semibold text-slate-900">8. Contact Information</h2>
               <p className="mt-2">For privacy questions, requests, or concerns, contact:</p>
               <a
-                href="mailto:toolvines.tv@gmail.com"
+                href="mailto:contact@toolvines.com"
                 className="mt-2 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 hover:text-indigo-800"
               >
-                toolvines.tv@gmail.com
+                contact@toolvines.com
               </a>
             </section>
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getToolsByCategory } from '@/lib/catalog';
 import type { Category, Tool } from '@/lib/catalog';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -71,25 +72,32 @@ export function buildToolMetadata(tool: Tool): Metadata {
 }
 
 export function buildCategoryMetadata(category: Category, description: string): Metadata {
+  const categoryTools = getToolsByCategory(category.id);
+  const keywords = Array.from(
+    new Set(categoryTools.flatMap((t) => t.keywords || []))
+  );
+
   return buildPageMetadata({
     title: category.name,
     description,
     canonicalPath: `/categories/${category.id}`,
     ogAlt: `${category.name} tools on ${SITE_NAME}`,
+    keywords,
   });
 }
 
-export function buildListingMetadata(input: { title: string; description: string; canonicalPath: string; ogAlt: string; robots?: Metadata['robots'] }): Metadata {
+export function buildListingMetadata(input: { title: string; description: string; canonicalPath: string; ogAlt: string; robots?: Metadata['robots']; keywords?: string[] }): Metadata {
   return buildPageMetadata(input);
 }
 
-export function buildIntentRouteMetadata(input: { title: string; description: string; routePath: string; canonicalPath: string }): Metadata {
+export function buildIntentRouteMetadata(input: { title: string; description: string; routePath: string; canonicalPath: string; keywords?: string[] }): Metadata {
   return buildPageMetadata({
     title: input.title,
     description: input.description,
     canonicalPath: input.canonicalPath,
     openGraphPath: input.routePath,
     ogAlt: `${input.title} | ${SITE_NAME}`,
+    keywords: input.keywords,
   });
 }
 

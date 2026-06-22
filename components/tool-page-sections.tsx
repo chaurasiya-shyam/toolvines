@@ -6,11 +6,23 @@ import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
 
-function seoParagraph(tool: Tool) {
-  return `${tool.name} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
+function seoParagraph(tool: Tool, titleOverride?: string) {
+  const displayTitle = titleOverride ?? tool.name;
+  return `${displayTitle} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
 }
 
-export function ToolHeroSection({ tool }: { tool: Tool }) {
+export function ToolHeroSection({
+  tool,
+  titleOverride,
+  descriptionOverride,
+}: {
+  tool: Tool;
+  titleOverride?: string;
+  descriptionOverride?: string;
+}) {
+  const displayTitle = titleOverride ?? tool.name;
+  const displayDescription = descriptionOverride ?? tool.description;
+
   return (
     <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -18,8 +30,8 @@ export function ToolHeroSection({ tool }: { tool: Tool }) {
           <p className="mb-2 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
             {tool.category}
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{tool.name}</h1>
-          <p className="mt-2 max-w-3xl text-sm text-slate-600">{tool.description}</p>
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{displayTitle}</h1>
+          <p className="mt-2 max-w-3xl text-sm text-slate-600">{displayDescription}</p>
         </div>
         <div className="shrink-0">
           <BookmarkButton toolId={tool.id} />
@@ -176,11 +188,17 @@ export function ToolLinkSection({ sectionId, sourceTool, title, items }: { secti
   );
 }
 
-export function ToolAboutSection({ tool }: { tool: Tool }) {
+export function ToolAboutSection({
+  tool,
+  titleOverride,
+}: {
+  tool: Tool;
+  titleOverride?: string;
+}) {
   return (
     <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="text-2xl font-bold text-slate-900">About this tool</h2>
-      <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">{seoParagraph(tool)}</p>
+      <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">{seoParagraph(tool, titleOverride)}</p>
       <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
         Looking for alternatives? Explore more in{' '}
         <Link href={`/categories/${tool.categoryId}`} className="font-semibold text-indigo-600 hover:text-indigo-700">

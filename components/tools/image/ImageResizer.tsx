@@ -46,9 +46,9 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [widthInput, setWidthInput] = useState('');
   const [heightInput, setHeightInput] = useState('');
   const [scale, setScale] = useState(100);
-  const [quality, setQuality] = useState(90);
+  const [quality, setQuality] = useState(80);
   const [outputFormat, setOutputFormat] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
-  const [useTargetSize, setUseTargetSize] = useState(true);
+  const [useTargetSize, setUseTargetSize] = useState(false);
   const [targetKb, setTargetKb] = useState('');
   const [sizeNote, setSizeNote] = useState('');
   const [locked, setLocked] = useState(true);
@@ -67,7 +67,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
         setWidthInput(String(nW));
         setHeightInput(String(nH));
         setScale(Math.round((nW / origW) * 100));
-        if (q) setQuality(clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 90));
+        if (q) setQuality(clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 80));
         if (fmt) setOutputFormat(fmt);
         if (maxKb) {
           setUseTargetSize(true);
@@ -93,9 +93,9 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       setWidth(nW); setHeight(nH);
       setWidthInput(String(nW)); setHeightInput(String(nH));
       setScale(Math.round((nW / img.width) * 100));
-      setQuality(clampInteger(workflowConfig?.quality ?? 90, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 90));
+      setQuality(clampInteger(workflowConfig?.quality ?? 80, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 80));
       if (workflowConfig?.format) setOutputFormat(workflowConfig.format);
-      if (workflowConfig?.maxKb) { setUseTargetSize(true); setTargetKb(String(workflowConfig.maxKb)); }
+      if (workflowConfig?.maxKb) { setUseTargetSize(true); setTargetKb(String(workflowConfig.maxKb)); } else { setUseTargetSize(false); }
       setOutput(''); setOutputBlob(null);
     } catch (e) {
       setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read this image file.'));
@@ -334,6 +334,15 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   <Sparkles className="h-3 w-3 shrink-0" />
                   {sizeNote}
                 </p>
+              )}
+              {outputSize > inputSize && (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-start gap-2">
+                  <span className="text-sm shrink-0">⚠️</span>
+                  <div>
+                    <strong className="font-bold">Size Warning:</strong> The resized image file size ({formatBytes(outputSize)}) is larger than the original image ({formatBytes(inputSize)}).
+                    <p className="mt-1 opacity-90">To reduce the file size, try lowering the dimensions, scale percentage, or quality slider. Note that converting to lossless PNG often inflates file size.</p>
+                  </div>
+                </div>
               )}
             </div>
           )}

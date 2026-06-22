@@ -16,6 +16,7 @@ import { isToolAccessible } from '@/lib/catalog/availability';
 import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
 import { QuickAccessDashboard } from '@/components/QuickAccessDashboard';
 import { getDailyCuriosity } from '@/lib/catalog/daily-curiosity';
+import { HomepageSearch } from '@/components/HomepageSearch';
 
 const featureIconMap = {
   zap: Zap,
@@ -99,35 +100,61 @@ export default function Home() {
               <p className="text-sm font-semibold text-slate-700">Find a tool quickly</p>
               <p className="text-xs text-slate-500">No sign-up required</p>
             </div>
-            <form action={getAbsoluteUrl('/tools')} method="get" className="relative">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
-              <input
-                type="text"
-                name="query"
-                placeholder="Search: image resizer, pdf merger, age calculator..."
-                className="tv-input h-12 bg-slate-50 pl-12 pr-28"
-              />
-              <button
-                type="submit"
-                className="absolute right-1.5 top-1.5 inline-flex min-h-9 items-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700"
+            <HomepageSearch />
+            <div className="mt-5">
+              <p className="text-xs font-semibold text-slate-550 mb-2.5">Trending Searches:</p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { name: 'Age Calculator', link: '/tools/calculators/age-calculator' },
+                  { name: 'PDF Merger', link: '/tools/pdf/pdf-merger' },
+                  { name: 'Image Compressor', link: '/tools/image/image-compressor' },
+                  { name: 'Case Converter', link: '/tools/document/case-converter' },
+                  { name: 'Base64 Decoder', link: '/tools/developer/base64-decoder' },
+                  { name: 'JSON Formatter', link: '/tools/developer/json-formatter' },
+                ].map((tag) => (
+                  <Link
+                    key={tag.name}
+                    href={getAbsoluteUrl(tag.link)}
+                    className="inline-flex items-center rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 px-2.5 py-1.5 text-xs font-bold text-slate-650 hover:text-indigo-700 transition"
+                  >
+                    🔍 {tag.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Categories Grid Section */}
+      <section className="px-4 py-12 sm:px-6 lg:px-8 border-b border-slate-100 bg-slate-50/50">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Online Productivity Tool Categories
+            </h2>
+            <p className="mt-1 text-slate-500 text-sm">Explore specialized workflows grouped by utility category.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                href={getCategoryLink(category.id)}
+                className="flex flex-col justify-between p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md transition duration-300 group min-h-32 shadow-xs"
               >
-                Search
-              </button>
-            </form>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              {categories.map((category) => (
-                <Link
-                  key={category.id}
-                  href={getCategoryLink(category.id)}
-                  className="flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  <span className="mr-2" aria-hidden>
+                <div>
+                  <span className="text-3xl block group-hover:scale-110 transition duration-300 w-fit" aria-hidden>
                     {category.icon}
                   </span>
-                  {category.name}
-                </Link>
-              ))}
-            </div>
+                  <h3 className="mt-3.5 text-sm font-black text-slate-850 group-hover:text-indigo-700 transition">
+                    {category.name}
+                  </h3>
+                </div>
+                <span className="mt-4 text-xs font-bold text-indigo-650 flex items-center gap-1 group-hover:text-indigo-800">
+                  View Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -147,9 +174,9 @@ export default function Home() {
                   <Sparkles className="h-3.5 w-3.5 text-indigo-500" /> Daily Curiosity
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white leading-tight">
+              <p className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white leading-tight">
                 {dailyCuriosity.question}
-              </h2>
+              </p>
               <p className="text-xs sm:text-sm text-slate-650 dark:text-slate-350 leading-relaxed max-w-4xl flex items-start gap-1.5">
                 <span className="text-lg leading-none shrink-0" aria-hidden="true">{dailyCuriosity.icon}</span>
                 <span>{dailyCuriosity.fact}</span>
@@ -172,7 +199,7 @@ export default function Home() {
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 <Bolt className="mr-2 inline h-6 w-6 text-cyan-600" />
-                Popular Tools
+                Popular Online Productivity Tools
               </h2>
               <p className="mt-2 text-slate-600">Reliable favorites used for everyday productivity tasks.</p>
             </div>
@@ -194,7 +221,7 @@ export default function Home() {
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               <Sparkles className="mr-2 inline h-6 w-6 text-teal-600" />
-              Why teams choose ToolVines
+              Why Teams Choose ToolVines
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-slate-600">
               Built for practical workflows with clear controls, responsive layouts, and trust-focused product decisions.
@@ -224,7 +251,7 @@ export default function Home() {
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               <CalendarCheck2 className="mr-2 inline h-6 w-6 text-indigo-600" />
-              How ToolVines works
+              How ToolVines Works
             </h2>
             <p className="mt-3 text-slate-600">A direct workflow with no extra click before the tool interface.</p>
           </div>
@@ -245,7 +272,7 @@ export default function Home() {
 
       <section className="border-y border-slate-200 bg-white px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl text-center">
-          <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">Built for consistent, trustworthy workflows</h2>
+          <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">Built for Consistent, Trustworthy Productivity</h2>
           <p className="mx-auto mt-4 max-w-4xl text-base leading-7 text-slate-600 sm:text-lg">
             ToolVines helps students, professionals, and teams complete document and media tasks faster in the browser. Every tool page explains what it does, what formats it supports, and what you can download.
           </p>

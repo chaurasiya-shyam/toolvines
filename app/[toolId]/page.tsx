@@ -5,6 +5,8 @@ import { getToolById, tools, categories } from '@/lib/catalog';
 import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
 import { getToolIntentAlias } from '@/lib/catalog/tool-intent-aliases';
 import { buildIntentRouteMetadata, buildNotFoundMetadata, buildCategoryMetadata } from '@/lib/seo/metadata';
+import { ToolPageView } from '@/components/tool-page-view';
+import { getWorkflowConfigFromSearchParams } from '@/lib/workflow-query';
 
 interface TopLevelToolPageProps {
   params: Promise<{ toolId: string }>;
@@ -52,7 +54,7 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
       title: toolAlias.title,
       description: toolAlias.description,
       routePath: `/${toolId}`,
-      canonicalPath: `/tools/${toolAlias.canonicalToolId}`,
+      canonicalPath: `/${toolAlias.slug}`,
     });
   }
 
@@ -142,7 +144,32 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
     }
   }
 
-  permanentRedirect(`/tools/${toolAlias.canonicalToolId}?${query.toString()}`);
+  const aliasTool = getToolById(toolAlias.canonicalToolId);
+  if (!aliasTool) {
+    notFound();
+  }
+
+  const initialWorkflowConfig = getWorkflowConfigFromSearchParams(
+    aliasTool,
+    Object.fromEntries(query.entries())
+  );
+
+  return (
+    <ToolPageView
+      tool={aliasTool}
+      initialWorkflowConfig={initialWorkflowConfig}
+      titleOverride={toolAlias.title}
+      descriptionOverride={toolAlias.description}
+      routePathOverride={`/${toolId}`}
+      breadcrumbsOverride={[
+        { label: 'Home', href: '/' },
+        { label: 'Categories', href: '/categories' },
+        { label: aliasTool.category, href: `/categories/${aliasTool.categoryId}` },
+        { label: aliasTool.name, href: `/tools/${aliasTool.id}` },
+        { label: toolAlias.title },
+      ]}
+    />
+  );
 }
 
 export function generateStaticParams() {

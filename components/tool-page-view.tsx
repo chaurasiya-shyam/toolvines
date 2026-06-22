@@ -107,12 +107,14 @@ export function ToolPageView({
   tool,
   initialWorkflowConfig,
   titleOverride,
+  descriptionOverride,
   routePathOverride,
   breadcrumbsOverride,
 }: {
   tool: Tool;
   initialWorkflowConfig?: ToolAssistantSuggestion | null;
   titleOverride?: string;
+  descriptionOverride?: string;
   routePathOverride?: string;
   breadcrumbsOverride?: BreadcrumbItem[];
 }) {
@@ -125,6 +127,7 @@ export function ToolPageView({
 
   const detected = detectIntentRoute(tool.id, initialWorkflowConfig);
   const activeTitle = titleOverride ?? detected?.title ?? tool.name;
+  const activeDescription = descriptionOverride ?? tool.description;
   const activeRoutePath = routePathOverride ?? detected?.routePath ?? `/tools/${tool.id}`;
   const activeBreadcrumbs = breadcrumbsOverride ?? (detected
     ? [
@@ -154,7 +157,11 @@ export function ToolPageView({
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={activeBreadcrumbs} />
-        <ToolHeroSection tool={tool} />
+        <ToolHeroSection
+          tool={tool}
+          titleOverride={activeTitle}
+          descriptionOverride={activeDescription}
+        />
 
         <div className="mt-6 sm:mt-8">
           <ErrorBoundary toolId={tool.id}>
@@ -192,7 +199,7 @@ export function ToolPageView({
           />
         ))}
 
-        <ToolAboutSection tool={tool} />
+        <ToolAboutSection tool={tool} titleOverride={activeTitle} />
       </div>
     </main>
   );

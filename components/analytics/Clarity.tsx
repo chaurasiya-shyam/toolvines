@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Script from 'next/script';
 
 type ClarityProps = {
@@ -8,21 +8,7 @@ type ClarityProps = {
 };
 
 export function Clarity({ projectId }: ClarityProps) {
-  const [consent, setConsent] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const checkConsent = () => {
-      if (typeof window !== 'undefined') {
-        const val = localStorage.getItem('tv_cookie_consent');
-        setConsent(val === 'accepted');
-      }
-    };
-    checkConsent();
-    window.addEventListener('cookie-consent-changed', checkConsent);
-    return () => window.removeEventListener('cookie-consent-changed', checkConsent);
-  }, []);
-
-  if (consent !== true || !projectId) {
+  if (!projectId) {
     return null;
   }
 
@@ -38,3 +24,4 @@ export function Clarity({ projectId }: ClarityProps) {
     </Script>
   );
 }
+

@@ -21,11 +21,12 @@
 7. Family renderer registry in components/tools/<family>/registry.tsx.
 
 ## SEO Architecture
-- Metadata for tool pages is generated in app/tools/[id]/page.tsx.
+- Page metadata for tool pages is generated in app/tools/[id]/page.tsx.
 - ToolPageView provides structured data for SoftwareApplication, FAQ, Breadcrumb, and optional HowTo.
-- Sitemap is generated from canonical tool/category/intent routes in app/sitemap.ts.
+- Sitemap is generated dynamically in app/sitemap.ts, listing tools, categories, search intents, and blog posts.
 - Category hubs can include intro content, featured tools, related categories, FAQ, and schema.
 - Shared helpers in lib/seo/metadata.ts and lib/seo/schema.ts should be preferred over ad hoc metadata assembly.
+- Dynamic blog details routes resolve using Next.js 15 async promise unwrapping.
 
 ## Safety Requirements
 - Never change existing tool IDs.

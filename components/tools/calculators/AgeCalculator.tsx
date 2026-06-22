@@ -108,10 +108,24 @@ const WEEKDAY_RHYMES: Record<string, string> = {
 };
 
 export default function AgeCalculator() {
+  const todayStr = useMemo(() => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }, []);
+
   const [dob, setDob] = useState('');
   const [dobError, setDobError] = useState('');
   const [birthTime, setBirthTime] = useState('00:00');
-  const [targetDate, setTargetDate] = useState(new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState(() => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  });
   const [targetDateError, setTargetDateError] = useState('');
   const [activeTab, setActiveTab] = useState<'overview' | 'breakdown' | 'milestones' | 'astrology' | 'upcoming'>('overview');
 
@@ -120,9 +134,8 @@ export default function AgeCalculator() {
   // Sync a ticking clock if the target calculation date is today
   const isTargetToday = useMemo(() => {
     if (!targetDate) return false;
-    const todayStr = new Date().toISOString().slice(0, 10);
     return targetDate === todayStr;
-  }, [targetDate]);
+  }, [targetDate, todayStr]);
 
   useEffect(() => {
     if (!isTargetToday) {
@@ -356,6 +369,7 @@ export default function AgeCalculator() {
             onChange={setDob}
             label="Date of Birth"
             id="dob"
+            max={todayStr}
             onError={setDobError}
           />
 
