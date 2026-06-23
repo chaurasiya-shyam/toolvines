@@ -9,13 +9,13 @@ export const metadata: Metadata = {
   description:
     'Read the ToolVines legal disclaimer regarding informational use of calculators, third-party API data, and warranties.',
   alternates: {
-    canonical: `${SITE_URL}/disclaimer`,
+    canonical: '/disclaimer',
   },
   openGraph: {
     title: 'Disclaimer | ToolVines',
     description:
       'Learn about the limits of liability, informational-only calculator outputs, and third-party data policies on ToolVines.',
-    url: `${SITE_URL}/disclaimer`,
+    url: '/disclaimer',
     siteName: 'ToolVines',
     type: 'article',
     images: [

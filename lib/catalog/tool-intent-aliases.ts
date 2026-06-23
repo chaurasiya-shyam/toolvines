@@ -59,6 +59,24 @@ const staticAliases: ToolIntentAlias[] = [
     title: 'Convert PDF Pages to Images',
     description: 'Convert selected PDF pages into image files and export as ZIP.',
   },
+  {
+    slug: 'free-biodata-maker',
+    canonicalToolId: 'biodata-maker',
+    title: 'Free Marriage Biodata Maker Online without Watermark',
+    description: 'Create beautiful, print-ready Indian marriage biodata documents online. Choose premium traditional/modern layouts, type in English or Hindi, and download vector PDFs watermark-free.',
+  },
+  {
+    slug: 'marriage-biodata-maker-free',
+    canonicalToolId: 'biodata-maker',
+    title: 'Marriage Biodata Maker Online - Free Format Templates',
+    description: 'Build your marriage biodata instantly with free templates. Zero watermark, high-res PDF downloads, and easy Hindi translation options included.',
+  },
+  {
+    slug: 'free-resume-builder',
+    canonicalToolId: 'resume-builder',
+    title: 'Free ATS Resume Builder Online without Watermark',
+    description: 'Create ATS-compliant resumes and CVs online. Use AI-assisted bullet point generation, premium templates, and download vector PDFs for free.',
+  },
 ];
 
 function generateLandAliases(): ToolIntentAlias[] {

@@ -37,7 +37,7 @@ export const pdfTools: Tool[] = [
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
-    icon: '✂️',
+    icon: '📤',
     rating: 4.6,
     reviews: 301,
     keywords: [
@@ -146,7 +146,7 @@ export const pdfTools: Tool[] = [
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
-    icon: '✂️',
+    icon: '📑',
     rating: 4.8,
     reviews: 0,
     available: true,

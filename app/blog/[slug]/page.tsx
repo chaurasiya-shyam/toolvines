@@ -30,12 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${post.title} | ToolVines Blog`,
     description: post.excerpt,
     alternates: {
-      canonical: `${SITE_URL}/blog/${slug}`,
+      canonical: `/blog/${slug}`,
     },
     openGraph: {
       title: `${post.title} | ToolVines Blog`,
       description: post.excerpt,
-      url: `${SITE_URL}/blog/${slug}`,
+      url: `/blog/${slug}`,
       type: 'article',
       publishedTime: new Date(post.date).toISOString(),
       authors: [post.author],

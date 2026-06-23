@@ -5,6 +5,12 @@ const nextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   webpack: (config, { isServer }) => {
+    // Disable node-canvas module resolution globally since Konva only needs it in native Node contexts
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      canvas: false,
+    };
+
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -81,12 +87,12 @@ const nextConfig = {
               "default-src 'self'",
               // unsafe-eval required for Monaco Editor (code/JSON tools)
               // unpkg.com + cdn.jsdelivr.net required for pdf-lib and pdfjs-dist CDN loading
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://restcountries.com https://api.restcountries.com",
+              "connect-src 'self' https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://restcountries.com https://api.restcountries.com https://*.clarity.ms https://c.bing.com",
               "frame-ancestors 'self'",
             ].join('; '),
           },
@@ -104,12 +110,12 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://restcountries.com https://api.restcountries.com",
+              "connect-src 'self' https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://restcountries.com https://api.restcountries.com https://*.clarity.ms https://c.bing.com",
               "frame-ancestors *",
             ].join('; '),
           },

@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   description:
     'Read the ToolVines Privacy Policy to understand how privacy-first processing, analytics, cookies, and data protection are handled.',
   alternates: {
-    canonical: `${SITE_URL}/privacy`,
+    canonical: '/privacy',
   },
   openGraph: {
     title: 'Privacy Policy | ToolVines',
     description:
       'Learn how ToolVines protects your privacy with on-device workflows and limited data collection.',
-    url: `${SITE_URL}/privacy`,
+    url: '/privacy',
     siteName: 'ToolVines',
     type: 'article',
     images: [

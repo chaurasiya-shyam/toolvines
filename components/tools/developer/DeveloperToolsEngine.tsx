@@ -19,6 +19,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
   
   // Format options
   const [indentSize, setIndentSize] = useState<number>(2);
+  const [htmlMode, setHtmlMode] = useState<'beautify' | 'minify'>('beautify');
 
   // CSV options
   const [csvDelimiter, setCsvDelimiter] = useState<string>(',');
@@ -33,24 +34,52 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
   const [colorFg, setColorFg] = useState<string>('#ffffff');
   const [colorBg, setColorBg] = useState<string>('#4f46e5');
 
-  // Simple formatting helper logic
-  const formatHtmlXml = (code: string, tab: number) => {
+  // Enhanced HTML formatting quality helper
+  const beautifyHtml = (html: string, indent: number) => {
     let formatted = '';
     let pad = 0;
     const reg = /(<\/?[^>]+>)/g;
-    const lines = code.replace(reg, '\n$1\n').split('\n').filter(Boolean);
+    const cleanHtml = html
+      .replace(/\s+/g, ' ')
+      .replace(/>\s+</g, '><');
+    const lines = cleanHtml.replace(reg, '\n$1\n').split('\n').filter(Boolean);
     
+    const voidElements = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
+
     lines.forEach((line) => {
       line = line.trim();
-      if (line.match(/^<\/\w/)) {
+      if (!line) return;
+
+      if (line.startsWith('</')) {
         pad = Math.max(0, pad - 1);
       }
-      formatted += ' '.repeat(pad * tab) + line + '\n';
-      if (line.match(/^<\w[^>]*[^\/]>$/) && !line.match(/^<(meta|link|br|input|img)/)) {
-        pad += 1;
+
+      formatted += ' '.repeat(pad * indent) + line + '\n';
+
+      if (line.startsWith('<') && !line.startsWith('</') && !line.endsWith('/>')) {
+        const tagNameMatch = line.match(/^<([a-zA-Z0-9:-]+)/);
+        if (tagNameMatch) {
+          const tagName = tagNameMatch[1].toLowerCase();
+          if (!voidElements.includes(tagName)) {
+            pad += 1;
+          }
+        }
       }
     });
+
     return formatted.trim();
+  };
+
+  const minifyHtml = (html: string) => {
+    return html
+      .replace(/\s+/g, ' ')
+      .replace(/>\s+</g, '><')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .trim();
+  };
+
+  const formatHtmlXml = (code: string, tab: number) => {
+    return beautifyHtml(code, tab);
   };
 
   const formatCss = (code: string, tab: number) => {
@@ -128,6 +157,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
   const outputText = useMemo(() => {
     switch (activeTab) {
       case 'html-formatter':
+        return htmlMode === 'minify' ? minifyHtml(inputText) : beautifyHtml(inputText, indentSize);
       case 'xml-formatter':
         return formatHtmlXml(inputText, indentSize);
       case 'css-formatter':
@@ -179,7 +209,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
       default:
         return inputText;
     }
-  }, [activeTab, inputText, indentSize, csvDelimiter, httpMethod, targetUrl, headerKey, headerVal, colorFg, contrastRatio]);
+  }, [activeTab, inputText, indentSize, htmlMode, csvDelimiter, httpMethod, targetUrl, headerKey, headerVal, colorFg, contrastRatio]);
 
   const csvTableData = useMemo(() => {
     if (activeTab !== 'csv-viewer') return [];
@@ -233,18 +263,47 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
           <div className="space-y-4">
             {/* Indent option for formatters */}
             {['html-formatter', 'css-formatter', 'js-formatter', 'xml-formatter'].includes(activeTab) && (
-              <div>
-                <label className="tv-label" htmlFor="indent-size-select">Indentation Size</label>
-                <select
-                  id="indent-size-select"
-                  value={indentSize}
-                  onChange={(e) => setIndentSize(Number(e.target.value))}
-                  className="tv-input"
-                >
-                  <option value="2">2 Spaces</option>
-                  <option value="4">4 Spaces</option>
-                  <option value="8">8 Spaces</option>
-                </select>
+              <div className="space-y-4">
+                {activeTab === 'html-formatter' && (
+                  <div>
+                    <label className="tv-label">Formatter Mode</label>
+                    <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 mt-1 border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => setHtmlMode('beautify')}
+                        className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                          htmlMode === 'beautify' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        Beautify / Format
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHtmlMode('minify')}
+                        className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                          htmlMode === 'minify' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        Minify HTML
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {!(activeTab === 'html-formatter' && htmlMode === 'minify') && (
+                  <div>
+                    <label className="tv-label" htmlFor="indent-size-select">Indentation Size</label>
+                    <select
+                      id="indent-size-select"
+                      value={indentSize}
+                      onChange={(e) => setIndentSize(Number(e.target.value))}
+                      className="tv-input"
+                    >
+                      <option value="2">2 Spaces</option>
+                      <option value="4">4 Spaces</option>
+                      <option value="8">8 Spaces</option>
+                    </select>
+                  </div>
+                )}
               </div>
             )}
 
@@ -367,7 +426,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="developer-input-text">Input Code / Payload</label>
                 <textarea
                   id="developer-input-text"
-                  rows={8}
+                  rows={16}
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   className="tv-input font-mono text-xs"
@@ -406,7 +465,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
                 <textarea
                   aria-label="Output code"
                   readOnly
-                  rows={10}
+                  rows={16}
                   value={outputText}
                   className="tv-input mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
                 />

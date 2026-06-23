@@ -11,7 +11,7 @@ const SITE_URL = getSiteUrl();
 const title = 'Temperature Converter - Celsius, Fahrenheit, Kelvin, Rankine, Reaumur';
 const description =
   'Convert temperatures instantly between Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur using a fast, free browser-based converter.';
-const canonical = `${SITE_URL}${TOOL_PATH}`;
+const canonical = TOOL_PATH;
 
 export const metadata: Metadata = {
   title,

@@ -60,6 +60,22 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['pdf-tools', 'utilities'],
     featuredToolIds: ['doc-text-cleaner', 'word-counter-pro'],
   },
+  'design-studio': {
+    intro: 'Unlock premium, watermark-free document design. Craft professional resumes and beautiful marriage biodatas directly on our interactive digital canvas.',
+    seoDescription: 'Create beautiful, print-ready documents online. Use our design studio tools to format marriage biodatas, professional resumes, and CVs with zero watermarks.',
+    faq: [
+      {
+        question: 'Are the templates editable?',
+        answer: 'Yes. All templates inside the Design Studio are fully customizable, letting you modify text, reorder sections, and adjust layouts directly on the canvas.',
+      },
+      {
+        question: 'Can I download the output as PDF?',
+        answer: 'Yes, you can export your customized layouts as high-quality PDFs with zero watermark and no account required.',
+      },
+    ],
+    relatedCategoryIds: ['document-tools', 'utilities'],
+    featuredToolIds: ['resume-builder', 'biodata-maker'],
+  },
   'ai-tools': {
     intro: 'AI-assisted writing and productivity workflows powered by OpenAI integrations.',
     seoDescription: 'Discover production-ready AI tools for text summarization, rewriting, git commits, SQL queries, and code documentation.',

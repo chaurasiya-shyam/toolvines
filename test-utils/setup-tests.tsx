@@ -242,8 +242,34 @@ vi.mock('@react-three/drei', () => ({
   useGLTF: vi.fn(() => ({ scene: {}, nodes: {}, materials: {} })),
   useTexture: vi.fn(() => ({})),
   PerspectiveCamera: () => null,
-  Environment: () => null,
 }));
+
+// Mock react-konva to prevent JSDOM loading node-canvas binary
+vi.mock('react-konva', () => {
+  return {
+    Stage: ({ children, ...props }: any) => React.createElement('div', { 'data-testid': 'mock-stage', ...props }, children),
+    Layer: ({ children, ...props }: any) => React.createElement('div', { 'data-testid': 'mock-layer', ...props }, children),
+    Rect: (props: any) => React.createElement('div', { 'data-testid': 'mock-rect', ...props }),
+    Circle: (props: any) => React.createElement('div', { 'data-testid': 'mock-circle', ...props }),
+    Ellipse: (props: any) => React.createElement('div', { 'data-testid': 'mock-ellipse', ...props }),
+    Star: (props: any) => React.createElement('div', { 'data-testid': 'mock-star', ...props }),
+    Arrow: (props: any) => React.createElement('div', { 'data-testid': 'mock-arrow', ...props }),
+    Line: (props: any) => React.createElement('div', { 'data-testid': 'mock-line', ...props }),
+    Text: (props: any) => React.createElement('div', { 'data-testid': 'mock-text', ...props }),
+    Image: (props: any) => React.createElement('div', { 'data-testid': 'mock-image', ...props }),
+    Transformer: (props: any) => React.createElement('div', { 'data-testid': 'mock-transformer', ...props }),
+  };
+});
+
+vi.mock('konva', () => {
+  return {
+    default: {
+      Util: {
+        getRandomColor: () => '#000000',
+      },
+    },
+  };
+});
 
 // Mock CurrencyContext so components using useCurrency() don't throw
 // when rendered without a CurrencyProvider wrapper in unit tests.

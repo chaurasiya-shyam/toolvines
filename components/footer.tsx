@@ -17,7 +17,18 @@ export function Footer() {
     return () => clearTimeout(timer);
   }, []);
 
-  const popularIds = ['json-formatter', 'pdf-merger', 'image-compressor', 'age-calculator', 'qr-code-generator'];
+  const popularIds = [
+    'json-formatter',
+    'pdf-merger',
+    'image-compressor',
+    'age-calculator',
+    'qr-code-generator',
+    'case-converter',
+    'pdf-to-images',
+    'image-to-pdf',
+    'base64-encoder-decoder',
+    'url-encoder'
+  ];
   const popularTools = popularIds
     .map((id) => tools.find((t) => t.id === id))
     .filter((t): t is typeof tools[number] => !!t && isToolAccessible(t));
@@ -150,11 +161,6 @@ export function Footer() {
               <li>
                 <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Categories
-                </Link>
-              </li>
-              <li>
-                <Link href={getAbsoluteUrl('/changelog', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
-                  Changelog
                 </Link>
               </li>
               <li>

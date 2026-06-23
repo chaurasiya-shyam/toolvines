@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
+import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
@@ -9,6 +10,61 @@ import { BookmarkButton } from '@/components/tool/BookmarkButton';
 function seoParagraph(tool: Tool, titleOverride?: string) {
   const displayTitle = titleOverride ?? tool.name;
   return `${displayTitle} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
+}
+
+export function ToolRatingStars({
+  toolId,
+  rating,
+  reviews,
+  toolName,
+}: {
+  toolId: string;
+  rating?: number;
+  reviews?: number;
+  toolName: string;
+}) {
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
+
+  const handleStarClick = (clickedRating: number) => {
+    const event = new CustomEvent('open-feedback', {
+      detail: {
+        rating: clickedRating,
+        toolId,
+        toolName,
+      },
+    });
+    window.dispatchEvent(event);
+  };
+
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="font-semibold text-slate-700 dark:text-slate-300">Rate this tool:</span>
+      <div className="flex items-center gap-0.5">
+        {[1, 2, 3, 4, 5].map((star) => {
+          const isFilled = hoverRating !== null ? star <= hoverRating : false;
+          return (
+            <button
+              key={star}
+              type="button"
+              onClick={() => handleStarClick(star)}
+              onMouseEnter={() => setHoverRating(star)}
+              onMouseLeave={() => setHoverRating(null)}
+              className="group p-0.5 transition-transform hover:scale-125 focus:outline-none"
+              title={`Rate ${star} Star${star > 1 ? 's' : ''}`}
+            >
+              <Star
+                className={`h-4.5 w-4.5 transition-colors ${
+                  isFilled
+                    ? 'fill-amber-400 text-amber-400'
+                    : 'text-slate-300 dark:text-slate-600'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function ToolHeroSection({
@@ -27,9 +83,17 @@ export function ToolHeroSection({
     <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex-1 min-w-[280px]">
-          <p className="mb-2 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
-            {tool.category}
-          </p>
+          <div className="flex flex-wrap items-center gap-3 mb-2">
+            <p className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+              {tool.category}
+            </p>
+            <ToolRatingStars
+              toolId={tool.id}
+              rating={tool.rating}
+              reviews={tool.reviews}
+              toolName={displayTitle}
+            />
+          </div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{displayTitle}</h1>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">{displayDescription}</p>
         </div>

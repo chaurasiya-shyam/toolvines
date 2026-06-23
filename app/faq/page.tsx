@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Frequently Asked Questions (FAQ)',
   description: 'Find answers about ToolVines tool safety, client-side browser processing, data privacy, and supported file formats.',
   alternates: {
-    canonical: `${SITE_URL}/faq`,
+    canonical: '/faq',
   },
 };
 

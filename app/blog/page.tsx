@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'ToolVines Blog & Insights',
   description: 'Read the latest guides, software updates, and tips on browser-based processing, secure PDF workflows, and web calculator logic.',
   alternates: {
-    canonical: `${SITE_URL}/blog`,
+    canonical: '/blog',
   },
 };
 

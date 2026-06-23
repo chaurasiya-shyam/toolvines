@@ -315,3 +315,39 @@ To maintain a 100% green pipeline and certify all components as launch-ready:
 - Keep this file updated whenever architecture changes.
 - Keep [lib/catalog/manifests/NEW_TOOL_CHECKLIST.md](lib/catalog/manifests/NEW_TOOL_CHECKLIST.md) and this guide aligned.
 
+
+## 16) SEO, Accessibility & CSP Compliance Standards
+
+To preserve search engine indexation, accessibility conformance, and application security, all developers and AI assistants must follow these standards:
+
+### A) Relative Canonical URLs
+- **Always Use Relative Paths in Metadata:** Define `alternates.canonical` and `openGraph.url` in individual page metadata exports using relative paths (e.g., `canonical: '/about'`, `canonical: '/blog'`) instead of environment-dependent absolute URLs (e.g., `${SITE_URL}/about`).
+- **Dynamic Resolution:** Next.js resolves these relative paths against `metadataBase` at build/render time, outputting absolute URLs in the HTML head.
+- **Preview Safeguard:** The root layout `metadataBase` in [app/layout.tsx](file:///d:/poc/TVREPO/app/layout.tsx) is configured to return the primary domain `https://toolvines.com` in all production and Vercel environments (while falling back to `localhost` in local development). This prevents Vercel preview environments from being crawled and indexed as duplicates.
+
+### B) Sequentially Descending Headings (Accessibility)
+- **Do Not Skip Heading Levels:** Ensure headings decrease sequentially (e.g., `<h1>` followed by `<h2>`, followed by `<h3>`). Skipping levels (such as jumping from `<h2>` directly to `<h4>`) violates accessibility audits.
+- **Card and Listing Elements:** Reusable cards (such as `ToolCard` in [components/tool-card.tsx](file:///d:/poc/TVREPO/components/tool-card.tsx)) must use `<h3>` elements for their titles rather than `<h4>` tags to maintain a valid document structure when listed directly inside `<h2>` section grids (e.g., "Popular Tools").
+
+### C) Content Security Policy (CSP) White-listing
+- **Telemetry and External Scripts:** Any third-party scripts, tracking systems, or APIs (such as Microsoft Clarity or Google Tag Manager) must be authorized in [next.config.mjs](file:///d:/poc/TVREPO/next.config.mjs) CSP headers.
+- **Clarity Scope:** Microsoft Clarity requires both script and connection endpoints. The script loader and backend telemetry endpoints must be whitelisted:
+  - Add `https://*.clarity.ms` and `https://scripts.clarity.ms` to the `script-src` directive.
+  - Add `https://*.clarity.ms` and `https://c.bing.com` to the `connect-src` directive.
+- **Embed Isolation:** Ensure CSP updates are replicated across both the standard layout header rules and the embedded route (`/embed/:path*`) rules.
+
+### D) Public Root Assets
+- **Root-served Assets:** Place files that must be served directly at the site root (such as `/ads.txt` or `/llms.txt`) inside the [public/](file:///d:/poc/TVREPO/public/) directory.
+- **ads.txt:** Maintains advertising authorization. If programmatic ads are not active, a static placeholder with a contact line must be maintained to prevent programmatic spoofing.
+- **llms.txt:** Maintains AI agent accessibility by mapping key developer endpoints and privacy/architecture constraints, ensuring an optimized experience for agentic crawlers.
+
+
+## 17) Content Effectiveness, Layout Grids & Rating Widgets Standards
+
+To maximize user trust and provide helpful content workflows:
+1. **Interactive Tool Ratings:** Render interactive stars on each tool page that let users score their experience. Connect clicks to the feedback widget by dispatching an `open-feedback` custom event containing the `rating`, `toolId`, and `toolName`.
+2. **Local Processing Guarantees:** Tool pages must include a prominent visual guarantee (e.g. `PrivacySecurityBadge`) stating that all files and computations run locally inside the client browser sandbox and are not uploaded to remote servers.
+3. **Contextual Tutorials Sidebar:** Use a desktop-responsive layout grid (`lg:grid lg:grid-cols-3 lg:gap-8`) where the main tool area takes up `lg:col-span-2` and the sidebar widget (`lg:col-span-1`) displays matched tutorials from the central blog array.
+
+
+

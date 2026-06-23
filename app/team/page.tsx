@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   title: 'Meet the Team',
   description: 'Learn about the leadership, engineers, and software architects behind ToolVines and our technical mission.',
   alternates: {
-    canonical: `${SITE_URL}/team`,
+    canonical: '/team',
   },
   openGraph: {
     title: 'Meet the ToolVines Team | Leadership & Engineering',
     description: 'Get details on our team members, software architecture setups, and platform mission.',
-    url: `${SITE_URL}/team`,
+    url: '/team',
     siteName: 'ToolVines',
     type: 'website',
   },

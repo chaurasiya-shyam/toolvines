@@ -28,6 +28,9 @@ const IS_PRIMARY_SITE = SITE_URL === 'https://toolvines.com'
 const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production' && IS_PRIMARY_SITE
 
 function getMetadataBaseUrl(siteUrl: string) {
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) {
+    return new URL('https://toolvines.com')
+  }
   try {
     return new URL(siteUrl)
   } catch {
@@ -72,9 +75,9 @@ export const metadata: Metadata = {
     'client-side web tools',
   ],
   alternates: {
-    canonical: SITE_URL,
+    canonical: '/',
     languages: {
-      'en-US': SITE_URL,
+      'en-US': '/',
     },
   },
   robots: {
@@ -122,8 +125,8 @@ export const metadata: Metadata = {
     yandex: YANDEX_VERIFICATION || undefined,
     other: BING_VERIFICATION
       ? {
-          'msvalidate.01': BING_VERIFICATION,
-        }
+        'msvalidate.01': BING_VERIFICATION,
+      }
       : undefined,
   },
 }
