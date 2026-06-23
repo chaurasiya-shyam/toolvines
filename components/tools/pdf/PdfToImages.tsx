@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Images, RotateCcw, Download, Eye, X, Key, Sparkles } from 'lucide-react';
+import { FileText, Images, RotateCcw, Download, Eye, X, Key, Sparkles, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -17,6 +17,8 @@ interface ConvertedPage {
   blob: Blob;
   dataUrl: string;
   filename: string;
+  width: number;
+  height: number;
 }
 
 type OutputFormat = 'png' | 'jpg';
@@ -145,6 +147,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   const [previewPage, setPreviewPage] = useState<ConvertedPage | null>(null);
   const [pdfPassword, setPdfPassword] = useState('');
   const [requiresPassword, setRequiresPassword] = useState(false);
+  const [progressCurrent, setProgressCurrent] = useState(0);
+  const [progressTotal, setProgressTotal] = useState(0);
+  const [lightboxPage, setLightboxPage] = useState<ConvertedPage | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [pdfPreviewModalOpen, setPdfPreviewModalOpen] = useState(false);
@@ -229,6 +234,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       const doc = await pdfjs.getDocument({ data: fileData, password: passwordKey }).promise;
       setPageCount(doc.numPages);
       setRanges(`1-${doc.numPages}`);
+      if (doc.numPages === 1) {
+        setOutputFormat('jpg');
+      }
       setZipBlob(null);
       setZipName('');
       setConvertedPages([]);
@@ -289,7 +297,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     }
 
     setRunning(true);
-    setStatus(infoStatus('Rendering pages...'));
+    setProgressTotal(pages.length);
+    setProgressCurrent(0);
+    setStatus(infoStatus(`Rendering page 1 of ${pages.length}...`));
 
     try {
       const pdfjs = await loadPdfJs();
@@ -299,7 +309,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
       const nextPages: ConvertedPage[] = [];
 
-      for (const pageNumber of pages) {
+      for (let i = 0; i < pages.length; i++) {
+        const pageNumber = pages[i];
+        setStatus(infoStatus(`Rendering page ${i + 1} of ${pages.length}...`));
         const page = await doc.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 2 });
         let blob: Blob;
@@ -337,27 +349,76 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           blob,
           dataUrl,
           filename: pageFilename,
+          width: Math.round(viewport.width),
+          height: Math.round(viewport.height),
         });
         zip.file(`page-${pageNumber}.${ext}`, blob);
+        setProgressCurrent(i + 1);
       }
 
-      const zipBlob = await zip.generateAsync({ type: 'blob' });
-      const zipName = sanitizeDownloadFilename(
-        `${file.name.replace(/\.[^.]+$/, '')}-${outputFormat}-pages.zip`,
-        `pdf-pages-${outputFormat}.zip`,
-      );
-      setZipBlob(zipBlob);
-      setZipName(zipName);
+      if (pages.length > 1) {
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const zipName = sanitizeDownloadFilename(
+          `${file.name.replace(/\.[^.]+$/, '')}-${outputFormat}-pages.zip`,
+          `pdf-pages-${outputFormat}.zip`,
+        );
+        setZipBlob(zipBlob);
+        setZipName(zipName);
+      } else {
+        setZipBlob(null);
+        setZipName('');
+      }
+
       setConvertedPages(nextPages);
       if (nextPages.length > 0) {
         setPreviewPage(nextPages[0]);
       }
       setStatus(successStatus(`Converted ${pages.length} page(s) to ${outputFormat.toUpperCase()} images.`));
+
+      if (nextPages.length === 1) {
+        triggerDownload(nextPages[0].blob, nextPages[0].filename);
+      }
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'PDF to images conversion failed.';
       setStatus(errorStatus(message));
     } finally {
       setRunning(false);
+    }
+  }
+
+  async function downloadPageAsFormat(page: ConvertedPage, format: 'png' | 'jpg') {
+    const currentExt = page.filename.split('.').pop()?.toLowerCase();
+    if (currentExt === format) {
+      triggerDownload(page.blob, page.filename);
+      return;
+    }
+
+    try {
+      setStatus(infoStatus(`Converting Page ${page.pageNumber} to ${format.toUpperCase()}...`));
+      const img = new Image();
+      img.src = page.dataUrl;
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to load image for conversion'));
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Could not create 2d canvas context');
+      }
+      ctx.drawImage(img, 0, 0);
+
+      const blob = await canvasToBlob(canvas, format, 92);
+      const ext = format;
+      const name = page.filename.replace(/\.[^.]+$/, `.${ext}`);
+      triggerDownload(blob, name);
+      setStatus(successStatus(`Downloaded Page ${page.pageNumber} as ${format.toUpperCase()}.`));
+    } catch (err: any) {
+      console.error(err);
+      setStatus(errorStatus(`Failed to convert image format: ${err.message}`));
     }
   }
 
@@ -394,12 +455,33 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     setPdfPreviewActivePage(1);
                     setPdfPreviewModalOpen(true);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 active:scale-95 transition-all self-start sm:self-auto shrink-0 shadow-xs"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 active:scale-95 transition-all self-start sm:self-auto shrink-0 shadow-xs cursor-pointer"
                 >
                   <Eye className="h-3.5 w-3.5" /> Preview PDF Pages
                 </button>
               )}
             </div>
+
+            {/* Progress Bar */}
+            {running && (
+              <div className="rounded-2xl border border-indigo-100 bg-indigo-50/30 p-5 shadow-xs space-y-3 animate-pulse">
+                <div className="flex items-center justify-between text-xs font-bold text-indigo-700">
+                  <span className="flex items-center gap-1.5">
+                    <div className="h-3.5 w-3.5 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+                    Converting PDF pages...
+                  </span>
+                  <span>
+                    {progressCurrent} / {progressTotal} Pages
+                  </span>
+                </div>
+                <div className="h-2 w-full bg-slate-200/60 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-indigo-600 transition-all duration-300"
+                    style={{ width: `${progressTotal > 0 ? (progressCurrent / progressTotal) * 100 : 0}%` }}
+                  />
+                </div>
+              </div>
+            )}
 
             {convertedPages.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-12 text-center">
@@ -410,58 +492,97 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 <p className="text-xs text-slate-400 mt-1">Adjust format/range options and click &quot;Convert to Images&quot; in the sidebar.</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {/* Horizontal scroll thumbnail strip of converted pages */}
-                <div className="flex gap-2.5 overflow-x-auto pb-1.5">
-                  {convertedPages.map((page) => {
-                    const isActive = previewPage?.pageNumber === page.pageNumber;
-                    return (
-                      <button key={page.pageNumber} type="button" onClick={() => setPreviewPage(page)}
-                        className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2 w-[72px] transition-all bg-white ${
-                          isActive ? 'border-indigo-400 bg-indigo-50/50 shadow-md shadow-indigo-100' : 'border-transparent hover:border-slate-200'
-                        }`}
-                      >
-                        <div className="relative h-10 w-12 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0 flex items-center justify-center">
-                          <img src={page.dataUrl} alt="" className="h-full w-full object-cover" />
-                        </div>
-                        <p className="text-[9px] font-bold text-slate-500 leading-none">Page {page.pageNumber}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Active page preview details */}
-                {previewPage && (
-                  <div className="grid grid-cols-1 gap-3">
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                      <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50/50">
-                        <span className="text-xs font-bold text-slate-700">Page {previewPage.pageNumber} Preview</span>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Converted</span>
-                      </div>
-                      
-                      <div className="p-4 bg-slate-50/30 w-full flex items-center justify-center">
-                        <PreviewPanel 
-                          title="Converted Page" 
-                          src={previewPage.dataUrl} 
-                          alt={`Page ${previewPage.pageNumber}`} 
-                          emptyLabel="" 
-                        />
-                      </div>
-
-                      <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100">
-                        <div className="space-y-0.5">
-                          <p className="text-xs font-bold text-slate-700 font-mono truncate max-w-sm sm:max-w-md">{previewPage.filename}</p>
-                          <p className="text-[10px] text-slate-400 font-medium">Size: {formatBytes(previewPage.blob.size)}</p>
-                        </div>
-                        <button type="button" onClick={() => triggerDownload(previewPage.blob, previewPage.filename)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-100 hover:bg-indigo-700 active:scale-95 transition-all self-start sm:self-auto"
-                        >
-                          <Download className="h-3.5 w-3.5" /> Download Page
-                        </button>
-                      </div>
+              <div className="space-y-6">
+                
+                {/* Conversion Summary Card */}
+                <div className="rounded-2xl border border-emerald-250 bg-emerald-50/40 p-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4 animate-fade-in">
+                  <div className="space-y-1">
+                    <p className="text-xs font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                      <Sparkles className="h-4 w-4 text-emerald-600 animate-pulse" />
+                      Conversion Success
+                    </p>
+                    <p className="text-xs text-slate-650 font-medium">
+                      Successfully converted <strong className="text-slate-800">{convertedPages.length}</strong> page(s) to <strong className="text-slate-800 uppercase font-mono">{outputFormat}</strong> images.
+                    </p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 font-semibold pt-1">
+                      <span>Dimensions: {convertedPages[0]?.width} x {convertedPages[0]?.height} px</span>
+                      <span>Total size: {formatBytes(convertedPages.reduce((acc, p) => acc + p.blob.size, 0))}</span>
                     </div>
                   </div>
-                )}
+                  {convertedPages.length > 1 && zipBlob && (
+                    <button
+                      type="button"
+                      onClick={() => triggerDownload(zipBlob, zipName)}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-black text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-md shadow-emerald-200 cursor-pointer self-start md:self-auto shrink-0"
+                    >
+                      <Download className="h-4 w-4" /> Download All as ZIP
+                    </button>
+                  )}
+                </div>
+
+                {/* Gallery Header / CTA */}
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <h3 className="text-sm font-bold text-slate-800">Generated Images</h3>
+                  <span className="text-[11px] text-slate-500 font-semibold">{convertedPages.length} {convertedPages.length === 1 ? 'page' : 'pages'}</span>
+                </div>
+
+                {/* Responsive Gallery Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {convertedPages.map((page) => (
+                    <div 
+                      key={page.pageNumber} 
+                      className="group rounded-2xl border border-slate-200 bg-white p-3 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between"
+                    >
+                      {/* Image container with zoom overlay */}
+                      <div 
+                        onClick={() => setLightboxPage(page)}
+                        className="relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer flex items-center justify-center shrink-0"
+                      >
+                        <img 
+                          src={page.dataUrl} 
+                          alt={`Page ${page.pageNumber}`} 
+                          className="h-full w-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <span className="bg-white/95 p-2 rounded-full text-slate-800 shadow-md transform scale-90 group-hover:scale-100 transition-all duration-200">
+                            <Maximize2 className="h-4 w-4" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Info & download CTAs */}
+                      <div className="mt-3 space-y-2.5">
+                        <div className="flex justify-between items-start gap-1">
+                          <div>
+                            <p className="text-xs font-bold text-slate-850">Page {page.pageNumber}</p>
+                            <p className="text-[10px] text-slate-450 font-mono mt-0.5">{page.width} x {page.height} px</p>
+                          </div>
+                          <span className="text-[10px] bg-slate-100 text-slate-650 px-1.5 py-0.5 rounded-md font-semibold shrink-0">
+                            {formatBytes(page.blob.size)}
+                          </span>
+                        </div>
+
+                        {/* Dual Download Buttons */}
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => downloadPageAsFormat(page, 'jpg')}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 hover:border-indigo-250 hover:bg-indigo-50/20 py-2 text-[10px] font-bold text-slate-700 hover:text-indigo-650 transition-all cursor-pointer"
+                          >
+                            <Download className="h-3 w-3" /> JPG
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => downloadPageAsFormat(page, 'png')}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 hover:border-indigo-250 hover:bg-indigo-50/20 py-2 text-[10px] font-bold text-slate-700 hover:text-indigo-650 transition-all cursor-pointer"
+                          >
+                            <Download className="h-3 w-3" /> PNG
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -521,7 +642,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           key={fmt}
                           type="button"
                           onClick={() => setOutputFormat(fmt)}
-                          className={`flex-1 rounded-xl py-2.5 text-xs font-bold uppercase transition-all ${
+                          className={`flex-1 rounded-xl py-2.5 text-xs font-bold uppercase transition-all cursor-pointer ${
                             outputFormat === fmt
                               ? 'bg-indigo-600 text-white shadow-sm'
                               : 'border border-slate-200 bg-slate-50 text-slate-500 hover:border-indigo-200 hover:text-indigo-600'
@@ -570,11 +691,11 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   type="button"
                   onClick={convert}
                   disabled={running}
-                  className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {running ? (
                     <><div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Converting…</>
-                  ) : zipBlob ? (
+                  ) : zipBlob || convertedPages.length > 0 ? (
                     <><RotateCcw className="h-4 w-4" />Re-convert to Images</>
                   ) : (
                     <><Images className="h-4 w-4" />Convert to Images</>
@@ -583,13 +704,13 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
               </>
             )}
 
-            {/* ZIP Download card */}
-            {zipBlob && (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm space-y-2.5 animate-fade-in">
+            {/* ZIP Download card (Only shown if multiple pages converted) */}
+            {convertedPages.length > 1 && zipBlob && (
+              <div className="rounded-2xl border border-emerald-250 bg-emerald-50 p-4 shadow-sm space-y-2.5 animate-fade-in">
                 <p className="text-xs text-emerald-800 font-bold flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5" /> Conversion Complete
+                  <Sparkles className="h-3.5 w-3.5" /> ZIP Package Ready
                 </p>
-                <p className="text-[10px] text-slate-600 leading-normal">
+                <p className="text-[10px] text-slate-650 leading-normal font-medium">
                   All pages compressed into a single ZIP package:
                 </p>
                 <div className="text-[10px] font-bold text-slate-700 truncate font-mono bg-white/70 p-2 rounded-lg border border-emerald-100">
@@ -598,17 +719,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={() => triggerDownload(zipBlob, zipName)}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white shadow-md shadow-emerald-250 hover:bg-emerald-700 active:scale-95 transition-all"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white shadow-md shadow-emerald-250 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer"
                 >
                   <Download className="h-4 w-4" /> Download ZIP
-                </button>
-                <button
-                  type="button"
-                  onClick={convert}
-                  disabled={running}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 active:scale-95 transition-all disabled:opacity-60"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> Re-convert
                 </button>
               </div>
             )}
@@ -627,8 +740,11 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 setPreviewPage(null);
                 setRequiresPassword(false);
                 setPdfPassword('');
+                setProgressCurrent(0);
+                setProgressTotal(0);
+                setLightboxPage(null);
               }}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-250 active:scale-95 transition-all shadow-sm"
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-505 hover:text-rose-600 hover:border-rose-250 active:scale-95 transition-all shadow-sm cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Start over
             </button>
@@ -659,7 +775,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           type="button"
                           disabled={pdfPreviewScale <= 0.5}
                           onClick={() => setPdfPreviewScale((s) => Math.max(0.5, s - 0.25))}
-                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition"
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-655 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom -
                         </button>
@@ -670,7 +786,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           type="button"
                           disabled={pdfPreviewScale >= 3.0}
                           onClick={() => setPdfPreviewScale((s) => Math.min(3.0, s + 0.25))}
-                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition"
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-655 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom +
                         </button>
@@ -679,7 +795,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                       <button
                         type="button"
                         onClick={() => setPdfPreviewModalOpen(false)}
-                        className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden"
+                        className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-505 hover:text-slate-700 transition focus:outline-hidden cursor-pointer"
                         aria-label="Close preview"
                       >
                         <X className="h-5 w-5" />
@@ -720,7 +836,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                       type="button"
                       disabled={pdfPreviewActivePage <= 1}
                       onClick={() => setPdfPreviewActivePage((p) => Math.max(1, p - 1))}
-                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition"
+                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition cursor-pointer"
                     >
                       Previous
                     </button>
@@ -733,10 +849,123 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                       type="button"
                       disabled={pdfPreviewActivePage >= pageCount}
                       onClick={() => setPdfPreviewActivePage((p) => Math.min(pageCount, p + 1))}
-                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition"
+                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition cursor-pointer"
                     >
                       Next
                     </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Lightbox Preview Modal */}
+            {lightboxPage && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 p-4 backdrop-blur-xs animate-fade-in"
+                role="dialog"
+                aria-modal="true"
+                onClick={() => setLightboxPage(null)}
+              >
+                <div
+                  className="relative flex flex-col w-full max-w-5xl h-[90vh] overflow-hidden justify-between animate-scale-up"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Top Bar */}
+                  <div className="flex items-center justify-between text-white pb-4 border-b border-white/10 shrink-0">
+                    <div className="min-w-0 pr-4">
+                      <h3 className="text-sm font-bold truncate">
+                        {file.name}
+                      </h3>
+                      <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                        Page {lightboxPage.pageNumber} of {convertedPages.length} · {lightboxPage.width}x{lightboxPage.height} px
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      {/* Download inside Lightbox */}
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => downloadPageAsFormat(lightboxPage, 'jpg')}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5" /> JPG
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => downloadPageAsFormat(lightboxPage, 'png')}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5" /> PNG
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setLightboxPage(null)}
+                        className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                        aria-label="Close lightbox"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Main Image Area with navigation chevrons */}
+                  <div className="flex-grow flex items-center justify-between min-h-[250px] relative p-4">
+                    {/* Prev button */}
+                    <button
+                      type="button"
+                      disabled={convertedPages.findIndex(p => p.pageNumber === lightboxPage.pageNumber) === 0}
+                      onClick={() => {
+                        const idx = convertedPages.findIndex(p => p.pageNumber === lightboxPage.pageNumber);
+                        if (idx > 0) setLightboxPage(convertedPages[idx - 1]);
+                      }}
+                      className="absolute left-2 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white transition cursor-pointer"
+                    >
+                      <ChevronLeft className="h-6 w-6" />
+                    </button>
+
+                    {/* Image */}
+                    <div className="w-full h-full flex items-center justify-center p-6">
+                      <img
+                        src={lightboxPage.dataUrl}
+                        alt={`Page ${lightboxPage.pageNumber}`}
+                        className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                      />
+                    </div>
+
+                    {/* Next button */}
+                    <button
+                      type="button"
+                      disabled={convertedPages.findIndex(p => p.pageNumber === lightboxPage.pageNumber) === convertedPages.length - 1}
+                      onClick={() => {
+                        const idx = convertedPages.findIndex(p => p.pageNumber === lightboxPage.pageNumber);
+                        if (idx < convertedPages.length - 1) setLightboxPage(convertedPages[idx + 1]);
+                      }}
+                      className="absolute right-2 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white transition cursor-pointer"
+                    >
+                      <ChevronRight className="h-6 w-6" />
+                    </button>
+                  </div>
+
+                  {/* Footer Page Selector strip */}
+                  <div className="flex gap-2 overflow-x-auto py-3 justify-center shrink-0 border-t border-white/10">
+                    {convertedPages.map((p) => {
+                      const isActive = p.pageNumber === lightboxPage.pageNumber;
+                      return (
+                        <button
+                          key={p.pageNumber}
+                          type="button"
+                          onClick={() => setLightboxPage(p)}
+                          className={`h-10 w-12 rounded-lg overflow-hidden border-2 shrink-0 transition ${
+                            isActive ? 'border-indigo-500 scale-105' : 'border-transparent opacity-50 hover:opacity-100'
+                          }`}
+                        >
+                          <img src={p.dataUrl} alt="" className="h-full w-full object-cover" />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

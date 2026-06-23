@@ -364,7 +364,9 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   const [rotations, setRotations] = useState<Record<number, number>>({});
 
   // Compressor options
-  const [compressLevel, setCompressLevel] = useState<'low' | 'medium' | 'high'>('medium');
+  const [compressLevel, setCompressLevel] = useState<'low' | 'medium' | 'high' | 'custom'>('medium');
+  const [compressQuality, setCompressQuality] = useState<number>(75);
+  const [compressScale, setCompressScale] = useState<number>(1.5);
 
   // Splitter/Remover range inputs
   const [pageRange, setPageRange] = useState<string>('');
@@ -590,15 +592,67 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
       if (activeTab === 'pdf-compressor') {
         actionLabel = 'compressed';
-        outputDoc = await pdfLib.PDFDocument.create();
-        const copied = await outputDoc.copyPages(doc, doc.getPageIndices());
-        copied.forEach((p: any) => outputDoc.addPage(p));
-        if (compressLevel === 'high') {
+        if (compressLevel === 'low') {
+          outputDoc = await pdfLib.PDFDocument.create();
+          const copied = await outputDoc.copyPages(doc, doc.getPageIndices());
+          copied.forEach((p: any) => outputDoc.addPage(p));
           outputDoc.setTitle('');
           outputDoc.setAuthor('');
           outputDoc.setSubject('');
           outputDoc.setCreator('');
           outputDoc.setProducer('');
+        } else {
+          outputDoc = await pdfLib.PDFDocument.create();
+          const pdfjs = await loadPdfJs();
+          const pdoc = await pdfjs.getDocument({ data: arrayBuffer, password: pdfPassword }).promise;
+          
+          for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
+            setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages}...`));
+            const page = await pdoc.getPage(pageNum);
+            
+            let scale = 1.5;
+            let quality = 0.75;
+            if (compressLevel === 'high') {
+              scale = 1.25;
+              quality = 0.55;
+            } else if (compressLevel === 'medium') {
+              scale = 1.75;
+              quality = 0.75;
+            } else if (compressLevel === 'custom') {
+              quality = compressQuality / 100;
+              scale = compressScale;
+            }
+            
+            const originalViewport = page.getViewport({ scale: 1.0 });
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Could not create canvas context for page rendering');
+            
+            // Draw a white background to avoid transparent regions turning black in JPEG
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            
+            const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+            if (!imgBlob) throw new Error('Failed to generate page compressed image');
+            
+            const imgBytes = await imgBlob.arrayBuffer();
+            const embeddedImg = await outputDoc.embedJpg(imgBytes);
+            const newPage = outputDoc.addPage([originalViewport.width, originalViewport.height]);
+            newPage.drawImage(embeddedImg, {
+              x: 0,
+              y: 0,
+              width: originalViewport.width,
+              height: originalViewport.height,
+            });
+            
+            canvas.width = 0;
+            canvas.height = 0;
+          }
         }
       } else if (activeTab === 'pdf-splitter') {
         actionLabel = 'split';
@@ -985,18 +1039,64 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
             {/* Compressor options */}
             {activeTab === 'pdf-compressor' && pdfFile && (
-              <div>
-                <label className="tv-label" htmlFor="compression-level-select">Compression Level</label>
-                <select
-                  id="compression-level-select"
-                  value={compressLevel}
-                  onChange={(e) => setCompressLevel(e.target.value as any)}
-                  className="tv-input"
-                >
-                  <option value="low">Low Compression (Highest quality)</option>
-                  <option value="medium">Medium Compression (Recommended)</option>
-                  <option value="high">High Compression (Lowest quality, smallest size)</option>
-                </select>
+              <div className="space-y-3">
+                <div>
+                  <label className="tv-label" htmlFor="compression-level-select">Compression Level</label>
+                  <select
+                    id="compression-level-select"
+                    value={compressLevel}
+                    onChange={(e) => setCompressLevel(e.target.value as any)}
+                    className="tv-input"
+                  >
+                    <option value="low">Low Compression (Highest quality / Lossless)</option>
+                    <option value="medium">Medium Compression (Recommended / Balanced)</option>
+                    <option value="high">High Compression (Lowest quality / Smallest size)</option>
+                    <option value="custom">Custom Quality...</option>
+                  </select>
+                </div>
+
+                {compressLevel === 'custom' && (
+                  <div className="space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 animate-fade-in">
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Compression Quality (JPEG)</span>
+                        <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressQuality}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={5}
+                        max={100}
+                        value={compressQuality}
+                        onChange={(e) => setCompressQuality(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer"
+                      />
+                      <div className="flex justify-between text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <span>Smallest Size</span>
+                        <span>Best Quality</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 border-t border-slate-200/60 pt-3">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Resolution Scale</span>
+                        <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressScale.toFixed(1)}x</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.5}
+                        max={3.0}
+                        step={0.1}
+                        value={compressScale}
+                        onChange={(e) => setCompressScale(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer"
+                      />
+                      <div className="flex justify-between text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <span>Lower Res (Smaller Size)</span>
+                        <span>Higher Res (Crisper Text)</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
