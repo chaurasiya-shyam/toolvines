@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   description:
     'Read the ToolVines Terms of Service for acceptable use, responsibilities, service limits, and legal terms.',
   alternates: {
-    canonical: `${SITE_URL}/terms`,
+    canonical: '/terms',
   },
   openGraph: {
     title: 'Terms of Service | ToolVines',
     description:
       'Understand the terms for using ToolVines online tools and website services.',
-    url: `${SITE_URL}/terms`,
+    url: '/terms',
     siteName: 'ToolVines',
     type: 'article',
     images: [

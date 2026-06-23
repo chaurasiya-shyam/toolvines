@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'AI Usage Policy',
   description: 'Understand how ToolVines leverages AI systems, handles text inputs, protects user data, and complies with privacy-first standards.',
   alternates: {
-    canonical: `${SITE_URL}/ai-usage-policy`,
+    canonical: '/ai-usage-policy',
   },
 };
 

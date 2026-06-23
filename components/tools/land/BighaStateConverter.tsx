@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { FileDown, Search, HelpCircle, ChevronDown, BookOpen, Calculator, Compass } from 'lucide-react';
+import { FileDown, Search, ChevronDown, BookOpen, Calculator, Compass, ArrowRightLeft, Landmark } from 'lucide-react';
+import { useToast } from '@/lib/hooks/useToast';
 
 interface StateConfig {
   code: string;
@@ -28,8 +29,10 @@ const STATES_DATA: StateConfig[] = [
 ];
 
 export default function BighaStateConverter() {
+  const { success } = useToast();
   const [inputValue, setInputValue] = useState<string>('1');
   const [inputUnit, setInputUnit] = useState<'bigha' | 'sqft' | 'acre'>('bigha');
+  const [selectedStateCode, setSelectedStateCode] = useState<string>('mp'); // MP default for mp-bigha-converter route
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Sync URL search parameters to state on mount
@@ -37,11 +40,25 @@ export default function BighaStateConverter() {
     const params = new URLSearchParams(window.location.search);
     const qValue = params.get('value');
     const qUnit = params.get('unit');
+    const qState = params.get('state');
 
     setTimeout(() => {
       if (qValue) setInputValue(qValue);
       if (qUnit && (qUnit === 'bigha' || qUnit === 'sqft' || qUnit === 'acre')) {
         setInputUnit(qUnit as any);
+      }
+      if (qState) {
+        if (qState === 'up') {
+          setSelectedStateCode('up_pucca');
+        } else {
+          const matched = STATES_DATA.find((s) => s.code === qState || s.code.startsWith(qState));
+          if (matched) setSelectedStateCode(matched.code);
+        }
+      } else {
+        // Check if path indicates MP route
+        if (window.location.pathname.includes('mp-bigha-converter')) {
+          setSelectedStateCode('mp');
+        }
       }
     }, 0);
   }, []);
@@ -51,9 +68,11 @@ export default function BighaStateConverter() {
     const params = new URLSearchParams(window.location.search);
     params.set('value', inputValue);
     params.set('unit', inputUnit);
+    const stateSlug = selectedStateCode.split('_')[0];
+    params.set('state', stateSlug);
     const newRelativePathQuery = window.location.pathname + '?' + params.toString();
     window.history.replaceState(null, '', newRelativePathQuery);
-  }, [inputValue, inputUnit]);
+  }, [inputValue, inputUnit, selectedStateCode]);
 
   // Configure slider limits dynamically
   const sliderConfig = useMemo(() => {
@@ -71,6 +90,10 @@ export default function BighaStateConverter() {
     return isNaN(v) || v <= 0 ? 0 : v;
   }, [inputValue]);
 
+  const selectedState = useMemo(() => {
+    return STATES_DATA.find((s) => s.code === selectedStateCode) || STATES_DATA[0];
+  }, [selectedStateCode]);
+
   // Compute equivalents for all states
   const allResults = useMemo(() => {
     if (parsedInput <= 0) return [];
@@ -87,8 +110,12 @@ export default function BighaStateConverter() {
       let sqFtVal = 0;
 
       if (inputUnit === 'bigha') {
-        sqFtVal = parsedInput * state.bighaInSqFt;
-        bighaVal = parsedInput;
+        // If converting from bigha, it depends on state selected state context
+        // If the table calculates equivalents, it shows what this absolute amount of land maps to
+        // Wait, if inputUnit is bigha, then 1 Bigha of the selected state is baseline
+        const refBighaInSqFt = selectedState.bighaInSqFt;
+        sqFtVal = parsedInput * refBighaInSqFt;
+        bighaVal = sqFtVal / state.bighaInSqFt;
       } else {
         sqFtVal = baselineSqFt;
         bighaVal = baselineSqFt / state.bighaInSqFt;
@@ -108,7 +135,7 @@ export default function BighaStateConverter() {
         hectares: hectareVal.toFixed(4).replace(/\.?0+$/, ''),
       };
     });
-  }, [parsedInput, inputUnit]);
+  }, [parsedInput, inputUnit, selectedState]);
 
   // Filter results by state name or description based on query
   const filteredResults = useMemo(() => {
@@ -121,12 +148,12 @@ export default function BighaStateConverter() {
 
   const copyText = useMemo(() => {
     if (filteredResults.length === 0) return '';
-    let text = `Bigha Comparison Table (${inputValue} ${inputUnit})\n----------------------------------------\n`;
+    let text = `Bigha State Conversion Report (${inputValue} ${inputUnit === 'bigha' ? `${selectedState.name} Bigha` : inputUnit.toUpperCase()})\n----------------------------------------\n`;
     filteredResults.forEach((r) => {
-      text += `${r.name}: ${r.bighas} Bigha = ${r.sqFt} Sq Ft = ${r.acres} Acre\n`;
+      text += `${r.name}: ${r.bighas} Bigha = ${r.sqFt} Sq Ft = ${r.acres} Acre = ${r.kathas} Katha\n`;
     });
     return text;
-  }, [filteredResults, inputValue, inputUnit]);
+  }, [filteredResults, inputValue, inputUnit, selectedState]);
 
   const exportToCsv = () => {
     const headers = [
@@ -161,57 +188,151 @@ export default function BighaStateConverter() {
     document.body.removeChild(link);
   };
 
+  const selectedStateEquivalents = useMemo(() => {
+    const res = allResults.find((r) => r.code === selectedStateCode);
+    if (!res) return null;
+    return res;
+  }, [allResults, selectedStateCode]);
+
   return (
     <div className="space-y-6">
-      {/* Configurator */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-        <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-          <Compass className="h-5 w-5 text-indigo-600" />
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Input Area</h3>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          {/* Input Value & Slider */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-slate-600">
-              <label htmlFor="bigha-val" className="tv-label font-bold">Value to Convert</label>
-              <span className="text-indigo-600 font-bold">{inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : 'Acre'}</span>
-            </div>
-            <input
-              id="bigha-val-slider"
-              type="range"
-              min={sliderConfig.min}
-              max={sliderConfig.max}
-              step={sliderConfig.step}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
-            />
-            <input
-              id="bigha-val"
-              type="number"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              className="tv-input"
-              placeholder="e.g. 1"
-              min="0"
-              step="any"
-            />
+      
+      {/* Prime State Configurator Card */}
+      <div className="grid gap-6 lg:grid-cols-12 no-print">
+        {/* Left Inputs Configurator */}
+        <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+            <Compass className="h-5 w-5 text-indigo-600" />
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Input Values</h3>
           </div>
 
-          {/* Unit Selection */}
-          <div className="space-y-1">
-            <label className="tv-label font-bold" htmlFor="bigha-unit">Input Unit Type</label>
-            <select
-              id="bigha-unit"
-              value={inputUnit}
-              onChange={(e) => setInputUnit(e.target.value as any)}
-              className="tv-input text-xs"
-            >
-              <option value="bigha">Bigha (relative to each state)</option>
-              <option value="sqft">Square Feet (Absolute)</option>
-              <option value="acre">Acre (Absolute)</option>
-            </select>
+          <div className="space-y-4">
+            {/* Primary State Select */}
+            <div>
+              <label className="tv-label font-bold" htmlFor="bigha-primary-state-select">Active State Context</label>
+              <select
+                id="bigha-primary-state-select"
+                value={selectedStateCode}
+                onChange={(e) => setSelectedStateCode(e.target.value)}
+                className="tv-input mt-1"
+              >
+                {STATES_DATA.map((state) => (
+                  <option key={state.code} value={state.code}>
+                    {state.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Input Unit */}
+            <div>
+              <label className="tv-label font-bold" htmlFor="bigha-unit">Input Area Unit</label>
+              <select
+                id="bigha-unit"
+                value={inputUnit}
+                onChange={(e) => setInputUnit(e.target.value as any)}
+                className="tv-input mt-1"
+              >
+                <option value="bigha">Bigha (Relative to selected state)</option>
+                <option value="sqft">Square Feet (Absolute)</option>
+                <option value="acre">Acre (Absolute)</option>
+              </select>
+            </div>
+
+            {/* Value Slider & Numeric Input */}
+            <div className="space-y-2 border-t border-slate-100 pt-3">
+              <div className="flex justify-between text-xs font-semibold text-slate-500">
+                <span>Quick Adjust</span>
+                <span className="text-indigo-600 font-bold">
+                  {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : 'Acre'}
+                </span>
+              </div>
+              <input
+                id="bigha-val-slider"
+                type="range"
+                min={sliderConfig.min}
+                max={sliderConfig.max}
+                step={sliderConfig.step}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+              />
+              <div className="flex gap-2">
+                <input
+                  id="bigha-val"
+                  type="number"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  className="tv-input font-mono font-bold"
+                  placeholder="Enter area amount..."
+                  min="0"
+                  step="any"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Active Conversion Dashboard */}
+        <div className="lg:col-span-6 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/50 to-violet-50/50 p-6 flex flex-col justify-between shadow-xs">
+          <div>
+            <div className="flex items-center justify-between border-b border-indigo-100/60 pb-3">
+              <div className="flex items-center gap-1.5">
+                <Landmark className="h-4 w-4 text-indigo-600" />
+                <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest block">
+                  {selectedState.name} Converter
+                </span>
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-white border border-slate-100 px-2 py-0.5 rounded-full">
+                1 Bigha = {selectedState.bighaInSqFt.toLocaleString()} Sq Ft
+              </span>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="px-4 py-2.5 bg-white border border-slate-100 rounded-xl shadow-xs">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Input Area</span>
+                  <span className="text-lg font-black text-slate-800 font-mono">
+                    {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : 'Acre'}
+                  </span>
+                </div>
+                <ArrowRightLeft className="h-4 w-4 text-indigo-400 shrink-0" />
+                {selectedStateEquivalents && (
+                  <div className="px-4 py-2.5 bg-indigo-600 text-white rounded-xl shadow-sm flex-1">
+                    <span className="text-[10px] font-bold text-indigo-200 uppercase tracking-wider block">Equal Bigha</span>
+                    <span className="text-lg font-black font-mono">
+                      {selectedStateEquivalents.bighas} Bigha
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Grid equivalents */}
+              {selectedStateEquivalents && (
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
+                    <span className="text-[10px] text-slate-400 block font-bold">Square Feet</span>
+                    <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.sqFt} Sq Ft</span>
+                  </div>
+                  <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
+                    <span className="text-[10px] text-slate-400 block font-bold">Katha</span>
+                    <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.kathas} Katha</span>
+                  </div>
+                  <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
+                    <span className="text-[10px] text-slate-400 block font-bold">Acres</span>
+                    <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.acres} Acres</span>
+                  </div>
+                  <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
+                    <span className="text-[10px] text-slate-400 block font-bold">Hectares</span>
+                    <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.hectares} ha</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-white/50 border border-slate-200/40 p-3 rounded-xl text-[11px] text-slate-500 leading-normal mt-4">
+            <strong>State Standard Factor:</strong> {selectedState.description}
           </div>
         </div>
       </div>
@@ -222,7 +343,10 @@ export default function BighaStateConverter() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-hidden">
             {/* Table Controls */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 mb-4">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">State-Wise Area Equivalents</h3>
+              <div className="space-y-1">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Indian State Wise Bigha Conversion Grid</h3>
+                <p className="text-[10px] text-slate-400">Comparing absolute values to local parameters side-by-side.</p>
+              </div>
               
               <div className="flex items-center gap-3 flex-wrap">
                 {/* Search Bar */}
@@ -257,29 +381,40 @@ export default function BighaStateConverter() {
                 <thead>
                   <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase tracking-wider bg-slate-50/50">
                     <th className="py-2.5 px-3">State / Region</th>
-                    <th className="py-2.5 px-3">Bigha</th>
-                    <th className="py-2.5 px-3">Katha</th>
+                    <th className="py-2.5 px-3">Bigha Equivalent</th>
+                    <th className="py-2.5 px-3">Katha Equivalent</th>
                     <th className="py-2.5 px-3">Square Feet</th>
                     <th className="py-2.5 px-3">Acre</th>
                     <th className="py-2.5 px-3">Hectare</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 font-mono">
-                  {filteredResults.map((r) => (
-                    <tr key={r.code} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-3 font-sans font-semibold text-slate-700">
-                        <div>
-                          <span>{r.name}</span>
-                          <span className="block text-[10px] text-slate-400 font-normal leading-normal mt-0.5">{r.description}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 font-bold text-indigo-600">{r.bighas} Bigha</td>
-                      <td className="py-3 px-3 text-slate-700">{r.kathas} Katha</td>
-                      <td className="py-3 px-3 text-slate-700">{r.sqFt} sq ft</td>
-                      <td className="py-3 px-3 text-slate-600">{r.acres} ac</td>
-                      <td className="py-3 px-3 text-slate-600">{r.hectares} ha</td>
-                    </tr>
-                  ))}
+                  {filteredResults.map((r) => {
+                    const isSelected = r.code === selectedStateCode;
+                    return (
+                      <tr
+                        key={r.code}
+                        className={`transition-colors ${
+                          isSelected ? 'bg-indigo-50/40 hover:bg-indigo-50/60 font-semibold' : 'hover:bg-slate-50/80'
+                        }`}
+                      >
+                        <td className="py-3 px-3 font-sans font-semibold text-slate-700 flex items-center gap-2">
+                          {isSelected && (
+                            <span className="h-2 w-2 rounded-full bg-indigo-600 animate-pulse shrink-0" />
+                          )}
+                          <div>
+                            <span className={isSelected ? 'text-indigo-900 font-bold' : ''}>{r.name}</span>
+                            <span className="block text-[10px] text-slate-400 font-normal leading-normal mt-0.5">{r.description}</span>
+                          </div>
+                        </td>
+                        <td className={`py-3 px-3 font-bold ${isSelected ? 'text-indigo-700' : 'text-slate-800'}`}>{r.bighas} Bigha</td>
+                        <td className="py-3 px-3 text-slate-700">{r.kathas} Katha</td>
+                        <td className="py-3 px-3 text-slate-700">{r.sqFt} sq ft</td>
+                        <td className="py-3 px-3 text-slate-600">{r.acres} ac</td>
+                        <td className="py-3 px-3 text-slate-600">{r.hectares} ha</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

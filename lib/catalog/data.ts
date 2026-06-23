@@ -34,6 +34,13 @@ export const categories: Category[] = [
     description: 'Edit text content, extract copy, and clean document formatting quickly.',
   },
   {
+    id: 'design-studio',
+    name: 'Design Studio',
+    icon: '🎨',
+    description: 'Design and customize professional document layouts, resumes, and biodatas using drag-and-drop canvas tools.',
+    subdomain: 'design',
+  },
+  {
     id: 'ai-tools',
     name: 'AI Tools',
     icon: '🤖',

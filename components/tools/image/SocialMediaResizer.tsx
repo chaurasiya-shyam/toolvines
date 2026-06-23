@@ -20,7 +20,7 @@ type Props = {
   onResultChange?: (result: ToolResultSummary | null) => void;
 };
 
-export default function SocialMediaResizer({ tool, onResultChange }: Props) {
+export default function SocialMediaResizer({ tool, workflowConfig, onResultChange }: Props) {
   const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState(''); // current source
@@ -42,6 +42,26 @@ export default function SocialMediaResizer({ tool, onResultChange }: Props) {
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState<UiStatus>(null);
   const [prevToolId, setPrevToolId] = useState(tool.id);
+  const [prevWorkflowConfig, setPrevWorkflowConfig] = useState<any>(null);
+
+  if (workflowConfig !== prevWorkflowConfig) {
+    setPrevWorkflowConfig(workflowConfig);
+    if (workflowConfig) {
+      const { width, height } = workflowConfig;
+      if (width && height) {
+        for (const p of SOCIAL_PLATFORMS) {
+          const matchedPreset = p.presets.find(pr => pr.width === width && pr.height === height);
+          if (matchedPreset) {
+            setPlatformId(p.id);
+            setPreset(matchedPreset);
+            setOutput('');
+            setOutputBlob(null);
+            break;
+          }
+        }
+      }
+    }
+  }
 
   if (tool.id !== prevToolId) {
     setPrevToolId(tool.id);
@@ -97,16 +117,15 @@ export default function SocialMediaResizer({ tool, onResultChange }: Props) {
   async function generate() {
     if (!preview) return;
     setStatus(null);
-    // High-quality encode: PNG for logo platform (lossless), else quality 95 JPEG/WebP
-    const isLogo = platform.id === 'logo';
-    const mimeType = isLogo ? 'image/png' : 'image/jpeg';
+    // Standard compact format: JPEG at 80% quality to prevent size bumping
+    const mimeType = 'image/jpeg';
     try {
       const result = await processImage({
         src: preview,
         width: preset.width,
         height: preset.height,
         mimeType,
-        quality: 95, // ignored for png
+        quality: 80,
       });
       setOutput(result.dataUrl);
       setOutputBlob(result.blob);
@@ -134,7 +153,7 @@ export default function SocialMediaResizer({ tool, onResultChange }: Props) {
       inputDimensions: `${origW}x${origH}`,
       outputDimensions: `${preset.width}x${preset.height}`,
       percentSaved: file.size > outputBlob.size ? ((file.size - outputBlob.size) / file.size) * 100 : 0,
-      outputFormat: platform.id === 'logo' ? 'png' : 'jpeg',
+      outputFormat: 'jpeg',
       modeLabel: 'Social Resize',
       targetLabel: `${preset.width}x${preset.height}px`,
       statusLabel: 'Output ready',
@@ -211,7 +230,7 @@ export default function SocialMediaResizer({ tool, onResultChange }: Props) {
                   <PreviewPanel title="Resized" src={output} alt="Resized" emptyLabel="" />
                   <div className="px-3 py-2.5 space-y-1 border-t border-slate-50">
                     <StatRow label="Target Preset" value={`${preset.width} × ${preset.height}px`} highlight />
-                    <StatRow label="Format" value={platform.id === 'logo' ? 'PNG' : 'JPG'} />
+                    <StatRow label="Format" value="JPG" />
                   </div>
                 </>
               ) : (
@@ -255,7 +274,7 @@ export default function SocialMediaResizer({ tool, onResultChange }: Props) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${preset.id}.${platform.id === 'logo' ? 'png' : 'jpg'}`, 'social.jpg'))}
+                  onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${preset.id}.jpg`, 'social.jpg'))}
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-200 hover:bg-indigo-700 active:scale-95 transition-all"
                 >
                   <Download className="h-4 w-4" /> Download

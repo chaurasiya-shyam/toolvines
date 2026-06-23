@@ -14,6 +14,9 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
       if (isLocal) {
         return `${protocol}//${subdomain}.localhost${portPart}${path}`;
       } else {
+        if (host.includes('dev.toolvines.com')) {
+          return `${protocol}//${subdomain}.dev.toolvines.com${path}`;
+        }
         const baseHost = host.split('.').slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
           return `${protocol}//${subdomain}.toolvines.com${path}`;
@@ -24,6 +27,9 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
       if (isLocal) {
         return `${protocol}//localhost${portPart}${path}`;
       } else {
+        if (host.includes('dev.toolvines.com')) {
+          return `${protocol}//dev.toolvines.com${path}`;
+        }
         const baseHost = host.split('.').slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
           return `${protocol}//toolvines.com${path}`;
@@ -43,6 +49,9 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
       if (isLocal) {
         return `${url.protocol}//${subdomain}.localhost${portPart}${path}`;
       } else {
+        if (url.hostname.includes('dev.toolvines.com')) {
+          return `${url.protocol}//${subdomain}.dev.toolvines.com${path}`;
+        }
         const hostParts = url.hostname.split('.');
         const baseHost = hostParts.slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
@@ -54,6 +63,9 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
       if (isLocal) {
         return `${url.protocol}//localhost${portPart}${path}`;
       } else {
+        if (url.hostname.includes('dev.toolvines.com')) {
+          return `${url.protocol}//dev.toolvines.com${path}`;
+        }
         const hostParts = url.hostname.split('.');
         const baseHost = hostParts.slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
@@ -88,4 +100,10 @@ export function getToolLink(toolId: string, isClient = false): string {
     return getAbsoluteUrl('/', tool.subdomainSlug, isClient);
   }
   return getAbsoluteUrl(`/tools/${toolId}`, undefined, isClient);
+}
+
+export function getStudioEditorLink(toolId: string, isClient = false): string {
+  // studio.toolvines.com/[toolId] (mapped to studio.toolvines.com/biodata-maker etc.)
+  const targetId = toolId === 'marriage-biodata-maker' ? 'biodata-maker' : toolId;
+  return getAbsoluteUrl(`/${targetId}`, 'studio', isClient);
 }

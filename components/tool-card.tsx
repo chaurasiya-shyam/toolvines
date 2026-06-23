@@ -19,6 +19,7 @@ const categoryStyles: Record<string, string> = {
   'pdf-tools': 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/30 dark:text-cyan-400 dark:border-cyan-900/50',
   'image-tools': 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/30 dark:text-indigo-400 dark:border-indigo-900/50',
   'document-tools': 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/30 dark:text-teal-400 dark:border-teal-900/50',
+  'design-studio': 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50',
   'ai-tools': 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/30 dark:text-violet-400 dark:border-violet-900/50',
   calculators: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/50',
   utilities: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
@@ -44,7 +45,7 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h4 className={`text-base font-semibold ${available ? 'text-slate-900 dark:text-white transition-colors group-hover:text-indigo-650 dark:group-hover:text-indigo-400' : 'text-slate-800 dark:text-slate-400'}`}>{name}</h4>
+            <h3 className={`text-base font-semibold ${available ? 'text-slate-900 dark:text-white transition-colors group-hover:text-indigo-650 dark:group-hover:text-indigo-400' : 'text-slate-800 dark:text-slate-400'}`}>{name}</h3>
             <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p>
           </div>
           <div className="flex flex-col items-end gap-1">

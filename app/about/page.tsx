@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   title: 'About ToolVines',
   description: 'Meet the ToolVines team and discover how we build secure, browser-first tools for images, PDFs, developer workflows, and calculations.',
   alternates: {
-    canonical: `${SITE_URL}/about`,
+    canonical: '/about',
   },
   openGraph: {
     title: 'About ToolVines | Productivity Tools Platform',
     description: 'Learn about our mission, co-founder, and technology stack powering privacy-first online tools.',
-    url: `${SITE_URL}/about`,
+    url: '/about',
     siteName: 'ToolVines',
     type: 'website',
     images: [

@@ -35,6 +35,8 @@ const SYSTEM_PROMPTS: Record<string, string> = {
   'prompt-generator': 'Create a highly structured LLM prompt instruction template based on guidelines.',
   'prompt-refiner': 'Refine raw prompt into a clear, optimized version.',
   'ai-resume-builder': 'Create 3-4 resume bullets using active verbs and metrics.',
+  'biodata-maker': 'You are an AI Professional Writer. Create optimized, high-converting marriage biodata profile details, family descriptions, or partner preferences. Respond with the generated text only.',
+  'resume-builder': 'You are an AI Professional Writer. Create optimized, high-converting resume profiles, job description bullet points, or skills list descriptions. Respond with the generated text only.',
   'ai-cover-letter-generator': 'Write a professional, personalized cover letter matching job requirements.',
   'ai-action-item-extractor': 'Extract tasks, owners, and timelines. Format as Markdown table (columns: Task, Owner, Priority, Timeline).',
   'ai-job-description-generator': 'Write a comprehensive job description with roles, duties, and requirements.',
@@ -43,6 +45,7 @@ const SYSTEM_PROMPTS: Record<string, string> = {
   'hashtag-generator': 'Generate popular, relevant social media hashtags for input topic. Return only hashtags.',
   'youtube-tag-generator': 'Generate high-ranking SEO tags/keywords for a YouTube video on input topic. Return as comma-separated list.',
   'youtube-title-generator': 'Generate 4 click-worthy, SEO-optimized YouTube video titles (clickbait, listicle, how-to, standard) for input topic.',
+  'pdf-ocr-tool': 'Format the following extracted text cleanly. Fix spacing, line breaks, paragraph alignments, and OCR noise. CRITICAL: Do not change, rewrite, summarize, omit, or add any text. The content must remain exactly the same as the original text, only formatted nicely for readability. Return ONLY the formatted text, no commentary or formatting wrapper (like triple backticks) unless they were in the original.',
 };
 
 export class AIServiceOrchestrator {

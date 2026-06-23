@@ -54,18 +54,20 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
 const navigationGroups = [
   'pdf-tools',
   'image-tools',
+  'design-studio',
   'document-tools',
   'developer-tools',
   'calculators',
   'utilities',
 ];
 
-const primaryGroupIds = ['pdf-tools', 'image-tools', 'developer-tools'];
+const primaryGroupIds = ['pdf-tools', 'image-tools', 'design-studio', 'developer-tools'];
 const RECENT_KEY = 'tv-recent-searches';
 
 const pinnedToolsByCategory: Record<string, string[]> = {
   'pdf-tools': ['pdf-merger', 'pdf-page-extractor', 'pdf-splitter'],
   'image-tools': ['qr-code-generator', 'image-resizer', 'image-compressor', 'universal-image-converter'],
+  'design-studio': ['biodata-maker', 'resume-builder'],
   'document-tools': ['word-counter-pro', 'doc-text-cleaner', 'case-converter', 'text-diff-checker'],
   'developer-tools': ['json-formatter', 'json-validator', 'jwt-decoder', 'base64-encoder-decoder'],
   'calculators': ['age-calculator', 'bmi-calculator', 'pregnancy-due-date-calculator'],
@@ -279,6 +281,16 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1280) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
     const navElement = navRef.current;
     if (!navElement) {
       return;
@@ -307,14 +319,12 @@ export function Navbar() {
       return;
     }
 
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
     return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
   }, [isOpen]);
 
@@ -567,7 +577,7 @@ export function Navbar() {
 
   return (
     <>
-      <nav ref={navRef} className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl">
+      <nav ref={navRef} className={`${isOpen ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
             <Link

@@ -331,6 +331,8 @@ import {
 } from '@/lib/catalog/manifests/what-if-scenarios.manifest';
 import { humanBodyExplorerManifest } from '@/lib/catalog/manifests/human-body-explorer.manifest';
 import { earthHistoryTimelineManifest } from '@/lib/catalog/manifests/earth-history-timeline.manifest';
+import { biodataMakerManifest } from '@/lib/catalog/manifests/biodata-maker.manifest';
+import { resumeBuilderManifest } from '@/lib/catalog/manifests/resume-builder.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -677,6 +679,8 @@ const manifests: ToolManifest[] = [
   whatIfDinosaursNeverWentExtinctManifest,
   humanBodyExplorerManifest,
   earthHistoryTimelineManifest,
+  biodataMakerManifest,
+  resumeBuilderManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

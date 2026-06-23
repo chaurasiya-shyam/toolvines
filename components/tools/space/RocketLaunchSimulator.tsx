@@ -130,6 +130,11 @@ export default function RocketLaunchSimulator() {
   const [status, setStatus] = useState<string>('Ready for launch');
   const [gForce, setGForce] = useState<number>(1);
 
+  const altitudeRef = useRef<number>(0);
+  const velocityRef = useRef<number>(0);
+  const massRef = useRef<number>(549000);
+  const maxQValRef = useRef<number>(0);
+
   // Real-time space events API state
   const [activeTab, setActiveTab] = useState<'physics' | 'schedule'>('physics');
   const [launches, setLaunches] = useState<any[]>([]);
@@ -205,6 +210,12 @@ export default function RocketLaunchSimulator() {
     setStatus('Ready for launch');
     setGForce(1);
     particlesRef.current = [];
+
+    // Reset refs
+    altitudeRef.current = 0;
+    velocityRef.current = 0;
+    massRef.current = rocket.totalMass;
+    maxQValRef.current = 0;
   };
 
   useEffect(() => {
@@ -217,16 +228,27 @@ export default function RocketLaunchSimulator() {
   useEffect(() => {
     if (!isRunning) return;
 
+    // Synchronize refs when starting
+    altitudeRef.current = altitude;
+    velocityRef.current = velocity;
+    massRef.current = mass;
+    maxQValRef.current = maxQVal;
+
     const interval = setInterval(() => {
       setSimTime((prevTime) => {
         const dt = 1; // 1 second step
         const t = prevTime + dt;
 
+        const currentAltitude = altitudeRef.current;
+        const currentVelocity = velocityRef.current;
+        const currentMass = massRef.current;
+        const currentMaxQVal = maxQValRef.current;
+
         // Gravity at current altitude
-        const g = 9.81 * Math.pow(6371000 / (6371000 + altitude), 2);
+        const g = 9.81 * Math.pow(6371000 / (6371000 + currentAltitude), 2);
         
         // Air density approximation
-        const rho = 1.225 * Math.exp(-altitude / 8500);
+        const rho = 1.225 * Math.exp(-currentAltitude / 8500);
 
         let currentThrust = 0;
         let currentBurnRate = 0;
@@ -283,17 +305,19 @@ export default function RocketLaunchSimulator() {
         }
 
         // Calculate mass decrease
-        const nextMass = Math.max(rocket.emptyMass, mass - currentBurnRate * dt);
+        const nextMass = Math.max(rocket.emptyMass, currentMass - currentBurnRate * dt);
+        massRef.current = nextMass;
         setMass(nextMass);
 
         // Aerodynamic Drag
         const cd = 0.3; // drag coefficient approximation
         const area = 15; // rocket cross-sectional area
-        const drag = 0.5 * rho * Math.pow(velocity, 2) * cd * area;
+        const drag = 0.5 * rho * Math.pow(currentVelocity, 2) * cd * area;
 
         // Dynamic Pressure (Q)
-        const q = 0.5 * rho * Math.pow(velocity, 2);
-        if (q > maxQVal && altitude > 100) {
+        const q = 0.5 * rho * Math.pow(currentVelocity, 2);
+        if (q > currentMaxQVal && currentAltitude > 100) {
+          maxQValRef.current = q;
           setMaxQVal(q);
           setMaxQTime(t);
         }
@@ -303,9 +327,12 @@ export default function RocketLaunchSimulator() {
         const acc = netForce / nextMass;
 
         // Update kinematic values
-        const nextVelocity = Math.max(0, velocity + acc * dt);
-        const nextAltitude = Math.max(0, altitude + nextVelocity * dt);
+        const nextVelocity = Math.max(0, currentVelocity + acc * dt);
+        const nextAltitude = Math.max(0, currentAltitude + nextVelocity * dt);
         const nextGForce = Math.max(1, (currentThrust - drag) / (nextMass * 9.81));
+
+        altitudeRef.current = nextAltitude;
+        velocityRef.current = nextVelocity;
 
         setAltitude(nextAltitude);
         setVelocity(nextVelocity);
@@ -325,7 +352,7 @@ export default function RocketLaunchSimulator() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isRunning, altitude, velocity, mass, maxQVal, selectedRocketId]);
+  }, [isRunning, selectedRocketId]);
 
   // Particle graphics simulation inside HTML5 Canvas
   useEffect(() => {
@@ -339,7 +366,9 @@ export default function RocketLaunchSimulator() {
       const h = canvas.height;
 
       // Darken atmosphere based on altitude (blue to pitch black space)
-      const altKm = altitude / 1000;
+      const currentAltitude = altitudeRef.current;
+      const currentVelocity = velocityRef.current;
+      const altKm = currentAltitude / 1000;
       const spaceFactor = Math.min(1, altKm / 80); // space boundary around 80km
       
       const r = Math.floor(14 * (1 - spaceFactor));
@@ -367,7 +396,7 @@ export default function RocketLaunchSimulator() {
       }
 
       // Generate booster flame particles
-      if (isRunning && velocity > 0) {
+      if (isRunning && currentVelocity > 0) {
         const flameCount = altKm > 70 ? 2 : 8; // less visual combustion in space
         for (let i = 0; i < flameCount; i++) {
           particlesRef.current.push({
@@ -448,7 +477,7 @@ export default function RocketLaunchSimulator() {
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
-  }, [isRunning, altitude, velocity]);
+  }, [isRunning]);
 
   // Compile coordinates coordinates for SVG plots
   const altitudeChartPoints = useMemo(() => {

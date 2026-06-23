@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   title: 'Contact ToolVines Support',
   description: 'Reach out to the ToolVines support team for questions, feature requests, partnership queries, or site feedback.',
   alternates: {
-    canonical: `${SITE_URL}/contact`,
+    canonical: '/contact',
   },
   openGraph: {
     title: 'Contact ToolVines | Customer Support & Feedback',
     description: 'Get in touch with us. We respond to support inquiries, bug reports, and suggestions within 24 to 48 hours.',
-    url: `${SITE_URL}/contact`,
+    url: '/contact',
     siteName: 'ToolVines',
     type: 'website',
   },

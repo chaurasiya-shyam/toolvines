@@ -3055,4 +3055,12 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
+  'biodata-maker': {
+    validPresets: [],
+    invalidPresets: [],
+  },
+  'resume-builder': {
+    validPresets: [],
+    invalidPresets: [],
+  },
 };

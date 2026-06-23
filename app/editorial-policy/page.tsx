@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Editorial and Accuracy Policy',
   description: 'Learn how ToolVines researches, audits, and validates calculator equations, converter ratios, and digital tool configurations.',
   alternates: {
-    canonical: `${SITE_URL}/editorial-policy`,
+    canonical: '/editorial-policy',
   },
 };
 

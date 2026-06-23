@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key, Sparkles } from 'lucide-react';
 import type { Tool } from '@/lib/catalog';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
@@ -405,6 +405,9 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   // OCR state
   const [ocrText, setOcrText] = useState<string>('');
+  const [formattedOcrText, setFormattedOcrText] = useState<string>('');
+  const [isFormattingAi, setIsFormattingAi] = useState<boolean>(false);
+  const [showFormatted, setShowFormatted] = useState<boolean>(false);
 
   const { loadPdfLib, loading: pdfLibLoading, error: pdfLibError } = usePdfLib();
   const [running, setRunning] = useState(false);
@@ -418,6 +421,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
     setRotations({});
     setPdfMetadata(null);
     setOcrText('');
+    setFormattedOcrText('');
+    setShowFormatted(false);
     setOriginalSize(null);
     setCompressedSize(null);
   };
@@ -806,6 +811,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
           textChunks.push(`--- Page ${pageNum} ---\n` + textContent.items.map((item: any) => item.str).join(' '));
         }
         setOcrText(textChunks.join('\n\n') || 'No indexable text elements discovered.');
+        setFormattedOcrText('');
+        setShowFormatted(false);
         setStatus(successStatus('Text OCR scanning completed.'));
         setRunning(false);
         return;
@@ -882,7 +889,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         {(
           [
             ['pdf-compressor', '🗜️ Compress'],
-            ['pdf-splitter', '✂️ Split'],
+            ['pdf-splitter', '📑 Split'],
             ['pdf-rotator', '🔄 Rotate'],
             ['pdf-page-remover', '🗑️ Remove Pages'],
             ['pdf-unlocker', '🔓 Unlock'],
@@ -1384,9 +1391,132 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   )}
                 </div>
               ) : activeTab === 'pdf-ocr-tool' && (ocrText || pdfFile) ? (
-                <div className="bg-white p-4 border border-slate-200 rounded-xl text-xs font-mono leading-relaxed max-h-[300px] overflow-y-auto">
-                  <p className="font-bold text-slate-800 border-b pb-1">Extracted Text Content</p>
-                  <pre className="mt-2 text-slate-600 whitespace-pre-wrap break-words">{ocrText || 'Click "Extract Text via OCR" to run index scanner.'}</pre>
+                <div className="space-y-4">
+                  {ocrText ? (
+                    <div className="bg-white p-5 border border-slate-200 rounded-2xl shadow-2xs text-left space-y-4">
+                      {/* OCR Header Bar */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-800">Extracted Document Text</h4>
+                          <p className="text-[10px] text-slate-405 mt-0.5 font-sans font-medium">
+                            {showFormatted ? 'Formatted by AI (no words modified)' : 'Raw extracted characters'}
+                          </p>
+                        </div>
+                        
+                        {/* Tab Toggle if formatted text exists */}
+                        {formattedOcrText && (
+                          <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 text-[10px] font-sans font-bold select-none">
+                            <button
+                              type="button"
+                              onClick={() => setShowFormatted(false)}
+                              className={`px-3 py-1 rounded-[10px] transition-all ${
+                                !showFormatted ? 'bg-white text-indigo-705 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                              }`}
+                            >
+                              Raw Text
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowFormatted(true)}
+                              className={`px-3 py-1 rounded-[10px] transition-all flex items-center gap-1 ${
+                                showFormatted ? 'bg-white text-indigo-705 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                              }`}
+                            >
+                              <Sparkles className="h-2.5 w-2.5" />
+                              AI Formatted
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Text Display Panel */}
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-[350px] overflow-y-auto font-mono text-[11px] leading-relaxed relative">
+                        <pre className="text-slate-700 whitespace-pre-wrap break-words font-mono">
+                          {showFormatted ? formattedOcrText : ocrText}
+                        </pre>
+                      </div>
+
+                      {/* Action Bar for copy, download and AI formatting */}
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 font-sans">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const textToCopy = showFormatted ? formattedOcrText : ocrText;
+                            navigator.clipboard.writeText(textToCopy);
+                            setStatus(successStatus('Text copied to clipboard!'));
+                          }}
+                          className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
+                        >
+                          Copy Text
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const textToDownload = showFormatted ? formattedOcrText : ocrText;
+                            const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' });
+                            const link = document.createElement('a');
+                            link.href = URL.createObjectURL(blob);
+                            const nameWithoutExt = pdfFile ? pdfFile.name.replace(/\.[^.]+$/, '') : 'extracted-text';
+                            link.download = `${nameWithoutExt}-${showFormatted ? 'ai-formatted' : 'raw'}.txt`;
+                            link.click();
+                            setStatus(successStatus('TXT file download started.'));
+                          }}
+                          className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
+                        >
+                          Download TXT
+                        </button>
+
+                        {/* Format with AI Button */}
+                        {!formattedOcrText && (
+                          <button
+                            type="button"
+                            disabled={isFormattingAi}
+                            onClick={async () => {
+                              try {
+                                setIsFormattingAi(true);
+                                setStatus(infoStatus('AI is formatting the text... Please wait.'));
+                                const { callOpenAi } = await import('@/lib/ai-service');
+                                const result = await callOpenAi({
+                                  tool: 'pdf-ocr-tool',
+                                  systemPrompt: 'Format the following extracted text cleanly. Fix spacing, line breaks, paragraph alignments, and OCR noise. CRITICAL: Do not change, rewrite, summarize, omit, or add any text. The content must remain exactly the same as the original text, only formatted nicely for readability. Return ONLY the formatted text, no commentary or formatting wrapper (like triple backticks) unless they were in the original.',
+                                  userPrompt: ocrText,
+                                });
+                                if (!result) {
+                                  throw new Error('AI returned empty response.');
+                                }
+                                setFormattedOcrText(result);
+                                setShowFormatted(true);
+                                setStatus(successStatus('Text formatted successfully using AI!'));
+                              } catch (err: any) {
+                                setStatus(errorStatus(err.message || 'AI formatting failed.'));
+                              } finally {
+                                setIsFormattingAi(false);
+                              }
+                            }}
+                            className={`px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
+                              isFormattingAi ? 'opacity-70 cursor-not-allowed' : ''
+                            }`}
+                          >
+                            {isFormattingAi ? (
+                              <>
+                                <RotateCw className="h-3.5 w-3.5 animate-spin" />
+                                Formatting...
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="h-3.5 w-3.5" />
+                                Format with AI
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">
+                      <p className="text-slate-400">Click &quot;Extract Text via OCR&quot; to run index scanner.</p>
+                    </div>
+                  )}
                 </div>
               ) : activeTab === 'pdf-signature-verifier' && (pdfMetadata?.signatures || pdfFile) ? (
                 <div className="space-y-4">

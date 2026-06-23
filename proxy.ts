@@ -10,6 +10,7 @@ const CATEGORY_SUBDOMAINS: Record<string, string> = {
   developer:   '/categories/developer-tools',
   space:       '/categories/space-astronomy-tools',
   property:    '/categories/land-measurement-tools',
+  design:      '/categories/design-studio',
   ai:          '/categories/ai-tools',
   calculators: '/categories/calculators',
 };
@@ -19,10 +20,11 @@ const TOOL_SUBDOMAINS: Record<string, string> = {
   'image-resizer': 'image-resizer',
   'pdf-merger': 'pdf-merger',
   'qr-code-generator': 'qr-code-generator',
+  'biodata': 'biodata-maker',
 };
 
 /** Domains that should pass through without subdomain processing */
-const ROOT_DOMAINS = new Set(['toolvines.com', 'www', 'localhost']);
+const ROOT_DOMAINS = new Set(['toolvines.com', 'www', 'localhost', 'dev']);
 
 /** Currency defaults by country (from geo-IP header set by Vercel) */
 const COUNTRY_CURRENCY_MAP: Record<string, { symbol: string; code: string }> = {
@@ -85,6 +87,11 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const incomingPath = url.pathname;
 
+  if (subdomain === 'studio') {
+    url.pathname = `/studio${incomingPath}`;
+    return withCurrencyCookie(request, NextResponse.rewrite(url));
+  }
+
   // Famous tool subdomain → rewrite to /tools/[id]
   const toolId = TOOL_SUBDOMAINS[subdomain];
   if (toolId) {
@@ -93,8 +100,10 @@ export function proxy(request: NextRequest) {
       return withCurrencyCookie(request, NextResponse.next());
     }
     if (incomingPath !== '/') {
-      const rootSiteUrl = getSiteUrl();
-      const redirectUrl = new URL(incomingPath + url.search, rootSiteUrl);
+      const currentHost = request.headers.get('host') ?? '';
+      const hostParts = currentHost.split('.');
+      const newHost = hostParts.slice(1).join('.');
+      const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
       return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
     }
     url.pathname = targetPath;
@@ -108,8 +117,10 @@ export function proxy(request: NextRequest) {
       return withCurrencyCookie(request, NextResponse.next());
     }
     if (incomingPath !== '/') {
-      const rootSiteUrl = getSiteUrl();
-      const redirectUrl = new URL(incomingPath + url.search, rootSiteUrl);
+      const currentHost = request.headers.get('host') ?? '';
+      const hostParts = currentHost.split('.');
+      const newHost = hostParts.slice(1).join('.');
+      const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
       return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
     }
     url.pathname = categoryPath;

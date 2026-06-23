@@ -217,6 +217,54 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   });
 
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'dev' | 'writing' | 'business'>('all');
+  const [tabPage, setTabPage] = useState(1);
+
+  const filteredTabs = useMemo(() => {
+    return (
+      [
+        ['readme-generator', '📖 README Gen'],
+        ['user-story-generator', '🙋 User Story'],
+        ['sql-query-generator', '📊 SQL Query'],
+        ['bash-command-generator', '🐚 Bash Script'],
+        ['excel-formula-generator', '📈 Excel Formula'],
+        ['meta-description-generator', '🏷️ Meta Desc'],
+        ['blog-title-generator', '📰 Blog Headline'],
+        ['email-generator', '✉️ Business Email'],
+        ['meeting-notes-summarizer', '📝 Notes Summary'],
+        ['prompt-generator', '🧠 Prompt Pro'],
+        ['prompt-refiner', '🎛️ Refine Prompt'],
+        ['ai-email-writer', '✍️ Smart Email'],
+        ['ai-resume-builder', '💼 Resume Builder'],
+        ['ai-cover-letter-generator', '✉️ Cover Letter'],
+        ['ai-action-item-extractor', '📋 Action Tasks'],
+        ['ai-job-description-generator', '🏢 Job Post'],
+        ['ai-sop-generator', '📚 SOP Template'],
+        ['ai-documentation-generator', '📄 Code Doc'],
+      ] as const
+    ).filter(([tab]) => selectedCategory === 'all' || TAB_CATEGORIES[tab] === selectedCategory);
+  }, [selectedCategory]);
+
+  const pageSize = 9;
+
+  const [prevActiveTab, setPrevActiveTab] = useState<AiTab>(activeTab);
+  const [prevCategory, setPrevCategory] = useState(selectedCategory);
+
+  if (activeTab !== prevActiveTab || selectedCategory !== prevCategory) {
+    setPrevActiveTab(activeTab);
+    setPrevCategory(selectedCategory);
+    const idx = filteredTabs.findIndex(([tab]) => tab === activeTab);
+    if (idx !== -1) {
+      setTabPage(Math.floor(idx / pageSize) + 1);
+    } else {
+      setTabPage(1);
+    }
+  }
+
+  const paginatedTabs = useMemo(() => {
+    const start = (tabPage - 1) * pageSize;
+    return filteredTabs.slice(start, start + pageSize);
+  }, [filteredTabs, tabPage]);
+
 
   const [inputText, setInputText] = useState<string>('');
   const [inputTitle, setInputTitle] = useState<string>('');
@@ -225,6 +273,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [generatedOutput, setGeneratedOutput] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [resumeViewMode, setResumeViewMode] = useState<'text' | 'print'>('print');
+  const [jdSeniority, setJdSeniority] = useState<string>('Senior');
+  const [jdCompanyType, setJdCompanyType] = useState<string>('Fast-growing Startup');
 
   // Tone & Length states
   const [tone, setTone] = useState<string>('professional');
@@ -397,7 +447,13 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       } else if (activeTab === 'ai-action-item-extractor') {
         res = `| Task Description | Assigned Owner | Priority | Target Timeline |\n| --- | --- | --- | --- |\n| Optimize validation callbacks | Dev Team | High | Next Sprint |\n| Write unit tests for calculators | QA Lead | Medium | EOD |`;
       } else if (activeTab === 'ai-job-description-generator') {
-        res = `## Role: Senior Frontend Engineer (${inputTitle})\n\n### Responsibilities\n- Design and implement consolidated React UI engines\n- Refactor legacy code matching specifications: ${inputText}\n- Coordinate SEO metadata updates`;
+        res = `## Job Description: ${jdSeniority} ${inputTitle}\n\n`;
+        res += `**Company Environment**: ${jdCompanyType}\n`;
+        res += `**Target Profile Keywords**: ${inputKeywords}\n\n`;
+        res += `### About the Opportunity\nWe are looking to hire a talented, highly motivated ${jdSeniority} ${inputTitle} on a full-time basis to join our team. In this role, you will help design and scale high-fidelity user experiences and maintain code bounds within our ${jdCompanyType}.\n\n`;
+        res += `### Core Responsibilities & Impact\n- Lead design and implementation of customer-facing components.\n- Write clear, maintainable code incorporating technical specifications: ${inputText}.\n- Drive standard code reviews, ensuring visual aesthetics and SEO audits parameters.\n\n`;
+        res += `### Required Skills & Qualifications\n- Professional competency with: ${inputKeywords}.\n- Strong analytical capacity and experience solving complex edge cases.\n- Demonstrated team player within ${jdCompanyType} dynamics.\n\n`;
+        res += `### Benefits & Perks\n- Competitive salary package.\n- Flexible work-from-home options.\n- Health benefits, retirement contributions, and personal development budgets.`;
       } else if (activeTab === 'ai-sop-generator') {
         res = `# Standard Operating Procedure: ${inputTitle}\n\n## 1. Objective\nOutline rules to safely execute validation checks.\n\n## 2. Steps\n1. Receive inputs payload.\n2. Trigger local sanitization checks.\n3. Log outputs coordinates.`;
       } else if (activeTab === 'ai-documentation-generator') {
@@ -417,8 +473,14 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
  
     if (settings.hasAiSupport) {
       try {
-        const sysPrompt = `${systemPrompts[activeTab]} Tone: ${tone}. Length: ${lengthLimit}.`;
-        const usrPrompt = `Title: ${inputTitle}\nKeywords: ${inputKeywords}\nTone: ${tone}\nLength: ${lengthLimit}\nInput:\n${inputText}`;
+        let sysPrompt = `${systemPrompts[activeTab]} Tone: ${tone}. Length: ${lengthLimit}.`;
+        let usrPrompt = `Title: ${inputTitle}\nKeywords: ${inputKeywords}\nTone: ${tone}\nLength: ${lengthLimit}\nInput:\n${inputText}`;
+        
+        if (activeTab === 'ai-job-description-generator') {
+          sysPrompt = `You are an expert recruitment and talent advisor. Generate a highly detailed, professional, and well-structured Job Description in markdown. Integrate role seniority level, company type, required skills, and key responsibilities/objectives. Tone: ${tone}. Length: ${lengthLimit}.`;
+          usrPrompt = `Job Title: ${inputTitle}\nSeniority Level: ${jdSeniority}\nCompany Type: ${jdCompanyType}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications & Detail Context:\n${inputText}`;
+        }
+
         const result = await callOpenAi({
           apiKey: settings.effectiveApiKey || undefined,
           model: settings.model,
@@ -457,7 +519,10 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           <button
             key={cat.id}
             type="button"
-            onClick={() => setSelectedCategory(cat.id as any)}
+            onClick={() => {
+              setSelectedCategory(cat.id as any);
+              setTabPage(1);
+            }}
             className={`py-1 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer ${
               selectedCategory === cat.id
                 ? 'bg-white text-indigo-700 shadow-xs'
@@ -471,48 +536,58 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
       {/* Selector Tabs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl no-print">
-        {(
-          [
-            ['readme-generator', '📖 README Gen'],
-            ['user-story-generator', '🙋 User Story'],
-            ['sql-query-generator', '📊 SQL Query'],
-            ['bash-command-generator', '🐚 Bash Script'],
-            ['excel-formula-generator', '📈 Excel Formula'],
-            ['meta-description-generator', '🏷️ Meta Desc'],
-            ['blog-title-generator', '📰 Blog Headline'],
-            ['email-generator', '✉️ Business Email'],
-            ['meeting-notes-summarizer', '📝 Notes Summary'],
-            ['prompt-generator', '🧠 Prompt Pro'],
-            ['prompt-refiner', '🎛️ Refine Prompt'],
-            ['ai-email-writer', '✍️ Smart Email'],
-            ['ai-resume-builder', '💼 Resume Builder'],
-            ['ai-cover-letter-generator', '✉️ Cover Letter'],
-            ['ai-action-item-extractor', '📋 Action Tasks'],
-            ['ai-job-description-generator', '🏢 Job Post'],
-            ['ai-sop-generator', '📚 SOP Template'],
-            ['ai-documentation-generator', '📄 Code Doc'],
-          ] as const
-        )
-          .filter(([tab]) => selectedCategory === 'all' || TAB_CATEGORIES[tab] === selectedCategory)
-          .map(([tab, label]) => (
-            <button
-              key={tab}
-              onClick={() => {
-                router.push(`/tools/${tab}`);
-                setGeneratedOutput('');
-                setError('');
-                setAtsResult(null);
-              }}
-              className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-                activeTab === tab
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        {paginatedTabs.map(([tab, label]) => (
+          <button
+            key={tab}
+            onClick={() => {
+              router.push(`/tools/${tab}`);
+              setGeneratedOutput('');
+              setError('');
+              setAtsResult(null);
+            }}
+            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
+              activeTab === tab
+                ? 'bg-white text-indigo-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
+
+      {/* Pagination Controls */}
+      {filteredTabs.length > pageSize && (
+        <div className="flex justify-center items-center gap-4 mt-1 no-print">
+          <button
+            type="button"
+            disabled={tabPage === 1}
+            onClick={() => setTabPage(1)}
+            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+              tabPage === 1
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-transparent'
+                : 'bg-white text-indigo-750 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 shadow-xs'
+            }`}
+          >
+            ← Page 1 (Tools 1-9)
+          </button>
+          <span className="text-xs text-slate-500 font-mono font-bold bg-slate-100/50 px-2.5 py-1 rounded-lg border border-slate-200/30">
+            Page {tabPage} / {Math.ceil(filteredTabs.length / pageSize)}
+          </span>
+          <button
+            type="button"
+            disabled={tabPage === Math.ceil(filteredTabs.length / pageSize)}
+            onClick={() => setTabPage(Math.ceil(filteredTabs.length / pageSize))}
+            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+              tabPage === Math.ceil(filteredTabs.length / pageSize)
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-transparent'
+                : 'bg-white text-indigo-750 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 shadow-xs'
+            }`}
+          >
+            Page 2 (Tools 10-18) →
+          </button>
+        </div>
+      )}
 
       {/* API Settings Panel */}
       <AiSettingsPanel settings={settings} />
@@ -579,6 +654,106 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                     placeholder="Paste the target job details or qualifications..."
                     disabled={isGenerating}
                   />
+                </div>
+              </div>
+            ) : activeTab === 'ai-job-description-generator' ? (
+              // Custom Job Description Generator Mode
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="tv-label" htmlFor="jd-title-input">Job Title</label>
+                    <input
+                      id="jd-title-input"
+                      type="text"
+                      value={inputTitle}
+                      onChange={(e) => setInputTitle(e.target.value)}
+                      className="tv-input mt-1"
+                      placeholder="e.g. Frontend Engineer"
+                      disabled={isGenerating}
+                    />
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="jd-skills-input">Required Skills</label>
+                    <input
+                      id="jd-skills-input"
+                      type="text"
+                      value={inputKeywords}
+                      onChange={(e) => setInputKeywords(e.target.value)}
+                      className="tv-input mt-1"
+                      placeholder="e.g. React, Next.js, CSS"
+                      disabled={isGenerating}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="tv-label" htmlFor="jd-seniority-select">Seniority Level</label>
+                    <select
+                      id="jd-seniority-select"
+                      value={jdSeniority}
+                      onChange={(e) => setJdSeniority(e.target.value)}
+                      className="tv-input mt-1"
+                      disabled={isGenerating}
+                    >
+                      <option value="Junior">Junior (1-2 years exp)</option>
+                      <option value="Mid-Level">Mid-Level (3-5 years exp)</option>
+                      <option value="Senior">Senior (5-8 years exp)</option>
+                      <option value="Lead / Principal">Lead / Principal (8+ years exp)</option>
+                      <option value="Manager / Director">Manager / Director</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="jd-company-select">Company Type</label>
+                    <select
+                      id="jd-company-select"
+                      value={jdCompanyType}
+                      onChange={(e) => setJdCompanyType(e.target.value)}
+                      className="tv-input mt-1"
+                      disabled={isGenerating}
+                    >
+                      <option value="Fast-growing Startup">Fast-growing Startup</option>
+                      <option value="Venture-Backed Business">Venture-Backed Business</option>
+                      <option value="Mid-Sized Enterprise">Mid-Sized Enterprise</option>
+                      <option value="Fortune 500 Corporation">Fortune 500 Corporation</option>
+                      <option value="Creative / Tech Agency">Creative / Tech Agency</option>
+                      <option value="Non-Profit Organization">Non-Profit Organization</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="tv-label" htmlFor="jd-details-input">Key Responsibilities / Role Context</label>
+                  <textarea
+                    id="jd-details-input"
+                    rows={6}
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    className="tv-textarea mt-1 font-sans text-xs"
+                    placeholder="e.g. Design responsive UI layouts, coordinate with backend APIs, optimize Web Vitals..."
+                    disabled={isGenerating}
+                  />
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-400">
+                      {inputText.length.toLocaleString()} chars
+                    </span>
+                    {(inputTitle.length > 0 || inputText.length > 0 || inputKeywords.length > 0) && (
+                      <button
+                        type="button"
+                        disabled={isGenerating}
+                        onClick={() => {
+                          setInputTitle('');
+                          setInputText('');
+                          setInputKeywords('');
+                          setGeneratedOutput('');
+                          setError('');
+                        }}
+                        className="rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
+                      >
+                        Clear all
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -877,7 +1052,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           </div>
         </div>
       </div>
-      {generatedOutput && !isGenerating && (
+      {generatedOutput && !isGenerating && !error && (
         <StatusBadge type={settings.hasAiSupport ? 'success' : 'info'}>
           {settings.hasAiSupport
             ? `Real AI response generated via ${settings.apiKey ? 'your client-side API Key' : 'secure server-side API Key'}.`

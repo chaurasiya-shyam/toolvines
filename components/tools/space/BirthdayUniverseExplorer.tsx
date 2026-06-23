@@ -276,10 +276,11 @@ export default function BirthdayUniverseExplorer() {
     };
   }, [birthDate]);
 
-  // Handle Share Card Canvas generation & download
-  const handleDownloadCard = async () => {
-    setIsGeneratingCard(true);
-    
+  // Render poster onto the canvas
+  const renderPosterCanvas = async (canvas: HTMLCanvasElement): Promise<boolean> => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
     // Create image-loading helper
     const loadImage = (src: string): Promise<HTMLImageElement> => {
       return new Promise((resolve) => {
@@ -289,214 +290,284 @@ export default function BirthdayUniverseExplorer() {
         img.onerror = () => {
           const fallbackImg = new Image();
           fallbackImg.onload = () => resolve(fallbackImg);
-          // Standard space photo preset
           fallbackImg.src = 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=600&auto=format&fit=crop&q=80';
         };
         img.src = src;
       });
     };
 
+    // Draw background space
+    const grad = ctx.createLinearGradient(0, 0, 0, 1697);
+    grad.addColorStop(0, '#0a0a16');
+    grad.addColorStop(0.5, '#0c0f2b');
+    grad.addColorStop(1, '#020208');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1200, 1697);
+
+    // Draw stellar dots
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    for (let i = 0; i < 300; i++) {
+      const x = Math.random() * 1200;
+      const y = Math.random() * 1697;
+      const size = Math.random() * 2 + 1;
+      ctx.fillRect(x, y, size, size);
+    }
+
+    // Draw futuristic orbital lines in background
+    ctx.strokeStyle = 'rgba(99, 102, 241, 0.1)';
+    ctx.lineWidth = 1.5;
+    for (let r = 200; r <= 800; r += 150) {
+      ctx.beginPath();
+      ctx.arc(600, 848, r, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+
+    // 1. Title Block
+    ctx.fillStyle = '#c084fc';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('COSMIC BIRTHDAY PROFILE', 600, 100);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.fillText(`EXPLORER: ${userName.toUpperCase()}`, 600, 160);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '18px monospace';
+    ctx.fillText(`BIRTH TIME: ${birthDate} ${birthTime || '12:00'}`, 600, 210);
+
+    // 2. NASA APOD Image in the middle
+    if (apodData && apodData.url && apodData.media_type !== 'video') {
+      // Draw decorative frame
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.4)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(148, 258, 904, 524, 20);
+      ctx.stroke();
+
+      const img = await loadImage(apodData.url);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(150, 260, 900, 520, 18);
+      ctx.clip();
+      
+      // Draw cover fit
+      const scale = Math.max(900 / img.width, 520 / img.height);
+      const x = 150 + (900 - img.width * scale) / 2;
+      const y = 260 + (520 - img.height * scale) / 2;
+      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+      ctx.restore();
+
+      // Title of APOD
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(apodData.title || 'Astronomy Picture of the Day', 600, 825);
+    }
+
+    // 3. Stats & Moon Phase Block
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+    ctx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(150, 870, 900, 200, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('COSMIC LIFELINE STATISTICS', 200, 920);
+
+    ctx.font = '18px sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText('Days Lived on Earth:', 200, 965);
+    ctx.fillText('Estimated Heartbeats:', 200, 1010);
+    ctx.fillText('Birth Moon Phase:', 200, 1050);
+
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(Math.floor(stats.daysLived).toLocaleString() + ' Days', 1000, 965);
+    ctx.fillText(stats.heartbeats.toLocaleString(), 1000, 1010);
+    ctx.fillText(`${stats.moonName} (${(stats.moonPhase * 100).toFixed(0)}% Illuminated)`, 1000, 1050);
+
+    // 4. Planetary Ages Calendar
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#c084fc';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('YOUR PLANETARY ORBITAL AGES', 600, 1120);
+
+    const gridItems = stats.planetaryAges;
+    gridItems.forEach((p, idx) => {
+      const row = Math.floor(idx / 4);
+      const col = idx % 4;
+      const width = 210;
+      const height = 90;
+      const x = 150 + col * (width + 20);
+      const y = 1150 + row * (height + 20);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // Planet indicator dot
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(x + 30, y + 30, 8, 0, 2 * Math.PI);
+      ctx.fill();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(p.name, x + 50, y + 35);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(`${p.age.toFixed(2)} orbits`, x + 25, y + 70);
+    });
+
+    // 5. Message & QR Code Footer Area
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.3)';
+    ctx.strokeStyle = 'rgba(168, 85, 247, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(150, 1390, 900, 190, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Custom message
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'italic 18px sans-serif';
+    
+    const words = personalMsg.split(' ');
+    let line = '';
+    let lineY = 1455;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > 620 && n > 0) {
+        ctx.fillText(line, 190, lineY);
+        line = words[n] + ' ';
+        lineY += 32;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, 190, lineY);
+
+    // Draw QR Code onto canvas
+    const qrCanvas = document.getElementById('poster-qrcode') as HTMLCanvasElement;
+    if (qrCanvas) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(868, 1420, 132, 132);
+      ctx.drawImage(qrCanvas, 870, 1422, 128, 128);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCAN TO SHARE PORTAL', 934, 1568);
+    }
+
+    // Branding
+    ctx.fillStyle = '#64748b';
+    ctx.font = '14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Generated with ToolVines Birthday Universe Explorer • Sourced from NASA Open APIs', 600, 1630);
+    ctx.fillText('toolvines.com', 600, 1655);
+
+    return true;
+  };
+
+  // Handle Share Card Canvas generation & download
+  const handleDownloadCard = async () => {
+    setIsGeneratingCard(true);
     try {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      // Draw background space
-      const grad = ctx.createLinearGradient(0, 0, 0, 1697);
-      grad.addColorStop(0, '#0a0a16');
-      grad.addColorStop(0.5, '#0c0f2b');
-      grad.addColorStop(1, '#020208');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1200, 1697);
-
-      // Draw stellar dots
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      for (let i = 0; i < 300; i++) {
-        const x = Math.random() * 1200;
-        const y = Math.random() * 1697;
-        const size = Math.random() * 2 + 1;
-        ctx.fillRect(x, y, size, size);
+      const success = await renderPosterCanvas(canvas);
+      if (success) {
+        const link = document.createElement('a');
+        link.download = `cosmic_birthday_${userName.replace(/\s+/g, '_')}_${birthDate}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
       }
-
-      // Draw futuristic orbital lines in background
-      ctx.strokeStyle = 'rgba(99, 102, 241, 0.1)';
-      ctx.lineWidth = 1.5;
-      for (let r = 200; r <= 800; r += 150) {
-        ctx.beginPath();
-        ctx.arc(600, 848, r, 0, 2 * Math.PI);
-        ctx.stroke();
-      }
-
-      // 1. Title Block
-      ctx.fillStyle = '#c084fc';
-      ctx.font = 'bold 36px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('COSMIC BIRTHDAY PROFILE', 600, 100);
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 44px sans-serif';
-      ctx.fillText(`EXPLORER: ${userName.toUpperCase()}`, 600, 160);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '18px monospace';
-      ctx.fillText(`BIRTH TIME: ${birthDate} ${birthTime || '12:00'}`, 600, 210);
-
-      // 2. NASA APOD Image in the middle
-      if (apodData && apodData.url && apodData.media_type !== 'video') {
-        // Draw decorative frame
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.4)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(148, 258, 904, 524, 20);
-        ctx.stroke();
-
-        const img = await loadImage(apodData.url);
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(150, 260, 900, 520, 18);
-        ctx.clip();
-        
-        // Draw cover fit
-        const scale = Math.max(900 / img.width, 520 / img.height);
-        const x = 150 + (900 - img.width * scale) / 2;
-        const y = 260 + (520 - img.height * scale) / 2;
-        ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-        ctx.restore();
-
-        // Title of APOD
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(apodData.title || 'Astronomy Picture of the Day', 600, 825);
-      }
-
-      // 3. Stats & Moon Phase Block
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-      ctx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(150, 870, 900, 200, 20);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('COSMIC LIFELINE STATISTICS', 200, 920);
-
-      ctx.font = '18px sans-serif';
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillText('Days Lived on Earth:', 200, 965);
-      ctx.fillText('Estimated Heartbeats:', 200, 1010);
-      ctx.fillText('Birth Moon Phase:', 200, 1050);
-
-      ctx.textAlign = 'right';
-      ctx.font = 'bold 22px monospace';
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText(Math.floor(stats.daysLived).toLocaleString() + ' Days', 1000, 965);
-      ctx.fillText(stats.heartbeats.toLocaleString(), 1000, 1010);
-      ctx.fillText(`${stats.moonName} (${(stats.moonPhase * 100).toFixed(0)}% Illuminated)`, 1000, 1050);
-
-      // 4. Planetary Ages Calendar
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#c084fc';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('YOUR PLANETARY ORBITAL AGES', 600, 1120);
-
-      const gridItems = stats.planetaryAges;
-      gridItems.forEach((p, idx) => {
-        const row = Math.floor(idx / 4);
-        const col = idx % 4;
-        const width = 210;
-        const height = 90;
-        const x = 150 + col * (width + 20);
-        const y = 1150 + row * (height + 20);
-
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
-        ctx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(x, y, width, height, 16);
-        ctx.fill();
-        ctx.stroke();
-
-        // Planet indicator dot
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(x + 30, y + 30, 8, 0, 2 * Math.PI);
-        ctx.fill();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(p.name, x + 50, y + 35);
-
-        ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 20px monospace';
-        ctx.fillText(`${p.age.toFixed(2)} orbits`, x + 25, y + 70);
-      });
-
-      // 5. Message & QR Code Footer Area
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.3)';
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.2)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(150, 1390, 900, 190, 20);
-      ctx.fill();
-      ctx.stroke();
-
-      // Custom message
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'italic 18px sans-serif';
-      
-      const words = personalMsg.split(' ');
-      let line = '';
-      let lineY = 1455;
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > 620 && n > 0) {
-          ctx.fillText(line, 190, lineY);
-          line = words[n] + ' ';
-          lineY += 32;
-        } else {
-          line = testLine;
-        }
-      }
-      ctx.fillText(line, 190, lineY);
-
-      // Draw QR Code onto canvas
-      const qrCanvas = document.getElementById('poster-qrcode') as HTMLCanvasElement;
-      if (qrCanvas) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(868, 1420, 132, 132);
-        ctx.drawImage(qrCanvas, 870, 1422, 128, 128);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('SCAN TO SHARE PORTAL', 934, 1568);
-      }
-
-      // Branding
-      ctx.fillStyle = '#64748b';
-      ctx.font = '14px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('Generated with ToolVines Birthday Universe Explorer • Sourced from NASA Open APIs', 600, 1630);
-      ctx.fillText('toolvines.com', 600, 1655);
-
-      // Save to link
-      const link = document.createElement('a');
-      link.download = `cosmic_birthday_${userName.replace(/\s+/g, '_')}_${birthDate}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
     } catch (err: any) {
       console.error(err);
       trackError('birthday-universe', `Canvas poster render failure: ${err.message}`);
     } finally {
       setIsGeneratingCard(false);
+    }
+  };
+
+  // Handle high-quality print preview/printing
+  const handlePrintCard = async () => {
+    try {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const success = await renderPosterCanvas(canvas);
+      if (success) {
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+          printWindow.document.write(`
+            <html>
+              <head>
+                <title>Cosmic Birthday Profile - ${userName}</title>
+                <style>
+                  body {
+                    margin: 0;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    background-color: #020208;
+                  }
+                  img {
+                    max-width: 100%;
+                    max-height: 100vh;
+                    object-fit: contain;
+                  }
+                  @media print {
+                    @page {
+                      size: A4 portrait;
+                      margin: 0;
+                    }
+                    body {
+                      background-color: #020208 !important;
+                      -webkit-print-color-adjust: exact !important;
+                      print-color-adjust: exact !important;
+                    }
+                    img {
+                      width: 100%;
+                      height: 100%;
+                      object-fit: contain;
+                    }
+                  }
+                </style>
+              </head>
+              <body>
+                <img src="${canvas.toDataURL('image/png')}" />
+                <script>
+                  window.onload = () => {
+                    setTimeout(() => {
+                      window.print();
+                      window.close();
+                    }, 500);
+                  };
+                </script>
+              </body>
+            </html>
+          `);
+          printWindow.document.close();
+        }
+      }
+    } catch (err: any) {
+      console.error(err);
+      trackError('birthday-universe', `Canvas poster print failure: ${err.message}`);
     }
   };
 
@@ -606,9 +677,7 @@ export default function BirthdayUniverseExplorer() {
                 {isGeneratingCard ? 'Generating Poster...' : 'Download Cosmic Poster'}
               </button>
               <button
-                onClick={() => {
-                  if (typeof window !== 'undefined') window.print();
-                }}
+                onClick={handlePrintCard}
                 disabled={stats.daysLived <= 0}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-slate-200 font-semibold rounded-lg text-xs transition-all disabled:opacity-40 cursor-pointer"
               >

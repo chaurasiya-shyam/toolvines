@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Cookie Policy',
   description: 'Understand how ToolVines uses cookies, local browser storage, and caching mechanisms to optimize tool speeds and respect API limits.',
   alternates: {
-    canonical: `${SITE_URL}/cookie-policy`,
+    canonical: '/cookie-policy',
   },
 };
 

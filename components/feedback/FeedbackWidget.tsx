@@ -17,6 +17,30 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
   const [attachment, setAttachment] = useState<{ data: string; name: string; type: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [prevToolId, setPrevToolId] = useState(toolId);
+  const [activeToolId, setActiveToolId] = useState(toolId);
+
+  if (toolId !== prevToolId) {
+    setPrevToolId(toolId);
+    setActiveToolId(toolId);
+  }
+
+  useEffect(() => {
+    const handleOpenFeedback = (e: Event) => {
+      const customEvent = e as CustomEvent<{ rating?: number; toolId?: string; toolName?: string }>;
+      setOpen(true);
+      if (customEvent.detail?.toolId) {
+        setActiveToolId(customEvent.detail.toolId);
+      }
+      if (customEvent.detail?.rating) {
+        setType('feature');
+        const namePart = customEvent.detail.toolName ? ` for ${customEvent.detail.toolName}` : '';
+        setMessage(`I rated this tool${namePart} ${customEvent.detail.rating}/5 stars. Here is my feedback: `);
+      }
+    };
+    window.addEventListener('open-feedback', handleOpenFeedback);
+    return () => window.removeEventListener('open-feedback', handleOpenFeedback);
+  }, []);
 
   // Load drafts on component mount
   useEffect(() => {
@@ -118,7 +142,7 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
           type,
           message: trimmedMsg,
           email: trimmedEmail,
-          toolId,
+          toolId: activeToolId,
           url,
           attachment,
         }),
@@ -136,7 +160,7 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
           type,
           message: trimmedMsg,
           email: trimmedEmail,
-          toolId: toolId || 'Global Site',
+          toolId: activeToolId || 'Global Site',
           url,
           timestamp: new Date().toISOString(),
           hasAttachment: !!attachment,
@@ -174,6 +198,7 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
             <button
               onClick={() => setOpen(false)}
               className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+              aria-label="Close"
             >
               <X className="h-4 w-4" />
             </button>
