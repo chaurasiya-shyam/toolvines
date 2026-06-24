@@ -1,7 +1,8 @@
 'use client';
 
-import { Download, FileText, X, Key, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { Download, FileText, X, Key, RotateCcw, Eye } from 'lucide-react';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -12,6 +13,190 @@ import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
+
+const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
+const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function loadPdfJs() {
+  if (typeof window === 'undefined') return null;
+  if ((window as any).pdfjsLib) {
+    return (window as any).pdfjsLib;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = PDF_JS_SRC;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
+    document.head.appendChild(script);
+  });
+
+  const pdfjs = (window as any).pdfjsLib;
+  if (!pdfjs) {
+    throw new Error('Could not initialize PDF rendering engine.');
+  }
+
+  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
+  return pdfjs;
+}
+
+function PdfSelectedPagesPreviewModal({
+  file,
+  selectedPages,
+  pdfPassword,
+  onClose,
+}: {
+  file: File;
+  selectedPages: Set<number>;
+  pdfPassword: string;
+  onClose: () => void;
+}) {
+  const [currentPageIdx, setCurrentPageIdx] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [doc, setDoc] = useState<any>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const selectedPagesArray = useMemo(() => {
+    return Array.from(selectedPages).sort((a, b) => a - b);
+  }, [selectedPages]);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        setLoading(true);
+        const pdfjs = await loadPdfJs();
+        if (!pdfjs) return;
+        const buffer = await file.arrayBuffer();
+        const pdfDoc = await pdfjs.getDocument({ data: buffer, password: pdfPassword }).promise;
+        setDoc(pdfDoc);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (file) load();
+  }, [file, pdfPassword]);
+
+  useEffect(() => {
+    let active = true;
+    async function renderPage() {
+      if (!doc || !canvasRef.current || selectedPagesArray.length === 0) return;
+      try {
+        const pageNum = selectedPagesArray[currentPageIdx] + 1;
+        const page = await doc.getPage(pageNum);
+        
+        const unscaledViewport = page.getViewport({ scale: 1.0 });
+        const containerMaxW = Math.min(window.innerWidth - 80, 480);
+        const containerMaxH = window.innerHeight - 240;
+        const scaleX = containerMaxW / unscaledViewport.width;
+        const scaleY = containerMaxH / unscaledViewport.height;
+        const scale = Math.min(scaleX, scaleY, 1.25);
+        
+        const viewport = page.getViewport({ scale });
+        const canvas = canvasRef.current;
+        if (!canvas || !active) return;
+        
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        await renderTask.promise;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    renderPage();
+    return () => {
+      active = false;
+    };
+  }, [doc, currentPageIdx, selectedPagesArray]);
+
+  if (selectedPagesArray.length === 0) {
+    return null;
+  }
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden border border-slate-200 animate-scale-up"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
+          <div>
+            <h3 className="text-sm font-bold text-slate-800">Preview Selected Pages</h3>
+            <p className="text-[10px] text-slate-500 font-semibold mt-0.5 uppercase tracking-wider">
+              Previewing page {currentPageIdx + 1} of {selectedPagesArray.length} (Original Page {selectedPagesArray[currentPageIdx] + 1})
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition"
+            aria-label="Close preview"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex-grow overflow-auto p-4 bg-slate-100/50 flex items-center justify-center min-h-[300px]">
+          {loading ? (
+            <div className="flex flex-col items-center gap-2">
+              <div className="h-7 w-7 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+              <span className="text-xs font-bold text-slate-500">Loading preview engine...</span>
+            </div>
+          ) : (
+            <div className="relative shadow-lg border border-slate-200 bg-white rounded-lg overflow-hidden">
+              <canvas ref={canvasRef} />
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-slate-100 p-4 bg-slate-50">
+          <button
+            type="button"
+            disabled={currentPageIdx === 0 || loading}
+            onClick={() => setCurrentPageIdx((p) => p - 1)}
+            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-700 rounded-xl text-xs font-bold transition shadow-xs"
+          >
+            Previous Page
+          </button>
+          
+          <span className="text-xs font-black text-slate-650 bg-slate-200/60 px-3 py-1.5 rounded-lg">
+            {currentPageIdx + 1} / {selectedPagesArray.length}
+          </span>
+
+          <button
+            type="button"
+            disabled={currentPageIdx === selectedPagesArray.length - 1 || loading}
+            onClick={() => setCurrentPageIdx((p) => p + 1)}
+            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-700 rounded-xl text-xs font-bold transition shadow-xs"
+          >
+            Next Page
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
 
 function formatRanges(selected: Set<number>, max: number): string {
   const sorted = Array.from(selected).sort((a, b) => a - b);
@@ -56,6 +241,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
   const [extractedBlob, setExtractedBlob] = useState<Blob | null>(null);
   const [pdfPassword, setPdfPassword] = useState('');
   const [requiresPassword, setRequiresPassword] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const { loadPdfLib, loading, error } = usePdfLib();
 
   async function tryLoadPdf(fileToLoad: File, passwordKey: string): Promise<boolean> {
@@ -316,6 +502,19 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                 </ActionBtn>
                 <ActionBtn
                   variant="ghost"
+                  onClick={() => {
+                    if (selectedPages.size === 0) {
+                      setStatus(errorStatus('Please select at least one page to preview.'));
+                      return;
+                    }
+                    setIsPreviewOpen(true);
+                  }}
+                  icon={<Eye className="h-4 w-4" />}
+                >
+                  Preview Selected
+                </ActionBtn>
+                <ActionBtn
+                  variant="ghost"
                   onClick={() => { setFile(null); setPageCount(0); setRanges(''); setSelectedPages(new Set()); setStatus(null); setExtractedBlob(null); setRequiresPassword(false); setPdfPassword(''); }}
                   icon={<RotateCcw className="h-4 w-4" />}
                 >
@@ -358,6 +557,15 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
             </div>
           )}
         </div>
+      )}
+
+      {isPreviewOpen && file && (
+        <PdfSelectedPagesPreviewModal
+          file={file}
+          selectedPages={selectedPages}
+          pdfPassword={pdfPassword}
+          onClose={() => setIsPreviewOpen(false)}
+        />
       )}
     </div>
   );

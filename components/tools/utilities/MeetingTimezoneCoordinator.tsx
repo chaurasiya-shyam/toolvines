@@ -19,12 +19,17 @@ const DEFAULT_MEMBERS: TeamMember[] = [
 ];
 
 function getFlag(tz: string): string {
-  if (tz.includes('New_York') || tz.includes('Los_Angeles')) return '🇺🇸';
+  const usZones = [
+    'New_York', 'Chicago', 'Denver', 'Los_Angeles', 'Phoenix', 'Anchorage', 'Honolulu',
+    'Detroit', 'Indianapolis', 'Louisville', 'Boise', 'Adak', 'Menominee', 'North_Dakota',
+    'Yakutat', 'Nome', 'Sitka', 'Metlakatla', 'Juneau'
+  ];
+  if (tz.startsWith('America/') && usZones.some(z => tz.includes(z))) return '🇺🇸';
   if (tz.includes('London')) return '🇬🇧';
   if (tz.includes('Kolkata')) return '🇮🇳';
   if (tz.includes('Tokyo')) return '🇯🇵';
-  if (tz.includes('Paris') || tz.includes('Berlin')) return '🇪🇺';
-  if (tz.includes('Sydney')) return '🇦🇺';
+  if (tz.includes('Paris') || tz.includes('Berlin') || tz.includes('Rome') || tz.includes('Madrid') || tz.includes('Brussels')) return '🇪🇺';
+  if (tz.includes('Sydney') || tz.includes('Melbourne')) return '🇦🇺';
   if (tz.includes('Singapore')) return '🇸🇬';
   if (tz.includes('Dubai')) return '🇦🇪';
   return '🌐';
@@ -127,12 +132,16 @@ function getBaseDateParts(baseTz: string, now: Date): { year: number; month: num
 }
 
 // Convert a base timezone's hour (0-23) to a target timezone's local hour and time labels
-function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: number): {
+function getTargetTimeForBaseHour(baseTz: string, targetTz: string, baseHour: number, selectedDate?: string): {
   hour: number;
   label: string;
   dateLabel: string;
 } {
-  const now = new Date();
+  let now = new Date();
+  if (selectedDate) {
+    const [y, m, d] = selectedDate.split('-').map(Number);
+    now = new Date(y, m - 1, d, 12, 0, 0);
+  }
   try {
     const { year, month, day } = getBaseDateParts(baseTz, now);
     const tempDate = new Date(Date.UTC(year, month - 1, day, baseHour, 0));
@@ -195,6 +204,7 @@ export default function MeetingTimezoneCoordinator() {
     }
   });
   const [selectedHour, setSelectedHour] = useState(14); // Default to 2 PM
+  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [members, setMembers] = useState<TeamMember[]>(() => {
     if (typeof window === 'undefined') return DEFAULT_MEMBERS;
     const saved = localStorage.getItem('tv_meeting_tz_members');
@@ -233,16 +243,36 @@ export default function MeetingTimezoneCoordinator() {
 
   // Supported timezones list
   const allTimezones = useMemo(() => {
+    let zones: string[] = [];
     try {
-      return Intl.supportedValuesOf('timeZone');
+      zones = Intl.supportedValuesOf('timeZone');
     } catch {
-      return [
+      zones = [
         'UTC', 'America/New_York', 'America/Los_Angeles', 'America/Chicago', 
         'Europe/London', 'Europe/Paris', 'Europe/Berlin', 
         'Asia/Tokyo', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Dubai',
         'Australia/Sydney', 'Pacific/Auckland'
       ];
     }
+    
+    const popular = [
+      'America/New_York',
+      'America/Chicago',
+      'America/Denver',
+      'America/Los_Angeles',
+      'America/Phoenix',
+      'UTC',
+      'Europe/London',
+      'Europe/Paris',
+      'Asia/Kolkata',
+      'Asia/Tokyo',
+      'Singapore',
+      'Australia/Sydney'
+    ];
+    
+    const filteredPopular = popular.filter(z => zones.includes(z));
+    const rest = zones.filter(z => !popular.includes(z));
+    return [...filteredPopular, ...rest];
   }, []);
 
   const filteredTimezones = useMemo(() => {
@@ -277,18 +307,18 @@ export default function MeetingTimezoneCoordinator() {
 
   // Build the copy text summary of the proposed meeting
   const copyText = useMemo(() => {
-    const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, selectedHour);
+    const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, selectedHour, selectedDate);
     let summary = `📅 Proposed Meeting Schedule\n---------------------------------\n`;
     summary += `Organizer Zone (${baseTz}):\n  ${baseDetails.label} (${baseDetails.dateLabel})\n\n`;
     summary += `Participant Times:\n`;
     
     members.forEach((m) => {
-      const target = getTargetTimeForBaseHour(baseTz, m.tz, selectedHour);
+      const target = getTargetTimeForBaseHour(baseTz, m.tz, selectedHour, selectedDate);
       summary += `  • ${m.name} (${m.tz}): ${target.label} (${target.dateLabel})\n`;
     });
     
     return summary;
-  }, [baseTz, selectedHour, members]);
+  }, [baseTz, selectedHour, selectedDate, members]);
 
   const goldenHours = useMemo(() => {
     if (members.length === 0) return [];
@@ -297,7 +327,7 @@ export default function MeetingTimezoneCoordinator() {
       let score = 0;
       let hasSleep = false;
       
-      const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, hourIndex);
+      const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, hourIndex, selectedDate);
       const baseStatus = getHourStatus(baseDetails.hour);
       if (baseStatus === 'work') score += 2;
       else if (baseStatus === 'awake') score += 1;
@@ -307,7 +337,7 @@ export default function MeetingTimezoneCoordinator() {
       }
       
       members.forEach((m) => {
-        const target = getTargetTimeForBaseHour(baseTz, m.tz, hourIndex);
+        const target = getTargetTimeForBaseHour(baseTz, m.tz, hourIndex, selectedDate);
         const status = getHourStatus(target.hour);
         if (status === 'work') score += 2;
         else if (status === 'awake') score += 1;
@@ -325,14 +355,14 @@ export default function MeetingTimezoneCoordinator() {
     
     const maxScore = Math.max(...acceptableHours.map((s) => s.score));
     return acceptableHours.filter((s) => s.score === maxScore).map((s) => s.hour);
-  }, [baseTz, members]);
+  }, [baseTz, selectedDate, members]);
 
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         
         {/* Top Coordinator Config */}
-        <div className="grid gap-4 sm:grid-cols-2 border-b border-slate-100 pb-5">
+        <div className="grid gap-4 sm:grid-cols-3 border-b border-slate-100 pb-5">
           <div>
             <label className="tv-label" htmlFor="meeting-base-tz">Your Base Timezone</label>
             <select
@@ -345,6 +375,17 @@ export default function MeetingTimezoneCoordinator() {
                 <option key={tz} value={tz}>{tz}</option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="tv-label" htmlFor="meeting-date-picker">Meeting Date</label>
+            <input
+              id="meeting-date-picker"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="tv-input"
+            />
           </div>
           
           <div className="flex flex-col justify-end">
@@ -474,11 +515,11 @@ export default function MeetingTimezoneCoordinator() {
             {/* List Rows */}
             {members.length === 0 ? (
               <div className="py-8 text-center text-slate-400">
-                No team members added. Add locations above to coordinate hours.
+                No team members added.
               </div>
             ) : (
               members.map((member) => {
-                const currentMeeting = getTargetTimeForBaseHour(baseTz, member.tz, selectedHour);
+                const currentMeeting = getTargetTimeForBaseHour(baseTz, member.tz, selectedHour, selectedDate);
                 return (
                   <div key={member.id} className="group flex items-center gap-3 py-1.5 transition-all">
                     
@@ -500,11 +541,11 @@ export default function MeetingTimezoneCoordinator() {
                         ✕
                       </button>
                     </div>
-
+ 
                     {/* 24h block list */}
                     <div className="flex-1 grid grid-cols-24 gap-0.5 h-6">
                       {Array.from({ length: 24 }).map((_, i) => {
-                        const cellInfo = getTargetTimeForBaseHour(baseTz, member.tz, i);
+                        const cellInfo = getTargetTimeForBaseHour(baseTz, member.tz, i, selectedDate);
                         const status = getHourStatus(cellInfo.hour);
                         return (
                           <div

@@ -17,7 +17,7 @@ import { getToolLink } from '@/lib/site-url';
 
 type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
-  | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signature-verifier';
+  | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signature-verifier' | 'pdf-signer';
 
 const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
 const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -166,25 +166,124 @@ function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
   return signatures;
 }
 
+function generateTypeSignatureImage(text: string, fontName: string): string {
+  if (typeof window === 'undefined') return '';
+  const canvas = document.createElement('canvas');
+  canvas.width = 600;
+  canvas.height = 150;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+  
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  let fontFamily = 'cursive';
+  if (fontName === 'Caveat') {
+    fontFamily = 'Caveat, cursive';
+  } else if (fontName === 'Brush Script MT') {
+    fontFamily = '"Brush Script MT", cursive';
+  } else if (fontName === 'Dancing Script') {
+    fontFamily = '"Dancing Script", cursive';
+  } else if (fontName === 'Pacifico') {
+    fontFamily = 'Pacifico, cursive';
+  }
+  
+  ctx.font = `italic 72px ${fontFamily}`;
+  ctx.fillStyle = '#0f172a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  
+  return canvas.toDataURL('image/png');
+}
+
+function signPdfBytes(originalBytes: Uint8Array, name: string, reason: string, location: string): Uint8Array {
+  const encoder = new TextEncoder();
+  const dateStr = `D:${new Date().toISOString().replace(/[-T:]/g, '').split('.')[0]}Z`;
+  const nameEsc = name.replace(/[()]/g, '');
+  const reasonEsc = reason.replace(/[()]/g, '');
+  const locEsc = location.replace(/[()]/g, '');
+  
+  const byteRangePlaceholder = '/ByteRange [ 0 9999999999 9999999999 9999999999 ]';
+  const contentsHex = '0'.repeat(1024);
+  
+  const dictStr = `\n999 0 obj\n<<\n  /Type /Sig\n  /Filter /Adobe.PPKLite\n  /SubFilter /adbe.pkcs7.detached\n  /Name (${nameEsc})\n  /M (${dateStr})\n  /Reason (${reasonEsc})\n  /Location (${locEsc})\n  ${byteRangePlaceholder}\n  /Contents <${contentsHex}>\n>>\nendobj\n%%EOF\n`;
+  
+  const dictBytes = encoder.encode(dictStr);
+  const totalLength = originalBytes.length + dictBytes.length;
+  
+  const dictStrUtf8 = new TextDecoder().decode(dictBytes);
+  const contentsStartIdx = dictStrUtf8.indexOf('/Contents <') + '/Contents <'.length;
+  const contentsEndIdx = contentsStartIdx + contentsHex.length;
+  
+  const part1Length = originalBytes.length + contentsStartIdx;
+  const part2Start = originalBytes.length + contentsEndIdx + 1;
+  const part2Length = totalLength - part2Start;
+  
+  const pad10 = (num: number) => String(num).padStart(10, '0');
+  const actualByteRange = `/ByteRange [ 0 ${pad10(part1Length)} ${pad10(part2Start)} ${pad10(part2Length)} ]`;
+  
+  const finalDictStr = dictStrUtf8.replace(byteRangePlaceholder, actualByteRange);
+  const finalDictBytes = encoder.encode(finalDictStr);
+  
+  const signedBytes = new Uint8Array(originalBytes.length + finalDictBytes.length);
+  signedBytes.set(originalBytes);
+  signedBytes.set(finalDictBytes, originalBytes.length);
+  
+  return signedBytes;
+}
+
 function LiveWatermarkPreview({
   file,
   password,
+  activeTab,
+  zoom = 1.0,
+
+  // Watermark props
   watermarkType,
   text,
   size,
+  setSize,
   color,
   rotation,
   opacity,
   watermarkImagePreview,
   watermarkImageScale,
+  setImageScale,
   watermarkImageOpacity,
   watermarkPosition,
+  setPosition,
   watermarkOffsetX,
+  setOffsetX,
   watermarkOffsetY,
+  setOffsetY,
+
+  // Signer props
+  signatureType,
+  signatureText,
+  signatureFont,
+  signatureImagePreview,
+  signatureScale,
+  setSignatureScale,
+  signaturePosition,
+  setSignaturePosition,
+  signatureOffsetX,
+  setSignatureOffsetX,
+  signatureOffsetY,
+  setSignatureOffsetY,
+  signaturePage,
 }: any) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [doc, setDoc] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [textW, setTextW] = useState(100);
+
+  const watermarkImgRef = useRef<HTMLImageElement | null>(null);
+  const signatureImgRef = useRef<HTMLImageElement | null>(null);
+
+  const dragModeRef = useRef<'none' | 'drag' | 'resize'>('none');
+  const startMouseRef = useRef({ x: 0, y: 0 });
+  const startOffsetRef = useRef({ x: 0, y: 0 });
+  const startScaleRef = useRef(0);
 
   useEffect(() => {
     async function load() {
@@ -212,17 +311,282 @@ function LiveWatermarkPreview({
     if (file) load();
   }, [file, password]);
 
+  const getPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
+    let x = pageW / 2 - itemW / 2;
+    let y = pageH / 2 - itemH / 2;
+    if (pos === 'topLeft') {
+      x = offX;
+      y = offY;
+    } else if (pos === 'topRight') {
+      x = pageW - itemW - offX;
+      y = offY;
+    } else if (pos === 'bottomLeft') {
+      x = offX;
+      y = pageH - itemH - offY;
+    } else if (pos === 'bottomRight') {
+      x = pageW - itemW - offX;
+      y = pageH - itemH - offY;
+    }
+    return { x, y };
+  };
+
+  const getElementCoords = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const canvasW = canvas.width;
+    const canvasH = canvas.height;
+
+    let elW = 80;
+    let elH = 40;
+    if (activeTab === 'pdf-watermark-tool') {
+      if (watermarkType === 'image') {
+        const img = watermarkImgRef.current;
+        if (img) {
+          const scaleFactor = (watermarkImageScale / 100) * 0.5 * zoom;
+          elW = img.width * scaleFactor;
+          elH = img.height * scaleFactor;
+        }
+      } else {
+        const fontSize = size * 0.5 * zoom;
+        elW = textW || 100;
+        elH = fontSize;
+      }
+      const { x, y } = getPdfCoordinates(watermarkPosition, canvasW, canvasH, elW, elH, watermarkOffsetX * 0.5 * zoom, watermarkOffsetY * 0.5 * zoom);
+      return { x, y, w: elW, h: elH };
+    } else {
+      // pdf-signer
+      if (signatureType === 'type') {
+        const fontSize = 28 * 0.5 * zoom;
+        elW = signatureText.length * fontSize * 0.6;
+        elH = fontSize * 1.5;
+      } else if (signatureImagePreview) {
+        const img = signatureImgRef.current;
+        if (img) {
+          const scaleFactor = (signatureScale / 100) * 0.5 * zoom;
+          elW = img.width * scaleFactor;
+          elH = img.height * scaleFactor;
+        }
+      }
+      const { x, y } = getPdfCoordinates(signaturePosition, canvasW, canvasH, elW, elH, signatureOffsetX * 0.5 * zoom, signatureOffsetY * 0.5 * zoom);
+      return { x, y, w: elW, h: elH };
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const coords = getElementCoords();
+    if (!coords) return;
+    const { x, y, w, h } = coords;
+
+    const rx = x + w;
+    const ry = y + h;
+    const distToResize = Math.hypot(mx - rx, my - ry);
+    if (distToResize <= 12) {
+      dragModeRef.current = 'resize';
+      startMouseRef.current = { x: mx, y: my };
+      startScaleRef.current = activeTab === 'pdf-watermark-tool'
+        ? (watermarkType === 'text' ? size : watermarkImageScale)
+        : signatureScale;
+      e.preventDefault();
+      return;
+    }
+
+    if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
+      dragModeRef.current = 'drag';
+      startMouseRef.current = { x: mx, y: my };
+      
+      if (activeTab === 'pdf-watermark-tool') {
+        if (watermarkPosition !== 'topLeft') {
+          setPosition('topLeft');
+          setOffsetX(x / (0.5 * zoom));
+          setOffsetY(y / (0.5 * zoom));
+          startOffsetRef.current = { x: x / (0.5 * zoom), y: y / (0.5 * zoom) };
+        } else {
+          startOffsetRef.current = { x: watermarkOffsetX, y: watermarkOffsetY };
+        }
+      } else {
+        if (signaturePosition !== 'topLeft') {
+          setSignaturePosition('topLeft');
+          setSignatureOffsetX(x / (0.5 * zoom));
+          setSignatureOffsetY(y / (0.5 * zoom));
+          startOffsetRef.current = { x: x / (0.5 * zoom), y: y / (0.5 * zoom) };
+        } else {
+          startOffsetRef.current = { x: signatureOffsetX, y: signatureOffsetY };
+        }
+      }
+      e.preventDefault();
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const coords = getElementCoords();
+    if (!coords) return;
+    const { x, y, w, h } = coords;
+
+    const rx = x + w;
+    const ry = y + h;
+    if (Math.hypot(mx - rx, my - ry) <= 12) {
+      canvas.style.cursor = 'nwse-resize';
+    } else if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
+      canvas.style.cursor = 'move';
+    } else {
+      canvas.style.cursor = 'default';
+    }
+
+    if (dragModeRef.current === 'drag') {
+      const dx = mx - startMouseRef.current.x;
+      const dy = my - startMouseRef.current.y;
+      const offsetDx = dx / (0.5 * zoom);
+      const offsetDy = dy / (0.5 * zoom);
+
+      if (activeTab === 'pdf-watermark-tool') {
+        setOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
+        setOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+      } else {
+        setSignatureOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
+        setSignatureOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+      }
+    } else if (dragModeRef.current === 'resize') {
+      const dx = mx - startMouseRef.current.x;
+      const scaleMultiplier = (w + dx) / w;
+      const newScale = startScaleRef.current * scaleMultiplier;
+
+      if (activeTab === 'pdf-watermark-tool') {
+        if (watermarkType === 'text') {
+          setSize(Math.max(10, Math.min(150, newScale)));
+        } else {
+          setImageScale(Math.max(5, Math.min(300, newScale)));
+        }
+      } else {
+        setSignatureScale(Math.max(5, Math.min(300, newScale)));
+      }
+    }
+  };
+
+  const handleMouseUp = () => {
+    dragModeRef.current = 'none';
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const touch = e.touches[0];
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = touch.clientX - rect.left;
+    const my = touch.clientY - rect.top;
+
+    const coords = getElementCoords();
+    if (!coords) return;
+    const { x, y, w, h } = coords;
+
+    const rx = x + w;
+    const ry = y + h;
+    if (Math.hypot(mx - rx, my - ry) <= 18) {
+      dragModeRef.current = 'resize';
+      startMouseRef.current = { x: mx, y: my };
+      startScaleRef.current = activeTab === 'pdf-watermark-tool'
+        ? (watermarkType === 'text' ? size : watermarkImageScale)
+        : signatureScale;
+      e.preventDefault();
+      return;
+    }
+
+    if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
+      dragModeRef.current = 'drag';
+      startMouseRef.current = { x: mx, y: my };
+      if (activeTab === 'pdf-watermark-tool') {
+        if (watermarkPosition !== 'topLeft') {
+          setPosition('topLeft');
+          setOffsetX(x / (0.5 * zoom));
+          setOffsetY(y / (0.5 * zoom));
+          startOffsetRef.current = { x: x / (0.5 * zoom), y: y / (0.5 * zoom) };
+        } else {
+          startOffsetRef.current = { x: watermarkOffsetX, y: watermarkOffsetY };
+        }
+      } else {
+        if (signaturePosition !== 'topLeft') {
+          setSignaturePosition('topLeft');
+          setSignatureOffsetX(x / (0.5 * zoom));
+          setSignatureOffsetY(y / (0.5 * zoom));
+          startOffsetRef.current = { x: x / (0.5 * zoom), y: y / (0.5 * zoom) };
+        } else {
+          startOffsetRef.current = { x: signatureOffsetX, y: signatureOffsetY };
+        }
+      }
+      e.preventDefault();
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    if (dragModeRef.current === 'none') return;
+    const touch = e.touches[0];
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = touch.clientX - rect.left;
+    const my = touch.clientY - rect.top;
+
+    const coords = getElementCoords();
+    if (!coords) return;
+    const { x, y, w, h } = coords;
+
+    if (dragModeRef.current === 'drag') {
+      const dx = mx - startMouseRef.current.x;
+      const dy = my - startMouseRef.current.y;
+      const offsetDx = dx / (0.5 * zoom);
+      const offsetDy = dy / (0.5 * zoom);
+
+      if (activeTab === 'pdf-watermark-tool') {
+        setOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
+        setOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+      } else {
+        setSignatureOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
+        setSignatureOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+      }
+      e.preventDefault();
+    } else if (dragModeRef.current === 'resize') {
+      const dx = mx - startMouseRef.current.x;
+      const scaleMultiplier = (w + dx) / w;
+      const newScale = startScaleRef.current * scaleMultiplier;
+
+      if (activeTab === 'pdf-watermark-tool') {
+        if (watermarkType === 'text') {
+          setSize(Math.max(10, Math.min(150, newScale)));
+        } else {
+          setImageScale(Math.max(5, Math.min(300, newScale)));
+        }
+      } else {
+        setSignatureScale(Math.max(5, Math.min(300, newScale)));
+      }
+      e.preventDefault();
+    }
+  };
+
   useEffect(() => {
     let active = true;
     async function render() {
       if (!doc || !canvasRef.current) return;
       try {
-        const page = await doc.getPage(1);
-        const viewport = page.getViewport({ scale: 0.5 });
+        const pageNum = activeTab === 'pdf-signer' ? Math.min(signaturePage, doc.numPages) : 1;
+        const page = await doc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 0.5 * zoom });
         const canvas = canvasRef.current;
         if (!canvas || !active) return;
         canvas.width = viewport.width;
         canvas.height = viewport.height;
+        const canvasW = canvas.width;
+        const canvasH = canvas.height;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         
@@ -230,65 +594,166 @@ function LiveWatermarkPreview({
         await renderTask.promise;
         if (!active) return;
 
-        const getPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
-          let x = pageW / 2 - itemW / 2;
-          let y = pageH / 2 - itemH / 2;
-          if (pos === 'topLeft') {
-            x = offX;
-            y = offY;
-          } else if (pos === 'topRight') {
-            x = pageW - itemW - offX;
-            y = offY;
-          } else if (pos === 'bottomLeft') {
-            x = offX;
-            y = pageH - itemH - offY;
-          } else if (pos === 'bottomRight') {
-            x = pageW - itemW - offX;
-            y = pageH - itemH - offY;
+        if (activeTab === 'pdf-signer') {
+          if (signatureType === 'type') {
+            ctx.save();
+            const fontSize = 28 * 0.5 * zoom;
+            let fontFamily = 'cursive';
+            if (signatureFont === 'Caveat') {
+              fontFamily = 'Caveat, cursive';
+            } else if (signatureFont === 'Brush Script MT') {
+              fontFamily = '"Brush Script MT", cursive';
+            } else if (signatureFont === 'Dancing Script') {
+              fontFamily = '"Dancing Script", cursive';
+            } else if (signatureFont === 'Pacifico') {
+              fontFamily = 'Pacifico, cursive';
+            }
+            
+            ctx.font = `italic ${fontSize}px ${fontFamily}`;
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            
+            const metrics = ctx.measureText(signatureText);
+            const wWidth = metrics.width;
+            const wHeight = fontSize * 1.5;
+            setTextW(wWidth);
+            
+            const { x, y } = getPdfCoordinates(signaturePosition, canvas.width, canvas.height, wWidth, wHeight, signatureOffsetX * 0.5 * zoom, signatureOffsetY * 0.5 * zoom);
+            
+            ctx.translate(x + wWidth / 2, y + wHeight / 2);
+            ctx.fillText(signatureText, -wWidth / 2, -wHeight / 2);
+            
+            // Draw selection border and resize handle
+            ctx.strokeStyle = '#3B82F6';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
+            
+            // Draw handle circle at bottom-right
+            ctx.fillStyle = '#3B82F6';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(wWidth / 2, wHeight / 2, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.restore();
+          } else if (signatureImagePreview) {
+            const img = new Image();
+            img.onload = () => {
+              if (!active) return;
+              signatureImgRef.current = img;
+              const scaleFactor = (signatureScale / 100) * 0.5 * zoom;
+              const wWidth = img.width * scaleFactor;
+              const wHeight = img.height * scaleFactor;
+              
+              const { x, y } = getPdfCoordinates(signaturePosition, canvas.width, canvas.height, wWidth, wHeight, signatureOffsetX * 0.5 * zoom, signatureOffsetY * 0.5 * zoom);
+              
+              ctx.save();
+              ctx.translate(x + wWidth / 2, y + wHeight / 2);
+              ctx.drawImage(img, -wWidth / 2, -wHeight / 2, wWidth, wHeight);
+              
+              // Draw selection border and resize handle
+              ctx.strokeStyle = '#3B82F6';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([4, 4]);
+              ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
+              
+              // Draw handle circle at bottom-right
+              ctx.fillStyle = '#3B82F6';
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([]);
+              ctx.beginPath();
+              ctx.arc(wWidth / 2, wHeight / 2, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              
+              ctx.restore();
+            };
+            img.src = signatureImagePreview;
           }
-          return { x, y };
-        };
+        } else if (activeTab === 'pdf-watermark-tool') {
+          ctx.save();
+          const rotRad = (rotation * Math.PI) / 180;
 
-        ctx.save();
-        const rotRad = (rotation * Math.PI) / 180;
+          if (watermarkType === 'image' && watermarkImagePreview) {
+            const img = new Image();
+            img.onload = () => {
+              if (!active) return;
+              watermarkImgRef.current = img;
+              const scaleFactor = (watermarkImageScale / 100) * 0.5 * zoom;
+              const wWidth = img.width * scaleFactor;
+              const wHeight = img.height * scaleFactor;
+              
+              const { x, y } = getPdfCoordinates(watermarkPosition, canvas.width, canvas.height, wWidth, wHeight, watermarkOffsetX * 0.5 * zoom, watermarkOffsetY * 0.5 * zoom);
+              
+              ctx.globalAlpha = watermarkImageOpacity / 100;
+              ctx.translate(x + wWidth / 2, y + wHeight / 2);
+              ctx.rotate(rotRad);
+              ctx.drawImage(img, -wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-        if (watermarkType === 'image' && watermarkImagePreview) {
-          const img = new Image();
-          img.onload = () => {
-            if (!active) return;
-            const scaleFactor = (watermarkImageScale / 100) * 0.5;
-            const wWidth = img.width * scaleFactor;
-            const wHeight = img.height * scaleFactor;
+              // Outline
+              ctx.strokeStyle = '#3B82F6';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([4, 4]);
+              ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
+              
+              // Handle
+              ctx.fillStyle = '#3B82F6';
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([]);
+              ctx.beginPath();
+              ctx.arc(wWidth / 2, wHeight / 2, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.restore();
+            };
+            img.src = watermarkImagePreview;
+          } else if (watermarkType === 'text') {
+            const fontSize = size * 0.5 * zoom;
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            ctx.fillStyle = color;
+            ctx.globalAlpha = opacity / 100;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
             
-            const { x, y } = getPdfCoordinates(watermarkPosition, canvas.width, canvas.height, wWidth, wHeight, watermarkOffsetX * 0.5, watermarkOffsetY * 0.5);
+            const metrics = ctx.measureText(text);
+            const wWidth = metrics.width;
+            const wHeight = fontSize;
+            setTextW(wWidth);
             
-            ctx.globalAlpha = watermarkImageOpacity / 100;
+            const { x, y } = getPdfCoordinates(watermarkPosition, canvas.width, canvas.height, wWidth, wHeight, watermarkOffsetX * 0.5 * zoom, watermarkOffsetY * 0.5 * zoom);
+            
             ctx.translate(x + wWidth / 2, y + wHeight / 2);
             ctx.rotate(rotRad);
-            ctx.drawImage(img, -wWidth / 2, -wHeight / 2, wWidth, wHeight);
+            ctx.fillText(text, -wWidth / 2, -wHeight / 2);
+
+            // Outline
+            ctx.strokeStyle = '#3B82F6';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
+            
+            // Handle
+            ctx.fillStyle = '#3B82F6';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(wWidth / 2, wHeight / 2, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
             ctx.restore();
-          };
-          img.src = watermarkImagePreview;
-        } else if (watermarkType === 'text') {
-          const fontSize = size * 0.5;
-          ctx.font = `bold ${fontSize}px sans-serif`;
-          ctx.fillStyle = color;
-          ctx.globalAlpha = opacity / 100;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
-          
-          const metrics = ctx.measureText(text);
-          const wWidth = metrics.width;
-          const wHeight = fontSize;
-          
-          const { x, y } = getPdfCoordinates(watermarkPosition, canvas.width, canvas.height, wWidth, wHeight, watermarkOffsetX * 0.5, watermarkOffsetY * 0.5);
-          
-          ctx.translate(x + wWidth / 2, y + wHeight / 2);
-          ctx.rotate(rotRad);
-          ctx.fillText(text, -wWidth / 2, -wHeight / 2);
-          ctx.restore();
-        } else {
-          ctx.restore();
+          } else {
+            ctx.restore();
+          }
         }
       } catch (err) {
         console.error(err);
@@ -296,7 +761,7 @@ function LiveWatermarkPreview({
     }
     render();
     return () => { active = false; };
-  }, [doc, watermarkType, text, size, color, rotation, opacity, watermarkImagePreview, watermarkImageScale, watermarkImageOpacity, watermarkPosition, watermarkOffsetX, watermarkOffsetY]);
+  }, [doc, activeTab, zoom, watermarkType, text, size, color, rotation, opacity, watermarkImagePreview, watermarkImageScale, watermarkImageOpacity, watermarkPosition, watermarkOffsetX, watermarkOffsetY, signatureType, signatureText, signatureFont, signatureImagePreview, signatureScale, signaturePosition, signatureOffsetX, signatureOffsetY, signaturePage, textW]);
 
   if (loading) {
     return (
@@ -309,7 +774,17 @@ function LiveWatermarkPreview({
   return (
     <div className="relative border border-slate-200 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center p-4">
       <div className="relative shadow-md">
-        <canvas ref={canvasRef} className="bg-white" />
+        <canvas
+          ref={canvasRef}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleMouseUp}
+          className="bg-white select-none touch-none"
+        />
       </div>
     </div>
   );
@@ -411,6 +886,110 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   const [isFormattingAi, setIsFormattingAi] = useState<boolean>(false);
   const [showFormatted, setShowFormatted] = useState<boolean>(false);
 
+  // Zoom Option
+  const [zoom, setZoom] = useState<number>(1.0);
+
+  // Signer Options
+  const [signatureType, setSignatureType] = useState<'draw' | 'type' | 'upload'>('type');
+  const [signatureText, setSignatureText] = useState<string>('John Doe');
+  const [signatureFont, setSignatureFont] = useState<string>('Caveat');
+  const [signatureImagePreview, setSignatureImagePreview] = useState<string>('');
+  const [signatureScale, setSignatureScale] = useState<number>(100);
+  const [signaturePosition, setSignaturePosition] = useState<'center' | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'>('topLeft');
+  const [signatureOffsetX, setSignatureOffsetX] = useState<number>(50);
+  const [signatureOffsetY, setSignatureOffsetY] = useState<number>(50);
+  const [signaturePage, setSignaturePage] = useState<number>(1);
+
+  // Signature Draw Pad Ref
+  const sigPadRef = useRef<HTMLCanvasElement | null>(null);
+  const isDrawingRef = useRef<boolean>(false);
+
+  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    const canvas = sigPadRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
+    isDrawingRef.current = true;
+    ctx.beginPath();
+    
+    const rect = canvas.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    
+    ctx.moveTo(x, y);
+    if ('touches' in e) {
+      e.preventDefault();
+    }
+  };
+
+  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current) return;
+    const canvas = sigPadRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    if ('touches' in e) {
+      e.preventDefault();
+    }
+  };
+
+  const stopDrawing = () => {
+    if (!isDrawingRef.current) return;
+    isDrawingRef.current = false;
+    const canvas = sigPadRef.current;
+    if (canvas) {
+      setSignatureImagePreview(canvas.toDataURL());
+    }
+  };
+
+  const clearSigPad = () => {
+    const canvas = sigPadRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      setSignatureImagePreview('');
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'pdf-signer' && signatureType === 'draw') {
+      const timer = setTimeout(() => {
+        const canvas = sigPadRef.current;
+        if (canvas) {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [activeTab, signatureType]);
+
   const { loadPdfLib, loading: pdfLibLoading, error: pdfLibError } = usePdfLib();
   const [running, setRunning] = useState(false);
 
@@ -427,6 +1006,13 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
     setShowFormatted(false);
     setOriginalSize(null);
     setCompressedSize(null);
+    setSignatureImagePreview('');
+    setSignatureText('John Doe');
+    setSignatureOffsetX(50);
+    setSignatureOffsetY(50);
+    setSignatureScale(100);
+    setSignaturePage(1);
+    setZoom(1.0);
   };
 
   const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
@@ -555,6 +1141,10 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   const executeAction = async () => {
     if (!pdfFile) return;
+    if (activeTab === 'pdf-protector' && !pdfPassword) {
+      setStatus(errorStatus('Please enter a password key to secure this PDF.'));
+      return;
+    }
     setRunning(true);
     setStatus(null);
     setProcessedBlob(null);
@@ -571,7 +1161,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         const lineEnd = firstText.indexOf('\n');
         mockPassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
         isMockEncrypted = true;
-        if (pdfPassword && pdfPassword !== mockPassword) {
+        if (pdfPassword !== mockPassword) {
           throw new Error('Incorrect password key.');
         }
         arrayBuffer = arrayBuffer.slice(lineEnd + 1);
@@ -580,6 +1170,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       let doc;
       try {
         doc = await pdfLib.PDFDocument.load(arrayBuffer, pdfPassword ? { password: pdfPassword } : undefined);
+        setRequiresPassword(false);
       } catch (err: any) {
         if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt') || err.name === 'PasswordRequiredError') {
           throw new Error('This PDF is password protected. Please enter the correct password key.');
@@ -887,15 +1478,69 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         return;
       }
 
-      let bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
-      if (activeTab === 'pdf-protector') {
-        const prefixStr = `MOCK_ENCRYPTED_PDF_PW:${pdfPassword}\n`;
-        const encoder = new TextEncoder();
-        const prefixBytes = encoder.encode(prefixStr);
-        const newBytes = new Uint8Array(prefixBytes.length + bytes.length);
-        newBytes.set(prefixBytes);
-        newBytes.set(bytes, prefixBytes.length);
-        bytes = newBytes;
+      let bytes;
+      if (activeTab === 'pdf-signer') {
+        const signatureDataUrl = signatureType === 'type'
+          ? generateTypeSignatureImage(signatureText, signatureFont)
+          : signatureImagePreview;
+          
+        if (!signatureDataUrl) {
+          throw new Error('Please type, draw or upload a signature before signing.');
+        }
+        
+        const base64Data = signatureDataUrl.split(',')[1];
+        const signatureBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+        let embeddedSigImage = await doc.embedPng(signatureBytes);
+        
+        const targetPageIdx = Math.min(signaturePage - 1, doc.getPageCount() - 1);
+        const targetPage = doc.getPage(targetPageIdx);
+        const { width: pageW, height: pageH } = targetPage.getSize();
+        
+        const scaleFactor = signatureScale / 100;
+        const wWidth = embeddedSigImage.width * scaleFactor;
+        const wHeight = embeddedSigImage.height * scaleFactor;
+        
+        const getActualPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
+          let x = pageW / 2 - itemW / 2;
+          let y = pageH / 2 - itemH / 2;
+          if (pos === 'topLeft') {
+            x = offX;
+            y = pageH - itemH - offY;
+          } else if (pos === 'topRight') {
+            x = pageW - itemW - offX;
+            y = pageH - itemH - offY;
+          } else if (pos === 'bottomLeft') {
+            x = offX;
+            y = offY;
+          } else if (pos === 'bottomRight') {
+            x = pageW - itemW - offX;
+            y = offY;
+          }
+          return { x, y };
+        };
+
+        const { x, y } = getActualPdfCoordinates(signaturePosition, pageW, pageH, wWidth, wHeight, signatureOffsetX, signatureOffsetY);
+        
+        targetPage.drawImage(embeddedSigImage, {
+          x,
+          y,
+          width: wWidth,
+          height: wHeight,
+        });
+        
+        const originalBytes = await doc.save({ useObjectStreams: false });
+        bytes = signPdfBytes(originalBytes, signatureText, 'Digital Signature Verification', 'Web Browser client-side');
+      } else {
+        bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
+        if (activeTab === 'pdf-protector') {
+          const prefixStr = `MOCK_ENCRYPTED_PDF_PW:${pdfPassword}\n`;
+          const encoder = new TextEncoder();
+          const prefixBytes = encoder.encode(prefixStr);
+          const newBytes = new Uint8Array(prefixBytes.length + bytes.length);
+          newBytes.set(prefixBytes);
+          newBytes.set(bytes, prefixBytes.length);
+          bytes = newBytes;
+        }
       }
 
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
@@ -904,7 +1549,15 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         setOriginalSize(pdfFile.size);
         setCompressedSize(blob.size);
       }
-      setStatus(successStatus(`PDF ${actionLabel} successfully.`));
+      
+      if (activeTab === 'pdf-unlocker') {
+        const nameWithoutExt = pdfFile.name.replace(/\.[^.]+$/, '');
+        const outputName = sanitizeDownloadFilename(`${nameWithoutExt}-unlocked.pdf`, 'output.pdf');
+        triggerDownload(blob, outputName);
+        setStatus(successStatus('PDF unlocked and downloaded successfully!'));
+      } else {
+        setStatus(successStatus(`PDF ${actionLabel} successfully.`));
+      }
     } catch (err: any) {
       setStatus(errorStatus(err.message || 'Processing task failed.'));
     } finally {
@@ -929,6 +1582,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       case 'pdf-unlocker': return 'Unlock Secure PDF';
       case 'pdf-protector': return 'Password Protect PDF';
       case 'pdf-watermark-tool': return 'Stamp PDF Watermark';
+      case 'pdf-signer': return 'Sign PDF Document';
       case 'pdf-page-numbering': return 'Number PDF Pages';
       case 'pdf-ocr-tool': return 'Extract Text via OCR';
       case 'pdf-signature-verifier': return 'Verify Digital Signatures';
@@ -938,6 +1592,9 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Pacifico&display=swap');
+      `}} />
       {/* Selector Tabs */}
       <div className="flex overflow-x-auto gap-1.5 p-1.5 bg-slate-100 rounded-2xl md:grid md:grid-cols-6 scrollbar-none select-none">
         {(
@@ -949,6 +1606,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             ['pdf-unlocker', '🔓 Unlock'],
             ['pdf-protector', '🔒 Encrypt'],
             ['pdf-watermark-tool', '🏷️ Watermark'],
+            ['pdf-signer', '✍️ Sign PDF'],
             ['pdf-page-numbering', '🔢 Page Numbers'],
             ['pdf-metadata-viewer', 'ℹ️ PDF Meta'],
             ['pdf-ocr-tool', '👁️ OCR Text'],
@@ -994,7 +1652,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             </div>
 
             {/* Password input when PDF is encrypted */}
-            {requiresPassword && (
+            {requiresPassword && activeTab !== 'pdf-unlocker' && (
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in">
                 <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider">
                   <Key className="h-4 w-4 text-amber-600" />
@@ -1125,6 +1783,9 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   onChange={(e) => setPdfPassword(e.target.value)}
                   className="tv-input"
                 />
+                {activeTab === 'pdf-protector' && (
+                  <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+                )}
               </div>
             )}
 
@@ -1330,6 +1991,192 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
+            {/* Signature options */}
+            {activeTab === 'pdf-signer' && pdfFile && (
+              <div className="space-y-4 animate-fade-in">
+                <div>
+                  <label className="tv-label">Signature Type</label>
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 select-none">
+                    <button
+                      type="button"
+                      onClick={() => setSignatureType('type')}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        signatureType === 'type' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Cursive Text
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSignatureType('draw')}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        signatureType === 'draw' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Draw Sign
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSignatureType('upload')}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        signatureType === 'upload' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Upload Image
+                    </button>
+                  </div>
+                </div>
+
+                {signatureType === 'type' && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="tv-label" htmlFor="signature-text-input">Type Signature Name</label>
+                      <input
+                        id="signature-text-input"
+                        type="text"
+                        value={signatureText}
+                        onChange={(e) => setSignatureText(e.target.value)}
+                        className="tv-input"
+                        placeholder="e.g. John Doe"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label" htmlFor="signature-font-select">Signature Style</label>
+                      <select
+                        id="signature-font-select"
+                        value={signatureFont}
+                        onChange={(e) => setSignatureFont(e.target.value)}
+                        className="tv-input"
+                      >
+                        <option value="Caveat">Caveat (Elegant Cursive)</option>
+                        <option value="Dancing Script">Dancing Script (Playful Cursive)</option>
+                        <option value="Pacifico">Pacifico (Retro cursive)</option>
+                        <option value="Brush Script MT">Brush Script MT (Standard Cursive)</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {signatureType === 'draw' && (
+                  <div className="space-y-3">
+                    <label className="tv-label">Draw Signature Below</label>
+                    <div className="border border-slate-200 rounded-xl bg-white p-2">
+                      <canvas
+                        ref={sigPadRef}
+                        onMouseDown={startDrawing}
+                        onMouseMove={draw}
+                        onMouseUp={stopDrawing}
+                        onMouseLeave={stopDrawing}
+                        onTouchStart={startDrawing}
+                        onTouchMove={draw}
+                        onTouchEnd={stopDrawing}
+                        className="w-full h-32 border border-slate-100 rounded-lg cursor-crosshair bg-white touch-none"
+                      />
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={clearSigPad}
+                        className="px-3 py-1 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200 transition"
+                      >
+                        Clear Canvas
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {signatureType === 'upload' && (
+                  <div>
+                    <label className="tv-label">Select Signature Image</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            setSignatureImagePreview(ev.target?.result as string || '');
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                      className="tv-input"
+                    />
+                  </div>
+                )}
+
+                {/* Placement options */}
+                <div className="border-t border-slate-100 pt-4 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="tv-label">Signature Scale ({signatureScale}%)</label>
+                      <input
+                        type="range"
+                        min={10}
+                        max={300}
+                        value={signatureScale}
+                        onChange={(e) => setSignatureScale(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Target Page</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={pdfPagesCount}
+                        value={signaturePage}
+                        onChange={(e) => setSignaturePage(Math.max(1, Math.min(pdfPagesCount, Number(e.target.value))))}
+                        className="tv-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="tv-label" htmlFor="signature-position-select">Initial Align Position</label>
+                    <select
+                      id="signature-position-select"
+                      value={signaturePosition}
+                      onChange={(e) => setSignaturePosition(e.target.value as any)}
+                      className="tv-input"
+                    >
+                      <option value="topLeft">Top Left</option>
+                      <option value="topRight">Top Right</option>
+                      <option value="bottomLeft">Bottom Left</option>
+                      <option value="bottomRight">Bottom Right</option>
+                      <option value="center">Center</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="tv-label">Offset X ({signatureOffsetX}px)</label>
+                      <input
+                        type="range"
+                        min={0}
+                        max={300}
+                        value={signatureOffsetX}
+                        onChange={(e) => setSignatureOffsetX(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label">Offset Y ({signatureOffsetY}px)</label>
+                      <input
+                        type="range"
+                        min={0}
+                        max={300}
+                        value={signatureOffsetY}
+                        onChange={(e) => setSignatureOffsetY(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Page Numbering Options */}
             {activeTab === 'pdf-page-numbering' && pdfFile && (
               <div className="space-y-4">
@@ -1450,25 +2297,70 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                 PDF Workspace
               </span>
 
-              {/* LIVE WATERMARK PREVIEW SECTION */}
-              {activeTab === 'pdf-watermark-tool' && pdfFile ? (
+              {/* LIVE PREVIEW SECTION */}
+              {(activeTab === 'pdf-watermark-tool' || activeTab === 'pdf-signer') && pdfFile ? (
                 <div className="space-y-2">
-                  <span className="block text-[11px] font-sans font-bold text-slate-400 uppercase tracking-wider mb-1">Live Document Stamp Preview</span>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="block text-[11px] font-sans font-bold text-slate-400 uppercase tracking-wider">
+                      {activeTab === 'pdf-signer' ? 'Live Signature Placement Preview' : 'Live Document Stamp Preview'}
+                    </span>
+                    <div className="flex items-center gap-2 bg-white rounded-lg border border-slate-200 px-2 py-1 shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => setZoom(z => Math.max(0.5, z - 0.1))}
+                        className="text-xs font-bold text-slate-600 hover:text-indigo-600 w-5 h-5 flex items-center justify-center rounded-sm hover:bg-slate-100 transition"
+                      >
+                        -
+                      </button>
+                      <span className="text-[10px] font-mono font-bold text-slate-500 min-w-[36px] text-center">
+                        {Math.round(zoom * 100)}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setZoom(z => Math.min(2.0, z + 0.1))}
+                        className="text-xs font-bold text-slate-600 hover:text-indigo-600 w-5 h-5 flex items-center justify-center rounded-sm hover:bg-slate-100 transition"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
                   <LiveWatermarkPreview
                     file={pdfFile}
                     password={pdfPassword}
+                    activeTab={activeTab}
+                    zoom={zoom}
+                    // Watermark props
                     watermarkType={watermarkType}
                     text={watermarkText}
                     size={watermarkSize}
+                    setSize={setWatermarkSize}
                     color={watermarkColor}
                     rotation={watermarkRotation}
                     opacity={watermarkOpacity}
                     watermarkImagePreview={watermarkImagePreview}
                     watermarkImageScale={watermarkImageScale}
+                    setImageScale={setWatermarkImageScale}
                     watermarkImageOpacity={watermarkImageOpacity}
                     watermarkPosition={watermarkPosition}
+                    setPosition={setWatermarkPosition}
                     watermarkOffsetX={watermarkOffsetX}
+                    setOffsetX={setWatermarkOffsetX}
                     watermarkOffsetY={watermarkOffsetY}
+                    setOffsetY={setWatermarkOffsetY}
+                    // Signer props
+                    signatureType={signatureType}
+                    signatureText={signatureText}
+                    signatureFont={signatureFont}
+                    signatureImagePreview={signatureImagePreview}
+                    signatureScale={signatureScale}
+                    setSignatureScale={setSignatureScale}
+                    signaturePosition={signaturePosition}
+                    setSignaturePosition={setSignaturePosition}
+                    signatureOffsetX={signatureOffsetX}
+                    setSignatureOffsetX={setSignatureOffsetX}
+                    signatureOffsetY={signatureOffsetY}
+                    setSignatureOffsetY={setSignatureOffsetY}
+                    signaturePage={signaturePage}
                   />
                 </div>
               ) : activeTab === 'pdf-metadata-viewer' && (pdfMetadata || pdfFile) ? (

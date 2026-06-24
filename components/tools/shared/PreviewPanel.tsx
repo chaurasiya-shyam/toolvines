@@ -1,5 +1,6 @@
 import NextImage from 'next/image';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ZoomIn, Crop, Check } from 'lucide-react';
 
 export function PreviewPanel({
@@ -24,6 +25,7 @@ export function PreviewPanel({
   const aspectRatio = cropAspectRatio !== 'free' ? cropAspectRatio : localAspectRatio;
   const [renderedWidth, setRenderedWidth] = useState(0);
   const [renderedHeight, setRenderedHeight] = useState(0);
+  const [mounted, setMounted] = useState(false);
 
   const cropContainerRef = useRef<HTMLDivElement | null>(null);
   const sourceImageRef = useRef<HTMLImageElement | null>(null);
@@ -40,6 +42,14 @@ export function PreviewPanel({
     setRenderedWidth(img.clientWidth);
     setRenderedHeight(img.clientHeight);
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
 
   useEffect(() => {
     if (isCropping) {
@@ -230,9 +240,9 @@ export function PreviewPanel({
         </div>
       </div>
 
-      {isOpen && src && (
+      {isOpen && src && mounted && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs animate-fade-in"
           role="dialog"
           aria-modal="true"
           onClick={() => { setIsOpen(false); setIsCropping(false); }}
@@ -377,7 +387,8 @@ export function PreviewPanel({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

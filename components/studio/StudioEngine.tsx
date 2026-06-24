@@ -5,13 +5,14 @@ import dynamic from 'next/dynamic';
 import { 
   ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCcw, Undo2, Redo2, 
   Download, Sparkles, Layers, Sliders, Type, FileText,
-  User, Check, ChevronRight, HelpCircle
+  User, Check, ChevronRight, HelpCircle, Plus, Minus
 } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
 import { getStudioConfig, getAdjustedElements } from '@/lib/studio/registry';
 import { CanvasElement, ElementStyles, StudioTemplate } from '@/lib/studio/types';
 import FormBuilder from './FormBuilder';
 import { callOpenAi } from '@/lib/ai-service';
+import { getSymbolSvg } from './symbol-helper';
 
 // Dynamically import CanvasStage with ssr: false since Konva accesses window / document
 const CanvasStage = dynamic(() => import('./CanvasStage'), { ssr: false });
@@ -94,6 +95,7 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   const [lang, setLang] = useState<'en' | 'hi' | 'bilingual'>('en');
   const [translatingKeys, setTranslatingKeys] = useState<Record<string, boolean>>({});
   const [resetTrigger, setResetTrigger] = useState<number>(0);
+  const [pageCount, setPageCount] = useState<number>(1);
 
   // History Undo/Redo stacks
   const [history, setHistory] = useState<CanvasElement[][]>([elements]);
@@ -189,7 +191,8 @@ Text: "${currentValue}"`;
     setHistory([template.elements]);
     setHistoryIndex(0);
     setSelectedIds([]);
-    success(`Loaded design template: ${template.name}`);
+    setPageCount(1);
+    success(`Loaded template: ${template.name}`);
   };
 
   // Zoom / Viewport utilities
@@ -288,16 +291,17 @@ Text: "${currentValue}"`;
     }
 
     const imgWidth = selectedTemplate.width;
-    const imgHeight = selectedTemplate.height;
+    const imgHeight = selectedTemplate.height * pageCount;
+    const singlePageHeight = selectedTemplate.height;
 
     info('Downloading fonts and generating PDF...');
 
     try {
       const { jsPDF } = await import('jspdf');
       const pdf = new jsPDF({
-        orientation: imgWidth > imgHeight ? 'landscape' : 'portrait',
+        orientation: imgWidth > singlePageHeight ? 'landscape' : 'portrait',
         unit: 'px',
-        format: [imgWidth, imgHeight]
+        format: [imgWidth, singlePageHeight]
       });
 
       // 1. Try to fetch Devanagari font for Hindi text
@@ -323,104 +327,224 @@ Text: "${currentValue}"`;
 
       const containsHindi = (str: string) => /[\u0900-\u097F\u20B9]/.test(str);
 
+      // Helper to render an SVG string as a high-res PNG on the PDF
+      const drawSvgSymbol = async (svgString: string, x: number, y: number, w: number, h: number) => {
+        try {
+          const img = new Image();
+          const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          await new Promise<void>((resolve, reject) => {
+            img.onload = () => {
+              URL.revokeObjectURL(url);
+              resolve();
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              reject();
+            };
+            img.src = url;
+          });
+
+          // Draw to high-resolution offscreen canvas
+          const canvas = document.createElement('canvas');
+          canvas.width = w * 3; // 3x scaling for high DPI print quality
+          canvas.height = h * 3;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, w * 3, h * 3);
+            const pngDataUrl = canvas.toDataURL('image/png');
+            pdf.addImage(pngDataUrl, 'PNG', x, y, w, h);
+          }
+        } catch (err) {
+          console.error('Failed to draw SVG symbol on PDF:', err);
+        }
+      };
+
       const isMobileSetting = imgWidth <= 650;
       const adjustedElements = getAdjustedElements(toolId, elements, formData, imgWidth, imgHeight);
 
-      // 2. Iterate elements and draw them
-      for (const el of adjustedElements) {
-        let isVisible = el.visible !== false;
-        if (!isVisible) continue;
+      // 2. Iterate pages and draw elements
+      for (let pIdx = 0; pIdx < pageCount; pIdx++) {
+        if (pIdx > 0) {
+          pdf.addPage([imgWidth, singlePageHeight]);
+        }
 
-        // --- DRAW SHAPES ---
-        if (el.type === 'shape') {
-          const shapeType = el.styles.shapeType || 'rect';
-          const fill = el.styles.fill;
-          const stroke = el.styles.stroke;
-          const strokeWidth = el.styles.strokeWidth ?? 0;
+        for (const el of adjustedElements) {
+          let isVisible = el.visible !== false;
+          if (!isVisible) continue;
 
-          let style = '';
-          if (fill) {
-            pdf.setFillColor(fill);
-            style += 'F';
+          const isLayout = el.id === 'background' || el.id === 'sidebar-bg' || el.id === 'vertical-divider';
+          const elementPage = Math.floor(el.styles.y / singlePageHeight);
+
+          if (!isLayout && elementPage !== pIdx) continue;
+
+          // Compute draw coordinates relative to the page offset
+          const shiftedY = isLayout ? 0 : el.styles.y - pIdx * singlePageHeight;
+          const drawHeight = isLayout ? singlePageHeight : el.styles.height;
+
+          // --- DRAW SHAPES ---
+          if (el.type === 'shape') {
+            const shapeType = el.styles.shapeType || 'rect';
+            const fill = el.styles.fill;
+            const stroke = el.styles.stroke;
+            const strokeWidth = el.styles.strokeWidth ?? 0;
+
+            let style = '';
+            if (fill) {
+              pdf.setFillColor(fill);
+              style += 'F';
+            }
+            if (stroke && strokeWidth > 0) {
+              pdf.setDrawColor(stroke);
+              pdf.setLineWidth(strokeWidth);
+              style += 'D';
+            }
+
+            if (style) {
+              if (shapeType === 'circle') {
+                const r = el.styles.width / 2;
+                pdf.circle(el.styles.x, shiftedY, r, style);
+              } else {
+                pdf.rect(el.styles.x, shiftedY, el.styles.width, drawHeight, style);
+              }
+            }
           }
-          if (stroke && strokeWidth > 0) {
-            pdf.setDrawColor(stroke);
-            pdf.setLineWidth(strokeWidth);
-            style += 'D';
-          }
 
-          if (style) {
-            if (shapeType === 'circle') {
-              const r = el.styles.width / 2;
-              pdf.circle(el.styles.x, el.styles.y, r, style);
+          // --- DRAW TEXT ---
+          else if (el.type === 'text') {
+            let displayText = el.text || '';
+            if (el.bindKey) {
+              const boundVal = formData[el.bindKey] ?? '';
+              displayText = resolveText(boundVal);
+            } else if (el.text) {
+              displayText = resolveText(el.text);
+            }
+
+            if (!displayText) continue;
+
+            // Check if the entire string is a single vector symbol/emoji
+            const singleSvg = getSymbolSvg(displayText, el.styles.fill || '#000000');
+            if (singleSvg) {
+              await drawSvgSymbol(singleSvg, el.styles.x, shiftedY, el.styles.width || 40, drawHeight || 40);
+              continue;
+            }
+
+            // Check if the text is flanked by symbols/emojis
+            const emojiRegex = /^([🕉️🕉🚩🌺🙏🔱🪔✨❤️🌸💼📱⚪💠🔷❖✦]+)\s*(.*?)\s*([🕉️🕉🚩🌺🙏🔱🪔✨❤️🌸💼📱⚪💠🔷❖✦]+)$/u;
+            const flankingMatch = displayText.match(emojiRegex);
+
+            if (flankingMatch) {
+              const startEmoji = flankingMatch[1];
+              const cleanText = flankingMatch[2];
+              const endEmoji = flankingMatch[3];
+
+              let font = 'helvetica';
+              const isBold = el.styles.fontWeight === 'bold';
+              let fontStyle = isBold ? 'bold' : 'normal';
+
+              if (containsHindi(cleanText) && hasDevanagari) {
+                font = 'NotoSansDevanagari';
+                fontStyle = 'normal';
+              } else {
+                const family = (el.styles.fontFamily || '').toLowerCase();
+                if (family.includes('times') || family.includes('georgia') || family.includes('garamond') || family.includes('serif')) {
+                  font = 'times';
+                } else if (family.includes('courier') || family.includes('consolas') || family.includes('mono')) {
+                  font = 'courier';
+                }
+              }
+
+              pdf.setFont(font, fontStyle);
+              pdf.setFontSize(el.styles.fontSize || 12);
+              pdf.setTextColor(el.styles.fill || '#000000');
+
+              const textWidth = pdf.getTextWidth(cleanText);
+              const iconSize = el.styles.fontSize || 16;
+              const gap = 8;
+
+              let drawX = el.styles.x;
+              if (el.styles.align === 'center') {
+                drawX = el.styles.x + (el.styles.width || 0) / 2;
+              } else if (el.styles.align === 'right') {
+                drawX = el.styles.x + (el.styles.width || 0);
+              }
+
+              const baselineOffset = (el.styles.fontSize || 12) * 0.85;
+              const drawY = shiftedY + baselineOffset;
+
+              pdf.text(cleanText, drawX, drawY, {
+                maxWidth: el.styles.width,
+                align: el.styles.align || 'left'
+              });
+
+              // Draw symbols flanking the text
+              const startSvg = getSymbolSvg(startEmoji, el.styles.fill || '#000000');
+              const endSvg = getSymbolSvg(endEmoji, el.styles.fill || '#000000');
+
+              if (startSvg && el.styles.align === 'center') {
+                const startX = drawX - (textWidth / 2) - iconSize - gap;
+                const startY = shiftedY + ((drawHeight || 20) - iconSize) / 2;
+                await drawSvgSymbol(startSvg, startX, startY, iconSize, iconSize);
+              }
+              if (endSvg && el.styles.align === 'center') {
+                const endX = drawX + (textWidth / 2) + gap;
+                const endY = shiftedY + ((drawHeight || 20) - iconSize) / 2;
+                await drawSvgSymbol(endSvg, endX, endY, iconSize, iconSize);
+              }
+              continue;
+            }
+
+            // Set text font and styling
+            let font = 'helvetica';
+            const isBold = el.styles.fontWeight === 'bold';
+            let fontStyle = isBold ? 'bold' : 'normal';
+
+            if (containsHindi(displayText) && hasDevanagari) {
+              font = 'NotoSansDevanagari';
+              fontStyle = 'normal';
             } else {
-              pdf.rect(el.styles.x, el.styles.y, el.styles.width, el.styles.height, style);
+              const family = (el.styles.fontFamily || '').toLowerCase();
+              if (family.includes('times') || family.includes('georgia') || family.includes('garamond') || family.includes('serif')) {
+                font = 'times';
+              } else if (family.includes('courier') || family.includes('consolas') || family.includes('mono')) {
+                font = 'courier';
+              }
             }
-          }
-        }
 
-        // --- DRAW TEXT ---
-        else if (el.type === 'text') {
-          let displayText = el.text || '';
-          if (el.bindKey) {
-            const boundVal = formData[el.bindKey] ?? '';
-            displayText = resolveText(boundVal);
-          } else if (el.text) {
-            displayText = resolveText(el.text);
-          }
+            pdf.setFont(font, fontStyle);
+            pdf.setFontSize(el.styles.fontSize || 12);
+            pdf.setTextColor(el.styles.fill || '#000000');
 
-          if (!displayText) continue;
-
-          // Set text font and styling
-          let font = 'helvetica';
-          const isBold = el.styles.fontWeight === 'bold';
-          let fontStyle = isBold ? 'bold' : 'normal';
-
-          if (containsHindi(displayText) && hasDevanagari) {
-            font = 'NotoSansDevanagari';
-            fontStyle = 'normal';
-          } else {
-            const family = (el.styles.fontFamily || '').toLowerCase();
-            if (family.includes('times') || family.includes('georgia') || family.includes('garamond') || family.includes('serif')) {
-              font = 'times';
-            } else if (family.includes('courier') || family.includes('consolas') || family.includes('mono')) {
-              font = 'courier';
+            // Calculate alignments anchors
+            let drawX = el.styles.x;
+            if (el.styles.align === 'center') {
+              drawX = el.styles.x + (el.styles.width || 0) / 2;
+            } else if (el.styles.align === 'right') {
+              drawX = el.styles.x + (el.styles.width || 0);
             }
+
+            // Offset text Y coordinate to align baseline (jsPDF uses baseline Y, CSS/Konva uses top-left Y)
+            const baselineOffset = (el.styles.fontSize || 12) * 0.85;
+            const drawY = shiftedY + baselineOffset;
+
+            pdf.text(displayText, drawX, drawY, {
+              maxWidth: el.styles.width,
+              align: el.styles.align || 'left'
+            });
           }
 
-          pdf.setFont(font, fontStyle);
-          pdf.setFontSize(el.styles.fontSize || 12);
-          pdf.setTextColor(el.styles.fill || '#000000');
-
-          // Calculate alignments anchors
-          let drawX = el.styles.x;
-          if (el.styles.align === 'center') {
-            drawX = el.styles.x + (el.styles.width || 0) / 2;
-          } else if (el.styles.align === 'right') {
-            drawX = el.styles.x + (el.styles.width || 0);
-          }
-
-          // Offset text Y coordinate to align baseline (jsPDF uses baseline Y, CSS/Konva uses top-left Y)
-          const baselineOffset = (el.styles.fontSize || 12) * 0.85;
-          const drawY = el.styles.y + baselineOffset;
-
-          pdf.text(displayText, drawX, drawY, {
-            maxWidth: el.styles.width,
-            align: el.styles.align || 'left'
-          });
-        }
-
-        // --- DRAW IMAGES ---
-        else if (el.type === 'image') {
-          let src = el.src || '';
-          if (el.bindKey) {
-            src = formData[el.bindKey] || '';
-          }
-          if (src) {
-            try {
-              pdf.addImage(src, 'JPEG', el.styles.x, el.styles.y, el.styles.width, el.styles.height);
-            } catch (imgErr) {
-              console.warn('Failed to draw image natively in PDF:', imgErr);
+          // --- DRAW IMAGES ---
+          else if (el.type === 'image') {
+            let src = el.src || '';
+            if (el.bindKey) {
+              src = formData[el.bindKey] || '';
+            }
+            if (src) {
+              try {
+                pdf.addImage(src, 'JPEG', el.styles.x, shiftedY, el.styles.width, drawHeight);
+              } catch (imgErr) {
+                console.warn('Failed to draw image natively in PDF:', imgErr);
+              }
             }
           }
         }
@@ -535,6 +659,32 @@ Text: "${currentValue}"`;
           </div>
         </div>
 
+        {toolId === 'resume-builder' && (
+          <div className="flex items-center gap-1 sm:gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5">
+            <button
+              onClick={() => setPageCount(p => Math.max(1, p - 1))}
+              disabled={pageCount <= 1}
+              className="p-1 text-slate-400 hover:text-white disabled:opacity-40 transition cursor-pointer"
+              title="Remove Page"
+              aria-label="Remove Page"
+            >
+              <Minus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
+            </button>
+            <span className="text-[10px] sm:text-xs font-bold text-slate-300 min-w-[55px] sm:min-w-[70px] text-center">
+              {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
+            </span>
+            <button
+              onClick={() => setPageCount(p => Math.min(4, p + 1))}
+              disabled={pageCount >= 4}
+              className="p-1 text-slate-400 hover:text-white disabled:opacity-40 transition cursor-pointer"
+              title="Add Page"
+              aria-label="Add Page"
+            >
+              <Plus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
+            </button>
+          </div>
+        )}
+
         {/* Export buttons */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
@@ -565,7 +715,7 @@ Text: "${currentValue}"`;
           <div className="flex flex-row lg:flex-col items-center justify-around lg:justify-start gap-4 p-4 lg:py-6 border-b lg:border-b-0 lg:border-r border-slate-900 bg-slate-950 w-full lg:w-16 shrink-0">
             {[
               { id: 'form', label: 'Inputs', icon: Sliders },
-              { id: 'templates', label: 'Designs', icon: Type },
+              { id: 'templates', label: 'Templates', icon: Type },
               { id: 'layers', label: 'Layers', icon: Layers },
               { id: 'ai', label: 'AI Writer', icon: Sparkles }
             ].map(tab => {
@@ -607,7 +757,7 @@ Text: "${currentValue}"`;
             {activeTab === 'templates' && (
               <div className="space-y-4">
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
-                  Select Design Layout
+                  Select Template Layout
                 </h3>
                 <div className="grid grid-cols-1 gap-3">
                   {config.templates.map(tmpl => {
@@ -696,7 +846,7 @@ Text: "${currentValue}"`;
                 <div className="p-3 bg-indigo-950/20 border border-indigo-900/40 rounded-2xl flex items-start gap-2.5">
                   <Sparkles className="h-5 w-5 text-indigo-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-indigo-300">AI Design Assistant</h4>
+                    <h4 className="text-xs font-bold text-indigo-300">AI Template Assistant</h4>
                     <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">
                       Optimize professional summaries or bio-data introductions directly within the canvas.
                     </p>
@@ -746,14 +896,14 @@ Text: "${currentValue}"`;
         {/* MIDDLE AREA: Dynamic graphics Canvas viewport */}
         <div className="flex-1 min-h-[500px] h-[600px] lg:h-full lg:min-h-0 relative flex items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
           <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-            Canvas size: {selectedTemplate.width} × {selectedTemplate.height}px
+            Canvas size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
           </div>
 
           <div className="w-full h-full flex items-center justify-center">
             {isPending ? (
               <div className="text-slate-400 font-bold flex items-center gap-2">
                 <RotateCcw className="h-5 w-5 animate-spin text-indigo-400" />
-                Updating design workspace...
+                Updating template workspace...
               </div>
             ) : (
               <CanvasStage
@@ -764,7 +914,8 @@ Text: "${currentValue}"`;
                 onSelect={setSelectedIds}
                 lang={lang}
                 width={selectedTemplate.width}
-                height={selectedTemplate.height}
+                height={selectedTemplate.height * pageCount}
+                pageCount={pageCount}
                 zoom={zoom}
                 onZoomChange={setZoom}
                 panX={panX}

@@ -15,7 +15,7 @@
  * CI: Fails on any ERROR, warns on WARNING.
  */
 
-import { tools } from '../lib/catalog/index.js';
+import { tools } from '../lib/catalog/data.js';
 
 const VALID_APP_CATEGORIES = new Set([
   'GameApplication',
@@ -130,11 +130,14 @@ for (const tool of tools) {
 
 // ─── 7. subdomainSlug consistency ─────────────────────────────────────
 // Warn if subdomainSlug doesn't match the tool ID (could cause routing bugs)
+const ALLOWED_SUBDOMAIN_MISMATCHES = new Set(['biodata-maker']);
+
 for (const tool of tools) {
-  if (tool.subdomainSlug && tool.subdomainSlug !== tool.id) {
+  if (tool.subdomainSlug && tool.subdomainSlug !== tool.id && !ALLOWED_SUBDOMAIN_MISMATCHES.has(tool.id)) {
     warn(tool.id, `subdomainSlug "${tool.subdomainSlug}" differs from tool ID "${tool.id}" — verify middleware routing map`);
   }
 }
+
 
 // ─── 8. Name length ───────────────────────────────────────────────────
 for (const tool of tools) {

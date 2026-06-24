@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { Stage, Layer, Rect, Circle, Ellipse, Star, Arrow, Line, Text, Image as KonvaImage, Transformer } from 'react-konva';
 import { CanvasElement, ElementStyles } from '@/lib/studio/types';
 import { getAdjustedElements } from '@/lib/studio/registry';
+import { getSymbolSvg } from './symbol-helper';
 
 interface CanvasStageProps {
   toolId: string;
@@ -14,6 +15,7 @@ interface CanvasStageProps {
   lang: 'en' | 'hi' | 'bilingual';
   width: number;
   height: number;
+  pageCount?: number;
   zoom: number;
   onZoomChange: (zoom: number) => void;
   panX: number;
@@ -42,6 +44,7 @@ export default function CanvasStage({
   lang,
   width,
   height,
+  pageCount = 1,
   zoom,
   onZoomChange,
   panX,
@@ -93,14 +96,40 @@ export default function CanvasStage({
     onPanChange(px, py);
   }, [width, height, resetTrigger, containerSize.width, containerSize.height]);
 
-  // Load photos & image assets
+  // Load photos & image assets & SVG symbols
   useEffect(() => {
-    elements.forEach(el => {
+    adjustedElements.forEach(el => {
       let src = el.src || '';
       
       // If photoUrl is bound, load from formData
       if (el.bindKey && el.type === 'image') {
         src = formData[el.bindKey] || '';
+      }
+
+      // Check if text element represents a vector symbol to load
+      if (el.type === 'text') {
+        let displayText = el.text || '';
+        if (el.bindKey) {
+          const boundVal = formData[el.bindKey] ?? '';
+          displayText = resolveLocalizedText(boundVal, lang);
+        }
+        const cleanSymbol = displayText.trim().replace(/[\ufe0f\ufe0e]/g, '');
+        if (cleanSymbol === 'ganesha' || cleanSymbol === 'गणेश' || ['🕉', '🪔', '🔱', '🚩', '🌺', '🙏', '✨', '❤️', '🌸', '💼', '📱', '⚪', '💠', '🔷', '❖', '✦'].includes(cleanSymbol)) {
+          const fill = el.styles.fill || '#000000';
+          const svgKey = `symbol-${cleanSymbol}-${fill}`;
+          if (!images[svgKey]) {
+            const svgString = getSymbolSvg(cleanSymbol, fill);
+            const img = new window.Image();
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            img.onload = () => {
+              URL.revokeObjectURL(url);
+              setImages(prev => ({ ...prev, [svgKey]: img }));
+            };
+            img.src = url;
+          }
+          return;
+        }
       }
 
       if (src && !images[src]) {
@@ -111,7 +140,7 @@ export default function CanvasStage({
         };
       }
     });
-  }, [elements, formData, images]);
+  }, [adjustedElements, formData, images, lang]);
 
   // Keep transformer selection aligned
   useEffect(() => {
@@ -330,6 +359,32 @@ export default function CanvasStage({
 
             // Render Text Elements
             if (el.type === 'text') {
+              const cleanSymbol = displayText.trim().replace(/[\ufe0f\ufe0e]/g, '');
+              if (cleanSymbol === 'ganesha' || cleanSymbol === 'गणेश' || ['🕉', '🪔', '🔱', '🚩', '🌺', '🙏', '✨', '❤️', '🌸', '💼', '📱', '⚪', '💠', '🔷', '❖', '✦'].includes(cleanSymbol)) {
+                const fill = el.styles.fill || '#000000';
+                const svgKey = `symbol-${cleanSymbol}-${fill}`;
+                const loadedImage = images[svgKey];
+                if (loadedImage) {
+                  return (
+                    <KonvaImage
+                      key={el.id}
+                      id={`node-${el.id}`}
+                      x={el.styles.x}
+                      y={el.styles.y}
+                      width={el.styles.width || 40}
+                      height={el.styles.height || 40}
+                      rotation={el.styles.rotation}
+                      opacity={el.styles.opacity}
+                      image={loadedImage}
+                      draggable={!el.locked}
+                      onDragMove={(e: any) => handleDragMove(e, el.id)}
+                      onDragEnd={(e: any) => handleDragEnd(e, el.id)}
+                      onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
+                    />
+                  );
+                }
+              }
+
               return (
                 <Text
                   key={el.id}
@@ -473,6 +528,42 @@ export default function CanvasStage({
               );
             }
             return null;
+          })}
+
+          {/* Editor Page Divider Guides */}
+          {toolId === 'resume-builder' && pageCount > 1 && Array.from({ length: pageCount - 1 }).map((_, i) => {
+            const boundaryY = (i + 1) * 1100;
+            return (
+              <React.Fragment key={`page-divider-${i}`}>
+                <Line
+                  points={[0, boundaryY, width, boundaryY]}
+                  stroke="#FF4F4F"
+                  strokeWidth={2}
+                  dash={[8, 6]}
+                  opacity={0.8}
+                />
+                <Text
+                  x={20}
+                  y={boundaryY - 22}
+                  text={`PAGE ${i + 1} ENDS HERE`}
+                  fontSize={10}
+                  fontFamily="sans-serif"
+                  fontStyle="bold"
+                  fill="#FF4F4F"
+                  opacity={0.8}
+                />
+                <Text
+                  x={20}
+                  y={boundaryY + 8}
+                  text={`PAGE ${i + 2} STARTS HERE`}
+                  fontSize={10}
+                  fontFamily="sans-serif"
+                  fontStyle="bold"
+                  fill="#4F9BFF"
+                  opacity={0.8}
+                />
+              </React.Fragment>
+            );
           })}
 
           {/* Interactive Element Transformer */}

@@ -217,6 +217,7 @@ import { pdfPageNumberingManifest } from '@/lib/catalog/manifests/pdf-page-numbe
 import { pdfMetadataViewerManifest } from '@/lib/catalog/manifests/pdf-metadata-viewer.manifest';
 import { pdfOcrToolManifest } from '@/lib/catalog/manifests/pdf-ocr-tool.manifest';
 import { pdfSignatureVerifierManifest } from '@/lib/catalog/manifests/pdf-signature-verifier.manifest';
+import { pdfSignerManifest } from '@/lib/catalog/manifests/pdf-signer.manifest';
 import { commitMessageGeneratorManifest } from '@/lib/catalog/manifests/commit-message-generator.manifest';
 import { readmeGeneratorManifest } from '@/lib/catalog/manifests/readme-generator.manifest';
 import { userStoryGeneratorManifest } from '@/lib/catalog/manifests/user-story-generator.manifest';
@@ -567,6 +568,7 @@ const manifests: ToolManifest[] = [
   pdfMetadataViewerManifest,
   pdfOcrToolManifest,
   pdfSignatureVerifierManifest,
+  pdfSignerManifest,
   commitMessageGeneratorManifest,
   readmeGeneratorManifest,
   userStoryGeneratorManifest,

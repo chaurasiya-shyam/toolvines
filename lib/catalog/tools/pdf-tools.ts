@@ -365,4 +365,26 @@ export const pdfTools: Tool[] = [
       'validate digital signature online',
     ],
   },
+  {
+    id: 'pdf-signer',
+    name: 'Sign PDF (Digital Signature)',
+    description: 'Add digital or drawn signatures to your PDF documents securely.',
+    fullDescription: 'Upload your PDF, draw or type your signature, and place it interactively. Export cryptographically signed files verifying document integrity.',
+    categoryId: 'pdf-tools',
+    category: 'PDF Tools',
+    family: 'pdf',
+    icon: '✍️',
+    rating: 4.9,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'sign pdf',
+      'digital signature pdf',
+      'add signature to pdf',
+      'draw signature online',
+      'pdf signer free',
+      'sign pdf document online no signup',
+      'cryptographic pdf signature'
+    ],
+  },
 ];

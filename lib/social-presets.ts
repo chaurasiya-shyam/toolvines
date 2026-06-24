@@ -63,6 +63,40 @@ export const SOCIAL_PLATFORMS: SocialPlatform[] = [
     ],
   },
   {
+    id: 'pinterest',
+    label: 'Pinterest',
+    presets: [
+      { id: 'pin-standard', label: 'Standard Pin', width: 1000, height: 1500 },
+      { id: 'pin-profile', label: 'Profile Photo', width: 165, height: 165 },
+      { id: 'pin-board', label: 'Board Cover Image', width: 600, height: 600 },
+    ],
+  },
+  {
+    id: 'tiktok',
+    label: 'TikTok',
+    presets: [
+      { id: 'tt-video', label: 'Video Cover', width: 1080, height: 1920 },
+      { id: 'tt-profile', label: 'Profile Photo', width: 200, height: 200 },
+    ],
+  },
+  {
+    id: 'threads',
+    label: 'Threads',
+    presets: [
+      { id: 'th-post', label: 'Thread Post Image', width: 1080, height: 1350 },
+      { id: 'th-profile', label: 'Profile Photo', width: 320, height: 320 },
+    ],
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    presets: [
+      { id: 'wa-profile', label: 'Profile Image', width: 640, height: 640 },
+      { id: 'wa-status', label: 'Status/Story', width: 1080, height: 1920 },
+      { id: 'wa-backdrop', label: 'Chat Wallpaper', width: 1080, height: 1920 },
+    ],
+  },
+  {
     id: 'logo',
     label: 'Logo / Icon',
     presets: [
