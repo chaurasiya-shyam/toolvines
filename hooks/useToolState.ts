@@ -43,29 +43,44 @@ export function useToolState<T extends Record<string, any>>(
   // Update state and sync with URL query parameters
   const updateState = useCallback((updates: Partial<T> | ((prev: T) => T)) => {
     setState((prev) => {
-      const next = typeof updates === 'function' ? updates(prev) : { ...prev, ...updates };
-      try {
-        if (typeof window !== 'undefined') {
-          const params = new URLSearchParams(window.location.search);
-          Object.entries(next).forEach(([key, val]) => {
-            if (val !== undefined && val !== null && val !== '') {
-              params.set(key, String(val));
-            } else {
-              params.delete(key);
-            }
-          });
-          const newUrl = `${window.location.pathname}?${params.toString()}`;
-          window.history.replaceState(null, '', newUrl);
-        }
-      } catch (err) {
-        trackError(
-          toolId,
-          `Failed to update URL parameters: ${err instanceof Error ? err.message : String(err)}`
-        );
-      }
-      return next;
+      return typeof updates === 'function' ? updates(prev) : { ...prev, ...updates };
     });
-  }, [toolId]);
+  }, []);
+
+  // Sync state changes with URL query parameters safely in an effect
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+
+      Object.entries(state).forEach(([key, val]) => {
+        const currentVal = params.get(key);
+        if (val !== undefined && val !== null && val !== '') {
+          const stringVal = String(val);
+          if (currentVal !== stringVal) {
+            params.set(key, stringVal);
+            changed = true;
+          }
+        } else {
+          if (params.has(key)) {
+            params.delete(key);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        const newUrl = `${window.location.pathname}?${params.toString()}`;
+        window.history.replaceState(null, '', newUrl);
+      }
+    } catch (err) {
+      trackError(
+        toolId,
+        `Failed to update URL parameters: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+  }, [state, toolId]);
 
   // Get current shareable URL
   const getShareUrl = useCallback(() => {

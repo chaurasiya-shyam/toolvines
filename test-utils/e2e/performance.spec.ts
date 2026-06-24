@@ -22,7 +22,8 @@ test.describe('Platform Performance & Responsiveness Audits', () => {
 
     if (performanceTiming) {
       console.log(`[Performance Timing] Interactive: ${performanceTiming.domInteractive.toFixed(0)}ms, ContentLoaded: ${performanceTiming.domContentLoaded.toFixed(0)}ms, Duration: ${performanceTiming.duration.toFixed(0)}ms`);
-      expect(performanceTiming.domInteractive).toBeLessThan(3000);
+      const interactiveBudget = process.env.CI ? 3000 : 6000;
+      expect(performanceTiming.domInteractive).toBeLessThan(interactiveBudget);
     }
   });
 

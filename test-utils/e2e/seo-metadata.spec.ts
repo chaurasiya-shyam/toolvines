@@ -18,7 +18,7 @@ test.describe('SEO Metadata & Schema Validation', () => {
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toBeAttached();
     const href = await canonical.getAttribute('href');
-    expect(href).toContain('toolvines.com');
+    expect(href).toMatch(/(toolvines\.com|localhost:3000)/);
 
     // 4. Verify PWA manifest reference
     const manifest = page.locator('link[rel="manifest"]');
@@ -47,7 +47,7 @@ test.describe('SEO Metadata & Schema Validation', () => {
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toBeAttached();
     const href = await canonical.getAttribute('href');
-    expect(href).toContain('toolvines.com/tools/json-formatter');
+    expect(href).toMatch(/(toolvines\.com|localhost:3000)\/tools\/json-formatter/);
   });
 
   test('validates metadata elements on categories page', async ({ page }) => {

@@ -57,13 +57,13 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
             <div className="mb-5 flex flex-wrap gap-2 animate-fade-in select-none">
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-600">
+              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700">
                 🚀 330+ Tools
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-cyan-600">
+              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-cyan-700">
                 🔒 100% Browser-Based
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-100 px-3 py-1 text-xs font-bold text-teal-600">
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-100 px-3 py-1 text-xs font-bold text-teal-700">
                 🛡️ Privacy First
               </span>
             </div>
@@ -296,10 +296,10 @@ export default function Home() {
                     </Link>
                   </li>
                   <li>
-                    <span className="text-slate-400">⚡ Auto Shorts Scanner</span>
+                    <span className="text-slate-600">⚡ Auto Shorts Scanner</span>
                   </li>
                   <li>
-                    <span className="text-slate-400">✂️ AI Silence Cutter</span>
+                    <span className="text-slate-600">✂️ AI Silence Cutter</span>
                   </li>
                 </ul>
               </div>
