@@ -46,9 +46,9 @@ export default function FaqPage() {
         
         {/* Header */}
         <header className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Help &amp; Support</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Help &amp; Support</p>
           <h1 className="text-4xl font-black text-slate-900 tracking-tight sm:text-5xl">Frequently Asked Questions</h1>
-          <p className="text-base text-slate-550 leading-relaxed">
+          <p className="text-base text-slate-500 leading-relaxed">
             Find answers to common questions about platform security, browser caching, timezone math, and our privacy guarantee.
           </p>
         </header>
@@ -69,15 +69,15 @@ export default function FaqPage() {
         </section>
 
         {/* Need more help? */}
-        <section className="rounded-3xl border border-slate-250 bg-slate-900 text-white p-6 sm:p-8 text-center space-y-4">
+        <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-white p-6 sm:p-8 text-center space-y-4">
           <h2 className="text-xl font-bold">Have a different question?</h2>
-          <p className="max-w-md mx-auto text-xs text-slate-350 leading-relaxed">
+          <p className="max-w-md mx-auto text-xs text-slate-400 leading-relaxed">
             Our software engineering and operational teams are happy to help resolve formatting questions, tool anomalies, or API sponsorships.
           </p>
           <div className="pt-2">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold hover:bg-indigo-550 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold hover:bg-indigo-700 transition-colors"
             >
               Contact Support
             </Link>

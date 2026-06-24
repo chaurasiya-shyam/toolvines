@@ -54,7 +54,28 @@ const backgroundSvg = `
 </svg>
 `;
 
-const textSvg = `
+async function main() {
+  const logoBuffer = await readFile(path.join(publicDir, 'logo.png'));
+
+  // Premium Logo resized to 170px
+  const logo = await sharp(logoBuffer)
+    .resize(170, 170)
+    .png()
+    .toBuffer();
+
+  // Load tools list to count and round to multiple of 25
+  let toolCount = 330; // fallback default
+  try {
+    const allToolsContent = await readFile(path.join(publicDir, 'all-tools.json'), 'utf8');
+    const tools = JSON.parse(allToolsContent);
+    toolCount = tools.length;
+  } catch (err) {
+    console.warn('Could not read all-tools.json, using fallback count 330.', err);
+  }
+
+  const roundedCount = Math.floor(toolCount / 25) * 25;
+
+  const textSvg = `
 <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="instaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -85,7 +106,7 @@ const textSvg = `
   
   <!-- Main Title & Subtitle -->
   <text x="285" y="180" class="title">ToolVines</text>
-  <text x="285" y="245" class="subtitle">300+ Free Browser-Based Tools</text>
+  <text x="285" y="245" class="subtitle">${roundedCount}+ Free Browser-Based Tools</text>
   
   <!-- Content Divider line -->
   <line x1="80" y1="320" x2="1120" y2="320" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="6 6" />
@@ -105,14 +126,14 @@ const textSvg = `
   <!-- Bullet 2 -->
   <text x="680" y="455" class="meta-check">✓</text>
   <text x="710" y="455" class="meta-value">Zero File Uploads</text>
-
+ 
   <!-- Bullet 3 -->
   <text x="680" y="495" class="meta-check">✓</text>
   <text x="710" y="495" class="meta-value">Fast &amp; Secure</text>
-
+ 
   <!-- Footer Divider line -->
   <line x1="80" y1="535" x2="1120" y2="535" stroke="#1E293B" stroke-width="1" />
-
+ 
   <!-- Footer Content -->
   <!-- Left Side: Domain -->
   <g transform="translate(80, 563)">
@@ -121,7 +142,7 @@ const textSvg = `
     <line x1="1" y1="8" x2="15" y2="8" stroke="#38BDF8" stroke-width="1"/>
   </g>
   <text x="102" y="576" class="footer-domain">toolvines.com</text>
-
+ 
   <!-- Column 2: Instagram -->
   <g transform="translate(300, 563)">
     <rect x="1" y="1" width="14" height="14" rx="4.5" fill="none" stroke="url(#instaGrad)" stroke-width="1.8"/>
@@ -132,7 +153,7 @@ const textSvg = `
     <tspan class="footer-label">Instagram </tspan>
     <tspan class="footer-value">@toolvines</tspan>
   </text>
-
+ 
   <!-- Column 3: LinkedIn -->
   <g transform="translate(530, 563)">
     <rect x="1" y="1" width="14" height="14" rx="2.5" fill="#0A66C2"/>
@@ -142,7 +163,7 @@ const textSvg = `
     <tspan class="footer-label">LinkedIn </tspan>
     <tspan class="footer-value">ToolVines</tspan>
   </text>
-
+ 
   <!-- Column 4: Facebook -->
   <g transform="translate(750, 563)">
     <rect x="1" y="1" width="14" height="14" rx="2.5" fill="#1877F2"/>
@@ -152,7 +173,7 @@ const textSvg = `
     <tspan class="footer-label">Facebook </tspan>
     <tspan class="footer-value">ToolVines</tspan>
   </text>
-
+ 
   <!-- Column 5: YouTube -->
   <g transform="translate(960, 564)">
     <rect x="1" y="1" width="16" height="12" rx="3.5" fill="#FF0000"/>
@@ -164,15 +185,6 @@ const textSvg = `
   </text>
 </svg>
 `;
-
-async function main() {
-  const logoBuffer = await readFile(path.join(publicDir, 'logo.png'));
-
-  // Premium Logo resized to 170px
-  const logo = await sharp(logoBuffer)
-    .resize(170, 170)
-    .png()
-    .toBuffer();
 
   await sharp(Buffer.from(backgroundSvg))
     .composite([

@@ -56,8 +56,19 @@ export default function Home() {
 
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <h1 className="max-w-2xl text-4xl font-bold leading-tight text-slate-900 sm:text-5xl lg:text-6xl">
-              Create, Convert, Simplify
+            <div className="mb-5 flex flex-wrap gap-2 animate-fade-in select-none">
+              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-600">
+                🚀 330+ Tools
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-cyan-600">
+                🔒 100% Browser-Based
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-100 px-3 py-1 text-xs font-bold text-teal-600">
+                🛡️ Privacy First
+              </span>
+            </div>
+            <h1 className="max-w-2xl text-4xl font-black leading-tight text-slate-900 sm:text-5xl lg:text-6xl tracking-tight">
+              Free Online Tools for PDFs, Images, Documents, Calculators &amp; Developers
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
               Powerful online tools for images, PDFs, documents, developers, and daily productivity. Fast, private, and browser-first.
@@ -102,7 +113,7 @@ export default function Home() {
             </div>
             <HomepageSearch />
             <div className="mt-5">
-              <p className="text-xs font-semibold text-slate-550 mb-2.5">Trending Searches:</p>
+              <p className="text-xs font-semibold text-slate-500 mb-2.5">Trending Searches:</p>
               <div className="flex flex-wrap gap-2">
                 {[
                   { name: 'Age Calculator', link: '/tools/calculators/age-calculator' },
@@ -115,7 +126,7 @@ export default function Home() {
                   <Link
                     key={tag.name}
                     href={getAbsoluteUrl(tag.link)}
-                    className="inline-flex items-center rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 px-2.5 py-1.5 text-xs font-bold text-slate-650 hover:text-indigo-700 transition"
+                    className="inline-flex items-center rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:text-indigo-700 transition"
                   >
                     🔍 {tag.name}
                   </Link>
@@ -146,11 +157,11 @@ export default function Home() {
                   <span className="text-3xl block group-hover:scale-110 transition duration-300 w-fit" aria-hidden>
                     {category.icon}
                   </span>
-                  <h3 className="mt-3.5 text-sm font-black text-slate-850 group-hover:text-indigo-700 transition">
+                  <h3 className="mt-3.5 text-sm font-black text-slate-800 group-hover:text-indigo-700 transition">
                     {category.name}
                   </h3>
                 </div>
-                <span className="mt-4 text-xs font-bold text-indigo-650 flex items-center gap-1 group-hover:text-indigo-800">
+                <span className="mt-4 text-xs font-bold text-indigo-600 flex items-center gap-1 group-hover:text-indigo-800">
                   View Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition" />
                 </span>
               </Link>
@@ -167,7 +178,7 @@ export default function Home() {
           <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
             <div className="space-y-3 flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black bg-indigo-500/10 text-indigo-650 dark:text-indigo-400 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="text-[10px] font-black bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                   {dailyCuriosity.badge}
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
@@ -177,7 +188,7 @@ export default function Home() {
               <p className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white leading-tight">
                 {dailyCuriosity.question}
               </p>
-              <p className="text-xs sm:text-sm text-slate-650 dark:text-slate-350 leading-relaxed max-w-4xl flex items-start gap-1.5">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-4xl flex items-start gap-1.5">
                 <span className="text-lg leading-none shrink-0" aria-hidden="true">{dailyCuriosity.icon}</span>
                 <span>{dailyCuriosity.fact}</span>
               </p>
@@ -189,6 +200,183 @@ export default function Home() {
               {dailyCuriosity.ctaText}
               <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Category Tools Directory Quick Links (SEO Keyword Rich Section) */}
+      <section className="px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-100 bg-slate-50/50">
+        <div className="mx-auto max-w-7xl space-y-10">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <h2 className="text-3xl font-black text-slate-900 tracking-tight sm:text-4xl">
+              Core Utility Directories &amp; Features
+            </h2>
+            <p className="text-slate-500 text-sm leading-relaxed">
+              Quickly jump to our most popular secure online tools. Everything runs locally in your browser.
+            </p>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 pt-4">
+            {/* PDF Tools */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className="text-2xl" aria-hidden>Document Tools</span>
+                <h3 className="font-bold text-slate-900 text-base">PDF &amp; Doc Tools</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">Modify and merge documents locally in seconds.</p>
+                <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/pdf-compressor')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      ⚡ Compress PDF
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/pdf-merger')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      🔗 Merge PDF
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/pdf-splitter')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      ✂️ Split PDF
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href={getCategoryLink('pdf-tools')}
+                className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+              >
+                All PDF Tools
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {/* Image Tools */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className="text-2xl" aria-hidden>Media Design</span>
+                <h3 className="font-bold text-slate-900 text-base">Image Tools</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">Resize, crop, and convert images inside your browser sandbox.</p>
+                <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/universal-image-converter')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      🔄 JPG to PNG / WebP
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/image-resizer')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      📐 Image Resizer
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/image-cropper')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      ✂️ Crop Image
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href={getCategoryLink('image-tools')}
+                className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+              >
+                All Image Tools
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {/* Video Tools */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className="text-2xl" aria-hidden>Video Studio</span>
+                <h3 className="font-bold text-slate-900 text-base">Video Tools</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">Edit, cut, trim, reframe, and generate viral shorts client-side.</p>
+                <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/video-editor')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      🎬 Video Editor Studio
+                    </Link>
+                  </li>
+                  <li>
+                    <span className="text-slate-400">⚡ Auto Shorts Scanner</span>
+                  </li>
+                  <li>
+                    <span className="text-slate-400">✂️ AI Silence Cutter</span>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href={getCategoryLink('video-tools')}
+                className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+              >
+                All Video Tools
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {/* Calculators */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className="text-2xl" aria-hidden>Calculators</span>
+                <h3 className="font-bold text-slate-900 text-base">Core Calculators</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">Calculate interest rates, age milestones, and unit scales instantly.</p>
+                <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/age-calculator')} className="hover:text-indigo-650 flex items-center gap-1 transition">
+                      🎂 Age Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/emi-calculator')} className="hover:text-indigo-650 flex items-center gap-1 transition">
+                      💳 EMI Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/gst-calculator')} className="hover:text-indigo-650 flex items-center gap-1 transition">
+                      📈 GST Calculator
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href={getCategoryLink('calculators')}
+                className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+              >
+                All Calculators
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {/* Developer Tools */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className="text-2xl" aria-hidden>Developer Tools</span>
+                <h3 className="font-bold text-slate-900 text-base">Developer Tools</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">Format logs, decode tokens, and audit configurations.</p>
+                <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/json-formatter')} className="hover:text-indigo-650 flex items-center gap-1 transition">
+                      📦 JSON Formatter
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/base64-decoder')} className="hover:text-indigo-650 flex items-center gap-1 transition">
+                      🔑 Base64 Encoder / Decoder
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={getAbsoluteUrl('/tools/uuid-generator')} className="hover:text-indigo-650 flex items-center gap-1 transition">
+                      🆔 UUID Generator
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <Link
+                href={getCategoryLink('developer-tools')}
+                className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+              >
+                All Developer Tools
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

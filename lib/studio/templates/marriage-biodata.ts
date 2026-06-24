@@ -433,11 +433,33 @@ export function getAdjustedBiodataElements(
         visibleLeft.forEach((f, idx) => {
           newYCoords[`field-lbl-${f}`] = startY + idx * 25;
           newYCoords[`field-val-${f}`] = startY + idx * 25;
+
+          const lblEl = adjusted.find(el => el.id === `field-lbl-${f}`);
+          const valEl = adjusted.find(el => el.id === `field-val-${f}`);
+          if (lblEl && !lblEl.isDragged) {
+            lblEl.styles.x = 50;
+            lblEl.styles.width = 120;
+          }
+          if (valEl && !valEl.isDragged) {
+            valEl.styles.x = 175;
+            valEl.styles.width = hasPhoto ? 160 : 200;
+          }
         });
 
         visibleRight.forEach((f, idx) => {
           newYCoords[`field-lbl-${f}`] = startY + idx * 25;
           newYCoords[`field-val-${f}`] = startY + idx * 25;
+
+          const lblEl = adjusted.find(el => el.id === `field-lbl-${f}`);
+          const valEl = adjusted.find(el => el.id === `field-val-${f}`);
+          if (lblEl && !lblEl.isDragged) {
+            lblEl.styles.x = hasPhoto ? 350 : 400;
+            lblEl.styles.width = hasPhoto ? 110 : 120;
+          }
+          if (valEl && !valEl.isDragged) {
+            valEl.styles.x = hasPhoto ? 465 : 530;
+            valEl.styles.width = hasPhoto ? 150 : 220;
+          }
         });
 
         const maxVisibleRows = Math.max(visibleLeft.length, visibleRight.length);
@@ -513,6 +535,18 @@ export function getAdjustedBiodataElements(
       } else {
         el.visible = false;
       }
+    } else if (el.id === 'header-symbol') {
+      el.styles.y = 40 + vOffset;
+      el.visible = true;
+    } else if (el.id === 'religious-header') {
+      el.styles.y = 85 + vOffset;
+      el.visible = true;
+    } else if (el.id === 'biodata-title') {
+      el.styles.y = 115 + vOffset;
+      el.visible = true;
+    } else if (el.id === 'title-divider') {
+      el.styles.y = 155 + vOffset;
+      el.visible = true;
     } else if (
       el.id.startsWith('sec-header-') ||
       el.id.startsWith('sec-line-') ||

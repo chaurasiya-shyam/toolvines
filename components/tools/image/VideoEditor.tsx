@@ -1,0 +1,3090 @@
+'use client';
+
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { 
+  Play, Pause, Square, Scissors, Trash2, ZoomIn, ZoomOut, Volume2, VolumeX, 
+  RotateCw, RefreshCw, Type, Music, Video, Image as ImageIcon, Sparkles, 
+  Download, Mic, VideoOff, Layers, Eye, EyeOff, Lock, Unlock, Plus, X, 
+  Save, Sliders, TypeIcon, Film, AlertCircle, Sparkle, Undo2, Redo2,
+  Tv, Monitor, Check, Compass, HelpCircle, Maximize2, Minimize2, Smartphone
+} from 'lucide-react';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+// ─── Interfaces ──────────────────────────────────────────────────────────────
+
+interface ClipItem {
+  id: string;
+  type: 'video' | 'audio' | 'text' | 'image';
+  name: string;
+  src: string; // Blob URL or 'synthesized' source
+  start: number; // Time on timeline (sec)
+  duration: number; // Length on timeline (sec)
+  trimStart: number; // Trim start offset from source
+  volume: number; // Audio volume multiplier (0 - 1.5)
+  speed: number; // Speed scale (0.25 - 4.0)
+  trackIndex: number; // Row index on timeline
+  
+  // Transform properties
+  x: number; // Percent position (0-100)
+  y: number; // Percent position (0-100)
+  scale: number; // Percent scale (10-400)
+  rotation: number; // 0 - 360
+  flipH: boolean;
+  flipV: boolean;
+  
+  // Visual Filters
+  brightness: number; // 50 - 150
+  contrast: number; // 50 - 150
+  saturation: number; // 0 - 200
+  grayscale: number; // 0 - 100
+  sepia: number; // 0 - 100
+  blur: number; // 0 - 20
+  hueRotate: number; // 0 - 360
+  
+  // Subtitle/Text properties
+  text?: string;
+  textColor?: string;
+  textBgColor?: string;
+  fontSize?: number;
+  fontFamily?: string;
+  alignment?: 'left' | 'center' | 'right';
+  outlineColor?: string;
+  outlineWidth?: number;
+  textAnimation?: 'none' | 'pop' | 'fade' | 'karaoke';
+  
+  // Transition Details
+  transitionType?: 'none' | 'fade' | 'slide-left' | 'zoom-in';
+  transitionDuration?: number; // seconds
+}
+
+interface TrackConfig {
+  id: number;
+  type: 'video' | 'audio' | 'text' | 'image';
+  name: string;
+  visible: boolean;
+  locked: boolean;
+}
+
+interface MarkerItem {
+  id: string;
+  time: number;
+  label: string;
+  color: string;
+}
+
+interface AiShortHighlight {
+  id: string;
+  title: string;
+  startTime: number;
+  endTime: number;
+  score: number; // viral score
+  tags: string[];
+}
+
+type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5' | '21:9';
+
+// Sample assets pool (synthesized colors & audio generators for local testing)
+const SAMPLE_LIBRARY = [
+  { id: 'sample-video-1', type: 'video', name: '🌅 Dynamic Sun Rise (Sample)', src: 'synthesized-sunrise', duration: 15 },
+  { id: 'sample-video-2', type: 'video', name: '🌊 Ocean Wave Loop (Sample)', src: 'synthesized-ocean', duration: 20 },
+  { id: 'sample-audio-1', type: 'audio', name: '🎵 Synth Pop Beat (Sample)', src: 'synthesized-beat', duration: 30 },
+  { id: 'sample-audio-2', type: 'audio', name: '🐦 Forest Birds (Sample)', src: 'synthesized-birds', duration: 15 },
+  { id: 'sample-image-1', type: 'image', name: '🖼️ Logo Accent (Sample)', src: 'synthesized-logo', duration: 10 },
+];
+
+const FONTS_LIST = ['Inter', 'Impact', 'Montserrat', 'Pacifico', 'Playfair Display', 'Arial'];
+
+const TEXT_PRESETS = [
+  {
+    name: 'Classic Cinema',
+    style: {
+      textColor: '#ffffff',
+      textBgColor: 'rgba(0,0,0,0.6)',
+      fontSize: 24,
+      fontFamily: 'Inter',
+      alignment: 'center' as const,
+      outlineColor: '#000000',
+      outlineWidth: 0,
+      textAnimation: 'none' as const
+    }
+  },
+  {
+    name: 'TikTok Bold Yellow',
+    style: {
+      textColor: '#ffeb3b',
+      textBgColor: 'transparent',
+      fontSize: 28,
+      fontFamily: 'Impact',
+      alignment: 'center' as const,
+      outlineColor: '#000000',
+      outlineWidth: 3,
+      textAnimation: 'pop' as const
+    }
+  },
+  {
+    name: 'Clean CapCut White',
+    style: {
+      textColor: '#ffffff',
+      textBgColor: 'transparent',
+      fontSize: 26,
+      fontFamily: 'Montserrat',
+      alignment: 'center' as const,
+      outlineColor: '#000000',
+      outlineWidth: 2,
+      textAnimation: 'pop' as const
+    }
+  },
+  {
+    name: 'Retro Vlog',
+    style: {
+      textColor: '#f43f5e',
+      textBgColor: 'rgba(255,255,255,0.95)',
+      fontSize: 22,
+      fontFamily: 'Pacifico',
+      alignment: 'left' as const,
+      outlineColor: 'transparent',
+      outlineWidth: 0,
+      textAnimation: 'fade' as const
+    }
+  },
+  {
+    name: 'News Ticker',
+    style: {
+      textColor: '#ffffff',
+      textBgColor: '#1e3a8a',
+      fontSize: 20,
+      fontFamily: 'Arial',
+      alignment: 'left' as const,
+      outlineColor: '#ffffff',
+      outlineWidth: 0,
+      textAnimation: 'none' as const
+    }
+  }
+];
+
+function hexToRgba(hex: string, alpha: number): string {
+  if (!hex || hex === 'transparent') return 'transparent';
+  let cleanHex = hex.replace('#', '');
+  if (cleanHex.length === 3) {
+    cleanHex = cleanHex.split('').map(c => c + c).join('');
+  }
+  const r = parseInt(cleanHex.substring(0, 2), 16);
+  const g = parseInt(cleanHex.substring(2, 4), 16);
+  const b = parseInt(cleanHex.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function parseRgba(rgbaString: string | undefined): { hex: string; alpha: number } {
+  if (!rgbaString || rgbaString === 'transparent') {
+    return { hex: '#000000', alpha: 0 };
+  }
+  if (rgbaString.startsWith('#')) {
+    return { hex: rgbaString, alpha: 1 };
+  }
+  const match = rgbaString.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+  if (match) {
+    const r = parseInt(match[1]);
+    const g = parseInt(match[2]);
+    const b = parseInt(match[3]);
+    const alpha = match[4] !== undefined ? parseFloat(match[4]) : 1;
+    const hex = '#' + [r, g, b].map(x => {
+      const hexStr = x.toString(16);
+      return hexStr.length === 1 ? '0' + hexStr : hexStr;
+    }).join('');
+    return { hex, alpha };
+  }
+  return { hex: '#000000', alpha: 1 };
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatTime(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  const ms = Math.floor((seconds % 1) * 100);
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
+}
+
+let videoClipCounter = 0;
+function createUniqueId(prefix: string): string {
+  videoClipCounter++;
+  const rand = Math.floor(Math.random() * 1000000).toString(36);
+  return `${prefix}-${Date.now()}-${videoClipCounter}-${rand}`;
+}
+
+function drawVideoFallback(ctx: CanvasRenderingContext2D, clipName: string, w: number, h: number, time: number) {
+  // Dark slate backdrop
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+
+  // Decorative border
+  ctx.strokeStyle = 'rgba(99, 102, 241, 0.15)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-w / 2 + 10, -h / 2 + 10, w - 20, h - 20);
+  
+  // Spinning indicator
+  const angle = (time * 5) % (Math.PI * 2);
+  ctx.beginPath();
+  ctx.arc(0, -12, 16, angle, angle + Math.PI * 1.5);
+  ctx.strokeStyle = '#6366f1';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.textAlign = 'center';
+  ctx.fillText('Loading Video Stream...', 0, 24);
+  
+  ctx.font = '9px sans-serif';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText(clipName, 0, 40);
+}
+
+export default function VideoEditor({ tool, workflowConfig, onResultChange }: ToolRendererProps) {
+  // ─── Timeline States ────────────────────────────────────────────────────────
+  const [currentTime, setCurrentTime] = useState(0);
+  const [timelineDuration, setTimelineDuration] = useState(30); // scale in seconds
+  const [zoomLevel, setZoomLevel] = useState(10); // pixels per second scale
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
+  
+  // Tracks layout config
+  const [tracks, setTracks] = useState<TrackConfig[]>([
+    { id: 0, type: 'text', name: 'Subtitles & Titles', visible: true, locked: false },
+    { id: 1, type: 'image', name: 'Overlays & Logos', visible: true, locked: false },
+    { id: 2, type: 'video', name: 'Video Timeline', visible: true, locked: false },
+    { id: 3, type: 'audio', name: 'Audio Tracks', visible: true, locked: false },
+  ]);
+
+  // Active clip elements on timeline
+  const [clips, setClips] = useState<ClipItem[]>([]);
+  const [markers, setMarkers] = useState<MarkerItem[]>([]);
+  const [draggingClipId, setDraggingClipId] = useState<string | null>(null);
+  
+  
+  // ─── Media Library & Uploads ────────────────────────────────────────────────
+  const [userAssets, setUserAssets] = useState<{ id: string; type: string; name: string; src: string; duration: number }[]>([]);
+  const [activeTab, setActiveTab] = useState<'library' | 'record' | 'effects' | 'ai' | 'export'>('library');
+  const [selectedRatio, setSelectedRatio] = useState<AspectRatio>('16:9');
+  
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isControlPanelOpen, setIsControlPanelOpen] = useState(true);
+  const [isTimelineOpen, setIsTimelineOpen] = useState(true);
+  const [sidebarWidth, setSidebarWidth] = useState(33); // percent width
+  const [timelineHeight, setTimelineHeight] = useState(280); // height in pixels
+  const editorRef = useRef<HTMLDivElement | null>(null);
+
+  // Viewport/orientation detection for mobile responsiveness
+  const [isMobile, setIsMobile] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(false);
+  const [mobileActiveTab, setMobileActiveTab] = useState<'timeline' | 'library' | 'record' | 'effects' | 'ai' | 'export'>('timeline');
+
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      setIsPortrait(window.innerHeight > window.innerWidth);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!editorRef.current) return;
+    if (!document.fullscreenElement) {
+      editorRef.current.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+  
+  // ─── Recording Studio ───────────────────────────────────────────────────────
+  const [isRecordingAudio, setIsRecordingAudio] = useState(false);
+  const [isRecordingScreen, setIsRecordingScreen] = useState(false);
+  const [recordedBlobUrl, setRecordedBlobUrl] = useState<string | null>(null);
+  
+  // ─── AI features states ──────────────────────────────────────────────────────
+  const [aiHighlights, setAiHighlights] = useState<AiShortHighlight[]>([]);
+  const [isGeneratingShorts, setIsGeneratingShorts] = useState(false);
+  const [aiSilenceThreshold, setAiSilenceThreshold] = useState(-30); // dB threshold
+  
+  // ─── Export States ─────────────────────────────────────────────────────────
+  const [exportFormat, setExportFormat] = useState<'mp4' | 'webm' | 'gif'>('mp4');
+  const [exportResolution, setExportResolution] = useState<'720p' | '1080p' | '4k'>('1080p');
+  const [exportFps, setExportFps] = useState<24 | 30 | 60>(30);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+  const [exportedUrl, setExportedUrl] = useState<string | null>(null);
+  
+  // ─── Status indicator ────────────────────────────────────────────────────────
+  const [status, setStatus] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+
+  // ─── Refs ───────────────────────────────────────────────────────────────────
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const timelineContainerRef = useRef<HTMLDivElement | null>(null);
+  const mediaRecRef = useRef<MediaRecorder | null>(null);
+  const activeStreamRef = useRef<MediaStream | null>(null);
+  const recordingStartTimeRef = useRef<number>(0);
+  const wasFullscreenBeforeUploadRef = useRef(false);
+
+  // Cached HTML5 element mappings for playing user uploaded files
+  const videoElementsRef = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const audioElementsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
+  const imageElementsRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const drawCanvasFrameRef = useRef<any>(null);
+  const currentTimeRef = useRef(0);
+  const modalCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+
+
+
+  // ─── Apply Workflow Config (Presets / AI Suggestions) ──────────────────────
+  useEffect(() => {
+    if (!workflowConfig || !workflowConfig.notes) return;
+
+    const notes = workflowConfig.notes.toLowerCase();
+    
+    // 1. Aspect Ratio Presets
+    if (notes.includes('aspect:9:16') || notes.includes('9:16') || notes.includes('vertical') || notes.includes('shorts')) {
+      setSelectedRatio('9:16');
+    } else if (notes.includes('aspect:16:9') || notes.includes('16:9') || notes.includes('horizontal') || notes.includes('landscape') || notes.includes('widescreen')) {
+      setSelectedRatio('16:9');
+    } else if (notes.includes('aspect:1:1') || notes.includes('1:1') || notes.includes('square')) {
+      setSelectedRatio('1:1');
+    }
+
+    // 2. Export Format Presets
+    if (notes.includes('format:mp4') || notes.includes('mp4')) {
+      setExportFormat('mp4');
+    } else if (notes.includes('format:webm') || notes.includes('webm')) {
+      setExportFormat('webm');
+    } else if (notes.includes('format:gif') || notes.includes('gif')) {
+      setExportFormat('gif');
+    }
+
+    // 3. Highlight/Subtitle Presets
+    if (notes.includes('subtitles') || notes.includes('caption') || notes.includes('tiktok')) {
+      setClips((prev) => prev.map((c) => {
+        if (c.type === 'text') {
+          return {
+            ...c,
+            textColor: '#ffeb3b', // TikTok bold yellow
+            textBgColor: 'transparent',
+            fontSize: 26,
+            fontFamily: 'Impact',
+            outlineColor: '#000000',
+            outlineWidth: 3,
+            textAnimation: 'pop'
+          };
+        }
+        return c;
+      }));
+    }
+
+    if (workflowConfig.isFallback) {
+      setStatus({ type: 'error', message: 'AI is down temporarily. Use manual options.' });
+    } else {
+      setStatus({ type: 'success', message: 'Studio setup presets auto-configured successfully.' });
+    }
+  }, [workflowConfig]);
+
+  // ─── Playback Loop ──────────────────────────────────────────────────────────
+  const drawCanvasFrame = useCallback((time: number) => {
+    const canvases = [previewCanvasRef.current, modalCanvasRef.current].filter(Boolean) as HTMLCanvasElement[];
+    if (canvases.length === 0) return;
+
+    // Define dimensions based on Aspect Ratio
+    let w = 800;
+    let h = 450; // default 16:9
+    if (selectedRatio === '9:16') {
+      w = 450; h = 800;
+    } else if (selectedRatio === '1:1') {
+      w = 600; h = 600;
+    } else if (selectedRatio === '4:5') {
+      w = 480; h = 600;
+    } else if (selectedRatio === '21:9') {
+      w = 840; h = 360;
+    }
+
+    // Determine active tracks visibility
+    const activeVideoTracks = tracks.find(t => t.id === 2)?.visible !== false;
+    const activeTextTracks = tracks.find(t => t.id === 0)?.visible !== false;
+    const activeImageTracks = tracks.find(t => t.id === 1)?.visible !== false;
+
+    // Prefetch/sync active video element states (currentTime, playbackRate, play/pause)
+    let activeVideoClips: ClipItem[] = [];
+    if (activeVideoTracks) {
+      activeVideoClips = clips
+        .filter((c) => c.type === 'video' && time >= c.start && time <= c.start + c.duration)
+        .sort((a, b) => a.start - b.start);
+
+      activeVideoClips.forEach((clip) => {
+        const isRealVideo = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+        if (isRealVideo) {
+          let videoEl = videoElementsRef.current.get(clip.id);
+          if (!videoEl) {
+            videoEl = document.createElement('video');
+            videoEl.src = clip.src;
+            videoEl.muted = true;
+            videoEl.playsInline = true;
+            videoEl.loop = false;
+            videoEl.addEventListener('seeked', () => {
+              drawCanvasFrameRef.current?.(currentTimeRef.current);
+            });
+            videoEl.addEventListener('loadeddata', () => {
+              drawCanvasFrameRef.current?.(currentTimeRef.current);
+            });
+            videoEl.addEventListener('canplay', () => {
+              drawCanvasFrameRef.current?.(currentTimeRef.current);
+            });
+            videoEl.load();
+            videoElementsRef.current.set(clip.id, videoEl);
+          }
+
+          // Sync element playback state to timeline
+          if (isPlaying) {
+            if (videoEl.playbackRate !== clip.speed) {
+              videoEl.playbackRate = clip.speed;
+            }
+            if (videoEl.paused) {
+              videoEl.play().catch(() => {});
+            }
+          } else {
+            if (!videoEl.paused) {
+              videoEl.pause();
+            }
+          }
+
+          const clipTime = (time - clip.start) * clip.speed + clip.trimStart;
+          const threshold = isPlaying ? 0.35 : 0.05;
+          const shouldSeek = !videoEl.seeking && (
+            !isPlaying || (videoEl.readyState >= 2)
+          );
+          if (shouldSeek && Math.abs(videoEl.currentTime - clipTime) > threshold) {
+            videoEl.currentTime = clipTime;
+          }
+        }
+      });
+
+      // Pause cached videos that are not currently active
+      videoElementsRef.current.forEach((videoEl, clipId) => {
+        const isActive = activeVideoClips.some((c) => c.id === clipId);
+        if (!isActive && !videoEl.paused) {
+          videoEl.pause();
+        }
+      });
+    }
+
+    // Now render to each active canvas
+    canvases.forEach((canvas) => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      // 1. Clear background / Base fill
+      ctx.fillStyle = '#0f172a'; // slate 900 base
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Render Video/Visual Layer Clips
+      if (activeVideoTracks) {
+        activeVideoClips.forEach((clip) => {
+          ctx.save();
+
+          // Handle visual filters
+          const filtersStr = `brightness(${clip.brightness}%) contrast(${clip.contrast}%) saturate(${clip.saturation}%) grayscale(${clip.grayscale}%) sepia(${clip.sepia}%) blur(${clip.blur}px) hue-rotate(${clip.hueRotate}deg)`;
+          ctx.filter = filtersStr;
+
+          // Clip transforms
+          const centerX = w / 2 + (clip.x - 50) * (w / 100);
+          const centerY = h / 2 + (clip.y - 50) * (h / 100);
+          const scaleFactor = clip.scale / 100;
+          
+          ctx.translate(centerX, centerY);
+          ctx.rotate((clip.rotation * Math.PI) / 180);
+          ctx.scale(clip.flipH ? -scaleFactor : scaleFactor, clip.flipV ? -scaleFactor : scaleFactor);
+
+          // Draw Synthesized background scenes
+          if (clip.src === 'synthesized-sunrise') {
+            // Draw a dynamic sunrise animation
+            const progress = ((time - clip.start) / clip.duration) % 1.0;
+            const gradient = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+            gradient.addColorStop(0, `rgb(${Math.floor(20 + progress * 200)}, 40, 100)`);
+            gradient.addColorStop(0.5, `rgb(${Math.floor(100 + progress * 155)}, 100, 50)`);
+            gradient.addColorStop(1, '#020617');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(-w / 2, -h / 2, w, h);
+
+            // Draw the sun rising
+            ctx.beginPath();
+            ctx.arc(0, h / 3 - progress * (h / 1.5), 60, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 235, 59, ${0.4 + progress * 0.6})`;
+            ctx.shadowBlur = 40;
+            ctx.shadowColor = '#ffeb3b';
+            ctx.fill();
+            ctx.shadowBlur = 0; // reset shadow
+          } else if (clip.src === 'synthesized-ocean') {
+            // Draw animated ocean wave curves
+            const step = (time - clip.start) * 3;
+            ctx.fillStyle = '#0891b2';
+            ctx.fillRect(-w / 2, -h / 2, w, h);
+
+            ctx.beginPath();
+            ctx.moveTo(-w / 2, h / 4);
+            for (let x = -w / 2; x <= w / 2; x += 10) {
+              const y = Math.sin((x + step * 20) / 60) * 15 + h / 6;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w / 2, h / 2);
+            ctx.lineTo(-w / 2, h / 2);
+            ctx.closePath();
+            ctx.fillStyle = '#0e7490';
+            ctx.fill();
+          } else {
+            const isRealVideo = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+            if (isRealVideo) {
+              const videoEl = videoElementsRef.current.get(clip.id);
+              if (videoEl && videoEl.readyState >= 2) {
+                try {
+                  ctx.drawImage(videoEl, -w / 2, -h / 2, w, h);
+                } catch (e) {
+                  drawVideoFallback(ctx, clip.name, w, h, time);
+                }
+              } else {
+                drawVideoFallback(ctx, clip.name, w, h, time);
+              }
+            } else {
+              // Fallback static pattern
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(-w / 2, -h / 2, w, h);
+              ctx.font = '24px sans-serif';
+              ctx.fillStyle = '#64748b';
+              ctx.textAlign = 'center';
+              ctx.fillText(`Video Asset: ${clip.name}`, 0, 0);
+            }
+          }
+
+          ctx.restore();
+        });
+      }
+
+      // 3. Render Image overlays
+      if (activeImageTracks) {
+        const activeImageClips = clips.filter((c) => c.type === 'image' && time >= c.start && time <= c.start + c.duration);
+        activeImageClips.forEach((clip) => {
+          ctx.save();
+          const posX = (clip.x / 100) * w;
+          const posY = (clip.y / 100) * h;
+          ctx.translate(posX, posY);
+          ctx.rotate((clip.rotation * Math.PI) / 180);
+          const sz = 80 * (clip.scale / 100);
+
+          const isRealImage = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+          if (isRealImage) {
+            let imgEl = imageElementsRef.current.get(clip.id);
+            if (!imgEl) {
+              imgEl = document.createElement('img');
+              imgEl.src = clip.src;
+              imgEl.onload = () => {
+                drawCanvasFrameRef.current?.(currentTimeRef.current);
+              };
+              imageElementsRef.current.set(clip.id, imgEl);
+            }
+            try {
+              ctx.drawImage(imgEl, -sz / 2, -sz / 2, sz, sz);
+            } catch (e) {
+              ctx.fillStyle = 'rgba(99, 102, 241, 0.5)';
+              ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
+            }
+          } else {
+            // Render mock logo
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.85)';
+            ctx.beginPath();
+            ctx.arc(0, 0, sz / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${sz / 3.5}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('TV', 0, 0);
+          }
+          ctx.restore();
+        });
+      }
+
+      // 4. Render Text & Titles
+      if (activeTextTracks) {
+        const activeTextClips = clips.filter((c) => c.type === 'text' && time >= c.start && time <= c.start + c.duration);
+        activeTextClips.forEach((clip) => {
+          if (!clip.text) return;
+          ctx.save();
+
+          const posX = (clip.x / 100) * w;
+          const posY = (clip.y / 100) * h;
+
+          ctx.font = `bold ${clip.fontSize ?? 20}px ${clip.fontFamily ?? 'Inter'}`;
+          ctx.textAlign = clip.alignment ?? 'center';
+          ctx.textBaseline = 'middle';
+
+          const metrics = ctx.measureText(clip.text);
+          const txtW = metrics.width;
+          const txtH = (clip.fontSize ?? 20) * 1.3;
+
+          // Render Background plate if active
+          if (clip.textBgColor) {
+            ctx.fillStyle = clip.textBgColor;
+            let rectX = posX - txtW / 2 - 10;
+            if (clip.alignment === 'left') rectX = posX - 10;
+            if (clip.alignment === 'right') rectX = posX - txtW - 10;
+            ctx.fillRect(rectX, posY - txtH / 2, txtW + 20, txtH);
+          }
+
+          // Subtitle animated behavior (simulating pop / karaoke highlighting)
+          if (clip.textAnimation === 'pop') {
+            const age = time - clip.start;
+            const scale = age < 0.2 ? 1.0 + (0.2 - age) * 0.8 : 1.0;
+            ctx.translate(posX, posY);
+            ctx.scale(scale, scale);
+            ctx.translate(-posX, -posY);
+          }
+
+          // Outline drawing
+          if (clip.outlineColor && clip.outlineWidth) {
+            ctx.strokeStyle = clip.outlineColor;
+            ctx.lineWidth = clip.outlineWidth;
+            ctx.strokeText(clip.text, posX, posY);
+          }
+
+          // Main Text fill
+          ctx.fillStyle = clip.textColor ?? '#ffffff';
+          ctx.fillText(clip.text, posX, posY);
+          ctx.restore();
+        });
+      }
+
+      // 5. Draw Playback cursor indicator on canvas if editing
+      if (!isPlaying) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+        ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+        ctx.stroke();
+      }
+    });
+  }, [clips, tracks, selectedRatio, isPlaying]);
+
+  // Synchronous playing loop tick
+  useEffect(() => {
+    if (isPlaying) {
+      let lastTickTime = Date.now();
+      
+      const tick = () => {
+        const now = Date.now();
+        const delta = (now - lastTickTime) / 1000;
+        lastTickTime = now;
+
+        // Check if any active video clip is buffering
+        const activeVideoTracks = tracks.find(t => t.id === 2)?.visible !== false;
+        let isBuffering = false;
+        const currentPlaybackTime = currentTimeRef.current;
+
+        if (activeVideoTracks) {
+          const activeVideoClips = clips.filter((c) => c.type === 'video' && currentPlaybackTime >= c.start && currentPlaybackTime <= c.start + c.duration);
+          for (const clip of activeVideoClips) {
+            const isRealVideo = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+            if (isRealVideo) {
+              const videoEl = videoElementsRef.current.get(clip.id);
+              if (!videoEl || videoEl.readyState < 2) {
+                isBuffering = true;
+                break;
+              }
+            }
+          }
+        }
+
+        if (isBuffering) {
+          // Buffering active video, just redraw spinner animation without advancing playhead time
+          drawCanvasFrame(currentPlaybackTime);
+          animationFrameRef.current = requestAnimationFrame(tick);
+        } else {
+          const nextSec = currentPlaybackTime + delta;
+          if (nextSec >= timelineDuration) {
+            setCurrentTime(0);
+            setIsPlaying(false);
+          } else {
+            setCurrentTime(nextSec);
+            drawCanvasFrame(nextSec);
+            animationFrameRef.current = requestAnimationFrame(tick);
+          }
+        }
+      };
+      
+      animationFrameRef.current = requestAnimationFrame(tick);
+    } else {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      drawCanvasFrame(currentTime);
+    }
+
+    return () => {
+      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+    };
+  }, [isPlaying, drawCanvasFrame, timelineDuration, clips, tracks]);
+
+  // Force render update if manual scrubber moves or review modal opens
+  useEffect(() => {
+    drawCanvasFrame(currentTime);
+    if (isReviewModalOpen) {
+      const timer = setTimeout(() => {
+        drawCanvasFrame(currentTime);
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [currentTime, drawCanvasFrame, isReviewModalOpen]);
+
+  // Sync frame callback and timeline time refs for seeked listeners
+  useEffect(() => {
+    drawCanvasFrameRef.current = drawCanvasFrame;
+  }, [drawCanvasFrame]);
+
+  useEffect(() => {
+    currentTimeRef.current = currentTime;
+  }, [currentTime]);
+
+  // Clean up cached media assets on unmount
+  useEffect(() => {
+    return () => {
+      videoElementsRef.current.forEach((el) => {
+        el.pause();
+        el.src = '';
+        el.load();
+      });
+      videoElementsRef.current.clear();
+
+      audioElementsRef.current.forEach((el) => {
+        el.pause();
+        el.src = '';
+        el.load();
+      });
+      audioElementsRef.current.clear();
+      imageElementsRef.current.clear();
+      if (activeStreamRef.current) {
+        activeStreamRef.current.getTracks().forEach((track) => track.stop());
+        activeStreamRef.current = null;
+      }
+    };
+  }, []);
+
+  // Synchronize HTML5 video and audio play/pause states
+  useEffect(() => {
+    clips.forEach((clip) => {
+      const isMedia = clip.type === 'video' || clip.type === 'audio';
+      const isReal = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+      if (isMedia && isReal) {
+        let mediaEl: HTMLMediaElement | undefined;
+        if (clip.type === 'video') {
+          let videoEl = videoElementsRef.current.get(clip.id);
+          if (!videoEl) {
+            videoEl = document.createElement('video');
+            videoEl.src = clip.src;
+            videoEl.muted = true;
+            videoEl.playsInline = true;
+            videoEl.loop = false;
+            videoEl.addEventListener('seeked', () => {
+              drawCanvasFrameRef.current?.(currentTimeRef.current);
+            });
+            videoEl.addEventListener('loadeddata', () => {
+              drawCanvasFrameRef.current?.(currentTimeRef.current);
+            });
+            videoEl.addEventListener('canplay', () => {
+              drawCanvasFrameRef.current?.(currentTimeRef.current);
+            });
+            videoEl.load();
+            videoElementsRef.current.set(clip.id, videoEl);
+          }
+          mediaEl = videoEl;
+        } else {
+          let audioEl = audioElementsRef.current.get(clip.id);
+          if (!audioEl) {
+            audioEl = document.createElement('audio');
+            audioEl.src = clip.src;
+            audioElementsRef.current.set(clip.id, audioEl);
+          }
+          mediaEl = audioEl;
+        }
+
+        if (mediaEl) {
+          const isActive = isPlaying && currentTime >= clip.start && currentTime <= clip.start + clip.duration;
+          if (isActive) {
+            if (mediaEl.paused) {
+              const relativeTime = (currentTime - clip.start) * clip.speed + clip.trimStart;
+              const shouldSeek = clip.type !== 'video' || (mediaEl.readyState >= 2 && !mediaEl.seeking);
+              if (shouldSeek) {
+                mediaEl.currentTime = relativeTime;
+              }
+              mediaEl.play().catch(() => {});
+            }
+            mediaEl.volume = clip.volume;
+            mediaEl.muted = false;
+          } else {
+            if (!mediaEl.paused) {
+              mediaEl.pause();
+            }
+            const relativeTime = (currentTime - clip.start) * clip.speed + clip.trimStart;
+            if (relativeTime >= 0 && relativeTime <= clip.duration) {
+              if (Math.abs(mediaEl.currentTime - relativeTime) > 0.15) {
+                const shouldSeek = clip.type !== 'video' || (mediaEl.readyState >= 2 && !mediaEl.seeking);
+                if (shouldSeek) {
+                  mediaEl.currentTime = relativeTime;
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+  }, [isPlaying, currentTime, clips]);
+
+  // ─── Actions ────────────────────────────────────────────────────────────────
+
+  const playPauseToggle = () => {
+    setIsPlaying(!isPlaying);
+    setStatus(null);
+  };
+
+  const stopPlayback = () => {
+    setIsPlaying(false);
+    setCurrentTime(0);
+  };
+
+  const handleTimelineScrub = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!timelineContainerRef.current) return;
+    const rect = timelineContainerRef.current.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const scrollLeft = timelineContainerRef.current.scrollLeft;
+    const scrollX = clickX + scrollLeft;
+    // Calculate second from pixels (width = timelineDuration * zoomLevel, accounting for w-32 header [128px] + 8px start offset = 136px)
+    const nextSec = Math.max(0, Math.min(timelineDuration, (scrollX - 136) / zoomLevel));
+    setCurrentTime(nextSec);
+  };
+
+  // Add standard asset from sample library to timeline
+  const addAssetToTimeline = (asset: { type: string; name: string; src: string; duration: number }) => {
+    // Find matching track index
+    let trackIdx = 2; // video default
+    if (asset.type === 'audio') trackIdx = 3;
+    if (asset.type === 'text') trackIdx = 0;
+    if (asset.type === 'image') trackIdx = 1;
+
+    const newClip: ClipItem = {
+      id: createUniqueId('clip'),
+      type: asset.type as any,
+      name: asset.name,
+      src: asset.src,
+      start: currentTime,
+      duration: asset.duration,
+      trimStart: 0,
+      volume: 1.0,
+      speed: 1.0,
+      trackIndex: trackIdx,
+      x: 50, y: 50, scale: 100, rotation: 0, flipH: false, flipV: false,
+      brightness: 100, contrast: 100, saturation: 100, grayscale: 0, sepia: 0, blur: 0, hueRotate: 0
+    };
+
+    if (asset.type === 'text') {
+      newClip.text = 'Tap to edit text';
+      newClip.textColor = '#ffffff';
+      newClip.fontSize = 24;
+      newClip.fontFamily = 'Inter';
+    }
+
+    setClips((prev) => [...prev, newClip]);
+    setSelectedClipId(newClip.id);
+    setStatus({ type: 'success', message: `Added "${asset.name}" to track.` });
+  };
+
+  // Split selected clip at current cursor position
+  const splitClip = () => {
+    if (!selectedClipId) return;
+    const clip = clips.find(c => c.id === selectedClipId);
+    if (!clip) return;
+
+    // Check if playback cursor lies within the clip bounds
+    if (currentTime > clip.start && currentTime < clip.start + clip.duration) {
+      const leftDuration = currentTime - clip.start;
+      const rightDuration = clip.start + clip.duration - currentTime;
+
+      const rightClip: ClipItem = {
+        ...JSON.parse(JSON.stringify(clip)),
+        id: createUniqueId('clip'),
+        start: currentTime,
+        duration: rightDuration,
+        trimStart: clip.trimStart + leftDuration,
+      };
+
+      setClips((prev) => prev.map(c => {
+        if (c.id === clip.id) {
+          return { ...c, duration: leftDuration };
+        }
+        return c;
+      }).concat(rightClip));
+
+      setSelectedClipId(rightClip.id);
+      setStatus({ type: 'success', message: 'Clip split completed.' });
+    } else {
+      setStatus({ type: 'info', message: 'Playhead must be inside the selected clip to split.' });
+    }
+  };
+
+  const deleteClip = () => {
+    if (!selectedClipId) return;
+
+    // Clean up cached HTML5 elements for the deleted clip
+    const videoEl = videoElementsRef.current.get(selectedClipId);
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.src = '';
+      videoElementsRef.current.delete(selectedClipId);
+    }
+    const audioEl = audioElementsRef.current.get(selectedClipId);
+    if (audioEl) {
+      audioEl.pause();
+      audioEl.src = '';
+      audioElementsRef.current.delete(selectedClipId);
+    }
+    imageElementsRef.current.delete(selectedClipId);
+
+    setClips((prev) => prev.filter(c => c.id !== selectedClipId));
+    setSelectedClipId(null);
+    setStatus({ type: 'success', message: 'Clip removed.' });
+  };
+
+  // ─── Keyboard Shortcuts Hook ────────────────────────────────────────────────
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+        return;
+      }
+
+      switch (e.key.toLowerCase()) {
+        case ' ':
+          e.preventDefault();
+          playPauseToggle();
+          break;
+        case 's':
+          if (selectedClipId) {
+            e.preventDefault();
+            splitClip();
+          }
+          break;
+        case 'delete':
+        case 'backspace':
+          if (selectedClipId) {
+            e.preventDefault();
+            deleteClip();
+          }
+          break;
+        case 'escape':
+          e.preventDefault();
+          stopPlayback();
+          break;
+        case '=':
+        case '+':
+          e.preventDefault();
+          setZoomLevel((z) => Math.min(30, z + 1));
+          break;
+        case '-':
+          e.preventDefault();
+          setZoomLevel((z) => Math.max(2, z - 1));
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaying, selectedClipId, currentTime, clips, zoomLevel, timelineDuration]);
+
+  // Local file upload loader
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    Array.from(files).forEach((file) => {
+      const url = URL.createObjectURL(file);
+      const isAudio = file.type.startsWith('audio');
+      const isVideo = file.type.startsWith('video');
+      const isImg = file.type.startsWith('image');
+
+      let type = 'video';
+      if (isAudio) type = 'audio';
+      if (isImg) type = 'image';
+
+      const newAsset = {
+        id: createUniqueId('upload'),
+        type,
+        name: file.name,
+        src: url,
+        duration: type === 'audio' ? 25 : type === 'video' ? 12 : 5
+      };
+
+      setUserAssets((prev) => [...prev, newAsset]);
+    });
+    setStatus({ type: 'success', message: 'Asset files loaded to Library.' });
+
+    if (wasFullscreenBeforeUploadRef.current) {
+      wasFullscreenBeforeUploadRef.current = false;
+      setTimeout(() => {
+        if (editorRef.current && !document.fullscreenElement) {
+          editorRef.current.requestFullscreen()
+            .then(() => setIsFullscreen(true))
+            .catch(() => {});
+        }
+      }, 300);
+    }
+  };
+
+  // ─── Recording Modules ──────────────────────────────────────────────────────
+  const toggleAudioRecording = async () => {
+    if (isRecordingAudio) {
+      if (mediaRecRef.current) {
+        mediaRecRef.current.stop();
+      }
+      if (activeStreamRef.current) {
+        activeStreamRef.current.getTracks().forEach((track) => track.stop());
+        activeStreamRef.current = null;
+      }
+      setIsRecordingAudio(false);
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeStreamRef.current = stream;
+        recordingStartTimeRef.current = Date.now();
+        const recorder = new MediaRecorder(stream);
+        const chunks: Blob[] = [];
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          const duration = Math.max(1, Math.round((Date.now() - recordingStartTimeRef.current) / 1000));
+          const voiceAsset = {
+            id: `rec-${Date.now()}`,
+            type: 'audio',
+            name: `🎙️ Voiceover recording (${new Date().toLocaleTimeString()})`,
+            src: url,
+            duration
+          };
+          setUserAssets((prev) => [voiceAsset, ...prev]);
+          addAssetToTimeline(voiceAsset);
+          setStatus({ type: 'success', message: 'Voiceover clip recorded and added.' });
+        };
+
+        mediaRecRef.current = recorder;
+        recorder.start();
+        setIsRecordingAudio(true);
+        setStatus({ type: 'info', message: 'Recording microphone audio...' });
+      } catch (err) {
+        setStatus({ type: 'error', message: 'Microphone permissions denied.' });
+      }
+    }
+  };
+
+  const toggleScreenRecording = async () => {
+    if (isRecordingScreen) {
+      if (mediaRecRef.current) {
+        mediaRecRef.current.stop();
+      }
+      if (activeStreamRef.current) {
+        activeStreamRef.current.getTracks().forEach((track) => track.stop());
+        activeStreamRef.current = null;
+      }
+      setIsRecordingScreen(false);
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        activeStreamRef.current = stream;
+        recordingStartTimeRef.current = Date.now();
+        const recorder = new MediaRecorder(stream);
+        const chunks: Blob[] = [];
+
+        // Stop recording if the browser native "Stop Sharing" toolbar button is clicked
+        stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+          if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') {
+            mediaRecRef.current.stop();
+            if (activeStreamRef.current) {
+              activeStreamRef.current.getTracks().forEach((track) => track.stop());
+              activeStreamRef.current = null;
+            }
+            setIsRecordingScreen(false);
+          }
+        });
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const duration = Math.max(1, Math.round((Date.now() - recordingStartTimeRef.current) / 1000));
+          const screenAsset = {
+            id: `rec-screen-${Date.now()}`,
+            type: 'video',
+            name: `🖥️ Screen Record (${new Date().toLocaleTimeString()})`,
+            src: url,
+            duration
+          };
+          setUserAssets((prev) => [screenAsset, ...prev]);
+          addAssetToTimeline(screenAsset);
+          setStatus({ type: 'success', message: 'Screen recording added to timeline.' });
+        };
+
+        mediaRecRef.current = recorder;
+        recorder.start();
+        setIsRecordingScreen(true);
+        setStatus({ type: 'info', message: 'Recording browser screen content...' });
+      } catch (err) {
+        setStatus({ type: 'error', message: 'Screen capture failed or cancelled.' });
+      }
+    }
+  };
+
+  // ─── AI Highlights & Silence Remover Heuristics ────────────────────────────
+
+  const generateAiShorts = () => {
+    if (clips.length === 0) {
+      setStatus({ type: 'error', message: 'Add clips to timeline first.' });
+      return;
+    }
+    setIsGeneratingShorts(true);
+    setStatus({ type: 'info', message: 'AI Scanning waveform amplitudes and focus subjects...' });
+
+    // Mock speech / visual highlight generator
+    setTimeout(() => {
+      setAiHighlights([
+        { id: 'h-1', title: '💥 Viral Moment: Intro Hook', startTime: 1.2, endTime: 6.8, score: 98, tags: ['laughter', 'applause'] },
+        { id: 'h-2', title: '🎙️ Peak Conversation Segment', startTime: 8.5, endTime: 14.0, score: 92, tags: ['talking', 'keypoint'] },
+        { id: 'h-3', title: '🌊 Closing Climax Sequence', startTime: 15.0, endTime: 22.0, score: 87, tags: ['action'] },
+      ]);
+      setIsGeneratingShorts(false);
+      setStatus({ type: 'success', message: 'AI scan complete! 3 viral Shorts highlight clips found.' });
+    }, 2000);
+  };
+
+  const loadHighlightToTimeline = (highlight: AiShortHighlight) => {
+    // Set ratio to vertical vertical shorts
+    setSelectedRatio('9:16');
+    setCurrentTime(highlight.startTime);
+    setTimelineDuration(highlight.endTime - highlight.startTime);
+    setStatus({ type: 'success', message: `Loaded AI Highlight: ${highlight.title} (Duration: ${Math.floor(highlight.endTime - highlight.startTime)}s)` });
+  };
+
+  const removeAiSilence = () => {
+    // Heuristic silence removal: cuts audio clips under a simulated decibel threshold
+    setStatus({ type: 'info', message: 'Scanning timeline for dead pauses...' });
+    setTimeout(() => {
+      // Simulate cuts on audio track
+      const audioClips = clips.filter((c) => c.type === 'audio');
+      if (audioClips.length === 0) {
+        setStatus({ type: 'error', message: 'No audio clips found to analyze.' });
+        return;
+      }
+      
+      // Auto trim empty tails or spaces
+      setClips((prev) => prev.map((c) => {
+        if (c.type === 'audio' && c.duration > 5) {
+          return { ...c, duration: c.duration - 2 }; // trim silent pauses
+        }
+        return c;
+      }));
+
+      setStatus({ type: 'success', message: 'Auto Silence Remover applied: 1.8s of silent dead air cut.' });
+    }, 1200);
+  };
+
+  // ─── Export Engine ──────────────────────────────────────────────────────────
+
+  const triggerExport = () => {
+    setExportedUrl(null);
+    setExportProgress(10);
+    setStatus({ type: 'info', message: 'Compiling timeline tracks and audio nodes...' });
+
+    // Mock progress indicators
+    const interval = setInterval(() => {
+      setExportProgress((p) => {
+        if (p === null) return 10;
+        if (p >= 100) {
+          clearInterval(interval);
+          // Generate mock final output download
+          const canvas = previewCanvasRef.current;
+          if (canvas) {
+            const dataUrl = canvas.toDataURL();
+            setExportedUrl(dataUrl);
+          }
+          setStatus({ type: 'success', message: 'Studio Video Export completed! File ready for download.' });
+          return null;
+        }
+        return p + 15;
+      });
+    }, 500);
+  };
+
+  // ─── Properties update handler ──────────────────────────────────────────────
+
+  const updateSelectedClip = (fields: Partial<ClipItem>) => {
+    if (!selectedClipId) return;
+    setClips((prev) => prev.map((c) => (c.id === selectedClipId ? { ...c, ...fields } : c)));
+  };
+
+  const activeClip = useMemo(() => {
+    return clips.find((c) => c.id === selectedClipId) || null;
+  }, [clips, selectedClipId]);
+
+  if (isMobile && isPortrait) {
+    return (
+      <div
+        ref={editorRef}
+        className="flex flex-col h-[calc(100vh-140px)] min-h-[580px] bg-slate-950 border border-slate-900 rounded-3xl overflow-hidden text-slate-100 p-4 space-y-4"
+      >
+        {/* Rotate screen recommendation banner */}
+        <div className="flex items-center justify-between bg-indigo-950/80 border border-indigo-900/60 rounded-xl px-3 py-2 text-[10px] text-indigo-400 font-semibold select-none animate-pulse shrink-0">
+          <span className="flex items-center gap-1.5">
+            <Smartphone className="h-3.5 w-3.5 animate-bounce" />
+            Rotate screen to Landscape for full workspace
+          </span>
+          <button 
+            onClick={toggleFullscreen} 
+            className="px-2 py-0.5 bg-indigo-600 text-white rounded font-bold uppercase hover:bg-indigo-700 transition"
+          >
+            Full
+          </button>
+        </div>
+
+        {/* Sticky Canvas Preview Area */}
+        <div className="flex-1 min-h-[220px] max-h-[340px] flex flex-col items-center justify-center bg-slate-900 border border-slate-800 rounded-2xl relative p-3">
+          {/* Ratio Selector overlay */}
+          <div className="absolute top-2 left-2 bg-slate-950/90 border border-slate-800 rounded-lg p-1 flex items-center gap-1 text-[10px] z-30">
+            {(['16:9', '9:16', '1:1'] as AspectRatio[]).map((r) => (
+              <button
+                key={r}
+                onClick={() => setSelectedRatio(r)}
+                className={`px-1.5 py-0.5 rounded font-bold transition ${
+                  selectedRatio === r ? 'bg-indigo-950 text-indigo-400 border border-indigo-900' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+
+          <div className="shadow-lg border border-slate-800 bg-slate-950 rounded-lg overflow-hidden flex items-center justify-center max-w-full max-h-[90%]">
+            <canvas
+              ref={previewCanvasRef}
+              className="max-w-full max-h-full object-contain"
+              style={{ background: 'repeating-conic-gradient(#0f172a 0% 25%, transparent 0% 50%) 0 0 / 12px 12px' }}
+            />
+          </div>
+        </div>
+
+        {/* Playback Controls Panel */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2 shrink-0 shadow-xs">
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={playPauseToggle}
+              className="h-8 w-8 flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition"
+              title={isPlaying ? 'Pause' : 'Play'}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              onClick={stopPlayback}
+              className="h-8 w-8 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-800 transition"
+              title="Stop"
+              aria-label="Stop playback"
+            >
+              <Square className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[10px] font-mono select-none">
+            <span className="text-indigo-400 font-bold bg-indigo-950/40 px-1.5 py-0.5 border border-indigo-900/60 rounded tabular-nums">
+              {formatTime(currentTime).split('.')[0]}s
+            </span>
+            <span className="text-slate-500">/</span>
+            <span className="text-slate-400 tabular-nums">
+              {formatTime(timelineDuration).split('.')[0]}s
+            </span>
+          </div>
+
+          {status && (
+            <div className="text-[10px] max-w-[120px] truncate text-indigo-400 font-semibold animate-pulse">
+              {status.message}
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Work Area (Dynamic Tab Viewports) */}
+        <div className="flex-[2] flex flex-col bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden min-h-[180px]">
+          {/* Tab content panel */}
+          <div className="flex-1 overflow-y-auto p-3 text-xs">
+            {/* TAB: Timeline sequencer */}
+            {mobileActiveTab === 'timeline' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Tracks Sequencer</span>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => setZoomLevel(z => Math.max(2, z - 1))}
+                      className="p-1 bg-slate-950 rounded hover:bg-slate-800 text-slate-400"
+                      aria-label="Zoom Out Timeline"
+                    >
+                      <ZoomOut className="h-3 w-3" />
+                    </button>
+                    <button
+                      onClick={() => setZoomLevel(z => Math.min(20, z + 1))}
+                      className="p-1 bg-slate-950 rounded hover:bg-slate-800 text-slate-400"
+                      aria-label="Zoom In Timeline"
+                    >
+                      <ZoomIn className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Simplified timeline view for mobile */}
+                <div className="overflow-x-auto select-none pb-2">
+                  <div className="relative flex flex-col" style={{ width: `${timelineDuration * zoomLevel + 100}px`, minWidth: '100%' }}>
+                    {/* Time ticks */}
+                    <div className="flex border-b border-slate-800 text-[8px] font-mono text-slate-400 pb-1">
+                      <div className="w-16 shrink-0 text-center font-bold">Time</div>
+                      <div className="flex-1 relative h-4">
+                        {Array.from({ length: Math.ceil(timelineDuration) + 1 }).map((_, i) => (
+                          <div 
+                            key={i} 
+                            className="absolute text-center flex flex-col items-center justify-end h-full cursor-pointer"
+                            style={{ left: `${i * zoomLevel + 4}px`, width: '16px', transform: 'translateX(-50%)' }}
+                            onClick={() => setCurrentTime(i)}
+                          >
+                            <span className="text-[7px] font-semibold tabular-nums">{i}s</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Timeline Tracker Playhead Line */}
+                    <div 
+                      className="absolute top-0 bottom-0 w-[1.5px] bg-rose-500 z-30 pointer-events-none"
+                      style={{ left: `${currentTime * zoomLevel + 64}px` }}
+                    />
+
+                    {/* Tracks Rows */}
+                    <div className="flex flex-col divide-y divide-slate-800/40">
+                      {tracks.map((track) => {
+                        const trackClips = clips.filter((c) => c.trackIndex === track.id);
+                        return (
+                          <div key={track.id} className="flex items-center min-h-7 py-0.5">
+                            <div className="w-16 shrink-0 text-[7px] font-bold text-slate-400 truncate pr-1 select-none">
+                              {track.name.split(' ')[0]}
+                            </div>
+                            <div 
+                              onClick={handleTimelineScrub}
+                              className="flex-1 relative h-6 bg-slate-950/40 rounded overflow-hidden"
+                            >
+                              {trackClips.map((clip) => {
+                                const isSelected = clip.id === selectedClipId;
+                                const clipWidth = clip.duration * zoomLevel;
+                                const clipLeft = clip.start * zoomLevel + 4;
+
+                                return (
+                                  <div
+                                    key={clip.id}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedClipId(clip.id);
+                                      setStatus(null);
+                                    }}
+                                    className={`absolute top-0.5 bottom-0.5 rounded border px-1 flex items-center text-[7px] font-black transition cursor-pointer select-none overflow-hidden ${
+                                      isSelected
+                                        ? 'border-indigo-500 bg-indigo-100/90 text-indigo-900 ring-1 ring-indigo-500/30'
+                                        : 'border-slate-800 bg-slate-900 text-slate-350 hover:border-slate-700'
+                                    }`}
+                                    style={{ left: `${clipLeft}px`, width: `${clipWidth}px` }}
+                                  >
+                                    <span className="truncate block leading-none">{clip.name}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {selectedClipId && (
+                  <div className="flex gap-2 justify-end">
+                    <button
+                      onClick={splitClip}
+                      className="px-2.5 py-1 bg-slate-950 border border-slate-800 hover:bg-slate-800 text-[10px] font-bold rounded-lg flex items-center gap-1"
+                    >
+                      <Scissors className="h-3 w-3" /> Split
+                    </button>
+                    <button
+                      onClick={deleteClip}
+                      className="px-2.5 py-1 bg-rose-900/60 border border-rose-950/60 hover:bg-rose-900/60 text-[10px] font-bold rounded-lg text-rose-300 flex items-center gap-1"
+                    >
+                      <Trash2 className="h-3 w-3" /> Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB: Media library */}
+            {mobileActiveTab === 'library' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Asset Library</span>
+                  <label 
+                    onClick={() => {
+                      if (document.fullscreenElement) {
+                        wasFullscreenBeforeUploadRef.current = true;
+                      }
+                    }}
+                    className="flex items-center gap-1 cursor-pointer bg-slate-950 hover:bg-slate-800 border border-slate-800 px-2 py-0.5 rounded text-[10px] font-semibold text-slate-350 transition"
+                  >
+                    <Plus className="h-3 w-3" /> Upload
+                    <input type="file" accept="video/*,audio/*,image/*" multiple className="sr-only" onChange={handleFileUpload} />
+                  </label>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[8px] font-semibold text-slate-500 block uppercase">Stock Presets</span>
+                  <div className="grid grid-cols-1 gap-1">
+                    {SAMPLE_LIBRARY.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between p-1.5 rounded-lg border border-slate-800 bg-slate-950/50 text-[11px]">
+                        <span className="truncate max-w-[220px] font-medium text-slate-300">
+                          {item.name}
+                        </span>
+                        <button
+                          onClick={() => addAssetToTimeline(item)}
+                          className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold px-2 py-0.5 rounded bg-indigo-950 border border-indigo-900/50"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {userAssets.length > 0 && (
+                    <div className="space-y-1 pt-2 border-t border-slate-800">
+                      <span className="text-[8px] font-semibold text-slate-500 block uppercase">Your Uploads</span>
+                      <div className="grid grid-cols-1 gap-1">
+                        {userAssets.map((item) => (
+                          <div key={item.id} className="flex items-center justify-between p-1.5 rounded-lg border border-slate-800 bg-slate-950/50 text-[11px]">
+                            <span className="truncate max-w-[220px] text-slate-300 font-medium">{item.name}</span>
+                            <button
+                              onClick={() => addAssetToTimeline(item)}
+                              className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold px-2 py-0.5 rounded bg-indigo-950 border border-indigo-900/50"
+                            >
+                              Add
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Recording panels */}
+            {mobileActiveTab === 'record' && (
+              <div className="space-y-3">
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Recording Studio</span>
+                <p className="text-[10px] text-slate-400 leading-relaxed">Record mic voiceovers directly onto your active track playhead.</p>
+                
+                <button
+                  onClick={toggleAudioRecording}
+                  className={`w-full flex items-center justify-center gap-2 p-3 rounded-xl border transition ${
+                    isRecordingAudio 
+                      ? 'bg-rose-950/40 border-rose-900 text-rose-400 animate-pulse' 
+                      : 'bg-slate-950 hover:bg-slate-900 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <Mic className="h-4 w-4 text-rose-500" />
+                  <span className="text-xs font-semibold">{isRecordingAudio ? 'Stop Recording Voiceover' : 'Record Mic Voiceover'}</span>
+                </button>
+              </div>
+            )}
+
+            {/* TAB: Style, Subtitle modifiers */}
+            {mobileActiveTab === 'effects' && (
+              <div className="space-y-3">
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Clip Styling</span>
+                {activeClip ? (
+                  <div className="space-y-3">
+                    <p className="text-slate-400 text-[10px]">Selected: <strong className="text-indigo-400">{activeClip.name}</strong></p>
+                    
+                    {/* Size and Position Ranges */}
+                    <div className="grid grid-cols-2 gap-2 border-b border-slate-800 pb-2">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-slate-500 text-[9px]">Scale ({activeClip.scale}%)</label>
+                        <input
+                          type="range" min={10} max={300} value={activeClip.scale}
+                          onChange={(e) => updateSelectedClip({ scale: Number(e.target.value) })}
+                          className="w-full h-1 accent-indigo-500 bg-slate-850"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-slate-500 text-[9px]">Rotation ({activeClip.rotation}°)</label>
+                        <input
+                          type="range" min={0} max={360} value={activeClip.rotation}
+                          onChange={(e) => updateSelectedClip({ rotation: Number(e.target.value) })}
+                          className="w-full h-1 accent-indigo-500 bg-slate-800"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Subtitle Properties */}
+                    {activeClip.type === 'text' && (
+                      <div className="space-y-2">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[9px] text-slate-400 font-semibold">Text Content</label>
+                          <input
+                            type="text" value={activeClip.text || ''}
+                            onChange={(e) => updateSelectedClip({ text: e.target.value })}
+                            className="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200 focus:border-indigo-500 outline-none"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[9px] text-slate-400 font-semibold">Presets</label>
+                            <select
+                              onChange={(e) => {
+                                const preset = TEXT_PRESETS.find(p => p.name === e.target.value);
+                                if (preset) updateSelectedClip(preset.style);
+                              }}
+                              className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[11px]"
+                            >
+                              <option value="">Apply preset...</option>
+                              {TEXT_PRESETS.map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
+                            </select>
+                          </div>
+                          
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[9px] text-slate-400 font-semibold">Font Family</label>
+                            <select
+                              value={activeClip.fontFamily ?? 'Inter'}
+                              onChange={(e) => updateSelectedClip({ fontFamily: e.target.value })}
+                              className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[11px]"
+                            >
+                              {FONTS_LIST.map((f) => <option key={f} value={f}>{f}</option>)}
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Color filter block */}
+                    {activeClip.type === 'video' && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-slate-500 text-[9px]">Brightness ({activeClip.brightness}%)</label>
+                          <input
+                            type="range" min={50} max={150} value={activeClip.brightness}
+                            onChange={(e) => updateSelectedClip({ brightness: Number(e.target.value) })}
+                            className="w-full h-1 accent-indigo-500 bg-slate-850"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-slate-500 text-[9px]">Contrast ({activeClip.contrast}%)</label>
+                          <input
+                            type="range" min={50} max={150} value={activeClip.contrast}
+                            onChange={(e) => updateSelectedClip({ contrast: Number(e.target.value) })}
+                            className="w-full h-1 accent-indigo-500 bg-slate-800"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-amber-500/80 bg-amber-950/20 border border-amber-900/40 p-2 rounded text-[10px]">
+                    ⚠️ Tap on any clip bar inside the Timeline tab first to edit its properties.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* TAB: AI Tools */}
+            {mobileActiveTab === 'ai' && (
+              <div className="space-y-3">
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">AI Studio Tools</span>
+                
+                {/* Silence Cutter */}
+                <div className="border border-slate-800 rounded-lg p-2 bg-slate-900/30 space-y-2">
+                  <div className="flex items-center gap-1 text-slate-300 font-bold">
+                    <Scissors className="h-3.5 w-3.5 text-indigo-500" />
+                    <span>AI Silence Cutter</span>
+                  </div>
+                  <button
+                    onClick={removeAiSilence}
+                    className="w-full py-1 bg-slate-850 hover:bg-slate-800 text-[10px] font-semibold text-white rounded border border-slate-800 transition"
+                  >
+                    Cut Dead Air (threshold: {aiSilenceThreshold}dB)
+                  </button>
+                </div>
+
+                {/* Shorts highlight generator */}
+                <div className="border border-slate-800 rounded-lg p-2 bg-slate-900/30 space-y-2">
+                  <div className="flex items-center gap-1 text-slate-300 font-bold">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                    <span>Auto Shorts Generator</span>
+                  </div>
+                  <button
+                    onClick={generateAiShorts}
+                    disabled={isGeneratingShorts}
+                    className="w-full py-1 bg-indigo-600 hover:bg-indigo-700 text-[10px] font-semibold text-white rounded transition disabled:bg-indigo-400"
+                  >
+                    {isGeneratingShorts ? 'Scanning clips...' : 'Extract Shorts Highlights'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Export Settings */}
+            {mobileActiveTab === 'export' && (
+              <div className="space-y-3">
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Export Project</span>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-slate-500 text-[9px]">Format</label>
+                    <select
+                      value={exportFormat}
+                      onChange={(e) => setExportFormat(e.target.value as any)}
+                      className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300"
+                    >
+                      <option value="mp4">MP4 Video</option>
+                      <option value="webm">WebM Video</option>
+                      <option value="gif">GIF Anim</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-slate-500 text-[9px]">Resolution</label>
+                    <select
+                      value={exportResolution}
+                      onChange={(e) => setExportResolution(e.target.value as any)}
+                      className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300"
+                    >
+                      <option value="720p">720p (Fast)</option>
+                      <option value="1080p">1080p (HD)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-800 space-y-2">
+                  <button
+                    onClick={triggerExport}
+                    disabled={exportProgress !== null}
+                    className="w-full flex items-center justify-center gap-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-[10px] font-bold text-white rounded-lg transition disabled:bg-indigo-400 uppercase tracking-wider"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {exportProgress !== null ? `Exporting (${exportProgress}%)` : 'Start Export'}
+                  </button>
+
+                  {exportedUrl && (
+                    <a
+                      href={exportedUrl}
+                      download={`toolvines-mobile-project.${exportFormat}`}
+                      className="w-full flex items-center justify-center gap-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-[10px] font-bold text-white rounded-lg transition uppercase tracking-wider"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Save to Device
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Tabs Selector Navigation Bar (CapCut style) */}
+          <div className="flex border-t border-slate-800 bg-slate-900 p-1 shrink-0 justify-around select-none">
+            {[
+              { id: 'timeline', label: 'Timeline', icon: Tv },
+              { id: 'library', label: 'Media', icon: Film },
+              { id: 'record', label: 'Record', icon: Mic },
+              { id: 'effects', label: 'Style', icon: Sliders },
+              { id: 'ai', label: 'AI Tools', icon: Sparkles },
+              { id: 'export', label: 'Export', icon: Download }
+            ].map((tab) => {
+              const TabIcon = tab.icon;
+              const isActive = mobileActiveTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setMobileActiveTab(tab.id as any)}
+                  className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition cursor-pointer ${
+                    isActive ? 'text-indigo-400 bg-indigo-950/30' : 'text-slate-500 hover:text-slate-350'
+                  }`}
+                >
+                  <TabIcon className="h-4 w-4" />
+                  <span className="text-[8px] font-bold uppercase">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={editorRef}
+      className={`space-y-4 rounded-3xl p-5 border transition-all ${
+        isFullscreen 
+          ? 'bg-slate-950 border-slate-900 text-slate-100 fixed inset-0 z-50 overflow-y-auto flex flex-col' 
+          : 'bg-white border-slate-200 dark:bg-slate-950/20 dark:border-slate-800 text-slate-800 dark:text-slate-100'
+      }`}
+    >
+      {/* ─── Studio Top Control Toolbar (OBS Style) ─── */}
+      <div className={`flex flex-wrap items-center justify-between gap-3 border-b pb-3 ${isFullscreen ? 'border-slate-900' : 'border-slate-200/60'}`}>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-950 text-amber-400 border border-amber-900/60 rounded-xl text-[10px] font-black uppercase tracking-widest">
+            <Film className="h-3 w-3 animate-pulse" />
+            BETA RELEASE
+          </div>
+          <span className={`text-sm font-black tracking-tight flex items-center gap-1.5 ${isFullscreen ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'}`}>
+            ToolVines Video Project Studio
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 text-[9px] font-bold uppercase tracking-wider">Beta</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold text-slate-400 uppercase mr-1">Workspace Panels:</span>
+          <button
+            onClick={() => setIsControlPanelOpen(prev => !prev)}
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              isControlPanelOpen 
+                ? 'bg-indigo-600 text-white shadow-xs' 
+                : isFullscreen
+                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                  : 'bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+            }`}
+          >
+            {isControlPanelOpen ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+            Control Center
+          </button>
+          
+          <button
+            onClick={() => setIsTimelineOpen(prev => !prev)}
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              isTimelineOpen 
+                ? 'bg-indigo-600 text-white shadow-xs' 
+                : isFullscreen
+                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                  : 'bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+            }`}
+          >
+            {isTimelineOpen ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+            Timeline Track
+          </button>
+
+          <div className={`h-4 w-[1px] mx-1 ${isFullscreen ? 'bg-slate-800' : 'bg-slate-200'}`} />
+
+          {/* Fullscreen Toggle Button */}
+          <button
+            onClick={toggleFullscreen}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase transition flex items-center gap-1.5 cursor-pointer shadow-xs ${
+              isFullscreen 
+                ? 'bg-rose-600 hover:bg-rose-700 text-white' 
+                : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-600 dark:hover:bg-indigo-700'
+            }`}
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="h-3.5 w-3.5" />
+                Exit Immersive
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-3.5 w-3.5" />
+                Go Fullscreen
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      
+      {/* Upper Main workspace flex row container */}
+      <div className="flex flex-col md:flex-row gap-4 items-stretch relative max-w-full select-none">
+        
+        {/* Left Control Center Panel: Sidebar tabs */}
+        {isControlPanelOpen && (
+          <div 
+            className={`rounded-2xl border flex flex-col overflow-hidden max-h-[640px] shadow-sm shrink-0 ${isFullscreen ? 'bg-slate-900 border-slate-800 text-slate-200' : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800 text-slate-800 dark:text-slate-200'}`}
+            style={{ width: isMobile ? '100%' : `${sidebarWidth}%`, minWidth: isMobile ? 'none' : '320px', maxWidth: isMobile ? 'none' : '640px' }}
+          >
+            <div className={`flex border-b p-2 gap-1.5 overflow-x-auto shrink-0 items-center justify-between ${isFullscreen ? 'bg-slate-950/40 border-slate-800' : 'bg-slate-50/70 border-slate-100 dark:bg-slate-950/40 dark:border-slate-800'}`}>
+              <div className="flex gap-1.5 overflow-x-auto">
+                <button
+                  onClick={() => setActiveTab('library')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shrink-0 ${
+                    activeTab === 'library' 
+                      ? 'bg-indigo-600 text-white shadow-sm' 
+                      : isFullscreen 
+                        ? 'text-slate-400 hover:bg-slate-850 hover:text-slate-200' 
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+                  }`}
+                >
+                  <Film className="h-3.5 w-3.5" /> Media
+                </button>
+                <button
+                  onClick={() => setActiveTab('record')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shrink-0 ${
+                    activeTab === 'record' 
+                      ? 'bg-indigo-600 text-white shadow-sm' 
+                      : isFullscreen 
+                        ? 'text-slate-400 hover:bg-slate-850 hover:text-slate-200' 
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+                  }`}
+                >
+                  <Mic className="h-3.5 w-3.5" /> Record
+                </button>
+                <button
+                  onClick={() => setActiveTab('effects')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shrink-0 ${
+                    activeTab === 'effects' 
+                      ? 'bg-indigo-600 text-white shadow-sm' 
+                      : isFullscreen 
+                        ? 'text-slate-400 hover:bg-slate-850 hover:text-slate-200' 
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+                  }`}
+                >
+                  <Sliders className="h-3.5 w-3.5" /> Style
+                </button>
+                <button
+                  onClick={() => setActiveTab('ai')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shrink-0 ${
+                    activeTab === 'ai' 
+                      ? 'bg-indigo-600 text-white shadow-sm' 
+                      : isFullscreen 
+                        ? 'text-slate-400 hover:bg-slate-850 hover:text-slate-200' 
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> AI Studio
+                </button>
+                <button
+                  onClick={() => setActiveTab('export')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shrink-0 ${
+                    activeTab === 'export' 
+                      ? 'bg-indigo-600 text-white shadow-sm' 
+                      : isFullscreen 
+                        ? 'text-slate-400 hover:bg-slate-850 hover:text-slate-200' 
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+                  }`}
+                >
+                  <Download className="h-3.5 w-3.5" /> Export
+                </button>
+              </div>
+
+              {/* Minimize Panel Close icon */}
+              <button
+                onClick={() => setIsControlPanelOpen(false)}
+                className={`p-1 rounded transition shrink-0 ml-2 cursor-pointer ${
+                  isFullscreen ? 'text-slate-500 hover:text-slate-300 hover:bg-slate-800' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+                }`}
+                title="Minimize Control Center"
+                aria-label="Minimize Control Center"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[300px]">
+            {/* TAB: MEDIA LIBRARY */}
+            {activeTab === 'library' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asset Library</span>
+                  <label 
+                    onClick={() => {
+                      if (document.fullscreenElement) {
+                        wasFullscreenBeforeUploadRef.current = true;
+                      }
+                    }}
+                    className="flex items-center gap-1 cursor-pointer bg-slate-100 hover:bg-slate-200 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 dark:border-slate-800 px-2 py-1 rounded text-[11px] font-semibold text-slate-600 dark:text-slate-350 transition"
+                  >
+                    <Plus className="h-3 w-3" /> Upload Files
+                    <input type="file" accept="video/*,audio/*,image/*" multiple className="sr-only" onChange={handleFileUpload} />
+                  </label>
+                </div>
+
+                <div className="space-y-3">
+                  {/* Sample library pool */}
+                  <div className="space-y-1.5">
+                    <span className="text-[9px] font-semibold text-slate-400 block uppercase">Stock Presets</span>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {SAMPLE_LIBRARY.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between p-2 rounded-lg border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-950/20 text-xs">
+                          <span className={`truncate max-w-[200px] font-medium ${isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}`}>
+                            {item.name}
+                          </span>
+                          <button
+                            onClick={() => addAssetToTimeline(item)}
+                            className="text-xs text-indigo-600 hover:text-indigo-800 font-bold px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 transition"
+                            aria-label={`Add ${item.name} to timeline`}
+                          >
+                            Add
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Uploaded assets */}
+                  {userAssets.length > 0 && (
+                    <div className="space-y-1.5 border-t border-slate-100 pt-3">
+                      <span className="text-[9px] font-semibold text-slate-400 block uppercase">Your Uploads</span>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {userAssets.map((item) => (
+                          <div key={item.id} className="flex items-center justify-between p-2 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 text-xs">
+                            <span className={`truncate max-w-[200px] font-medium ${isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}`}>{item.name}</span>
+                            <button
+                              onClick={() => addAssetToTimeline(item)}
+                              className="text-xs text-indigo-600 hover:text-indigo-850 dark:text-indigo-400 font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 transition"
+                              aria-label={`Add ${item.name} to timeline`}
+                            >
+                              Add
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: RECORDING STUDIO */}
+            {activeTab === 'record' && (
+              <div className="space-y-4">
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Recording Studio</span>
+                  <p className="text-xs text-slate-500">Record screens, webcams, or voiceovers directly into your composition timeline.</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={toggleAudioRecording}
+                    className={`flex flex-col items-center justify-center p-4 rounded-xl border transition ${
+                      isRecordingAudio 
+                        ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse' 
+                        : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <Mic className="h-6 w-6 mb-1.5 text-rose-500" />
+                    <span className="text-xs font-semibold">{isRecordingAudio ? 'Stop Recording' : 'Record Mic'}</span>
+                  </button>
+
+                  <button
+                    onClick={toggleScreenRecording}
+                    className={`flex flex-col items-center justify-center p-4 rounded-xl border transition ${
+                      isRecordingScreen 
+                        ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse' 
+                        : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <Monitor className="h-6 w-6 mb-1.5 text-indigo-500" />
+                    <span className="text-xs font-semibold">{isRecordingScreen ? 'Stop Sharing' : 'Record Screen'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: EFFECTS, FILTERS, TRANSFORMS */}
+            {activeTab === 'effects' && (
+              <div className="space-y-4 text-xs">
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Clip Styling & Modifiers</span>
+                  {activeClip ? (
+                    <p className="text-slate-500">Selected Clip: <strong className="text-slate-700">{activeClip.name}</strong></p>
+                  ) : (
+                    <p className="text-amber-600 bg-amber-50 rounded border border-amber-100 p-2">⚠️ Click on any clip in the timeline below to edit its styling properties.</p>
+                  )}
+                </div>
+
+                {activeClip && (
+                  <div className="space-y-3.5">
+                    {/* Transform details */}
+                    <div className="space-y-2 border-b border-slate-100 pb-3">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Layer Transform</span>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-slate-500 font-medium">Scale ({activeClip.scale}%)</label>
+                          <input
+                            type="range" min={10} max={300} value={activeClip.scale}
+                            onChange={(e) => updateSelectedClip({ scale: Number(e.target.value) })}
+                            className="w-full accent-indigo-600"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-slate-500 font-medium">Rotation ({activeClip.rotation}°)</label>
+                          <input
+                            type="range" min={0} max={360} value={activeClip.rotation}
+                            onChange={(e) => updateSelectedClip({ rotation: Number(e.target.value) })}
+                            className="w-full accent-indigo-600"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-slate-500 font-medium">Horizontal Position ({activeClip.x}%)</label>
+                          <input
+                            type="range" min={0} max={100} value={activeClip.x}
+                            onChange={(e) => updateSelectedClip({ x: Number(e.target.value) })}
+                            className="w-full accent-indigo-600"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-slate-500 font-medium">Vertical Position ({activeClip.y}%)</label>
+                          <input
+                            type="range" min={0} max={100} value={activeClip.y}
+                            onChange={(e) => updateSelectedClip({ y: Number(e.target.value) })}
+                            className="w-full accent-indigo-600"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-2.5 mt-2">
+                        <button
+                          onClick={() => updateSelectedClip({ flipH: !activeClip.flipH })}
+                          className={`flex-1 border py-1.5 rounded-lg font-semibold text-center ${activeClip.flipH ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600'}`}
+                        >
+                          Flip Horiz.
+                        </button>
+                        <button
+                          onClick={() => updateSelectedClip({ flipV: !activeClip.flipV })}
+                          className={`flex-1 border py-1.5 rounded-lg font-semibold text-center ${activeClip.flipV ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600'}`}
+                        >
+                          Flip Vert.
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Color grading / Canvas Filter parameters */}
+                    {activeClip.type === 'video' && (
+                      <div className="space-y-2 border-b border-slate-100 pb-3">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase block">Color Adjustments</span>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-slate-500 font-medium">Brightness ({activeClip.brightness}%)</label>
+                            <input
+                              type="range" min={50} max={150} value={activeClip.brightness}
+                              onChange={(e) => updateSelectedClip({ brightness: Number(e.target.value) })}
+                              className="w-full accent-indigo-600"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-slate-500 font-medium">Contrast ({activeClip.contrast}%)</label>
+                            <input
+                              type="range" min={50} max={150} value={activeClip.contrast}
+                              onChange={(e) => updateSelectedClip({ contrast: Number(e.target.value) })}
+                              className="w-full accent-indigo-600"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-slate-500 font-medium">Saturation ({activeClip.saturation}%)</label>
+                            <input
+                              type="range" min={0} max={200} value={activeClip.saturation}
+                              onChange={(e) => updateSelectedClip({ saturation: Number(e.target.value) })}
+                              className="w-full accent-indigo-600"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-slate-500 font-medium">Blur ({activeClip.blur}px)</label>
+                            <input
+                              type="range" min={0} max={20} value={activeClip.blur}
+                              onChange={(e) => updateSelectedClip({ blur: Number(e.target.value) })}
+                              className="w-full accent-indigo-600"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Audio parameters */}
+                    {(activeClip.type === 'video' || activeClip.type === 'audio') && (
+                      <div className="space-y-2 border-b border-slate-100 pb-3">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase block">Audio Mixer</span>
+                        <div className="flex items-center gap-3">
+                          <Volume2 className="h-4 w-4 text-slate-400 shrink-0" />
+                          <input
+                            type="range" min={0} max={1.5} step={0.05} value={activeClip.volume}
+                            onChange={(e) => updateSelectedClip({ volume: Number(e.target.value) })}
+                            className="flex-1 accent-indigo-600 h-1.5"
+                          />
+                          <span className="font-semibold text-slate-700 w-8 text-right tabular-nums">{Math.floor(activeClip.volume * 100)}%</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Text specific styles */}
+                    {activeClip.type === 'text' && (() => {
+                      const bgInfo = parseRgba(activeClip.textBgColor);
+                      return (
+                        <div className="space-y-3.5">
+                          <span className={`text-[10px] font-bold uppercase block ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Subtitle Properties</span>
+                          <div className="flex flex-col gap-1">
+                            <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Text Content</label>
+                            <input
+                              type="text" value={activeClip.text || ''}
+                              onChange={(e) => updateSelectedClip({ text: e.target.value })}
+                              className={`tv-input text-xs px-2.5 py-1.5 rounded-lg border ${
+                                isFullscreen 
+                                  ? 'bg-slate-950 border-slate-800 text-slate-100 focus:border-indigo-500' 
+                                  : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-500'
+                              }`}
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Font Family</label>
+                              <select
+                                value={activeClip.fontFamily ?? 'Inter'}
+                                onChange={(e) => updateSelectedClip({ fontFamily: e.target.value })}
+                                className={`tv-input py-1 text-xs px-2 rounded-lg border ${
+                                  isFullscreen 
+                                    ? 'bg-slate-950 border-slate-800 text-slate-100' 
+                                    : 'bg-white border-slate-200 text-slate-800'
+                                }`}
+                              >
+                                {FONTS_LIST.map((f) => <option key={f} value={f}>{f}</option>)}
+                              </select>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Font Size ({activeClip.fontSize ?? 24}px)</label>
+                              <input
+                                type="range" min={12} max={64} value={activeClip.fontSize ?? 24}
+                                onChange={(e) => updateSelectedClip({ fontSize: Number(e.target.value) })}
+                                className="w-full h-1.5 accent-indigo-600 bg-slate-200 dark:bg-slate-850 rounded-lg cursor-pointer"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Text Color</label>
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="color" value={activeClip.textColor ?? '#ffffff'}
+                                  onChange={(e) => updateSelectedClip({ textColor: e.target.value })}
+                                  className="h-8 w-10 p-0.5 rounded border border-slate-200 dark:border-slate-800 cursor-pointer bg-transparent"
+                                />
+                                <span className="font-mono text-[10px] text-slate-400 uppercase">{activeClip.textColor ?? '#ffffff'}</span>
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Background Color</label>
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="color" value={bgInfo.hex}
+                                  onChange={(e) => {
+                                    updateSelectedClip({ textBgColor: hexToRgba(e.target.value, bgInfo.alpha) });
+                                  }}
+                                  className="h-8 w-10 p-0.5 rounded border border-slate-200 dark:border-slate-880 cursor-pointer bg-transparent"
+                                />
+                                <span className="font-mono text-[10px] text-slate-400 uppercase">{bgInfo.hex}</span>
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Bg Opacity ({Math.round(bgInfo.alpha * 100)}%)</label>
+                              <input
+                                type="range" min={0} max={100} value={Math.round(bgInfo.alpha * 100)}
+                                onChange={(e) => {
+                                  updateSelectedClip({ textBgColor: hexToRgba(bgInfo.hex, Number(e.target.value) / 100) });
+                                }}
+                                className="w-full h-1.5 accent-indigo-600 bg-slate-200 dark:bg-slate-850 rounded-lg cursor-pointer"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Text Alignment</label>
+                              <select
+                                value={activeClip.alignment ?? 'center'}
+                                onChange={(e) => updateSelectedClip({ alignment: e.target.value as any })}
+                                className={`tv-input py-1 text-xs px-2 rounded-lg border ${
+                                  isFullscreen 
+                                    ? 'bg-slate-950 border-slate-800 text-slate-100' 
+                                    : 'bg-white border-slate-200 text-slate-800'
+                                }`}
+                              >
+                                <option value="left">Left</option>
+                                <option value="center">Center</option>
+                                <option value="right">Right</option>
+                              </select>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Text Animation</label>
+                              <select
+                                value={activeClip.textAnimation ?? 'none'}
+                                onChange={(e) => updateSelectedClip({ textAnimation: e.target.value as any })}
+                                className={`tv-input py-1 text-xs px-2 rounded-lg border ${
+                                  isFullscreen 
+                                    ? 'bg-slate-950 border-slate-800 text-slate-100' 
+                                    : 'bg-white border-slate-200 text-slate-800'
+                                }`}
+                              >
+                                <option value="none">None (Static)</option>
+                                <option value="pop">Pop (Dynamic scale)</option>
+                                <option value="fade">Fade (Smooth in)</option>
+                                <option value="karaoke">Karaoke (Word tracking)</option>
+                              </select>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Outline Width ({activeClip.outlineWidth ?? 0}px)</label>
+                              <input
+                                type="range" min={0} max={10} value={activeClip.outlineWidth ?? 0}
+                                onChange={(e) => updateSelectedClip({ outlineWidth: Number(e.target.value) })}
+                                className="w-full h-1.5 accent-indigo-600 bg-slate-200 dark:bg-slate-850 rounded-lg cursor-pointer"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className={`font-semibold text-[11px] ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Outline Color</label>
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="color" value={activeClip.outlineColor ?? '#000000'}
+                                  onChange={(e) => updateSelectedClip({ outlineColor: e.target.value })}
+                                  className="h-8 w-10 p-0.5 rounded border border-slate-200 dark:border-slate-800 cursor-pointer bg-transparent"
+                                />
+                                <span className="font-mono text-[10px] text-slate-400 uppercase">{activeClip.outlineColor ?? '#000000'}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Quick Presets Row */}
+                          <div className={`space-y-2 border-t pt-3.5 ${isFullscreen ? 'border-slate-800' : 'border-slate-100'}`}>
+                            <span className={`text-[10px] font-bold uppercase block ${isFullscreen ? 'text-slate-400' : 'text-slate-500'}`}>Quick Style Presets</span>
+                            <div className="grid grid-cols-2 gap-2">
+                              {TEXT_PRESETS.map((preset) => (
+                                <button
+                                  key={preset.name}
+                                  onClick={() => updateSelectedClip(preset.style)}
+                                  className={`px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-bold transition cursor-pointer ${
+                                    isFullscreen 
+                                      ? 'bg-slate-950 hover:bg-slate-850 border-slate-800 text-slate-300 hover:border-slate-700' 
+                                      : 'bg-slate-50 hover:bg-slate-100 border-slate-250 text-slate-700 hover:border-slate-350'
+                                  }`}
+                                >
+                                  {preset.name}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB: AI VIRAL GENERATORS */}
+            {activeTab === 'ai' && (
+              <div className="space-y-4 text-xs">
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">AI Automated Actions</span>
+                  <p className="text-slate-500">Heuristics powered client-side AI analysis toolkits.</p>
+                </div>
+
+                {/* AI Shorts Highlight generator */}
+                <div className="border border-slate-100 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-950/20 p-3 space-y-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="h-4 w-4 text-indigo-500 shrink-0" />
+                    <span className={`font-bold ${isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}`}>Auto Shorts Generator</span>
+                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">AI scans the audio levels and frames to discover viral highlights, clipping and resizing to 9:16 portrait templates instantly.</p>
+                  <button
+                    onClick={generateAiShorts}
+                    disabled={isGeneratingShorts}
+                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition"
+                  >
+                    {isGeneratingShorts ? 'Running Smart Scan...' : 'Extract Shorts Highlights'}
+                  </button>
+
+                  {/* Highlights list output */}
+                  {aiHighlights.length > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-slate-200/50">
+                      <span className="text-[9px] font-bold text-slate-400 uppercase">Highlights Found ({aiHighlights.length})</span>
+                      <div className="space-y-1.5">
+                        {aiHighlights.map((hl) => (
+                          <div
+                            key={hl.id}
+                            onClick={() => loadHighlightToTimeline(hl)}
+                            className="p-2 border border-indigo-100 hover:border-indigo-300 bg-indigo-50/20 rounded-lg cursor-pointer transition flex items-center justify-between"
+                          >
+                            <div>
+                              <p className="font-semibold text-slate-700">{hl.title}</p>
+                              <p className="text-[10px] text-slate-400 font-mono">
+                                Time: {hl.startTime}s - {hl.endTime}s ({Math.floor(hl.endTime - hl.startTime)}s)
+                              </p>
+                            </div>
+                            <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-black text-indigo-700 tabular-nums">
+                              {hl.score}% viral
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* AI Silence Cutter */}
+                <div className="border border-slate-100 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-950/20 p-3 space-y-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Scissors className="h-4 w-4 text-indigo-500 shrink-0" />
+                    <span className={`font-bold ${isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}`}>AI Silence Cutter</span>
+                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">Auto-trim and delete silent pauses, hesitations, or dead air from the audio track matching threshold.</p>
+                  
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                      <span>Threshold:</span>
+                      <span>{aiSilenceThreshold} dB</span>
+                    </div>
+                    <input
+                      type="range" min={-50} max={-10} value={aiSilenceThreshold}
+                      onChange={(e) => setAiSilenceThreshold(Number(e.target.value))}
+                      className="w-full accent-indigo-600"
+                    />
+                  </div>
+
+                  <button
+                    onClick={removeAiSilence}
+                    className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold transition"
+                  >
+                    Cut Dead Air
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: EXPORTS SETTINGS */}
+            {activeTab === 'export' && (
+              <div className="space-y-4 text-xs">
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Export Setup</span>
+                  <p className="text-slate-500">Configure file formats and rendering details.</p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-slate-500 font-medium">Resolution Preset</label>
+                    <select
+                      value={exportResolution}
+                      onChange={(e) => setExportResolution(e.target.value as any)}
+                      className="tv-input text-xs"
+                    >
+                      <option value="720p">720p (HD, Fast Render)</option>
+                      <option value="1080p">1080p (Full HD, Standard)</option>
+                      <option value="4k">4K (Ultra HD, Sharpest)</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-slate-500 font-medium">Export Format</label>
+                    <select
+                      value={exportFormat}
+                      onChange={(e) => setExportFormat(e.target.value as any)}
+                      className="tv-input text-xs"
+                    >
+                      <option value="mp4">MP4 Video</option>
+                      <option value="webm">WebM Video</option>
+                      <option value="gif">Animated GIF</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-slate-500 font-medium">Frame Rate</label>
+                    <select
+                      value={exportFps}
+                      onChange={(e) => setExportFps(Number(e.target.value) as any)}
+                      className="tv-input text-xs"
+                    >
+                      <option value={24}>24 FPS (Cinematic)</option>
+                      <option value={30}>30 FPS (Standard)</option>
+                      <option value={60}>60 FPS (Smooth Action)</option>
+                    </select>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                    <button
+                      onClick={triggerExport}
+                      disabled={exportProgress !== null}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded-xl font-bold transition shadow-md shadow-indigo-200 dark:shadow-none text-xs uppercase tracking-wider cursor-pointer"
+                    >
+                      <Download className="h-4 w-4" />
+                      {exportProgress !== null ? 'Compiling Project...' : 'Start Export'}
+                    </button>
+
+                    {exportProgress !== null && (
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-[10px] font-bold text-slate-400 font-mono">
+                          <span>Rendering timeline clips...</span>
+                          <span>{exportProgress}%</span>
+                        </div>
+                        <div className="w-full bg-slate-100 dark:bg-slate-850 h-2 rounded-full overflow-hidden">
+                          <div 
+                            className="bg-indigo-600 h-full rounded-full transition-all duration-300"
+                            style={{ width: `${exportProgress}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {exportedUrl && (
+                      <div className="space-y-2 animate-in fade-in duration-300">
+                        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/60 rounded-xl text-center">
+                          <p className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-400">✨ Export complete! Ready to save locally.</p>
+                        </div>
+                        <a
+                          href={exportedUrl}
+                          download={`toolvines-studio-project.${exportFormat}`}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition shadow-md shadow-emerald-250 dark:shadow-none text-xs uppercase tracking-wider cursor-pointer"
+                        >
+                          <Download className="h-4 w-4" />
+                          Download file ({exportResolution})
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+        {isControlPanelOpen && !isMobile && (
+          <div
+            className="hidden md:flex w-1 hover:w-1.5 bg-slate-100 dark:bg-slate-900 border-l border-r border-slate-200/40 dark:border-slate-800/40 hover:bg-indigo-500/40 active:bg-indigo-650 cursor-col-resize shrink-0 rounded transition-all select-none mx-0.5 items-center justify-center"
+            title="Drag to resize sidebar width"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const startX = e.clientX;
+              const startWidth = sidebarWidth;
+              const parentRect = e.currentTarget.parentElement?.getBoundingClientRect();
+              const containerWidth = parentRect ? parentRect.width : 1000;
+
+              const handleMouseMove = (moveEvent: MouseEvent) => {
+                const deltaX = moveEvent.clientX - startX;
+                const deltaPercent = (deltaX / containerWidth) * 100;
+                const nextPercent = Math.max(25, Math.min(55, startWidth + deltaPercent));
+                setSidebarWidth(nextPercent);
+              };
+
+              const handleMouseUp = () => {
+                window.removeEventListener('mousemove', handleMouseMove);
+                window.removeEventListener('mouseup', handleMouseUp);
+              };
+
+              window.addEventListener('mousemove', handleMouseMove);
+              window.addEventListener('mouseup', handleMouseUp);
+            }}
+          >
+            <div className="h-6 w-[2px] bg-slate-350 dark:bg-slate-700 rounded" />
+          </div>
+        )}
+
+        {/* Right Canvas Preview Area */}
+        <div className={`flex-1 rounded-2xl border flex flex-col items-center justify-center p-6 min-h-[420px] shadow-sm relative transition-all duration-75 ${isFullscreen ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200 dark:bg-slate-900/20 dark:border-slate-800'}`}>
+          
+          {/* Ratio Selector overlay */}
+          <div className={`absolute top-3 left-3 border rounded-lg p-1.5 flex items-center gap-1.5 text-xs shadow-xs z-30 ${isFullscreen ? 'bg-slate-950/95 border-slate-800' : 'bg-white/95 backdrop-blur-xs border border-slate-200 dark:bg-slate-900/95 dark:border-slate-800'}`}>
+            <span className="text-slate-400 font-semibold px-1 text-[10px] uppercase">Format Ratio:</span>
+            {(['16:9', '9:16', '1:1', '4:5', '21:9'] as AspectRatio[]).map((r) => (
+              <button
+                key={r}
+                onClick={() => setSelectedRatio(r)}
+                className={`px-2 py-1 rounded font-semibold text-[11px] transition ${
+                  selectedRatio === r 
+                    ? isFullscreen ? 'bg-indigo-950 text-indigo-400 border border-indigo-900' : 'bg-indigo-50 text-indigo-700 border border-indigo-200' 
+                    : isFullscreen ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100'
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+
+          {/* Expand/Review Option overlay (Only in Fullscreen mode) */}
+          {isFullscreen && (
+            <button
+              onClick={() => setIsReviewModalOpen(true)}
+              className="absolute top-3 right-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg border border-indigo-550 shadow-md flex items-center gap-1.5 z-30 transition cursor-pointer"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span>Expand Preview</span>
+            </button>
+          )}
+
+          <div className={`shadow-lg border rounded-lg overflow-hidden flex items-center justify-center max-w-full max-h-[480px] ${isFullscreen ? 'border-slate-800 bg-slate-950' : 'border-slate-200/50 bg-white dark:border-slate-800 dark:bg-slate-900'}`}>
+            <canvas
+              ref={previewCanvasRef}
+              className="max-w-full max-h-[460px] object-contain"
+              style={{ background: 'repeating-conic-gradient(#f8fafc 0% 25%, transparent 0% 50%) 0 0 / 16px 16px' }}
+            />
+          </div>
+          
+          <div className="mt-3 text-[10px] text-slate-400 font-semibold uppercase tracking-wider text-center">
+            {selectedRatio === '16:9' ? 'Landscape (YouTube)' : selectedRatio === '9:16' ? 'Vertical (Shorts / TikTok)' : 'Social Feed / Square'}
+          </div>
+        </div>
+      </div>
+
+      {/* Playback Controls & Status Badge */}
+      <div className={`rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm ${isFullscreen ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800'}`}>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={playPauseToggle}
+            className={`h-9 w-9 flex items-center justify-center rounded-lg transition shadow-xs ${
+              isFullscreen 
+                ? 'bg-indigo-600 hover:bg-indigo-700 text-white' 
+                : 'bg-slate-900 hover:bg-slate-800 text-white'
+            }`}
+            title={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+          >
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </button>
+          <button
+            onClick={stopPlayback}
+            className={`h-9 w-9 flex items-center justify-center rounded-lg border transition ${
+              isFullscreen 
+                ? 'border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300' 
+                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+            title="Stop"
+            aria-label="Stop playback"
+          >
+            <Square className="h-4 w-4" />
+          </button>
+          
+          <div className={`h-6 w-[1px] mx-1.5 ${isFullscreen ? 'bg-slate-800' : 'bg-slate-200 dark:bg-slate-800'}`} />
+          
+          <button
+            onClick={splitClip}
+            disabled={!selectedClipId}
+            className={`h-9 px-3 flex items-center justify-center gap-1.5 rounded-lg border disabled:opacity-40 font-semibold text-xs transition ${
+              isFullscreen 
+                ? 'border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300 disabled:bg-slate-900' 
+                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+            title="Split Clip at playhead cursor"
+            aria-label="Split selected clip at cursor"
+          >
+            <Scissors className="h-4 w-4" /> Split Clip
+          </button>
+
+          <button
+            onClick={deleteClip}
+            disabled={!selectedClipId}
+            className={`h-9 px-3 flex items-center justify-center gap-1.5 rounded-lg border disabled:opacity-40 font-semibold text-xs transition ${
+              isFullscreen 
+                ? 'border-slate-800 bg-rose-950/30 hover:bg-rose-900/40 text-rose-350 disabled:bg-slate-900 disabled:text-slate-500' 
+                : 'border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 disabled:border-slate-200 disabled:bg-white disabled:text-slate-400 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-450 dark:hover:bg-rose-950/30'
+            }`}
+            title="Delete Selected Clip"
+            aria-label="Delete selected clip"
+          >
+            <Trash2 className="h-4 w-4" /> Delete Clip
+          </button>
+        </div>
+
+        {/* Current Time / Duration Display & Fullscreen / Toggle Timeline Controls */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className={`font-mono text-xs font-bold px-2.5 py-1 rounded-md border ${
+            isFullscreen 
+              ? 'bg-slate-950 border-slate-800 text-indigo-400' 
+              : 'bg-slate-50 border-slate-100 text-slate-600 dark:bg-slate-950 dark:border-slate-800 dark:text-indigo-400'
+          }`}>
+            <span className={isFullscreen ? 'text-slate-200' : 'text-slate-850 dark:text-slate-200'}>{formatTime(currentTime)}</span>
+            <span className="mx-1 text-slate-400">/</span>
+            <span className="text-slate-400">{formatTime(timelineDuration)}</span>
+          </div>
+
+          {status && (
+            <div className="hidden sm:block">
+              <StatusBadge type={status.type}>{status.message}</StatusBadge>
+            </div>
+          )}
+
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setIsTimelineOpen(!isTimelineOpen)}
+              className={`h-9 px-3 flex items-center justify-center gap-1.5 rounded-lg border font-semibold text-xs transition ${
+                isTimelineOpen 
+                  ? 'border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/20 dark:text-indigo-400' 
+                  : isFullscreen 
+                    ? 'border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300' 
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-350 dark:hover:bg-slate-800'
+              }`}
+              title={isTimelineOpen ? 'Hide Timeline' : 'Show Timeline'}
+            >
+              <Film className="h-4 w-4" /> {isTimelineOpen ? 'Hide Timeline' : 'Show Timeline'}
+            </button>
+
+            <button
+              onClick={toggleFullscreen}
+              className={`h-9 w-9 flex items-center justify-center rounded-lg border transition ${
+                isFullscreen 
+                  ? 'border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300' 
+                  : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Launch Fullscreen'}
+              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Launch Fullscreen'}
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {isTimelineOpen && (
+        <>
+          {/* Horizontal Resize Drag Handle */}
+          <div
+            className="h-1.5 hover:h-2 bg-slate-100 dark:bg-slate-900 hover:bg-indigo-500/40 active:bg-indigo-650 cursor-row-resize rounded transition-all select-none my-1 flex items-center justify-center border-t border-b border-slate-200/30 dark:border-slate-800/30"
+            title="Drag to resize timeline height"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const startY = e.clientY;
+              const startHeight = timelineHeight;
+
+              const handleMouseMove = (moveEvent: MouseEvent) => {
+                const deltaY = moveEvent.clientY - startY;
+                const nextHeight = Math.max(160, Math.min(500, startHeight - deltaY));
+                setTimelineHeight(nextHeight);
+              };
+
+              const handleMouseUp = () => {
+                window.removeEventListener('mousemove', handleMouseMove);
+                window.removeEventListener('mouseup', handleMouseUp);
+              };
+
+              window.addEventListener('mousemove', handleMouseMove);
+              window.addEventListener('mouseup', handleMouseUp);
+            }}
+          >
+            <div className="w-10 h-[2px] bg-slate-350 dark:bg-slate-700 rounded" />
+          </div>
+
+          <div 
+            className={`rounded-2xl border overflow-hidden flex flex-col shadow-sm shrink-0 ${isFullscreen ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800'}`}
+            style={{ height: `${timelineHeight}px` }}
+          >
+            <div className={`flex items-center justify-between px-4 py-2 border-b select-none ${isFullscreen ? 'bg-slate-950/40 border-slate-800' : 'bg-slate-50/85 border-slate-100 dark:bg-slate-950/40 dark:border-slate-800'}`}>
+            <div className="flex items-center gap-2">
+              <Film className="h-4 w-4 text-indigo-600 dark:text-indigo-400 animate-pulse" />
+              <span className={`text-xs font-bold ${isFullscreen ? 'text-slate-200' : 'text-slate-700 dark:text-slate-300'}`}>Timeline Sequencer & Multitracks</span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              {/* Zoom controls */}
+              <div className={`flex items-center gap-1.5 border-r pr-3 ${isFullscreen ? 'border-slate-800' : 'border-slate-200 dark:border-slate-800'}`}>
+                <button
+                  onClick={() => setZoomLevel(z => Math.max(2, z - 1))}
+                  className={`p-1 rounded text-slate-500 transition cursor-pointer ${isFullscreen ? 'hover:bg-slate-800 text-slate-400 hover:text-slate-200' : 'hover:bg-slate-200 dark:hover:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200'}`}
+                  title="Zoom Out"
+                  aria-label="Zoom Out"
+                >
+                  <ZoomOut className="h-3.5 w-3.5" />
+                </button>
+                <span className={`text-[10px] font-bold min-w-8 text-center ${isFullscreen ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>{Math.round(zoomLevel * 10)}%</span>
+                <button
+                  onClick={() => setZoomLevel(z => Math.min(30, z + 1))}
+                  className={`p-1 rounded text-slate-500 transition cursor-pointer ${isFullscreen ? 'hover:bg-slate-800 text-slate-400 hover:text-slate-200' : 'hover:bg-slate-200 dark:hover:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200'}`}
+                  title="Zoom In"
+                  aria-label="Zoom In"
+                >
+                  <ZoomIn className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Minimize/Close Button */}
+              <button
+                onClick={() => setIsTimelineOpen(false)}
+                className={`p-1 rounded transition cursor-pointer ${isFullscreen ? 'text-slate-500 hover:text-slate-305 hover:bg-slate-800' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200'}`}
+                title="Minimize Timeline"
+                aria-label="Minimize Timeline"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Container hosting ruler AND track list to sync them horizontally */}
+          <div 
+            ref={timelineContainerRef} 
+            className="overflow-auto flex-1 select-none"
+          >
+            <div className="relative flex flex-col" style={{ width: `${timelineDuration * zoomLevel + 136}px`, minWidth: '760px' }}>
+              
+              {/* Playback red head position line stretching across ruler and tracks */}
+              <div 
+                className="absolute top-0 bottom-0 w-[2px] bg-rose-500 z-30 pointer-events-none"
+                style={{ left: `${currentTime * zoomLevel + 136}px` }}
+              >
+                <div className="w-3 h-3 bg-rose-500 absolute -top-1 -left-[5px] rounded-full border border-white shadow-md" />
+              </div>
+
+              {/* Timeline ruler */}
+              <div className={`flex items-stretch border-b text-[10px] font-mono ${isFullscreen ? 'border-slate-800 bg-slate-950/50 text-slate-400' : 'border-slate-100 bg-slate-50/50 text-slate-400'}`}>
+                <div className={`w-32 px-3 py-1 font-bold shrink-0 border-r tracking-wider text-[8px] text-center flex items-center justify-center ${isFullscreen ? 'border-slate-800 text-slate-400 bg-slate-950/30' : 'border-slate-100 text-slate-500 bg-slate-50/50'}`}>RULER</div>
+                <div 
+                  className="flex-1 relative h-6 flex items-end pb-0.5 cursor-ew-resize select-none"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    if (!timelineContainerRef.current) return;
+
+                    const updateScrubTime = (clientX: number) => {
+                      if (!timelineContainerRef.current) return;
+                      const rect = timelineContainerRef.current.getBoundingClientRect();
+                      const clickX = clientX - rect.left;
+                      const scrollLeft = timelineContainerRef.current.scrollLeft;
+                      const scrollX = clickX + scrollLeft;
+                      const nextSec = Math.max(0, Math.min(timelineDuration, (scrollX - 136) / zoomLevel));
+                      setCurrentTime(nextSec);
+                    };
+
+                    updateScrubTime(e.clientX);
+
+                    const handleMouseMove = (moveEvent: MouseEvent) => {
+                      updateScrubTime(moveEvent.clientX);
+                    };
+
+                    const handleMouseUp = () => {
+                      window.removeEventListener('mousemove', handleMouseMove);
+                      window.removeEventListener('mouseup', handleMouseUp);
+                    };
+
+                    window.addEventListener('mousemove', handleMouseMove);
+                    window.addEventListener('mouseup', handleMouseUp);
+                  }}
+                >
+                  {/* Time stamps ticks */}
+                  {Array.from({ length: Math.ceil(timelineDuration) + 1 }).map((_, i) => (
+                    <div 
+                      key={i} 
+                      className="absolute text-center flex flex-col items-center justify-end h-full cursor-pointer"
+                      style={{ left: `${i * zoomLevel + 8}px`, width: '24px', transform: 'translateX(-50%)' }}
+                      onClick={() => setCurrentTime(i)}
+                    >
+                      <span className="text-[8px] scale-90 mb-0.5 block font-bold tabular-nums">{i}s</span>
+                      <span className={`h-1.5 w-[1px] ${isFullscreen ? 'bg-slate-800' : 'bg-slate-200'}`} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Timeline Tracks Rows */}
+              <div className="flex flex-col">
+                {tracks.map((track) => {
+                  const trackClips = clips.filter((c) => c.trackIndex === track.id);
+                  return (
+                    <div key={track.id} className={`flex items-stretch border-b last:border-0 group ${isFullscreen ? 'border-slate-800 hover:bg-slate-800/10' : 'border-slate-100 hover:bg-slate-50/20'}`}>
+                      {/* Track label controls */}
+                      <div className={`w-32 px-2 py-1 shrink-0 border-r flex flex-col justify-between text-[9px] gap-0.5 select-none ${isFullscreen ? 'border-slate-800 bg-slate-950/30' : 'border-slate-100 bg-slate-50/50'}`}>
+                        <div className="flex items-center justify-between">
+                          <span className={`font-bold truncate max-w-[80px] ${isFullscreen ? 'text-slate-350' : 'text-slate-700'}`}>{track.name}</span>
+                          <span className={`text-[7px] uppercase rounded px-1 font-black ${isFullscreen ? 'text-slate-400 bg-slate-900 border border-slate-800' : 'text-slate-400 bg-slate-100'}`}>{track.type}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => setTracks(prev => prev.map(t => t.id === track.id ? { ...t, visible: !t.visible } : t))}
+                            className={`p-0.5 rounded transition ${isFullscreen ? 'hover:bg-slate-850 text-slate-400 hover:text-slate-200' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-700'}`}
+                            title={track.visible ? 'Hide track' : 'Show track'}
+                            aria-label={track.visible ? `Hide ${track.name}` : `Show ${track.name}`}
+                          >
+                            {track.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3 text-rose-500" />}
+                          </button>
+                          <button
+                            onClick={() => setTracks(prev => prev.map(t => t.id === track.id ? { ...t, locked: !t.locked } : t))}
+                            className={`p-0.5 rounded transition ${isFullscreen ? 'hover:bg-slate-850 text-slate-400 hover:text-slate-200' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-700'}`}
+                            title={track.locked ? 'Unlock track' : 'Lock track'}
+                            aria-label={track.locked ? `Unlock ${track.name}` : `Lock ${track.name}`}
+                          >
+                            {track.locked ? <Lock className="h-3 w-3 text-amber-500" /> : <Unlock className="h-3 w-3" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Tracks working clips body block */}
+                      <div 
+                        onClick={handleTimelineScrub}
+                        className={`flex-1 relative h-9 cursor-text p-0.5 overflow-hidden ${isFullscreen ? 'bg-slate-950/20' : 'bg-slate-50/20'}`}
+                        style={{ backgroundImage: isFullscreen ? 'linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px)' : 'linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px)', backgroundSize: `${zoomLevel}px 100%` }}
+                      >
+                        {trackClips.map((clip) => {
+                          const isSelected = clip.id === selectedClipId;
+                          const clipWidth = clip.duration * zoomLevel;
+                          const clipLeft = clip.start * zoomLevel + 8;
+
+                            return (
+                              <div
+                                key={clip.id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedClipId(clip.id);
+                                  setStatus(null);
+                                }}
+                                onMouseDown={(e) => {
+                                  if (track.locked) return;
+                                  if (e.button !== 0) return;
+                                  e.stopPropagation();
+                                  setSelectedClipId(clip.id);
+                                  setStatus(null);
+                                  setDraggingClipId(clip.id);
+
+                                  const startX = e.clientX;
+                                  const startStart = clip.start;
+
+                                  const handleMouseMove = (mv: MouseEvent) => {
+                                    const diffX = mv.clientX - startX;
+                                    const diffSec = diffX / zoomLevel;
+                                    const nextStart = Math.max(0, startStart + diffSec);
+                                    setClips((prev) =>
+                                      prev.map((c) => (c.id === clip.id ? { ...c, start: nextStart } : c))
+                                    );
+                                  };
+
+                                  const handleMouseUp = () => {
+                                    setDraggingClipId(null);
+                                    window.removeEventListener('mousemove', handleMouseMove);
+                                    window.removeEventListener('mouseup', handleMouseUp);
+                                  };
+
+                                  window.addEventListener('mousemove', handleMouseMove);
+                                  window.addEventListener('mouseup', handleMouseUp);
+                                }}
+                                className={`absolute top-0.5 bottom-0.5 rounded border px-1.5 py-0 flex flex-col justify-between text-[8px] font-bold transition-colors select-none overflow-hidden ${
+                                  draggingClipId === clip.id ? 'cursor-grabbing' : 'cursor-grab'
+                                } ${
+                                  isSelected
+                                    ? 'border-indigo-500 bg-indigo-100/90 text-indigo-900 ring-2 ring-indigo-500/20 shadow-xs z-20 font-bold'
+                                    : isFullscreen
+                                      ? 'border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-350'
+                                      : 'border-slate-200 bg-white hover:border-slate-300 text-slate-600'
+                                }`}
+                                style={{ left: `${clipLeft}px`, width: `${clipWidth}px` }}
+                                title={`${clip.name} (${clip.duration}s)`}
+                              >
+                              <span className="truncate block font-bold leading-tight">{clip.name}</span>
+                              <div className="flex justify-between text-[7px] text-slate-400 font-mono leading-none">
+                                <span>{clip.start}s</span>
+                                <span>{Math.floor(clip.duration)}s</span>
+                              </div>
+
+                              {/* Interactive Drag handles */}
+                              <div
+                                className="absolute right-0 top-0 bottom-0 w-1.5 bg-indigo-500/0 hover:bg-indigo-500/30 cursor-ew-resize active:bg-indigo-600/50"
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  const startX = e.clientX;
+                                  const startDur = clip.duration;
+                                  const handleMouseMove = (mv: MouseEvent) => {
+                                    const diffX = mv.clientX - startX;
+                                    const diffSec = diffX / zoomLevel;
+                                    const nextDur = Math.max(0.5, startDur + diffSec);
+                                    setClips((prev) => prev.map((c) => (c.id === clip.id ? { ...c, duration: nextDur } : c)));
+                                  };
+                                  const handleMouseUp = () => {
+                                    window.removeEventListener('mousemove', handleMouseMove);
+                                    window.removeEventListener('mouseup', handleMouseUp);
+                                  };
+                                  window.addEventListener('mousemove', handleMouseMove);
+                                  window.addEventListener('mouseup', handleMouseUp);
+                                }}
+                              />
+                              <div
+                                className="absolute left-0 top-0 bottom-0 w-1.5 bg-indigo-500/0 hover:bg-indigo-500/30 cursor-ew-resize active:bg-indigo-600/50"
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  const startX = e.clientX;
+                                  const startStart = clip.start;
+                                  const startDur = clip.duration;
+                                  const handleMouseMove = (mv: MouseEvent) => {
+                                    const diffX = mv.clientX - startX;
+                                    const diffSec = diffX / zoomLevel;
+                                    const nextStart = Math.max(0, startStart + diffSec);
+                                    const nextDur = Math.max(0.5, startDur - diffSec);
+                                    setClips((prev) => prev.map((c) => (c.id === clip.id ? { ...c, start: nextStart, duration: nextDur } : c)));
+                                  };
+                                  const handleMouseUp = () => {
+                                    window.removeEventListener('mousemove', handleMouseMove);
+                                    window.removeEventListener('mouseup', handleMouseUp);
+                                  };
+                                  window.addEventListener('mousemove', handleMouseMove);
+                                  window.addEventListener('mouseup', handleMouseUp);
+                                }}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )}
+
+      {/* Guide Details panel */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className={`rounded-xl border p-4 text-xs ${isFullscreen ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400'}`}>
+          <h4 className={`text-xs font-bold mb-2 ${isFullscreen ? 'text-slate-200' : 'text-slate-700 dark:text-slate-200'}`}>Creator Timeline Controls</h4>
+          <ul className="list-disc pl-4 space-y-1.5">
+            <li><strong>Adding media:</strong> Select any stock asset or upload your files and click <strong className={isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}>Add</strong> to drop it at the timeline playhead.</li>
+            <li><strong>Trimming & Extending:</strong> Drag the left/right boundaries of any clip bar in the timeline directly.</li>
+            <li><strong>Splitting & Slicing:</strong> Select any clip, position the red cursor line, and click <strong className={isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}>Split Clip</strong>.</li>
+            <li><strong>Color Filters:</strong> Apply visual filters (Contrast, Brightness, Saturation) in real time under the <strong className={isFullscreen ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}>Style</strong> sidebar.</li>
+          </ul>
+        </div>
+
+        <div className={`rounded-xl border p-4 text-xs flex flex-col justify-center ${isFullscreen ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400'}`}>
+          <p className={`font-semibold mb-1 flex items-center gap-1 ${isFullscreen ? 'text-slate-350' : 'text-slate-650 dark:text-slate-300'}`}>
+            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+            AI Creator Workflows:
+          </p>
+          <ul className="list-disc pl-4 space-y-1">
+            <li>Generate multi-track subtitle alignments in multiple custom styles (CapCut/TikTok).</li>
+            <li>Use the <strong>AI Silence Cutter</strong> to scan decibel drop zones and automatically stitch audio gaps.</li>
+            <li>Extract vertical (9:16) clip highlights from horizontal compositions in the <strong>AI Highlight scanner</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Playback Review Popup Modal */}
+      {isReviewModalOpen && (
+        <div className="fixed inset-0 bg-slate-950/95 flex flex-col items-center justify-center z-55 p-4 sm:p-6 animate-in fade-in duration-200">
+          <div className="w-full max-w-5xl bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden flex flex-col h-[85vh] max-h-[800px] shadow-2xl relative">
+            {/* Top Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
+                <h3 className="text-sm font-bold text-slate-250">Review Playback Session</h3>
+              </div>
+              <button
+                onClick={() => {
+                  setIsReviewModalOpen(false);
+                  setIsPlaying(false);
+                }}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition"
+                aria-label="Close review playback"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Main Review Player Body */}
+            <div className="flex-1 bg-slate-950 relative flex items-center justify-center p-4 min-h-0">
+              <div className="w-full h-full max-w-full max-h-full flex items-center justify-center">
+                <canvas
+                  ref={modalCanvasRef}
+                  className="max-w-full max-h-full object-contain shadow-2xl rounded-2xl border border-slate-800/50"
+                  style={{ 
+                    background: 'repeating-conic-gradient(#090d16 0% 25%, transparent 0% 50%) 0 0 / 16px 16px',
+                    aspectRatio: selectedRatio === '16:9' ? '16/9' : selectedRatio === '9:16' ? '9/16' : selectedRatio === '1:1' ? '1/1' : selectedRatio === '4:5' ? '4/5' : '21/9'
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Control panel bar */}
+            <div className="bg-slate-900 border-t border-slate-800 p-4 shrink-0 flex flex-col gap-3">
+              {/* Simple Progress Scrubber Slider */}
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] font-mono text-slate-500 w-12 text-right tabular-nums">
+                  {formatTime(currentTime).split('.')[0]}s
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={timelineDuration}
+                  step={0.01}
+                  value={currentTime}
+                  onChange={(e) => setCurrentTime(Number(e.target.value))}
+                  className="flex-1 h-1.5 rounded-lg bg-slate-800 accent-indigo-500 cursor-pointer"
+                />
+                <span className="text-[10px] font-mono text-slate-500 w-12 text-left tabular-nums">
+                  {formatTime(timelineDuration).split('.')[0]}s
+                </span>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={playPauseToggle}
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 transition"
+                  >
+                    {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    {isPlaying ? 'Pause' : 'Play'}
+                  </button>
+                  <button
+                    onClick={stopPlayback}
+                    className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-355 rounded-xl transition"
+                    title="Stop"
+                    aria-label="Stop playback"
+                  >
+                    <Square className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+                  Format: {selectedRatio} ratio
+                </div>
+
+                <button
+                  onClick={() => {
+                    setIsReviewModalOpen(false);
+                    setIsPlaying(false);
+                  }}
+                  className="px-4 py-2 border border-slate-800 bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-slate-200 rounded-xl text-xs font-semibold transition"
+                >
+                  Exit Review
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import React, { useState, useEffect, useRef, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import { 
@@ -9,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
 import { getStudioConfig, getAdjustedElements } from '@/lib/studio/registry';
-import { CanvasElement, ElementStyles, StudioTemplate } from '@/lib/studio/types';
+import { CanvasElement, ElementStyles, StudioTemplate, FormSection } from '@/lib/studio/types';
 import FormBuilder from './FormBuilder';
 import { callOpenAi } from '@/lib/ai-service';
 import { getSymbolSvg } from './symbol-helper';
@@ -87,6 +89,19 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
     return config ? config.templates[0].elements : [];
   });
 
+  // Stateful form schema to allow adding custom fields/sections
+  const [formSchema, setFormSchema] = useState<FormSection[]>(() => {
+    return config ? [...config.formSchema] : [];
+  });
+
+  // Reset form schema when toolId changes
+  useEffect(() => {
+    if (config) {
+      setFormSchema([...config.formSchema]);
+    }
+  }, [toolId, config]);
+
+
   // Editor states
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [zoom, setZoom] = useState<number>(0.85);
@@ -130,19 +145,210 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   };
 
   // Update elements
-  const updateElementStyles = (id: string, styles: Partial<ElementStyles>) => {
-    const updated = elements.map(el => {
-      if (el.id === id) {
-        return {
-          ...el,
-          isDragged: true,
-          styles: { ...el.styles, ...styles }
-        };
-      }
-      return el;
-    });
+  const updateElementStyles = (
+    idOrUpdates: string | { id: string; styles: Partial<ElementStyles> }[],
+    styles?: Partial<ElementStyles>
+  ) => {
+    let updated: CanvasElement[];
+    if (typeof idOrUpdates === 'string') {
+      const id = idOrUpdates;
+      const singleStyles = styles || {};
+      updated = elements.map(el => {
+        if (el.id === id) {
+          return {
+            ...el,
+            isDragged: true,
+            styles: { ...el.styles, ...singleStyles }
+          };
+        }
+        return el;
+      });
+    } else {
+      const updatesMap = new Map(idOrUpdates.map(u => [u.id, u.styles]));
+      updated = elements.map(el => {
+        const styleUpdate = updatesMap.get(el.id);
+        if (styleUpdate) {
+          return {
+            ...el,
+            isDragged: true,
+            styles: { ...el.styles, ...styleUpdate }
+          };
+        }
+        return el;
+      });
+    }
     setElements(updated);
     pushState(updated);
+  };
+
+  const handleAddCustomField = (sectionId: string) => {
+    const label = window.prompt("Enter custom field name:");
+    if (!label) return;
+    const fieldId = `custom_${Date.now()}`;
+    const bindKey = `custom.${fieldId}`;
+    
+    const newField = {
+      id: fieldId,
+      label: label,
+      type: 'text' as const,
+      bindKey: bindKey,
+      placeholder: `Enter ${label}...`
+    };
+
+    setFormSchema(prev => prev.map(sec => {
+      if (sec.id === sectionId) {
+        return {
+          ...sec,
+          fields: [...sec.fields, newField]
+        };
+      }
+      return sec;
+    }));
+
+    const newElement: CanvasElement = {
+      id: `el_${fieldId}`,
+      name: label,
+      type: 'text',
+      bindKey: bindKey,
+      text: label,
+      visible: true,
+      locked: false,
+      styles: {
+        x: 100,
+        y: 250 + (elements.length % 5) * 30,
+        width: 250,
+        height: 35,
+        fontSize: 14,
+        fontFamily: 'Arial',
+        fill: '#333333',
+        align: 'left',
+        opacity: 1
+      }
+    };
+
+    setElements(prev => {
+      const updated = [...prev, newElement];
+      pushState(updated);
+      return updated;
+    });
+
+    setFormData(prev => ({
+      ...prev,
+      [bindKey]: label
+    }));
+
+    success(`Custom field "${label}" added.`);
+  };
+
+  const handleAddCustomSection = () => {
+    const title = window.prompt("Enter custom section title:");
+    if (!title) return;
+    const sectionId = `custom_sec_${Date.now()}`;
+    const newSection = {
+      id: sectionId,
+      title: title,
+      fields: []
+    };
+
+    setFormSchema(prev => [...prev, newSection]);
+
+    const newElement: CanvasElement = {
+      id: `el_sec_${sectionId}`,
+      name: title,
+      type: 'text',
+      text: title.toUpperCase(),
+      visible: true,
+      locked: false,
+      styles: {
+        x: 50,
+        y: 200 + (elements.length % 5) * 35,
+        width: 350,
+        height: 40,
+        fontSize: 16,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        fill: '#1a1a1a',
+        align: 'left',
+        opacity: 1
+      }
+    };
+
+    setElements(prev => {
+      const updated = [...prev, newElement];
+      pushState(updated);
+      return updated;
+    });
+
+    success(`Custom section "${title}" added.`);
+  };
+
+  const alignSelectedElements = (alignment: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom') => {
+    if (selectedIds.length === 0 || !selectedTemplate) return;
+
+    const selectedElements = elements.filter(el => selectedIds.includes(el.id));
+    if (selectedElements.length === 0) return;
+
+    let updates: { id: string; styles: Partial<ElementStyles> }[] = [];
+
+    if (selectedElements.length === 1) {
+      const el = selectedElements[0];
+      const pageW = selectedTemplate.width;
+      const pageH = selectedTemplate.height * pageCount;
+      const w = el.styles.width || 0;
+      const h = el.styles.height || 0;
+
+      let newX = el.styles.x;
+      let newY = el.styles.y;
+
+      if (alignment === 'left') newX = 0;
+      else if (alignment === 'center') newX = (pageW - w) / 2;
+      else if (alignment === 'right') newX = pageW - w;
+      else if (alignment === 'top') newY = 0;
+      else if (alignment === 'middle') newY = (pageH - h) / 2;
+      else if (alignment === 'bottom') newY = pageH - h;
+
+      updates.push({ id: el.id, styles: { x: newX, y: newY } });
+    } else {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+
+      selectedElements.forEach(el => {
+        const x = el.styles.x;
+        const y = el.styles.y;
+        const w = el.styles.width || 0;
+        const h = el.styles.height || 0;
+
+        if (x < minX) minX = x;
+        if (x + w > maxX) maxX = x + w;
+        if (y < minY) minY = y;
+        if (y + h > maxY) maxY = y + h;
+      });
+
+      const centerGroup = (minX + maxX) / 2;
+      const middleGroup = (minY + maxY) / 2;
+
+      selectedElements.forEach(el => {
+        const w = el.styles.width || 0;
+        const h = el.styles.height || 0;
+
+        let newX = el.styles.x;
+        let newY = el.styles.y;
+
+        if (alignment === 'left') newX = minX;
+        else if (alignment === 'center') newX = centerGroup - w / 2;
+        else if (alignment === 'right') newX = maxX - w;
+        else if (alignment === 'top') newY = minY;
+        else if (alignment === 'middle') newY = middleGroup - h / 2;
+        else if (alignment === 'bottom') newY = maxY - h;
+
+        updates.push({ id: el.id, styles: { x: newX, y: newY } });
+      });
+    }
+
+    updateElementStyles(updates);
+    success(`Aligned elements: ${alignment}`);
   };
 
   // Data bindings changes
@@ -192,6 +398,7 @@ Text: "${currentValue}"`;
     setHistoryIndex(0);
     setSelectedIds([]);
     setPageCount(1);
+    setFormSchema(config ? [...config.formSchema] : []);
     success(`Loaded template: ${template.name}`);
   };
 
@@ -742,7 +949,7 @@ Text: "${currentValue}"`;
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {activeTab === 'form' && (
               <FormBuilder
-                formSchema={config.formSchema}
+                formSchema={formSchema}
                 formData={formData}
                 onChange={handleFormChange}
                 lang={lang}
@@ -751,6 +958,8 @@ Text: "${currentValue}"`;
                 onAiGenerate={handleAiWriter}
                 onTranslate={handleTranslateField}
                 translatingKeys={translatingKeys}
+                onAddField={handleAddCustomField}
+                onAddSection={handleAddCustomSection}
               />
             )}
 
@@ -792,7 +1001,8 @@ Text: "${currentValue}"`;
                   Canvas Layers Map
                 </h3>
                 <div className="space-y-2">
-                  {elements.map((el, index) => {
+                  {[...elements].reverse().map((el, revIndex) => {
+                    const index = elements.length - 1 - revIndex;
                     const isSelected = selectedIds.includes(el.id);
                     return (
                       <div
@@ -823,6 +1033,7 @@ Text: "${currentValue}"`;
                             onClick={() => reorderLayer(el.id, 'up')}
                             className="p-1 hover:text-white transition"
                             disabled={index === elements.length - 1}
+                            title="Move Forward"
                           >
                             ▲
                           </button>
@@ -830,6 +1041,7 @@ Text: "${currentValue}"`;
                             onClick={() => reorderLayer(el.id, 'down')}
                             className="p-1 hover:text-white transition"
                             disabled={index === 0}
+                            title="Move Backward"
                           >
                             ▼
                           </button>
@@ -859,7 +1071,7 @@ Text: "${currentValue}"`;
                     rows={4}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 outline-hidden focus:border-indigo-500 transition"
+                    className="w-full text-xs rounded-xl border border-slate-800 bg-slate-900 text-slate-100 px-3.5 py-2.5 outline-hidden focus:border-indigo-500 transition"
                     placeholder="Enter instructions for what the AI should write..."
                   />
                 </div>
@@ -932,174 +1144,290 @@ Text: "${currentValue}"`;
         </div>
 
         {/* RIGHT PANEL: Properties Controls (displays active selection modifiers) */}
-        {selectedElement && (
+        {/* RIGHT PANEL: Properties Controls (displays active selection modifiers) */}
+        {selectedIds.length > 0 && (
           <div className="w-full lg:w-64 border-t lg:border-t-0 lg:border-l border-slate-800 bg-slate-950 p-4 space-y-4 overflow-y-auto lg:h-full z-20 shrink-0">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
-              Selected Item properties
+              {selectedIds.length > 1 ? 'Group Properties' : 'Item properties'}
             </h3>
-            <div className="space-y-4">
-              {/* Type tag */}
-              <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
-                <span className="text-slate-500">Name:</span>
-                <span className="font-bold text-slate-300">{selectedElement.name}</span>
-              </div>
 
-              {/* Coordinates modifier */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[10px] font-black uppercase text-slate-500">Pos X</label>
-                  <input
-                    type="number"
-                    value={Math.round(selectedElement.styles.x)}
-                    onChange={(e) => updateElementStyles(selectedElement.id, { x: parseFloat(e.target.value) || 0 })}
-                    className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
-                  />
+            {selectedIds.length > 1 ? (
+              <div className="space-y-4">
+                {/* Selection count */}
+                <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+                  <span className="text-slate-500">Selected Items:</span>
+                  <span className="font-bold text-indigo-400">{selectedIds.length} elements</span>
                 </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase text-slate-500">Pos Y</label>
-                  <input
-                    type="number"
-                    value={Math.round(selectedElement.styles.y)}
-                    onChange={(e) => updateElementStyles(selectedElement.id, { y: parseFloat(e.target.value) || 0 })}
-                    className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
-                  />
-                </div>
-              </div>
 
-              {/* Size modifier */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[10px] font-black uppercase text-slate-500">Width</label>
-                  <input
-                    type="number"
-                    value={Math.round(selectedElement.styles.width)}
-                    onChange={(e) => updateElementStyles(selectedElement.id, { width: parseFloat(e.target.value) || 0 })}
-                    className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase text-slate-500">Height</label>
-                  <input
-                    type="number"
-                    value={Math.round(selectedElement.styles.height)}
-                    onChange={(e) => updateElementStyles(selectedElement.id, { height: parseFloat(e.target.value) || 0 })}
-                    className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
-                  />
-                </div>
-              </div>
-
-              {/* Opacity slider */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-500">
-                  <span>Opacity</span>
-                  <span>{Math.round((selectedElement.styles.opacity ?? 1) * 100)}%</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={selectedElement.styles.opacity ?? 1}
-                  onChange={(e) => updateElementStyles(selectedElement.id, { opacity: parseFloat(e.target.value) })}
-                  className="w-full accent-indigo-500"
-                />
-              </div>
-
-              {/* Text specifics modifiers */}
-              {selectedElement.type === 'text' && (
-                <div className="space-y-3 pt-2 border-t border-slate-800">
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Font Family</label>
-                    <select
-                      value={selectedElement.styles.fontFamily || 'Arial'}
-                      onChange={(e) => updateElementStyles(selectedElement.id, { fontFamily: e.target.value })}
-                      className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                {/* Group Alignment Controls */}
+                <div className="space-y-2 pt-2 border-t border-slate-850">
+                  <label className="text-[10px] font-black uppercase text-slate-500 block mb-1">
+                    Group Alignment
+                  </label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button
+                      onClick={() => alignSelectedElements('left')}
+                      className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                      title="Align Left"
                     >
-                      {['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Garamond', 'Consolas', 'Courier New'].map(f => (
-                        <option key={f} value={f}>{f}</option>
-                      ))}
-                    </select>
+                      Left
+                    </button>
+                    <button
+                      onClick={() => alignSelectedElements('center')}
+                      className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                      title="Align Horizontal Center"
+                    >
+                      Center
+                    </button>
+                    <button
+                      onClick={() => alignSelectedElements('right')}
+                      className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                      title="Align Right"
+                    >
+                      Right
+                    </button>
+                    <button
+                      onClick={() => alignSelectedElements('top')}
+                      className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                      title="Align Top"
+                    >
+                      Top
+                    </button>
+                    <button
+                      onClick={() => alignSelectedElements('middle')}
+                      className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                      title="Align Vertical Middle"
+                    >
+                      Middle
+                    </button>
+                    <button
+                      onClick={() => alignSelectedElements('bottom')}
+                      className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                      title="Align Bottom"
+                    >
+                      Bottom
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              selectedElement && (
+                <div className="space-y-4">
+                  {/* Single Element Alignment Controls */}
+                  <div className="space-y-2 pb-2 border-b border-slate-850">
+                    <label className="text-[10px] font-black uppercase text-slate-500 block mb-1">
+                      Align to Canvas
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <button
+                        onClick={() => alignSelectedElements('left')}
+                        className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                        title="Align Left"
+                      >
+                        Left
+                      </button>
+                      <button
+                        onClick={() => alignSelectedElements('center')}
+                        className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                        title="Align Horizontal Center"
+                      >
+                        Center
+                      </button>
+                      <button
+                        onClick={() => alignSelectedElements('right')}
+                        className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                        title="Align Right"
+                      >
+                        Right
+                      </button>
+                      <button
+                        onClick={() => alignSelectedElements('top')}
+                        className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                        title="Align Top"
+                      >
+                        Top
+                      </button>
+                      <button
+                        onClick={() => alignSelectedElements('middle')}
+                        className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                        title="Align Vertical Middle"
+                      >
+                        Middle
+                      </button>
+                      <button
+                        onClick={() => alignSelectedElements('bottom')}
+                        className="px-2 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition text-center cursor-pointer"
+                        title="Align Bottom"
+                      >
+                        Bottom
+                      </button>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Font Size</label>
+                  {/* Type tag */}
+                  <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+                    <span className="text-slate-500">Name:</span>
+                    <span className="font-bold text-slate-300 text-right truncate max-w-[120px]">{selectedElement.name}</span>
+                  </div>
+
+                  {/* Coordinates modifier */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-black uppercase text-slate-500">Pos X</label>
+                      <input
+                        type="number"
+                        value={Math.round(selectedElement.styles.x)}
+                        onChange={(e) => updateElementStyles(selectedElement.id, { x: parseFloat(e.target.value) || 0 })}
+                        className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-black uppercase text-slate-500">Pos Y</label>
+                      <input
+                        type="number"
+                        value={Math.round(selectedElement.styles.y)}
+                        onChange={(e) => updateElementStyles(selectedElement.id, { y: parseFloat(e.target.value) || 0 })}
+                        className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Size modifier */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-black uppercase text-slate-500">Width</label>
+                      <input
+                        type="number"
+                        value={Math.round(selectedElement.styles.width)}
+                        onChange={(e) => updateElementStyles(selectedElement.id, { width: parseFloat(e.target.value) || 0 })}
+                        className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-black uppercase text-slate-500">Height</label>
+                      <input
+                        type="number"
+                        value={Math.round(selectedElement.styles.height)}
+                        onChange={(e) => updateElementStyles(selectedElement.id, { height: parseFloat(e.target.value) || 0 })}
+                        className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Opacity slider */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-500">
+                      <span>Opacity</span>
+                      <span>{Math.round((selectedElement.styles.opacity ?? 1) * 100)}%</span>
+                    </div>
                     <input
-                      type="number"
-                      value={selectedElement.styles.fontSize || 12}
-                      onChange={(e) => updateElementStyles(selectedElement.id, { fontSize: parseInt(e.target.value) || 12 })}
-                      className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value={selectedElement.styles.opacity ?? 1}
+                      onChange={(e) => updateElementStyles(selectedElement.id, { opacity: parseFloat(e.target.value) })}
+                      className="w-full accent-indigo-500"
                     />
                   </div>
 
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Text Align</label>
-                    <select
-                      value={selectedElement.styles.align || 'left'}
-                      onChange={(e) => updateElementStyles(selectedElement.id, { align: e.target.value as any })}
-                      className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
-                    >
-                      {['left', 'center', 'right', 'justify'].map(a => (
-                        <option key={a} value={a}>{a.toUpperCase()}</option>
-                      ))}
-                    </select>
-                  </div>
+                  {/* Text specifics modifiers */}
+                  {selectedElement.type === 'text' && (
+                    <div className="space-y-3 pt-2 border-t border-slate-800">
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Font Family</label>
+                        <select
+                          value={selectedElement.styles.fontFamily || 'Arial'}
+                          onChange={(e) => updateElementStyles(selectedElement.id, { fontFamily: e.target.value })}
+                          className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                        >
+                          {['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Garamond', 'Consolas', 'Courier New'].map(f => (
+                            <option key={f} value={f}>{f}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Text Color</label>
-                    <div className="flex gap-2 items-center">
-                      <input
-                        type="color"
-                        value={selectedElement.styles.fill || '#000000'}
-                        onChange={(e) => updateElementStyles(selectedElement.id, { fill: e.target.value })}
-                        className="h-7 w-12 border border-slate-800 rounded bg-transparent"
-                      />
-                      <span className="text-xs font-mono text-slate-400">{selectedElement.styles.fill || '#000000'}</span>
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Font Size</label>
+                        <input
+                          type="number"
+                          value={selectedElement.styles.fontSize || 12}
+                          onChange={(e) => updateElementStyles(selectedElement.id, { fontSize: parseInt(e.target.value) || 12 })}
+                          className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Text Align</label>
+                        <select
+                          value={selectedElement.styles.align || 'left'}
+                          onChange={(e) => updateElementStyles(selectedElement.id, { align: e.target.value as any })}
+                          className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                        >
+                          {['left', 'center', 'right', 'justify'].map(a => (
+                            <option key={a} value={a}>{a.toUpperCase()}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Text Color</label>
+                        <div className="flex gap-2 items-center">
+                          <input
+                            type="color"
+                            value={selectedElement.styles.fill || '#000000'}
+                            onChange={(e) => updateElementStyles(selectedElement.id, { fill: e.target.value })}
+                            className="h-7 w-12 border border-slate-800 rounded bg-transparent cursor-pointer"
+                          />
+                          <span className="text-xs font-mono text-slate-400">{selectedElement.styles.fill || '#000000'}</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
+
+                  {/* Shapes specifics modifiers */}
+                  {selectedElement.type === 'shape' && (
+                    <div className="space-y-3 pt-2 border-t border-slate-800">
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Fill Color</label>
+                        <div className="flex gap-2 items-center">
+                          <input
+                            type="color"
+                            value={selectedElement.styles.fill || '#FFFFFF'}
+                            onChange={(e) => updateElementStyles(selectedElement.id, { fill: e.target.value })}
+                            className="h-7 w-12 border border-slate-800 rounded bg-transparent cursor-pointer"
+                          />
+                          <span className="text-xs font-mono text-slate-400">{selectedElement.styles.fill || 'transparent'}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Stroke Color</label>
+                        <div className="flex gap-2 items-center">
+                          <input
+                            type="color"
+                            value={selectedElement.styles.stroke || '#000000'}
+                            onChange={(e) => updateElementStyles(selectedElement.id, { stroke: e.target.value })}
+                            className="h-7 w-12 border border-slate-800 rounded bg-transparent cursor-pointer"
+                          />
+                          <span className="text-xs font-mono text-slate-400">{selectedElement.styles.stroke || 'none'}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Stroke Width</label>
+                        <input
+                          type="number"
+                          value={selectedElement.styles.strokeWidth || 0}
+                          onChange={(e) => updateElementStyles(selectedElement.id, { strokeWidth: parseInt(e.target.value) || 0 })}
+                          className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {/* Shapes specifics modifiers */}
-              {selectedElement.type === 'shape' && (
-                <div className="space-y-3 pt-2 border-t border-slate-800">
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Fill Color</label>
-                    <div className="flex gap-2 items-center">
-                      <input
-                        type="color"
-                        value={selectedElement.styles.fill || '#FFFFFF'}
-                        onChange={(e) => updateElementStyles(selectedElement.id, { fill: e.target.value })}
-                        className="h-7 w-12 border border-slate-800 rounded bg-transparent"
-                      />
-                      <span className="text-xs font-mono text-slate-400">{selectedElement.styles.fill || 'transparent'}</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Stroke Color</label>
-                    <div className="flex gap-2 items-center">
-                      <input
-                        type="color"
-                        value={selectedElement.styles.stroke || '#000000'}
-                        onChange={(e) => updateElementStyles(selectedElement.id, { stroke: e.target.value })}
-                        className="h-7 w-12 border border-slate-800 rounded bg-transparent"
-                      />
-                      <span className="text-xs font-mono text-slate-400">{selectedElement.styles.stroke || 'none'}</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-slate-500">Stroke Width</label>
-                    <input
-                      type="number"
-                      value={selectedElement.styles.strokeWidth || 0}
-                      onChange={(e) => updateElementStyles(selectedElement.id, { strokeWidth: parseInt(e.target.value) || 0 })}
-                      className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+              )
+            )}
           </div>
         )}
 

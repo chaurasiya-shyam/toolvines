@@ -1,6 +1,6 @@
 import type { ToolPreset } from '@/lib/tool-types';
 
-export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility' | 'developer';
+export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility' | 'developer' | 'video';
 
 export interface Tool {
   id: string;

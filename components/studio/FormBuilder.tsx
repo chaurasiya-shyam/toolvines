@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
-import { Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { Sparkles, ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { FormSection, FormField } from '@/lib/studio/types';
 import PhotoCropper from './PhotoCropper';
 
@@ -15,6 +13,8 @@ interface FormBuilderProps {
   onAiGenerate?: (fieldId: string, label: string) => void;
   onTranslate?: (fieldId: string, value: string) => void;
   translatingKeys?: Record<string, boolean>;
+  onAddField?: (sectionId: string) => void;
+  onAddSection?: () => void;
 }
 
 export default function FormBuilder({
@@ -26,7 +26,9 @@ export default function FormBuilder({
   toolId,
   onAiGenerate,
   onTranslate,
-  translatingKeys = {}
+  translatingKeys = {},
+  onAddField,
+  onAddSection
 }: FormBuilderProps) {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
     // Default expand the first section
@@ -62,8 +64,8 @@ export default function FormBuilder({
                 onClick={() => onLangChange(l)}
                 className={`py-1.5 px-3 rounded-xl text-xs font-bold border transition ${
                   lang === l
-                    ? 'bg-white text-indigo-700 border-indigo-200 shadow-xs'
-                    : 'bg-transparent text-slate-600 border-transparent hover:bg-slate-100'
+                     ? 'bg-white text-indigo-700 border-indigo-200 shadow-xs'
+                     : 'bg-transparent text-slate-600 border-transparent hover:bg-slate-100'
                 }`}
               >
                 {l === 'en' ? 'English' : l === 'hi' ? 'Hindi / हिंदी' : 'Hindi + English'}
@@ -89,20 +91,43 @@ export default function FormBuilder({
             className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xs transition"
           >
             {/* Header */}
-            <button
-              type="button"
-              onClick={() => toggleSection(section.id)}
-              className="w-full flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-850 hover:bg-slate-100/50 dark:hover:bg-slate-850/50 transition text-left"
+            <div
+              className="w-full flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-850 hover:bg-slate-100/30 dark:hover:bg-slate-850/30 transition text-left"
             >
-              <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <button
+                type="button"
+                onClick={() => toggleSection(section.id)}
+                className="flex-grow text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 text-left outline-none cursor-pointer"
+              >
                 {section.title}
-              </span>
-              {isExpanded ? (
-                <ChevronUp className="h-4 w-4 text-slate-400" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-slate-400" />
-              )}
-            </button>
+              </button>
+              
+              <div className="flex items-center gap-2 pl-2">
+                {onAddField && (
+                  <button
+                    type="button"
+                    onClick={() => onAddField(section.id)}
+                    className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 hover:text-indigo-650 transition cursor-pointer"
+                    title="Add Custom Field"
+                    aria-label="Add Custom Field"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => toggleSection(section.id)}
+                  className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer"
+                  aria-label={isExpanded ? "Collapse Section" : "Expand Section"}
+                >
+                  {isExpanded ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
 
             {/* Fields List */}
             {isExpanded && (
@@ -191,6 +216,17 @@ export default function FormBuilder({
           </div>
         );
       })}
+
+      {onAddSection && (
+        <button
+          type="button"
+          onClick={onAddSection}
+          className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-dashed border-slate-300 dark:border-slate-700 text-slate-650 dark:text-slate-350 hover:text-slate-900 dark:hover:text-white rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer mt-2"
+        >
+          <Plus className="h-4 w-4 text-slate-500" />
+          Add Custom Section
+        </button>
+      )}
     </div>
   );
 }

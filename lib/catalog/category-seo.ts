@@ -44,6 +44,22 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['utilities', 'document-tools'],
     featuredToolIds: ['image-resizer', 'image-compressor'],
   },
+  'video-tools': {
+    intro: 'Edit, cut, trim, and reframe videos directly in your browser. Add subtitles, record voiceovers, and auto-generate shorts.',
+    seoDescription: 'Explore free online video tools. Slice and reframe clips, apply custom styled overlays, record screen and audio, and download watermark-free outputs.',
+    faq: [
+      {
+        question: 'Does the video editor support watermark-free downloads?',
+        answer: 'Yes. ToolVines Studio Video Editor processes all projects directly in your browser without adding any watermarks.',
+      },
+      {
+        question: 'Can I generate vertical formats for TikTok or YouTube Shorts?',
+        answer: 'Yes. You can switch aspects (16:9, 9:16, 1:1) and use the AI Shorts scanner to extract crop boundaries instantly.',
+      },
+    ],
+    relatedCategoryIds: ['image-tools', 'design-studio'],
+    featuredToolIds: ['video-editor'],
+  },
   'document-tools': {
     intro: 'Document text utilities for cleanup, counting, and formatting when handling raw copied content.',
     seoDescription: 'Explore document tools to clean extracted text, analyze writing length, and prep content for publishing.',

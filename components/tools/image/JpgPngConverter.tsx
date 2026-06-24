@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { ArrowLeftRight, ChevronDown, Download, Files, ImageIcon, RotateCcw, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
@@ -301,6 +303,23 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
   const [customRatio, setCustomRatio] = useState('');
   const [status, setStatus] = useState<UiStatus>(null);
   const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const { format, quality: q, maxKb, width, height } = workflowConfig;
+    if (format === 'png') {
+      setConverterMode('to-png');
+    } else if (format === 'jpeg') {
+      setConverterMode('to-jpg');
+    }
+    if (q) setQuality(clampInteger(q, 5, 100, 92));
+    if (maxKb) setMaxOutputKb(String(maxKb));
+    if (width || height) {
+      setResizeEnabled(true);
+      if (width) setMaxWidthInput(String(width));
+      if (height) setMaxHeightInput(String(height));
+    }
+  }, [workflowConfig]);
 
   const activeItem = useMemo(() => items.find((item) => item.id === activeId) ?? null, [activeId, items]);
   const doneItems = useMemo(() => items.filter((item) => item.status === 'done' && item.outputBlob), [items]);

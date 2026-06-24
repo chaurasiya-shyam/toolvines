@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   creator: 'ToolVines',
   publisher: 'ToolVines',
   description:
-    'Free online tools for PDFs, images, text, calculators and developer workflows. Fast, secure, privacy-focused tools to boost productivity and simplify everyday work.',
+    'Use 330+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.',
   keywords: [
     'ToolVines',
     'free online tools',
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Free online tools for PDFs, images, text, calculators and developer workflows. Fast, secure, privacy-focused tools to boost productivity and simplify everyday work.',
+      'Use 330+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.',
     url: SITE_URL,
     siteName: 'ToolVines',
     type: 'website',
@@ -111,7 +111,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Free online tools for PDFs, images, text, calculators and developer workflows. Fast, secure, privacy-focused tools to boost productivity and simplify everyday work.',
+      'Use 330+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.',
     images: ['/og-image.png'],
   },
   icons: {

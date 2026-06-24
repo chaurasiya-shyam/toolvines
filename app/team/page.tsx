@@ -103,9 +103,9 @@ export default function TeamPage() {
 
         {/* Intro */}
         <section className="text-center max-w-3xl mx-auto space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Our People</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Our People</p>
           <h1 className="text-4xl font-black text-slate-900 tracking-tight sm:text-5xl">Meet the Team</h1>
-          <p className="text-base text-slate-550 leading-relaxed">
+          <p className="text-base text-slate-500 leading-relaxed">
             The core team managing, designing, and operating ToolVines to provide browser-local productivity utilities for millions of users worldwide.
           </p>
         </section>
@@ -121,7 +121,7 @@ export default function TeamPage() {
             <div className="flex-1 space-y-3 text-center md:text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Neelam Chaurasiya</h2>
-                <p className="text-sm text-indigo-650 font-bold mt-0.5">Co-Founder</p>
+                <p className="text-sm text-indigo-600 font-bold mt-0.5">Co-Founder</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                 Neelam oversees business operations, strategic planning, partnerships, and growth initiatives at ToolVines. She works closely with the product and engineering teams to help deliver practical digital solutions that simplify everyday workflows.
@@ -131,7 +131,7 @@ export default function TeamPage() {
                   href="https://www.linkedin.com/in/neelam-chaurasiya-b39881418"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-650 hover:text-indigo-600 transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 transition"
                 >
                   <Linkedin className="h-4 w-4 text-indigo-600" /> Connect on LinkedIn
                 </a>
@@ -147,7 +147,7 @@ export default function TeamPage() {
             <div className="flex-1 space-y-3 text-center md:text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Shyam Chaurasiya</h2>
-                <p className="text-sm text-indigo-650 font-bold mt-0.5">Lead Software Architect</p>
+                <p className="text-sm text-indigo-600 font-bold mt-0.5">Lead Software Architect</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                 Shyam leads platform architecture, software engineering, AI integration, infrastructure, and product development. He is responsible for designing and building the core technology behind ToolVines.
@@ -157,7 +157,7 @@ export default function TeamPage() {
                   href="https://www.linkedin.com/in/shyamssc"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-650 hover:text-indigo-600 transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 transition"
                 >
                   <Linkedin className="h-4 w-4 text-indigo-600" /> Connect on LinkedIn
                 </a>
@@ -173,7 +173,7 @@ export default function TeamPage() {
             <div className="flex-1 space-y-3 text-center md:text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Vishnu Chaurasiya</h2>
-                <p className="text-sm text-indigo-650 font-bold mt-0.5">Software Engineer</p>
+                <p className="text-sm text-indigo-600 font-bold mt-0.5">Software Engineer</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                 Vishnu contributes to frontend and backend development, testing, feature implementation, and platform maintenance across the ToolVines ecosystem.
@@ -183,7 +183,7 @@ export default function TeamPage() {
                   href="https://www.linkedin.com/in/vishnu-chaurasiya-1210-"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-650 hover:text-indigo-600 transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 transition"
                 >
                   <Linkedin className="h-4 w-4 text-indigo-600" /> Connect on LinkedIn
                 </a>

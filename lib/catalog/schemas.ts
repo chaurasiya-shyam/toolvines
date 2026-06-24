@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const toolFamilySchema = z.enum(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer']);
+export const toolFamilySchema = z.enum(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer', 'video']);
 
 export const categorySchema = z.object({
   id: z.string().min(1),

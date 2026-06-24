@@ -218,6 +218,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                 type="button"
                 onClick={closeCropper}
                 className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-850"
+                aria-label="Close dialog"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -300,7 +301,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                         <span>{zoom.toFixed(1)}x</span>
                       </div>
                       <div className="flex items-center gap-2.5 mt-1">
-                        <button type="button" onClick={() => setZoom(z => Math.max(1, z - 0.2))} className="p-1 hover:text-white text-slate-450"><ZoomOut className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => setZoom(z => Math.max(1, z - 0.2))} className="p-1 hover:text-white text-slate-450" aria-label="Zoom Out"><ZoomOut className="h-4 w-4" /></button>
                         <input
                           type="range"
                           min="1"
@@ -310,7 +311,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                           onChange={(e) => setZoom(Number(e.target.value))}
                           className="w-full accent-indigo-500 cursor-pointer h-1 rounded bg-slate-800 outline-none"
                         />
-                        <button type="button" onClick={() => setZoom(z => Math.min(4, z + 0.2))} className="p-1 hover:text-white text-slate-450"><ZoomIn className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => setZoom(z => Math.min(4, z + 0.2))} className="p-1 hover:text-white text-slate-450" aria-label="Zoom In"><ZoomIn className="h-4 w-4" /></button>
                       </div>
                     </div>
 
@@ -334,6 +335,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                           onClick={() => setRotation(r => (r + 90) % 360)}
                           className="p-1.5 hover:text-white text-slate-450 bg-slate-800 rounded-lg"
                           title="Rotate 90°"
+                          aria-label="Rotate 90 degrees"
                         >
                           <RotateCw className="h-3.5 w-3.5" />
                         </button>

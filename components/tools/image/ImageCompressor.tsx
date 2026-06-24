@@ -116,7 +116,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
   useEffect(() => {
     if (!workflowConfig) return;
-    const { maxKb, quality: q, format: fmt } = workflowConfig;
+    const { maxKb, quality: q, format: fmt, width, height } = workflowConfig;
     const timer = setTimeout(() => {
       if (maxKb) {
         setTargetKb(String(maxKb));
@@ -124,6 +124,11 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       }
       if (q) setQuality(clampInteger(q, 5, 100, 72));
       if (fmt) setFormat(fmt);
+      if (width || height) {
+        setShowDimensions(true);
+        if (width) setMaxWInput(String(width));
+        if (height) setMaxHInput(String(height));
+      }
     }, 0);
     return () => clearTimeout(timer);
   }, [workflowConfig]);

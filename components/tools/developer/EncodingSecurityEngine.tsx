@@ -1,8 +1,11 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect, react-hooks/preserve-manual-memoization */
+
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { Download } from 'lucide-react';
 
 type SecurityTab =
   | 'base64-encoder-decoder' | 'hash-generator' | 'sha256-generator' | 'md5-generator' | 'uuid-generator'
@@ -227,7 +230,52 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     return tool.id as SecurityTab;
   });
 
-  const [inputText, setInputText] = useState<string>('');
+  const defaultExamples = useMemo(() => ({
+    'base64-encoder-decoder': 'Hello World!',
+    'hash-generator': 'Hello World!',
+    'sha256-generator': 'Hello World!',
+    'md5-generator': 'Hello World!',
+    'uuid-generator': '',
+    'password-generator': '',
+    'password-strength-checker': 'P@$$w0rd123!',
+    'jwt-decoder': 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWV9.TJVA95OrM7E2cBab30RMHrHDcEfxjoXYZ',
+    'jwt-generator': '',
+    'url-parser': 'https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash',
+  }), []);
+
+  const [inputText, setInputText] = useState<string>(() => {
+    const initialTab = tool?.id as SecurityTab || 'base64-encoder-decoder';
+    return defaultExamples[initialTab] || '';
+  });
+
+  useEffect(() => {
+    const example = defaultExamples[activeTab];
+    if (example !== undefined) {
+      setInputText(example);
+    }
+  }, [activeTab, defaultExamples]);
+
+  const handleDownload = () => {
+    if (!outputText) return;
+    
+    let extension = 'txt';
+    let mimeType = 'text/plain';
+    
+    if (activeTab === 'jwt-generator' || activeTab === 'jwt-decoder') {
+      extension = 'json';
+      mimeType = 'application/json';
+    }
+
+    const blob = new Blob([outputText], { type: `${mimeType};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `output.${extension}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
   
   // Base64 specific options
   const [base64Mode, setBase64Mode] = useState<'encode' | 'decode'>('encode');
@@ -553,7 +601,17 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
                       Output Payload
                     </span>
-                    <CopyBtn value={outputText} />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleDownload}
+                        className="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="h-3 w-3 text-slate-500" />
+                        Download
+                      </button>
+                      <CopyBtn value={outputText} />
+                    </div>
                   </div>
                   <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
                     <code>{outputText}</code>

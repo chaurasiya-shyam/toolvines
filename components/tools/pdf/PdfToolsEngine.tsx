@@ -284,6 +284,7 @@ function LiveWatermarkPreview({
   const startMouseRef = useRef({ x: 0, y: 0 });
   const startOffsetRef = useRef({ x: 0, y: 0 });
   const startScaleRef = useRef(0);
+  const activeRenderTaskRef = useRef<any>(null);
 
   useEffect(() => {
     async function load() {
@@ -451,11 +452,11 @@ function LiveWatermarkPreview({
       const offsetDy = dy / (0.5 * zoom);
 
       if (activeTab === 'pdf-watermark-tool') {
-        setOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
-        setOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+        setOffsetX(startOffsetRef.current.x + offsetDx);
+        setOffsetY(startOffsetRef.current.y + offsetDy);
       } else {
-        setSignatureOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
-        setSignatureOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+        setSignatureOffsetX(startOffsetRef.current.x + offsetDx);
+        setSignatureOffsetY(startOffsetRef.current.y + offsetDy);
       }
     } else if (dragModeRef.current === 'resize') {
       const dx = mx - startMouseRef.current.x;
@@ -548,11 +549,11 @@ function LiveWatermarkPreview({
       const offsetDy = dy / (0.5 * zoom);
 
       if (activeTab === 'pdf-watermark-tool') {
-        setOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
-        setOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+        setOffsetX(startOffsetRef.current.x + offsetDx);
+        setOffsetY(startOffsetRef.current.y + offsetDy);
       } else {
-        setSignatureOffsetX(Math.max(0, startOffsetRef.current.x + offsetDx));
-        setSignatureOffsetY(Math.max(0, startOffsetRef.current.y + offsetDy));
+        setSignatureOffsetX(startOffsetRef.current.x + offsetDx);
+        setSignatureOffsetY(startOffsetRef.current.y + offsetDy);
       }
       e.preventDefault();
     } else if (dragModeRef.current === 'resize') {
@@ -590,8 +591,23 @@ function LiveWatermarkPreview({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         
+        if (activeRenderTaskRef.current) {
+          try {
+            await activeRenderTaskRef.current.cancel();
+          } catch (e) {
+            // expected cancel exception
+          }
+        }
         const renderTask = page.render({ canvasContext: ctx, viewport });
-        await renderTask.promise;
+        activeRenderTaskRef.current = renderTask;
+        try {
+          await renderTask.promise;
+        } catch (e: any) {
+          if (e && e.name === 'RenderingCancelledException') {
+            return;
+          }
+          throw e;
+        }
         if (!active) return;
 
         if (activeTab === 'pdf-signer') {

@@ -28,33 +28,36 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
   const [textInput, setTextInput] = useState<string>('Hello from ToolVines!');
   
   // WiFi
-  const [wifiSsid, setWifiSsid] = useState<string>('');
-  const [wifiPassword, setWifiPassword] = useState<string>('');
+  const [wifiSsid, setWifiSsid] = useState<string>('ToolVines_Secure_WiFi');
+  const [wifiPassword, setWifiPassword] = useState<string>('CoffeePass99');
   const [wifiAuth, setWifiAuth] = useState<string>('WPA');
 
   // Email
-  const [emailAddress, setEmailAddress] = useState<string>('');
-  const [emailSubject, setEmailSubject] = useState<string>('');
-  const [emailBody, setEmailBody] = useState<string>('');
+  const [emailAddress, setEmailAddress] = useState<string>('hello@toolvines.com');
+  const [emailSubject, setEmailSubject] = useState<string>('Inquiry from Website');
+  const [emailBody, setEmailBody] = useState<string>('Hi ToolVines Team, I am using your QR code generator...');
 
   // SMS
-  const [smsPhone, setSmsPhone] = useState<string>('');
-  const [smsMessage, setSmsMessage] = useState<string>('');
+  const [smsPhone, setSmsPhone] = useState<string>('+15550199');
+  const [smsMessage, setSmsMessage] = useState<string>('Hi, please send me the latest brochure!');
+
+  // Phone
+  const [phoneInput, setPhoneInput] = useState<string>('+15550199');
 
   // WhatsApp
-  const [waPhone, setWaPhone] = useState<string>('');
-  const [waMessage, setWaMessage] = useState<string>('');
+  const [waPhone, setWaPhone] = useState<string>('15550199');
+  const [waMessage, setWaMessage] = useState<string>('Hello, I am interested in your browser tools.');
 
   // Geo Location
   const [geoLat, setGeoLat] = useState<string>('12.9716');
   const [geoLng, setGeoLng] = useState<string>('77.5946');
 
   // vCard
-  const [vCardName, setVCardName] = useState<string>('');
-  const [vCardPhone, setVCardPhone] = useState<string>('');
-  const [vCardEmail, setVCardEmail] = useState<string>('');
-  const [vCardOrg, setVCardOrg] = useState<string>('');
-  const [vCardUrl, setVCardUrl] = useState<string>('');
+  const [vCardName, setVCardName] = useState<string>('Sarah Connor');
+  const [vCardPhone, setVCardPhone] = useState<string>('+15550199');
+  const [vCardEmail, setVCardEmail] = useState<string>('sarah.c@sky-net.com');
+  const [vCardOrg, setVCardOrg] = useState<string>('Resistance Cell');
+  const [vCardUrl, setVCardUrl] = useState<string>('https://toolvines.com');
 
   // Customization styling
   const [qrColor, setQrColor] = useState<string>('#1e1b4b');
@@ -63,12 +66,40 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
   const [qrMargin, setQrMargin] = useState<number>(4);
   const [qrEcc, setQrEcc] = useState<'L' | 'M' | 'Q' | 'H'>('M');
 
-  // Logo branding
+  // Logo branding & adjustments
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoSrc, setLogoSrc] = useState<string>('');
   const [logoPadding, setLogoPadding] = useState<boolean>(true);
+  const [logoSize, setLogoSize] = useState<number>(35);
+  const [logoRotation, setLogoRotation] = useState<number>(0);
+  const [logoOffsetX, setLogoOffsetX] = useState<number>(0);
+  const [logoOffsetY, setLogoOffsetY] = useState<number>(0);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // Apply rotation and position shifts to the logo inside the generated SVG element
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const svgImage = containerRef.current.querySelector('image');
+    if (svgImage) {
+      // Calculate qrcode.react's centered position
+      const defaultX = (220 - logoSize) / 2;
+      const defaultY = (220 - logoSize) / 2;
+      
+      const finalX = defaultX + logoOffsetX;
+      const finalY = defaultY + logoOffsetY;
+      
+      svgImage.setAttribute('x', String(finalX));
+      svgImage.setAttribute('y', String(finalY));
+
+      if (logoRotation !== 0) {
+        // rotation center is 110, 110 (220/2)
+        svgImage.setAttribute('transform', `rotate(${logoRotation}, 110, 110)`);
+      } else {
+        svgImage.removeAttribute('transform');
+      }
+    }
+  }, [logoSrc, logoSize, logoRotation, logoOffsetX, logoOffsetY]);
 
   // Deriving output text dynamically from inputs to avoid synchronous state triggers in effect hooks
   const qrString = useMemo(() => {
@@ -89,6 +120,9 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
       case 'sms':
         str = `SMSTO:${smsPhone}:${smsMessage}`;
         break;
+      case 'phone':
+        str = `tel:${phoneInput.trim()}`;
+        break;
       case 'whatsapp':
         str = `https://wa.me/${waPhone.replace(/\+/g, '')}?text=${encodeURIComponent(waMessage)}`;
         break;
@@ -96,14 +130,14 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
         str = `geo:${geoLat},${geoLng}`;
         break;
       case 'vcard':
-        str = `BEGIN:VCARD\nVERSION:3.0\nN:${vCardName}\nTEL:${vCardPhone}\nEMAIL:${vCardEmail}\nORG:${vCardOrg}\nURL:${vCardUrl}\nEND:VCARD`;
+        str = `BEGIN:VCARD\nVERSION:3.0\nFN:${vCardName}\nN:${vCardName}\nTEL:${vCardPhone}\nEMAIL:${vCardEmail}\nORG:${vCardOrg}\nURL:${vCardUrl}\nEND:VCARD`;
         break;
       default:
         str = urlInput;
         break;
     }
     return str || ' ';
-  }, [qrType, urlInput, textInput, wifiSsid, wifiPassword, wifiAuth, emailAddress, emailSubject, emailBody, smsPhone, smsMessage, waPhone, waMessage, geoLat, geoLng, vCardName, vCardPhone, vCardEmail, vCardOrg, vCardUrl]);
+  }, [qrType, urlInput, textInput, wifiSsid, wifiPassword, wifiAuth, emailAddress, emailSubject, emailBody, smsPhone, smsMessage, phoneInput, waPhone, waMessage, geoLat, geoLng, vCardName, vCardPhone, vCardEmail, vCardOrg, vCardUrl]);
 
   const handleLogoSelected = (files: File[]) => {
     if (files.length === 0) return;
@@ -121,6 +155,10 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
   const handleClearLogo = () => {
     setLogoFile(null);
     setLogoSrc('');
+    setLogoSize(35);
+    setLogoRotation(0);
+    setLogoOffsetX(0);
+    setLogoOffsetY(0);
     info('Logo removed.');
   };
 
@@ -321,7 +359,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   rows={3}
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  className="tv-input mt-1 text-xs"
+                  className="tv-textarea mt-1 text-xs"
                   placeholder="Type anything..."
                 />
               </div>
@@ -397,7 +435,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                     rows={2}
                     value={emailBody}
                     onChange={(e) => setEmailBody(e.target.value)}
-                    className="tv-input mt-1 text-xs"
+                    className="tv-textarea mt-1 text-xs"
                   />
                 </div>
               </div>
@@ -423,7 +461,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                     rows={2}
                     value={smsMessage}
                     onChange={(e) => setSmsMessage(e.target.value)}
-                    className="tv-input mt-1 text-xs"
+                    className="tv-textarea mt-1 text-xs"
                   />
                 </div>
               </div>
@@ -431,12 +469,12 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
             {qrType === 'phone' && (
               <div>
-                <label className="tv-label" htmlFor="qr-phone-input">Direct Phone Dial</label>
+                <label className="tv-label" htmlFor="qr-phone-input">Direct Phone Dial Number</label>
                 <input
                   id="qr-phone-input"
                   type="tel"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(`tel:${e.target.value}`)}
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
                   className="tv-input mt-1"
                   placeholder="+1234567890"
                 />
@@ -463,7 +501,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                     rows={2}
                     value={waMessage}
                     onChange={(e) => setWaMessage(e.target.value)}
-                    className="tv-input mt-1 text-xs"
+                    className="tv-textarea mt-1 text-xs"
                   />
                 </div>
               </div>
@@ -677,6 +715,89 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                       Clear background under logo (Safety Padding)
                     </label>
                   </div>
+
+                  {/* Logo size, rotation, and offsets styling customizers */}
+                  <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 animate-in fade-in duration-200 mt-3 text-xs">
+                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+                      Logo Overlay Adjustments
+                    </span>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                      {/* Logo Size Slider */}
+                      <div>
+                        <div className="flex justify-between font-bold text-slate-600 dark:text-slate-350">
+                          <span id="logo-size-label">Logo Size</span>
+                          <span className="font-mono">{logoSize}px</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="15"
+                          max="65"
+                          value={logoSize}
+                          onChange={(e) => setLogoSize(Number(e.target.value))}
+                          aria-label="Logo Overlay Size in pixels"
+                          aria-describedby="logo-size-label"
+                          className="w-full h-1 bg-slate-200 dark:bg-slate-850 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                        />
+                      </div>
+
+                      {/* Logo Rotation Slider */}
+                      <div>
+                        <div className="flex justify-between font-bold text-slate-600 dark:text-slate-350">
+                          <span id="logo-rotate-label">Rotation</span>
+                          <span className="font-mono">{logoRotation}°</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="-180"
+                          max="180"
+                          value={logoRotation}
+                          onChange={(e) => setLogoRotation(Number(e.target.value))}
+                          aria-label="Logo Overlay Rotation in degrees"
+                          aria-describedby="logo-rotate-label"
+                          className="w-full h-1 bg-slate-200 dark:bg-slate-850 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      {/* Logo Position X Slider */}
+                      <div>
+                        <div className="flex justify-between font-bold text-slate-600 dark:text-slate-350">
+                          <span id="logo-x-label">Offset X (Horiz)</span>
+                          <span className="font-mono">{logoOffsetX > 0 ? `+${logoOffsetX}` : logoOffsetX}px</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="-30"
+                          max="30"
+                          value={logoOffsetX}
+                          onChange={(e) => setLogoOffsetX(Number(e.target.value))}
+                          aria-label="Logo Horizontal Position offset in pixels"
+                          aria-describedby="logo-x-label"
+                          className="w-full h-1 bg-slate-200 dark:bg-slate-850 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                        />
+                      </div>
+
+                      {/* Logo Position Y Slider */}
+                      <div>
+                        <div className="flex justify-between font-bold text-slate-600 dark:text-slate-350">
+                          <span id="logo-y-label">Offset Y (Vert)</span>
+                          <span className="font-mono">{logoOffsetY > 0 ? `+${logoOffsetY}` : logoOffsetY}px</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="-30"
+                          max="30"
+                          value={logoOffsetY}
+                          onChange={(e) => setLogoOffsetY(Number(e.target.value))}
+                          aria-label="Logo Vertical Position offset in pixels"
+                          aria-describedby="logo-y-label"
+                          className="w-full h-1 bg-slate-200 dark:bg-slate-850 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -713,8 +834,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                         src: logoSrc,
                         x: undefined,
                         y: undefined,
-                        height: 35,
-                        width: 35,
+                        height: logoSize,
+                        width: logoSize,
                         excavate: logoPadding,
                       }
                     : undefined

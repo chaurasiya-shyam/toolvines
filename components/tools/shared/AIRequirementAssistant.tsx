@@ -1,5 +1,5 @@
 import { ChevronDown, Sparkles, Wand2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import React from 'react';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { useAiSettings } from '@/hooks/useAiSettings';
@@ -51,14 +51,21 @@ export function AIRequirementAssistant({
   hints,
   ctaLabel = 'Apply to Tool',
 }: Props) {
-  const [prompt, setPrompt] = useState('');
-  const [lastSuggestion, setLastSuggestion] = useState<ToolAssistantSuggestion | null>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [prompt, setPrompt] = React.useState('');
+  const [lastSuggestion, setLastSuggestion] = React.useState<ToolAssistantSuggestion | null>(null);
+  const [expanded, setExpanded] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
-  const settings = useAiSettings();
+  const settings = useAiSettings({ lazy: true });
 
-  const computedHints = useMemo(
+  React.useEffect(() => {
+    if (expanded) {
+      settings.triggerServerCheck();
+    }
+  }, [expanded]);
+
+  const computedHints = React.useMemo(
     () => hints ?? ['100x120 under 50KB JPG', 'passport photo 300x300 png', 'webp quality 70 1200x800'],
     [hints]
   );
@@ -91,15 +98,23 @@ export function AIRequirementAssistant({
           quality: typeof data.quality === 'number' && !isNaN(data.quality) ? Math.min(100, Math.max(5, data.quality)) : undefined,
           format: ['jpeg', 'png', 'webp'].includes(data.format) ? data.format : undefined,
           notes: typeof data.notes === 'string' ? data.notes : undefined,
+          isFallback: false,
         };
-      } catch (err) {
+      } catch (err: any) {
         console.error('AI parsing failed, falling back to local parsing:', err);
-        suggestion = parsePrompt(prompt);
+        setError('AI token is expired or server is offline. Falling back to local parsing. You can continue with manual setup.');
+        suggestion = {
+          ...parsePrompt(prompt),
+          isFallback: true,
+        };
       } finally {
         setLoading(false);
       }
     } else {
-      suggestion = parsePrompt(prompt);
+      suggestion = {
+        ...parsePrompt(prompt),
+        isFallback: true,
+      };
     }
 
     setLastSuggestion(suggestion);
@@ -129,13 +144,22 @@ export function AIRequirementAssistant({
           <p className="text-sm text-slate-600">{description}</p>
           <textarea
             value={prompt}
-            onChange={(event) => setPrompt(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))}
+            onChange={(event) => {
+              setPrompt(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars));
+              setError(null);
+            }}
             maxLength={TEXT_LIMITS.maxInputChars}
             rows={3}
             className="tv-textarea"
             placeholder={placeholder}
             disabled={loading}
           />
+          {error && (
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-start gap-2 shadow-xs">
+              <span className="font-bold shrink-0">⚠️</span>
+              <span>{error}</span>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {computedHints.map((hint) => (
               <button

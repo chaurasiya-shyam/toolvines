@@ -513,7 +513,7 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                     <input
                       id="offset-x-input"
                       type="range"
-                      min="0"
+                      min="-500"
                       max="500"
                       value={offsetX}
                       onChange={(e) => setOffsetX(Number(e.target.value))}
@@ -525,7 +525,7 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                     <input
                       id="offset-y-input"
                       type="range"
-                      min="0"
+                      min="-500"
                       max="500"
                       value={offsetY}
                       onChange={(e) => setOffsetY(Number(e.target.value))}
