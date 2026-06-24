@@ -17,6 +17,7 @@ interface ThemeConfig {
 
 const BIODATA_THEMES: ThemeConfig[] = [
   // TRADITIONAL
+  { id: 'ganesha-premium', name: 'Ganesha Premium', category: 'Traditional', bg: '#FFFDF0', border: '#B8336A', primaryText: '#5C1A37', secondaryText: '#300D1E', accent: '#D4AF37', fontFamily: 'Georgia', borderWidth: 6, symbol: 'ganesha' },
   { id: 'royal-indian', name: 'Royal Indian', category: 'Traditional', bg: '#FDF7E7', border: '#800020', primaryText: '#800020', secondaryText: '#7B3F00', accent: '#D4AF37', fontFamily: 'Georgia', borderWidth: 6, symbol: '🌺' },
   { id: 'hindu-traditional', name: 'Hindu Traditional', category: 'Traditional', bg: '#FFF5EE', border: '#E2583E', primaryText: '#D9381E', secondaryText: '#4A3B32', accent: '#FF8C00', fontFamily: 'Garamond', borderWidth: 5, symbol: '🕉️' },
   { id: 'premium-wedding-card', name: 'Premium Wedding Card', category: 'Traditional', bg: '#FFF8DC', border: '#8B0000', primaryText: '#8B0000', secondaryText: '#4E3629', accent: '#C5A059', fontFamily: 'Times New Roman', borderWidth: 7, symbol: '🪔' },

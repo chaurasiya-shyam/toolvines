@@ -347,7 +347,7 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
             Source Text
           </h3>
@@ -576,7 +576,7 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
                 <textarea
                   aria-label="Output text"
                   readOnly
-                  rows={10}
+                  rows={8}
                   value={outputText}
                   className="tv-input mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
                 />

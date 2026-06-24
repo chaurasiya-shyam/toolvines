@@ -533,7 +533,18 @@ export function getAdjustedResumeElements(
   const hasResume = elements.some(el => el.id === 'candidate-name' || el.id === 'candidate-name-twocol');
   if (!hasResume) return elements;
 
-  const adjusted = elements.map(el => ({ ...el, styles: { ...el.styles } }));
+  const adjusted = elements.map(el => {
+    if (el.id === 'background' || el.id === 'sidebar-bg' || el.id === 'vertical-divider') {
+      return {
+        ...el,
+        styles: {
+          ...el.styles,
+          height: templateHeight
+        }
+      };
+    }
+    return { ...el, styles: { ...el.styles } };
+  });
   const isTwoColumn = adjusted.some(el => el.id === 'sidebar-bg');
 
   if (isTwoColumn) {

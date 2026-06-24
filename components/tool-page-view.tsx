@@ -259,6 +259,8 @@ export function ToolPageView({
   const howToSchema = buildHowToSchema(tool, generatedContent.howToUse);
 
   const isDesignStudio = tool.categoryId === 'design-studio';
+  const tutorials = getRelevantTutorials(tool);
+  const hasTutorials = tutorials.length > 0;
 
   return (
     <main data-testid="main-content" className="min-h-screen py-8 sm:py-10">
@@ -286,48 +288,7 @@ export function ToolPageView({
               />
             </ErrorBoundary>
 
-            <div className="lg:grid lg:grid-cols-3 lg:gap-8 lg:items-start pt-4">
-              <div className="lg:col-span-2 space-y-6 sm:space-y-8">
-                <ToolIntroductionSection introduction={generatedContent.introduction} />
-                <ToolFeaturesSection features={generatedContent.features} />
-                <ToolUseCasesSection useCases={generatedContent.useCases} />
-                <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
-                <ToolFaqSection faqs={generatedContent.faqs} />
-                {[
-                  { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
-                  { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
-                  { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
-                  { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
-                ].map((section) => (
-                  <ToolLinkSection
-                    key={section.id}
-                    sectionId={section.id}
-                    sourceTool={tool}
-                    title={section.title}
-                    items={section.items}
-                  />
-                ))}
-                <ToolAboutSection tool={tool} titleOverride={activeTitle} />
-              </div>
-
-              <div className="mt-6 lg:mt-0 lg:col-span-1 space-y-6 sm:space-y-8 lg:sticky lg:top-6">
-                <PrivacySecurityBadge />
-                <RelevantTutorials tool={tool} />
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-6 sm:mt-8 lg:grid lg:grid-cols-3 lg:gap-8 lg:items-start">
-            <div className="lg:col-span-2 space-y-6 sm:space-y-8">
-              <ErrorBoundary toolId={tool.id}>
-                <ToolPageInteractive
-                  tool={tool}
-                  initialWorkflowConfig={initialWorkflowConfig}
-                  assistantConfig={assistantConfig}
-                  toolPresets={toolPresets}
-                />
-              </ErrorBoundary>
-
+            <div className="space-y-6 sm:space-y-8 pt-4">
               <ToolIntroductionSection introduction={generatedContent.introduction} />
               <ToolFeaturesSection features={generatedContent.features} />
               <ToolUseCasesSection useCases={generatedContent.useCases} />
@@ -349,13 +310,53 @@ export function ToolPageView({
               ))}
               <ToolAboutSection tool={tool} titleOverride={activeTitle} />
             </div>
+          </div>
+        ) : (
+          <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
+            <ErrorBoundary toolId={tool.id}>
+              <ToolPageInteractive
+                tool={tool}
+                initialWorkflowConfig={initialWorkflowConfig}
+                assistantConfig={assistantConfig}
+                toolPresets={toolPresets}
+              />
+            </ErrorBoundary>
 
-            <div className="mt-6 lg:mt-0 lg:col-span-1 space-y-6 sm:space-y-8 lg:sticky lg:top-6">
+            <ToolIntroductionSection introduction={generatedContent.introduction} />
+            <ToolFeaturesSection features={generatedContent.features} />
+            <ToolUseCasesSection useCases={generatedContent.useCases} />
+            <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
+            <ToolFaqSection faqs={generatedContent.faqs} />
+            {[
+              { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
+              { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
+              { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
+              { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
+            ].map((section) => (
+              <ToolLinkSection
+                key={section.id}
+                sectionId={section.id}
+                sourceTool={tool}
+                title={section.title}
+                items={section.items}
+              />
+            ))}
+            <ToolAboutSection tool={tool} titleOverride={activeTitle} />
+          </div>
+        )}
+
+        <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">
+          {hasTutorials ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
               <PrivacySecurityBadge />
               <RelevantTutorials tool={tool} />
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="max-w-3xl mx-auto">
+              <PrivacySecurityBadge />
+            </div>
+          )}
+        </div>
       </div>
     </main>
   );
