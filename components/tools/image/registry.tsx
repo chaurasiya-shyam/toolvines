@@ -17,6 +17,8 @@ const ColorPaletteExtractor = dynamic(() => import('./ColorPaletteExtractor'));
 const QrCodeGenerator = dynamic(() => import('./QrCodeGenerator'));
 const QrCodeScanner = dynamic(() => import('./QrCodeScanner'));
 const BarcodeGenerator = dynamic(() => import('./BarcodeGenerator'));
+const VideoEditor = dynamic(() => import('./VideoEditor'));
+const ScreenshotMockupSuite = dynamic(() => import('@/components/tools/image/ScreenshotMockupSuite'));
 
 export const imageToolRenderers: ToolRendererMap = {
   'image-resizer': ({ tool, workflowConfig, onResultChange }) => (
@@ -66,6 +68,10 @@ export const imageToolRenderers: ToolRendererMap = {
   'image-collage-maker': ({ tool, workflowConfig, onResultChange }) => (
     <ImageCollageMaker tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
+  'video-editor': ({ tool, workflowConfig, onResultChange }) => (
+    <VideoEditor tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
+  ),
+  'screenshot-mockup-suite': (props) => <ScreenshotMockupSuite {...props} />,
   'image-cropper': (props) => <ImageCropper {...props} />,
   'image-rotator': (props) => <ImageRotator {...props} />,
   'image-watermark-tool': (props) => <ImageWatermarkTool {...props} />,

@@ -51,8 +51,8 @@ export const documentTools: Tool[] = [
   {
     id: 'case-converter',
     name: 'Case Converter Pro',
-    description: 'Convert text instantly to UPPERCASE, lowercase, Title Case, or Sentence case.',
-    fullDescription: 'Case Converter Pro helps you clean up document casing by converting paragraphs to uppercase, lowercase, sentence case, title case, camelCase, or snake_case.',
+    description: 'Convert text instantly to UPPERCASE, lowercase, Title Case, Sentence case, or translate & transliterate to Hindi.',
+    fullDescription: 'Case Converter Pro helps you clean up document casing by converting paragraphs to uppercase, lowercase, sentence case, title case, camelCase, snake_case, or Hindi Devanagari translation.',
     categoryId: 'document-tools',
     category: 'Document Tools',
     family: 'document',
@@ -70,6 +70,12 @@ export const documentTools: Tool[] = [
       'convert to camelcase',
       'snake case tool',
       'text formatting utility',
+      'english to hindi transliteration',
+      'translate english to hindi online',
+      'hindi text converter',
+      'phonetic hindi converter',
+      'devanagari text converter',
+      'download converted text file',
     ],
   },
   {

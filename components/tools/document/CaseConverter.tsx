@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
+import { Download } from 'lucide-react';
 
-type CaseMode = 'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'pascal' | 'snake';
+type CaseMode = 'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'pascal' | 'snake' | 'hindi';
 
 const convertCase = (text: string, mode: CaseMode): string => {
   if (!text) return '';
@@ -38,7 +39,7 @@ const convertCase = (text: string, mode: CaseMode): string => {
 };
 
 function toBold(text: string): string {
-  return text.split('').map(char => {
+  return [...text].map(char => {
     const code = char.charCodeAt(0);
     if (code >= 65 && code <= 90) {
       return String.fromCodePoint(code - 65 + 0x1D400);
@@ -54,7 +55,7 @@ function toBold(text: string): string {
 }
 
 function toItalic(text: string): string {
-  return text.split('').map(char => {
+  return [...text].map(char => {
     const code = char.charCodeAt(0);
     if (code === 104) {
       return String.fromCodePoint(0x210E); // Planck constant h
@@ -70,7 +71,7 @@ function toItalic(text: string): string {
 }
 
 function toBoldItalic(text: string): string {
-  return text.split('').map(char => {
+  return [...text].map(char => {
     const code = char.charCodeAt(0);
     if (code >= 65 && code <= 90) {
       return String.fromCodePoint(code - 65 + 0x1D468);
@@ -83,11 +84,13 @@ function toBoldItalic(text: string): string {
 }
 
 function toUnderline(text: string): string {
-  return text.split('').map(char => {
+  return [...text].map(char => {
     if (char === '\n' || char === '\r') return char;
     return char + '\u0332';
   }).join('');
 }
+
+import { useEffect } from 'react';
 
 export default function CaseConverter() {
   const [inputText, setInputText] = useState('Hello World! Translate this text into different casing standards.');
@@ -95,20 +98,114 @@ export default function CaseConverter() {
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
+  const [convertedText, setConvertedText] = useState('');
+  const [isTranslating, setIsTranslating] = useState(false);
 
-  const convertedText = useMemo(() => {
-    let output = convertCase(inputText, caseMode);
-    if (isBold && isItalic) {
-      output = toBoldItalic(output);
-    } else if (isBold) {
-      output = toBold(output);
-    } else if (isItalic) {
-      output = toItalic(output);
-    }
-    if (isUnderline) {
-      output = toUnderline(output);
-    }
-    return output;
+  const handleDownload = () => {
+    if (!convertedText) return;
+    const blob = new Blob([convertedText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'converted-text.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  useEffect(() => {
+    let active = true;
+
+    const runConversion = async () => {
+      if (!inputText) {
+        setConvertedText('');
+        return;
+      }
+
+      if (caseMode === 'hindi') {
+        setIsTranslating(true);
+        try {
+          const { callOpenAi } = await import('@/lib/ai-service');
+          const prompt = `Translate the following text to Hindi. If it contains names or phonetic sounds, transliterate them appropriately (e.g., "Rajesh" becomes "राजेश"). Make it sound natural.
+CRITICAL: Return ONLY the translated/transliterated Hindi text. No notes, no explanation, no English quotes.
+Text: "${inputText}"`;
+          const translation = await callOpenAi({
+            systemPrompt: 'You are a professional Hindi translator and transliterator. Respond with the translated text only.',
+            userPrompt: prompt,
+            tool: 'case-converter'
+          });
+          if (active) {
+            let output = translation || '';
+            if (isBold && isItalic) {
+              output = toBoldItalic(output);
+            } else if (isBold) {
+              output = toBold(output);
+            } else if (isItalic) {
+              output = toItalic(output);
+            }
+            if (isUnderline) {
+              output = toUnderline(output);
+            }
+            setConvertedText(output);
+          }
+        } catch (err) {
+          // Fallback to Google Transliteration if AI fails / is unconfigured
+          try {
+            const response = await fetch(
+              `https://inputtools.google.com/request?text=${encodeURIComponent(inputText)}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage`
+            );
+            if (response.ok) {
+              const data = await response.json();
+              if (data[0] === 'SUCCESS') {
+                const words = data[1].map((item: any) => item[1][0]);
+                let output = words.join(' ');
+                if (isBold && isItalic) {
+                  output = toBoldItalic(output);
+                } else if (isBold) {
+                  output = toBold(output);
+                } else if (isItalic) {
+                  output = toItalic(output);
+                }
+                if (isUnderline) {
+                  output = toUnderline(output);
+                }
+                if (active) {
+                  setConvertedText(output);
+                }
+                return;
+              }
+            }
+          } catch {}
+          if (active) {
+            setConvertedText('Translation failed. Please check your API keys or network connection.');
+          }
+        } finally {
+          if (active) {
+            setIsTranslating(false);
+          }
+        }
+      } else {
+        let output = convertCase(inputText, caseMode);
+        if (isBold && isItalic) {
+          output = toBoldItalic(output);
+        } else if (isBold) {
+          output = toBold(output);
+        } else if (isItalic) {
+          output = toItalic(output);
+        }
+        if (isUnderline) {
+          output = toUnderline(output);
+        }
+        setConvertedText(output);
+      }
+    };
+
+    runConversion();
+
+    return () => {
+      active = false;
+    };
   }, [inputText, caseMode, isBold, isItalic, isUnderline]);
 
   const stats = useMemo(() => {
@@ -126,6 +223,7 @@ export default function CaseConverter() {
     { id: 'camel', label: 'camelCase', desc: 'wordsJoinedWithLowerFirst' },
     { id: 'pascal', label: 'PascalCase', desc: 'WordsJoinedWithUpperFirst' },
     { id: 'snake', label: 'snake_case', desc: 'words_joined_with_underscores' },
+    { id: 'hindi', label: 'Hindi / हिंदी', desc: 'Translate & transliterate text to Hindi' },
   ];
 
   return (
@@ -227,12 +325,20 @@ export default function CaseConverter() {
               aria-label="Converted output text"
               readOnly
               rows={9}
-              value={convertedText}
-              className="tv-input mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default"
+              value={isTranslating ? 'Translating / Converting to Hindi...' : convertedText}
+              className="tv-textarea mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default"
             />
           </div>
 
-          <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+          <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-slate-500" />
+              Download
+            </button>
             <CopyBtn value={convertedText} />
           </div>
         </div>

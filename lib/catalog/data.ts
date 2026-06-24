@@ -28,6 +28,13 @@ export const categories: Category[] = [
     subdomain: 'image',
   },
   {
+    id: 'video-tools',
+    name: 'Video Tools',
+    icon: '🎬',
+    description: 'Edit, trim, crop, reframe, and add overlays or captions to videos in your browser.',
+    subdomain: 'video',
+  },
+  {
     id: 'document-tools',
     name: 'Document Tools',
     icon: '📝',

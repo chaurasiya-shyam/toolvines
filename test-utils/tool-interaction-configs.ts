@@ -3063,4 +3063,22 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [],
     invalidPresets: [],
   },
+  'video-editor': {
+    validPresets: [
+      {
+        inputs: [],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
+  'screenshot-mockup-suite': {
+    validPresets: [
+      {
+        inputs: [],
+        expectedOutput: ''
+      }
+    ],
+    invalidPresets: [],
+  },
 };

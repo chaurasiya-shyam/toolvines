@@ -181,7 +181,7 @@ export default function Base64EncoderDecoder() {
                   rows={8}
                   value={decodeInput}
                   onChange={(e) => setDecodeInput(e.target.value)}
-                  className="tv-input font-mono text-xs"
+                  className="tv-textarea font-mono text-xs"
                   placeholder="Paste your base64 or Data URL string here..."
                   disabled={loading}
                 />
@@ -220,7 +220,7 @@ export default function Base64EncoderDecoder() {
                     readOnly
                     rows={11}
                     value={encodedOutput}
-                    className="tv-input mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default whitespace-pre-wrap break-all"
+                    className="tv-textarea mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default whitespace-pre-wrap break-all"
                     placeholder="Base64 output will appear here after uploading a file..."
                   />
                 </div>

@@ -3,14 +3,27 @@
 import { useState, useEffect } from 'react';
 import { checkServerAiStatus } from '@/lib/ai-service';
 
-export function useAiSettings() {
+export function useAiSettings(options?: { lazy?: boolean }) {
   const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState('gpt-4o-mini');
   const [temperature, setTemperature] = useState(0.7);
   const [isServerActive, setIsServerActive] = useState(false);
+  const [hasCheckedStatus, setHasCheckedStatus] = useState(false);
   const [showApiKeyInput, setShowApiKeyInput] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+
+  const triggerServerCheck = async () => {
+    if (hasCheckedStatus) return isServerActive;
+    try {
+      const active = await checkServerAiStatus();
+      setIsServerActive(active);
+      setHasCheckedStatus(true);
+      return active;
+    } catch {
+      return false;
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -27,9 +40,12 @@ export function useAiSettings() {
       }
     }, 0);
 
-    checkServerAiStatus().then((active) => {
-      setIsServerActive(active);
-    });
+    if (!options?.lazy) {
+      checkServerAiStatus().then((active) => {
+        setIsServerActive(active);
+        setHasCheckedStatus(true);
+      });
+    }
 
     return () => clearTimeout(timer);
   }, []);
@@ -70,6 +86,7 @@ export function useAiSettings() {
     model,
     temperature,
     isServerActive,
+    hasCheckedStatus,
     showApiKeyInput,
     setShowApiKeyInput,
     showPassword,
@@ -81,5 +98,6 @@ export function useAiSettings() {
     clearApiKey,
     effectiveApiKey,
     hasAiSupport,
+    triggerServerCheck,
   };
 }

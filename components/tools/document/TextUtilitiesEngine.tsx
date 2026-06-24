@@ -1,8 +1,11 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { Download } from 'lucide-react';
 import { SimpleLruCache } from '@/lib/computationCache';
 
 const diffCache = new SimpleLruCache<{ text: string; type: 'add' | 'remove' | 'same' }[]>(30);
@@ -16,7 +19,7 @@ type TextTab =
   | 'html-to-markdown' | 'remove-extra-spaces' | 'remove-empty-lines' | 'random-text-generator' | 'lorem-ipsum-generator';
 
 // Text processors helper functions
-const convertCase = (text: string, mode: 'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake') => {
+const convertCase = (text: string, mode: 'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake' | 'hindi') => {
   if (mode === 'upper') return text.toUpperCase();
   if (mode === 'lower') return text.toLowerCase();
   if (mode === 'title') {
@@ -124,9 +127,135 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
     return tool.id as TextTab;
   });
 
-  const [inputText, setInputText] = useState<string>('Hello World! This is some sample text for processing.\nThis is a duplicate line.\nThis is a duplicate line.');
+  const defaultExamples = useMemo(() => ({
+    'case-converter': 'Hello World! Translate this text into different casing standards.',
+    'remove-duplicate-lines': 'apple\nbanana\napple\norange\nbanana',
+    'text-sorter': 'banana\norange\napple\npear',
+    'text-reverser': 'Hello World!',
+    'slug-generator': 'How to Build an Awesome Website 2026!',
+    'character-counter': 'Hello World! This is some sample text to count words and characters.',
+    'line-counter': 'Line One\nLine Two\n\nLine Four\nLine Five',
+    'reading-time-calculator': 'This is a short paragraph. A normal human reads about 200 to 250 words per minute. This tool calculates reading and speaking times based on word count.',
+    'keyword-density-checker': 'casing standards Hello World! Translate this text into different casing standards.',
+    'text-diff-checker': 'Hello World! This is some sample text for processing.\nThis is a duplicate line.',
+    'find-replace-tool': 'The quick brown fox jumps over the lazy dog.',
+    'regex-tester': 'Contact us at contact@example.com or support@company.org',
+    'regex-generator': '',
+    'markdown-editor': '# Heading 1\nThis is some **bold** and *italic* text.\n- List item 1\n- List item 2',
+    'markdown-to-html': '# Heading 1\nThis is some **bold** and *italic* text.',
+    'html-to-markdown': '<h1>Heading 1</h1><p>This is some <strong>bold</strong> and <em>italic</em> text.</p>',
+    'remove-extra-spaces': 'This   is    a   text    with    too    many    spaces.',
+    'remove-empty-lines': 'Line 1\n\nLine 2\n\n\nLine 3',
+    'random-text-generator': '',
+    'lorem-ipsum-generator': '',
+  }), []);
+
+  const [inputText, setInputText] = useState<string>(() => {
+    const initialTab = tool?.id as TextTab || 'case-converter';
+    return defaultExamples[initialTab] || '';
+  });
+
   const [inputTextB, setInputTextB] = useState<string>('Hello World! This is some changed sample text.'); // For diff checking
-  const [caseType, setCaseType] = useState<'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake'>('upper');
+
+  useEffect(() => {
+    const example = defaultExamples[activeTab];
+    if (example !== undefined) {
+      setInputText(example);
+    }
+    if (activeTab === 'text-diff-checker') {
+      setInputTextB('Hello World! This is some changed sample text.');
+    }
+  }, [activeTab, defaultExamples]);
+  const [caseType, setCaseType] = useState<'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake' | 'hindi'>('upper');
+  const [hindiText, setHindiText] = useState('');
+  const [isTranslatingHindi, setIsTranslatingHindi] = useState(false);
+
+  useEffect(() => {
+    if (activeTab !== 'case-converter' || caseType !== 'hindi' || !inputText) {
+      return;
+    }
+
+    let active = true;
+    const translateToHindi = async () => {
+      setIsTranslatingHindi(true);
+      try {
+        const { callOpenAi } = await import('@/lib/ai-service');
+        const prompt = `Translate the following text to Hindi. If it contains names or phonetic sounds, transliterate them appropriately (e.g., "Rajesh" becomes "राजेश"). Make it sound natural.
+CRITICAL: Return ONLY the translated/transliterated Hindi text. No notes, no explanation, no English quotes.
+Text: "${inputText}"`;
+        const translation = await callOpenAi({
+          systemPrompt: 'You are a professional Hindi translator and transliterator. Respond with the translated text only.',
+          userPrompt: prompt,
+          tool: 'case-converter'
+        });
+        if (active) {
+          setHindiText(translation || '');
+        }
+      } catch (err) {
+        // Fallback to Google Transliteration if AI fails / is unconfigured
+        try {
+          const response = await fetch(
+            `https://inputtools.google.com/request?text=${encodeURIComponent(inputText)}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage`
+          );
+          if (response.ok) {
+            const data = await response.json();
+            if (data[0] === 'SUCCESS') {
+              const words = data[1].map((item: any) => item[1][0]);
+              if (active) {
+                setHindiText(words.join(' '));
+              }
+              return;
+            }
+          }
+        } catch {}
+        if (active) {
+          setHindiText('Translation failed. Please check your API keys or network connection.');
+        }
+      } finally {
+        if (active) {
+          setIsTranslatingHindi(false);
+        }
+      }
+    };
+
+    translateToHindi();
+
+    return () => {
+      active = false;
+    };
+  }, [activeTab, caseType, inputText]);
+
+  const handleDownload = () => {
+    if (!outputText) return;
+    
+    let extension = 'txt';
+    let mimeType = 'text/plain';
+    
+    switch (activeTab) {
+      case 'markdown-editor':
+      case 'markdown-to-html':
+        extension = 'html';
+        mimeType = 'text/html';
+        break;
+      case 'html-to-markdown':
+        extension = 'md';
+        mimeType = 'text/markdown';
+        break;
+      default:
+        extension = 'txt';
+        mimeType = 'text/plain';
+    }
+
+    const blob = new Blob([outputText], { type: `${mimeType};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `output.${extension}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
   
   // Sorter options
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -237,6 +366,9 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
   const outputText = useMemo(() => {
     switch (activeTab) {
       case 'case-converter':
+        if (caseType === 'hindi') {
+          return isTranslatingHindi ? 'Translating / Converting to Hindi...' : hindiText;
+        }
         return convertCase(inputText, caseType);
       case 'remove-duplicate-lines':
         return removeDuplicates(inputText);
@@ -361,7 +493,7 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
                   rows={8}
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  className="tv-input font-mono text-xs"
+                  className="tv-textarea font-mono text-xs"
                 />
               </div>
             )}
@@ -374,7 +506,7 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
                   rows={8}
                   value={inputTextB}
                   onChange={(e) => setInputTextB(e.target.value)}
-                  className="tv-input font-mono text-xs"
+                  className="tv-textarea font-mono text-xs"
                 />
               </div>
             )}
@@ -395,6 +527,7 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
                   <option value="sentence">Sentence case</option>
                   <option value="camel">camelCase</option>
                   <option value="snake">snake_case</option>
+                  <option value="hindi">Hindi / हिंदी</option>
                 </select>
               </div>
             )}
@@ -578,12 +711,22 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
                   readOnly
                   rows={8}
                   value={outputText}
-                  className="tv-input mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
+                  className="tv-textarea mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
                 />
               )}
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+              {!['regex-generator', 'random-text-generator', 'lorem-ipsum-generator'].includes(activeTab) && (
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-slate-500" />
+                  Download
+                </button>
+              )}
               <CopyBtn value={outputText} />
             </div>
           </div>

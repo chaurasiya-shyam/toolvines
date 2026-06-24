@@ -57,27 +57,31 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const ratio = origW / Math.max(origH, 1);
 
   useEffect(() => {
-    if (workflowConfig && file && origW > 0 && origH > 0) {
-      const nW = clampInteger(workflowConfig.width ?? origW, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, origW);
-      const nH = clampInteger(workflowConfig.height ?? origH, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, origH);
-      const { quality: q, format: fmt, maxKb } = workflowConfig;
-      const timer = setTimeout(() => {
+    if (!workflowConfig) return;
+    const { width: w, height: h, quality: q, format: fmt, maxKb } = workflowConfig;
+    const timer = setTimeout(() => {
+      if (file && origW > 0 && origH > 0) {
+        const nW = clampInteger(w ?? origW, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, origW);
+        const nH = clampInteger(h ?? origH, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, origH);
         setWidth(nW);
         setHeight(nH);
         setWidthInput(String(nW));
         setHeightInput(String(nH));
         setScale(Math.round((nW / origW) * 100));
-        if (q) setQuality(clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 80));
-        if (fmt) setOutputFormat(fmt);
-        if (maxKb) {
-          setUseTargetSize(true);
-          setTargetKb(String(maxKb));
-        } else {
-          setUseTargetSize(false);
-        }
-      }, 0);
-      return () => clearTimeout(timer);
-    }
+      } else {
+        if (w) setWidthInput(String(w));
+        if (h) setHeightInput(String(h));
+      }
+      if (q) setQuality(clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 80));
+      if (fmt) setOutputFormat(fmt);
+      if (maxKb) {
+        setUseTargetSize(true);
+        setTargetKb(String(maxKb));
+      } else {
+        setUseTargetSize(false);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [workflowConfig, file, origW, origH]);
 
   async function onFiles(files: File[]) {

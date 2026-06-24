@@ -470,7 +470,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                 readOnly
                 rows={4}
                 value={cssCode}
-                className="tv-input mt-2 font-mono text-xs bg-slate-50/50 cursor-default"
+                className="tv-textarea mt-2 font-mono text-xs bg-slate-50/50 cursor-default"
               />
             </div>
 

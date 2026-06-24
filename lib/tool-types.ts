@@ -28,6 +28,7 @@ export type ToolAssistantSuggestion = {
   country?: string;
   to?: string;
   from?: string;
+  isFallback?: boolean;
 };
 
 export type ToolPreset = {

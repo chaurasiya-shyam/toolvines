@@ -16,7 +16,7 @@ export function PresetBar({ presets, activePresetId, onSelect }: Props) {
 
   return (
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-      <details open className="group rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <details className="group rounded-xl border border-slate-200 bg-slate-50 p-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-base font-bold text-slate-900">
           Popular Presets
           <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />

@@ -13,6 +13,8 @@ import { excelToJsonManifest } from '@/lib/catalog/manifests/excel-to-json.manif
 import { imageCollageMakerManifest } from '@/lib/catalog/manifests/image-collage-maker.manifest';
 import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
 import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
+import { videoEditorManifest } from '@/lib/catalog/manifests/video-editor.manifest';
+import { screenshotMockupSuiteManifest } from '@/lib/catalog/manifests/screenshot-mockup-suite.manifest';
 import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
 import { instagramResizerManifest } from '@/lib/catalog/manifests/instagram-resizer.manifest';
 import { facebookResizerManifest } from '@/lib/catalog/manifests/facebook-resizer.manifest';
@@ -364,6 +366,7 @@ const manifests: ToolManifest[] = [
   imageCollageMakerManifest,
   imageCompressorManifest,
   imageResizerManifest,
+  videoEditorManifest,
   socialMediaResizerManifest,
   instagramResizerManifest,
   facebookResizerManifest,
@@ -683,6 +686,7 @@ const manifests: ToolManifest[] = [
   earthHistoryTimelineManifest,
   biodataMakerManifest,
   resumeBuilderManifest,
+  screenshotMockupSuiteManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

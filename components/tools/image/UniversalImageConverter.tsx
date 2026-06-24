@@ -206,6 +206,25 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
 
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const fmt = (() => {
+      if (workflowConfig.universalFormat === 'jpeg') return 'jpg';
+      if (workflowConfig.universalFormat === 'png') return 'png';
+      if (workflowConfig.universalFormat === 'webp') return 'webp';
+      if (workflowConfig.universalFormat === 'avif') return 'avif';
+      if (workflowConfig.universalFormat === 'bmp') return 'bmp';
+      if (workflowConfig.universalFormat === 'tiff') return 'tiff';
+      if (workflowConfig.format === 'jpeg') return 'jpg';
+      if (workflowConfig.format === 'png') return 'png';
+      if (workflowConfig.format === 'webp') return 'webp';
+      return null;
+    })();
+    const q = workflowConfig.quality;
+    if (fmt) setTargetFormat(fmt as OutputFormat);
+    if (q) setQuality(clampInteger(q, 5, 100, 88));
+  }, [workflowConfig]);
+
   const doneItems = useMemo(() => items.filter((item) => item.status === 'done' && item.outputBlob), [items]);
   const activeItem = useMemo(() => items.find((item) => item.id === activeId) ?? null, [items, activeId]);
 

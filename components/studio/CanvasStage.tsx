@@ -21,7 +21,10 @@ interface CanvasStageProps {
   panX: number;
   panY: number;
   onPanChange: (x: number, y: number) => void;
-  onUpdateElementStyles: (id: string, styles: Partial<ElementStyles>) => void;
+  onUpdateElementStyles: (
+    idOrUpdates: string | { id: string; styles: Partial<ElementStyles> }[],
+    styles?: Partial<ElementStyles>
+  ) => void;
   resetTrigger?: number;
 }
 
@@ -60,6 +63,7 @@ export default function CanvasStage({
   const [snapLines, setSnapLines] = useState<{ x?: number; y?: number }[]>([]);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [isPanning, setIsPanning] = useState(false);
+  const [dragStartPos, setDragStartPos] = useState<Record<string, { x: number; y: number }>>({});
 
   const adjustedElements = getAdjustedElements(toolId, elements, formData, width, height);
 
@@ -213,6 +217,33 @@ export default function CanvasStage({
     );
   };
 
+  const handleDragStart = (e: any, id: string) => {
+    if (selectedIds.includes(id)) {
+      const positions: Record<string, { x: number; y: number }> = {};
+      selectedIds.forEach(selId => {
+        const foundEl = elements.find(el => el.id === selId);
+        if (foundEl) {
+          positions[selId] = {
+            x: foundEl.styles.x,
+            y: foundEl.styles.y
+          };
+        }
+      });
+      setDragStartPos(positions);
+    } else {
+      onSelect([id]);
+      const foundEl = elements.find(el => el.id === id);
+      if (foundEl) {
+        setDragStartPos({
+          [id]: {
+            x: foundEl.styles.x,
+            y: foundEl.styles.y
+          }
+        });
+      }
+    }
+  };
+
   // Snapping logic during drag
   const handleDragMove = (e: any, draggedId: string) => {
     const stage = stageRef.current;
@@ -266,14 +297,52 @@ export default function CanvasStage({
     verticalLines.forEach(x => lines.push({ x: (x - panX) / zoom }));
     horizontalLines.forEach(y => lines.push({ y: (y - panY) / zoom }));
     setSnapLines(lines);
+
+    // Shift other selected elements by the same delta
+    const startPos = dragStartPos[draggedId];
+    if (startPos && selectedIds.includes(draggedId)) {
+      const dx = dragNode.x() - startPos.x;
+      const dy = dragNode.y() - startPos.y;
+
+      selectedIds.forEach(selId => {
+        if (selId === draggedId) return;
+        const node = stage.findOne(`#node-${selId}`);
+        const selStartPos = dragStartPos[selId];
+        if (node && selStartPos) {
+          node.x(selStartPos.x + dx);
+          node.y(selStartPos.y + dy);
+        }
+      });
+    }
   };
 
   const handleDragEnd = (e: any, id: string) => {
     setSnapLines([]);
-    onUpdateElementStyles(id, {
-      x: e.target.x(),
-      y: e.target.y()
-    });
+    const dragNode = e.target;
+    const startPos = dragStartPos[id];
+
+    if (startPos && selectedIds.includes(id) && selectedIds.length > 1) {
+      const dx = dragNode.x() - startPos.x;
+      const dy = dragNode.y() - startPos.y;
+
+      const updates = selectedIds.map(selId => {
+        const selStartPos = dragStartPos[selId];
+        return {
+          id: selId,
+          styles: {
+            x: selStartPos ? selStartPos.x + dx : (selId === id ? dragNode.x() : 0),
+            y: selStartPos ? selStartPos.y + dy : (selId === id ? dragNode.y() : 0)
+          }
+        };
+      });
+      onUpdateElementStyles(updates);
+    } else {
+      onUpdateElementStyles(id, {
+        x: dragNode.x(),
+        y: dragNode.y()
+      });
+    }
+    setDragStartPos({});
   };
 
   const handleTransformEnd = (e: any, id: string) => {
@@ -377,6 +446,7 @@ export default function CanvasStage({
                       opacity={el.styles.opacity}
                       image={loadedImage}
                       draggable={!el.locked}
+                      onDragStart={(e: any) => handleDragStart(e, el.id)}
                       onDragMove={(e: any) => handleDragMove(e, el.id)}
                       onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                       onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
@@ -402,6 +472,7 @@ export default function CanvasStage({
                   fontStyle={el.styles.fontWeight === 'bold' ? 'bold' : 'normal'}
                   align={el.styles.align || 'left'}
                   draggable={!el.locked}
+                  onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                   onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
@@ -447,6 +518,7 @@ export default function CanvasStage({
                   opacity={el.styles.opacity}
                   image={loadedImage}
                   draggable={!el.locked}
+                  onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                   onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
@@ -471,6 +543,7 @@ export default function CanvasStage({
                     strokeWidth={el.styles.strokeWidth}
                     draggable={!el.locked}
                     name={el.name}
+                    onDragStart={(e: any) => handleDragStart(e, el.id)}
                     onDragMove={(e: any) => handleDragMove(e, el.id)}
                     onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                     onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
@@ -493,6 +566,7 @@ export default function CanvasStage({
                   strokeWidth={el.styles.strokeWidth}
                   draggable={!el.locked}
                   name={el.name}
+                  onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                   onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}

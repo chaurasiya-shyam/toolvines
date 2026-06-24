@@ -1,8 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { Download } from 'lucide-react';
 
 type DevTab =
   | 'html-formatter' | 'css-formatter' | 'js-formatter' | 'sql-formatter' | 'xml-formatter'
@@ -15,7 +18,93 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
     return tool.id as DevTab;
   });
 
-  const [inputText, setInputText] = useState<string>('<div>\n<p>Hello World!</p>\n</div>');
+  const defaultExamples = useMemo(() => ({
+    'html-formatter': '<div>\n<p>Hello World!</p>\n</div>',
+    'css-formatter': 'body {\n  background-color: #ffffff;\n  color: #333333;\n  margin: 0;\n}',
+    'js-formatter': 'function greet(name) {\n  console.log("Hello, " + name + "!");\n}',
+    'sql-formatter': 'SELECT id, name, email FROM users WHERE active = 1 ORDER BY created_at DESC LIMIT 10;',
+    'xml-formatter': '<?xml version="1.0" encoding="UTF-8"?>\n<note>\n  <to>Tove</to>\n  <from>Jani</from>\n  <heading>Reminder</heading>\n  <body>Don\'t forget me this weekend!</body>\n</note>',
+    'xml-validator': '<?xml version="1.0" encoding="UTF-8"?>\n<note>\n  <to>Tove</to>\n  <from>Jani</from>\n  <heading>Reminder</heading>\n  <body>Don\'t forget me this weekend!</body>\n</note>',
+    'yaml-validator': 'title: ToolVines\nfeatures:\n  - Fast\n  - Free\n  - Clean UX',
+    'csv-viewer': 'Name,Email,Role\nJohn Doe,john@example.com,Admin\nJane Smith,jane@example.com,User',
+    'csv-formatter': 'Name,Email,Role\nJohn Doe,john@example.com,Admin\nJane Smith,jane@example.com,User',
+    'curl-generator': '',
+    'api-request-builder': '',
+    'http-header-parser': 'Host: localhost:3000\nUser-Agent: Mozilla/5.0\nAccept: text/html\nAccept-Language: en-US,en;q=0.9',
+    'user-agent-parser': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    'color-picker': '',
+    'color-contrast-checker': '',
+  }), []);
+
+  const [inputText, setInputText] = useState<string>(() => {
+    const initialTab = tool?.id as DevTab || 'html-formatter';
+    return defaultExamples[initialTab] || '';
+  });
+
+  useEffect(() => {
+    const example = defaultExamples[activeTab];
+    if (example !== undefined) {
+      setInputText(example);
+    }
+  }, [activeTab, defaultExamples]);
+
+  const handleDownload = () => {
+    if (!outputText) return;
+    
+    let extension = 'txt';
+    let mimeType = 'text/plain';
+    
+    switch (activeTab) {
+      case 'html-formatter':
+        extension = 'html';
+        mimeType = 'text/html';
+        break;
+      case 'css-formatter':
+        extension = 'css';
+        mimeType = 'text/css';
+        break;
+      case 'js-formatter':
+      case 'api-request-builder':
+        extension = 'js';
+        mimeType = 'application/javascript';
+        break;
+      case 'sql-formatter':
+        extension = 'sql';
+        mimeType = 'application/sql';
+        break;
+      case 'xml-formatter':
+      case 'xml-validator':
+        extension = 'xml';
+        mimeType = 'application/xml';
+        break;
+      case 'yaml-validator':
+        extension = 'yaml';
+        mimeType = 'text/yaml';
+        break;
+      case 'csv-viewer':
+      case 'csv-formatter':
+        extension = 'csv';
+        mimeType = 'text/csv';
+        break;
+      case 'curl-generator':
+        extension = 'sh';
+        mimeType = 'application/x-sh';
+        break;
+      default:
+        extension = 'txt';
+        mimeType = 'text/plain';
+    }
+
+    const blob = new Blob([outputText], { type: `${mimeType};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `output.${extension}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
   
   // Format options
   const [indentSize, setIndentSize] = useState<number>(2);
@@ -429,7 +518,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
                   rows={16}
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  className="tv-input font-mono text-xs"
+                  className="tv-textarea font-mono text-xs"
                 />
               </div>
             )}
@@ -467,12 +556,22 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
                   readOnly
                   rows={16}
                   value={outputText}
-                  className="tv-input mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
+                  className="tv-textarea mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
                 />
               )}
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+              {!['color-picker', 'color-contrast-checker'].includes(activeTab) && (
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-slate-500" />
+                  Download
+                </button>
+              )}
               <CopyBtn value={outputText} />
             </div>
           </div>
