@@ -57,7 +57,8 @@ const erasData: Era[] = [
     events: [
       { id: 'earth-form', name: 'Earth Forms', age: 4540, type: 'geological', description: 'Accretion of solar nebula material creates proto-Earth.', icon: '🪐' },
       { id: 'moon-form', name: 'Moon Forms', age: 4510, type: 'geological', description: 'Giant impact of planetary body Theia ejects debris that forms the Moon.', icon: '🌑' },
-      { id: 'zircon-crystals', name: 'Oldest Minerals', age: 4400, type: 'geological', description: 'Crystallization of zircon grains, the oldest known materials on Earth.', icon: '💎' }
+      { id: 'zircon-crystals', name: 'Oldest Minerals', age: 4400, type: 'geological', description: 'Crystallization of zircon grains, the oldest known materials on Earth.', icon: '💎' },
+      { id: 'late-bombardment', name: 'Late Heavy Bombardment', age: 4100, type: 'geological', description: 'A peak in asteroid impacts heavily craters the crust and potentially delivers volatile water to the early Earth.', icon: '☄️' }
     ]
   },
   {
@@ -74,7 +75,9 @@ const erasData: Era[] = [
     seaLevel: 'Global primitive shallow seas',
     events: [
       { id: 'first-life', name: 'First Life', age: 3800, type: 'evolution', description: 'Earliest chemical signatures of anaerobic unicellular organisms in oceanic vents.', icon: '🦠' },
-      { id: 'stromatolites', name: 'Stromatolites Evolve', age: 3500, type: 'evolution', description: 'Photosynthetic cyanobacteria form reef-like structures, producing oxygen.', icon: '🪨' }
+      { id: 'stromatolites', name: 'Stromatolites Evolve', age: 3500, type: 'evolution', description: 'Photosynthetic cyanobacteria form reef-like structures, producing oxygen.', icon: '🪨' },
+      { id: 'photosynthesis', name: 'Oxygenic Photosynthesis', age: 3200, type: 'evolution', description: 'Cyanobacteria develop the ability to split water molecules using solar light, releasing O2 gas.', icon: '☀️' },
+      { id: 'first-continent-ur', name: 'First Continent Ur Forms', age: 3100, type: 'geological', description: 'Ur, the earliest stable continental landmass, coalesces as crustal plates consolidate.', icon: '⛰️' }
     ]
   },
   {
@@ -92,6 +95,8 @@ const erasData: Era[] = [
     events: [
       { id: 'great-oxidation', name: 'Great Oxidation Event', age: 2400, type: 'climate', description: 'Photosynthetic oxygen ruins anaerobic systems, precipitating ice ages.', icon: '❄️' },
       { id: 'eukaryotes', name: 'First Eukaryotes', age: 1600, type: 'evolution', description: 'Cells develop nucleated membranes, enabling sexual reproduction.', icon: '🧬' },
+      { id: 'sexual-reproduction', name: 'Sexual Reproduction Evolving', age: 1200, type: 'evolution', description: 'Red algae-like eukaryotes begin reproducing sexually, accelerating genetic diversity.', icon: '🌾' },
+      { id: 'rodinia-supercontinent', name: 'Rodinia Supercontinent', age: 1100, type: 'geological', description: 'Tectonic plates collide to form the massive global supercontinent Rodinia, surrounded by a global ocean.', icon: '🧭' },
       { id: 'snowball-earth', name: 'Snowball Earth', age: 720, type: 'climate', description: 'Runaway ice-albedo glaciations freeze the entire planet surface.', icon: '🧊' },
       { id: 'ediacaran', name: 'Ediacaran Biota', age: 600, type: 'evolution', description: 'First diverse soft-bodied multicellular marine organisms emerge.', icon: '🪼' }
     ]
@@ -110,8 +115,11 @@ const erasData: Era[] = [
     seaLevel: 'High (+120m to +240m above modern)',
     events: [
       { id: 'cambrian-explosion', name: 'Cambrian Explosion', age: 541, type: 'evolution', description: 'Rapid evolutionary burst establishes major invertebrate body plans.', icon: '🐚' },
+      { id: 'gobe-radiation', name: 'Ordovician GOBE Radiation', age: 485, type: 'evolution', description: 'The Great Ordovician Biodiversification Event dramatically increases marine invertebrate diversity.', icon: '🦑' },
       { id: 'land-plants', name: 'Plants Colonize Land', age: 470, type: 'evolution', description: 'Primitive bryophytes move ashore, altering soil chemistry and climate.', icon: '🌱' },
       { id: 'tiktaalik', name: 'First Land Walkers', age: 375, type: 'evolution', description: 'Lobe-finned fish Tiktaalik crawls out of shallow swamps.', icon: '🦎' },
+      { id: 'devonian-extinction', name: 'Late Devonian Extinction', age: 359, type: 'extinction', description: 'Marine anoxia and climate cooling eliminate about 75% of all species, particularly reef ecosystems.', icon: '🐡' },
+      { id: 'giant-insects', name: 'Giant Carboniferous Insects', age: 320, type: 'evolution', description: 'High atmospheric oxygen levels support massive terrestrial arthropods, such as Meganeura.', icon: '🐝' },
       { id: 'pangaea', name: 'Pangaea Forms', age: 300, type: 'geological', description: 'Tectonic drift merges all landmasses into a single supercontinent.', icon: '🗺️' },
       { id: 'permian-extinction', name: 'Permian Extinction', age: 252, type: 'extinction', description: 'Volcanic traps trigger runaway greenhouse warming; 95% of species die.', icon: '💀' }
     ]
@@ -130,8 +138,10 @@ const erasData: Era[] = [
     seaLevel: 'Very High (+200m above modern)',
     events: [
       { id: 'first-dinosaurs', name: 'Dinosaurs Evolve', age: 230, type: 'evolution', description: 'Therapsids give way to early specialized archosaurian reptiles.', icon: '🦖' },
+      { id: 'triassic-extinction', name: 'Triassic-Jurassic Extinction', age: 201, type: 'extinction', description: 'Volcanic eruptions release CO2, triggering acidification and warming that allows dinosaurs to dominate.', icon: '🌋' },
       { id: 'pangaea-rift', name: 'Pangaea Splits', age: 175, type: 'geological', description: 'Supercontinent breaks into Laurasia and Gondwana, opening the Atlantic.', icon: '🌊' },
       { id: 'archaeopteryx', name: 'First Feathers', age: 150, type: 'evolution', description: 'Archaeopteryx shows transitional features between reptiles and birds.', icon: '🦅' },
+      { id: 'flowering-plants', name: 'Flowering Plants Evolve', age: 125, type: 'evolution', description: 'Angiosperms diversify and begin using insect pollinators, replacing conifers as dominant flora.', icon: '🌸' },
       { id: 'chicxulub', name: 'Chicxulub Asteroid Impact', age: 66, type: 'extinction', description: 'A 10km asteroid strikes Yucatan, creating nuclear winter and wiping out dinosaurs.', icon: '☄️' }
     ]
   },
@@ -149,20 +159,45 @@ const erasData: Era[] = [
     seaLevel: 'Drops from +80m down to present baseline',
     events: [
       { id: 'petm-warming', name: 'PETM Extreme Warmth', age: 56, type: 'climate', description: 'Massive greenhouse carbon release spikes global temperatures.', icon: '🔥' },
+      { id: 'mammal-rise', name: 'Rise of Modern Mammals', age: 50, type: 'evolution', description: 'Rapid diversification of mammals fills ecological niches left vacant by the extinction of non-avian dinosaurs.', icon: '🐎' },
       { id: 'antarctic-ice', name: 'Antarctica Freezes', age: 34, type: 'climate', description: 'Ocean currents isolate Antarctica, creating permanent southern ice cap.', icon: '🏔️' },
       { id: 'first-hominids', name: 'Hominids Evolve', age: 7, type: 'evolution', description: 'Early bipedal apes split from chimpanzee lineages.', icon: '🐒' },
       { id: 'homo-sapiens', name: 'Homo Sapiens Arrive', age: 0.3, type: 'evolution', description: 'Anatomically modern humans emerge, establishing global language.', icon: '🚶' },
+      { id: 'megafauna-extinction', name: 'Quaternary Megafauna Extinction', age: 0.05, type: 'extinction', description: 'Combination of climate shifts and early human hunting wipes out large mammals like mammoths.', icon: '🦣' },
       { id: 'ice-age-end', name: 'Last Ice Age Ends', age: 0.012, type: 'climate', description: 'Pleistocene glaciations retreat, allowing agricultural settlements.', icon: '🌾' }
     ]
   }
 ];
 
+// Big 5 Mass Extinction reference data
+const BIG_5_EXTINCTIONS = [
+  { id: 'ordovician-silurian', name: 'Ordovician-Silurian', mya: 445, victims: '86%', cause: 'Glaciation & sea-level drop' },
+  { id: 'devonian-extinction', name: 'Late Devonian',       mya: 359, victims: '75%', cause: 'Marine anoxia & cooling' },
+  { id: 'permian-extinction',  name: 'Permian ("Great Dying")', mya: 252, victims: '96%', cause: 'Volcanic traps, global warming' },
+  { id: 'triassic-extinction', name: 'Triassic-Jurassic',   mya: 201, victims: '80%', cause: 'Massive volcanism (CAMP)' },
+  { id: 'chicxulub',           name: 'Cretaceous-Palaeogene', mya: 66, victims: '76%', cause: 'Asteroid impact + winter' },
+];
+
+// Per-era decorative backdrop emoji
+const ERA_BACKDROPS: Record<string, string[]> = {
+  hadean:      ['🌋', '☄️', '🔥', '🌑'],
+  archean:     ['🦠', '🪨', '☀️', '🌊'],
+  proterozoic: ['🧊', '🌐', '🧬', '❄️'],
+  paleozoic:   ['🐚', '🦕', '🌱', '🌿'],
+  mesozoic:    ['🦖', '🌴', '☄️', '🌋'],
+  cenozoic:    ['🦣', '🐎', '🏔️', '🧑'],
+};
+
 export default function EarthHistoryTimeline() {
+  const [selectedEvent, setSelectedEvent] = useState<(TimelineEvent & { eraId: string }) | null>(null);
   const [scalingMode, setScalingMode] = useState<'logarithmic' | 'linear'>('logarithmic');
-  const [selectedEra, setSelectedEra] = useState<Era>(erasData[5]); // Default to Cenozoic
+  const [selectedEra, setSelectedEra] = useState<Era>(erasData[5]);
   const [zoom, setZoom] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const isExtinctionEvent = selectedEvent?.type === 'extinction';
+  const isBig5Extinction = BIG_5_EXTINCTIONS.some(e => e.id === selectedEvent?.id);
 
   // Helper to map MYA age to percentage coordinate (Left = 4600 MYA, Right = 0 MYA)
   const getPositionPercentage = (age: number) => {
@@ -212,9 +247,9 @@ export default function EarthHistoryTimeline() {
 
   const handleSelectEvent = (event: TimelineEvent & { eraId: string }) => {
     const era = erasData.find(e => e.id === event.eraId);
+    setSelectedEvent(event);
     if (era) {
       selectEraAndPushState(era);
-      // Auto-scroll logic: scroll timeline container to center the selected event
       if (scrollContainerRef.current) {
         const pct = getPositionPercentage(event.age);
         const containerWidth = scrollContainerRef.current.scrollWidth;
@@ -392,15 +427,19 @@ export default function EarthHistoryTimeline() {
                   }`}
                 >
                   <div className="group relative flex flex-col items-center">
-                    {/* Event Icon/Marker */}
-                    <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs shadow-md border ${
+                    {/* Event Icon/Marker with skull badge overlay for extinctions */}
+                    <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs shadow-md border relative ${
                       event.type === 'extinction' 
-                        ? 'bg-rose-500/10 border-rose-500 text-rose-500' 
+                        ? 'bg-rose-500/20 border-rose-500 text-rose-500 ring-2 ring-rose-500/40' 
                         : event.type === 'evolution' 
                         ? 'bg-emerald-500/10 border-emerald-500 text-emerald-500' 
                         : 'bg-indigo-500/10 border-indigo-500 text-indigo-500'
                     }`}>
                       {event.icon}
+                      {/* Skull badge overlay for extinction events */}
+                      {event.type === 'extinction' && (
+                        <span className="absolute -top-1.5 -right-1.5 text-[8px] bg-rose-600 text-white rounded-full h-3.5 w-3.5 flex items-center justify-center border border-slate-900 leading-none">💀</span>
+                      )}
                     </div>
 
                     {/* Age marker flag */}
@@ -535,65 +574,134 @@ export default function EarthHistoryTimeline() {
         </div>
 
         {/* Right Side: Selected Era Details */}
-        <div className={`lg:col-span-8 flex flex-col p-6 rounded-2xl border bg-gradient-to-br shadow-sm justify-between ${selectedEra.bgGradient} ${selectedEra.borderClass}`}>
-          <div className="space-y-4">
-            
-            {/* Header info */}
-            <div className="flex justify-between items-start flex-wrap gap-2">
-              <div>
-                <span className="text-[10px] font-black bg-white/10 text-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider select-none">
-                  {selectedEra.startAge} MYA — {selectedEra.endAge} MYA
-                </span>
-                <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
-                  {selectedEra.name}
-                </h2>
-              </div>
-              <div className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs font-mono text-slate-300">
-                Duration: {selectedEra.startAge - selectedEra.endAge} Million Years
-              </div>
-            </div>
+        <div className={`lg:col-span-8 flex flex-col p-6 rounded-2xl border bg-gradient-to-br shadow-sm justify-between transition-all duration-500 ${selectedEra.bgGradient} ${selectedEra.borderClass} relative overflow-hidden`}>
 
-            <p className="text-xs text-slate-250 leading-relaxed">
-              {selectedEra.description}
-            </p>
-
-            {/* Events List in this Era */}
-            <div className="space-y-2">
-              <h4 className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Milestone Events in this Era
-              </h4>
-              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
-                {selectedEra.events.map((event) => (
-                  <div 
-                    key={event.id}
-                    className="p-3 bg-white/5 border border-white/10 hover:border-white/20 rounded-xl text-xs space-y-1 transition-all"
-                  >
-                    <div className="flex justify-between items-center font-bold text-white">
-                      <div className="flex items-center gap-2">
-                        <span>{event.icon}</span>
-                        <span>{event.name}</span>
-                        <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
-                          event.type === 'extinction' ? 'bg-rose-500/20 text-rose-450 border border-rose-500/30' :
-                          event.type === 'evolution' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
-                          'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
-                        }`}>
-                          {event.type}
-                        </span>
-                      </div>
-                      <span className="font-mono text-[10px] text-slate-300">{event.age} MYA</span>
-                    </div>
-                    <p className="text-slate-350 text-[11px] leading-relaxed">
-                      {event.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+          {/* Era backdrop decorative icons */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
+            {(ERA_BACKDROPS[selectedEra.id] ?? []).map((emoji, i) => (
+              <span
+                key={i}
+                className="absolute text-4xl opacity-[0.07]"
+                style={{
+                  top: `${[10, 65, 30, 75][i]}%`,
+                  right: `${[5, 25, 55, 80][i]}%`,
+                  transform: `rotate(${[-10, 15, -5, 20][i]}deg)`,
+                  fontSize: `${[48, 36, 56, 40][i]}px`,
+                }}
+              >
+                {emoji}
+              </span>
+            ))}
           </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedEra.id}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-4 h-full flex flex-col justify-between"
+            >
+              <div className="space-y-4">
+                
+                {/* Header info */}
+                <div className="flex justify-between items-start flex-wrap gap-2">
+                  <div>
+                    <span className="text-[10px] font-black bg-white/10 text-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider select-none">
+                      {selectedEra.startAge} MYA — {selectedEra.endAge} MYA
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                      {selectedEra.name}
+                    </h2>
+                  </div>
+                  <div className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs font-mono text-slate-300">
+                    Duration: {selectedEra.startAge - selectedEra.endAge} Million Years
+                  </div>
+                </div>
+
+                <p className="text-xs text-slate-250 leading-relaxed">
+                  {selectedEra.description}
+                </p>
+
+                {/* Events List in this Era */}
+                <div className="space-y-2">
+                  <h4 className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Milestone Events in this Era
+                  </h4>
+                  <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                    {selectedEra.events.map((event) => (
+                      <div 
+                        key={event.id}
+                        className="p-3 bg-white/5 border border-white/10 hover:border-white/20 rounded-xl text-xs space-y-1 transition-all"
+                      >
+                        <div className="flex justify-between items-center font-bold text-white">
+                          <div className="flex items-center gap-2">
+                            <span>{event.icon}</span>
+                            <span>{event.name}</span>
+                            <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                              event.type === 'extinction' ? 'bg-rose-500/20 text-rose-450 border border-rose-500/30' :
+                              event.type === 'evolution' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
+                              'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+                            }`}>
+                              {event.type}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[10px] text-slate-300">{event.age} MYA</span>
+                        </div>
+                        <p className="text-slate-350 text-[11px] leading-relaxed">
+                          {event.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
       </div>
+
+      {/* Big 5 Mass Extinctions Banner — shown when an extinction event is selected */}
+      <AnimatePresence>
+        {isExtinctionEvent && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.3 }}
+            className="bg-rose-950/20 border border-rose-500/20 rounded-2xl p-5 space-y-3"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-xl">💀</span>
+              <h3 className="text-xs font-black text-rose-400 uppercase tracking-widest">The Big 5 Mass Extinction Events</h3>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Earth has experienced 5 major mass extinction events where &gt;75% of all species were lost. Each dramatically reshaped the dominant lifeforms and opened evolutionary niches for new species to emerge.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              {BIG_5_EXTINCTIONS.map((ext, i) => (
+                <div
+                  key={ext.id}
+                  className={`p-2.5 rounded-xl border text-center space-y-0.5 transition-all ${
+                    isBig5Extinction && selectedEvent?.id === ext.id
+                      ? 'bg-rose-500/20 border-rose-500/40 ring-1 ring-rose-500/30'
+                      : 'bg-slate-900/40 border-slate-800'
+                  }`}
+                >
+                  <div className="text-[9px] font-black text-rose-400 uppercase">#{i + 1}</div>
+                  <div className="text-[10px] font-bold text-slate-200">{ext.name}</div>
+                  <div className="text-[8px] font-mono text-slate-500">{ext.mya} MYA</div>
+                  <div className="text-[9px] text-rose-400 font-bold">{ext.victims} extinct</div>
+                  <div className="text-[8px] text-slate-500 italic">{ext.cause}</div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Semantic markup helper for crawls */}
       <div className="sr-only">

@@ -51,6 +51,7 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   const config = getStudioConfig(toolId);
   const engineRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showMobilePreviewModal, setShowMobilePreviewModal] = useState(false);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -895,6 +896,13 @@ Text: "${currentValue}"`;
         {/* Export buttons */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
+            onClick={() => setShowMobilePreviewModal(true)}
+            className="lg:hidden px-2.5 sm:px-4 py-1.5 sm:py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-950/20"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            <span>Preview</span>
+          </button>
+          <button
             onClick={handleExportPng}
             className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             title="Export PNG"
@@ -1106,7 +1114,7 @@ Text: "${currentValue}"`;
         </div>
 
         {/* MIDDLE AREA: Dynamic graphics Canvas viewport */}
-        <div className="flex-1 min-h-[500px] h-[600px] lg:h-full lg:min-h-0 relative flex items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
+        <div className="hidden lg:flex flex-1 min-h-[500px] h-[600px] lg:h-full lg:min-h-0 relative flex items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
           <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
             Canvas size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
           </div>
@@ -1432,6 +1440,78 @@ Text: "${currentValue}"`;
         )}
 
       </div>
+
+      {/* Floating Action Button (FAB) for mobile preview */}
+      <div className="fixed bottom-6 right-6 z-40 lg:hidden flex flex-col gap-2">
+        <button
+          onClick={() => setShowMobilePreviewModal(true)}
+          className="flex items-center gap-2 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg shadow-indigo-650/40 text-xs font-black uppercase tracking-wider transition hover:scale-105 active:scale-95 border border-indigo-500 cursor-pointer animate-bounce"
+          style={{ animationDuration: '3s' }}
+        >
+          <Maximize2 className="h-4 w-4" />
+          Preview {config.toolId === 'biodata-maker' ? 'Biodata' : 'Resume'}
+        </button>
+      </div>
+
+      {/* Mobile Preview Modal */}
+      {showMobilePreviewModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col lg:hidden animate-in fade-in duration-200">
+          <header className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-slate-200">
+                {config.toolId === 'biodata-maker' ? 'Marriage Biodata Preview' : 'ATS Resume Preview'}
+              </span>
+              <span className="text-[10px] text-slate-500 font-mono">
+                Zoom: {Math.round(zoom * 100)}%
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleResetZoom}
+                className="p-1 text-slate-400 hover:text-white transition"
+                title="Reset Zoom"
+                aria-label="Reset Zoom"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setShowMobilePreviewModal(false)}
+                className="px-3 py-1.5 bg-slate-850 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition border border-slate-700 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </header>
+          <div className="flex-1 relative flex items-center justify-center p-4 bg-slate-900 overflow-hidden">
+            <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+              Size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
+            </div>
+            <div className="w-full h-full flex items-center justify-center">
+              <CanvasStage
+                toolId={toolId}
+                elements={elements}
+                formData={formData}
+                selectedIds={selectedIds}
+                onSelect={setSelectedIds}
+                lang={lang}
+                width={selectedTemplate.width}
+                height={selectedTemplate.height * pageCount}
+                pageCount={pageCount}
+                zoom={zoom}
+                onZoomChange={setZoom}
+                panX={panX}
+                panY={panY}
+                onPanChange={(x, y) => {
+                  setPanX(x);
+                  setPanY(y);
+                }}
+                onUpdateElementStyles={updateElementStyles}
+                resetTrigger={resetTrigger}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

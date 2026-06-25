@@ -22,8 +22,11 @@ export default function FlowAnimator({ toolId, steps, autoPlayDelay = 3000 }: Fl
   const [activeStep, setActiveStep] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [hasCompleted, setHasCompleted] = useState<boolean>(false);
+  const [speedMultiplier, setSpeedMultiplier] = useState<number>(1);
   
   const autoPlayTimer = useRef<NodeJS.Timeout | null>(null);
+
+  const effectiveDelay = Math.round(autoPlayDelay / speedMultiplier);
 
   // Stop auto play
   const stopAutoPlay = useCallback(() => {
@@ -116,14 +119,14 @@ export default function FlowAnimator({ toolId, steps, autoPlayDelay = 3000 }: Fl
           }
           return next;
         });
-      }, autoPlayDelay);
+      }, effectiveDelay);
     }
     return () => {
       if (autoPlayTimer.current) {
         clearInterval(autoPlayTimer.current);
       }
     };
-  }, [isPlaying, steps, toolId, autoPlayDelay, stopAutoPlay, hasCompleted]);
+  }, [isPlaying, steps, toolId, effectiveDelay, stopAutoPlay, hasCompleted]);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -204,7 +207,7 @@ export default function FlowAnimator({ toolId, steps, autoPlayDelay = 3000 }: Fl
       {/* Main Content & Visual Canvas Pane */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Side: Dynamic Visual Display */}
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm min-h-[350px] sm:min-h-[400px] flex items-center justify-center p-6 relative overflow-hidden">
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm min-h-[350px] sm:min-h-[400px] max-h-[560px] flex items-center justify-center p-6 relative overflow-hidden">
           {/* Subtle grid background */}
           <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-40 dark:bg-[radial-gradient(#334155_1px,transparent_1px)] pointer-events-none" />
           
@@ -280,6 +283,24 @@ export default function FlowAnimator({ toolId, steps, autoPlayDelay = 3000 }: Fl
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
+
+                {/* Speed Control */}
+                <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5" title="Playback Speed">
+                  {[{ label: '0.5×', val: 0.5 }, { label: '1×', val: 1 }, { label: '2×', val: 2 }].map(s => (
+                    <button
+                      key={s.val}
+                      onClick={() => setSpeedMultiplier(s.val)}
+                      className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                        speedMultiplier === s.val
+                          ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                      }`}
+                      aria-label={`Set speed to ${s.label}`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="flex items-center gap-2">

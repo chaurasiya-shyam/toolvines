@@ -6,6 +6,7 @@ import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles, Star } from 'lucide-re
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
+import { getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
 
 function seoParagraph(tool: Tool, titleOverride?: string) {
   const displayTitle = titleOverride ?? tool.name;
@@ -94,7 +95,14 @@ export function ToolHeroSection({
               toolName={displayTitle}
             />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{displayTitle}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl flex items-center gap-2">
+            {displayTitle}
+            {tool.beta && (
+              <span className="inline-flex items-center rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
+                Beta
+              </span>
+            )}
+          </h1>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">{displayDescription}</p>
         </div>
         <div className="shrink-0">
@@ -265,11 +273,11 @@ export function ToolAboutSection({
       <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">{seoParagraph(tool, titleOverride)}</p>
       <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
         Looking for alternatives? Explore more in{' '}
-        <Link href={`/categories/${tool.categoryId}`} className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link href={getCategoryLink(tool.categoryId)} className="font-semibold text-indigo-600 hover:text-indigo-700">
           {tool.category}
         </Link>{' '}
         or browse the complete{' '}
-        <Link href="/tools" className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link href={getAbsoluteUrl('/tools')} className="font-semibold text-indigo-600 hover:text-indigo-700">
           tools directory
         </Link>
         .

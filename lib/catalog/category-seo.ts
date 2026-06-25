@@ -248,6 +248,26 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['space-astronomy-tools', 'utilities'],
     featuredToolIds: ['flood-simulator', 'internet-route-simulator', 'world-population-simulator'],
   },
+  'annotation-tools': {
+    intro: 'Interactive drawing and labeling tools to build machine learning datasets and visualize annotations.',
+    seoDescription: 'Use online annotation tools to draw bounding boxes, polygons, and lines on images. Export datasets directly to COCO, LabelMe, and YOLO formats in your browser.',
+    faq: [
+      {
+        question: 'What annotation shapes are supported?',
+        answer: 'Our universal annotation tool supports rectangles, circles, triangles, polygons, lines, points, and custom paths.',
+      },
+      {
+        question: 'Can I import existing datasets?',
+        answer: 'Yes. You can import existing annotations in COCO JSON, LabelMe JSON, or YOLO text formats to visualize and edit them.',
+      },
+      {
+        question: 'Are my annotation images and data uploaded to a server?',
+        answer: 'No. All image rendering, canvas drawing, and dataset exports are performed 100% locally in your browser. Your data never leaves your device.',
+      },
+    ],
+    relatedCategoryIds: ['developer-tools', 'utilities'],
+    featuredToolIds: ['annotation-viewer'],
+  },
 };
 
 export function getCategorySeoContent(categoryId: string) {

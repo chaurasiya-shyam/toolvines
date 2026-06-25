@@ -8,3 +8,4 @@ export * from '@/lib/catalog/tools/land';
 export * from '@/lib/catalog/tools/finance';
 export * from '@/lib/catalog/tools/space-astronomy';
 export * from '@/lib/catalog/tools/explainers';
+export * from '@/lib/catalog/tools/annotation-tools';

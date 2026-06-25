@@ -1,5 +1,5 @@
 import type { Tool } from '@/lib/catalog';
-import { getSiteUrl } from '@/lib/site-url';
+import { getSiteUrl, getAbsoluteUrl, getCategoryLink } from '@/lib/site-url';
 
 export type BreadcrumbItem = {
   label: string;
@@ -8,17 +8,17 @@ export type BreadcrumbItem = {
 
 export function buildToolBreadcrumbs(tool: Tool): BreadcrumbItem[] {
   return [
-    { label: 'Home', href: '/' },
-    { label: 'Categories', href: '/categories' },
-    { label: tool.category, href: `/categories/${tool.categoryId}` },
+    { label: 'Home', href: getAbsoluteUrl('/') },
+    { label: 'Categories', href: getAbsoluteUrl('/categories') },
+    { label: tool.category, href: getCategoryLink(tool.categoryId) },
     { label: tool.name },
   ];
 }
 
 export function buildCategoryBreadcrumbs(category: { id: string; name: string }): BreadcrumbItem[] {
   return [
-    { label: 'Home', href: '/' },
-    { label: 'Categories', href: '/categories' },
+    { label: 'Home', href: getAbsoluteUrl('/') },
+    { label: 'Categories', href: getAbsoluteUrl('/categories') },
     { label: category.name },
   ];
 }

@@ -10,6 +10,8 @@ const EncodingSecurityEngine = dynamic(() => import('@/components/tools/develope
 const Base64EncoderDecoder = dynamic(() => import('@/components/tools/developer/Base64EncoderDecoder'));
 const CssUiEngine = dynamic(() => import('@/components/tools/developer/CssUiEngine'));
 
+const UniversalAnnotationTool = dynamic(() => import('@/components/tools/developer/UniversalAnnotationTool'));
+
 export const developerToolRenderers: ToolRendererMap = {
   'json-formatter': ({ tool }) => <JsonWorkbench tool={tool} mode="formatter" />,
   'json-validator': ({ tool }) => <JsonWorkbench tool={tool} mode="validator" />,
@@ -50,7 +52,7 @@ export const developerToolRenderers: ToolRendererMap = {
   'coco-validator': ({ tool }) => <JsonWorkbench tool={tool} mode="coco-validator" />,
   'yolo-validator': ({ tool }) => <JsonWorkbench tool={tool} mode="yolo-validator" />,
   'dataset-merger': ({ tool }) => <JsonWorkbench tool={tool} mode="dataset-merger" />,
-  'annotation-viewer': ({ tool }) => <JsonWorkbench tool={tool} mode="annotation-viewer" />,
+  'annotation-viewer': ({ tool }) => <UniversalAnnotationTool tool={tool} />,
   'url-encoder': () => <UrlEncoder />,
   'demo-minifier': ({ tool }) => <DemoMinifier tool={tool} />,
   'demo-formatter': ({ tool }) => <DemoFormatter tool={tool} />,

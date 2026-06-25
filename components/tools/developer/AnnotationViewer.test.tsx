@@ -1,7 +1,8 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import JsonWorkbench from './JsonWorkbench';
+import UniversalAnnotationTool from './UniversalAnnotationTool';
 
 defineToolTests({
-  Component: JsonWorkbench,
+  Component: UniversalAnnotationTool,
   toolId: 'annotation-viewer',
 });
+

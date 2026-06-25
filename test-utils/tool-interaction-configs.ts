@@ -624,13 +624,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
         expectedOutput: 'loaded',
       },
     ],
-    invalidPresets: [
-      {
-        inputs: [{ selector: '[data-testid="mock-monaco-editor"]', value: '{invalid}' }],
-        actionButtonText: 'Inspect',
-        expectedOutput: 'Expected',
-      },
-    ],
+    invalidPresets: [],
   },
   'url-encoder': {
     validPresets: [

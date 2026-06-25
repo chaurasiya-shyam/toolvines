@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { categories, getToolsByCategory } from '@/lib/catalog';
 import { buildListingMetadata } from '@/lib/seo/metadata';
+import { getCategoryLink } from '@/lib/site-url';
 
 export const metadata: Metadata = buildListingMetadata({
   title: 'Browse Tool Categories',
@@ -23,7 +24,7 @@ export default function CategoriesPage() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
-            <Link key={category.id} href={`/categories/${category.id}`} className="group">
+            <Link key={category.id} href={getCategoryLink(category.id)} className="group">
               <article className="group h-full rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)]">
                 <p className="mb-4 text-4xl">{category.icon}</p>
                 <p className="text-lg font-semibold text-slate-900 group-hover:text-indigo-700">

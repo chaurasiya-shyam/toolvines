@@ -14,6 +14,8 @@ import { Footer } from '../components/footer'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
+import { tools } from '@/lib/catalog'
+import { isToolAccessible } from '@/lib/catalog/availability'
 import './globals.css'
 
 const sansFont = Inter({ variable: '--font-sans', subsets: ['latin'] })
@@ -38,6 +40,9 @@ function getMetadataBaseUrl(siteUrl: string) {
   }
 }
 
+const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
+const roundedToolCount = Math.floor(accessibleTools.length / 10) * 10;
+
 export const metadata: Metadata = {
   metadataBase: getMetadataBaseUrl(SITE_URL),
   title: {
@@ -49,7 +54,7 @@ export const metadata: Metadata = {
   creator: 'ToolVines',
   publisher: 'ToolVines',
   description:
-    'Use 330+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.',
+    `Use ${roundedToolCount}+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.`,
   keywords: [
     'ToolVines',
     'free online tools',
@@ -94,7 +99,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Use 330+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.',
+      `Use ${roundedToolCount}+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.`,
     url: SITE_URL,
     siteName: 'ToolVines',
     type: 'website',
@@ -111,7 +116,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
-      'Use 330+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.',
+      `Use ${roundedToolCount}+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.`,
     images: ['/og-image.png'],
   },
   icons: {

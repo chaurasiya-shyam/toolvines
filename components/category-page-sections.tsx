@@ -3,10 +3,11 @@ import { ArrowLeft } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
 import type { Category, Tool } from '@/lib/catalog';
 import type { CategoryFaqItem } from '@/lib/catalog/category-seo';
+import { getAbsoluteUrl, getCategoryLink } from '@/lib/site-url';
 
 export function CategoryBackLink() {
   return (
-    <Link href="/categories" className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700">
+    <Link href={getAbsoluteUrl('/categories')} className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700">
       <ArrowLeft className="w-4 h-4" />
       Back to Categories
     </Link>
@@ -117,7 +118,7 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
         {categories.map((item) => (
           <Link
             key={item.id}
-            href={`/categories/${item.id}`}
+            href={getCategoryLink(item.id)}
             className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50"
           >
             <p className="text-lg font-semibold text-slate-900">{item.name}</p>
