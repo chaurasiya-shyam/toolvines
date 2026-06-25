@@ -183,104 +183,13 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   };
 
   const handleAddCustomField = (sectionId: string) => {
-    const label = window.prompt("Enter custom field name:");
-    if (!label) return;
-    const fieldId = `custom_${Date.now()}`;
-    const bindKey = `custom.${fieldId}`;
-    
-    const newField = {
-      id: fieldId,
-      label: label,
-      type: 'text' as const,
-      bindKey: bindKey,
-      placeholder: `Enter ${label}...`
-    };
-
-    setFormSchema(prev => prev.map(sec => {
-      if (sec.id === sectionId) {
-        return {
-          ...sec,
-          fields: [...sec.fields, newField]
-        };
-      }
-      return sec;
-    }));
-
-    const newElement: CanvasElement = {
-      id: `el_${fieldId}`,
-      name: label,
-      type: 'text',
-      bindKey: bindKey,
-      text: label,
-      visible: true,
-      locked: false,
-      styles: {
-        x: 100,
-        y: 250 + (elements.length % 5) * 30,
-        width: 250,
-        height: 35,
-        fontSize: 14,
-        fontFamily: 'Arial',
-        fill: '#333333',
-        align: 'left',
-        opacity: 1
-      }
-    };
-
-    setElements(prev => {
-      const updated = [...prev, newElement];
-      pushState(updated);
-      return updated;
-    });
-
-    setFormData(prev => ({
-      ...prev,
-      [bindKey]: label
-    }));
-
-    success(`Custom field "${label}" added.`);
+    // Custom field addition disabled - no popup prompts
+    console.log('Custom field addition disabled - no popup prompts');
   };
 
   const handleAddCustomSection = () => {
-    const title = window.prompt("Enter custom section title:");
-    if (!title) return;
-    const sectionId = `custom_sec_${Date.now()}`;
-    const newSection = {
-      id: sectionId,
-      title: title,
-      fields: []
-    };
-
-    setFormSchema(prev => [...prev, newSection]);
-
-    const newElement: CanvasElement = {
-      id: `el_sec_${sectionId}`,
-      name: title,
-      type: 'text',
-      text: title.toUpperCase(),
-      visible: true,
-      locked: false,
-      styles: {
-        x: 50,
-        y: 200 + (elements.length % 5) * 35,
-        width: 350,
-        height: 40,
-        fontSize: 16,
-        fontFamily: 'Arial',
-        fontWeight: 'bold',
-        fill: '#1a1a1a',
-        align: 'left',
-        opacity: 1
-      }
-    };
-
-    setElements(prev => {
-      const updated = [...prev, newElement];
-      pushState(updated);
-      return updated;
-    });
-
-    success(`Custom section "${title}" added.`);
+    // Custom section addition disabled - no popup prompts
+    console.log('Custom section addition disabled - no popup prompts');
   };
 
   const alignSelectedElements = (alignment: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom') => {

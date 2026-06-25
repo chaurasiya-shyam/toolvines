@@ -1,27 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import dynamic from 'next/dynamic';
-import { 
+import {
   Stage, Layer, Rect, Circle, Line, Image as KonvaImage, Transformer, Group, RegularPolygon
 } from 'react-konva';
 
-const Editor = process.env.NODE_ENV === 'test'
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  ? require('@monaco-editor/react').default
-  : dynamic(() => import('@monaco-editor/react'), {
-      ssr: false,
-      loading: () => (
-        <div className="flex h-40 w-full items-center justify-center bg-slate-50 text-xs text-slate-400 font-medium">
-          Loading editor...
-        </div>
-      ),
-    });
+import { JsonEditor } from '@/components/tools/json/JsonEditor';
 
-import { 
-  MousePointer, Hand, Square, Circle as LucideCircle, Triangle, PenTool, 
-  MapPin, Upload, Download, Trash2, Plus, X, Check, Undo2, Redo2, 
-  ZoomIn, ZoomOut, RotateCcw, Eye, EyeOff, Lock, Unlock, FileJson, 
+import {
+  MousePointer, Hand, Square, Circle as LucideCircle, Triangle, PenTool,
+  MapPin, Upload, Download, Trash2, Plus, X, Check, Undo2, Redo2,
+  ZoomIn, ZoomOut, RotateCcw, Eye, EyeOff, Lock, Unlock, FileJson,
   Image as ImageIcon, Edit3, Settings, ChevronLeft, ChevronRight, HelpCircle
 } from 'lucide-react';
 
@@ -47,6 +36,19 @@ interface Category {
   id: string;
   name: string;
   color: string;
+}
+
+let lastUniqueIdTime = 0;
+let lastUniqueIdCounter = 0;
+function generateUniqueId(prefix: string) {
+  const now = Date.now();
+  if (now === lastUniqueIdTime) {
+    lastUniqueIdCounter++;
+  } else {
+    lastUniqueIdTime = now;
+    lastUniqueIdCounter = 0;
+  }
+  return `${prefix}-${now}-${lastUniqueIdCounter}`;
 }
 
 export default function UniversalAnnotationTool({ tool }: { tool: any }) {
@@ -143,15 +145,15 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         setCanvasDimensions({ width, height });
       }
     };
-    
+
     updateSize();
     window.addEventListener('resize', updateSize);
-    
+
     const observer = new ResizeObserver(() => {
       updateSize();
     });
     observer.observe(canvasContainerRef.current);
-    
+
     return () => {
       window.removeEventListener('resize', updateSize);
       observer.disconnect();
@@ -253,7 +255,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       img.onload = () => {
         setImage(img);
         setImageSize({ width: img.width, height: img.height });
-        
+
         // Auto fit and center inside viewport stage
         const w = canvasDimensions.width;
         const h = canvasDimensions.height;
@@ -287,7 +289,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     if (!imageSize.width || !imageSize.height) return;
     const w = canvasDimensions.width;
     const h = canvasDimensions.height;
-    
+
     let updated = false;
     let nextPanX = panX;
     let nextPanY = panY;
@@ -399,11 +401,12 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   }, [pageShapes, categories]);
 
   // Handle direct JSON Paste and overlay render
-  const handleLoadJson = () => {
+  const handleLoadJson = (overrideText?: string) => {
     try {
       setJsonError(null);
       setStatusMessage(null);
-      const parsed = JSON.parse(jsonText);
+      const textToParse = typeof overrideText === 'string' ? overrideText : jsonText;
+      const parsed = JSON.parse(textToParse);
 
       let shapesArray: any[] = [];
       let incomingName = imageName;
@@ -657,9 +660,9 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       setIsPanning(true);
       const pointer = stage.getPointerPosition();
       setPanStart({ x: pointer.x - panX, y: pointer.y - panY });
-        if (canvasMode === 'select' && isStageOrBg) {
-          selectShape(null);
-        }
+      if (canvasMode === 'select' && isStageOrBg) {
+        selectShape(null);
+      }
       return;
     }
 
@@ -672,6 +675,16 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
     // Start drawing
     if (canvasMode === 'polygon') {
+      // Check if clicking near the start point to finish the polygon (only if we already have at least 3 points, i.e., 6 coordinates)
+      if (drawingPoints.length >= 6) {
+        const startX = drawingPoints[0];
+        const startY = drawingPoints[1];
+        const dist = Math.sqrt(Math.pow(localCoord.x - startX, 2) + Math.pow(localCoord.y - startY, 2));
+        if (dist < 15 / zoom) {
+          finishPolygon();
+          return;
+        }
+      }
       const updatedPoints = [...drawingPoints, localCoord.x, localCoord.y];
       setDrawingPoints(updatedPoints);
       setDrawingStart(localCoord);
@@ -682,7 +695,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     setDrawingStart(localCoord);
     if (canvasMode === 'point') {
       const newShape: Shape = {
-        id: `point-${Date.now()}`,
+        id: generateUniqueId('point'),
         type: 'point',
         points: [localCoord.x, localCoord.y],
         categoryId: activeCategoryId,
@@ -729,7 +742,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       ]);
     } else if (canvasMode === 'circle') {
       const radius = Math.sqrt(
-        Math.pow(localCoord.x - drawingStart.x, 2) + 
+        Math.pow(localCoord.x - drawingStart.x, 2) +
         Math.pow(localCoord.y - drawingStart.y, 2)
       );
       setDrawingPoints([drawingStart.x, drawingStart.y, radius]);
@@ -839,23 +852,47 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   // Finalize polygon paths manually
   const finishPolygon = () => {
     if (drawingPoints.length >= 6) {
-      const id = `polygon-${Date.now()}`;
-      const finalizedShape: Shape = {
-        id,
-        type: 'polygon',
-        points: [...drawingPoints],
-        categoryId: activeCategoryId,
-        confidence: 1.0,
-        visible: true,
-        locked: false
-      };
-      const nextShapes = [...shapes, finalizedShape];
-      setShapes(nextShapes);
-      selectShape(finalizedShape.id);
-      saveHistory(nextShapes);
+      // Clean up consecutive duplicates (common in double-clicks or fast clicks)
+      let cleanedPoints: number[] = [];
+      for (let i = 0; i < drawingPoints.length; i += 2) {
+        const x = drawingPoints[i];
+        const y = drawingPoints[i + 1];
+        if (cleanedPoints.length > 0) {
+          const lastX = cleanedPoints[cleanedPoints.length - 2];
+          const lastY = cleanedPoints[cleanedPoints.length - 1];
+          if (Math.abs(x - lastX) < 1e-4 && Math.abs(y - lastY) < 1e-4) {
+            continue;
+          }
+        }
+        cleanedPoints.push(x, y);
+      }
+
+      if (cleanedPoints.length >= 6) {
+        const id = `polygon-${Date.now()}`;
+        const finalizedShape: Shape = {
+          id,
+          type: 'polygon',
+          points: cleanedPoints,
+          categoryId: activeCategoryId,
+          confidence: 1.0,
+          visible: true,
+          locked: false
+        };
+        const nextShapes = [...shapes, finalizedShape];
+        setShapes(nextShapes);
+        selectShape(finalizedShape.id);
+        saveHistory(nextShapes);
+      }
     }
     setDrawingPoints([]);
     setCanvasMode('select');
+    setDrawingStart(null);
+  };
+
+  const handleDblClick = (e: any) => {
+    if (canvasMode === 'polygon' && drawingPoints.length >= 6) {
+      finishPolygon();
+    }
   };
 
   // Delete active shapes (single or multiple bulk)
@@ -947,11 +984,11 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     if (shape.type === 'rectangle' || shape.type === 'triangle') {
       const scaleX = node.scaleX();
       const scaleY = node.scaleY();
-      
+
       // Calculate local dimensions
       const w = Math.max(5, node.width() * scaleX);
       const h = Math.max(5, node.height() * scaleY);
-      
+
       // Reset scale node transforms
       node.scaleX(1);
       node.scaleY(1);
@@ -986,8 +1023,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       updatedPoints = [node.x(), node.y()];
     }
 
-    const nextShapes = shapes.map(s => s.id === shapeId ? { 
-      ...s, 
+    const nextShapes = shapes.map(s => s.id === shapeId ? {
+      ...s,
       points: updatedPoints.map(p => Math.round(p * 100) / 100),
       rotation: Math.round(updatedRotation * 100) / 100
     } : s);
@@ -1014,7 +1051,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     if (!file) return;
 
     setImageName(file.name);
-    
+
     if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
       await loadPdfFile(file);
       return;
@@ -1038,7 +1075,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       const pdfjs = await loadPdfJs();
       const fileData = await file.arrayBuffer();
       const doc = await pdfjs.getDocument({ data: fileData }).promise;
-      
+
       const numPages = doc.numPages;
       if (numPages === 0) {
         throw new Error('PDF has no pages.');
@@ -1063,7 +1100,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
       setPages(pageUrls);
       setActivePageIndex(0);
-      
+
       const initialShapes: Record<number, Shape[]> = {};
       const initialHistory: Record<number, Shape[][]> = {};
       const initialHistoryIndex: Record<number, number> = {};
@@ -1077,8 +1114,85 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       setPageHistoryIndex(initialHistoryIndex);
       setStatusMessage(`PDF loaded successfully (${numPages} pages).`);
     } catch (err: any) {
-      alert(`Failed to render PDF: ${err.message}`);
-      setStatusMessage(`PDF rendering failed: ${err.message}`);
+      const errorMsg = `Failed to render PDF: ${err.message}`;
+      console.error(errorMsg);
+      setStatusMessage(errorMsg);
+    }
+  };
+
+  const loadAnnotationsFromJson = (fileContent: string) => {
+    try {
+      setJsonText(fileContent);
+      const parsed = JSON.parse(fileContent);
+
+      // Auto-infer COCO JSON structure
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.annotations)) {
+        const cocoCategories = Array.isArray(parsed.categories) ? parsed.categories : [];
+        const inferredCategories: Category[] = cocoCategories.map((cat: any) => ({
+          id: `coco-${cat.id}`,
+          name: cat.name || `category-${cat.id}`,
+          color: '#10b981'
+        }));
+
+        const cocoShapesMap: Record<number, Shape[]> = {};
+        pages.forEach((_, idx) => {
+          cocoShapesMap[idx] = [];
+        });
+
+        parsed.annotations.forEach((ann: any, idx: number) => {
+          const cocoCat = cocoCategories.find((c: any) => c.id === ann.category_id);
+          const catName = cocoCat ? cocoCat.name : 'object';
+          let catObj = inferredCategories.find(c => c.name === catName);
+          if (!catObj) {
+            catObj = { id: `cat-${ann.category_id}`, name: catName, color: '#3b82f6' };
+            inferredCategories.push(catObj);
+          }
+
+          // Convert COCO bbox [x, y, w, h] to Rectangle
+          const points = Array.isArray(ann.bbox) ? ann.bbox : [50, 50, 100, 100];
+          const targetPage = typeof ann.image_id === 'number' ? ann.image_id - 1 : activePageIndex;
+          const pageIndex = (targetPage >= 0 && targetPage < pages.length) ? targetPage : activePageIndex;
+
+          if (!cocoShapesMap[pageIndex]) {
+            cocoShapesMap[pageIndex] = [];
+          }
+
+          cocoShapesMap[pageIndex].push({
+            id: ann.id ? `ann-${ann.id}` : `ann-${idx}-${Date.now()}`,
+            type: 'rectangle',
+            points,
+            rotation: typeof ann.attributes?.rotation === 'number' ? ann.attributes.rotation : 0,
+            categoryId: catObj.id,
+            confidence: ann.attributes?.confidence || 1.0,
+            tags: ann.attributes?.occluded ? ['occluded'] : [],
+            notes: '',
+            visible: true,
+            locked: false
+          });
+        });
+
+        setCategories(inferredCategories);
+        setPageShapes(cocoShapesMap);
+        setShapes(cocoShapesMap[activePageIndex] || []);
+
+        const nextHistory: Record<number, Shape[][]> = {};
+        const nextHistoryIndex: Record<number, number> = {};
+        Object.keys(cocoShapesMap).forEach((key) => {
+          const pageIdx = parseInt(key);
+          nextHistory[pageIdx] = [JSON.parse(JSON.stringify(cocoShapesMap[pageIdx]))];
+          nextHistoryIndex[pageIdx] = 0;
+        });
+        setPageHistory(nextHistory);
+        setPageHistoryIndex(nextHistoryIndex);
+
+        toast.success('COCO Dataset Annotation format inferred and loaded!');
+      } else {
+        // Fallback to custom annotations format
+        handleLoadJson(fileContent);
+      }
+      setIsLeftDrawerOpen(true);
+    } catch (err: any) {
+      toast.error(`JSON File Load Error: ${err?.message}`);
     }
   };
 
@@ -1089,81 +1203,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        const fileContent = reader.result as string;
-        setJsonText(fileContent);
-        // Load into shapes arrays
-        const parsed = JSON.parse(fileContent);
-        
-        // Auto-infer COCO JSON structure
-        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.annotations)) {
-          const cocoCategories = Array.isArray(parsed.categories) ? parsed.categories : [];
-          const inferredCategories: Category[] = cocoCategories.map((cat: any) => ({
-            id: `coco-${cat.id}`,
-            name: cat.name || `category-${cat.id}`,
-            color: '#10b981'
-          }));
-
-          const cocoShapesMap: Record<number, Shape[]> = {};
-          pages.forEach((_, idx) => {
-            cocoShapesMap[idx] = [];
-          });
-
-          parsed.annotations.forEach((ann: any, idx: number) => {
-            const cocoCat = cocoCategories.find((c: any) => c.id === ann.category_id);
-            const catName = cocoCat ? cocoCat.name : 'object';
-            let catObj = inferredCategories.find(c => c.name === catName);
-            if (!catObj) {
-              catObj = { id: `cat-${ann.category_id}`, name: catName, color: '#3b82f6' };
-              inferredCategories.push(catObj);
-            }
-
-            // Convert COCO bbox [x, y, w, h] to Rectangle
-            const points = Array.isArray(ann.bbox) ? ann.bbox : [50, 50, 100, 100];
-            const targetPage = typeof ann.image_id === 'number' ? ann.image_id - 1 : activePageIndex;
-            const pageIndex = (targetPage >= 0 && targetPage < pages.length) ? targetPage : activePageIndex;
-
-            if (!cocoShapesMap[pageIndex]) {
-              cocoShapesMap[pageIndex] = [];
-            }
-
-            cocoShapesMap[pageIndex].push({
-              id: ann.id ? `ann-${ann.id}` : `ann-${idx}-${Date.now()}`,
-              type: 'rectangle',
-              points,
-              rotation: typeof ann.attributes?.rotation === 'number' ? ann.attributes.rotation : 0,
-              categoryId: catObj.id,
-              confidence: ann.attributes?.confidence || 1.0,
-              tags: ann.attributes?.occluded ? ['occluded'] : [],
-              notes: '',
-              visible: true,
-              locked: false
-            });
-          });
-
-          setCategories(inferredCategories);
-          setPageShapes(cocoShapesMap);
-          setShapes(cocoShapesMap[activePageIndex] || []);
-
-          const nextHistory: Record<number, Shape[][]> = {};
-          const nextHistoryIndex: Record<number, number> = {};
-          Object.keys(cocoShapesMap).forEach((key) => {
-            const pageIdx = parseInt(key);
-            nextHistory[pageIdx] = [JSON.parse(JSON.stringify(cocoShapesMap[pageIdx]))];
-            nextHistoryIndex[pageIdx] = 0;
-          });
-          setPageHistory(nextHistory);
-          setPageHistoryIndex(nextHistoryIndex);
-
-          toast.success('COCO Dataset Annotation format inferred and loaded!');
-        } else {
-          // Fallback to custom annotations format
-          handleLoadJson();
-        }
-        setIsLeftDrawerOpen(true);
-      } catch (err: any) {
-        toast.error(`JSON File Load Error: ${err?.message}`);
-      }
+      const fileContent = reader.result as string;
+      loadAnnotationsFromJson(fileContent);
     };
     reader.readAsText(file);
   };
@@ -1186,7 +1227,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         const pageIdx = parseInt(pageIdxStr);
         return shapesList.map((s, idx) => {
           const catIdx = categories.findIndex(c => c.id === s.categoryId) + 1;
-          
+
           let bbox = [0, 0, 0, 0];
           let area = 0;
           let segmentation: number[][] = [];
@@ -1205,7 +1246,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
             for (let i = 0; i < s.points.length; i += 2) {
               const x = s.points[i];
-              const y = s.points[i+1];
+              const y = s.points[i + 1];
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -1253,7 +1294,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
           ];
         } else if (s.type === 'polygon' || s.type === 'line') {
           for (let i = 0; i < s.points.length; i += 2) {
-            points.push([s.points[i], s.points[i+1]]);
+            points.push([s.points[i], s.points[i + 1]]);
           }
         } else if (s.type === 'circle') {
           points = [
@@ -1306,7 +1347,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (let i = 0; i < s.points.length; i += 2) {
           const x = s.points[i];
-          const y = s.points[i+1];
+          const y = s.points[i + 1];
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
@@ -1363,6 +1404,13 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       if (e.key === 'Escape') {
         selectShape(null);
         setDrawingPoints([]);
+        setDrawingStart(null);
+        setCanvasMode('select');
+      }
+      if (e.key === 'Enter') {
+        if (canvasMode === 'polygon') {
+          finishPolygon();
+        }
       }
     };
 
@@ -1391,7 +1439,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         const centerY = h / 2;
         const mousePointToX = (centerX - panX) / prev;
         const mousePointToY = (centerY - panY) / prev;
-        
+
         let nextPanX = centerX - mousePointToX * nextZoom;
         let nextPanY = centerY - mousePointToY * nextZoom;
 
@@ -1449,7 +1497,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     if (imageSize.width && imageSize.height) {
       const w = canvasDimensions.width;
       const h = canvasDimensions.height;
-      
+
       let nextPanX = pointer.x - mousePointTo.x * clampedScale;
       let nextPanY = pointer.y - mousePointTo.y * clampedScale;
 
@@ -1485,15 +1533,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         x: (t1.clientX + t2.clientX) / 2,
         y: (t1.clientY + t2.clientY) / 2,
       };
-    } else if (touches.length === 1 && canvasMode === 'pan') {
-      // Start panning
-      setIsPanning(true);
-      const touch = touches[0];
-      const stageBox = stage.container().getBoundingClientRect();
-      setPanStart({
-        x: touch.clientX - stageBox.left - panX,
-        y: touch.clientY - stageBox.top - panY,
-      });
+    } else if (touches.length === 1) {
+      handleMouseDown(e);
     }
   };
 
@@ -1551,23 +1592,22 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
       lastDistRef.current = dist;
       lastCenterRef.current = screenCenter;
-    } else if (touches.length === 1 && canvasMode === 'pan' && isPanning) {
-      const touch = touches[0];
-      const stageBox = stage.container().getBoundingClientRect();
-      const newPanX = touch.clientX - stageBox.left - panStart.x;
-      const newPanY = touch.clientY - stageBox.top - panStart.y;
-      const w = canvasDimensions.width;
-      const h = canvasDimensions.height;
-
-      setPanX(imageSize.width * zoom < w ? (w - imageSize.width * zoom) / 2 : newPanX);
-      setPanY(imageSize.height * zoom < h ? (h - imageSize.height * zoom) / 2 : newPanY);
+    } else if (touches.length === 1) {
+      if (canvasMode !== 'select' || isPanning) {
+        e.evt.preventDefault();
+      }
+      handleMouseMove(e);
     }
   };
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = (e: any) => {
     lastDistRef.current = 0;
     lastCenterRef.current = null;
-    setIsPanning(false);
+    if (isPanning) {
+      setIsPanning(false);
+    } else {
+      handleMouseUp();
+    }
   };
 
   // Generate HSL color palettes for classes
@@ -1589,25 +1629,35 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   const activeShape = useMemo(() => shapes.find(s => s.id === selectedShapeId), [shapes, selectedShapeId]);
 
   const toast = {
-    error: (msg: string) => alert(msg),
-    success: (msg: string) => console.log(msg)
+    error: (msg: string) => {
+      console.error(msg);
+      setStatusMessage(msg);
+    },
+    success: (msg: string) => {
+      console.log(msg);
+      setStatusMessage(msg);
+    }
   };
 
   if (pages.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[600px] h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 p-8">
+      <div className="flex flex-col items-center justify-center min-h-150 h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 p-8">
+        <input
+          ref={jsonFileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleJsonUpload}
+          className="hidden"
+        />
         <div className="max-w-md w-full bg-white border border-slate-200 p-8 rounded-2xl shadow-sm space-y-6">
           <div className="flex flex-col items-center space-y-2">
-            <div className="p-3 bg-indigo-50 text-indigo-650 rounded-2xl shadow-inner">
-              <Upload className="h-8 w-8 text-indigo-600" />
-            </div>
             <h2 className="text-xl font-extrabold text-slate-905">Universal Annotation Suite</h2>
             <p className="text-xs text-slate-500 leading-relaxed text-center font-medium">
               Please upload an image or PDF document first. Once loaded, you will be able to draw shapes, load existing JSON data, and manage annotations.
             </p>
           </div>
-          
-          <div 
+
+          <div
             onClick={() => fileInputRef.current?.click()}
             className="p-8 border-2 border-dashed border-slate-200 hover:border-indigo-500/50 bg-slate-50 hover:bg-indigo-50/10 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 group"
           >
@@ -1622,7 +1672,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
               className="hidden"
             />
           </div>
-          
+
           {statusMessage && (
             <div className="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-lg p-2.5 font-mono text-center animate-pulse">
               {statusMessage}
@@ -1644,14 +1694,20 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   }
 
   return (
-    <div 
+    <div
       ref={outerContainerRef}
-      className={`${
-        isFullscreen 
-          ? 'fixed inset-0 z-[150] bg-slate-50 p-3 w-screen h-screen flex flex-col font-sans text-slate-800' 
-          : 'flex flex-col min-h-[600px] h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800'
-      }`}
+      className={`${isFullscreen
+          ? 'fixed inset-0 z-150 bg-slate-50 p-3 w-screen h-screen flex flex-col font-sans text-slate-800'
+          : 'flex flex-col min-h-150 h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800'
+        }`}
     >
+      <input
+        ref={jsonFileInputRef}
+        type="file"
+        accept=".json"
+        onChange={handleJsonUpload}
+        className="hidden"
+      />
       {/* Universal Annotation Tool Header (Always visible) */}
       <header className="flex justify-between items-center bg-white border border-slate-200 rounded-xl px-4 py-2.5 mb-3 shadow-sm shrink-0 select-none">
         <div className="flex items-center gap-2.5">
@@ -1696,11 +1752,10 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     setDrawingPoints([]);
                   }}
                   title={item.label}
-                  className={`p-2.5 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                    isActive 
-                      ? 'bg-indigo-600 text-white shadow-md font-bold scale-105' 
+                  className={`p-2.5 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${isActive
+                      ? 'bg-indigo-600 text-white shadow-md font-bold scale-105'
                       : 'text-slate-555 hover:text-indigo-605 hover:bg-white hover:shadow-sm'
-                  }`}
+                    }`}
                   aria-label={item.label}
                 >
                   <Icon className="h-4.5 w-4.5" />
@@ -1716,6 +1771,21 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                 aria-label="Finish Polygon"
               >
                 <Check className="h-4.5 w-4.5" />
+              </button>
+            )}
+
+            {canvasMode !== 'select' && canvasMode !== 'pan' && (
+              <button
+                onClick={() => {
+                  setDrawingPoints([]);
+                  setDrawingStart(null);
+                  setCanvasMode('select');
+                }}
+                className="ml-1 p-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl cursor-pointer flex items-center justify-center shadow-md scale-105 transition"
+                title="Cancel Drawing (Esc)"
+                aria-label="Cancel Drawing"
+              >
+                <X className="h-4.5 w-4.5" />
               </button>
             )}
           </div>
@@ -1750,15 +1820,28 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
             </div>
           )}
 
+          {/* Direct Import JSON button */}
+          {pages.length > 0 && (
+            <button
+              onClick={() => jsonFileInputRef.current?.click()}
+              className="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+              title="Import JSON Overlay File"
+            >
+              <Upload className="h-4 w-4 text-indigo-650" />
+              <span>Import JSON</span>
+            </button>
+          )}
+
+          {/* Help button removed - no popup modals */}
+
           {/* Left JSON Drawer Toggle */}
           {pages.length > 0 && (
             <button
               onClick={() => setIsLeftDrawerOpen(prev => !prev)}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm ${
-                isLeftDrawerOpen 
-                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700' 
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm ${isLeftDrawerOpen
+                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
+                }`}
               title="Toggle JSON Editor (Left Side)"
             >
               <FileJson className="h-4 w-4" />
@@ -1770,11 +1853,10 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
           {pages.length > 0 && (
             <button
               onClick={() => setIsRightSidebarOpen(prev => !prev)}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm ${
-                isRightSidebarOpen 
-                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700' 
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm ${isRightSidebarOpen
+                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
+                }`}
               title="Toggle Properties & Tools Sidebar (Right Side)"
             >
               <Settings className="h-4 w-4" />
@@ -1787,11 +1869,10 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
           {/* Fullscreen Toggle (Highlighted/Pulsing when not in fullscreen mode) */}
           <button
             onClick={toggleFullscreen}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-md ${
-              isFullscreen 
-                ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:scale-105' 
+            className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-md ${isFullscreen
+                ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:scale-105'
                 : 'bg-indigo-600 hover:bg-indigo-750 text-white border-transparent ring-2 ring-indigo-500/20 animate-pulse hover:scale-105 hover:animate-none'
-            }`}
+              }`}
             title={isFullscreen ? "Exit Fullscreen" : "Go to Fullscreen for better experience!"}
           >
             {isFullscreen ? (
@@ -1811,27 +1892,18 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
       {/* Main dashboard body */}
       <div className="flex-1 flex flex-row overflow-hidden relative">
-        
+
         {/* Left Side: JSON Editor Drawer (Collapsible) */}
         {isLeftDrawerOpen && (
-          <aside className="w-80 lg:w-96 border-r border-slate-200 bg-white flex flex-col justify-between overflow-y-auto shrink-0 shadow-sm z-20 animate-in slide-in-from-left duration-250">
-            <div className="p-4 flex flex-col h-full justify-between space-y-4">
-              <div className="space-y-4 flex-1 flex flex-col">
+          <aside className="w-80 lg:w-96 border-r border-slate-200 bg-white flex flex-col justify-between overflow-hidden shrink-0 shadow-sm z-20 animate-in slide-in-from-left duration-250">
+            <div className="p-4 flex flex-col h-full justify-between space-y-4 overflow-hidden">
+              <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
                 <div className="flex justify-between items-center border-b border-slate-100 pb-2 shrink-0">
                   <div className="flex items-center gap-1.5">
                     <FileJson className="h-4 w-4 text-indigo-600" />
                     <h3 className="text-xs font-black uppercase text-slate-700 tracking-wider">JSON Editor Sync</h3>
-                    <button 
-                      type="button"
-                      onClick={() => setShowGuidelinesModal(true)}
-                      className="p-1 hover:bg-slate-100 rounded-full text-slate-400 hover:text-indigo-650 cursor-pointer flex items-center justify-center transition-colors ml-0.5"
-                      title="View Formatting Guidelines"
-                      aria-label="Format Guidelines"
-                    >
-                      <HelpCircle className="h-4 w-4" />
-                    </button>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setIsLeftDrawerOpen(false)}
                     className="p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
                     aria-label="Close JSON Drawer"
@@ -1839,265 +1911,71 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                
+
                 <p className="text-[10px] text-slate-500 font-medium">
                   Directly paste dataset coordinates (COCO or custom shape list) below, then click Apply to render shapes on the canvas:
                 </p>
 
-                {/* Monaco Editor Container */}
-                <div className="flex gap-1.5 shrink-0">
-                  <button 
-                    type="button"
-                    onClick={() => {
+                {/* ACE Editor Container using workspace standard JsonEditor */}
+                <div className="flex-1 min-h-50 flex flex-col json-editor-sidebar-wrapper">
+                  <style>{`
+                    .json-editor-sidebar-wrapper > div {
+                      border: none !important;
+                      background: transparent !important;
+                      padding: 0 !important;
+                      box-shadow: none !important;
+                      flex: 1 !important;
+                      display: flex !important;
+                      flex-direction: column !important;
+                      height: 100% !important;
+                    }
+                    .json-editor-sidebar-wrapper [aria-label="JSON Dataset Overlay"] {
+                      flex: 1 !important;
+                      height: 100% !important;
+                      min-height: 200px !important;
+                    }
+                  `}</style>
+                  <JsonEditor
+                    value={jsonText}
+                    onChange={(val) => setJsonText(val)}
+                    onUpload={loadAnnotationsFromJson}
+                    uploadLabel="Upload JSON Dataset"
+                    ariaLabel="JSON Dataset Overlay"
+                    placeholder="Paste COCO or Custom shape JSON coordinates here..."
+                    highlighted
+                    autoGrow={false}
+                    onFormat={() => {
                       try {
                         const formatted = JSON.stringify(JSON.parse(jsonText), null, 2);
                         setJsonText(formatted);
                         setJsonError(null);
-                      } catch(err: any) {
+                      } catch (err: any) {
                         setJsonError("Format Error: " + err.message);
                       }
                     }}
-                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-700 cursor-pointer shadow-sm transition"
-                    title="Prettify JSON / Format"
-                  >
-                    Format
-                  </button>
-                  <button 
-                    type="button"
-                    onClick={() => {
+                    onMinify={() => {
                       try {
                         const minified = JSON.stringify(JSON.parse(jsonText));
                         setJsonText(minified);
                         setJsonError(null);
-                      } catch(err: any) {
+                      } catch (err: any) {
                         setJsonError("Minify Error: " + err.message);
                       }
-                    }}
-                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-700 cursor-pointer shadow-sm transition"
-                    title="Minify JSON"
-                  >
-                    Minify
-                  </button>
-                  <button 
-                    type="button"
-                    onClick={() => {
-                      if (confirm("Are you sure you want to clear the editor?")) {
-                        setJsonText("[]");
-                        setJsonError(null);
-                      }
-                    }}
-                    className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 hover:text-rose-600 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-550 cursor-pointer shadow-sm transition"
-                    title="Clear JSON Editor"
-                  >
-                    Clear
-                  </button>
-                  <div className="flex-1" />
-                  <span className="text-[9px] text-slate-400 font-mono py-1">
-                    Press <kbd className="bg-white border px-1 py-0.5 rounded text-[8px] font-bold text-slate-600 shadow-sm">Ctrl + F</kbd> to search
-                  </span>
-                </div>
-
-                <div className="flex-1 min-h-[300px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-inner relative">
-                  <Editor
-                    height="100%"
-                    language="json"
-                    value={jsonText}
-                    onChange={(val?: string) => setJsonText(val || '')}
-                    options={{
-                      minimap: { enabled: false },
-                      lineNumbers: 'on',
-                      folding: true,
-                      wordWrap: 'on',
-                      scrollbar: {
-                        verticalScrollbarSize: 8,
-                        horizontalScrollbarSize: 8,
-                      },
-                      theme: 'vs',
-                      fontSize: 10,
-                      padding: { top: 8, bottom: 8 },
                     }}
                   />
                 </div>
 
                 {jsonError && (
-                  <div className="text-[10px] font-bold text-rose-500 bg-rose-50 border border-rose-100 p-2 rounded-lg shrink-0">
-                    JSON Error: {jsonError}
+                  <div className="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 p-3 rounded-lg shrink-0">
+                    {jsonError}
                   </div>
                 )}
 
-                {/* Advanced Refactoring Utilities */}
-                <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2 shrink-0">
-                  <span className="text-[9px] font-black uppercase text-indigo-700 tracking-wider">Refactor & Utilities</span>
-                  
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const fromName = prompt("Rename category from:");
-                        if (!fromName) return;
-                        const toName = prompt(`Rename "${fromName}" to:`);
-                        if (!toName) return;
-                        
-                        try {
-                          const parsed = JSON.parse(jsonText);
-                          const list = Array.isArray(parsed) ? parsed : (parsed.shapes || parsed.annotations || []);
-                          const updated = list.map((s: any) => {
-                            if (s.category?.toLowerCase() === fromName.toLowerCase()) {
-                              return { ...s, category: toName };
-                            }
-                            if (s.label?.toLowerCase() === fromName.toLowerCase()) {
-                              return { ...s, label: toName };
-                            }
-                            return s;
-                          });
-                          
-                          const newJson = Array.isArray(parsed) 
-                            ? updated 
-                            : { ...parsed, shapes: parsed.shapes ? updated : undefined, annotations: parsed.annotations ? updated : undefined };
-                          
-                          setJsonText(JSON.stringify(newJson, null, 2));
-                          toast.success(`Renamed "${fromName}" to "${toName}"!`);
-                        } catch (err: any) {
-                          toast.error(`Refactor failed: ${err.message}`);
-                        }
-                      }}
-                      className="py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-700 cursor-pointer shadow-sm transition text-center"
-                      title="Bulk rename classes inside JSON text"
-                    >
-                      Rename Class
-                    </button>
-                    
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const shiftXStr = prompt("Shift coordinates X offset (pixels):", "0");
-                        if (shiftXStr === null) return;
-                        const shiftYStr = prompt("Shift coordinates Y offset (pixels):", "0");
-                        if (shiftYStr === null) return;
-                        
-                        const dx = parseFloat(shiftXStr) || 0;
-                        const dy = parseFloat(shiftYStr) || 0;
-                        if (dx === 0 && dy === 0) return;
-                        
-                        try {
-                          const parsed = JSON.parse(jsonText);
-                          const updatePoints = (pts: number[]) => {
-                            return pts.map((val, idx) => idx % 2 === 0 ? val + dx : val + dy);
-                          };
-                          
-                          const list = Array.isArray(parsed) ? parsed : (parsed.shapes || parsed.annotations || []);
-                          const updated = list.map((s: any) => {
-                            if (Array.isArray(s.points)) {
-                              return { ...s, points: updatePoints(s.points) };
-                            }
-                            if (Array.isArray(s.bbox) && s.bbox.length === 4) {
-                              return { ...s, bbox: [s.bbox[0] + dx, s.bbox[1] + dy, s.bbox[2], s.bbox[3]] };
-                            }
-                            return s;
-                          });
-                          
-                          const newJson = Array.isArray(parsed) 
-                            ? updated 
-                            : { ...parsed, shapes: parsed.shapes ? updated : undefined, annotations: parsed.annotations ? updated : undefined };
-                          
-                          setJsonText(JSON.stringify(newJson, null, 2));
-                          toast.success(`Shifted coordinates by (${dx}px, ${dy}px)`);
-                        } catch (err: any) {
-                          toast.error(`Refactor failed: ${err.message}`);
-                        }
-                      }}
-                      className="py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-700 cursor-pointer shadow-sm transition text-center"
-                      title="Offset coordinates of shapes"
-                    >
-                      Offset Coords
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const scaleStr = prompt("Scale coordinates multiplier (e.g. 0.5 or 2.0):", "1.0");
-                        if (!scaleStr) return;
-                        const factor = parseFloat(scaleStr);
-                        if (isNaN(factor) || factor <= 0 || factor === 1) return;
-                        
-                        try {
-                          const parsed = JSON.parse(jsonText);
-                          const list = Array.isArray(parsed) ? parsed : (parsed.shapes || parsed.annotations || []);
-                          const updated = list.map((s: any) => {
-                            if (Array.isArray(s.points)) {
-                              return { ...s, points: s.points.map((v: number) => v * factor) };
-                            }
-                            if (Array.isArray(s.bbox) && s.bbox.length === 4) {
-                              return { ...s, bbox: s.bbox.map((v: number) => v * factor) };
-                            }
-                            return s;
-                          });
-                          
-                          const newJson = Array.isArray(parsed) 
-                            ? updated 
-                            : { ...parsed, shapes: parsed.shapes ? updated : undefined, annotations: parsed.annotations ? updated : undefined };
-                          
-                          setJsonText(JSON.stringify(newJson, null, 2));
-                          toast.success(`Scaled coordinates by ${factor}x`);
-                        } catch (err: any) {
-                          toast.error(`Refactor failed: ${err.message}`);
-                        }
-                      }}
-                      className="py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-700 cursor-pointer shadow-sm transition text-center"
-                      title="Scale up or down coordinates"
-                    >
-                      Scale Coords
-                    </button>
-                    
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const confirmFormat = confirm("Format JSON to standard indentation?");
-                        if (!confirmFormat) return;
-                        try {
-                          const parsed = JSON.parse(jsonText);
-                          setJsonText(JSON.stringify(parsed, null, 2));
-                          setJsonError(null);
-                        } catch(err: any) {
-                          setJsonError("Format Error: " + err.message);
-                        }
-                      }}
-                      className="py-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-705 border border-indigo-200/50 rounded-lg text-[9px] font-bold cursor-pointer shadow-sm transition text-center"
-                      title="Format and validate JSON syntax"
-                    >
-                      Clean Validate
-                    </button>
-                  </div>
-                </div>
-
                 <button
-                  onClick={handleLoadJson}
+                  onClick={() => handleLoadJson()}
                   className="w-full py-2.5 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shrink-0"
                 >
                   <Check className="h-4 w-4" /> Apply JSON Overlay
-                </button>
-              </div>
-
-              {/* Upload actions inside JSON drawer */}
-              <div className="pt-3 border-t border-slate-150 space-y-2 shrink-0">
-                <button 
-                  onClick={() => jsonFileInputRef.current?.click()}
-                  className="w-full py-2 border border-slate-200 hover:bg-slate-50 bg-white rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-700 cursor-pointer shadow-sm"
-                >
-                  <FileJson className="h-3.5 w-3.5 text-slate-500" />
-                  Upload JSON File
-                  <input
-                    ref={jsonFileInputRef}
-                    type="file"
-                    accept=".json"
-                    onChange={(e) => {
-                      handleJsonUpload(e);
-                      setIsLeftDrawerOpen(true); // Open drawer to show file contents
-                    }}
-                    className="hidden"
-                  />
                 </button>
               </div>
             </div>
@@ -2105,9 +1983,9 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         )}
 
         {/* MIDDLE COLUMN: Canvas Workspace & Viewport controls */}
-        <section 
+        <section
           ref={canvasContainerRef}
-          className="flex-1 min-h-[400px] bg-slate-100/50 flex flex-col justify-between relative overflow-hidden"
+          className="flex-1 min-h-100 bg-slate-100/50 flex flex-col justify-between relative overflow-hidden"
         >
 
 
@@ -2141,8 +2019,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
               <div className="relative">
                 {/* Floating Canvas Zoom Controls */}
                 <div className="absolute right-4 bottom-4 flex flex-col items-center bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg rounded-2xl p-1.5 gap-1.5 z-30 select-none hover:shadow-xl transition-all">
-                  <button 
-                    onClick={() => handleZoom(1.15)} 
+                  <button
+                    onClick={() => handleZoom(1.15)}
                     className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-700 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30"
                     title="Zoom In"
                   >
@@ -2151,16 +2029,16 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                   <span className="text-[10px] font-mono font-black text-slate-800 bg-slate-50 border border-slate-250/30 rounded-lg px-1.5 py-0.5 min-w-11 text-center select-none shadow-inner">
                     {Math.round(zoom * 100)}%
                   </span>
-                  <button 
-                    onClick={() => handleZoom(0.85)} 
+                  <button
+                    onClick={() => handleZoom(0.85)}
                     className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-700 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30"
                     title="Zoom Out"
                   >
                     <ZoomOut className="h-4.5 w-4.5" />
                   </button>
                   <div className="w-full border-t border-slate-200/80 my-0.5" />
-                  <button 
-                    onClick={handleResetZoom} 
+                  <button
+                    onClick={handleResetZoom}
                     className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-500 hover:text-indigo-650 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30"
                     title="Reset Zoom"
                   >
@@ -2178,7 +2056,9 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                   onTouchStart={handleTouchStart}
                   onTouchMove={handleTouchMove}
                   onTouchEnd={handleTouchEnd}
-                  style={{ 
+                  onDblClick={handleDblClick}
+                  onDblTap={handleDblClick}
+                  style={{
                     backgroundColor: '#ffffff',
                     borderRadius: '12px',
                     border: '1px solid #e2e8f0',
@@ -2191,7 +2071,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                   }}
                 >
                   <Layer x={panX} y={panY} scaleX={zoom} scaleY={zoom}>
-                    
+
                     {/* Image Background */}
                     {image && (
                       <KonvaImage
@@ -2575,17 +2455,16 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     <div
                       key={idx}
                       onClick={() => setActivePageIndex(idx)}
-                      className={`relative flex flex-col items-center gap-1 p-1 border rounded-lg cursor-pointer transition shrink-0 w-20 bg-slate-50/50 hover:bg-slate-50 ${
-                        isActive 
-                          ? 'border-indigo-600 bg-indigo-50/20 ring-2 ring-indigo-600/20' 
+                      className={`relative flex flex-col items-center gap-1 p-1 border rounded-lg cursor-pointer transition shrink-0 w-20 bg-slate-50/50 hover:bg-slate-50 ${isActive
+                          ? 'border-indigo-600 bg-indigo-50/20 ring-2 ring-indigo-600/20'
                           : 'border-slate-200 hover:border-slate-400'
-                      }`}
+                        }`}
                     >
                       <div className="w-16 h-11 bg-white rounded border border-slate-100 overflow-hidden relative flex items-center justify-center shadow-inner">
-                        <img 
-                          src={pageDataUrl} 
-                          alt={`Page ${idx + 1}`} 
-                          className="max-w-full max-h-full object-contain" 
+                        <img
+                          src={pageDataUrl}
+                          alt={`Page ${idx + 1}`}
+                          className="max-w-full max-h-full object-contain"
                         />
                         {pageShapesCount > 0 && (
                           <span className="absolute bottom-0.5 right-0.5 bg-indigo-600 text-white font-bold text-[8px] px-1 rounded-full leading-none">
@@ -2645,25 +2524,25 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                 <Settings className="h-3.5 w-3.5 text-indigo-600 animate-spin-slow" /> Hotkeys:
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">V</kbd> Select / Pan
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">V</kbd> Select / Pan
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">R</kbd> Box
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">R</kbd> Box
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">C</kbd> Circle
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">C</kbd> Circle
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">T</kbd> Triangle
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">T</kbd> Triangle
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">L</kbd> Line
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">L</kbd> Line
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">P</kbd> Polygon
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">P</kbd> Polygon
               </span>
               <span className="flex items-center gap-0.5 mr-2">
-                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-[16px] text-center">Del</kbd> Delete
+                <kbd className="bg-white border border-slate-300 shadow-sm px-1.5 py-0.5 rounded text-indigo-650 font-mono font-bold text-[9px] min-w-4 text-center">Del</kbd> Delete
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-slate-500">
@@ -2678,16 +2557,15 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         {isRightSidebarOpen && (
           <aside className="w-80 lg:w-96 border-l border-slate-200 bg-white p-4 flex flex-col justify-between shrink-0 space-y-4 overflow-y-auto shadow-sm z-20 animate-in slide-in-from-right duration-250">
             <div className="space-y-4">
-                          {/* Tab selectors */}
+              {/* Tab selectors */}
               <div className="flex bg-slate-100 border border-slate-200 p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setSidebarTab('tools')}
-                  className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
-                    sidebarTab === 'tools'
+                  className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${sidebarTab === 'tools'
                       ? 'bg-white text-indigo-650 shadow-sm border border-slate-200/50 font-extrabold'
                       : 'text-slate-550 hover:text-slate-800'
-                  }`}
+                    }`}
                 >
                   Classes & Objects
                 </button>
@@ -2695,11 +2573,10 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                   <button
                     type="button"
                     onClick={() => setSidebarTab('properties')}
-                    className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
-                      sidebarTab === 'properties'
+                    className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${sidebarTab === 'properties'
                         ? 'bg-white text-indigo-655 shadow-sm border border-slate-200/50 font-extrabold'
                         : 'text-slate-550 hover:text-slate-800'
-                    }`}
+                      }`}
                   >
                     Properties {selectedShapeIds.length > 1 && `(${selectedShapeIds.length})`}
                   </button>
@@ -2707,11 +2584,10 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                 <button
                   type="button"
                   onClick={() => setSidebarTab('export')}
-                  className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
-                    sidebarTab === 'export'
+                  className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${sidebarTab === 'export'
                       ? 'bg-white text-indigo-650 shadow-sm border border-slate-200/50 font-extrabold'
                       : 'text-slate-550 hover:text-slate-800'
-                  }`}
+                    }`}
                 >
                   Export Options
                 </button>
@@ -2726,120 +2602,118 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     </div>
                   ) : (
                     <>
-                  
-                  {/* Section: Category/Class Labels */}
-                  <div className="space-y-2">
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Label Classes</h3>
-                    <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                      {categories.map((cat) => {
-                        const isActive = activeCategoryId === cat.id;
-                        return (
-                          <div
-                            key={cat.id}
-                            onClick={() => setActiveCategoryId(cat.id)}
-                            style={{ borderLeftColor: cat.color }}
-                            className={`flex items-center justify-between px-3 py-1.5 border-l-4 rounded bg-slate-50 hover:bg-slate-100 border-t border-r border-b border-slate-200/50 cursor-pointer transition ${
-                              isActive ? 'border-indigo-100 bg-indigo-50/50 text-indigo-700 font-extrabold' : 'text-slate-655'
-                            }`}
-                          >
-                            <span className="text-xs truncate">{cat.name}</span>
-                            <span 
-                              className="w-2.5 h-2.5 rounded-full" 
-                              style={{ backgroundColor: cat.color }} 
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                    
-                    {/* Add new category tag */}
-                    <div className="flex gap-1.5 pt-1.5">
-                      <input
-                        type="text"
-                        placeholder="New class tag..."
-                        value={newCategoryName}
-                        onChange={(e) => setNewCategoryName(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
-                        className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 outline-none focus:border-indigo-500"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleAddCategory}
-                        className="p-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg cursor-pointer"
-                        aria-label="Add class label"
-                      >
-                        <Plus className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
 
-                  {/* Section: Layers & Shapes mapping list */}
-                  <div className="space-y-2 border-t border-slate-100 pt-3">
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Layers Map</h3>
-                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                      {shapes.map((s, idx) => {
-                        const cat = categories.find(c => c.id === s.categoryId);
-                        const isSelected = selectedShapeIds.includes(s.id);
-                        return (
-                          <div
-                            key={s.id}
-                            onClick={(e) => {
-                              selectShape(s.id, e.shiftKey || e.ctrlKey || e.metaKey);
-                              setCanvasMode('select');
-                            }}
-                            className={`flex items-center justify-between p-1.5 rounded-lg border text-[11px] cursor-pointer transition ${
-                              isSelected 
-                                ? 'bg-indigo-50 border-indigo-200 text-indigo-655 font-bold shadow-sm' 
-                               : 'bg-slate-50 border-slate-200 text-slate-655 hover:bg-slate-100'
-                            }`}
+                      {/* Section: Category/Class Labels */}
+                      <div className="space-y-2">
+                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Label Classes</h3>
+                        <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                          {categories.map((cat) => {
+                            const isActive = activeCategoryId === cat.id;
+                            return (
+                              <div
+                                key={cat.id}
+                                onClick={() => setActiveCategoryId(cat.id)}
+                                style={{ borderLeftColor: cat.color }}
+                                className={`flex items-center justify-between px-3 py-1.5 border-l-4 rounded bg-slate-50 hover:bg-slate-100 border-t border-r border-b border-slate-200/50 cursor-pointer transition ${isActive ? 'border-indigo-100 bg-indigo-50/50 text-indigo-700 font-extrabold' : 'text-slate-655'
+                                  }`}
+                              >
+                                <span className="text-xs truncate">{cat.name}</span>
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full"
+                                  style={{ backgroundColor: cat.color }}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Add new category tag */}
+                        <div className="flex gap-1.5 pt-1.5">
+                          <input
+                            type="text"
+                            placeholder="New class tag..."
+                            value={newCategoryName}
+                            onChange={(e) => setNewCategoryName(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
+                            className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 outline-none focus:border-indigo-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleAddCategory}
+                            className="p-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg cursor-pointer"
+                            aria-label="Add class label"
                           >
-                            <span className="truncate flex-1 max-w-[130px]">
-                              {idx + 1}. {cat ? cat.name : 'object'} ({s.type})
-                            </span>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Section: Layers & Shapes mapping list */}
+                      <div className="space-y-2 border-t border-slate-100 pt-3">
+                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Layers Map</h3>
+                        <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                          {shapes.map((s, idx) => {
+                            const cat = categories.find(c => c.id === s.categoryId);
+                            const isSelected = selectedShapeIds.includes(s.id);
+                            return (
+                              <div
+                                key={s.id}
                                 onClick={(e) => {
-                                  e.stopPropagation();
-                                  selectShape(s.id);
+                                  selectShape(s.id, e.shiftKey || e.ctrlKey || e.metaKey);
+                                  setCanvasMode('select');
                                 }}
-                                className="p-0.5 hover:text-indigo-600 text-slate-450 hover:bg-slate-200 rounded transition"
-                                title="Edit properties"
-                                aria-label="Edit properties"
+                                className={`flex items-center justify-between p-1.5 rounded-lg border text-[11px] cursor-pointer transition ${isSelected
+                                    ? 'bg-indigo-50 border-indigo-200 text-indigo-655 font-bold shadow-sm'
+                                    : 'bg-slate-50 border-slate-200 text-slate-655 hover:bg-slate-100'
+                                  }`}
                               >
-                                <Edit3 className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setShapes(shapes.map(item => item.id === s.id ? { ...item, visible: item.visible === false ? true : false } : item));
-                                }}
-                                className="p-0.5 hover:text-indigo-600 text-slate-450 hover:bg-slate-200 rounded transition"
-                                aria-label="Toggle visibility"
-                              >
-                                {s.visible === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setShapes(shapes.map(item => item.id === s.id ? { ...item, locked: !item.locked } : item));
-                                }}
-                                className="p-0.5 hover:text-indigo-600 text-slate-450 hover:bg-slate-200 rounded transition"
-                                aria-label="Toggle lock"
-                              >
-                                {s.locked ? <Lock className="h-3.5 w-3.5 text-amber-500" /> : <Unlock className="h-3.5 w-3.5" />}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {shapes.length === 0 && (
-                        <p className="text-[10px] text-slate-400 italic">No annotations drawn yet.</p>
-                      )}
-                    </div>
-                  </div>
+                                <span className="truncate flex-1 max-w-32.5">
+                                  {idx + 1}. {cat ? cat.name : 'object'} ({s.type})
+                                </span>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      selectShape(s.id);
+                                    }}
+                                    className="p-0.5 hover:text-indigo-600 text-slate-450 hover:bg-slate-200 rounded transition"
+                                    title="Edit properties"
+                                    aria-label="Edit properties"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setShapes(shapes.map(item => item.id === s.id ? { ...item, visible: item.visible === false ? true : false } : item));
+                                    }}
+                                    className="p-0.5 hover:text-indigo-600 text-slate-450 hover:bg-slate-200 rounded transition"
+                                    aria-label="Toggle visibility"
+                                  >
+                                    {s.visible === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setShapes(shapes.map(item => item.id === s.id ? { ...item, locked: !item.locked } : item));
+                                    }}
+                                    className="p-0.5 hover:text-indigo-600 text-slate-450 hover:bg-slate-200 rounded transition"
+                                    aria-label="Toggle lock"
+                                  >
+                                    {s.locked ? <Lock className="h-3.5 w-3.5 text-amber-500" /> : <Unlock className="h-3.5 w-3.5" />}
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                          {shapes.length === 0 && (
+                            <p className="text-[10px] text-slate-400 italic">No annotations drawn yet.</p>
+                          )}
+                        </div>
+                      </div>
                     </>
                   )}
                 </div>
@@ -2853,468 +2727,466 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     </div>
                   ) : (
                     <>
-                  
-                  {/* Selected shape attributes */}
-                  {selectedShapeIds.length === 1 && activeShape ? (
-                    <div className="space-y-3.5 bg-slate-50/50 p-3.5 border border-slate-200/60 rounded-2xl">
-                      <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                        <h3 className="text-xs font-black uppercase text-slate-850 tracking-wider">Item Properties</h3>
-                        <button
-                          onClick={deleteActiveShape}
-                          className="text-xs text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" /> Delete
-                        </button>
-                      </div>
 
-                      {/* Modular Section 1: Geometry & Classification */}
-                      <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <div className="flex justify-between items-center text-xs">
-                          <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Geometry Type:</span>
-                          <span className="font-mono text-indigo-650 uppercase font-black text-xs">{activeShape.type}</span>
-                        </div>
-                        
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block">Class Label</label>
-                          <select
-                            value={activeShape.categoryId}
-                            onChange={(e) => {
-                              const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, categoryId: e.target.value } : s);
-                              setShapes(nextShapes);
-                              saveHistory(nextShapes);
-                            }}
-                            disabled={activeShape.locked}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-805 outline-none focus:border-indigo-500 cursor-pointer transition"
-                          >
-                            {categories.map(c => (
-                              <option key={c.id} value={c.id}>{c.name}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      {/* Modular Section 2: Quality Attributes */}
-                      <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block">Custom Tags (comma separated)</label>
-                          <input
-                            type="text"
-                            value={(activeShape.tags ?? []).join(', ')}
-                            onChange={(e) => {
-                              const newTags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
-                              const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, tags: newTags } : s);
-                              setShapes(nextShapes);
-                              saveHistory(nextShapes);
-                            }}
-                            disabled={activeShape.locked}
-                            placeholder="e.g. occluded, blurred, truncated"
-                            className="w-full bg-slate-550/10 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-855 outline-none focus:border-indigo-500 focus:bg-white transition"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Modular Section 3: Visual & Line Style Options */}
-                      <div className="space-y-3.5 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <div className="space-y-1">
-                          <div className="flex justify-between items-center">
-                            <label className="text-[9px] font-black uppercase text-slate-400">Border Thickness</label>
-                            <span className="text-xs font-mono font-bold text-slate-600">
-                              {activeShape.metadata?.strokeWidth ?? (activeShape.type === 'line' ? 3 : 2)}px
-                            </span>
+                      {/* Selected shape attributes */}
+                      {selectedShapeIds.length === 1 && activeShape ? (
+                        <div className="space-y-3.5 bg-slate-50/50 p-3.5 border border-slate-200/60 rounded-2xl">
+                          <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <h3 className="text-xs font-black uppercase text-slate-850 tracking-wider">Item Properties</h3>
+                            <button
+                              onClick={deleteActiveShape}
+                              className="text-xs text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Trash2 className="h-4 w-4" /> Delete
+                            </button>
                           </div>
-                          <input
-                            type="range"
-                            min="1"
-                            max="10"
-                            value={activeShape.metadata?.strokeWidth ?? (activeShape.type === 'line' ? 3 : 2)}
-                            onChange={(e) => {
-                              const val = parseInt(e.target.value);
-                              const nextShapes = shapes.map(s => s.id === selectedShapeId ? {
-                                ...s,
-                                metadata: { ...(s.metadata || {}), strokeWidth: val }
-                              } : s);
-                              setShapes(nextShapes);
-                              saveHistory(nextShapes);
-                            }}
-                            disabled={activeShape.locked}
-                            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                          />
-                        </div>
 
-                        <div className="space-y-1.5">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block">Shape Color Override</label>
-                          <div className="flex flex-wrap gap-2 items-center">
-                            {[
-                              { hex: '#4f46e5', label: 'Indigo' },
-                              { hex: '#10b981', label: 'Emerald' },
-                              { hex: '#f59e0b', label: 'Amber' },
-                              { hex: '#ef4444', label: 'Rose' },
-                              { hex: '#8b5cf6', label: 'Violet' },
-                              { hex: '#06b6d4', label: 'Cyan' },
-                              { hex: '#475569', label: 'Slate' }
-                            ].map(colorOpt => {
-                              const isCurrentColor = activeShape.metadata?.color === colorOpt.hex;
-                              return (
+                          {/* Modular Section 1: Geometry & Classification */}
+                          <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <div className="flex justify-between items-center text-xs">
+                              <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Geometry Type:</span>
+                              <span className="font-mono text-indigo-650 uppercase font-black text-xs">{activeShape.type}</span>
+                            </div>
+
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black uppercase text-slate-400 block">Class Label</label>
+                              <select
+                                value={activeShape.categoryId}
+                                onChange={(e) => {
+                                  const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, categoryId: e.target.value } : s);
+                                  setShapes(nextShapes);
+                                  saveHistory(nextShapes);
+                                }}
+                                disabled={activeShape.locked}
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-805 outline-none focus:border-indigo-500 cursor-pointer transition"
+                              >
+                                {categories.map(c => (
+                                  <option key={c.id} value={c.id}>{c.name}</option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          {/* Modular Section 2: Quality Attributes */}
+                          <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black uppercase text-slate-400 block">Custom Tags (comma separated)</label>
+                              <input
+                                type="text"
+                                value={(activeShape.tags ?? []).join(', ')}
+                                onChange={(e) => {
+                                  const newTags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
+                                  const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, tags: newTags } : s);
+                                  setShapes(nextShapes);
+                                  saveHistory(nextShapes);
+                                }}
+                                disabled={activeShape.locked}
+                                placeholder="e.g. occluded, blurred, truncated"
+                                className="w-full bg-slate-550/10 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-855 outline-none focus:border-indigo-500 focus:bg-white transition"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Modular Section 3: Visual & Line Style Options */}
+                          <div className="space-y-3.5 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <div className="space-y-1">
+                              <div className="flex justify-between items-center">
+                                <label className="text-[9px] font-black uppercase text-slate-400">Border Thickness</label>
+                                <span className="text-xs font-mono font-bold text-slate-600">
+                                  {activeShape.metadata?.strokeWidth ?? (activeShape.type === 'line' ? 3 : 2)}px
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min="1"
+                                max="10"
+                                value={activeShape.metadata?.strokeWidth ?? (activeShape.type === 'line' ? 3 : 2)}
+                                onChange={(e) => {
+                                  const val = parseInt(e.target.value);
+                                  const nextShapes = shapes.map(s => s.id === selectedShapeId ? {
+                                    ...s,
+                                    metadata: { ...(s.metadata || {}), strokeWidth: val }
+                                  } : s);
+                                  setShapes(nextShapes);
+                                  saveHistory(nextShapes);
+                                }}
+                                disabled={activeShape.locked}
+                                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                              />
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="text-[9px] font-black uppercase text-slate-400 block">Shape Color Override</label>
+                              <div className="flex flex-wrap gap-2 items-center">
+                                {[
+                                  { hex: '#4f46e5', label: 'Indigo' },
+                                  { hex: '#10b981', label: 'Emerald' },
+                                  { hex: '#f59e0b', label: 'Amber' },
+                                  { hex: '#ef4444', label: 'Rose' },
+                                  { hex: '#8b5cf6', label: 'Violet' },
+                                  { hex: '#06b6d4', label: 'Cyan' },
+                                  { hex: '#475569', label: 'Slate' }
+                                ].map(colorOpt => {
+                                  const isCurrentColor = activeShape.metadata?.color === colorOpt.hex;
+                                  return (
+                                    <button
+                                      key={colorOpt.hex}
+                                      type="button"
+                                      onClick={() => {
+                                        const nextShapes = shapes.map(s => s.id === selectedShapeId ? {
+                                          ...s,
+                                          metadata: { ...(s.metadata || {}), color: colorOpt.hex }
+                                        } : s);
+                                        setShapes(nextShapes);
+                                        saveHistory(nextShapes);
+                                      }}
+                                      disabled={activeShape.locked}
+                                      title={colorOpt.label}
+                                      className={`w-5 h-5 rounded-full border transition cursor-pointer flex items-center justify-center ${isCurrentColor
+                                          ? 'border-slate-800 ring-2 ring-indigo-500/30 scale-110 shadow-sm'
+                                          : 'border-slate-200 hover:scale-105'
+                                        }`}
+                                      style={{ backgroundColor: colorOpt.hex }}
+                                    >
+                                      {isCurrentColor && (
+                                        <span className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+                                      )}
+                                    </button>
+                                  );
+                                })}
                                 <button
-                                  key={colorOpt.hex}
                                   type="button"
                                   onClick={() => {
+                                    const updatedMetadata = { ...(activeShape.metadata || {}) };
+                                    delete updatedMetadata.color;
                                     const nextShapes = shapes.map(s => s.id === selectedShapeId ? {
                                       ...s,
-                                      metadata: { ...(s.metadata || {}), color: colorOpt.hex }
+                                      metadata: updatedMetadata
                                     } : s);
                                     setShapes(nextShapes);
                                     saveHistory(nextShapes);
                                   }}
                                   disabled={activeShape.locked}
-                                  title={colorOpt.label}
-                                  className={`w-5 h-5 rounded-full border transition cursor-pointer flex items-center justify-center ${
-                                    isCurrentColor 
-                                      ? 'border-slate-800 ring-2 ring-indigo-500/30 scale-110 shadow-sm' 
-                                      : 'border-slate-200 hover:scale-105'
-                                  }`}
-                                  style={{ backgroundColor: colorOpt.hex }}
+                                  className="text-[9px] font-bold text-slate-500 hover:text-indigo-650 bg-slate-100 hover:bg-slate-200/80 px-2 py-0.5 rounded border border-slate-200 transition cursor-pointer"
+                                  title="Reset to category standard color"
                                 >
-                                  {isCurrentColor && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
-                                  )}
+                                  Reset
                                 </button>
-                              );
-                            })}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updatedMetadata = { ...(activeShape.metadata || {}) };
-                                delete updatedMetadata.color;
-                                const nextShapes = shapes.map(s => s.id === selectedShapeId ? {
-                                  ...s,
-                                  metadata: updatedMetadata
-                                } : s);
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Modular Section 4: Extended Custom Metadata */}
+                          <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <div className="flex justify-between items-center">
+                              <h4 className="text-[10px] font-black uppercase text-slate-405 tracking-wider">Custom Metadata</h4>
+                              <button
+                                type="button"
+                                onClick={() => setShowAddFieldPopup(prev => !prev)}
+                                className={`p-1 rounded-lg flex items-center gap-0.5 text-[9px] font-bold border cursor-pointer transition-colors ${showAddFieldPopup
+                                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-transparent'
+                                    : 'bg-indigo-50/20 border-indigo-200/50 hover:bg-indigo-50 text-indigo-650 hover:text-indigo-705'
+                                  }`}
+                                title="Add custom metadata input field"
+                              >
+                                <Plus className="h-3 w-3" /> Add Field
+                              </button>
+                            </div>
+
+                            {/* Inline Add Field Form */}
+                            {showAddFieldPopup && (
+                              <div className="bg-slate-550/10 p-2.5 rounded-lg border border-slate-200/60 space-y-2 text-[10px] animate-in fade-in slide-in-from-top-2 duration-150">
+                                <div className="flex gap-1.5">
+                                  <input
+                                    type="text"
+                                    placeholder="Field Label (e.g. Difficulty)"
+                                    value={newFieldName}
+                                    onChange={(e) => setNewFieldName(e.target.value)}
+                                    className="flex-1 bg-white border border-slate-200 rounded px-2 py-1 text-[10px] outline-none focus:border-indigo-500 font-medium text-slate-800"
+                                  />
+                                  <select
+                                    value={newFieldType}
+                                    onChange={(e) => setNewFieldType(e.target.value as any)}
+                                    className="bg-white border border-slate-200 rounded px-1.5 py-1 text-[10px] outline-none cursor-pointer font-bold text-slate-705"
+                                  >
+                                    <option value="text">Text</option>
+                                    <option value="boolean">Checkbox</option>
+                                  </select>
+                                </div>
+                                <div className="flex justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowAddFieldPopup(false);
+                                      setNewFieldName('');
+                                    }}
+                                    className="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-600 transition"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const name = newFieldName.trim();
+                                      if (!name) return;
+                                      const key = name.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+                                      if (customFieldSchema.some(f => f.key === key)) {
+                                        console.error("A field with this name already exists.");
+                                        return;
+                                      }
+
+                                      const updatedSchema = [...customFieldSchema, { key, label: name, type: newFieldType }];
+                                      setCustomFieldSchema(updatedSchema);
+
+                                      // Auto initialize value
+                                      const nextShapes = shapes.map(s => {
+                                        if (s.id === selectedShapeId) {
+                                          return {
+                                            ...s,
+                                            metadata: {
+                                              ...(s.metadata || {}),
+                                              [key]: newFieldType === 'boolean' ? false : ''
+                                            }
+                                          };
+                                        }
+                                        return s;
+                                      });
+                                      setShapes(nextShapes);
+                                      saveHistory(nextShapes);
+
+                                      setNewFieldName('');
+                                      setShowAddFieldPopup(false);
+                                    }}
+                                    className="px-2 py-1 bg-indigo-600 hover:bg-indigo-705 text-white rounded font-bold transition"
+                                  >
+                                    Add
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {customFieldSchema.length > 0 ? (
+                              <div className="space-y-2.5 pt-1.5">
+                                {customFieldSchema.map((field) => {
+                                  const val = (activeShape.metadata ?? {})[field.key];
+                                  if (field.type === 'boolean') {
+                                    return (
+                                      <div key={field.key} className="flex items-center justify-between py-0.5">
+                                        <label className="text-xs text-slate-700 font-bold select-none">{field.label}</label>
+                                        <input
+                                          type="checkbox"
+                                          checked={!!val}
+                                          onChange={(e) => {
+                                            const updatedMetadata = { ...(activeShape.metadata ?? {}), [field.key]: e.target.checked };
+                                            const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: updatedMetadata } : s);
+                                            setShapes(nextShapes);
+                                            saveHistory(nextShapes);
+                                          }}
+                                          disabled={activeShape.locked}
+                                          className="h-4.5 w-4.5 rounded border-slate-300 text-indigo-655 focus:ring-indigo-500 cursor-pointer animate-none"
+                                        />
+                                      </div>
+                                    );
+                                  } else {
+                                    return (
+                                      <div key={field.key} className="space-y-1">
+                                        <label className="text-[9px] font-black uppercase text-slate-400 block">{field.label}</label>
+                                        <input
+                                          type="text"
+                                          value={val ?? ''}
+                                          onChange={(e) => {
+                                            const updatedMetadata = { ...(activeShape.metadata ?? {}), [field.key]: e.target.value };
+                                            const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: updatedMetadata } : s);
+                                            setShapes(nextShapes);
+                                            saveHistory(nextShapes);
+                                          }}
+                                          disabled={activeShape.locked}
+                                          className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-805 outline-none focus:border-indigo-500 focus:bg-white transition"
+                                        />
+                                      </div>
+                                    );
+                                  }
+                                })}
+                              </div>
+                            ) : (
+                              <p className="text-[10px] text-slate-400 italic">No custom fields defined yet.</p>
+                            )}
+                          </div>
+
+                          {/* Modular Section 5: Additional Notes */}
+                          <div className="space-y-1">
+                            <label className="text-[9px] font-black uppercase text-slate-400 block">Additional Notes</label>
+                            <textarea
+                              rows={2}
+                              value={activeShape.notes ?? ''}
+                              onChange={(e) => {
+                                const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, notes: e.target.value } : s);
                                 setShapes(nextShapes);
                                 saveHistory(nextShapes);
                               }}
                               disabled={activeShape.locked}
-                              className="text-[9px] font-bold text-slate-500 hover:text-indigo-650 bg-slate-100 hover:bg-slate-200/80 px-2 py-0.5 rounded border border-slate-200 transition cursor-pointer"
-                              title="Reset to category standard color"
+                              placeholder="Enter shape descriptions..."
+                              className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500"
+                            />
+                          </div>
+
+                        </div>
+                      ) : selectedShapeIds.length > 1 ? (
+                        <div className="space-y-3.5 bg-slate-50/50 p-3.5 border border-slate-200/60 rounded-2xl">
+                          <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Bulk Editing ({selectedShapeIds.length} items)</h3>
+                            <button
+                              onClick={deleteActiveShape}
+                              className="text-xs text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1.5 cursor-pointer"
                             >
-                              Reset
+                              <Trash2 className="h-4 w-4" /> Delete All
                             </button>
                           </div>
-                        </div>
-                      </div>
 
-                      {/* Modular Section 4: Extended Custom Metadata */}
-                      <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <div className="flex justify-between items-center">
-                          <h4 className="text-[10px] font-black uppercase text-slate-405 tracking-wider">Custom Metadata</h4>
-                          <button
-                            type="button"
-                            onClick={() => setShowAddFieldPopup(prev => !prev)}
-                            className={`p-1 rounded-lg flex items-center gap-0.5 text-[9px] font-bold border cursor-pointer transition-colors ${
-                              showAddFieldPopup 
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-transparent' 
-                                : 'bg-indigo-50/20 border-indigo-200/50 hover:bg-indigo-50 text-indigo-650 hover:text-indigo-705'
-                            }`}
-                            title="Add custom metadata input field"
-                          >
-                            <Plus className="h-3 w-3" /> Add Field
-                          </button>
-                        </div>
+                          {/* Info warning */}
+                          <p className="text-[10px] text-indigo-705 font-bold bg-indigo-50/70 border border-indigo-100 rounded-lg p-2.5 leading-relaxed">
+                            Applying properties below will automatically overwrite them on all {selectedShapeIds.length} selected items.
+                          </p>
 
-                        {/* Inline Add Field Form */}
-                        {showAddFieldPopup && (
-                          <div className="bg-slate-550/10 p-2.5 rounded-lg border border-slate-200/60 space-y-2 text-[10px] animate-in fade-in slide-in-from-top-2 duration-150">
-                            <div className="flex gap-1.5">
-                              <input
-                                type="text"
-                                placeholder="Field Label (e.g. Difficulty)"
-                                value={newFieldName}
-                                onChange={(e) => setNewFieldName(e.target.value)}
-                                className="flex-1 bg-white border border-slate-200 rounded px-2 py-1 text-[10px] outline-none focus:border-indigo-500 font-medium text-slate-800"
-                              />
-                              <select
-                                value={newFieldType}
-                                onChange={(e) => setNewFieldType(e.target.value as any)}
-                                className="bg-white border border-slate-200 rounded px-1.5 py-1 text-[10px] outline-none cursor-pointer font-bold text-slate-705"
-                              >
-                                <option value="text">Text</option>
-                                <option value="boolean">Checkbox</option>
-                              </select>
-                            </div>
-                            <div className="flex justify-end gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShowAddFieldPopup(false);
-                                  setNewFieldName('');
-                                }}
-                                className="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-600 transition"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const name = newFieldName.trim();
-                                  if (!name) return;
-                                  const key = name.toLowerCase().replace(/[^a-z0-9_]/g, '_');
-                                  if (customFieldSchema.some(f => f.key === key)) {
-                                    alert("A field with this name already exists.");
-                                    return;
-                                  }
-                                  
-                                  const updatedSchema = [...customFieldSchema, { key, label: name, type: newFieldType }];
-                                  setCustomFieldSchema(updatedSchema);
-                                  
-                                  // Auto initialize value
-                                  const nextShapes = shapes.map(s => {
-                                    if (s.id === selectedShapeId) {
-                                      return {
-                                        ...s,
-                                        metadata: {
-                                          ...(s.metadata || {}),
-                                          [key]: newFieldType === 'boolean' ? false : ''
-                                        }
-                                      };
-                                    }
-                                    return s;
-                                  });
-                                  setShapes(nextShapes);
-                                  saveHistory(nextShapes);
-                                  
-                                  setNewFieldName('');
-                                  setShowAddFieldPopup(false);
-                                }}
-                                className="px-2 py-1 bg-indigo-600 hover:bg-indigo-705 text-white rounded font-bold transition"
-                              >
-                                Add
-                              </button>
-                            </div>
+                          {/* Bulk Class Label */}
+                          <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Class Label</label>
+                            <select
+                              onChange={(e) => bulkApplyClass(e.target.value)}
+                              className="w-full bg-slate-550/10 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 cursor-pointer focus:bg-white"
+                              defaultValue=""
+                            >
+                              <option value="" disabled>-- Select class to apply --</option>
+                              {categories.map(c => (
+                                <option key={c.id} value={c.id}>{c.name}</option>
+                              ))}
+                            </select>
                           </div>
-                        )}
 
-                        {customFieldSchema.length > 0 ? (
-                          <div className="space-y-2.5 pt-1.5">
-                            {customFieldSchema.map((field) => {
-                              const val = (activeShape.metadata ?? {})[field.key];
-                              if (field.type === 'boolean') {
-                                return (
-                                  <div key={field.key} className="flex items-center justify-between py-0.5">
-                                    <label className="text-xs text-slate-700 font-bold select-none">{field.label}</label>
-                                    <input
-                                      type="checkbox"
-                                      checked={!!val}
-                                      onChange={(e) => {
-                                        const updatedMetadata = { ...(activeShape.metadata ?? {}), [field.key]: e.target.checked };
-                                        const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: updatedMetadata } : s);
-                                        setShapes(nextShapes);
-                                        saveHistory(nextShapes);
-                                      }}
-                                      disabled={activeShape.locked}
-                                      className="h-4.5 w-4.5 rounded border-slate-300 text-indigo-655 focus:ring-indigo-500 cursor-pointer animate-none"
-                                    />
-                                  </div>
-                                );
-                              } else {
-                                return (
-                                  <div key={field.key} className="space-y-1">
-                                    <label className="text-[9px] font-black uppercase text-slate-400 block">{field.label}</label>
-                                    <input
-                                      type="text"
-                                      value={val ?? ''}
-                                      onChange={(e) => {
-                                        const updatedMetadata = { ...(activeShape.metadata ?? {}), [field.key]: e.target.value };
-                                        const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: updatedMetadata } : s);
-                                        setShapes(nextShapes);
-                                        saveHistory(nextShapes);
-                                      }}
-                                      disabled={activeShape.locked}
-                                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-805 outline-none focus:border-indigo-500 focus:bg-white transition"
-                                    />
-                                  </div>
-                                );
-                              }
-                            })}
-                          </div>
-                        ) : (
-                          <p className="text-[10px] text-slate-400 italic">No custom fields defined yet.</p>
-                        )}
-                      </div>
-
-                      {/* Modular Section 5: Additional Notes */}
-                      <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-slate-400 block">Additional Notes</label>
-                        <textarea
-                          rows={2}
-                          value={activeShape.notes ?? ''}
-                          onChange={(e) => {
-                            const nextShapes = shapes.map(s => s.id === selectedShapeId ? { ...s, notes: e.target.value } : s);
-                            setShapes(nextShapes);
-                            saveHistory(nextShapes);
-                          }}
-                          disabled={activeShape.locked}
-                          placeholder="Enter shape descriptions..."
-                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500"
-                        />
-                      </div>
-
-                    </div>
-                  ) : selectedShapeIds.length > 1 ? (
-                    <div className="space-y-3.5 bg-slate-50/50 p-3.5 border border-slate-200/60 rounded-2xl">
-                      <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                        <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Bulk Editing ({selectedShapeIds.length} items)</h3>
-                        <button
-                          onClick={deleteActiveShape}
-                          className="text-xs text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" /> Delete All
-                        </button>
-                      </div>
-
-                      {/* Info warning */}
-                      <p className="text-[10px] text-indigo-705 font-bold bg-indigo-50/70 border border-indigo-100 rounded-lg p-2.5 leading-relaxed">
-                        Applying properties below will automatically overwrite them on all {selectedShapeIds.length} selected items.
-                      </p>
-
-                      {/* Bulk Class Label */}
-                      <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Class Label</label>
-                        <select
-                          onChange={(e) => bulkApplyClass(e.target.value)}
-                          className="w-full bg-slate-550/10 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 cursor-pointer focus:bg-white"
-                          defaultValue=""
-                        >
-                          <option value="" disabled>-- Select class to apply --</option>
-                          {categories.map(c => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Bulk Border Width */}
-                      <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Border Thickness</label>
-                        <input
-                          type="range"
-                          min="1"
-                          max="10"
-                          onChange={(e) => bulkApplyBorderWidth(parseInt(e.target.value))}
-                          className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                        />
-                      </div>
-
-                      {/* Bulk Color Override */}
-                      <div className="space-y-2 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Color Override</label>
-                        <div className="flex flex-wrap gap-2 items-center">
-                          {[
-                            { hex: '#4f46e5', label: 'Indigo' },
-                            { hex: '#10b981', label: 'Emerald' },
-                            { hex: '#f59e0b', label: 'Amber' },
-                            { hex: '#ef4444', label: 'Rose' },
-                            { hex: '#8b5cf6', label: 'Violet' },
-                            { hex: '#06b6d4', label: 'Cyan' },
-                            { hex: '#475569', label: 'Slate' }
-                          ].map(colorOpt => (
-                            <button
-                              key={colorOpt.hex}
-                              type="button"
-                              onClick={() => bulkApplyColor(colorOpt.hex)}
-                              title={colorOpt.label}
-                              className="w-5 h-5 rounded-full border border-slate-200 hover:scale-110 transition cursor-pointer"
-                              style={{ backgroundColor: colorOpt.hex }}
+                          {/* Bulk Border Width */}
+                          <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Border Thickness</label>
+                            <input
+                              type="range"
+                              min="1"
+                              max="10"
+                              onChange={(e) => bulkApplyBorderWidth(parseInt(e.target.value))}
+                              className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                             />
-                          ))}
-                          <button
-                            type="button"
-                            onClick={bulkResetColor}
-                            className="text-[9px] font-bold text-slate-500 hover:text-indigo-650 bg-slate-100 hover:bg-slate-200/80 px-2 py-0.5 rounded border border-slate-200 transition cursor-pointer"
-                          >
-                            Reset
-                          </button>
+                          </div>
+
+                          {/* Bulk Color Override */}
+                          <div className="space-y-2 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Color Override</label>
+                            <div className="flex flex-wrap gap-2 items-center">
+                              {[
+                                { hex: '#4f46e5', label: 'Indigo' },
+                                { hex: '#10b981', label: 'Emerald' },
+                                { hex: '#f59e0b', label: 'Amber' },
+                                { hex: '#ef4444', label: 'Rose' },
+                                { hex: '#8b5cf6', label: 'Violet' },
+                                { hex: '#06b6d4', label: 'Cyan' },
+                                { hex: '#475569', label: 'Slate' }
+                              ].map(colorOpt => (
+                                <button
+                                  key={colorOpt.hex}
+                                  type="button"
+                                  onClick={() => bulkApplyColor(colorOpt.hex)}
+                                  title={colorOpt.label}
+                                  className="w-5 h-5 rounded-full border border-slate-200 hover:scale-110 transition cursor-pointer"
+                                  style={{ backgroundColor: colorOpt.hex }}
+                                />
+                              ))}
+                              <button
+                                type="button"
+                                onClick={bulkResetColor}
+                                className="text-[9px] font-bold text-slate-500 hover:text-indigo-650 bg-slate-100 hover:bg-slate-200/80 px-2 py-0.5 rounded border border-slate-200 transition cursor-pointer"
+                              >
+                                Reset
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Bulk Tags */}
+                          <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                            <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Tags (comma separated)</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. occluded, blurred"
+                              onChange={(e) => bulkApplyTags(e.target.value)}
+                              className="w-full bg-slate-550/10 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:bg-white"
+                            />
+                          </div>
+
+                          {/* Bulk Custom Metadata Fields */}
+                          {customFieldSchema.length > 0 && (
+                            <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
+                              <h4 className="text-[10px] font-black uppercase text-slate-405 tracking-wider">Bulk Schema Metadata</h4>
+                              {customFieldSchema.map((field) => {
+                                if (field.type === 'boolean') {
+                                  return (
+                                    <div key={field.key} className="flex items-center justify-between py-1">
+                                      <label className="text-xs text-slate-700 font-bold select-none">{field.label}</label>
+                                      <input
+                                        type="checkbox"
+                                        onChange={(e) => bulkApplyMetadataField(field.key, e.target.checked)}
+                                        className="h-4.5 w-4.5 rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer animate-none"
+                                      />
+                                    </div>
+                                  );
+                                } else {
+                                  return (
+                                    <div key={field.key} className="space-y-1">
+                                      <label className="text-[9px] font-black uppercase text-slate-400 block">{field.label}</label>
+                                      <input
+                                        type="text"
+                                        placeholder="Apply to all selected..."
+                                        onChange={(e) => bulkApplyMetadataField(field.key, e.target.value)}
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-805 outline-none focus:border-indigo-500 focus:bg-white transition"
+                                      />
+                                    </div>
+                                  );
+                                }
+                              })}
+                            </div>
+                          )}
+
                         </div>
-                      </div>
-
-                      {/* Bulk Tags */}
-                      <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                        <label className="text-[9px] font-black uppercase text-slate-400 block">Bulk Tags (comma separated)</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. occluded, blurred"
-                          onChange={(e) => bulkApplyTags(e.target.value)}
-                          className="w-full bg-slate-550/10 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:bg-white"
-                        />
-                      </div>
-
-                      {/* Bulk Custom Metadata Fields */}
-                      {customFieldSchema.length > 0 && (
-                        <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                          <h4 className="text-[10px] font-black uppercase text-slate-405 tracking-wider">Bulk Schema Metadata</h4>
-                          {customFieldSchema.map((field) => {
-                            if (field.type === 'boolean') {
-                              return (
-                                <div key={field.key} className="flex items-center justify-between py-1">
-                                  <label className="text-xs text-slate-700 font-bold select-none">{field.label}</label>
-                                  <input
-                                    type="checkbox"
-                                    onChange={(e) => bulkApplyMetadataField(field.key, e.target.checked)}
-                                    className="h-4.5 w-4.5 rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer animate-none"
-                                  />
-                                </div>
-                              );
-                            } else {
-                              return (
-                                <div key={field.key} className="space-y-1">
-                                  <label className="text-[9px] font-black uppercase text-slate-400 block">{field.label}</label>
-                                  <input
-                                    type="text"
-                                    placeholder="Apply to all selected..."
-                                    onChange={(e) => bulkApplyMetadataField(field.key, e.target.value)}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-805 outline-none focus:border-indigo-500 focus:bg-white transition"
-                                  />
-                                </div>
-                              );
-                            }
-                          })}
+                      ) : (
+                        <div className="py-8 text-center text-xs text-slate-450 bg-slate-50/50 border border-slate-200 border-dashed rounded-xl select-none font-medium">
+                          Select shape layers to edit properties.
                         </div>
                       )}
 
-                    </div>
-                  ) : (
-                    <div className="py-8 text-center text-xs text-slate-450 bg-slate-50/50 border border-slate-200 border-dashed rounded-xl select-none font-medium">
-                      Select shape layers to edit properties.
-                    </div>
-                  )}
+                      {/* Document Actions inside tab */}
+                      <div className="space-y-3.5 border-t border-slate-100 pt-3.5">
+                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Document Actions</h3>
 
-                  {/* Document Actions inside tab */}
-                  <div className="space-y-3.5 border-t border-slate-100 pt-3.5">
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Document Actions</h3>
-                    
-                    <div className="grid grid-cols-2 gap-2">
-                      <button 
-                        onClick={() => setIsLeftDrawerOpen(true)}
-                        className="py-2 px-3 border border-slate-200 hover:bg-slate-50 bg-white rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-700 cursor-pointer shadow-sm transition animate-none"
-                      >
-                        <FileJson className="h-3.5 w-3.5 text-indigo-650 font-bold" />
-                        Import JSON
-                      </button>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => jsonFileInputRef.current?.click()}
+                            className="py-2 px-3 border border-slate-200 hover:bg-slate-50 bg-white rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-700 cursor-pointer shadow-sm transition animate-none"
+                          >
+                            <Upload className="h-3.5 w-3.5 text-indigo-655 font-bold" />
+                            Import JSON
+                          </button>
 
-                      <button 
-                        onClick={() => fileInputRef.current?.click()}
-                        className="py-2 px-3 border border-slate-200 hover:bg-slate-50 bg-white rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-700 cursor-pointer shadow-sm transition"
-                      >
-                        <Upload className="h-3.5 w-3.5 text-slate-500" />
-                        Change Doc
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*,application/pdf"
-                          onChange={handleImageUpload}
-                          className="hidden"
-                        />
-                      </button>
-                    </div>
-                  </div>
+                          <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="py-2 px-3 border border-slate-200 hover:bg-slate-50 bg-white rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-700 cursor-pointer shadow-sm transition"
+                          >
+                            <Upload className="h-3.5 w-3.5 text-slate-500" />
+                            Change Doc
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              accept="image/*,application/pdf"
+                              onChange={handleImageUpload}
+                              className="hidden"
+                            />
+                          </button>
+                        </div>
+                      </div>
                     </>
                   )}
                 </div>
@@ -3329,46 +3201,46 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     </div>
                   ) : (
                     <>
-                  
-                  <div className="bg-slate-50/50 p-4 border border-slate-200/80 rounded-2xl space-y-3">
-                    <h3 className="text-xs font-black uppercase text-slate-850 tracking-wider">Export Format Guide</h3>
-                    <p className="text-[11px] leading-relaxed text-slate-500 font-medium">
-                      Generate fully standardized datasets suitable for AI computer vision training:
-                    </p>
-                    <ul className="text-[10px] space-y-1.5 text-slate-650 list-disc pl-4 font-medium">
-                      <li><strong className="text-slate-850">COCO JSON</strong>: Full image annotations (bbox [x, y, w, h] + segments) keyed by class IDs. Ideal for object detection.</li>
-                      <li><strong className="text-slate-850">LabelMe JSON</strong>: Standard drawing shapes format containing all custom polygon paths, rotations, and tags.</li>
-                      <li><strong className="text-slate-855">YOLO Txt</strong>: Normalised centers and sizes `[class_id cx cy w h]` normalized to viewport dimensions.</li>
-                    </ul>
-                  </div>
 
-                  {/* Universal download formats toolset */}
-                  <div className="space-y-2 border-t border-slate-100 pt-4 shrink-0">
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Export Dataset</h3>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        onClick={exportCOCO}
-                        disabled={shapes.length === 0}
-                        className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        COCO JSON
-                      </button>
-                      <button
-                        onClick={exportLabelMe}
-                        disabled={shapes.length === 0}
-                        className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        LabelMe
-                      </button>
-                      <button
-                        onClick={exportYOLO}
-                        disabled={shapes.length === 0}
-                        className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        YOLO Txt
-                      </button>
-                    </div>
-                  </div>
+                      <div className="bg-slate-50/50 p-4 border border-slate-200/80 rounded-2xl space-y-3">
+                        <h3 className="text-xs font-black uppercase text-slate-850 tracking-wider">Export Format Guide</h3>
+                        <p className="text-[11px] leading-relaxed text-slate-500 font-medium">
+                          Generate fully standardized datasets suitable for AI computer vision training:
+                        </p>
+                        <ul className="text-[10px] space-y-1.5 text-slate-650 list-disc pl-4 font-medium">
+                          <li><strong className="text-slate-850">COCO JSON</strong>: Full image annotations (bbox [x, y, w, h] + segments) keyed by class IDs. Ideal for object detection.</li>
+                          <li><strong className="text-slate-850">LabelMe JSON</strong>: Standard drawing shapes format containing all custom polygon paths, rotations, and tags.</li>
+                          <li><strong className="text-slate-855">YOLO Txt</strong>: Normalised centers and sizes `[class_id cx cy w h]` normalized to viewport dimensions.</li>
+                        </ul>
+                      </div>
+
+                      {/* Universal download formats toolset */}
+                      <div className="space-y-2 border-t border-slate-100 pt-4 shrink-0">
+                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Export Dataset</h3>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <button
+                            onClick={exportCOCO}
+                            disabled={shapes.length === 0}
+                            className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            COCO JSON
+                          </button>
+                          <button
+                            onClick={exportLabelMe}
+                            disabled={shapes.length === 0}
+                            className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            LabelMe
+                          </button>
+                          <button
+                            onClick={exportYOLO}
+                            disabled={shapes.length === 0}
+                            className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            YOLO Txt
+                          </button>
+                        </div>
+                      </div>
                     </>
                   )}
                 </div>
@@ -3386,108 +3258,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
       </div>
 
-      {/* Guidelines Modal Overlay */}
-      {showGuidelinesModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="max-w-2xl w-full bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto space-y-4 font-sans text-slate-800">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <HelpCircle className="h-5 w-5 text-indigo-650 font-bold" />
-                <h3 className="text-sm font-black uppercase text-slate-850 tracking-wider">Dataset Format Guidelines</h3>
-              </div>
-              <button 
-                onClick={() => setShowGuidelinesModal(false)}
-                className="p-1.5 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer"
-                aria-label="Close Guidelines"
-              >
-                <X className="h-4.5 w-4.5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs leading-relaxed text-slate-600 font-medium">
-              <p>
-                Our resilient parser supports multiple common dataset formats. Even if your JSON coordinates are not in standard properties, the parser will dynamically read coordinates under keys like <code>bbox</code>, <code>box</code>, <code>rect</code>, <code>coords</code>, <code>points</code>, or direct bounds like <code>x, y, width, height</code>.
-              </p>
-
-              {/* COCO Format */}
-              <div className="space-y-1.5 border border-slate-100 bg-slate-50/50 p-3 rounded-2xl">
-                <h4 className="font-extrabold text-slate-850">1. COCO JSON Dataset Format</h4>
-                <p className="text-[10px] text-slate-500 font-medium">
-                  Standard format containing annotations, images, and categories arrays. Bboxes are read from <code>bbox: [x, y, w, h]</code>.
-                </p>
-                <pre className="p-2.5 bg-slate-900 text-slate-200 rounded-xl font-mono text-[9px] overflow-x-auto max-h-36">
-{`{
-  "images": [
-    { "id": 1, "width": 800, "height": 600, "file_name": "sample.png" }
-  ],
-  "categories": [
-    { "id": 1, "name": "object" }
-  ],
-  "annotations": [
-    {
-      "id": 1,
-      "image_id": 1,
-      "category_id": 1,
-      "bbox": [100, 150, 200, 300],
-      "attributes": {
-        "confidence": 0.95,
-        "occluded": true
-      }
-    }
-  ]
-}`}
-                </pre>
-              </div>
-
-              {/* LabelMe Format */}
-              <div className="space-y-1.5 border border-slate-100 bg-slate-50/50 p-3 rounded-2xl">
-                <h4 className="font-extrabold text-slate-850">2. LabelMe JSON Format</h4>
-                <p className="text-[10px] text-slate-500 font-medium">
-                  Standard drawing shapes format containing shape types and nested coordinate points array.
-                </p>
-                <pre className="p-2.5 bg-slate-900 text-slate-200 rounded-xl font-mono text-[9px] overflow-x-auto max-h-36">
-{`{
-  "imagePath": "sample.png",
-  "shapes": [
-    {
-      "label": "object",
-      "shape_type": "rectangle",
-      "points": [
-        [100, 150],
-        [300, 450]
-      ]
-    }
-  ]
-}`}
-                </pre>
-              </div>
-
-              {/* Custom Flat format */}
-              <div className="space-y-1.5 border border-slate-100 bg-slate-50/50 p-3 rounded-2xl">
-                <h4 className="font-extrabold text-slate-850">3. Universal Flat / Resilient Format (Recommended)</h4>
-                <p className="text-[10px] text-slate-500 font-medium">
-                  A simple list of shapes. Extra custom fields like <code>difficulty</code> or <code>action</code> are automatically loaded as shape metadata.
-                </p>
-                <pre className="p-2.5 bg-slate-900 text-slate-200 rounded-xl font-mono text-[9px] overflow-x-auto max-h-36">
-{`[
-  {
-    "type": "rectangle",
-    "points": [100, 150, 200, 300],
-    "category": "person",
-    "difficulty": "medium",
-    "occluded": true
-  }
-]`}
-                </pre>
-              </div>
-
-              <div className="text-[10px] text-slate-500 italic font-bold">
-                * Tip: The parser automatically registers any newly detected custom metadata fields into the property sidebar!
-              </div>
-            </div>
-          </div>
-        </div>
-        )}
+      {/* Guidelines modal removed - no popup modals */}
     </div>
   );
 }

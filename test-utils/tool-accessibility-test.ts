@@ -33,9 +33,9 @@ export function runToolAccessibilityTests(config: ToolTestConfig) {
       const hasAria = box.getAttribute('aria-label') || box.getAttribute('aria-labelledby');
       const hasPlaceholder = box.getAttribute('placeholder');
       const hasLabelElement = container.querySelector('label') !== null;
-      const isMonacoMock = box.getAttribute('data-testid') === 'mock-monaco-editor';
+      const isAceMock = box.getAttribute('data-testid') === 'mock-ace-editor';
       
-      expect(Boolean(id || hasAria || hasPlaceholder || hasLabelElement || isMonacoMock)).toBe(true);
+      expect(Boolean(id || hasAria || hasPlaceholder || hasLabelElement || isAceMock)).toBe(true);
     }
   });
 }

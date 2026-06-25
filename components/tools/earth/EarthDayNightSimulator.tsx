@@ -176,7 +176,7 @@ export default function EarthDayNightSimulator() {
         },
         (err) => {
           trackError('day-night-simulator', `Geolocation failed: ${err.message}`);
-          alert('Could not retrieve location. Please input coordinates manually.');
+          console.error('Could not retrieve location. Please input coordinates manually.');
         }
       );
     }

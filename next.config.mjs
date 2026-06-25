@@ -86,7 +86,7 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               "media-src 'self' blob: https:",
-              // unsafe-eval required for Monaco Editor (code/JSON tools)
+              // unsafe-eval required for ACE Editor (code/JSON tools) and Web Workers
               // unpkg.com + cdn.jsdelivr.net required for pdf-lib and pdfjs-dist CDN loading
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

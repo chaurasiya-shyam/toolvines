@@ -66,7 +66,7 @@ Every new tool page added to the catalog must fulfill the following automated te
 4. Write custom unit tests underneath the factory call for complex edge cases, empty input validations, and calculation boundary values.
 
 ### 2) E2E and User Workflow Tests
-If the tool uses complex browser-based interactions (such as multi-file ZIP generation, image manipulation, PDF parsing, or Monaco editor manipulation), add a spec file inside `test-utils/e2e/`:
+If the tool uses complex browser-based interactions (such as multi-file ZIP generation, image manipulation, PDF parsing, or ACE editor manipulation), add a spec file inside `test-utils/e2e/`:
 - Test valid inputs, invalid structures, loading indicators, and error banners.
 - Confirm download actions work and return the correct file extension/mimetype.
 - If using third-party CDN libraries (like `pdf-lib`), mock the library in your E2E test using `page.addInitScript()` to maintain a fully offline-compliant test environment.

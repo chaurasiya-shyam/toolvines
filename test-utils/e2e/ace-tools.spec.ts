@@ -1,18 +1,16 @@
 import { test, expect, Page } from '@playwright/test';
 
-// Helper to fill text in the editor, either via Monaco's JS APIs or fallback textarea
+// Helper to fill text in ACE editor or fallback textarea
 async function fillEditor(page: Page, text: string) {
   await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
-  await page.locator('.monaco-editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
 
-  const isMonaco = (await page.locator('.monaco-editor').count()) > 0;
-  if (isMonaco) {
-    await page.evaluate((val: string) => {
-      const models = (window as any).monaco?.editor?.getModels();
-      if (models && models.length > 0) {
-        models[0].setValue(val);
-      }
-    }, text);
+  const isAce = (await page.locator('.ace_editor').count()) > 0;
+  if (isAce) {
+    // ACE editor: find textarea inside .ace_editor and fill it
+    const aceTextarea = page.locator('.ace_editor textarea').first();
+    await aceTextarea.fill('');
+    await aceTextarea.fill(text);
   } else {
     const textarea = page.locator('textarea:not([tabindex="-1"])').first();
     await textarea.fill(text);
@@ -21,20 +19,20 @@ async function fillEditor(page: Page, text: string) {
   await page.waitForTimeout(200);
 }
 
-// Helper to get text from the output editor (often readonly Monaco or fallback textarea)
+// Helper to get text from the output ACE editor or fallback textarea
 async function getEditorContent(page: Page, index = 1): Promise<string> {
   await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
-  await page.locator('.monaco-editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
 
-  const isMonaco = (await page.locator('.monaco-editor').count()) > 1; // Assuming two editors (input/output)
-  if (isMonaco) {
-    return await page.evaluate((idx: number) => {
-      const models = (window as any).monaco?.editor?.getModels();
-      if (models && models.length > idx) {
-        return models[idx].getValue();
-      }
-      return '';
-    }, index);
+  const isAce = (await page.locator('.ace_editor').count()) > 1; // Assuming two editors (input/output)
+  if (isAce) {
+    // Get value from ACE editor textarea
+    const aceTextareas = page.locator('.ace_editor textarea');
+    const count = await aceTextareas.count();
+    if (count > index) {
+      return await aceTextareas.nth(index).inputValue();
+    }
+    return '';
   } else {
     const textareas = page.locator('textarea:not([tabindex="-1"])');
     const count = await textareas.count();
@@ -45,7 +43,7 @@ async function getEditorContent(page: Page, index = 1): Promise<string> {
   }
 }
 
-test.describe('Monaco-Based Tools E2E', () => {
+test.describe('ACE Editor-Based Tools E2E', () => {
   test('formats invalid and valid JSON in JsonFormatter', async ({ page }) => {
     await page.goto('/tools/json-formatter');
 

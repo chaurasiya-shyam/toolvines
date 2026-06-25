@@ -110,7 +110,7 @@ test.describe('Real-Browser Accessibility Validation (WCAG 2.2 AA)', () => {
       // Perform axe scan
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag22a', 'wcag22aa', 'best-practice'])
-        .exclude('.monaco-editor') // Exclude third-party Monaco Editor DOM elements
+        .exclude('.ace_editor') // Exclude third-party ACE Editor DOM elements
         .analyze();
 
       // Filter critical / serious violations

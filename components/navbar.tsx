@@ -81,6 +81,26 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { isNavigating, startNavigation } = useNavigationProgress();
+
+  const safeNavigate = useCallback((url: string) => {
+    if (typeof window !== 'undefined') {
+      try {
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+          const targetUrl = new URL(url);
+          if (targetUrl.host === window.location.host) {
+            router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
+          } else {
+            window.location.href = url;
+          }
+          return;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    router.push(url);
+  }, [router]);
+
   const [isOpen, setIsOpen] = useState(false);
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -375,9 +395,9 @@ export function Navbar() {
             event.preventDefault();
             const item = searchResults[index];
             if (item.type === 'tool') {
-              router.push(getToolLink(item.id));
+              safeNavigate(getToolLink(item.id));
             } else {
-              router.push(getCategoryLink(item.id));
+              safeNavigate(getCategoryLink(item.id));
             }
             setPaletteOpen(false);
             saveRecent(query || item.name.toLowerCase());
@@ -389,9 +409,9 @@ export function Navbar() {
             event.preventDefault();
             const item = searchResults[activeIndex];
             if (item.type === 'tool') {
-              router.push(getToolLink(item.id));
+              safeNavigate(getToolLink(item.id));
             } else {
-              router.push(getCategoryLink(item.id));
+              safeNavigate(getCategoryLink(item.id));
             }
             setPaletteOpen(false);
             saveRecent(query || item.name.toLowerCase());
@@ -404,7 +424,7 @@ export function Navbar() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [paletteOpen, searchResults, activeIndex, query, router, isMounted, saveRecent]);
+  }, [paletteOpen, searchResults, activeIndex, query, router, isMounted, saveRecent, safeNavigate]);
 
   function isRouteActive(href: string) {
     let path = href;
@@ -874,14 +894,19 @@ export function Navbar() {
                             aria-selected={isSelected}
                             onClick={() => {
                               if (item.type === 'tool') {
-                                router.push(getToolLink(item.id));
+                                safeNavigate(getToolLink(item.id));
                               } else {
-                                router.push(getCategoryLink(item.id));
+                                safeNavigate(getCategoryLink(item.id));
                               }
                               setPaletteOpen(false);
                               saveRecent(query || item.name.toLowerCase());
                               setQuery('');
                               setActiveIndex(-1);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Tab') {
+                                e.preventDefault();
+                              }
                             }}
                             className={`flex w-full items-center justify-between gap-3.5 rounded-xl px-4 py-2.5 text-left transition-all outline-none border ${
                               isSelected 

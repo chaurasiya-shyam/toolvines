@@ -1,206 +1,249 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import dynamic from 'next/dynamic';
-import type { editor } from 'monaco-editor';
-
-const Editor = dynamic(() => import('@monaco-editor/react'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-slate-50 text-sm text-slate-500 font-medium">
-      Loading editor...
-    </div>
-  ),
-});
-import { Upload } from 'lucide-react';
+import { Upload, Copy, Trash2, Check } from 'lucide-react';
 import { validateJsonInput } from '@/lib/json/validator';
 
-type JsonEditorProps = {
+const AceEditor = dynamic(
+  async () => {
+    const ace = await import('react-ace');
+    await import('ace-builds/src-noconflict/mode-json');
+    await import('ace-builds/src-noconflict/theme-github');
+    await import('ace-builds/src-noconflict/ext-language_tools');
+    return ace;
+  },
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-2">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+          <span className="text-xs text-slate-600">Loading editor…</span>
+        </div>
+      </div>
+    ),
+  }
+);
+
+export type JsonEditorProps = {
   value: string;
   onChange: (value: string) => void;
+  /** Language mode for syntax highlighting */
+  language?: string;
   readOnly?: boolean;
   placeholder?: string;
+  /** Called when user pastes content */
+  onPaste?: (pastedValue: string) => void;
+  /* Keyboard shortcut callbacks */
   onFormat?: () => void;
   onMinify?: () => void;
   onCopy?: () => void;
   onSearch?: () => void;
   onTypescript?: () => void;
   onSchema?: () => void;
+  /** File upload button */
   onUpload?: (value: string) => void;
   uploadLabel?: string;
+  /** Adds indigo border/shadow to highlight this editor */
   highlighted?: boolean;
   ariaLabel: string;
+  /** Expose the editor instance to the parent */
   editorInstanceRef?: React.MutableRefObject<any>;
+  /** Tailwind height class(es) to override the default editor height */
+  heightClassName?: string;
+  /** Whether to show JSON validation error beneath the editor */
+  showValidation?: boolean;
+  /** Auto-grow height based on content size */
+  autoGrow?: boolean;
+  /** Minimum number of lines */
+  minLines?: number;
 };
 
-function useEditorTheme() {
-  const [dark, setDark] = useState(() => {
-    if (typeof window === 'undefined') {
-      return false;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const listener = (event: MediaQueryListEvent) => setDark(event.matches);
-    media.addEventListener('change', listener);
-
-    return () => {
-      media.removeEventListener('change', listener);
-    };
-  }, []);
-
-  return dark ? 'vs-dark' : 'vs';
-}
+// ─── Component ────────────────────────────────────────────────────────────────
 
 export function JsonEditor({
   value,
   onChange,
+  language = 'json',
   readOnly,
   placeholder,
-  onFormat,
-  onMinify,
-  onCopy,
-  onSearch,
-  onTypescript,
-  onSchema,
+  onPaste,
   onUpload,
   uploadLabel,
   highlighted,
   ariaLabel,
   editorInstanceRef,
+  heightClassName,
+  showValidation = true,
+  autoGrow = false,
+  minLines = 12,
 }: JsonEditorProps) {
-  const theme = useEditorTheme();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
-  const validation = useMemo(() => validateJsonInput(value), [value]);
+  const aceEditorRef = useRef<any>(null);
+  const [copied, setCopied] = useState(false);
+
   const isReadOnly = Boolean(readOnly);
-  const [monacoReady, setMonacoReady] = useState(false);
-  const [fallbackEditor, setFallbackEditor] = useState(false);
 
-  useEffect(() => {
-    if (monacoReady) {
-      return;
-    }
+  // Validation — only active for JSON language
+  const validation = language === 'json' && showValidation ? validateJsonInput(value) : { valid: true, suggestions: [] };
 
-    const timer = window.setTimeout(() => {
-      setFallbackEditor(true);
-    }, 1400);
+  // ── Actions ────────────────────────────────────────────────────────────────
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [monacoReady]);
+  function handleCopy() {
+    if (!value) return;
+    navigator.clipboard.writeText(value).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
+  function handleClear() {
+    onChange('');
+    aceEditorRef.current?.editor?.focus();
+  }
 
   async function handleUploadChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file || !onUpload) {
-      return;
-    }
-
+    if (!file || !onUpload) return;
     const text = await file.text();
     onUpload(text);
-
-    // Reset file input so the same file can be selected again.
     event.currentTarget.value = '';
   }
 
-  function onMount(instance: editor.IStandaloneCodeEditor, monacoInstance: typeof import('monaco-editor')) {
-    setMonacoReady(true);
-    setFallbackEditor(false);
-    if (editorInstanceRef) {
-      editorInstanceRef.current = instance;
-    }
-    instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.Enter, () => onFormat?.());
-    instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyM, () => onMinify?.());
-    instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyC, () => onCopy?.());
-    instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyF, () => onSearch?.());
-    instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyT, () => onTypescript?.());
-    instance.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyS, () => onSchema?.());
-  }
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  const hasValidationError = showValidation && language === 'json' && !validation.valid && value?.trim();
+  const defaultHeightClass = 'h-[350px]';
+  const height = heightClassName ?? defaultHeightClass;
 
   return (
-    <div className={`rounded-2xl border bg-white p-3 ${highlighted ? 'border-indigo-300 shadow-sm shadow-indigo-100' : 'border-slate-200'}`}>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-500">{ariaLabel}</p>
-        {onUpload ? (
-          <>
+    <div
+      className={[
+        'flex flex-col rounded-2xl border bg-white overflow-hidden',
+        highlighted ? 'border-indigo-300 shadow-sm shadow-indigo-100' : 'border-slate-200',
+      ].join(' ')}
+    >
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-3 py-2">
+        <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-600">
+          {ariaLabel}
+        </p>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Copy */}
+          {value ? (
             <button
               type="button"
-              onClick={() => uploadInputRef.current?.click()}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition-colors hover:border-indigo-300 hover:text-indigo-700"
-              aria-label={uploadLabel ?? `Upload ${ariaLabel}`}
-              title={uploadLabel ?? `Upload ${ariaLabel}`}
+              onClick={handleCopy}
+              title="Copy content"
+              aria-label={`Copy ${ariaLabel}`}
+              className={[
+                'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150 hover:scale-110',
+                copied
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
+                  : 'border-slate-200 bg-white hover:border-indigo-300 hover:text-indigo-600',
+              ].join(' ')}
             >
-              <Upload className="h-4 w-4" />
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
-            <input
-              ref={uploadInputRef}
-              type="file"
-              accept=".json,application/json,text/plain"
-              className="hidden"
-              onChange={handleUploadChange}
-            />
-          </>
-        ) : null}
+          ) : null}
+
+          {/* Clear */}
+          {!isReadOnly && value ? (
+            <button
+              type="button"
+              onClick={handleClear}
+              title="Clear content"
+              aria-label={`Clear ${ariaLabel}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-110 hover:border-red-300 hover:text-red-500"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+
+          {/* Upload */}
+          {onUpload && !isReadOnly ? (
+            <>
+              <button
+                type="button"
+                onClick={() => uploadInputRef.current?.click()}
+                title={uploadLabel ?? 'Upload file'}
+                aria-label={uploadLabel ?? `Upload ${ariaLabel}`}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-110 hover:border-indigo-300 hover:text-indigo-600"
+              >
+                <Upload className="h-3.5 w-3.5" />
+              </button>
+              <input
+                ref={uploadInputRef}
+                type="file"
+                accept=".json,.yaml,.yml,.xml,.csv,.txt,application/json,text/plain"
+                className="hidden"
+                onChange={handleUploadChange}
+              />
+            </>
+          ) : null}
+        </div>
       </div>
-      <div className={`h-[65vh] overflow-hidden rounded-xl border focus-within:ring-2 focus-within:ring-indigo-200 md:h-[75vh] 2xl:h-[80vh] ${highlighted ? 'border-indigo-300' : 'border-slate-200'} ${isReadOnly ? 'cursor-default' : 'cursor-text'}`} aria-label={ariaLabel}>
-        {fallbackEditor ? (
-          <textarea
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            readOnly={isReadOnly}
-            placeholder={placeholder}
-            className="h-full w-full resize-none border-0 bg-white p-3 font-mono text-sm text-slate-900 outline-none"
-            aria-label={ariaLabel}
-          />
-        ) : (
-          <Editor
-            height="100%"
-            language="json"
-            value={value}
-            onChange={(nextValue: string | undefined) => onChange(nextValue ?? '')}
-            onMount={onMount}
-            theme={theme}
-            options={{
-              readOnly: isReadOnly,
-              domReadOnly: isReadOnly,
-              minimap: { enabled: true },
-              lineNumbers: 'on',
-              folding: true,
-              wordWrap: 'on',
-              scrollBeyondLastLine: false,
-              automaticLayout: true,
-              glyphMargin: false,
-              contextmenu: true,
-              renderLineHighlight: 'gutter',
-              mouseStyle: isReadOnly ? 'default' : 'text',
-              cursorStyle: 'line',
-              cursorBlinking: 'smooth',
-              cursorSmoothCaretAnimation: 'on',
-              smoothScrolling: true,
-              placeholder,
-              scrollbar: {
-                verticalScrollbarSize: 10,
-                horizontalScrollbarSize: 10,
-              },
-              find: {
-                addExtraSpaceOnTop: false,
-              },
-              padding: {
-                top: 12,
-                bottom: 12,
-              },
-              fontSize: 13,
-              tabSize: 2,
-            }}
-          />
-        )}
+
+      {/* ── ACE Editor ──────────────────────────────────────────────────── */}
+      <div
+        className={`${height} overflow-hidden bg-slate-50`}
+        aria-label={ariaLabel}
+      >
+        <AceEditor
+          mode={language}
+          theme="github"
+          value={value}
+          onChange={onChange}
+          onPaste={onPaste}
+          onLoad={(editor) => {
+            aceEditorRef.current = editor;
+            if (editorInstanceRef) {
+              editorInstanceRef.current = editor;
+            }
+          }}
+          name={`json-editor-${ariaLabel.replace(/\s+/g, '-')}`}
+          readOnly={isReadOnly}
+          placeholder={placeholder}
+          width="100%"
+          height="100%"
+          fontSize={14}
+          showPrintMargin={false}
+          showGutter={true}
+          highlightActiveLine={!isReadOnly}
+          setOptions={{
+            enableBasicAutocompletion: false,
+            enableLiveAutocompletion: false,
+            enableSnippets: false,
+            showLineNumbers: true,
+            tabSize: 2,
+            useWorker: false, // Disable worker to avoid validation conflicts
+            wrap: true,
+            foldStyle: 'markbegin',
+            displayIndentGuides: true,
+            showFoldWidgets: true,
+            fadeFoldWidgets: false,
+            highlightSelectedWord: true,
+            cursorStyle: 'smooth',
+            animatedScroll: true,
+          }}
+          editorProps={{ $blockScrolling: true }}
+          style={{
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            lineHeight: '1.6',
+          }}
+        />
       </div>
-      {!validation.valid && value?.trim() ? (
-        <p className="mt-2 text-xs text-red-600">Invalid JSON: {validation.reason}</p>
+
+      {/* ── Validation ─────────────────────────────────────────────────────── */}
+      {hasValidationError ? (
+        <div className="flex shrink-0 items-start gap-2 border-t border-red-100 bg-red-50 px-3 py-2">
+          <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-red-500" />
+          <p className="text-[11px] text-red-700">
+            <span className="font-semibold">Invalid JSON — </span>
+            {validation.reason}
+          </p>
+        </div>
       ) : null}
     </div>
   );

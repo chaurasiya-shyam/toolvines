@@ -1,24 +1,86 @@
+import { useMemo } from 'react';
 import { getJsonStats } from '@/lib/json/stats';
+import { parseJsonInput } from '@/lib/json/parser';
 
-export function JsonStats({ input }: { input: string }) {
-  const stats = getJsonStats(input);
+type JsonStatsProps = {
+  input: string;
+  /** Optional output JSON to show a size comparison */
+  output?: string;
+};
+
+export function JsonStats({ input, output }: JsonStatsProps) {
+  const inputStats = useMemo(() => getJsonStats(input), [input]);
+  const outputStats = useMemo(() => (output ? getJsonStats(output) : null), [output]);
+
+  const isInputJson = useMemo(() => parseJsonInput(input).ok, [input]);
+  const structuralStats = isInputJson ? inputStats : (outputStats || inputStats);
+
+  // Don't render until we have content
+  if (!input.trim()) return null;
+
+  const sizeKb = (bytes: number) => (bytes / 1024).toFixed(2);
+  const pctChange = outputStats
+    ? Math.round(((outputStats.fileSizeBytes - inputStats.fileSizeBytes) / Math.max(inputStats.fileSizeBytes, 1)) * 100)
+    : null;
 
   const items = [
-    { label: 'Characters', value: stats.characters.toLocaleString() },
-    { label: 'Lines', value: stats.lines.toLocaleString() },
-    { label: 'File Size', value: `${(stats.fileSizeBytes / 1024).toFixed(2)} KB` },
-    { label: 'Keys', value: stats.keyCount.toLocaleString() },
-    { label: 'Objects', value: stats.objectCount.toLocaleString() },
-    { label: 'Arrays', value: stats.arrayCount.toLocaleString() },
-    { label: 'Nesting Depth', value: stats.nestingDepth.toLocaleString() },
+    { label: 'Characters', value: inputStats.characters.toLocaleString() },
+    { label: 'Lines', value: inputStats.lines.toLocaleString() },
+    {
+      label: 'File Size',
+      value: outputStats
+        ? `${sizeKb(inputStats.fileSizeBytes)} → ${sizeKb(outputStats.fileSizeBytes)} KB`
+        : `${sizeKb(inputStats.fileSizeBytes)} KB`,
+      highlight:
+        pctChange !== null
+          ? pctChange < 0
+            ? 'green'
+            : pctChange > 0
+              ? 'red'
+              : undefined
+          : undefined,
+      suffix:
+        pctChange !== null
+          ? pctChange < 0
+            ? `−${Math.abs(pctChange)}%`
+            : pctChange > 0
+              ? `+${pctChange}%`
+              : 'same'
+          : undefined,
+    },
+    { label: 'Keys', value: structuralStats.keyCount.toLocaleString() },
+    { label: 'Objects', value: structuralStats.objectCount.toLocaleString() },
+    { label: 'Arrays', value: structuralStats.arrayCount.toLocaleString() },
+    { label: 'Depth', value: structuralStats.nestingDepth.toLocaleString() },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
       {items.map((item) => (
-        <article key={item.label} className="rounded-xl border border-slate-200 bg-white p-3">
-          <p className="text-xs text-slate-500">{item.label}</p>
-          <p className="text-sm font-semibold text-slate-900">{item.value}</p>
+        <article
+          key={item.label}
+          className="rounded-xl border border-slate-200 bg-white p-3"
+        >
+          <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            {item.label}
+          </p>
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <p className="text-sm font-semibold text-slate-800">{item.value}</p>
+            {item.suffix ? (
+              <span
+                className={[
+                  'text-[10px] font-bold rounded px-1 py-0.5',
+                  item.highlight === 'green'
+                    ? 'bg-emerald-50 text-emerald-600'
+                    : item.highlight === 'red'
+                      ? 'bg-red-50 text-red-600'
+                      : 'bg-slate-100 text-slate-500',
+                ].join(' ')}
+              >
+                {item.suffix}
+              </span>
+            ) : null}
+          </div>
         </article>
       ))}
     </div>
