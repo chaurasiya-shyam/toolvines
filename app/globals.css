@@ -518,3 +518,69 @@
     display: none;
   }
 }
+
+/* ACE Editor Styles - Clean & Professional */
+.ace_editor {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* Hide ACE Editor search box and any popups */
+.ace_search,
+.ace_searchbtn,
+.ace_searchbtn_close,
+.ace_replacebtn,
+.ace_replacebtn_close {
+  display: none !important;
+}
+
+/* Clean scrollbars */
+.ace_scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ace_scrollbar::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.ace_scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.ace_scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Better bracket matching colors */
+.ace_bracket {
+  border: 1px solid #6366f1 !important;
+  background: rgba(99, 102, 241, 0.1) !important;
+}
+
+/* Clean gutter */
+.ace_gutter {
+  background: #f8fafc !important;
+  color: #94a3b8 !important;
+  border-right: 1px solid #e2e8f0 !important;
+}
+
+.ace_gutter-active-line {
+  background: #f1f5f9 !important;
+}
+
+/* Active line highlight */
+.ace_active-line {
+  background: #f8fafc !important;
+}
+
+/* Selection color */
+.ace_selection {
+  background: #dbeafe !important;
+}
+
+/* Cursor */
+.ace_cursor {
+  color: #3b82f6 !important;
+  border-left: 2px solid #3b82f6 !important;
+}

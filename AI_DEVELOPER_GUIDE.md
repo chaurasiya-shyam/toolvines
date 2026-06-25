@@ -646,7 +646,7 @@ To make the contract test run your tool's basic workflow, you must register a pr
     ],
   }
 ```
-*Tip: Use selectors like `[data-testid="mock-monaco-editor"]` for code editors, or simple substrings of `<label>` texts.*
+*Tip: Use selectors like `[data-testid="mock-ace-editor"]` for code editors, or simple substrings of `<label>` texts.*
 
 ### 3) Writing Custom Specialized Tests
 If your tool has complex logical computations, canvas operations, or custom state machines, add custom unit tests in the dedicated `.test.tsx` file *below* the contract runner call:

@@ -193,21 +193,27 @@ vi.mock('@vercel/speed-insights/next', () => ({
   SpeedInsights: () => null,
 }));
 
-// Mock Monaco Editor because it loads asynchronously and fails in jsdom
-vi.mock('@monaco-editor/react', () => {
+// Mock ACE Editor because it loads asynchronously and fails in jsdom
+vi.mock('react-ace', () => {
   return {
-    default: function MockEditor({ value, onChange, placeholder }: any) {
+    default: function MockAceEditor({ value, onChange, placeholder, readOnly }: any) {
       return (
         <textarea
-          data-testid="mock-monaco-editor"
+          data-testid="mock-ace-editor"
           value={value}
           onChange={(event) => onChange?.(event.target.value)}
           placeholder={placeholder}
+          readOnly={readOnly}
         />
       );
     },
   };
 });
+
+// Mock ACE builds - prevent dynamic imports in tests
+vi.mock('ace-builds/src-noconflict/mode-json', () => ({}));
+vi.mock('ace-builds/src-noconflict/theme-github', () => ({}));
+vi.mock('ace-builds/src-noconflict/ext-language_tools', () => ({}));
 
 // Mock useToolAnalytics
 vi.mock('@/hooks/useToolAnalytics', () => ({

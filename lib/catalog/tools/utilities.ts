@@ -35,7 +35,7 @@ export const developerTools: Tool[] = [
     name: 'JSON Formatter',
     description: 'Format JSON instantly with indentation controls, validation feedback, and clean readable output.',
     fullDescription:
-      'Use Monaco-powered editing to format JSON payloads with 2-space, 4-space, or tab indentation, then copy or download clean structured output for APIs and docs.',
+      'Use ACE-powered editing to format JSON payloads with 2-space, 4-space, or tab indentation, then copy or download clean structured output for APIs and docs.',
     icon: '🧩',
     featured: true,
     reviews: 421,

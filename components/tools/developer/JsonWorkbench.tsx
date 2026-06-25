@@ -8,12 +8,11 @@ import { JsonDiffViewer } from '@/components/tools/json/JsonDiffViewer';
 import { JsonEditor } from '@/components/tools/json/JsonEditor';
 import { JsonErrorPanel } from '@/components/tools/json/JsonErrorPanel';
 import { JsonSchemaView } from '@/components/tools/json/JsonSchemaView';
-import { JsonSearch } from '@/components/tools/json/JsonSearch';
+import { JsonSearchModal } from '@/components/tools/json/JsonSearch';
 import { JsonStats } from '@/components/tools/json/JsonStats';
-import { JsonTabs } from '@/components/tools/json/JsonTabs';
-import { JsonToolbar } from '@/components/tools/json/JsonToolbar';
 import { JsonTreeView } from '@/components/tools/json/JsonTreeView';
 import { JsonTypeGenerator } from '@/components/tools/json/JsonTypeGenerator';
+import { GitBranch, Search, FileCode2, Type, X, FileJson } from 'lucide-react';
 import { formatJson } from '@/lib/json/formatter';
 import { flattenJson, unflattenJson } from '@/lib/json/flatten';
 import { minifyJson } from '@/lib/json/minifier';
@@ -191,10 +190,20 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [showValidationPanel, setShowValidationPanel] = useState(false);
-  const [activeTab, setActiveTab] = useState('output');
+  const [secondaryPanel, setSecondaryPanel] = useState<string | null>(() => {
+    if (mode === 'schema') return 'schema';
+    if (mode === 'typescript' || mode === 'zod') return 'types';
+    return null;
+  });
+  const [showSearchModal, setShowSearchModal] = useState(false);
   const [indentation, setIndentation] = useState<2 | 4 | 'tab'>(2);
   const [loading, setLoading] = useState(false);
-  
+  const [beautifyOnPaste, setBeautifyOnPaste] = useState(true);
+
+  function toggleSecondaryPanel(id: string) {
+    setSecondaryPanel((prev) => (prev === id ? null : id));
+  }
+
   // Custom states
   const [sortKeys, setSortKeys] = useState(false);
   const [useSchemaValidation, setUseSchemaValidation] = useState(false);
@@ -204,6 +213,84 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
   const inputEditorRef = useRef<any>(null);
   const analytics = useToolAnalytics(tool);
+
+  // Compute the language mode for the output editor based on mode
+  const outputLanguage = useMemo((): string => {
+    const map: Partial<Record<JsonWorkbenchMode, string>> = {
+      'json-to-yaml': 'yaml',
+      'yaml-to-json': 'json',
+      'json-to-xml': 'xml',
+      'xml-to-json': 'json',
+      'json-to-csv': 'plaintext',
+      'csv-to-json': 'json',
+      'json-to-excel': 'plaintext',
+      'excel-to-json': 'json',
+      graphql: 'graphql',
+      typescript: 'typescript',
+      zod: 'typescript',
+      python: 'python',
+      go: 'go',
+      rust: 'rust',
+      java: 'java',
+      csharp: 'csharp',
+      prisma: 'plaintext',
+      'coco-to-yolo': 'plaintext',
+      'yolo-to-coco': 'json',
+      'labelme-to-yolo': 'plaintext',
+      'yolo-to-labelme': 'json',
+      'coco-validator': 'json',
+      'yolo-validator': 'json',
+      'dataset-merger': 'json',
+      'annotation-viewer': 'json',
+    };
+    return map[mode] ?? 'json';
+  }, [mode]);
+
+  // Compute the language mode for the input editor based on mode
+  const inputLanguage = useMemo((): string => {
+    const map: Partial<Record<JsonWorkbenchMode, string>> = {
+      'yaml-to-json': 'yaml',
+      'xml-to-json': 'xml',
+      'csv-to-json': 'plaintext',
+      'excel-to-json': 'plaintext',
+      'yolo-to-coco': 'plaintext',
+      'yolo-to-labelme': 'plaintext',
+      'yolo-validator': 'plaintext',
+    };
+    return map[mode] ?? 'json';
+  }, [mode]);
+
+  const inputAriaLabel = useMemo(() => {
+    if (mode === 'csv-to-json' || mode === 'excel-to-json') return 'CSV Input';
+    if (mode === 'yaml-to-json') return 'YAML Input';
+    if (mode === 'xml-to-json') return 'XML Input';
+    if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') return 'YOLO Input';
+    return 'Input';
+  }, [mode]);
+
+  const inputUploadLabel = useMemo(() => {
+    if (mode === 'csv-to-json' || mode === 'excel-to-json') return 'Upload CSV';
+    if (mode === 'yaml-to-json') return 'Upload YAML';
+    if (mode === 'xml-to-json') return 'Upload XML';
+    if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') return 'Upload YOLO Annotations';
+    return 'Upload JSON';
+  }, [mode]);
+
+  const inputPlaceholder = useMemo(() => {
+    if (mode === 'csv-to-json' || mode === 'excel-to-json') {
+      return 'Paste CSV here — Ctrl+V or use the upload button…';
+    }
+    if (mode === 'yaml-to-json') {
+      return 'Paste YAML here — Ctrl+V or use the upload button…';
+    }
+    if (mode === 'xml-to-json') {
+      return 'Paste XML here — Ctrl+V or use the upload button…';
+    }
+    if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') {
+      return 'Paste YOLO annotations here — Ctrl+V or use the upload button…';
+    }
+    return 'Paste JSON here — Ctrl+V or use the upload button…';
+  }, [mode]);
 
   function handleInputChange(value: string) {
     setInput(value);
@@ -220,13 +307,22 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     setShowValidationPanel(false);
   }
 
-  const computedOutput = useMemo(() => {
-    if (mode === 'search') {
-      return output;
+  // Beautify-on-paste: auto-format when user pastes into the input editor in formatter mode
+  function handleBeautifyOnPaste(pastedValue: string) {
+    if (!beautifyOnPaste || mode !== 'formatter') return;
+    try {
+      const res = formatJson(pastedValue, { indentation, sortKeys });
+      if (res.ok) {
+        setOutput(res.value);
+        setSuccess('Auto-formatted on paste.');
+        setShowValidationPanel(true);
+      }
+    } catch {
+      // silently ignore — user may still click Format
     }
+  }
 
-    return output;
-  }, [mode, output]);
+  const computedOutput = output;
 
   function setError(message: string) {
     analytics.trackFailed();
@@ -641,13 +737,13 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'typescript') {
-      setActiveTab('types');
+      setSecondaryPanel('types');
       setSuccess('Type generator opened.');
       return;
     }
 
     if (mode === 'zod') {
-      setActiveTab('types');
+      setSecondaryPanel('types');
       setSuccess('Zod generator opened.');
       return;
     }
@@ -712,61 +808,40 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   })();
 
   return (
-    <div className="space-y-4 pb-20 md:pb-0">
-      <JsonToolbar
-        onSample={() => handleInputChange(SAMPLE_JSON)}
-        onClear={() => {
-          setInput('');
-          setSecondaryInput('');
-          setOutput('');
-          setStatus(null);
-          setShowValidationPanel(false);
-        }}
-        onDownload={output ? () => downloadText(output, `${tool.id}-output.txt`) : undefined}
-        copyValue={output}
-      />
+    <div className="space-y-4 pb-20 md:pb-0" data-workbench-mode={mode}>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+        {/* Left Side: Input Actions & Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleInputChange(SAMPLE_JSON)}
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none"
+          >
+            Sample
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => {
+              setInput('');
+              setSecondaryInput('');
+              setOutput('');
+              setStatus(null);
+              setShowValidationPanel(false);
+            }}
+            className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer select-none"
+          >
+            Clear
+          </button>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-slate-600">
-            {isDualInputMode
-              ? 'Paste JSON A and JSON B (or upload each), then run the action.'
-              : 'Paste or use the upload icon in each editor.'}
-          </p>
-          {mode === 'search' ? (
-            <input
-              value={secondaryInput}
-              onChange={(event) => setSecondaryInput(event.target.value)}
-              placeholder="Search query"
-              className="h-10 min-w-44 rounded-lg border border-slate-300 px-3 text-sm text-slate-700 outline-none focus:border-indigo-500"
-              aria-label="Search query"
-            />
-          ) : null}
-          {showIndentation ? (
-            <div className="flex flex-wrap gap-2 items-center">
-              {[2, 4, 'tab'].map((value) => (
-                <button
-                  key={String(value)}
-                  type="button"
-                  onClick={() => setIndentation(value as 2 | 4 | 'tab')}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${indentation === value ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}
-                >
-                  {value}
-                </button>
-              ))}
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer ml-3">
-                <input
-                  type="checkbox"
-                  checked={sortKeys}
-                  onChange={(e) => setSortKeys(e.target.checked)}
-                  className="accent-indigo-600"
-                />
-                Sort Keys Alphabetically
-              </label>
-            </div>
-          ) : null}
+          <StickyActionBar>
+            <ActionBtn onClick={runPrimaryAction} loading={loading} className="w-full md:w-auto h-9 text-xs">
+              {primaryActionLabel}
+            </ActionBtn>
+          </StickyActionBar>
+
           {mode === 'validator' && (
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 ml-2 select-none">
               <input
                 type="checkbox"
                 checked={useSchemaValidation}
@@ -776,9 +851,59 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               Validate against JSON Schema
             </label>
           )}
-          <StickyActionBar>
-            <ActionBtn onClick={runPrimaryAction} loading={loading} className="w-full md:w-auto">{primaryActionLabel}</ActionBtn>
-          </StickyActionBar>
+
+          {mode === 'search' && (
+            <input
+              type="text"
+              value={secondaryInput}
+              onChange={(e) => setSecondaryInput(e.target.value)}
+              placeholder="Search query"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 w-full md:w-48 h-9"
+            />
+          )}
+        </div>
+
+        {/* Right Side: View Selector Tabs (for formatter mode) & Utility Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          {mode === 'formatter' && (
+            <div className="flex items-center gap-1">
+              {([
+                { id: null, label: 'Output', icon: <FileJson className="h-3.5 w-3.5" /> },
+                { id: 'tree', label: 'Tree', icon: <GitBranch className="h-3.5 w-3.5" /> },
+                { id: 'schema', label: 'Schema', icon: <FileCode2 className="h-3.5 w-3.5" /> },
+                { id: 'types', label: 'Types', icon: <Type className="h-3.5 w-3.5" /> },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.id || 'output'}
+                  type="button"
+                  onClick={() => setSecondaryPanel(tab.id)}
+                  className={[
+                    'inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all duration-150 cursor-pointer select-none',
+                    secondaryPanel === tab.id
+                      ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700',
+                  ].join(' ')}
+                  title={tab.id ? `View as ${tab.label}` : 'Show formatted output'}
+                >
+                  {tab.icon}
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {output && (
+            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+              <button
+                type="button"
+                onClick={() => downloadText(output, `${tool.id}-output.txt`)}
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none"
+                title="Download Output"
+              >
+                Download
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -804,9 +929,10 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           </div>
         ) : null}
       </div>
-      <JsonErrorPanel input={input} enabled={showValidationPanel} />
-      <JsonStats input={input} />
+      <JsonErrorPanel input={input} enabled={showValidationPanel && inputLanguage === 'json'} />
+      <JsonStats input={input} output={output || undefined} />
 
+      {/* ── Editors ── */}
       {isDualInputMode ? (
         <div className="grid gap-4 xl:grid-cols-2">
           <JsonEditor
@@ -835,59 +961,84 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
         </div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
-          <JsonEditor
-            value={input}
-            onChange={handleInputChange}
-            onUpload={handleInputChange}
-            uploadLabel="Upload Input JSON"
-            placeholder="Paste input JSON here..."
-            onFormat={runPrimaryAction}
-            onMinify={runPrimaryAction}
-            onCopy={() => {
-              if (output) {
-                navigator.clipboard.writeText(output);
-                setSuccess('Copied output JSON to clipboard');
-              }
-            }}
-            onSearch={() => setActiveTab('search')}
-            onTypescript={() => setActiveTab('types')}
-            onSchema={() => setActiveTab('schema')}
-            highlighted
-            ariaLabel="Input JSON"
-            editorInstanceRef={inputEditorRef}
-          />
-          {mode === 'validator' && useSchemaValidation ? (
+          {/* Input Editor */}
+          <div className="flex flex-col gap-3">
             <JsonEditor
-              value={schemaInput}
-              onChange={setSchemaInput}
-              onUpload={setSchemaInput}
-              uploadLabel="Upload JSON Schema"
-              placeholder="Paste JSON Schema here..."
-              ariaLabel="JSON Schema (Rules)"
+              value={input}
+              onChange={handleInputChange}
+              onUpload={handleInputChange}
+              uploadLabel={inputUploadLabel}
+              placeholder={inputPlaceholder}
+              language={inputLanguage}
+              showValidation={inputLanguage === 'json'}
+              onFormat={runPrimaryAction}
+              onMinify={runPrimaryAction}
+              onPaste={handleBeautifyOnPaste}
+              onCopy={() => {
+                if (output) {
+                  navigator.clipboard.writeText(output);
+                  setSuccess('Copied output to clipboard.');
+                }
+              }}
+              onSearch={() => setShowSearchModal(true)}
+              onTypescript={() => setSecondaryPanel('types')}
+              onSchema={() => setSecondaryPanel('schema')}
+              highlighted
+              ariaLabel={inputAriaLabel}
+              editorInstanceRef={inputEditorRef}
             />
-          ) : (
-            <JsonEditor
-              value={computedOutput}
-              onChange={handleOutputChange}
-              onUpload={handleOutputChange}
-              uploadLabel="Upload Output JSON"
-              placeholder="Output appears here. You can also edit this box manually..."
-              ariaLabel="Output"
-            />
-          )}
+          </div>
+          
+          {/* Output Section with Integrated Advanced Views */}
+          <div className="flex flex-col gap-3">
+
+
+            {/* Dynamic Content Area - Shows Selected View */}
+            {mode === 'validator' && useSchemaValidation ? (
+              <JsonEditor
+                value={schemaInput}
+                onChange={setSchemaInput}
+                onUpload={setSchemaInput}
+                uploadLabel="Upload JSON Schema"
+                placeholder="Paste JSON Schema here…"
+                ariaLabel="JSON Schema (Rules)"
+              />
+            ) : mode === 'formatter' && secondaryPanel === 'tree' ? (
+              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <JsonTreeView input={computedOutput} />
+              </div>
+            ) : mode === 'formatter' && secondaryPanel === 'schema' ? (
+              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <JsonSchemaView input={computedOutput} />
+              </div>
+            ) : (mode === 'formatter' || mode === 'typescript' || mode === 'zod') && secondaryPanel === 'types' ? (
+              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <JsonTypeGenerator
+                  key="formatter-types"
+                  input={mode === 'formatter' ? computedOutput : input}
+                  defaultTarget={mode === 'zod' ? 'zod' : 'typescript'}
+                />
+              </div>
+            ) : (
+              <JsonEditor
+                value={computedOutput}
+                onChange={handleOutputChange}
+                onUpload={handleOutputChange}
+                uploadLabel="Upload JSON"
+                placeholder="Output will appear here after running the action…"
+                language={outputLanguage}
+                ariaLabel="Editor"
+              />
+            )}
+          </div>
         </div>
       )}
-
-      <JsonTabs
-        tabs={[
-          { id: 'output', label: 'Output', panel: <pre className="max-h-[65vh] overflow-auto rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-700">{computedOutput || 'Output will appear here.'}</pre> },
-          { id: 'tree', label: 'Tree View', panel: <JsonTreeView input={input} /> },
-          { id: 'search', label: 'Search', panel: <JsonSearch input={input} /> },
-          { id: 'schema', label: 'Schema', panel: <JsonSchemaView input={input} /> },
-          { id: 'types', label: 'Types', panel: <JsonTypeGenerator key={mode} input={input} defaultTarget={mode === 'zod' ? 'zod' : 'typescript'} /> },
-        ]}
-        activeId={activeTab}
-        onChange={setActiveTab}
+      
+      {/* Search Modal */}
+      <JsonSearchModal 
+        input={computedOutput} 
+        isOpen={showSearchModal} 
+        onClose={() => setShowSearchModal(false)} 
       />
     </div>
   );
