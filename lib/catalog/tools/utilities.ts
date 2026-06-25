@@ -383,15 +383,7 @@ export const developerTools: Tool[] = [
     icon: '🧵',
     keywords: ['dataset merger', 'merge coco yolo', 'annotation merge tool'],
   }),
-  createDeveloperTool({
-    id: 'annotation-viewer',
-    name: 'Annotation Viewer',
-    description: 'Inspect annotation JSON with tree, search, and schema views for rapid QA workflows.',
-    fullDescription:
-      'Load annotation payloads and inspect object structure, key paths, and generated schema details to accelerate dataset quality review.',
-    icon: '🖼️',
-    keywords: ['annotation viewer', 'dataset inspector', 'label json viewer'],
-  }),
+
   createDeveloperTool({
     id: 'url-encoder',
     name: 'URL Encoder/Decoder',

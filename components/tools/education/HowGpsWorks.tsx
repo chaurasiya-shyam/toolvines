@@ -72,6 +72,35 @@ export default function HowGpsWorks() {
 
       <FlowAnimator toolId="how-gps-works" steps={steps} />
 
+      {/* Relativity & Atomic Clock Sub-panel */}
+      <div className="bg-slate-900/60 border border-indigo-900/30 rounded-2xl p-5 backdrop-blur-md space-y-3">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-400">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <h3 className="text-xs font-black text-indigo-400 uppercase tracking-widest">⏱ Relativity & Atomic Clock Corrections</h3>
+        </div>
+        <p className="text-xs text-slate-400 leading-relaxed">
+          GPS satellites orbit at ~20,200 km altitude traveling at 14,000 km/h. Einstein&apos;s <strong className="text-slate-300">Special Relativity</strong> causes onboard clocks to tick slower by ~7 microseconds/day (time slows at high speeds). Meanwhile, <strong className="text-slate-300">General Relativity</strong> causes them to tick faster by ~45 microseconds/day (time runs faster in weaker gravity at altitude).
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { label: 'Special Relativity Effect', val: '−7 μs/day', color: 'text-rose-400', bg: 'bg-rose-500/5 border-rose-500/20' },
+            { label: 'General Relativity Effect', val: '+45 μs/day', color: 'text-emerald-400', bg: 'bg-emerald-500/5 border-emerald-500/20' },
+            { label: 'Net Correction Applied', val: '+38 μs/day', color: 'text-indigo-400', bg: 'bg-indigo-500/5 border-indigo-500/20' },
+          ].map(item => (
+            <div key={item.label} className={`${item.bg} border rounded-xl p-3 text-center`}>
+              <div className={`text-lg font-black font-mono ${item.color}`}>{item.val}</div>
+              <div className="text-[9px] text-slate-500 font-mono uppercase mt-1">{item.label}</div>
+            </div>
+          ))}
+        </div>
+        <p className="text-[10px] text-slate-500 italic">
+          Without these corrections, GPS position errors would accumulate by ~10 km/day — rendering navigation useless within hours.
+        </p>
+      </div>
+
+
       {/* Semantic timeline list for crawlers */}
       <div className="sr-only">
         <h2>GPS Triangulation Steps Summary</h2>

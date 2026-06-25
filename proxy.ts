@@ -6,6 +6,7 @@ import { getSiteUrl } from './lib/site-url-base';
 const CATEGORY_SUBDOMAINS: Record<string, string> = {
   image:       '/categories/image-tools',
   pdf:         '/categories/pdf-tools',
+  video:       '/categories/video-tools',
   finance:     '/categories/finance-calculators',
   developer:   '/categories/developer-tools',
   space:       '/categories/space-astronomy-tools',
@@ -13,6 +14,7 @@ const CATEGORY_SUBDOMAINS: Record<string, string> = {
   design:      '/categories/design-studio',
   ai:          '/categories/ai-tools',
   calculators: '/categories/calculators',
+  annotation:  '/categories/annotation-tools',
 };
 
 /** Tool subdomains → tool route paths */
@@ -21,6 +23,7 @@ const TOOL_SUBDOMAINS: Record<string, string> = {
   'pdf-merger': 'pdf-merger',
   'qr-code-generator': 'qr-code-generator',
   'biodata': 'biodata-maker',
+  'annotation-tool': 'annotation-viewer',
 };
 
 /** Domains that should pass through without subdomain processing */

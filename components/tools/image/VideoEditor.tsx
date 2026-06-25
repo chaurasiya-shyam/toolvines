@@ -1783,7 +1783,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
           </div>
           <span className={`text-sm font-black tracking-tight flex items-center gap-1.5 ${isFullscreen ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'}`}>
             ToolVines Video Project Studio
-            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 text-[9px] font-bold uppercase tracking-wider">Beta</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 text-[9px] font-bold uppercase tracking-wider">Beta</span>
           </span>
         </div>
 

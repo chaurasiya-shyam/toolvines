@@ -11,6 +11,7 @@ import { financeTools } from '@/lib/catalog/tools/finance';
 import { spaceAstronomyTools } from '@/lib/catalog/tools/space-astronomy';
 import { explainersTools } from '@/lib/catalog/tools/explainers';
 import { earthSimulationTools } from '@/lib/catalog/tools/earth-simulations';
+import { annotationTools } from '@/lib/catalog/tools/annotation-tools';
 
 export const categories: Category[] = [
   {
@@ -75,6 +76,13 @@ export const categories: Category[] = [
     subdomain: 'developer',
   },
   {
+    id: 'annotation-tools',
+    name: 'Annotation Tools',
+    icon: '🏷️',
+    description: 'Universal browser-first dataset builder and image annotator tools.',
+    subdomain: 'annotation',
+  },
+  {
     id: 'land-measurement-tools',
     name: 'Land & Property Tools',
     icon: '🏡',
@@ -122,6 +130,7 @@ export const tools: Tool[] = [
   ...spaceAstronomyTools,
   ...explainersTools,
   ...earthSimulationTools,
+  ...annotationTools,
 ];
 
 export const faqs: FaqItem[] = [

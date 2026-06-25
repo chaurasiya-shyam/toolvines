@@ -73,7 +73,7 @@ async function main() {
     console.warn('Could not read all-tools.json, using fallback count 330.', err);
   }
 
-  const roundedCount = Math.floor(toolCount / 25) * 25;
+  const roundedCount = Math.floor(toolCount / 10) * 10;
 
   const textSvg = `
 <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">

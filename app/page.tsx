@@ -30,7 +30,7 @@ const featureIconMap = {
 export default function Home() {
   const dailyCuriosity = getDailyCuriosity();
   const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
-  const roundedToolCount = Math.floor(accessibleTools.length / 25) * 25;
+  const roundedToolCount = Math.floor(accessibleTools.length / 10) * 10;
 
   const popularToolIds = [
     'age-calculator',
@@ -58,7 +58,7 @@ export default function Home() {
           <div>
             <div className="mb-5 flex flex-wrap gap-2 animate-fade-in select-none">
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700">
-                🚀 330+ Tools
+                🚀 {roundedToolCount}+ Tools
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-cyan-700">
                 🔒 100% Browser-Based
@@ -67,7 +67,7 @@ export default function Home() {
                 🛡️ Privacy First
               </span>
             </div>
-            <h1 className="max-w-2xl text-4xl font-black leading-tight text-slate-900 sm:text-5xl lg:text-6xl tracking-tight">
+            <h1 className="max-w-2xl text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl lg:text-4xl tracking-tight">
               Free Online Tools for PDFs, Images, Documents, Calculators &amp; Developers
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
@@ -292,7 +292,7 @@ export default function Home() {
                 <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
                   <li>
                     <Link href={getAbsoluteUrl('/tools/video-editor')} className="hover:text-indigo-600 flex items-center gap-1 transition">
-                      🎬 Video Editor Studio
+                      🎬 Video Editor Studio <span className="inline-flex items-center rounded bg-amber-500/10 text-amber-800 dark:text-amber-400 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wider">Beta</span>
                     </Link>
                   </li>
                   <li>

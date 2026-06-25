@@ -19,6 +19,7 @@ interface SearchResultItem {
   type: 'tool' | 'category';
   score: number;
   url: string;
+  beta?: boolean;
 }
 
 // Escapes regex characters
@@ -132,7 +133,12 @@ export function Navbar() {
 
       const items = ranked
         .slice(0, 4)
-        .map((tool) => ({ label: tool.name, href: getToolLink(tool.id, isMounted), available: tool.available !== false }));
+        .map((tool) => ({
+          label: tool.name,
+          href: getToolLink(tool.id, isMounted),
+          available: tool.available !== false,
+          beta: tool.beta,
+        }));
 
       return {
         id: category.id,
@@ -213,6 +219,7 @@ export function Navbar() {
           type: 'tool',
           score,
           url: getToolLink(tool.id),
+          beta: tool.beta,
         });
       }
     });
@@ -547,9 +554,14 @@ export function Navbar() {
                                 href={item.href}
                                 onClick={(event) => handleNavigationClick(event, { closeMenu: true })}
                                 aria-disabled={isNavigating}
-                                className="flex min-h-10 items-center rounded-lg px-3 text-xs text-slate-700 hover:bg-indigo-50/40 hover:text-indigo-700 transition"
+                                className="flex min-h-10 items-center justify-between rounded-lg px-3 text-xs text-slate-700 hover:bg-indigo-50/40 hover:text-indigo-700 transition"
                               >
-                                {item.label}
+                                <span>{item.label}</span>
+                                {item.beta && (
+                                  <span className="rounded-full bg-amber-100 dark:bg-amber-950/50 px-1.5 py-0.5 text-[8px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                                    Beta
+                                  </span>
+                                )}
                               </Link>
                             );
                           })}
@@ -637,12 +649,17 @@ export function Navbar() {
                               href={item.href}
                               onClick={(event) => handleNavigationClick(event)}
                               aria-disabled={isNavigating}
-                              className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active
+                              className={`flex items-center justify-between cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active
                                 ? 'bg-indigo-50 text-indigo-700'
                                 : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
                                 }`}
                             >
-                              {item.label}
+                              <span>{item.label}</span>
+                              {item.beta && (
+                                <span className="rounded-full bg-amber-100 dark:bg-amber-950/50 px-1.5 py-0.5 text-[8px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider scale-90">
+                                  Beta
+                                </span>
+                              )}
                             </Link>
                           );
                         })()
@@ -889,7 +906,7 @@ export function Navbar() {
                                 ? 'bg-white/20 text-white' 
                                 : 'bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-slate-400'
                             }`}>
-                              {item.type === 'category' ? 'Category' : 'Use'}
+                              {item.type === 'category' ? 'Category' : item.beta ? 'Beta' : 'Use'}
                               {isSelected && <CornerDownLeft className="h-2.5 w-2.5 ml-0.5" />}
                             </span>
                           </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Globe3D from '@/components/tools/shared/Globe3D';
 import { Compass, HelpCircle, Activity, ShieldAlert, Sparkles, Download } from 'lucide-react';
 
@@ -143,6 +144,7 @@ interface WhatIfTemplateProps {
 export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
   const [sliderVal, setSliderVal] = useState<number>(100);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
+  const [selectedDinoEra, setSelectedDinoEra] = useState<string>('cretaceous');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const config = SCENARIOS[scenario] || SCENARIOS['stopped-spinning'];
@@ -292,82 +294,131 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
 
   const renderDinosaurVisualizer = () => {
     const isExtinct = sliderVal >= 5;
+    const shockwaveVisible = sliderVal >= 5;
+
+    const ERA_DATA: Record<string, { label: string; apex: string; flora: string; climate: string }> = {
+      triassic:     { label: 'Triassic (237 MYA)',         apex: 'Coelophysis',      flora: 'Ferns & Cycads',    climate: 'Hot & Arid' },
+      jurassic:     { label: 'Jurassic (175 MYA)',          apex: 'Allosaurus',       flora: 'Conifers',          climate: 'Warm & Humid' },
+      cretaceous:   { label: 'Late Cretaceous (75 MYA)',    apex: 'Tyrannosaurus Rex', flora: 'Flowering Plants',  climate: 'Warm Greenhouse' },
+    };
+    const currentEraData = ERA_DATA[selectedDinoEra];
 
     return (
       <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
-        <div className="flex justify-between items-center border-b border-slate-900 pb-1.5">
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">EVOLUTIONARY BRANCHING</span>
-          <span className="text-[10px] font-mono text-slate-500">ASTEROID SIZE: {sliderVal} KM</span>
+        {/* Era Selector */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider">Time Period:</span>
+          {Object.keys(ERA_DATA).map(era => (
+            <button
+              key={era}
+              onClick={() => setSelectedDinoEra(era)}
+              className={`px-2.5 py-0.5 rounded-lg text-[9px] font-bold border transition-all uppercase ${
+                selectedDinoEra === era
+                  ? 'bg-amber-600 border-amber-600 text-white'
+                  : 'border-slate-800 text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              {ERA_DATA[era].label}
+            </button>
+          ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-4 flex-1 items-center">
-          {/* Dinosaur Branch */}
-          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
-            isExtinct 
-              ? 'bg-slate-950/20 border-slate-900 opacity-40' 
-              : 'bg-emerald-950/15 border-emerald-500/20 shadow-lg shadow-emerald-550/5'
-          }`}>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-lg">🦖</span>
-              <div>
-                <h5 className={`text-xs font-bold ${isExtinct ? 'text-slate-400' : 'text-emerald-400'}`}>
-                  Reptilian Lineage
-                </h5>
-                <p className="text-[8px] font-mono text-slate-500">DINOSAUR BRANCH</p>
-              </div>
-            </div>
-            <div className="space-y-1.5 text-[10px] leading-relaxed">
-              <div className="flex justify-between font-mono text-[9px]">
-                <span>Status:</span>
-                <span className={isExtinct ? 'text-rose-400' : 'text-emerald-400 font-bold'}>
-                  {isExtinct ? 'Fossilized' : 'Dominant Species'}
-                </span>
-              </div>
-              {!isExtinct ? (
-                <div className="text-[9px] text-emerald-300/80 font-mono space-y-0.5">
-                  <div>• Theropod expansion</div>
-                  <div>• Avian lineage thrives</div>
-                  <div>• Continental gigantism</div>
-                </div>
-              ) : (
-                <div className="text-[9px] text-slate-500">Extinguished 66 million years ago due to impact winter.</div>
-              )}
-            </div>
-          </div>
+        {/* Era Info strip */}
+        <div className="flex gap-4 text-[9px] font-mono text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-900">
+          <span>🦕 <strong className="text-amber-400">{currentEraData.apex}</strong></span>
+          <span>🌿 {currentEraData.flora}</span>
+          <span>🌡️ {currentEraData.climate}</span>
+        </div>
 
-          {/* Mammalian Branch */}
-          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
-            !isExtinct 
-              ? 'bg-slate-950/20 border-slate-900 opacity-40' 
-              : 'bg-cyan-950/15 border-cyan-500/20 shadow-lg shadow-cyan-550/5'
-          }`}>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-lg">🧑‍🚀</span>
-              <div>
-                <h5 className={`text-xs font-bold ${!isExtinct ? 'text-slate-400' : 'text-cyan-400'}`}>
-                  Mammalian Lineage
-                </h5>
-                <p className="text-[8px] font-mono text-slate-500">HOMINID BRANCH</p>
-              </div>
-            </div>
-            <div className="space-y-1.5 text-[10px] leading-relaxed">
-              <div className="flex justify-between font-mono text-[9px]">
-                <span>Status:</span>
-                <span className={!isExtinct ? 'text-rose-450 font-bold' : 'text-cyan-400 font-bold'}>
-                  {!isExtinct ? 'Blocked' : 'Civilization Era'}
-                </span>
-              </div>
-              {isExtinct ? (
-                <div className="text-[9px] text-cyan-300/80 font-mono space-y-0.5">
-                  <div>• Primate diversification</div>
-                  <div>• Hominid dawn</div>
-                  <div>• Global technology era</div>
-                </div>
-              ) : (
-                <div className="text-[9px] text-rose-400/80">Mammals remain small nocturnal burrowers. No ecological space for human evolution.</div>
-              )}
-            </div>
-          </div>
+        {/* SVG Phylogenetic Tree */}
+        <div className="relative">
+          {/* Shockwave/dust ring animation when impact crosses 5km */}
+          <AnimatePresence>
+            {shockwaveVisible && (
+              <motion.div
+                key={`shockwave-${sliderVal}`}
+                initial={{ scale: 0.2, opacity: 0.9 }}
+                animate={{ scale: 2.5, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.5, ease: 'easeOut' }}
+                className="absolute inset-0 m-auto w-24 h-24 rounded-full bg-amber-500/30 border-2 border-amber-500/50 z-10 pointer-events-none"
+                style={{ top: '30%', left: '40%', transform: 'translate(-50%, -50%)' }}
+              />
+            )}
+          </AnimatePresence>
+
+          <svg viewBox="0 0 340 180" className="w-full h-auto" aria-label="Evolutionary branching phylogenetic tree">
+            {/* Common ancestor trunk */}
+            <line x1="170" y1="170" x2="170" y2="80" stroke="#64748b" strokeWidth="3" strokeLinecap="round" />
+
+            {/* Dinosaur branch */}
+            <motion.path
+              d="M170,80 Q130,60 80,30"
+              fill="none"
+              stroke={isExtinct ? '#ef4444' : '#22c55e'}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.8 }}
+            />
+            {/* Dino branch leaf nodes */}
+            {!isExtinct ? (
+              <>
+                <circle cx="60" cy="22" r="8" fill="#22c55e" opacity="0.8" />
+                <text x="60" y="10" textAnchor="middle" fontSize="10" fill="#86efac">🦖</text>
+                <circle cx="95" cy="15" r="5" fill="#22c55e" opacity="0.6" />
+                <text x="95" y="5" textAnchor="middle" fontSize="8" fill="#86efac">🦕</text>
+                <text x="68" y="42" textAnchor="middle" fontSize="7" fill="#4ade80" fontWeight="bold">THRIVING</text>
+              </>
+            ) : (
+              <>
+                <text x="75" y="22" textAnchor="middle" fontSize="12">💀</text>
+                <text x="68" y="38" textAnchor="middle" fontSize="7" fill="#f87171" fontWeight="bold">EXTINCT</text>
+              </>
+            )}
+
+            {/* Mammal branch */}
+            <motion.path
+              d="M170,80 Q210,60 260,30"
+              fill="none"
+              stroke={isExtinct ? '#06b6d4' : '#ef4444'}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            />
+            {/* Mammal branch leaf nodes */}
+            {isExtinct ? (
+              <>
+                <circle cx="275" cy="22" r="8" fill="#06b6d4" opacity="0.8" />
+                <text x="275" y="10" textAnchor="middle" fontSize="10" fill="#67e8f9">🧑</text>
+                <circle cx="245" cy="15" r="5" fill="#06b6d4" opacity="0.6" />
+                <text x="245" y="5" textAnchor="middle" fontSize="8" fill="#67e8f9">🐒</text>
+                <text x="265" y="38" textAnchor="middle" fontSize="7" fill="#22d3ee" fontWeight="bold">THRIVING</text>
+              </>
+            ) : (
+              <>
+                <text x="260" y="22" textAnchor="middle" fontSize="12">🐭</text>
+                <text x="262" y="38" textAnchor="middle" fontSize="7" fill="#f87171" fontWeight="bold">SUPPRESSED</text>
+              </>
+            )}
+
+            {/* Impact event marker */}
+            {shockwaveVisible && (
+              <>
+                <line x1="170" y1="80" x2="170" y2="110" stroke="#f97316" strokeWidth="2" strokeDasharray="4 2" />
+                <text x="170" y="125" textAnchor="middle" fontSize="9" fill="#fb923c" fontWeight="bold">☄️ IMPACT</text>
+              </>
+            )}
+
+            {/* Timeline axis */}
+            <line x1="20" y1="170" x2="320" y2="170" stroke="#1e293b" strokeWidth="1.5" />
+            <text x="20" y="178" fontSize="7" fill="#475569">252 MYA</text>
+            <text x="145" y="178" fontSize="7" fill="#475569">66 MYA</text>
+            <text x="295" y="178" fontSize="7" fill="#475569">Today</text>
+          </svg>
         </div>
 
         <div className="text-[9px] font-mono text-slate-500 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">
@@ -388,6 +439,12 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
         ? 'from-amber-405 to-orange-500 bg-orange-400' 
         : 'from-emerald-400 to-teal-500 bg-emerald-400';
 
+    // Stick figure compression: body squashes and legs bend with gravity
+    const squash = Math.max(0.55, 1 - (sliderVal - 1) * 0.22);
+    const legSpread = Math.min(30, (sliderVal - 1) * 14);
+    const armDroop = Math.min(30, (sliderVal - 1) * 18);
+    const headShift = (sliderVal - 1) * 5;
+
     return (
       <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
         <div className="flex justify-between items-center border-b border-slate-900 pb-1.5">
@@ -400,19 +457,47 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
         </div>
 
         <div className="flex items-center gap-6 flex-1">
-          {/* Structural Core Column */}
-          <div className="w-14 h-32 bg-slate-950 border border-slate-850 rounded-xl p-1.5 flex flex-col justify-end relative overflow-hidden shrink-0">
-            <div className="absolute inset-x-0 top-1 text-center text-[7px] font-mono text-slate-650 z-10 uppercase font-bold">
-              CORE LOAD
-            </div>
-            <div 
-              className={`w-full rounded-lg bg-gradient-to-t ${stressColor} transition-all duration-300`}
-              style={{ height: `${Math.max(10, loadPercentage)}%` }}
-            />
+          {/* Stick Figure Human compressed by gravity */}
+          <div className="flex flex-col items-center shrink-0">
+            <svg
+              viewBox="0 0 80 140"
+              className="w-16 h-auto transition-all duration-500"
+              style={{ transform: `scaleY(${squash})` }}
+              aria-label="Human stick figure under gravity load"
+            >
+              {/* Head */}
+              <circle cx="40" cy={18 + headShift} r="12" stroke="#6366f1" strokeWidth="2.5" fill="none" />
+              {/* Body */}
+              <line x1="40" y1={30 + headShift} x2="40" y2="90" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
+              {/* Arms drooping down */}
+              <line x1="40" y1="55" x2={40 - 20} y2={55 + armDroop} stroke="#6366f1" strokeWidth="2" strokeLinecap="round" />
+              <line x1="40" y1="55" x2={40 + 20} y2={55 + armDroop} stroke="#6366f1" strokeWidth="2" strokeLinecap="round" />
+              {/* Legs spreading under load */}
+              <line x1="40" y1="90" x2={40 - 18 - legSpread * 0.5} y2="130" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" />
+              <line x1="40" y1="90" x2={40 + 18 + legSpread * 0.5} y2="130" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" />
+              {/* Ground line */}
+              <line x1="5" y1="134" x2="75" y2="134" stroke="#334155" strokeWidth="1.5" />
+              {/* G label */}
+              {sliderVal > 1.1 && (
+                <text x="40" y="4" textAnchor="middle" fontSize="9" fill="#f59e0b" fontWeight="bold">{sliderVal.toFixed(1)}G ↓</text>
+              )}
+            </svg>
+            <span className="text-[8px] font-mono text-slate-500 mt-1">{Math.round(80 * sliderVal)}kg felt</span>
           </div>
 
           {/* Physical Metrics Breakdown */}
           <div className="flex-1 space-y-3">
+            {/* Core load gauge */}
+            <div className="w-14 h-20 bg-slate-950 border border-slate-850 rounded-xl p-1.5 flex flex-col justify-end relative overflow-hidden mb-2">
+              <div className="absolute inset-x-0 top-1 text-center text-[7px] font-mono text-slate-650 z-10 uppercase font-bold">
+                CORE LOAD
+              </div>
+              <div
+                className={`w-full rounded-lg bg-gradient-to-t ${stressColor} transition-all duration-300`}
+                style={{ height: `${Math.max(10, loadPercentage)}%` }}
+              />
+            </div>
+
             <div className="space-y-1">
               <span className="text-[9px] font-mono text-slate-500 block uppercase">Stress Capacity</span>
               <div className="flex justify-between items-end font-mono">
@@ -420,8 +505,8 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
                 <span className="text-[9px] text-slate-500">100% margin</span>
               </div>
               <div className="w-full h-1.5 bg-slate-950 rounded-full border border-slate-900 overflow-hidden">
-                <div 
-                  className={`h-full bg-gradient-to-r ${stressColor} transition-all duration-300`} 
+                <div
+                  className={`h-full bg-gradient-to-r ${stressColor} transition-all duration-300`}
                   style={{ width: `${Math.min(100, (sliderVal / 3) * 100)}%` }}
                 />
               </div>
@@ -430,11 +515,13 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
             <div className="grid grid-cols-2 gap-2 text-[9px] font-mono">
               <div className="bg-slate-950 p-2 rounded-lg border border-slate-900">
                 <span className="text-slate-500 block text-[7px] uppercase">Effective Weight</span>
-                <span className="text-indigo-455 font-bold block mt-0.5">{Math.round(80 * sliderVal)} kg</span>
+                <span className="text-indigo-400 font-bold block mt-0.5">{Math.round(80 * sliderVal)} kg</span>
               </div>
-              <div className="bg-slate-950 p-2 rounded-lg border border-slate-900">
+              <div className={`bg-slate-950 p-2 rounded-lg border ${isFailed ? 'border-rose-900/50' : 'border-slate-900'}`}>
                 <span className="text-slate-500 block text-[7px] uppercase">Tree Max Height</span>
-                <span className="text-indigo-455 font-bold block mt-0.5">{Math.max(5, Math.round(100 / sliderVal))} m</span>
+                <span className={`font-bold block mt-0.5 ${isFailed ? 'text-rose-400' : 'text-indigo-400'}`}>
+                  {isFailed ? '⚠ Cracking' : `${Math.max(5, Math.round(100 / sliderVal))} m`}
+                </span>
               </div>
             </div>
           </div>
@@ -448,6 +535,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
       </div>
     );
   };
+
 
   const show3DGlobe = scenario === 'stopped-spinning' || scenario === 'moon-disappeared' || scenario === 'earth-twice-bigger';
 
