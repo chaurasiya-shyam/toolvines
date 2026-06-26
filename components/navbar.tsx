@@ -55,7 +55,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
 const navigationGroups = [
   'pdf-tools',
   'image-tools',
-  'video-tools',
+  'annotation-tools',
   'design-studio',
   'document-tools',
   'developer-tools',
@@ -69,7 +69,7 @@ const RECENT_KEY = 'tv-recent-searches';
 const pinnedToolsByCategory: Record<string, string[]> = {
   'pdf-tools': ['pdf-merger', 'pdf-page-extractor', 'pdf-splitter'],
   'image-tools': ['qr-code-generator', 'image-resizer', 'image-compressor', 'universal-image-converter'],
-  'video-tools': ['annotation-viewer'],
+  'annotation-tools': ['annotation-viewer'],
   'design-studio': ['biodata-maker', 'resume-builder'],
   'document-tools': ['word-counter-pro', 'doc-text-cleaner', 'case-converter', 'text-diff-checker'],
   'developer-tools': ['json-formatter', 'json-validator', 'jwt-decoder', 'base64-encoder-decoder'],
@@ -778,15 +778,37 @@ export function Navbar() {
             aria-modal="true"
           >
             <div className="mt-8 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl sm:mt-20 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200">
-              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3 bg-white dark:bg-slate-900">
+              {/* WebMCP: toolname + tooldescription make this form discoverable by AI agents */}
+              <form
+                // @ts-expect-error — WebMCP HTML attributes not yet in TS types
+                toolname="searchTools"
+                tooldescription="Search the ToolVines library by keyword to find the right tool for the job. Returns matching tool and category results."
+                toolautosubmit="false"
+                action="/tools"
+                method="get"
+                role="search"
+                aria-label="Search ToolVines tools"
+                className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3 bg-white dark:bg-slate-900"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (query.trim()) {
+                    setPaletteOpen(false);
+                    saveRecent(query.trim());
+                    router.push(`/tools?query=${encodeURIComponent(query.trim())}`);
+                    setQuery('');
+                    setActiveIndex(-1);
+                  }
+                }}
+              >
                 <Search className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                 <input
+                  name="query"
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
                     setActiveIndex(-1);
                   }}
-                  type="text"
+                  type="search"
                   role="combobox"
                   aria-expanded={paletteOpen}
                   aria-autocomplete="list"
@@ -796,19 +818,19 @@ export function Navbar() {
                   className="w-full h-11 bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-450 outline-none focus:ring-0 border-0"
                   autoFocus
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => {
                     setPaletteOpen(false);
                     setQuery('');
                     setActiveIndex(-1);
-                  }} 
+                  }}
                   className="h-8 w-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-transparent text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition"
                   aria-label="Close search"
                 >
                   <X className="h-4 w-4" />
                 </button>
-              </div>
+              </form>
 
               <div id="palette-search-results" role="listbox" className="max-h-[60vh] space-y-4 overflow-y-auto p-4 bg-slate-50/50 dark:bg-slate-950/20">
                 {query.trim() === '' ? (

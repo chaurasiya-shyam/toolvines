@@ -1618,84 +1618,77 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
         </div>
       )}
 
-      {/* ─── Top Studio Action Bar ─────────────────────────────────────────── */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-        <div className="flex flex-wrap items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/50 gap-2">
+      {/* ─── Top Studio Action Ribbon Toolbar ─────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow transition-shadow">
+        <div className="flex flex-wrap items-center justify-between border-b border-slate-100 px-5 py-3.5 bg-gradient-to-r from-slate-50/50 to-white gap-3">
           {/* Main Action Tabs */}
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg">
-            <button
-              onClick={() => setSettingsTab('layout')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                settingsTab === 'layout' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" /> Layout
-            </button>
-            <button
-              onClick={() => setSettingsTab('style')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                settingsTab === 'style' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <Sliders className="h-3.5 w-3.5" /> Style
-            </button>
-            <button
-              onClick={() => setSettingsTab('text')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                settingsTab === 'text' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <Type className="h-3.5 w-3.5" /> Text & Stickers
-            </button>
-            <button
-              onClick={() => setSettingsTab('brand')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                settingsTab === 'brand' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <FolderHeart className="h-3.5 w-3.5" /> Brand Kit
-            </button>
-            <button
-              onClick={() => setSettingsTab('export')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                settingsTab === 'export' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <Download className="h-3.5 w-3.5" /> Export
-            </button>
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            {[
+              { id: 'layout', label: 'Layout', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
+              { id: 'style', label: 'Style', icon: <Sliders className="h-3.5 w-3.5" /> },
+              { id: 'text', label: 'Text & Stickers', icon: <Type className="h-3.5 w-3.5" /> },
+              { id: 'brand', label: 'Brand Kit', icon: <FolderHeart className="h-3.5 w-3.5" /> },
+              { id: 'export', label: 'Export', icon: <Download className="h-3.5 w-3.5" /> },
+            ].map((tab) => {
+              const isActive = settingsTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setSettingsTab(tab.id as any)}
+                  className={`relative px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-2 ${
+                    isActive
+                      ? 'bg-white text-indigo-700 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                  {isActive && (
+                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-indigo-600 rounded-full animate-pulse" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/* Quick Undo / Redo / Generate Actions */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleUndo}
-              disabled={historyIdx <= 0}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition"
-              title="Undo (Ctrl+Z)"
-              aria-label="Undo"
-            >
-              <Undo2 className="h-4 w-4" />
-            </button>
-            <button
-              onClick={handleRedo}
-              disabled={historyIdx >= history.length - 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition"
-              title="Redo (Ctrl+Y)"
-              aria-label="Redo"
-            >
-              <Redo2 className="h-4 w-4" />
-            </button>
-            <div className="h-5 w-[1px] bg-slate-200 mx-1" />
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center bg-slate-100/60 p-0.5 rounded-lg border border-slate-200/40">
+              <button
+                onClick={handleUndo}
+                disabled={historyIdx <= 0}
+                className="p-1.5 rounded-md hover:bg-white text-slate-600 disabled:opacity-40 transition shadow-2xs"
+                title="Undo (Ctrl+Z)"
+                aria-label="Undo"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={handleRedo}
+                disabled={historyIdx >= history.length - 1}
+                className="p-1.5 rounded-md hover:bg-white text-slate-600 disabled:opacity-40 transition shadow-2xs"
+                title="Redo (Ctrl+Y)"
+                aria-label="Redo"
+              >
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="h-6 w-[1px] bg-slate-200 mx-0.5" />
             <button
               onClick={applySmartLayout}
               disabled={photos.length === 0}
-              className="flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold transition"
+              className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition shadow-2xs"
             >
               <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-              AI Layout
+              AI Design
             </button>
-            <ActionBtn onClick={generateOutputCollage} loading={running} icon={<Grid3X3 className="h-3.5 w-3.5" />}>
-              Generate Output
+            <ActionBtn
+              onClick={generateOutputCollage}
+              loading={running}
+              icon={<Grid3X3 className="h-3.5 w-3.5" />}
+              className="py-2 px-4 text-xs font-black shadow-md shadow-indigo-100 rounded-xl"
+            >
+              Generate Collage
             </ActionBtn>
           </div>
         </div>

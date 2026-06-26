@@ -79,13 +79,34 @@ async function compressWithSearch(
   p: { src: string; width: number; height: number; mimeType: string; startQuality: number; useTargetSize: boolean; targetBytes?: number },
 ): Promise<{ blob: Blob; dataUrl: string; quality: number; note: string; width: number; height: number }> {
   const { src, width, height, mimeType, startQuality, useTargetSize, targetBytes } = p;
+  const isPng = mimeType === 'image/png';
 
   if (!useTargetSize || !targetBytes) {
-    const r = await processImage({ src, width, height, mimeType, quality: startQuality });
-    return { ...r, quality: startQuality, note: `Quality ${startQuality}% applied.` };
+    // PNG is lossless — quality param is ignored by canvas.toDataURL; just encode at full quality
+    const effectiveQuality = isPng ? 100 : startQuality;
+    const r = await processImage({ src, width, height, mimeType, quality: effectiveQuality });
+    const note = isPng
+      ? 'PNG is lossless — encoded at maximum quality. Use dimension scaling to reduce file size.'
+      : `Quality ${startQuality}% applied.`;
+    return { ...r, quality: effectiveQuality, note };
   }
 
-  // Descend from 95 → 5 and pick highest quality under target
+  // PNG: quality loop is meaningless (browser ignores it). Progressively scale dimensions instead.
+  if (isPng) {
+    let best = await processImage({ src, width, height, mimeType, quality: 100 });
+    for (let s = 0.95; s >= 0.1; s -= 0.05) {
+      const sw = Math.max(1, Math.round(width * s));
+      const sh = Math.max(1, Math.round(height * s));
+      const trial = await processImage({ src, width: sw, height: sh, mimeType, quality: 100 });
+      if (trial.blob.size <= targetBytes) {
+        return { ...trial, quality: 100, note: `PNG scaled to ${Math.round(s * 100)}% dimensions to fit under ${toHuman(targetBytes)}.` };
+      }
+      best = trial;
+    }
+    return { ...best, quality: 100, note: `PNG best effort at smallest scale — could not reach under ${toHuman(targetBytes)}.` };
+  }
+
+  // JPEG / WebP: descend quality from 95 → 5 and pick highest quality under target
   let best = await processImage({ src, width, height, mimeType, quality: startQuality });
   for (let q = 95; q >= 5; q -= 2) {
     const trial = await processImage({ src, width, height, mimeType, quality: q });
@@ -562,6 +583,13 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 </button>
               ))}
             </div>
+          {/* PNG lossless note */}
+          {(workflowConfig?.format ?? format) === 'png' && (
+            <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] text-amber-700 leading-snug font-medium">
+              <span className="shrink-0 mt-0.5">ℹ️</span>
+              PNG is lossless — quality slider has no effect. Use Target Size to scale dimensions, or switch to WebP/JPG for lossy compression.
+            </p>
+          )}
           </div>
 
           {/* ── Compression Mode ── */}

@@ -584,3 +584,74 @@
   color: #3b82f6 !important;
   border-left: 2px solid #3b82f6 !important;
 }
+
+/* ============================================================
+   CLS (Cumulative Layout Shift) Prevention Rules
+   Target: reduce CLS from 0.239 → < 0.1
+   ============================================================ */
+
+/*
+ * 1. Reserve space for images before they load to prevent reflow.
+ *    next/image sets width/height but custom img tags may not.
+ */
+img:not([width]):not([height]) {
+  min-height: 1px; /* prevents zero-height collapse */
+}
+
+/*
+ * 2. Ensure tool upload zones and preview panels have stable heights
+ *    so rendering async content doesn't push page content down.
+ */
+.tv-tool-upload-zone {
+  min-height: 120px;
+  contain: layout;
+}
+
+/*
+ * 3. Navbar has a fixed height — reserve it on body to stop
+ *    content jumping when the navbar renders client-side.
+ *    The navbar is approximately 64px tall on desktop.
+ */
+body:not(.embed) {
+  /* Prevent content jump while navbar hydrates */
+  scroll-padding-top: 68px;
+}
+
+/*
+ * 4. Prevent font-swap CLS: ensure text containers don't resize
+ *    when the web font finishes loading (Inter is loaded via next/font
+ *    with font-display:swap — add a size-adjust fallback).
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  size-adjust: 107%;
+}
+
+/*
+ * 5. Stabilize skeleton/loading states in tool panels to avoid shift
+ *    when content loads in asynchronously.
+ */
+.tv-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #f1f5f9;
+  border-radius: 0.5rem;
+}
+
+.tv-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  animation: tv-shimmer 1.4s infinite;
+}
+
+@keyframes tv-shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+

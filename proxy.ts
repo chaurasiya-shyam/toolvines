@@ -24,6 +24,8 @@ const TOOL_SUBDOMAINS: Record<string, string> = {
   'qr-code-generator': 'qr-code-generator',
   'biodata': 'biodata-maker',
   'annotation-tool': 'annotation-viewer',
+  // screenshot-mockup-suite was previously a subdomain; now canonical at /tools/screenshot-mockup-suite
+  'screenshot-mockup-suite': 'screenshot-mockup-suite',
 };
 
 /** Domains that should pass through without subdomain processing */

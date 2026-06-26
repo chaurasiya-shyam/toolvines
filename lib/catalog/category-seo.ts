@@ -60,6 +60,30 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['image-tools', 'design-studio'],
     featuredToolIds: ['video-editor'],
   },
+  'annotation-tools': {
+    intro: 'Draw, edit, and export image annotations for machine learning datasets in COCO, YOLO, and LabelMe formats.',
+    seoDescription: 'Explore free online annotation tools. Create bounding boxes, polygons, and markers for computer vision models completely locally in your browser.',
+    faq: [
+      {
+        question: 'What annotation shapes are supported?',
+        answer: 'Our universal annotation tool supports rectangles, circles, triangles, polygons, lines, points, and custom paths.',
+      },
+      {
+        question: 'Can I import existing datasets?',
+        answer: 'Yes. You can import existing annotations in COCO JSON, LabelMe JSON, or YOLO text formats to visualize and edit them.',
+      },
+      {
+        question: 'Are my annotation datasets uploaded to any server?',
+        answer: 'No. The universal annotation tool runs entirely client-side. Your images and bounding box/polygon files never leave your computer.',
+      },
+      {
+        question: 'Which machine learning export formats are supported?',
+        answer: 'You can export your dataset overlays in COCO JSON, LabelMe JSON, YOLO text, Pascal VOC XML, and CSV formats.',
+      },
+    ],
+    relatedCategoryIds: ['image-tools', 'developer-tools', 'utilities'],
+    featuredToolIds: ['annotation-viewer'],
+  },
   'document-tools': {
     intro: 'Document text utilities for cleanup, counting, and formatting when handling raw copied content.',
     seoDescription: 'Explore document tools to clean extracted text, analyze writing length, and prep content for publishing.',
@@ -248,26 +272,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['space-astronomy-tools', 'utilities'],
     featuredToolIds: ['flood-simulator', 'internet-route-simulator', 'world-population-simulator'],
   },
-  'annotation-tools': {
-    intro: 'Interactive drawing and labeling tools to build machine learning datasets and visualize annotations.',
-    seoDescription: 'Use online annotation tools to draw bounding boxes, polygons, and lines on images. Export datasets directly to COCO, LabelMe, and YOLO formats in your browser.',
-    faq: [
-      {
-        question: 'What annotation shapes are supported?',
-        answer: 'Our universal annotation tool supports rectangles, circles, triangles, polygons, lines, points, and custom paths.',
-      },
-      {
-        question: 'Can I import existing datasets?',
-        answer: 'Yes. You can import existing annotations in COCO JSON, LabelMe JSON, or YOLO text formats to visualize and edit them.',
-      },
-      {
-        question: 'Are my annotation images and data uploaded to a server?',
-        answer: 'No. All image rendering, canvas drawing, and dataset exports are performed 100% locally in your browser. Your data never leaves your device.',
-      },
-    ],
-    relatedCategoryIds: ['developer-tools', 'utilities'],
-    featuredToolIds: ['annotation-viewer'],
-  },
+
 };
 
 export function getCategorySeoContent(categoryId: string) {

@@ -144,12 +144,19 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   const [zipBlob, setZipBlob] = useState<Blob | null>(null);
   const [zipName, setZipName] = useState('');
   const [convertedPages, setConvertedPages] = useState<ConvertedPage[]>([]);
-  const [previewPage, setPreviewPage] = useState<ConvertedPage | null>(null);
   const [pdfPassword, setPdfPassword] = useState('');
   const [requiresPassword, setRequiresPassword] = useState(false);
   const [progressCurrent, setProgressCurrent] = useState(0);
   const [progressTotal, setProgressTotal] = useState(0);
   const [lightboxPage, setLightboxPage] = useState<ConvertedPage | null>(null);
+  const [lightboxZoom, setLightboxZoom] = useState(1.0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLightboxZoom(1.0);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [lightboxPage]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [pdfPreviewModalOpen, setPdfPreviewModalOpen] = useState(false);
@@ -240,7 +247,6 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       setZipBlob(null);
       setZipName('');
       setConvertedPages([]);
-      setPreviewPage(null);
       setRequiresPassword(false);
       setStatus(null);
       return true;
@@ -263,7 +269,6 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     setZipBlob(null);
     setZipName('');
     setConvertedPages([]);
-    setPreviewPage(null);
     setPdfPassword('');
     setRequiresPassword(false);
 
@@ -369,15 +374,10 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
         setZipName('');
       }
 
-      setConvertedPages(nextPages);
-      if (nextPages.length > 0) {
-        setPreviewPage(nextPages[0]);
-      }
-      setStatus(successStatus(`Converted ${pages.length} page(s) to ${outputFormat.toUpperCase()} images.`));
 
-      if (nextPages.length === 1) {
-        triggerDownload(nextPages[0].blob, nextPages[0].filename);
-      }
+      setConvertedPages(nextPages);
+      setStatus(successStatus(`Converted ${pages.length} page(s) to ${outputFormat.toUpperCase()} images. Click a page below to preview or download.`));
+
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'PDF to images conversion failed.';
       setStatus(errorStatus(message));
@@ -737,7 +737,6 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 setZipBlob(null);
                 setZipName('');
                 setConvertedPages([]);
-                setPreviewPage(null);
                 setRequiresPassword(false);
                 setPdfPassword('');
                 setProgressCurrent(0);
@@ -882,6 +881,29 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
+                      {/* Zoom Controls */}
+                      <div className="flex items-center gap-1 bg-white/10 border border-white/10 rounded-xl p-1 shadow-sm shrink-0">
+                        <button
+                          type="button"
+                          disabled={lightboxZoom <= 0.5}
+                          onClick={() => setLightboxZoom((s) => Math.max(0.5, s - 0.25))}
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
+                        >
+                          Zoom -
+                        </button>
+                        <span className="text-[10px] font-bold text-white min-w-[40px] text-center">
+                          {Math.round(lightboxZoom * 100)}%
+                        </span>
+                        <button
+                          type="button"
+                          disabled={lightboxZoom >= 3.0}
+                          onClick={() => setLightboxZoom((s) => Math.min(3.0, s + 0.25))}
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
+                        >
+                          Zoom +
+                        </button>
+                      </div>
+
                       {/* Download inside Lightbox */}
                       <div className="flex gap-2">
                         <button
@@ -927,12 +949,20 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     </button>
 
                     {/* Image */}
-                    <div className="w-full h-full flex items-center justify-center p-6">
-                      <img
-                        src={lightboxPage.dataUrl}
-                        alt={`Page ${lightboxPage.pageNumber}`}
-                        className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-                      />
+                    <div className="w-full h-full flex items-center justify-center p-6 overflow-auto">
+                      <div
+                        className="transition-transform duration-150 ease-out"
+                        style={{
+                          transform: `scale(${lightboxZoom})`,
+                          transformOrigin: 'center center',
+                        }}
+                      >
+                        <img
+                          src={lightboxPage.dataUrl}
+                          alt={`Page ${lightboxPage.pageNumber}`}
+                          className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl"
+                        />
+                      </div>
                     </div>
 
                     {/* Next button */}

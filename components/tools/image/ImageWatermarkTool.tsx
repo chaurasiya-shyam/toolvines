@@ -19,6 +19,7 @@ const POSITION_PRESETS = [
   { label: 'Bottom Left', value: 'bottomLeft' },
   { label: 'Bottom Center', value: 'bottomCenter' },
   { label: 'Bottom Right', value: 'bottomRight' },
+  { label: 'Tiled Grid', value: 'tiled' },
 ];
 
 const FONT_FAMILIES = [
@@ -43,7 +44,7 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
   const [watermarkText, setWatermarkText] = useState<string>('ToolVines Watermark');
   const [fontFamily, setFontFamily] = useState<string>('Arial, sans-serif');
   const [fontSize, setFontSize] = useState<number>(40);
-  const [color, setColor] = useState<string>('#ffffff');
+  const [color, setColor] = useState<string>('#000000');
   const [opacity, setOpacity] = useState<number>(0.5);
   const [rotation, setRotation] = useState<number>(0);
   const [position, setPosition] = useState<string>('bottomRight');
@@ -56,12 +57,41 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoSrc, setLogoSrc] = useState<string>('');
   const [logoScale, setLogoScale] = useState<number>(20); // percentage of width
+  const [logoWidth, setLogoWidth] = useState<number>(100);
+  const [logoHeight, setLogoHeight] = useState<number>(100);
 
   // Preview state
   const [previewSrc, setPreviewSrc] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const [renderedWidth, setRenderedWidth] = useState<number>(0);
+  const [renderedHeight, setRenderedHeight] = useState<number>(0);
+  const isDraggingRef = useRef<boolean>(false);
+  const startMouseRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const startOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const previewImgRef = useRef<HTMLImageElement | null>(null);
+
+  const updateRenderedSize = useCallback(() => {
+    if (previewImgRef.current) {
+      setRenderedWidth(previewImgRef.current.clientWidth);
+      setRenderedHeight(previewImgRef.current.clientHeight);
+    }
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('resize', updateRenderedSize);
+    return () => window.removeEventListener('resize', updateRenderedSize);
+  }, [updateRenderedSize]);
+
+  // Sync rendered size when transformations, size, or image source updates
+  useEffect(() => {
+    if (imageSrc) {
+      const timer = setTimeout(updateRenderedSize, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [imageSrc, position, updateRenderedSize]);
 
   const handleFilesSelected = (files: File[]) => {
     if (files.length === 0) return;
@@ -84,8 +114,16 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      setLogoSrc(e.target?.result as string);
-      success('Logo image uploaded successfully.');
+      const src = e.target?.result as string;
+      setLogoSrc(src);
+
+      const img = new Image();
+      img.onload = () => {
+        setLogoWidth(img.naturalWidth);
+        setLogoHeight(img.naturalHeight);
+        success('Logo image uploaded successfully.');
+      };
+      img.src = src;
     };
     reader.readAsDataURL(file);
   };
@@ -93,6 +131,8 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
   const handleClearLogo = () => {
     setLogoFile(null);
     setLogoSrc('');
+    setLogoWidth(100);
+    setLogoHeight(100);
     info('Logo cleared.');
   };
 
@@ -101,6 +141,8 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
     setImageSrc('');
     setNaturalWidth(0);
     setNaturalHeight(0);
+    setRenderedWidth(0);
+    setRenderedHeight(0);
     setPreviewSrc('');
     info('Workspace cleared.');
   };
@@ -109,6 +151,8 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
     const img = e.currentTarget;
     setNaturalWidth(img.naturalWidth);
     setNaturalHeight(img.naturalHeight);
+    setRenderedWidth(img.clientWidth);
+    setRenderedHeight(img.clientHeight);
   };
 
   // Coordinates calculation for positions
@@ -167,6 +211,95 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
     return { x, y };
   };
 
+  // Measure text or image bounds in natural pixels
+  const { itemW, itemH } = (() => {
+    if (watermarkType === 'text') {
+      if (typeof window !== 'undefined') {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.font = `${fontSize}px ${fontFamily}`;
+          return {
+            itemW: ctx.measureText(watermarkText).width,
+            itemH: fontSize,
+          };
+        }
+      }
+      return { itemW: watermarkText.length * fontSize * 0.6, itemH: fontSize };
+    } else {
+      const targetW = Math.round(naturalWidth * (logoScale / 100));
+      const targetH = Math.round(targetW * (logoHeight / logoWidth));
+      return { itemW: targetW, itemH: targetH };
+    }
+  })();
+
+  const coords = getCoordinates(position, naturalWidth, naturalHeight, itemW, itemH, offsetX, offsetY);
+  const leftRaw = coords.x;
+  const topRaw = coords.y - itemH;
+
+  const leftScreen = naturalWidth ? (leftRaw / naturalWidth) * renderedWidth : 0;
+  const topScreen = naturalHeight ? (topRaw / naturalHeight) * renderedHeight : 0;
+  const widthScreen = naturalWidth ? (itemW / naturalWidth) * renderedWidth : 0;
+  const heightScreen = naturalHeight ? (itemH / naturalHeight) * renderedHeight : 0;
+
+  const handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
+    if (position === 'tiled') return;
+
+    if (e.cancelable && !('touches' in e)) {
+      e.preventDefault();
+    }
+    const isTouch = 'touches' in e;
+    const clientX = isTouch ? e.touches[0].clientX : e.clientX;
+    const clientY = isTouch ? e.touches[0].clientY : e.clientY;
+
+    isDraggingRef.current = true;
+    startMouseRef.current = { x: clientX, y: clientY };
+    startOffsetRef.current = { x: leftRaw, y: topRaw };
+
+    const onMove = (moveEvent: MouseEvent | TouchEvent) => {
+      if (!isDraggingRef.current) return;
+
+      if (moveEvent.cancelable) {
+        moveEvent.preventDefault();
+      }
+
+      const moveIsTouch = 'touches' in moveEvent;
+      const moveX = moveIsTouch ? moveEvent.touches[0].clientX : moveEvent.clientX;
+      const moveY = moveIsTouch ? moveEvent.touches[0].clientY : moveEvent.clientY;
+
+      const dx = moveX - startMouseRef.current.x;
+      const dy = moveY - startMouseRef.current.y;
+
+      const dxNatural = renderedWidth ? (dx / renderedWidth) * naturalWidth : 0;
+      const dyNatural = renderedHeight ? (dy / renderedHeight) * naturalHeight : 0;
+
+      let newOffsetX = startOffsetRef.current.x + dxNatural;
+      let newOffsetY = startOffsetRef.current.y + dyNatural;
+
+      // Bound within image boundaries
+      newOffsetX = Math.max(0, Math.min(naturalWidth - itemW, newOffsetX));
+      newOffsetY = Math.max(0, Math.min(naturalHeight - itemH, newOffsetY));
+
+      // Switch to topLeft to align offsets
+      setPosition('topLeft');
+      setOffsetX(Math.round(newOffsetX));
+      setOffsetY(Math.round(newOffsetY));
+    };
+
+    const onEnd = () => {
+      isDraggingRef.current = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onEnd);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onEnd);
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+  };
+
   // Render on temporary canvas and output blob
   const generateWatermarkedBlob = useCallback((): Promise<Blob | null> => {
     return new Promise((resolve) => {
@@ -204,15 +337,32 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
           const textW = metrics.width;
           const textH = fontSize;
 
-          const { x, y } = getCoordinates(position, w, h, textW, textH, offsetX, offsetY);
-
-          // Apply rotation
-          if (rotation !== 0) {
-            ctx.translate(x + textW / 2, y - textH / 2);
-            ctx.rotate((rotation * Math.PI) / 180);
-            ctx.fillText(watermarkText, -textW / 2, textH / 2);
+          if (position === 'tiled') {
+            const stepX = textW + Math.max(20, Math.abs(offsetX));
+            const stepY = textH + Math.max(20, Math.abs(offsetY));
+            
+            for (let xPos = -textW; xPos < w + textW; xPos += stepX) {
+              for (let yPos = -textH; yPos < h + textH; yPos += stepY) {
+                ctx.save();
+                ctx.translate(xPos + textW / 2, yPos + textH / 2);
+                if (rotation !== 0) {
+                  ctx.rotate((rotation * Math.PI) / 180);
+                }
+                ctx.fillText(watermarkText, -textW / 2, textH / 2);
+                ctx.restore();
+              }
+            }
           } else {
-            ctx.fillText(watermarkText, x, y);
+            const { x, y } = getCoordinates(position, w, h, textW, textH, offsetX, offsetY);
+
+            // Apply rotation
+            if (rotation !== 0) {
+              ctx.translate(x + textW / 2, y - textH / 2);
+              ctx.rotate((rotation * Math.PI) / 180);
+              ctx.fillText(watermarkText, -textW / 2, textH / 2);
+            } else {
+              ctx.fillText(watermarkText, x, y);
+            }
           }
         } else if (watermarkType === 'image' && logoSrc) {
           const logoImg = new Image();
@@ -225,15 +375,32 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
           const targetLogoW = Math.round(w * (logoScale / 100));
           const targetLogoH = Math.round(targetLogoW * (logoImg.naturalHeight / logoImg.naturalWidth));
 
-          const { x, y } = getCoordinates(position, w, h, targetLogoW, targetLogoH, offsetX, offsetY);
-
-          // Render logo image
-          if (rotation !== 0) {
-            ctx.translate(x + targetLogoW / 2, y + targetLogoH / 2);
-            ctx.rotate((rotation * Math.PI) / 180);
-            ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
+          if (position === 'tiled') {
+            const stepX = targetLogoW + Math.max(20, Math.abs(offsetX));
+            const stepY = targetLogoH + Math.max(20, Math.abs(offsetY));
+            
+            for (let xPos = -targetLogoW; xPos < w + targetLogoW; xPos += stepX) {
+              for (let yPos = -targetLogoH; yPos < h + targetLogoH; yPos += stepY) {
+                ctx.save();
+                ctx.translate(xPos + targetLogoW / 2, yPos + targetLogoH / 2);
+                if (rotation !== 0) {
+                  ctx.rotate((rotation * Math.PI) / 180);
+                }
+                ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
+                ctx.restore();
+              }
+            }
           } else {
-            ctx.drawImage(logoImg, x, y - targetLogoH, targetLogoW, targetLogoH); // align bottom
+            const { x, y } = getCoordinates(position, w, h, targetLogoW, targetLogoH, offsetX, offsetY);
+
+            // Render logo image
+            if (rotation !== 0) {
+              ctx.translate(x + targetLogoW / 2, y + targetLogoH / 2);
+              ctx.rotate((rotation * Math.PI) / 180);
+              ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
+            } else {
+              ctx.drawImage(logoImg, x, y - targetLogoH, targetLogoW, targetLogoH); // align bottom
+            }
           }
         }
 
@@ -534,9 +701,9 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                   </div>
                 </div>
 
-                {/* Positions grid presets */}
+                 {/* Positions grid presets */}
                 <div>
-                  <label className="tv-label">9-Position Preset Grid</label>
+                  <label className="tv-label">Preset Layout & Tiled Mode</label>
                   <div className="grid grid-cols-3 gap-2 mt-1">
                     {POSITION_PRESETS.map((p) => (
                       <button
@@ -544,6 +711,8 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                         type="button"
                         onClick={() => setPosition(p.value)}
                         className={`rounded-xl border py-1.5 text-center text-[10px] font-black tracking-wide uppercase transition-all ${
+                          p.value === 'tiled' ? 'col-span-3' : ''
+                        } ${
                           position === p.value
                             ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
                             : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
@@ -579,25 +748,90 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
             </div>
           )}
 
-          <div className="flex-1 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+          <div className="flex-1 flex items-start justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
             {!imageSrc ? (
-              <div className="text-center text-slate-400 max-w-xs">
+              <div className="text-center text-slate-400 max-w-xs pt-10">
                 <LayoutGrid className="h-10 w-10 text-slate-300 mx-auto mb-2" />
                 <p className="text-xs font-semibold">Upload an image on the left to review the watermark layout placement.</p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-4 w-full">
                 <div className="relative border border-slate-200 bg-white p-2.5 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full">
-                  {previewSrc ? (
-                    <img
-                      onLoad={handleImageLoad}
-                      src={previewSrc}
-                      alt="Watermarked preview"
-                      className="max-h-[350px] max-w-full object-contain rounded-lg shadow-sm"
-                    />
+                  {position === 'tiled' ? (
+                    previewSrc ? (
+                      <img
+                        onLoad={handleImageLoad}
+                        src={previewSrc}
+                        alt="Watermarked preview"
+                        className="max-h-[350px] max-w-full object-contain rounded-lg shadow-sm"
+                      />
+                    ) : (
+                      <div className="h-44 w-full flex items-center justify-center text-xs text-slate-400">
+                        Compiling preview...
+                      </div>
+                    )
                   ) : (
-                    <div className="h-44 w-full flex items-center justify-center text-xs text-slate-400">
-                      Compiling preview...
+                    <div 
+                      className="relative overflow-hidden flex items-center justify-center select-none"
+                      style={{
+                        width: renderedWidth ? `${renderedWidth}px` : 'auto',
+                        height: renderedHeight ? `${renderedHeight}px` : 'auto',
+                      }}
+                    >
+                      {/* Clean base image */}
+                      <img
+                        ref={previewImgRef}
+                        onLoad={handleImageLoad}
+                        src={imageSrc}
+                        alt="Watermark preview target"
+                        className="max-h-[350px] max-w-full object-contain rounded-lg shadow-sm"
+                      />
+
+                      {/* Draggable watermark overlay */}
+                      {renderedWidth > 0 && renderedHeight > 0 && (
+                        <div
+                          onMouseDown={handleDragStart}
+                          onTouchStart={handleDragStart}
+                          style={{
+                            position: 'absolute',
+                            left: `${leftScreen}px`,
+                            top: `${topScreen}px`,
+                            width: `${widthScreen}px`,
+                            height: `${heightScreen}px`,
+                            pointerEvents: 'auto',
+                            cursor: 'move',
+                            zIndex: 20,
+                            transform: `rotate(${rotation}deg)`,
+                            transformOrigin: 'center center',
+                            opacity: opacity,
+                            userSelect: 'none',
+                          }}
+                          className="flex items-center justify-center transition-colors duration-150"
+                        >
+                          {watermarkType === 'text' ? (
+                            <span
+                              style={{
+                                fontFamily: fontFamily,
+                                fontSize: `${(fontSize / naturalHeight) * renderedHeight}px`,
+                                color: color,
+                                whiteSpace: 'nowrap',
+                                userSelect: 'none',
+                              }}
+                              className="font-bold leading-none select-none pointer-events-none"
+                            >
+                              {watermarkText}
+                            </span>
+                          ) : (
+                            logoSrc && (
+                              <img
+                                src={logoSrc}
+                                alt="Logo overlay"
+                                className="w-full h-full object-contain select-none pointer-events-none"
+                              />
+                            )
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

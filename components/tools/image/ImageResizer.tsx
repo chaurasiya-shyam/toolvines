@@ -400,7 +400,6 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </button>
             </div>
 
-            {/* W/H inputs */}
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Width (px)</label>
@@ -410,7 +409,19 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   pattern="[0-9]*"
                   value={widthInput}
                   onChange={(e) => { setWidthInput(e.target.value); if (status?.type === 'error') setStatus(null); }}
-                  onBlur={() => { if (!widthInput.trim()) { setStatus(errorStatus('Width is required.')); return; } const r = commitWidth(widthInput); if (r.error) setStatus(errorStatus(r.error)); else setStatus(null); }}
+                  onBlur={() => {
+                    if (!widthInput.trim()) {
+                      // blank = keep original
+                      setWidthInput(String(origW));
+                      setWidth(origW);
+                      if (locked) { setHeight(origH); setHeightInput(String(origH)); }
+                      setScale(100);
+                      setStatus(null);
+                      return;
+                    }
+                    const r = commitWidth(widthInput);
+                    if (r.error) setStatus(errorStatus(r.error)); else setStatus(null);
+                  }}
                   className="tv-input font-bold text-slate-800 text-center"
                   placeholder={String(origW)}
                 />
@@ -423,12 +434,25 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   pattern="[0-9]*"
                   value={heightInput}
                   onChange={(e) => { setHeightInput(e.target.value); if (status?.type === 'error') setStatus(null); }}
-                  onBlur={() => { if (!heightInput.trim()) { setStatus(errorStatus('Height is required.')); return; } const r = commitHeight(heightInput); if (r.error) setStatus(errorStatus(r.error)); else setStatus(null); }}
+                  onBlur={() => {
+                    if (!heightInput.trim()) {
+                      // blank = keep original
+                      setHeightInput(String(origH));
+                      setHeight(origH);
+                      if (locked) { setWidth(origW); setWidthInput(String(origW)); }
+                      setScale(100);
+                      setStatus(null);
+                      return;
+                    }
+                    const r = commitHeight(heightInput);
+                    if (r.error) setStatus(errorStatus(r.error)); else setStatus(null);
+                  }}
                   className="tv-input font-bold text-slate-800 text-center"
                   placeholder={String(origH)}
                 />
               </div>
             </div>
+            <p className="text-[10px] text-slate-400 leading-snug">Leave a field blank to keep the original dimension.</p>
 
             {/* Scale % presets */}
             <div>

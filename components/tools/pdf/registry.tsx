@@ -6,6 +6,8 @@ import PdfToImages from './PdfToImages';
 const PdfMerger = dynamic(() => import('./PdfMerger'));
 const PdfExtractor = dynamic(() => import('./PdfExtractor'));
 const PdfToolsEngine = dynamic(() => import('@/components/tools/pdf/PdfToolsEngine'));
+const WordToPdf = dynamic(() => import('./WordToPdf'));
+const PdfToWord = dynamic(() => import('./PdfToWord'));
 
 export const pdfToolRenderers: ToolRendererMap = {
   'pdf-merger': ({ tool }) => <PdfMerger tool={tool} />,
@@ -24,4 +26,6 @@ export const pdfToolRenderers: ToolRendererMap = {
   'pdf-ocr-tool': (props) => <PdfToolsEngine {...props} />,
   'pdf-signature-verifier': (props) => <PdfToolsEngine {...props} />,
   'pdf-signer': (props) => <PdfToolsEngine {...props} />,
+  'word-to-pdf': (props) => <WordToPdf {...props} />,
+  'pdf-to-word': (props) => <PdfToWord {...props} />,
 };
