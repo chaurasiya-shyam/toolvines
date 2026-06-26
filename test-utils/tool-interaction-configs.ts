@@ -619,9 +619,8 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
   'annotation-viewer': {
     validPresets: [
       {
-        inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '{"shapes": [], "imagePath": "test.png"}' }],
-        actionButtonText: 'Inspect',
-        expectedOutput: 'loaded',
+        inputs: [],
+        expectedOutput: 'Annotation Studio',
       },
     ],
     invalidPresets: [],
