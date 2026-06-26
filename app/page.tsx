@@ -283,31 +283,31 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Video Tools */}
+            {/* Annotation Tools */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
               <div className="space-y-3">
-                <span className="text-2xl" aria-hidden>Video Studio</span>
-                <h3 className="font-bold text-slate-900 text-base">Video Tools</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">Edit, cut, trim, reframe, and generate viral shorts client-side.</p>
+                <span className="text-2xl" aria-hidden>🎨</span>
+                <h3 className="font-bold text-slate-900 text-base">Annotation Tools</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">Draw, label, and export ML datasets with interactive annotation canvas.</p>
                 <ul className="text-xs font-semibold text-slate-600 space-y-2 pt-1">
                   <li>
-                    <Link href={getAbsoluteUrl('/tools/video-editor')} className="hover:text-indigo-600 flex items-center gap-1 transition">
-                      🎬 Video Editor Studio <span className="inline-flex items-center rounded bg-amber-500/10 text-amber-800 dark:text-amber-400 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wider">Beta</span>
+                    <Link href={getAbsoluteUrl('/tools/annotation-viewer')} className="hover:text-indigo-600 flex items-center gap-1 transition">
+                      🎯 Universal Annotation Tool
                     </Link>
                   </li>
                   <li>
-                    <span className="text-slate-600">⚡ Auto Shorts Scanner</span>
+                    <span className="text-slate-600">📦 COCO Dataset Builder</span>
                   </li>
                   <li>
-                    <span className="text-slate-600">✂️ AI Silence Cutter</span>
+                    <span className="text-slate-600">🏷️ YOLO & LabelMe Export</span>
                   </li>
                 </ul>
               </div>
               <Link
-                href={getCategoryLink('video-tools')}
+                href={getCategoryLink('annotation-tools')}
                 className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
-                All Video Tools
+                All Annotation Tools
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
