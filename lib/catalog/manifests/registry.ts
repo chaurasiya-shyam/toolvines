@@ -56,6 +56,8 @@ import { labelmeToYoloManifest } from '@/lib/catalog/manifests/labelme-to-yolo.m
 import { pdfMergerManifest } from '@/lib/catalog/manifests/pdf-merger.manifest';
 import { pdfPageExtractorManifest } from '@/lib/catalog/manifests/pdf-page-extractor.manifest';
 import { pdfToImagesManifest } from '@/lib/catalog/manifests/pdf-to-images.manifest';
+import { wordToPdfManifest } from '@/lib/catalog/manifests/word-to-pdf.manifest';
+import { pdfToWordManifest } from '@/lib/catalog/manifests/pdf-to-word.manifest';
 import { temperatureConverterManifest } from '@/lib/catalog/manifests/temperature-converter.manifest';
 import { universalImageConverterManifest } from '@/lib/catalog/manifests/universal-image-converter.manifest';
 import { urlEncoderManifest } from '@/lib/catalog/manifests/url-encoder.manifest';
@@ -408,6 +410,8 @@ const manifests: ToolManifest[] = [
   pdfMergerManifest,
   pdfPageExtractorManifest,
   pdfToImagesManifest,
+  wordToPdfManifest,
+  pdfToWordManifest,
   temperatureConverterManifest,
   universalImageConverterManifest,
   urlEncoderManifest,

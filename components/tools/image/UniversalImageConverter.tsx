@@ -195,14 +195,26 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
       if (workflowConfig?.format === 'webp') return 'webp';
       return 'jpg';
     })() as OutputFormat,
-    quality: clampInteger(workflowConfig?.quality ?? 88, 5, 100, 88),
+    quality: clampInteger(workflowConfig?.quality ?? 80, 5, 100, 80),
   });
 
   const targetFormat = toolState.to;
-  const setTargetFormat = (to: OutputFormat) => updateToolState({ to });
+  const setTargetFormat = (to: OutputFormat) => {
+    updateToolState({ to });
+    // Set default quality based on format: WebP: 85, JPG/JPEG: 80, AVIF: 70
+    if (to === 'jpg') {
+      setQuality(80);
+    } else if (to === 'webp') {
+      setQuality(85);
+    } else if (to === 'avif') {
+      setQuality(70);
+    }
+  };
 
   const quality = toolState.quality;
   const setQuality = (quality: number) => updateToolState({ quality });
+  const [useTargetSize, setUseTargetSize] = useState(false);
+  const [targetKb, setTargetKb] = useState('100');
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
 
@@ -221,8 +233,17 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
       return null;
     })();
     const q = workflowConfig.quality;
-    if (fmt) setTargetFormat(fmt as OutputFormat);
-    if (q) setQuality(clampInteger(q, 5, 100, 88));
+    const maxKb = workflowConfig.maxKb || (workflowConfig as any).targetKb;
+
+    const timer = setTimeout(() => {
+      if (fmt) setTargetFormat(fmt as OutputFormat);
+      if (q) setQuality(clampInteger(q, 5, 100, 80));
+      if (maxKb) {
+        setUseTargetSize(true);
+        setTargetKb(String(maxKb));
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [workflowConfig]);
 
   const doneItems = useMemo(() => items.filter((item) => item.status === 'done' && item.outputBlob), [items]);
@@ -292,10 +313,43 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     context.drawImage(image, 0, 0);
 
     const preferredMime = formatToMime(targetFormat);
-    const preferredQuality = usesLossyQuality ? quality / 100 : undefined;
-    let outputBlob = await canvasToBlob(canvas, preferredMime, preferredQuality);
+    let outputBlob: Blob | null = null;
     let finalFormat: OutputFormat = targetFormat;
     let note = `Converted to ${outputFormatLabel(targetFormat)}.`;
+
+    if (usesLossyQuality && useTargetSize && targetKb.trim()) {
+      const targetBytes = Math.round(Number(targetKb.trim()) * 1024);
+      if (Number.isFinite(targetBytes) && targetBytes > 0) {
+        let bestBlob = await canvasToBlob(canvas, preferredMime, 0.95);
+        let bestQuality = 95;
+        let found = false;
+
+        for (let q = 95; q >= 5; q -= 5) {
+          const trial = await canvasToBlob(canvas, preferredMime, q / 100);
+          if (trial) {
+            if (trial.size <= targetBytes) {
+              bestBlob = trial;
+              bestQuality = q;
+              found = true;
+              break;
+            }
+            if (!bestBlob || trial.size < bestBlob.size) {
+              bestBlob = trial;
+              bestQuality = q;
+            }
+          }
+        }
+        outputBlob = bestBlob;
+        note = found
+          ? `Converted to ${outputFormatLabel(targetFormat)} under target size ${targetKb}KB (quality: ${bestQuality}%).`
+          : `Converted to ${outputFormatLabel(targetFormat)} (best effort, target size of ${targetKb}KB not met).`;
+      }
+    }
+
+    if (!outputBlob) {
+      const preferredQuality = usesLossyQuality ? quality / 100 : undefined;
+      outputBlob = await canvasToBlob(canvas, preferredMime, preferredQuality);
+    }
 
     if (!outputBlob) {
       outputBlob = await canvasToBlob(canvas, 'image/png');
@@ -643,15 +697,90 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
               </div>
             </div>
 
-            {/* Quality Slider for lossy formats */}
+            {/* Optimization Options for lossy formats */}
             {usesLossyQuality && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quality</label>
-                  <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+                <div>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Optimization Mode</label>
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setUseTargetSize(false)}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        !useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Quality Slider
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUseTargetSize(true)}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
+                        useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Target Size (KB)
+                    </button>
+                  </div>
                 </div>
-                <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
+
+                {useTargetSize ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { label: '50 KB', value: '50' },
+                        { label: '100 KB', value: '100', recommended: true },
+                        { label: '200 KB', value: '200' },
+                        { label: '500 KB', value: '500' }
+                      ].map((p) => (
+                        <button
+                          key={p.value}
+                          type="button"
+                          onClick={() => setTargetKb(p.value)}
+                          className={`relative rounded-xl border py-2.5 text-xs font-black transition-all ${
+                            targetKb === p.value
+                              ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white'
+                          }`}
+                        >
+                          {p.label}
+                          {'recommended' in p && p.recommended && targetKb !== p.value && (
+                            <span className="absolute -top-1.5 -right-1 bg-amber-400 text-[7px] font-black text-white px-1 rounded-full leading-4 shadow-sm">BEST</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={targetKb}
+                        onChange={(e) => setTargetKb(e.target.value)}
+                        placeholder="Custom KB…"
+                        className="tv-input flex-1 font-bold text-slate-700 text-xs px-3 py-2 border rounded-xl"
+                      />
+                      <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none">KB</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quality</label>
+                      <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+                    </div>
+                    <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
+                    <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* PNG Lossless Note */}
+            {targetFormat === 'png' && (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm text-left">
+                <p className="text-[11px] text-slate-500 leading-normal">
+                  ℹ️ PNG is a lossless format. Size reduction can only be achieved via dimension scaling or converting to WebP/JPG.
+                </p>
               </div>
             )}
 

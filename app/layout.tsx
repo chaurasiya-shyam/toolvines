@@ -7,6 +7,7 @@ import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
 import { getSiteUrl } from '@/lib/site-url'
+import { WebMcpProvider } from '@/components/WebMcpProvider'
 
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
@@ -192,6 +193,11 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${sansFont.variable} bg-background`}>
+      {/* Preconnect for Google Fonts used in PDF signature tool — prevents CLS from late font loads */}
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
@@ -221,6 +227,9 @@ export default function RootLayout({
             </NavigationProgressProvider>
           </CurrencyProvider>
         </ToastProvider>
+
+        {/* WebMCP: registers ToolVines tools with browser AI agent API (Chrome 149+) */}
+        <WebMcpProvider />
 
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>

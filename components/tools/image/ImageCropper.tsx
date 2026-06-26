@@ -5,7 +5,6 @@ import { Download, FlipHorizontal, FlipVertical, RotateCcw, ZoomIn, ZoomOut, Che
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
-import { exportOutputFile } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { StickyActionBar } from '@/components/tools/shared/StickyActionBar';
@@ -55,6 +54,8 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   const cropContainerRef = useRef<HTMLDivElement | null>(null);
   const sourceImageRef = useRef<HTMLImageElement | null>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const touchStartDistRef = useRef<number | null>(null);
+  const touchStartZoomRef = useRef<number>(1);
 
   const updateRenderedSize = useCallback(() => {
     if (sourceImageRef.current) {
@@ -238,13 +239,12 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   // Generate crop on canvas
   const generateCroppedBlob = useCallback((): Promise<Blob | null> => {
     return new Promise((resolve) => {
-      if (!sourceImageRef.current) {
+      if (!imageSrc) {
         resolve(null);
         return;
       }
 
-      const img = new Image();
-      img.onload = () => {
+      const draw = (img: HTMLImageElement) => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx) {
@@ -261,6 +261,11 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
         // Establish output boundaries based on crop box dimensions and zoom
         const outW = Math.round(wPx * zoom);
         const outH = Math.round(hPx * zoom);
+
+        if (outW <= 0 || outH <= 0) {
+          resolve(null);
+          return;
+        }
 
         canvas.width = outW;
         canvas.height = outH;
@@ -298,7 +303,17 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
           resolve(blob);
         }, imageFile?.type || 'image/png');
       };
-      img.src = imageSrc;
+
+      // Use mounted DOM image if available and complete, to avoid re-decoding base64
+      const domImg = sourceImageRef.current;
+      if (domImg && domImg.complete) {
+        draw(domImg);
+      } else {
+        const img = new Image();
+        img.onload = () => draw(img);
+        img.onerror = () => resolve(null);
+        img.src = imageSrc;
+      }
     });
   }, [imageSrc, cropBox, naturalWidth, naturalHeight, zoom, rotation, flipH, flipV, imageFile]);
 
@@ -326,29 +341,72 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   // Handle file download
   const handleDownloadCrop = async () => {
     if (!imageFile || !imageSrc) return;
+    if (naturalWidth === 0 || naturalHeight === 0) {
+      toastError('Image has not finished loading. Please wait a moment and try again.');
+      return;
+    }
     setIsProcessing(true);
     const startMs = Date.now();
 
     try {
       const blob = await generateCroppedBlob();
-      if (!blob) throw new Error('Failed to generate crop output.');
+      if (!blob || blob.size === 0) {
+        throw new Error('Crop output was empty. The selected region may be too small or the image failed to render.');
+      }
 
-      const outputName = `cropped_${imageFile.name}`;
-      exportOutputFile({
-        blob,
-        filename: outputName,
-        mimeType: imageFile.type,
-      });
+      // Determine extension from original file type
+      const ext = imageFile.type === 'image/png' ? 'png'
+        : imageFile.type === 'image/webp' ? 'webp'
+        : 'jpg';
+      const baseName = imageFile.name.replace(/\.[^.]+$/, '');
+      const outputName = `cropped_${baseName}.${ext}`;
+
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = outputName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
 
       trackDownload(tool.id, outputName, blob.size, Date.now() - startMs);
       trackSuccess(tool.id, Date.now() - startMs);
-      success('Image cropped successfully.');
+      success('Image cropped and downloaded successfully.');
     } catch (err: any) {
       trackError(tool.id, err.message || 'Crop failure');
-      toastError(err.message || 'Could not crop image.');
+      toastError(err.message || 'Could not generate crop output. Please try again.');
     } finally {
       setIsProcessing(false);
     }
+  };
+
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      touchStartDistRef.current = dist;
+      touchStartZoomRef.current = zoom;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && touchStartDistRef.current !== null) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const factor = dist / touchStartDistRef.current;
+      const newZoom = Math.max(0.5, Math.min(5, touchStartZoomRef.current * factor));
+      setZoom(Number(newZoom.toFixed(2)));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    touchStartDistRef.current = null;
   };
 
   const resetAllTransforms = () => {
@@ -392,7 +450,7 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
               </button>
             </div>
 
-            <div className="flex-1 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+            <div className="flex-1 flex items-start justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
               {compareMode ? (
                 // Live cropped output preview panel
                 <div className="flex flex-col items-center gap-4 w-full">
@@ -417,6 +475,9 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
                 // Crop drag boundingbox selection
                 <div
                   ref={cropContainerRef}
+                  onTouchStart={handleTouchStart}
+                  onTouchMove={handleTouchMove}
+                  onTouchEnd={handleTouchEnd}
                   style={{
                     width: renderedWidth ? `${renderedWidth}px` : 'auto',
                     height: renderedHeight ? `${renderedHeight}px` : 'auto',

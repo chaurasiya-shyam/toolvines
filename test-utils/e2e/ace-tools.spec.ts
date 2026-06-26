@@ -5,12 +5,24 @@ async function fillEditor(page: Page, text: string) {
   await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
   await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
 
-  const isAce = (await page.locator('.ace_editor').count()) > 0;
+  const aceEditors = page.locator('.ace_editor');
+  const isAce = (await aceEditors.count()) > 0;
   if (isAce) {
-    // ACE editor: find textarea inside .ace_editor and fill it
-    const aceTextarea = page.locator('.ace_editor textarea').first();
-    await aceTextarea.fill('');
-    await aceTextarea.fill(text);
+    // Try to set it directly using the editor API
+    const success = await aceEditors.first().evaluate((el: any, val) => {
+      if (el?.env?.editor) {
+        el.env.editor.setValue(val, -1);
+        return true;
+      }
+      return false;
+    }, text);
+
+    // Fallback if env.editor is not yet populated
+    if (!success) {
+      const aceTextarea = page.locator('.ace_editor textarea').first();
+      await aceTextarea.fill('');
+      await aceTextarea.fill(text);
+    }
   } else {
     const textarea = page.locator('textarea:not([tabindex="-1"])').first();
     await textarea.fill(text);
@@ -24,12 +36,19 @@ async function getEditorContent(page: Page, index = 1): Promise<string> {
   await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
   await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
 
-  const isAce = (await page.locator('.ace_editor').count()) > 1; // Assuming two editors (input/output)
-  if (isAce) {
-    // Get value from ACE editor textarea
+  const aceEditors = page.locator('.ace_editor');
+  const aceCount = await aceEditors.count();
+  if (aceCount > index) {
+    // Retrieve value from ACE editor using window/DOM env.editor reference
+    const content = await aceEditors.nth(index).evaluate((el: any) => {
+      return el?.env?.editor ? el.env.editor.getValue() : '';
+    });
+    // Fallback to textarea if env.editor is not populated
+    if (content) {
+      return content;
+    }
     const aceTextareas = page.locator('.ace_editor textarea');
-    const count = await aceTextareas.count();
-    if (count > index) {
+    if ((await aceTextareas.count()) > index) {
       return await aceTextareas.nth(index).inputValue();
     }
     return '';

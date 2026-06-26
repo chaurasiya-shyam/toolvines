@@ -76,6 +76,9 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [previewItem, setPreviewItem] = useState<Item | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
+  const [progressCurrent, setProgressCurrent] = useState(0);
+  const [progressTotal, setProgressTotal] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Cleanup object URLs to prevent memory leaks
   useEffect(() => {
@@ -147,10 +150,19 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
     try {
       setStatus(null);
       setPdfBlob(null);
+      setIsProcessing(true);
+      setProgressTotal(items.length);
+      setProgressCurrent(0);
+      
       const pdfLib = await loadPdfLib();
       const document = await pdfLib.PDFDocument.create();
 
+      let current = 0;
       for (const item of items) {
+        current++;
+        setProgressCurrent(current);
+        await new Promise((resolve) => setTimeout(resolve, 30));
+
         const file = item.file;
         const mime = file.type.toLowerCase();
         const src = await fileToDataUrl(file);
@@ -178,6 +190,8 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Image to PDF conversion failed.';
       setStatus(errorStatus(message));
+    } finally {
+      setIsProcessing(false);
     }
   }
 
@@ -201,7 +215,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
               <p className="text-sm font-semibold text-slate-800">{items.length} image(s) queued</p>
               <p className="text-xs text-slate-500">Total size: {formatBytes(totalSize)}</p>
             </div>
-            <ActionBtn variant="ghost" onClick={clearAllItems} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
+            <ActionBtn variant="ghost" onClick={clearAllItems} disabled={isProcessing} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
           </div>
 
           <ul className="mt-4 space-y-2">
@@ -214,7 +228,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800">{item.file.name}</p>
-                  <p className="text-xs text-slate-500">{formatBytes(item.file.size)}</p>
+                  <p className="text-xs text-slate-505">{formatBytes(item.file.size)}</p>
                 </div>
                 <button
                   type="button"
@@ -224,25 +238,47 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                 >
                   <Eye className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => move(index, -1)} className="tv-icon-btn"><ArrowUp className="h-4 w-4" /></button>
-                <button type="button" onClick={() => move(index, 1)} className="tv-icon-btn"><ArrowDown className="h-4 w-4" /></button>
-                <button type="button" onClick={() => remove(index)} className="tv-icon-btn"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" onClick={() => move(index, -1)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><ArrowUp className="h-4 w-4" /></button>
+                <button type="button" onClick={() => move(index, 1)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><ArrowDown className="h-4 w-4" /></button>
+                <button type="button" onClick={() => remove(index)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
 
           <div className="mt-4">
             <label className="tv-label">Output filename</label>
-            <input value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
+            <input value={outputName} onChange={(event) => setOutputName(event.target.value)} disabled={isProcessing} className="tv-input" maxLength={120} />
           </div>
 
+          {/* Progress Bar */}
+          {isProcessing && (
+            <div className="mt-4 rounded-xl border border-indigo-150 bg-indigo-50/20 p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-indigo-700">
+                <span className="flex items-center gap-1.5">
+                  <div className="h-3.5 w-3.5 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+                  Generating PDF document...
+                </span>
+                <span>
+                  {progressCurrent} / {progressTotal} Images
+                </span>
+              </div>
+              <div className="h-2 w-full bg-slate-200/60 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-indigo-600 transition-all duration-300"
+                  style={{ width: `${progressTotal > 0 ? (progressCurrent / progressTotal) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="mt-4 flex flex-wrap gap-3">
-            <ActionBtn onClick={convert} loading={loading} icon={<Download className="h-4 w-4" />}>
+            <ActionBtn onClick={convert} loading={loading || isProcessing} icon={<Download className="h-4 w-4" />}>
               {pdfBlob ? 'Re-convert to PDF' : 'Convert to PDF'}
             </ActionBtn>
             <ActionBtn
               variant="ghost"
               onClick={clearAllItems}
+              disabled={isProcessing}
               icon={<RotateCcw className="h-4 w-4" />}
             >
               Start Over

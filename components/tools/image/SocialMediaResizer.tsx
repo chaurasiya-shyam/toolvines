@@ -46,6 +46,51 @@ interface VisualPlatform {
   presets: SocialPreset[];
 }
 
+const getPlatformTheme = (id: string, active: boolean) => {
+  switch (id) {
+    case 'instagram':
+      return active 
+        ? 'border-pink-400 bg-pink-50/50 text-pink-700 shadow-sm ring-1 ring-pink-400' 
+        : 'border-slate-205 bg-white hover:border-pink-300 hover:text-pink-650 text-slate-600';
+    case 'facebook':
+      return active 
+        ? 'border-blue-400 bg-blue-50/50 text-blue-700 shadow-sm ring-1 ring-blue-400' 
+        : 'border-slate-205 bg-white hover:border-blue-300 hover:text-blue-650 text-slate-600';
+    case 'youtube':
+      return active 
+        ? 'border-red-400 bg-red-50/50 text-red-700 shadow-sm ring-1 ring-red-400' 
+        : 'border-slate-205 bg-white hover:border-red-300 hover:text-red-655 text-slate-600';
+    case 'linkedin':
+      return active 
+        ? 'border-sky-400 bg-sky-50/50 text-sky-700 shadow-sm ring-1 ring-sky-400' 
+        : 'border-slate-205 bg-white hover:border-sky-300 hover:text-sky-655 text-slate-600';
+    case 'twitter':
+      return active 
+        ? 'border-slate-800 bg-slate-50 text-slate-900 shadow-sm ring-1 ring-slate-800' 
+        : 'border-slate-205 bg-white hover:border-slate-450 hover:text-slate-900 text-slate-600';
+    case 'pinterest':
+      return active 
+        ? 'border-red-450 bg-red-50/50 text-red-800 shadow-sm ring-1 ring-red-450' 
+        : 'border-slate-205 bg-white hover:border-red-300 hover:text-red-655 text-slate-600';
+    case 'tiktok':
+      return active 
+        ? 'border-slate-950 bg-slate-50 text-slate-955 shadow-sm ring-1 ring-slate-800' 
+        : 'border-slate-205 bg-white hover:border-slate-350 hover:text-slate-955 text-slate-600';
+    case 'threads':
+      return active 
+        ? 'border-slate-950 bg-slate-50 text-slate-955 shadow-sm ring-1 ring-slate-800' 
+        : 'border-slate-205 bg-white hover:border-slate-350 hover:text-slate-955 text-slate-600';
+    case 'whatsapp':
+      return active 
+        ? 'border-emerald-450 bg-emerald-50/50 text-emerald-800 shadow-sm ring-1 ring-emerald-450' 
+        : 'border-slate-205 bg-white hover:border-emerald-300 hover:text-emerald-655 text-slate-600';
+    default:
+      return active 
+        ? 'border-indigo-400 bg-indigo-50 text-indigo-700 shadow-sm ring-1 ring-indigo-400' 
+        : 'border-slate-205 bg-white hover:border-indigo-300 hover:text-indigo-700 text-slate-600';
+  }
+};
+
 export default function SocialMediaResizer({ tool, workflowConfig, onResultChange }: Props) {
   // ─── Source Asset States ──────────────────────────────────────────────────
   const [file, setFile] = useState<File | null>(null);
@@ -807,13 +852,9 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
                     setPlatformId(p.id);
                     setPresetId(p.presets[0].id);
                   }}
-                  className={`rounded-xl border p-2 flex flex-col items-center gap-1 text-center transition-all ${
-                    isActive
-                      ? 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-xs'
-                      : 'border-slate-200 bg-white hover:border-slate-300 text-slate-600'
-                  }`}
+                  className={`group rounded-xl border p-2 flex flex-col items-center gap-1 text-center transition-all ${getPlatformTheme(p.id, isActive)}`}
                 >
-                  <span className="text-lg">
+                  <span className="text-lg transition-transform group-hover:scale-110">
                     {p.id === 'instagram' ? '📸' : p.id === 'facebook' ? '🔵' : p.id === 'youtube' ? '📺' : p.id === 'linkedin' ? '💼' : p.id === 'twitter' ? '𝕏' : p.id === 'pinterest' ? '📌' : p.id === 'tiktok' ? '🎵' : p.id === 'threads' ? '🧵' : p.id === 'whatsapp' ? '💬' : '⚙️'}
                   </span>
                   <span className="text-[10px] font-bold truncate w-full">{p.label}</span>
@@ -1096,7 +1137,7 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
 
           <div className="flex-1 p-6 bg-slate-100 flex items-center justify-center">
             {previewSrc ? (
-              <PlatformFeedMockup platform={platformId} preset={activePreset.id} src={previewSrc} />
+              <PlatformFeedMockup platform={platformId} preset={activePreset.id} src={previewSrc} watermarkText={watermarkText} fileName={fileMetadata.name} />
             ) : (
               <div className="text-center py-10 text-slate-400">Loading mockup preview...</div>
             )}
@@ -1154,17 +1195,35 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
 }
 
 // ─── Platform Mockups Sub-Component ──────────────────────────────────────────
-function PlatformFeedMockup({ platform, preset, src }: { platform: string; preset: string; src: string }) {
+function PlatformFeedMockup({ 
+  platform, 
+  preset, 
+  src, 
+  watermarkText = '', 
+  fileName = '' 
+}: { 
+  platform: string; 
+  preset: string; 
+  src: string; 
+  watermarkText?: string; 
+  fileName?: string; 
+}) {
+  const profileName = watermarkText.trim() ? watermarkText.trim() : 'Creator';
+  const handleName = watermarkText.trim() 
+    ? watermarkText.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') 
+    : 'username';
+  const docTitle = fileName ? fileName.replace(/\.[^.]+$/, '') : 'Resized Image';
+
   if (platform === 'instagram') {
     return (
-      <div className="w-full max-w-[340px] bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm text-xs text-slate-800">
+      <div className="w-full max-w-[340px] bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm text-xs text-slate-800 animate-in fade-in duration-300">
         {/* Instagram Header */}
         <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-yellow-500 via-red-500 to-purple-600 p-[1.5px]">
-              <div className="h-full w-full rounded-full bg-white flex items-center justify-center text-[10px]">📸</div>
+              <div className="h-full w-full rounded-full bg-white flex items-center justify-center text-[10px]">👤</div>
             </div>
-            <span className="font-bold text-[11px]">toolvines_studio</span>
+            <span className="font-bold text-[11px]">{handleName}</span>
           </div>
           <MoreHorizontal className="h-4 w-4 text-slate-400" />
         </div>
@@ -1182,10 +1241,10 @@ function PlatformFeedMockup({ platform, preset, src }: { platform: string; prese
             </div>
             <Bookmark className="h-4 w-4 text-slate-700" />
           </div>
-          <p className="font-bold text-[10px]">Liked by toolvines and 1,489 others</p>
+          <p className="font-bold text-[10px]">Liked by you and others</p>
           <p className="text-[10px]">
-            <span className="font-bold mr-1.5">toolvines_studio</span>
-            Loving this crop! Resized to perfection. #studio #resizer
+            <span className="font-bold mr-1.5">{handleName}</span>
+            Cropped and resized to fit perfectly! ✨
           </p>
         </div>
       </div>
@@ -1194,16 +1253,16 @@ function PlatformFeedMockup({ platform, preset, src }: { platform: string; prese
 
   if (platform === 'facebook') {
     return (
-      <div className="w-full max-w-[360px] bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm text-xs text-slate-800">
+      <div className="w-full max-w-[360px] bg-white border border-slate-205 rounded-lg overflow-hidden shadow-sm text-xs text-slate-800 animate-in fade-in duration-300">
         <div className="p-3 flex items-center gap-2">
-          <div className="h-8 w-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">f</div>
+          <div className="h-8 w-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm">👤</div>
           <div className="flex flex-col">
-            <span className="font-bold text-[11px]">ToolVines Studio</span>
+            <span className="font-bold text-[11px]">{profileName}</span>
             <span className="text-[9px] text-slate-400">Just now · Public</span>
           </div>
           <MoreHorizontal className="h-4 w-4 text-slate-400 ml-auto" />
         </div>
-        <p className="px-3 pb-2 text-[10.5px]">Check out our resized design! Automatically formatted to fit the feed.</p>
+        <p className="px-3 pb-2 text-[10.5px]">Resized design! Automatically formatted to fit the feed.</p>
         <div className="bg-slate-50 flex items-center justify-center">
           <img src={src} alt="Facebook mockup preview" className="w-full object-cover" />
         </div>
@@ -1218,16 +1277,16 @@ function PlatformFeedMockup({ platform, preset, src }: { platform: string; prese
 
   if (platform === 'linkedin') {
     return (
-      <div className="w-full max-w-[360px] bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm text-xs text-slate-800">
+      <div className="w-full max-w-[360px] bg-white border border-slate-205 rounded-lg overflow-hidden shadow-sm text-xs text-slate-800 animate-in fade-in duration-300">
         <div className="p-3 flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded bg-[#0077b5] text-white flex items-center justify-center font-bold text-sm">in</div>
+          <div className="h-9 w-9 rounded bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm">👤</div>
           <div className="flex flex-col">
-            <span className="font-bold text-[11px]">ToolVines Studio</span>
-            <span className="text-[9px] text-slate-400">10,248 followers · Promoted</span>
+            <span className="font-bold text-[11px]">{profileName}</span>
+            <span className="text-[9px] text-slate-400">Post update · Online</span>
           </div>
           <MoreHorizontal className="h-4 w-4 text-slate-400 ml-auto" />
         </div>
-        <p className="px-3 pb-2 text-[10px]">Processed directly in our browser for maximum resolution and detail! 🚀 #socialmedia #resize</p>
+        <p className="px-3 pb-2 text-[10px]">Processed directly in-browser for maximum resolution and details! 🚀</p>
         <div className="bg-slate-50 border-t border-b border-slate-100">
           <img src={src} alt="LinkedIn mockup preview" className="w-full object-cover" />
         </div>
@@ -1242,16 +1301,16 @@ function PlatformFeedMockup({ platform, preset, src }: { platform: string; prese
 
   if (platform === 'youtube') {
     return (
-      <div className="w-full max-w-[340px] bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm text-xs text-slate-800">
+      <div className="w-full max-w-[340px] bg-white border border-slate-205 rounded-xl overflow-hidden shadow-sm text-xs text-slate-800 animate-in fade-in duration-300">
         <div className="relative">
           <img src={src} alt="YouTube thumbnail mockup" className="w-full object-cover" />
           <span className="absolute bottom-2 right-2 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">12:45</span>
         </div>
         <div className="p-3 flex gap-2.5">
-          <div className="h-8 w-8 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-xs shrink-0">YT</div>
+          <div className="h-8 w-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs shrink-0">👤</div>
           <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-[11px] leading-tight">Mastering Social Resizes Instantly</span>
-            <span className="text-[9px] text-slate-400">ToolVines Studio · 14K views · 2 days ago</span>
+            <span className="font-bold text-[11px] leading-tight">{docTitle}</span>
+            <span className="text-[9px] text-slate-400">{profileName} · 0 views · Just now</span>
           </div>
         </div>
       </div>
@@ -1260,7 +1319,7 @@ function PlatformFeedMockup({ platform, preset, src }: { platform: string; prese
 
   // Default fallback visual representation
   return (
-    <div className="w-full max-w-[300px] bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex flex-col items-center">
+    <div className="w-full max-w-[300px] bg-white border border-slate-205 rounded-xl p-3 shadow-sm flex flex-col items-center animate-in fade-in duration-300">
       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">{platform.toUpperCase()} Card View</span>
       <img src={src} alt="Generic crop preview" className="w-full rounded-lg object-contain bg-slate-50 border border-slate-100 max-h-[300px]" />
     </div>

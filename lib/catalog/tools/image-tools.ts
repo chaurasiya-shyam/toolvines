@@ -795,7 +795,6 @@ export const imageTools: Tool[] = [
       'product mockup generator',
       'mesh gradient generator',
     ],
-    subdomainSlug: 'screenshot-mockup-suite',
   },
 ];
 
