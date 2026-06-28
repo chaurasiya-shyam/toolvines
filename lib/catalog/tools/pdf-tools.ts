@@ -356,6 +356,7 @@ export const pdfTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
+    beta: true,
     keywords: [
       'verify pdf signature',
       'pdf signature verifier',

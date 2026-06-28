@@ -72,126 +72,223 @@ interface PdfSignatureInfo {
   signingTimeRaw?: string;
 }
 
-function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
-  const bytes = new Uint8Array(arrayBuffer);
-  let binaryString = '';
-  const chunkSize = 65536;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binaryString += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize) as any);
+function getEnclosingDict(binaryString: string, brIndex: number): { start: number; end: number; content: string } | null {
+  let dictStart = -1;
+  let idx = brIndex;
+  let depth = 0;
+  
+  while (idx >= 0) {
+    const char2 = binaryString.substring(idx, idx + 2);
+    const char2Prev = binaryString.substring(idx - 1, idx + 1);
+    
+    if (char2 === '>>') {
+      depth++;
+      idx--;
+    } else if (char2Prev === '<<') {
+      if (depth === 0) {
+        dictStart = idx - 1;
+        break;
+      }
+      depth--;
+      idx -= 2;
+    } else {
+      idx--;
+    }
   }
 
+  if (dictStart === -1) return null;
+
+  let dictEnd = -1;
+  let bracketDepth = 0;
+  for (let i = dictStart; i < binaryString.length - 1; i++) {
+    const c2 = binaryString.substring(i, i + 2);
+    if (c2 === '<<') {
+      bracketDepth++;
+      i++;
+    } else if (c2 === '>>') {
+      bracketDepth--;
+      i++;
+      if (bracketDepth === 0) {
+        dictEnd = i;
+        break;
+      }
+    }
+  }
+
+  if (dictEnd === -1) return null;
+
+  return {
+    start: dictStart,
+    end: dictEnd,
+    content: binaryString.substring(dictStart, dictEnd)
+  };
+}
+
+function decodePdfString(str: string): string {
+  if (str.startsWith('\xFE\xFF')) {
+    let result = '';
+    for (let i = 2; i < str.length - 1; i += 2) {
+      const code = (str.charCodeAt(i) << 8) | str.charCodeAt(i + 1);
+      result += String.fromCharCode(code);
+    }
+    return result;
+  }
+  return str;
+}
+
+function decodePdfHexString(hex: string): string {
+  const cleanHex = hex.replace(/[^0-9A-Fa-f]/g, '');
+  
+  if (cleanHex.startsWith('FEFF') || cleanHex.startsWith('feff')) {
+    let result = '';
+    for (let i = 4; i < cleanHex.length - 3; i += 4) {
+      const code = parseInt(cleanHex.substring(i, i + 4), 16);
+      if (!isNaN(code)) {
+        result += String.fromCharCode(code);
+      }
+    }
+    return result;
+  }
+  
+  let result = '';
+  for (let i = 0; i < cleanHex.length - 1; i += 2) {
+    const code = parseInt(cleanHex.substring(i, i + 2), 16);
+    if (!isNaN(code) && code > 0) {
+      result += String.fromCharCode(code);
+    }
+  }
+  return result;
+}
+
+function extractByteRange(dictContent: string): number[] | undefined {
+  const keyIdx = dictContent.indexOf('/ByteRange');
+  if (keyIdx === -1) return undefined;
+  
+  const startBracket = dictContent.indexOf('[', keyIdx);
+  const endBracket = dictContent.indexOf(']', startBracket);
+  if (startBracket === -1 || endBracket === -1) return undefined;
+  
+  const rangeStr = dictContent.substring(startBracket + 1, endBracket).trim();
+  const parts = rangeStr.split(/\s+/).map(Number);
+  if (parts.length === 4 && parts.every(n => !isNaN(n))) {
+    return parts;
+  }
+  return undefined;
+}
+
+function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
+  const bytes = new Uint8Array(arrayBuffer);
+  const binaryString = new TextDecoder('latin1').decode(bytes);
+
   const signatures: PdfSignatureInfo[] = [];
-  const regex = /\/Type\s*\/Sig\b/g;
+  const regex = /\/ByteRange\s*\[/g;
   let match;
 
   while ((match = regex.exec(binaryString)) !== null) {
-    const sigIndex = match.index;
-    
-    let dictStart = binaryString.lastIndexOf('<<', sigIndex);
-    let dictEnd = binaryString.indexOf('>>', sigIndex);
-    if (dictStart === -1 || dictEnd === -1) continue;
-    
-    const dictContent = binaryString.substring(dictStart, dictEnd + 2);
-    
-    const byteRangeMatch = dictContent.match(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/);
-    let byteRange: number[] | undefined;
+    const brIndex = match.index;
+    const dict = getEnclosingDict(binaryString, brIndex);
+    if (!dict) continue;
+
+    const dictContent = dict.content;
+    const dictEnd = dict.end;
+
+    const byteRange = extractByteRange(dictContent);
     let isIntegrityVerified = false;
-    
-    if (byteRangeMatch) {
-      byteRange = [
-        parseInt(byteRangeMatch[1]),
-        parseInt(byteRangeMatch[2]),
-        parseInt(byteRangeMatch[3]),
-        parseInt(byteRangeMatch[4]),
-      ];
+    let coveragePercentage = 100;
+
+    if (byteRange) {
       const signedLength = byteRange[2] + byteRange[3];
-      isIntegrityVerified = Math.abs(bytes.length - signedLength) <= 2;
+      // Structural integrity check validates that ranges are bounded within the file limits
+      isIntegrityVerified = signedLength <= bytes.length;
+      coveragePercentage = Math.round((signedLength / bytes.length) * 100);
     }
-    
-    const extractStringValue = (key: string): string | undefined => {
-      const keyIndex = dictContent.indexOf(key);
-      if (keyIndex === -1) return undefined;
-      const contentAfterKey = dictContent.substring(keyIndex + key.length).trim();
-      if (contentAfterKey.startsWith('(')) {
-        const endParen = contentAfterKey.indexOf(')');
-        if (endParen !== -1) {
-          return contentAfterKey.substring(1, endParen);
-        }
-      } else if (contentAfterKey.startsWith('<')) {
-        const endAngle = contentAfterKey.indexOf('>');
-        if (endAngle !== -1) {
-          const hex = contentAfterKey.substring(1, endAngle);
-          try {
-            let str = '';
-            for (let i = 0; i < hex.length; i += 2) {
-              const charCode = parseInt(hex.substring(i, i + 2), 16);
-              if (!isNaN(charCode) && charCode > 0) {
-                str += String.fromCharCode(charCode);
+
+    const extractStringValue = (keyName: string): string | undefined => {
+      const keyRegex = new RegExp('\\/' + keyName + '(?=[\\s/()\\[\\]{}<>])', 'g');
+      let kMatch;
+      while ((kMatch = keyRegex.exec(dictContent)) !== null) {
+        const contentAfterKey = dictContent.substring(kMatch.index + keyName.length + 1).trim();
+        
+        if (contentAfterKey.startsWith('(')) {
+          let depth = 0;
+          let str = '';
+          for (let i = 0; i < contentAfterKey.length; i++) {
+            const char = contentAfterKey[i];
+            if (char === '(') {
+              depth++;
+              if (depth > 1) str += char;
+            } else if (char === ')') {
+              depth--;
+              if (depth === 0) {
+                return decodePdfString(str);
               }
+              str += char;
+            } else {
+              str += char;
             }
-            return str;
-          } catch {
-            return hex;
           }
+        } else if (contentAfterKey.startsWith('<')) {
+          const endAngle = contentAfterKey.indexOf('>');
+          if (endAngle !== -1) {
+            const hex = contentAfterKey.substring(1, endAngle);
+            return decodePdfHexString(hex);
+          }
+        } else {
+          const words = contentAfterKey.split(/[\s\/<>()[\]{}]/);
+          return words[0] || undefined;
         }
-      } else {
-        const words = contentAfterKey.split(/[\s\/<>()[\]{}]/);
-        return words[0] || undefined;
       }
       return undefined;
     };
 
-    let signerName = extractStringValue('/Name');
-    const signingTimeRaw = extractStringValue('/M');
-    let signingTime = parsePdfDate(signingTimeRaw);
-    const contactInfo = extractStringValue('/ContactInfo');
-    
-    const reason = extractStringValue('/Reason');
-    const location = extractStringValue('/Location');
-    const filter = extractStringValue('/Filter');
-    const subFilter = extractStringValue('/SubFilter');
+    const signerName = extractStringValue('Name');
+    const signingTimeRaw = extractStringValue('M');
+    const signingTime = parsePdfDate(signingTimeRaw);
+    const contactInfo = extractStringValue('ContactInfo');
+    const reason = extractStringValue('Reason');
+    const location = extractStringValue('Location');
+    const filter = extractStringValue('Filter');
+    const subFilter = extractStringValue('SubFilter');
 
-    // Calculate signature coverage
-    let coveragePercentage = 100;
-    if (byteRange) {
-      const signedLength = byteRange[2] + byteRange[3];
-      coveragePercentage = Math.round((signedLength / bytes.length) * 100);
-    }
-
-    // Detect incremental updates after signature
+    // Detect modifications made after this signature version
     const incrementalUpdates = detectIncrementalUpdates(binaryString, dictEnd);
 
-    // Check expiration
+    // Check expiration warning
     let isExpired = false;
     if (signingTime && signingTime !== 'Unknown Date') {
       try {
         const parsedDate = new Date(signingTime);
         const now = new Date();
-        isExpired = parsedDate > now; // Future dates are suspicious
+        isExpired = parsedDate > now;
         
-        // Also check if older than 5 years (configurable threshold)
         const fiveYearsAgo = new Date();
         fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
         if (parsedDate < fiveYearsAgo) {
           isExpired = true;
         }
       } catch (e) {
-        // Ignore parsing errors
+        // Safe bypass
       }
     }
 
-    // Collect warnings
+    // Compile semantic warning list
     const warnings: string[] = [];
+    if (byteRange) {
+      const signedLength = byteRange[2] + byteRange[3];
+      if (bytes.length > signedLength + 2) {
+        warnings.push(`Document modified after signing (incremental update detected)`);
+      }
+    }
     if (incrementalUpdates > 0) {
-      warnings.push(`${incrementalUpdates} modifications detected after signing`);
+      warnings.push(`${incrementalUpdates} modification markers detected after this signature`);
     }
     if (coveragePercentage < 100) {
       warnings.push(`Only ${coveragePercentage}% of document is signed`);
     }
     if (!filter || !subFilter) {
-      warnings.push('Missing signature filter information');
+      warnings.push('Missing signature filter or subfilter encoding keys');
     }
-    
+
     signatures.push({
       signerName: signerName || 'Unknown Signer',
       signingTime: signingTime || 'Unknown Date',
