@@ -56,12 +56,16 @@ async function loadPdfJs() {
 export default function PdfViewer({ file, filename, password, onLoaded, pageRotations }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [pdfDoc, setPdfDoc] = useState<any>(null);
+  const pdfDocRef = useRef<any>(null);
   const [numPages, setNumPages] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [scale, setScale] = useState<number>(1.0);
   const [rotation, setRotation] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  // Keep latest onLoaded in a ref so it never causes re-runs
+  const onLoadedRef = useRef(onLoaded);
+  useEffect(() => { onLoadedRef.current = onLoaded; }, [onLoaded]);
 
   // Load PDF document
   useEffect(() => {
@@ -81,6 +85,11 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
     }, 0);
 
     async function loadDocument() {
+      if (pdfDocRef.current && pdfDocRef.current._file === file) {
+        setLoading(false);
+        return;
+      }
+
       try {
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
@@ -88,20 +97,25 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
         let docData: any;
         if (file instanceof File || file instanceof Blob) {
           const buffer = await file.arrayBuffer();
-          docData = { data: new Uint8Array(buffer), password };
+          docData = { data: new Uint8Array(buffer) };
+          // Only pass password if provided and non-empty
+          if (password) docData.password = password;
         } else {
-          docData = { url: file, password };
+          docData = { url: file };
+          if (password) docData.password = password;
         }
 
         const loadingTask = pdfjs.getDocument(docData);
         const doc = await loadingTask.promise;
 
         if (isMounted) {
+          doc._file = file;
+          pdfDocRef.current = doc;
           setPdfDoc(doc);
           setNumPages(doc.numPages);
           setCurrentPage(1);
           setLoading(false);
-          onLoaded?.();
+          onLoadedRef.current?.();
         }
       } catch (err: any) {
         console.error('Error loading PDF:', err);
@@ -118,7 +132,9 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [file, password, onLoaded]);
+  // Only re-run when the actual file or password changes — NOT when pdfDoc or onLoaded change
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [file, password]);
 
   // Render all pages in the container when document, scale or rotation changes
   useEffect(() => {

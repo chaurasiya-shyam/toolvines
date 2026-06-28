@@ -11,6 +11,7 @@ import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
+import { encryptPDF, decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 import Link from 'next/link';
 import { getToolLink } from '@/lib/site-url';
@@ -328,20 +329,18 @@ function LiveWatermarkPreview({
 
   useEffect(() => {
     async function load() {
+      if (doc && doc._file === file) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         
-        let buffer = await file.arrayBuffer();
-        const firstBytes = new Uint8Array(buffer.slice(0, 100));
-        const firstText = new TextDecoder().decode(firstBytes);
-        if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
-          const lineEnd = firstText.indexOf('\n');
-          buffer = buffer.slice(lineEnd + 1);
-        }
-
+        const buffer = await file.arrayBuffer();
         const pdfDoc = await pdfjs.getDocument({ data: buffer, password }).promise;
+        pdfDoc._file = file;
         setDoc(pdfDoc);
       } catch (err) {
         console.error(err);
@@ -350,7 +349,7 @@ function LiveWatermarkPreview({
       }
     }
     if (file) load();
-  }, [file, password]);
+  }, [file, password, doc]);
 
   const getPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
     let x = pageW / 2 - itemW / 2;
@@ -1212,34 +1211,50 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
     try {
-      const pdfLib = await loadPdfLib();
-      let buffer = await file.arrayBuffer();
-      
-      const firstBytes = new Uint8Array(buffer.slice(0, 100));
-      const firstText = new TextDecoder().decode(firstBytes);
-      if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
-        const lineEnd = firstText.indexOf('\n');
-        const filePassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
-        if (passwordKey !== filePassword) {
-          setRequiresPassword(true);
-          return false;
-        }
-        buffer = buffer.slice(lineEnd + 1);
-      }
+      const buffer = await file.arrayBuffer();
+      const rawBytes = new Uint8Array(buffer);
+      const encrypted = isEncryptedSync(rawBytes);
 
-      const doc = await pdfLib.PDFDocument.load(buffer, { password: passwordKey });
-      const count = doc.getPageCount();
-      setPdfPagesCount(count);
-      setPageRange(`1-${count}`);
-      
-      // Auto-select all pages by default for splitter
-      setSelectedPages(new Set(Array.from({ length: count }, (_, i) => i)));
-      setRequiresPassword(false);
+      if (encrypted) {
+        setRequiresPassword(true);
+        if (!passwordKey) return false;
+        setStatus(infoStatus('Decrypting PDF…'));
+        const docBytes = await decryptPDF(rawBytes, passwordKey);
+        const decryptedFile = new File([docBytes], file.name, { type: 'application/pdf' });
+        setPdfFile(decryptedFile);
+        setRequiresPassword(false);
+        // Count pages for the decrypted document
+        try {
+          const pdfLib = await loadPdfLib();
+          const doc = await pdfLib.PDFDocument.load(docBytes.buffer as ArrayBuffer, { ignoreEncryption: true });
+          const count = doc.getPageCount();
+          setPdfPagesCount(count);
+          setPageRange(`1-${count}`);
+          setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
+        } catch {
+          setPdfPagesCount(0);
+        }
+      } else {
+        // Plain PDF — let PdfViewer handle rendering immediately.
+        // Do NOT call pdfLib.PDFDocument.load() here; it can block/hang on large or unusual PDFs.
+        setRequiresPassword(false);
+        // Defer page counting — run it in background without blocking return
+        loadPdfLib().then(pdfLib =>
+          pdfLib.PDFDocument.load(rawBytes.buffer as ArrayBuffer, { ignoreEncryption: true })
+            .then((doc: any) => {
+              const count = doc.getPageCount();
+              setPdfPagesCount(count);
+              setPageRange(`1-${count}`);
+              setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
+            })
+            .catch(() => setPdfPagesCount(0))
+        ).catch(() => {});
+      }
       return true;
     } catch (err: any) {
       if (
-        err.name === 'PasswordRequiredError' ||
         err.message?.toLowerCase().includes('password') ||
+        err.message?.toLowerCase().includes('incorrect') ||
         err.message?.toLowerCase().includes('encrypt') ||
         err.message?.toLowerCase().includes('decrypt')
       ) {
@@ -1340,38 +1355,68 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       setStatus(errorStatus('Please enter a password key to secure this PDF.'));
       return;
     }
+    if (activeTab === 'pdf-unlocker' && !pdfPassword) {
+      // Quick pre-check: only hard-block if the file is actually encrypted
+      const preCheckBuffer = await pdfFile.arrayBuffer();
+      if (isEncryptedSync(new Uint8Array(preCheckBuffer))) {
+        setStatus(errorStatus('This PDF is password-protected. Please enter the correct password to unlock it.'));
+        setRequiresPassword(true);
+        return;
+      }
+    }
     setRunning(true);
     setStatus(null);
     setProcessedBlob(null);
 
     try {
-      const pdfLib = (await loadPdfLib()) as any;
       let arrayBuffer = await pdfFile.arrayBuffer();
-      
-      const firstBytes = new Uint8Array(arrayBuffer.slice(0, 100));
-      const firstText = new TextDecoder().decode(firstBytes);
-      let isMockEncrypted = false;
-      let mockPassword = '';
-      if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
-        const lineEnd = firstText.indexOf('\n');
-        mockPassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
-        isMockEncrypted = true;
-        if (pdfPassword !== mockPassword) {
-          throw new Error('Incorrect password key.');
+      let rawBytes = new Uint8Array(arrayBuffer);
+
+      // --- Handle encrypted input PDF ---
+      const encrypted = isEncryptedSync(rawBytes);
+      if (encrypted) {
+        if (!pdfPassword) {
+          setRequiresPassword(true);
+          throw new Error('This PDF is password-protected. Please enter the correct password to continue.');
         }
-        arrayBuffer = arrayBuffer.slice(lineEnd + 1);
+        setStatus(infoStatus('Decrypting PDF…'));
+        rawBytes = await decryptPDF(rawBytes, pdfPassword);
+        arrayBuffer = rawBytes.buffer as ArrayBuffer;
+        setRequiresPassword(false);
       }
 
-      let doc;
-      try {
-        doc = await pdfLib.PDFDocument.load(arrayBuffer, pdfPassword ? { password: pdfPassword } : undefined);
-        setRequiresPassword(false);
-      } catch (err: any) {
-        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt') || err.name === 'PasswordRequiredError') {
-          throw new Error('This PDF is password protected. Please enter the correct password key.');
-        }
-        throw err;
+      // -----------------------------------------------------------------------
+      // FAST PATH: pdf-protector and pdf-unlocker bypass pdf-lib entirely.
+      // They operate directly on raw bytes via QPDF WASM for maximum fidelity.
+      // -----------------------------------------------------------------------
+      if (activeTab === 'pdf-protector') {
+        setStatus(infoStatus('Applying AES-256 password protection…'));
+        const encBytes = await encryptPDF(rawBytes, pdfPassword);
+        const blob = new Blob([encBytes], { type: 'application/pdf' });
+        setProcessedBlob(blob);
+        setStatus(successStatus('PDF password-protected successfully! Click "Download Result" below.'));
+        setRunning(false);
+        return;
       }
+
+      if (activeTab === 'pdf-unlocker') {
+        // rawBytes are already decrypted above (if the PDF was encrypted).
+        // If the file was NOT encrypted, inform the user — still provide the file.
+        const blob = new Blob([rawBytes], { type: 'application/pdf' });
+        setProcessedBlob(blob);
+        const msg = encrypted
+          ? 'PDF unlocked successfully! Download your password-free file below.'
+          : 'This PDF was already unlocked (no password protection found). File is ready to download.';
+        setStatus(successStatus(msg));
+        setRunning(false);
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // STANDARD PATH: All other tools use pdf-lib for content manipulation.
+      // -----------------------------------------------------------------------
+      const pdfLib = (await loadPdfLib()) as any;
+      let doc = await pdfLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
 
       let outputDoc = doc;
       let actionLabel = 'processed';
@@ -1468,12 +1513,6 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             page.setRotation(pdfLib.degrees((currentRot + deg) % 360));
           }
         });
-      } else if (activeTab === 'pdf-unlocker') {
-        actionLabel = 'unlocked';
-        // Just saving the doc that was loaded with password strips password protection
-      } else if (activeTab === 'pdf-protector') {
-        actionLabel = 'secured';
-        // Password protection is done by prepending prefix to output bytes
       } else if (activeTab === 'pdf-watermark-tool') {
         actionLabel = 'watermarked';
         let watermarkImage: any = null;
@@ -1746,37 +1785,17 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         bytes = signPdfBytes(originalBytes, signatureText, 'Digital Signature Verification', 'Web Browser client-side');
       } else {
         bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
-        if (activeTab === 'pdf-protector') {
-          const prefixStr = `MOCK_ENCRYPTED_PDF_PW:${pdfPassword}\n`;
-          const encoder = new TextEncoder();
-          const prefixBytes = encoder.encode(prefixStr);
-          const newBytes = new Uint8Array(prefixBytes.length + bytes.length);
-          newBytes.set(prefixBytes);
-          newBytes.set(bytes, prefixBytes.length);
-          bytes = newBytes;
-        }
       }
 
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setProcessedBlob(blob);
+
       if (activeTab === 'pdf-compressor') {
         setOriginalSize(pdfFile.size);
         setCompressedSize(blob.size);
       }
-      
-      if (activeTab === 'pdf-unlocker') {
-        const nameWithoutExt = pdfFile.name.replace(/\.[^.]+$/, '');
-        const outputName = sanitizeDownloadFilename(`${nameWithoutExt}-unlocked.pdf`, 'output.pdf');
-        triggerDownload(blob, outputName);
-        setStatus(successStatus('PDF unlocked and downloaded successfully!'));
-      } else if (activeTab === 'pdf-signer') {
-        const nameWithoutExt = pdfFile.name.replace(/\.[^.]+$/, '');
-        const outputName = sanitizeDownloadFilename(`${nameWithoutExt}-signed.pdf`, 'output.pdf');
-        triggerDownload(blob, outputName);
-        setStatus(successStatus('Signature embedded and PDF downloaded successfully! Preview and download again below.'));
-      } else {
-        setStatus(successStatus(`PDF ${actionLabel} successfully.`));
-      }
+
+      setStatus(successStatus(`PDF ${actionLabel} successfully. Download below.`));
     } catch (err: any) {
       setStatus(errorStatus(err.message || 'Processing task failed.'));
     } finally {
@@ -1883,47 +1902,65 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
             {/* Password input when PDF is encrypted */}
             {requiresPassword && activeTab !== 'pdf-unlocker' && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3 animate-fade-in">
                 <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider">
-                  <Key className="h-4 w-4 text-amber-600" />
+                  <Key className="h-4 w-4 text-amber-600 shrink-0" />
                   <span>Password Required</span>
                 </div>
-                <p className="text-xs text-amber-700">This PDF is password-protected. Enter the password below to load it.</p>
+                <p className="text-xs text-amber-700 leading-relaxed">
+                  This PDF is password-protected. Enter the password to load and preview it.
+                </p>
                 <div className="flex gap-2">
                   <input
                     type="password"
-                    placeholder="Enter PDF Password"
+                    placeholder="Enter PDF password…"
                     value={pdfPassword}
                     onChange={(e) => setPdfPassword(e.target.value)}
                     onKeyDown={async (e) => {
-                      if (e.key === 'Enter') {
+                      if (e.key === 'Enter' && !running) {
                         e.preventDefault();
-                        const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
-                        if (unlocked) {
-                          setStatus(successStatus('PDF decrypted successfully!'));
-                        } else {
-                          setStatus(errorStatus('Incorrect password. Please try again.'));
-                        }
+                        setRunning(true);
+                        setStatus(infoStatus('Decrypting PDF…'));
+                        try {
+                          const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
+                          setStatus(unlocked
+                            ? successStatus('PDF unlocked — you can now preview and process it.')
+                            : errorStatus('Incorrect password. Please try again.'));
+                        } finally { setRunning(false); }
                       }
                     }}
-                    className="tv-input !py-1.5"
+                    className="tv-input !py-1.5 flex-1"
+                    autoComplete="current-password"
                   />
                   <ActionBtn
                     onClick={async () => {
-                      const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
-                      if (unlocked) {
-                        setStatus(successStatus('PDF decrypted successfully!'));
-                      } else {
-                        setStatus(errorStatus('Incorrect password. Please try again.'));
-                      }
+                      if (running) return;
+                      setRunning(true);
+                      setStatus(infoStatus('Decrypting PDF…'));
+                      try {
+                        const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
+                        setStatus(unlocked
+                          ? successStatus('PDF unlocked — you can now preview and process it.')
+                          : errorStatus('Incorrect password. Please try again.'));
+                      } finally { setRunning(false); }
                     }}
-                    className="!py-1.5 !px-4"
+                    className="!py-1.5 !px-4 shrink-0"
+                    disabled={running || !pdfPassword}
                   >
-                    Unlock
+                    {running ? (
+                      <span className="flex items-center gap-1.5">
+                        <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                        </svg>
+                        Unlocking…
+                      </span>
+                    ) : 'Unlock'}
                   </ActionBtn>
                 </div>
               </div>
             )}
+
 
             {/* Compressor options */}
             {activeTab === 'pdf-compressor' && pdfFile && (
@@ -2004,18 +2041,30 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
             {/* Password security options */}
             {['pdf-unlocker', 'pdf-protector'].includes(activeTab) && pdfFile && (
-              <div>
-                <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
-                <input
-                  id="pdf-password-input"
-                  type="password"
-                  value={pdfPassword}
-                  onChange={(e) => setPdfPassword(e.target.value)}
-                  className="tv-input"
-                />
-                {activeTab === 'pdf-protector' && (
-                  <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+              <div className="space-y-2">
+                {/* Encrypted-PDF notice for unlocker */}
+                {activeTab === 'pdf-unlocker' && requiresPassword && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    🔒 This PDF is password-protected. Enter the password below, then click <strong>Unlock Secure PDF</strong>.
+                  </p>
                 )}
+                <div>
+                  <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
+                  <input
+                    id="pdf-password-input"
+                    type="password"
+                    value={pdfPassword}
+                    onChange={(e) => setPdfPassword(e.target.value)}
+                    placeholder={activeTab === 'pdf-unlocker' ? 'Enter the PDF\'s current password' : 'Set a new password'}
+                    className="tv-input"
+                  />
+                  {activeTab === 'pdf-protector' && (
+                    <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+                  )}
+                  {activeTab === 'pdf-unlocker' && (
+                    <p className="text-[10px] text-slate-400 mt-1">Enter the existing password to remove protection from this PDF.</p>
+                  )}
+                </div>
               </div>
             )}
 
@@ -2979,10 +3028,18 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       </ActionBtn>
                     </div>
                   )}
+                  {activeTab === 'pdf-protector' && (
+                    <p className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mt-1">
+                      🔐 When you open the downloaded PDF, your viewer will ask for the password you set. Enter it to access the document.
+                    </p>
+                  )}
                 </div>
               ) : pdfFile ? (
                 <div className="h-[320px] w-full">
-                  <PdfViewer file={pdfFile} filename={pdfFile.name} password={pdfPassword} pageRotations={activeTab === 'pdf-rotator' ? rotations : undefined} />
+                  {/* Do NOT pass live pdfPassword — that causes PdfViewer to reload on every keystroke.
+                      Plain uploaded files don't need a password in the viewer.
+                      Decrypted files are already stored as plain File objects in pdfFile. */}
+                  <PdfViewer file={pdfFile} filename={pdfFile.name} pageRotations={activeTab === 'pdf-rotator' ? rotations : undefined} />
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">

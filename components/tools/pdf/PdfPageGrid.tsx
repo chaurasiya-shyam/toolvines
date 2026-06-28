@@ -165,14 +165,7 @@ export default function PdfPageGrid({
   const dragOverItem = useRef<number | null>(null);
   const [previewItem, setPreviewItem] = useState<{ file: File; pageIndex: number } | null>(null);
 
-  // Clear cache if password changes to force reload with new password
-  const [prevPasswordsStr, setPrevPasswordsStr] = useState('');
-  const passwordsStr = JSON.stringify({ password, passwords });
 
-  if (passwordsStr !== prevPasswordsStr) {
-    setPrevPasswordsStr(passwordsStr);
-    setDocsCache(new Map());
-  }
 
   useEffect(() => {
     let active = true;
