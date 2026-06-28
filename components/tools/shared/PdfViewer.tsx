@@ -285,7 +285,7 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
-            <span className="text-[11px] font-bold px-1 select-none min-w-[36px] text-center">
+            <span className="text-[11px] font-bold px-1 select-none min-w-9 text-center">
               {Math.round(scale * 100)}%
             </span>
             <button
@@ -319,7 +319,7 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
       </div>
 
       {/* Main Canvas Scroll Area */}
-      <div className="relative flex-grow overflow-auto p-4 bg-slate-100" style={{ minHeight: '260px' }}>
+      <div className="relative grow overflow-auto p-4 bg-slate-100" style={{ minHeight: '260px' }}>
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-50/80 z-20 gap-2">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />

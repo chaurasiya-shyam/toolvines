@@ -341,13 +341,13 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
   // Global & Local Tickers
   useEffect(() => {
-    const baseGlobalPop = 8140000000;
+    const baseGlobalPop = 8266178000;
     const baseTime = new Date('2026-01-01T00:00:00Z').getTime();
 
-    // Global rates per ms
-    const globalRatePerMs = 2.6 / 1000;
-    const globalBirthRatePerMs = 4.3 / 1000;
-    const globalDeathRatePerMs = 1.7 / 1000;
+    // Global rates per ms (based on UN WPP 2024: ~132M births, ~63M deaths, ~69M growth annually)
+    const globalRatePerMs = 2.188 / 1000;
+    const globalBirthRatePerMs = 4.186 / 1000;
+    const globalDeathRatePerMs = 1.998 / 1000;
 
     const startTime = Date.now();
 
@@ -450,7 +450,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
               {globalPopulation.toLocaleString()}
             </h2>
             <span className="text-[10px] text-slate-500 font-mono block">
-              Extrapolated from UN & US Census Bureau statistics (net +2.6 people/sec)
+              Extrapolated from UN WPP 2024 Revision statistics (net +2.2 people/sec)
             </span>
           </div>
 

@@ -1184,7 +1184,7 @@ export default function EarthDayNightSimulator() {
           border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
         }
       `}} />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/20 via-slate-950 to-black pointer-events-none z-0"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-indigo-950/20 via-slate-950 to-black pointer-events-none z-0"></div>
 
       {/* Guide / Info Modal overlay */}
       {showHelp && (
@@ -1200,7 +1200,7 @@ export default function EarthDayNightSimulator() {
               <HelpCircle className="w-5 h-5 text-indigo-400" />
               <h4 className="font-bold text-lg text-slate-100">Planetary Simulator Guide</h4>
             </div>
-            <div className="space-y-4 text-xs sm:text-sm text-slate-350 leading-relaxed font-sans max-h-[350px] overflow-y-auto pr-2">
+            <div className="space-y-4 text-xs sm:text-sm text-slate-350 leading-relaxed font-sans max-h-87.5 overflow-y-auto pr-2">
               <p>
                 Welcome to the <strong>Earth Day & Night Simulator</strong>! This dashboard visualizes real-time and simulated solar positioning on a 2D map projection and 3D globe.
               </p>
@@ -1238,7 +1238,7 @@ export default function EarthDayNightSimulator() {
               <span className="p-1.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-xl">
                 <Globe className="w-5 h-5 animate-pulse" />
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-slate-100 via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight bg-linear-to-r from-slate-100 via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
                 Earth Day & Night Simulator
               </h2>
               <button 
@@ -1466,7 +1466,7 @@ export default function EarthDayNightSimulator() {
                 )}
 
                 <div className="flex gap-2 p-2 bg-indigo-950/10 border border-indigo-950/20 rounded-xl text-[10px] text-indigo-300 items-start">
-                  <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                  <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>Tip: You can click anywhere directly on the map/globe to set a custom location!</span>
                 </div>
               </div>
@@ -1501,7 +1501,7 @@ export default function EarthDayNightSimulator() {
           <div className="lg:col-span-8 space-y-6">
             
             {/* Interactive World Viewport */}
-            <div className="relative bg-slate-950 border border-slate-900/80 rounded-3xl overflow-hidden h-[420px] sm:h-[480px] shadow-2xl flex flex-col justify-center items-center">
+            <div className="relative bg-slate-950 border border-slate-900/80 rounded-3xl overflow-hidden h-105 sm:h-120 shadow-2xl flex flex-col justify-center items-center">
               {!leafletLoaded && viewMode === '2d' && (
                 <div className="absolute inset-0 bg-slate-950/90 z-20 flex flex-col items-center justify-center space-y-4">
                   <div className="w-10 h-10 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin"></div>
@@ -1511,7 +1511,7 @@ export default function EarthDayNightSimulator() {
               {viewMode === '2d' ? (
                 <div
                   ref={mapContainerRef}
-                  className="w-full h-full min-h-[350px] z-10"
+                  className="w-full h-full min-h-87.5 z-10"
                 />
               ) : (
                 <ThreeGlobe
@@ -1559,12 +1559,12 @@ export default function EarthDayNightSimulator() {
                   <div className="py-2.5">
                     {solarMetrics.isPolarDay ? (
                       <div className="text-xs font-mono text-amber-400 flex items-center gap-1">
-                        <Sparkles className="w-4 h-4 flex-shrink-0 animate-spin-slow" />
+                        <Sparkles className="w-4 h-4 shrink-0 animate-spin-slow" />
                         <span>24h Midnight Sun (No sunset)</span>
                       </div>
                     ) : (
                       <div className="text-xs font-mono text-indigo-300 flex items-center gap-1">
-                        <Info className="w-4 h-4 flex-shrink-0 animate-pulse" />
+                        <Info className="w-4 h-4 shrink-0 animate-pulse" />
                         <span>24h Polar Night (No sunrise)</span>
                       </div>
                     )}
@@ -1639,32 +1639,32 @@ export default function EarthDayNightSimulator() {
               
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 
-                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-[70px]">
-                  <span className="text-[9px] font-mono text-slate-500 uppercase">Sunrise</span>
+                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
+                  <span className="text-[9px] font-mono text-slate-550 uppercase">Sunrise</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Sunrise className="w-3.5 h-3.5 text-amber-500" />
                     {solarMetrics.sunrise}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-[70px]">
-                  <span className="text-[9px] font-mono text-slate-500 uppercase">Sunset</span>
+                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
+                  <span className="text-[9px] font-mono text-slate-550 uppercase">Sunset</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Sunset className="w-3.5 h-3.5 text-rose-500" />
                     {solarMetrics.sunset}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-[70px]">
-                  <span className="text-[9px] font-mono text-slate-500 uppercase">Day Length</span>
+                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
+                  <span className="text-[9px] font-mono text-slate-550 uppercase">Day Length</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Timer className="w-3.5 h-3.5 text-sky-400" />
                     {solarMetrics.dayLength}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-[70px]">
-                  <span className="text-[9px] font-mono text-slate-500 uppercase">Declination (tilt)</span>
+                <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
+                  <span className="text-[9px] font-mono text-slate-550 uppercase">Declination (tilt)</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Globe className="w-3.5 h-3.5 text-indigo-400" />
                     {terminatorData.sunPos.lat.toFixed(2)}°

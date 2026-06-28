@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key, Sparkles } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key, Sparkles, Download } from 'lucide-react';
 import type { Tool } from '@/lib/catalog';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
@@ -63,6 +63,13 @@ interface PdfSignatureInfo {
   byteRange?: number[];
   isIntegrityVerified: boolean;
   isExpired?: boolean;
+  contactInfo?: string;
+  certificateSerial?: string;
+  signatureAppearance?: { page: number; rect: number[] };
+  incrementalUpdates?: number;
+  coveragePercentage?: number;
+  warnings?: string[];
+  signingTimeRaw?: string;
 }
 
 function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
@@ -135,42 +142,60 @@ function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
     };
 
     let signerName = extractStringValue('/Name');
-    let signingTime = extractStringValue('/M');
-    if (signingTime && signingTime.startsWith('D:')) {
-      const year = signingTime.substring(2, 6);
-      const month = signingTime.substring(6, 8);
-      const day = signingTime.substring(8, 10);
-      const hour = signingTime.substring(10, 12);
-      const min = signingTime.substring(12, 14);
-      const sec = signingTime.substring(14, 16);
-      if (year && month && day) {
-        signingTime = `${year}-${month}-${day} ${hour || '00'}:${min || '00'}:${sec || '00'}`;
-      }
-    }
+    const signingTimeRaw = extractStringValue('/M');
+    let signingTime = parsePdfDate(signingTimeRaw);
+    const contactInfo = extractStringValue('/ContactInfo');
     
     const reason = extractStringValue('/Reason');
     const location = extractStringValue('/Location');
     const filter = extractStringValue('/Filter');
     const subFilter = extractStringValue('/SubFilter');
 
+    // Calculate signature coverage
+    let coveragePercentage = 100;
+    if (byteRange) {
+      const signedLength = byteRange[2] + byteRange[3];
+      coveragePercentage = Math.round((signedLength / bytes.length) * 100);
+    }
+
+    // Detect incremental updates after signature
+    const incrementalUpdates = detectIncrementalUpdates(binaryString, dictEnd);
+
+    // Check expiration
     let isExpired = false;
     if (signingTime && signingTime !== 'Unknown Date') {
       try {
-        const dateStr = signingTime.includes(' ') ? signingTime.replace(' ', 'T') : signingTime;
-        const parsedDate = new Date(dateStr);
-        if (!isNaN(parsedDate.getTime())) {
-          const twoYearsAgo = new Date();
-          twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
-          isExpired = parsedDate < twoYearsAgo;
+        const parsedDate = new Date(signingTime);
+        const now = new Date();
+        isExpired = parsedDate > now; // Future dates are suspicious
+        
+        // Also check if older than 5 years (configurable threshold)
+        const fiveYearsAgo = new Date();
+        fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+        if (parsedDate < fiveYearsAgo) {
+          isExpired = true;
         }
       } catch (e) {
         // Ignore parsing errors
       }
     }
+
+    // Collect warnings
+    const warnings: string[] = [];
+    if (incrementalUpdates > 0) {
+      warnings.push(`${incrementalUpdates} modifications detected after signing`);
+    }
+    if (coveragePercentage < 100) {
+      warnings.push(`Only ${coveragePercentage}% of document is signed`);
+    }
+    if (!filter || !subFilter) {
+      warnings.push('Missing signature filter information');
+    }
     
     signatures.push({
       signerName: signerName || 'Unknown Signer',
       signingTime: signingTime || 'Unknown Date',
+      signingTimeRaw,
       reason,
       location,
       filter,
@@ -178,10 +203,60 @@ function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
       byteRange,
       isIntegrityVerified,
       isExpired,
+      contactInfo,
+      coveragePercentage,
+      incrementalUpdates,
+      warnings,
     });
   }
 
   return signatures;
+}
+
+/**
+ * Parse PDF date format: D:YYYYMMDDHHmmSSOHH'mm'
+ * Handles UTC, timezone offsets, and various formats
+ */
+function parsePdfDate(dateStr: string | undefined): string {
+  if (!dateStr) return 'Unknown Date';
+  
+  // Handle D:YYYYMMDDHHmmSSOHH'mm' format
+  const match = dateStr.match(/D:(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?(Z|[+-]\d{2}'?\d{2}'?)?/);
+  if (!match) return dateStr;
+  
+  const [, year, month, day, hour = '00', min = '00', sec = '00', tz] = match;
+  let isoDate = `${year}-${month}-${day}T${hour}:${min}:${sec}`;
+  
+  if (tz === 'Z') {
+    isoDate += 'Z';
+  } else if (tz && /[+-]/.test(tz)) {
+    // Handle timezone like +05'30' or +0530
+    const cleanTz = tz.replace(/'/g, '');
+    const tzHours = cleanTz.slice(0, 3);
+    const tzMins = cleanTz.slice(3);
+    isoDate += `${tzHours}:${tzMins || '00'}`;
+  }
+  
+  try {
+    const date = new Date(isoDate);
+    if (isNaN(date.getTime())) return dateStr;
+    
+    // Format: "2024-01-15 14:30:00 UTC"
+    return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
+  } catch {
+    return dateStr;
+  }
+}
+
+/**
+ * Detect incremental updates after a signature
+ * Returns count of %%EOF markers after the signature position
+ */
+function detectIncrementalUpdates(pdfContent: string, sigPosition: number): number {
+  const afterSig = pdfContent.substring(sigPosition);
+  const eofMatches = afterSig.match(/%%EOF/g);
+  // Subtract 1 because the signature itself has an EOF
+  return eofMatches ? Math.max(0, eofMatches.length - 1) : 0;
 }
 
 function toRoman(num: number, uppercase = false): string {
@@ -957,7 +1032,7 @@ function LiveWatermarkPreview({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-12 bg-white/50 border border-slate-200 rounded-xl aspect-[3/4] w-full">
+      <div className="flex items-center justify-center p-12 bg-white/50 border border-slate-200 rounded-xl aspect-3/4 w-full">
         <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -1963,7 +2038,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                         } finally { setRunning(false); }
                       }
                     }}
-                    className="tv-input !py-1.5 flex-1"
+                    className="tv-input py-1.5! flex-1"
                     autoComplete="current-password"
                   />
                   <ActionBtn
@@ -1978,7 +2053,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                           : errorStatus('Incorrect password. Please try again.'));
                       } finally { setRunning(false); }
                     }}
-                    className="!py-1.5 !px-4 shrink-0"
+                    className="py-1.5! px-4! shrink-0"
                     disabled={running || !pdfPassword}
                   >
                     {running ? (
@@ -2649,8 +2724,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel / Split Live Preview */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
-            <div className="flex-grow flex flex-col justify-center">
+          <div className="rounded-2xl border border-indigo-100 bg-linear-to-br from-indigo-50 to-violet-50 p-6 shadow-xs min-h-87.5 flex flex-col justify-between">
+            <div className="grow flex flex-col justify-center">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans mb-3 select-none">
                 PDF Workspace
               </span>
@@ -2670,7 +2745,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       >
                         -
                       </button>
-                      <span className="text-[10px] font-mono font-bold text-slate-500 min-w-[36px] text-center">
+                      <span className="text-[10px] font-mono font-bold text-slate-500 min-w-9 text-center">
                         {Math.round(zoom * 100)}%
                       </span>
                       <button
@@ -2780,8 +2855,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       </div>
 
                       {/* Text Display Panel */}
-                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-[350px] overflow-y-auto font-mono text-[11px] leading-relaxed relative">
-                        <pre className="text-slate-700 whitespace-pre-wrap break-words font-mono">
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-87.5 overflow-y-auto font-mono text-[11px] leading-relaxed relative">
+                        <pre className="text-slate-700 whitespace-pre-wrap wrap-break-word font-mono">
                           {showFormatted ? formattedOcrText : ocrText}
                         </pre>
                       </div>
@@ -2849,7 +2924,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                                 setIsFormattingAi(false);
                               }
                             }}
-                            className={`px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
+                            className={`px-3.5 py-1.5 bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
                               isFormattingAi ? 'opacity-70 cursor-not-allowed' : ''
                             }`}
                           >
@@ -2907,6 +2982,23 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                             <span className="text-[10px] font-bold text-slate-400 uppercase block">Signing Date</span>
                             <span className="text-slate-700 font-medium text-sm">{sig.signingTime}</span>
                           </div>
+                          {sig.contactInfo && (
+                            <div>
+                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Contact Info</span>
+                              <span className="text-slate-700 font-medium">{sig.contactInfo}</span>
+                            </div>
+                          )}
+                          {sig.coveragePercentage !== undefined && (
+                            <div>
+                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Document Coverage</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-700 font-medium">{sig.coveragePercentage}%</span>
+                                {sig.coveragePercentage < 100 && (
+                                  <span className="text-[9px] text-amber-600 font-bold">⚠️ Partial</span>
+                                )}
+                              </div>
+                            </div>
+                          )}
                           {sig.reason && (
                             <div>
                               <span className="text-[10px] font-bold text-slate-400 uppercase block">Reason</span>
@@ -2962,17 +3054,78 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                               {!sig.isIntegrityVerified 
                                 ? 'The PDF file size does not match the signed byte range. The document content was modified after signing, meaning the signature is invalid.'
                                 : sig.isExpired 
-                                  ? `The signature's byte-range integrity check passed, but the signing time (${sig.signingTime}) is older than 2 years. The digital certificate may have expired.`
+                                  ? `The signature's byte-range integrity check passed, but the signing time is older than 5 years. The digital certificate may have expired.`
                                   : 'Verification successful. The signature covers the entire PDF file and no modifications have occurred since it was applied.'}
                             </p>
                           </div>
                         </div>
+
+                        {/* Warnings Section */}
+                        {sig.warnings && sig.warnings.length > 0 && (
+                          <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-3 space-y-1">
+                            <span className="text-[10px] font-bold text-amber-700 uppercase block mb-1.5">⚠️ Warnings</span>
+                            {sig.warnings.map((warning: string, wIdx: number) => (
+                              <div key={wIdx} className="flex items-start gap-2 text-[11px] text-amber-800">
+                                <span className="shrink-0 mt-0.5">•</span>
+                                <span>{warning}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Export Signature Details Button */}
+                        <button
+                          onClick={() => {
+                            const exportData = {
+                              signatureIndex: sIdx + 1,
+                              fileName: pdfFile?.name,
+                              verificationTime: new Date().toISOString(),
+                              ...sig,
+                            };
+                            const dataStr = JSON.stringify(exportData, null, 2);
+                            const blob = new Blob([dataStr], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `signature-${sIdx + 1}-details.json`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="w-full py-2 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition flex items-center justify-center gap-2"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Export Signature Details (JSON)
+                        </button>
                       </div>
                     ))
                   ) : (
                     <div className="bg-white p-6 border border-slate-200 rounded-xl text-center text-xs text-slate-500">
                       ⚠️ No Digital Signatures Found. Click &quot;Verify Digital Signatures&quot; to check.
                     </div>
+                  )}
+                  {pdfMetadata?.signatures && pdfMetadata.signatures.length > 0 && (
+                    <button
+                      onClick={() => {
+                        const exportData = {
+                          fileName: pdfFile?.name,
+                          verificationTime: new Date().toISOString(),
+                          totalSignatures: pdfMetadata.signatures.length,
+                          signatures: pdfMetadata.signatures,
+                        };
+                        const dataStr = JSON.stringify(exportData, null, 2);
+                        const blob = new Blob([dataStr], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${pdfFile?.name || 'document'}-signatures-report.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm"
+                    >
+                      <Download className="h-4 w-4" />
+                      Export All Signatures Report
+                    </button>
                   )}
                 </div>
               ) : running ? (
@@ -2989,7 +3142,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   {activeTab === 'pdf-page-numbering' && processedBlob && (
                     <div className="text-left space-y-2">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Numbered PDF Preview</p>
-                      <div className="h-[320px] w-full">
+                      <div className="h-80 w-full">
                         <PdfViewer file={new File([processedBlob], pdfFile?.name ?? 'numbered.pdf', { type: 'application/pdf' })} filename={pdfFile?.name ?? 'numbered.pdf'} />
                       </div>
                     </div>
@@ -2999,7 +3152,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   {activeTab === 'pdf-unlocker' && processedBlob && (
                     <div className="text-left space-y-2">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Unlocked PDF Preview</p>
-                      <div className="h-[320px] w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                      <div className="h-80 w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm">
                         <PdfViewer
                           file={new File([processedBlob], pdfFile?.name ?? 'unlocked.pdf', { type: 'application/pdf' })}
                           filename={pdfFile?.name ?? 'unlocked.pdf'}
@@ -3023,7 +3176,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                         <span className="text-base">⬇</span> Download Signed PDF
                       </button>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Signed PDF Preview</p>
-                      <div className="h-[420px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                      <div className="h-105 w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
                         <PdfViewer
                           file={new File([processedBlob], pdfFile?.name ?? 'signed.pdf', { type: 'application/pdf' })}
                           filename={pdfFile?.name ?? 'signed.pdf'}
@@ -3110,7 +3263,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   </div>
                 </div>
               ) : pdfFile ? (
-                <div className="h-[320px] w-full">
+                <div className="h-80 w-full">
                   {/* Do NOT pass live pdfPassword — that causes PdfViewer to reload on every keystroke.
                       Plain uploaded files don't need a password in the viewer.
                       Decrypted files are already stored as plain File objects in pdfFile. */}
