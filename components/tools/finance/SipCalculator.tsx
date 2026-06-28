@@ -4,10 +4,13 @@ import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, HelpCircle, ChevronDown, BookOpen, Calculator, Coins, TrendingUp } from 'lucide-react';
 
-export default function SipCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function SipCalculator({ tool }: ToolRendererProps) {
   const [monthlyInvest, setMonthlyInvest] = useState<number>(10000); // 10k monthly
   const [returnRate, setReturnRate] = useState<number>(12); // 12% returns
   const [tenureYears, setTenureYears] = useState<number>(15); // 15 years
+  const [investType, setInvestType] = useState<'sip' | 'lumpsum'>('sip');
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
@@ -15,11 +18,13 @@ export default function SipCalculator() {
     const qInvest = params.get('invest');
     const qRate = params.get('rate');
     const qTenure = params.get('tenure');
+    const qType = params.get('type');
 
     setTimeout(() => {
       if (qInvest) setMonthlyInvest(Number(qInvest));
       if (qRate) setReturnRate(Number(qRate));
       if (qTenure) setTenureYears(Number(qTenure));
+      if (qType === 'sip' || qType === 'lumpsum') setInvestType(qType);
     }, 0);
   }, []);
 
@@ -29,50 +34,92 @@ export default function SipCalculator() {
     params.set('invest', monthlyInvest.toString());
     params.set('rate', returnRate.toString());
     params.set('tenure', tenureYears.toString());
+    params.set('type', investType);
     const newRelativePathQuery = window.location.pathname + '?' + params.toString();
     window.history.replaceState(null, '', newRelativePathQuery);
-  }, [monthlyInvest, returnRate, tenureYears]);
+  }, [monthlyInvest, returnRate, tenureYears, investType]);
 
-  // Calculate SIP Returns
+  // Dynamic input configuration based on investment type
+  const inputConfig = useMemo(() => {
+    if (investType === 'sip') {
+      return {
+        label: 'Monthly Investment',
+        min: 500,
+        max: 250000,
+        step: 500,
+        placeholder: 'Enter Monthly Investment Amount',
+      };
+    } else {
+      return {
+        label: 'Total Lumpsum Investment',
+        min: 1000,
+        max: 5000000,
+        step: 1000,
+        placeholder: 'Enter One-time Lumpsum Amount',
+      };
+    }
+  }, [investType]);
+
+  // Calculate SIP or Lumpsum Returns
   const sipResults = useMemo(() => {
     const P = monthlyInvest;
-    const r = returnRate / 12 / 100;
-    const n = tenureYears * 12;
+    const r = returnRate / 100;
+    const n = tenureYears;
 
     if (P <= 0 || r < 0 || n <= 0) {
       return { invested: 0, gains: 0, wealth: 0, investedPct: 50, gainsPct: 50, schedule: [] };
     }
 
     let wealth = 0;
-    if (r === 0) {
-      wealth = P * n;
-    } else {
-      wealth = P * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
-    }
-    const invested = P * n;
-    const gains = Math.max(0, wealth - invested);
+    let invested = 0;
+    const schedule: Array<{ year: number; invested: number; gains: number; balance: number }> = [];
 
+    if (investType === 'sip') {
+      const monthlyRate = returnRate / 12 / 100;
+      const totalMonths = tenureYears * 12;
+      
+      if (monthlyRate === 0) {
+        wealth = P * totalMonths;
+      } else {
+        wealth = P * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
+      }
+      invested = P * totalMonths;
+      
+      for (let y = 1; y <= tenureYears; y++) {
+        const months = y * 12;
+        let yrWealth = 0;
+        if (monthlyRate === 0) {
+          yrWealth = P * months;
+        } else {
+          yrWealth = P * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+        }
+        const yrInvested = P * months;
+        schedule.push({
+          year: y,
+          invested: yrInvested,
+          gains: Math.max(0, yrWealth - yrInvested),
+          balance: yrWealth,
+        });
+      }
+    } else {
+      // Lumpsum Formula: M = P * (1 + r)^n
+      wealth = P * Math.pow(1 + r, n);
+      invested = P;
+      
+      for (let y = 1; y <= tenureYears; y++) {
+        const yrWealth = P * Math.pow(1 + r, y);
+        schedule.push({
+          year: y,
+          invested: P,
+          gains: Math.max(0, yrWealth - P),
+          balance: yrWealth,
+        });
+      }
+    }
+
+    const gains = Math.max(0, wealth - invested);
     const investedPct = wealth > 0 ? Math.round((invested / wealth) * 100) : 100;
     const gainsPct = 100 - investedPct;
-
-    // Yearly schedule
-    const schedule: Array<{ year: number; invested: number; gains: number; balance: number }> = [];
-    for (let y = 1; y <= tenureYears; y++) {
-      const months = y * 12;
-      let yrWealth = 0;
-      if (r === 0) {
-        yrWealth = P * months;
-      } else {
-        yrWealth = P * ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
-      }
-      const yrInvested = P * months;
-      schedule.push({
-        year: y,
-        invested: yrInvested,
-        gains: Math.max(0, yrWealth - yrInvested),
-        balance: yrWealth,
-      });
-    }
 
     return {
       wealth: Math.round(wealth),
@@ -82,9 +129,11 @@ export default function SipCalculator() {
       gainsPct,
       schedule,
     };
-  }, [monthlyInvest, returnRate, tenureYears]);
+  }, [monthlyInvest, returnRate, tenureYears, investType]);
 
-  const sipCopy = `SIP Investment Projections\nMonthly Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return Rate: ${returnRate}%\nTenure: ${tenureYears} Years\nTotal Invested: ₹ ${sipResults.invested.toLocaleString('en-IN')}\nEst. Wealth: ₹ ${sipResults.wealth.toLocaleString('en-IN')}\nEst. Gains: ₹ ${sipResults.gains.toLocaleString('en-IN')}`;
+  const sipCopy = investType === 'sip'
+    ? `SIP Investment Projections\nMonthly Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return Rate: ${returnRate}%\nTenure: ${tenureYears} Years\nTotal Invested: ₹ ${sipResults.invested.toLocaleString('en-IN')}\nEst. Wealth: ₹ ${sipResults.wealth.toLocaleString('en-IN')}\nEst. Gains: ₹ ${sipResults.gains.toLocaleString('en-IN')}`
+    : `Lumpsum Investment Projections\nOne-time Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return Rate: ${returnRate}%\nTenure: ${tenureYears} Years\nTotal Invested: ₹ ${sipResults.invested.toLocaleString('en-IN')}\nEst. Wealth: ₹ ${sipResults.wealth.toLocaleString('en-IN')}\nEst. Gains: ₹ ${sipResults.gains.toLocaleString('en-IN')}`;
 
   const formatIndianCurrencyWords = (num: number) => {
     if (num >= 10000000) {
@@ -110,7 +159,7 @@ export default function SipCalculator() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `sip_growth_projection_${monthlyInvest}_${tenureYears}yrs.csv`);
+    link.setAttribute('download', `${investType}_growth_projection_${monthlyInvest}_${tenureYears}yrs.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
@@ -122,22 +171,54 @@ export default function SipCalculator() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* SIP Inputs */}
         <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <Coins className="h-5 w-5 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure SIP Plan</h3>
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <Coins className="h-5 w-5 text-indigo-600" />
+              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Investment</h3>
+            </div>
           </div>
 
-          {/* Monthly Investment */}
+          {/* Investment Type Selector */}
+          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                setInvestType('sip');
+                // Adjust default amount for SIP if it exceeds SIP max
+                if (monthlyInvest > 250000) setMonthlyInvest(25000);
+              }}
+              className={`py-2 px-3 text-center text-xs font-bold rounded-xl transition cursor-pointer select-none ${
+                investType === 'sip' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-650 hover:text-slate-900'
+              }`}
+            >
+              Monthly SIP
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setInvestType('lumpsum');
+                // Adjust default amount for lumpsum if it's too small
+                if (monthlyInvest < 1000) setMonthlyInvest(100000);
+              }}
+              className={`py-2 px-3 text-center text-xs font-bold rounded-xl transition cursor-pointer select-none ${
+                investType === 'lumpsum' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-650 hover:text-slate-900'
+              }`}
+            >
+              Lumpsum One-Time
+            </button>
+          </div>
+
+          {/* Investment Amount */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-semibold text-slate-600">
-              <span className="font-bold text-slate-700">Monthly Investment</span>
+              <span className="font-bold text-slate-700">{inputConfig.label}</span>
               <span className="text-indigo-600 font-bold">{formatIndianCurrencyWords(monthlyInvest)}</span>
             </div>
             <input
               type="range"
-              min="500"
-              max="250000"
-              step="500"
+              min={inputConfig.min}
+              max={inputConfig.max}
+              step={inputConfig.step}
               value={monthlyInvest}
               onChange={(e) => setMonthlyInvest(Number(e.target.value))}
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
@@ -148,7 +229,7 @@ export default function SipCalculator() {
               onChange={(e) => setMonthlyInvest(Number(e.target.value))}
               className="tv-input"
               min="0"
-              placeholder="Enter Monthly Investment Amount"
+              placeholder={inputConfig.placeholder}
             />
           </div>
 
@@ -283,7 +364,7 @@ export default function SipCalculator() {
           <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
             <div className="flex items-center gap-2.5 text-base">
               <BookOpen className="h-5 w-5 text-indigo-600" />
-              <span>How SIP Works: Formulas & Growth Examples</span>
+              <span>How {investType === 'sip' ? 'SIP' : 'Lumpsum'} Works: Formulas & Growth Examples</span>
             </div>
             <span className="transition-transform duration-300 group-open:rotate-180">
               <ChevronDown className="h-5 w-5 text-slate-500" />
@@ -291,69 +372,133 @@ export default function SipCalculator() {
           </summary>
 
           <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed">
-            <div>
-              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
-                <Calculator className="h-4.5 w-4.5 text-indigo-500" />
-                The SIP Compound Interest Formula
-              </h4>
-              <p className="mb-4">
-                A Systematic Investment Plan (SIP) allows you to invest a fixed amount regularly. Since interest is compounded monthly on recurring installments, the maturity value is computed using the future value of an ordinary annuity formula:
-              </p>
-              <div className="bg-slate-50 rounded-xl p-4 flex justify-center items-center my-3 font-mono text-indigo-700 text-base md:text-lg border border-slate-100">
-                M = P x [((1 + i)^n - 1) / i] x (1 + i)
+            {investType === 'sip' ? (
+              <div>
+                <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+                  <Calculator className="h-4.5 w-4.5 text-indigo-500" />
+                  The SIP Compound Interest Formula
+                </h4>
+                <p className="mb-4">
+                  A Systematic Investment Plan (SIP) allows you to invest a fixed amount regularly. Since interest is compounded monthly on recurring installments, the maturity value is computed using the future value of an ordinary annuity formula:
+                </p>
+                <div className="bg-slate-50 rounded-xl p-4 flex justify-center items-center my-3 font-mono text-indigo-700 text-base md:text-lg border border-slate-100">
+                  M = P x [((1 + i)^n - 1) / i] x (1 + i)
+                </div>
+                <p className="mt-2 text-xs text-slate-500">
+                  Where:
+                </p>
+                <ul className="list-disc pl-5 mt-1 text-xs space-y-1 text-slate-500">
+                  <li><strong>M</strong> = Future Maturity Value</li>
+                  <li><strong>P</strong> = Monthly SIP Contribution Amount</li>
+                  <li><strong>i</strong> = Monthly Interest Rate, which is: <code>(Expected Annual Return Rate / 12) / 100</code></li>
+                  <li><strong>n</strong> = Total Number of Installments (Months), which is: <code>Investment Duration in Years x 12</code></li>
+                </ul>
               </div>
-              <p className="mt-2 text-xs text-slate-500">
-                Where:
-              </p>
-              <ul className="list-disc pl-5 mt-1 text-xs space-y-1 text-slate-500">
-                <li><strong>M</strong> = Future Maturity Value</li>
-                <li><strong>P</strong> = Monthly SIP Contribution Amount</li>
-                <li><strong>i</strong> = Monthly Interest Rate, which is: <code>(Expected Annual Return Rate / 12) / 100</code></li>
-                <li><strong>n</strong> = Total Number of Installments (Months), which is: <code>Investment Duration in Years x 12</code></li>
-              </ul>
-            </div>
+            ) : (
+              <div>
+                <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+                  <Calculator className="h-4.5 w-4.5 text-indigo-500" />
+                  The Lumpsum Compound Interest Formula
+                </h4>
+                <p className="mb-4">
+                  A Lumpsum investment represents a one-time principal commitment compounded annually over the selected tenure. The maturity value is computed using the standard compound interest formula:
+                </p>
+                <div className="bg-slate-50 rounded-xl p-4 flex justify-center items-center my-3 font-mono text-indigo-700 text-base md:text-lg border border-slate-100">
+                  M = P x (1 + r)^n
+                </div>
+                <p className="mt-2 text-xs text-slate-500">
+                  Where:
+                </p>
+                <ul className="list-disc pl-5 mt-1 text-xs space-y-1 text-slate-500">
+                  <li><strong>M</strong> = Estimated Future Maturity Value</li>
+                  <li><strong>P</strong> = One-time Principal Lumpsum Investment</li>
+                  <li><strong>r</strong> = Expected Annual Interest/Return Rate (percentage / 100)</li>
+                  <li><strong>n</strong> = Investment Tenure Duration in Years</li>
+                </ul>
+              </div>
+            )}
 
             <hr className="border-slate-100" />
 
-            <div>
-              <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
-                <span className="flex items-center justify-center h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">1</span>
-                Step-by-Step SIP Example
-              </h4>
-              <p className="mb-3">
-                Let&apos;s say you invest <strong>₹10,000 monthly</strong> at an expected annual return of <strong>12%</strong> for a duration of <strong>1 year (12 months)</strong>:
-              </p>
-              
-              <div className="bg-slate-50 rounded-xl p-4 space-y-2.5 font-mono text-xs border border-slate-100">
-                <div>
-                  <span className="text-slate-400"># Input Variables</span>
-                  <br />P = 10,000
-                  <br />Expected Return = 12% p.a.
-                  <br />i = (12 / 12) / 100 = 0.01 per month
-                  <br />n = 1 x 12 = 12 months
+            {investType === 'sip' ? (
+              <div>
+                <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
+                  <span className="flex items-center justify-center h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">1</span>
+                  Step-by-Step SIP Example
+                </h4>
+                <p className="mb-3">
+                  Let&apos;s say you invest <strong>₹10,000 monthly</strong> at an expected annual return of <strong>12%</strong> for a duration of <strong>1 year (12 months)</strong>:
+                </p>
+                
+                <div className="bg-slate-50 rounded-xl p-4 space-y-2.5 font-mono text-xs border border-slate-100">
+                  <div>
+                    <span className="text-slate-400"># Input Variables</span>
+                    <br />P = 10,000
+                    <br />Expected Return = 12% p.a.
+                    <br />i = (12 / 12) / 100 = 0.01 per month
+                    <br />n = 1 x 12 = 12 months
+                  </div>
+                  <div>
+                    <span className="text-slate-400"># Compound Formula</span>
+                    <br />M = 10,000 x [((1 + 0.01)^12 - 1) / 0.01] x (1 + 0.01)
+                    <br />M = 10,000 x [((1.01)^12 - 1) / 0.01] x 1.01
+                  </div>
+                  <div>
+                    <span className="text-slate-400"># Compounding Factor (1.01)^12</span>
+                    <br />(1.01)^12 ≈ 1.126825
+                  </div>
+                  <div>
+                    <span className="text-slate-400"># Final Maturity Calculation</span>
+                    <br />M = 10,000 x [(1.126825 - 1) / 0.01] x 1.01
+                    <br />M = 10,000 x [0.126825 / 0.01] x 1.01
+                    <br />M = 10,000 x 12.6825 x 1.01
+                    <br />M ≈ ₹1,28,093
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-400"># Compound Formula</span>
-                  <br />M = 10,000 x [((1 + 0.01)^12 - 1) / 0.01] x (1 + 0.01)
-                  <br />M = 10,000 x [((1.01)^12 - 1) / 0.01] x 1.01
-                </div>
-                <div>
-                  <span className="text-slate-400"># Compounding Factor (1.01)^12</span>
-                  <br />(1.01)^12 ≈ 1.126825
-                </div>
-                <div>
-                  <span className="text-slate-400"># Final Maturity Calculation</span>
-                  <br />M = 10,000 x [(1.126825 - 1) / 0.01] x 1.01
-                  <br />M = 10,000 x [0.126825 / 0.01] x 1.01
-                  <br />M = 10,000 x 12.6825 x 1.01
-                  <br />M ≈ ₹1,28,093
-                </div>
+                
+                <p className="mt-3">
+                  After 12 months, your total out-of-pocket investment is <strong>₹1,20,000</strong>. The final maturity value is approximately <strong>₹1,28,093</strong>, netting you an estimated capital gain of <strong>₹8,093</strong>.
+                </p>
               </div>
-              
-              <p className="mt-3">
-                After 12 months, your total out-of-pocket investment is <strong>₹1,20,000</strong>. The final maturity value is approximately <strong>₹1,28,093</strong>, netting you an estimated capital gain of <strong>₹8,093</strong>.
-              </p>
-            </div>
+            ) : (
+              <div>
+                <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
+                  <span className="flex items-center justify-center h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">1</span>
+                  Step-by-Step Lumpsum Example
+                </h4>
+                <p className="mb-3">
+                  Let&apos;s say you invest a one-time lumpsum of <strong>₹1,00,000</strong> at an expected annual return rate of <strong>12%</strong> for a duration of <strong>5 years</strong>:
+                </p>
+                
+                <div className="bg-slate-50 rounded-xl p-4 space-y-2.5 font-mono text-xs border border-slate-100">
+                  <div>
+                    <span className="text-slate-400"># Input Variables</span>
+                    <br />P = 1,00,000
+                    <br />Expected Return = 12% p.a.
+                    <br />r = 12 / 100 = 0.12
+                    <br />n = 5 years
+                  </div>
+                  <div>
+                    <span className="text-slate-400"># Compound Formula</span>
+                    <br />M = 1,00,000 x (1 + 0.12)^5
+                    <br />M = 1,00,000 x (1.12)^5
+                  </div>
+                  <div>
+                    <span className="text-slate-400"># Compounding Factor (1.12)^5</span>
+                    <br />(1.12)^5 ≈ 1.762341
+                  </div>
+                  <div>
+                    <span className="text-slate-400"># Final Maturity Calculation</span>
+                    <br />M = 1,00,000 x 1.762341
+                    <br />M ≈ ₹1,76,234
+                  </div>
+                </div>
+                
+                <p className="mt-3">
+                  Your one-time investment of <strong>₹1,00,000</strong> grows to approximately <strong>₹1,76,234</strong> after 5 years, yielding an estimated capital gain of <strong>₹76,234</strong>.
+                </p>
+              </div>
+            )}
 
             <hr className="border-slate-100" />
 
@@ -361,22 +506,41 @@ export default function SipCalculator() {
               <h4 className="font-bold text-slate-800 text-sm">Frequently Asked Questions (FAQ)</h4>
               
               <div className="space-y-3">
+                {investType === 'sip' ? (
+                  <>
+                    <div>
+                      <h5 className="font-semibold text-slate-700 text-xs">Are SIP returns guaranteed?</h5>
+                      <p className="text-xs text-slate-500 mt-1">
+                        No, SIP returns are linked to financial asset market performance. The returns percentage you select is a projection based on historical averages.
+                      </p>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-slate-700 text-xs">What is rupee cost averaging?</h5>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Rupee cost averaging means you buy more fund units when prices are low and fewer units when prices are high, smoothing out the average purchase cost over time.
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <h5 className="font-semibold text-slate-700 text-xs">Is a lumpsum investment better than an SIP?</h5>
+                      <p className="text-xs text-slate-500 mt-1">
+                        A lumpsum investment benefits more from compounding when markets grow steadily over long horizons. However, SIPs are lower-risk because they don&apos;t require timing the market.
+                      </p>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-slate-700 text-xs">How does compounding frequency impact a lumpsum?</h5>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Compounding frequency dictates how often interest is calculated and added to the principal. Annual compounding is standard for equity mutual funds, while banks compound fixed deposits (FD) quarterly.
+                      </p>
+                    </div>
+                  </>
+                )}
                 <div>
-                  <h5 className="font-semibold text-slate-700 text-xs">Are SIP returns guaranteed?</h5>
+                  <h5 className="font-semibold text-slate-700 text-xs">Can I increase or decrease my investment amount?</h5>
                   <p className="text-xs text-slate-500 mt-1">
-                    No, SIP returns are linked to the performance of the underlying mutual fund or financial asset. The returns percentage you select in this calculator is an estimated projection based on historical averages (e.g., equity mutual funds typically average 12-15% p.a. over long terms, but can fluctuate year-over-year).
-                  </p>
-                </div>
-                <div>
-                  <h5 className="font-semibold text-slate-700 text-xs">What is rupee cost averaging?</h5>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Rupee cost averaging is a key benefit of SIPs. Since you invest a fixed amount regularly, you automatically buy more units of a mutual fund when prices are low and fewer units when prices are high. Over time, this smooths out the purchase price and reduces market-timing risks.
-                  </p>
-                </div>
-                <div>
-                  <h5 className="font-semibold text-slate-700 text-xs">Can I increase or decrease my SIP amount?</h5>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Yes, most investment platforms allow you to pause, stop, or step-up (increase) your monthly SIP contributions according to your financial situation. A step-up SIP (e.g., increasing contributions by 10% every year) drastically boosts your final retirement corpus.
+                    Yes, you can adjust future contribution sizes or add lumpsum top-ups to your mutual fund holdings at any time according to your investment plan.
                   </p>
                 </div>
               </div>

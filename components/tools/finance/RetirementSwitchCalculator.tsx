@@ -5,7 +5,9 @@ import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
 type SwitchTab = 'retirement-fire' | 'notice-buyout' | 'esop-matrix';
 
-export default function RetirementSwitchCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<SwitchTab>('retirement-fire');
 
   // Tab 1: Retirement & FIRE State

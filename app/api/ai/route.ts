@@ -1,70 +1,24 @@
 import { NextResponse } from 'next/server';
 
+/**
+ * DEPRECATED: This endpoint is deprecated and no longer used.
+ * All AI requests now use the new AI orchestrator at /api/ai/process
+ * which supports multiple providers (Gemini, Groq) with automatic fallback and caching.
+ * 
+ * This route is kept for backwards compatibility but will return an error
+ * directing users to the new endpoint.
+ */
 export async function POST(request: Request) {
-  try {
-    // SECURITY: Strictly destructure ONLY the expected fields.
-    // Any model, temperature, or key options supplied by client are ignored here.
-    // This prevents API token misuse and cost abuse on our server-side key.
-    const { systemPrompt, userPrompt, tone } = await request.json();
-
-    // The server-side environment variable is secure and never exposed to the client
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: 'OpenAI API key not configured on the server.' },
-        { status: 501 }
-      );
-    }
-
-    if (!systemPrompt || !userPrompt) {
-      return NextResponse.json(
-        { error: 'Missing systemPrompt or userPrompt parameters.' },
-        { status: 400 }
-      );
-    }
-
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt + (tone ? `\n\nDesired output tone: ${tone}` : '') },
-    ];
-
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages,
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return NextResponse.json(
-          { error: 'We are experiencing high traffic right now. Please try again after some time.' },
-          { status: 429 }
-        );
+  return NextResponse.json(
+    { 
+      error: 'This endpoint is deprecated. Please use /api/ai/process instead.',
+      message: 'AI services have been migrated to a new orchestrator. See docs/AI_SETUP_GUIDE.md for setup instructions.',
+      migration: {
+        oldEndpoint: '/api/ai',
+        newEndpoint: '/api/ai/process',
+        requiredEnvVars: ['GEMINI_API_KEY or GROQ_API_KEY', 'UPSTASH_REDIS_REST_URL (optional)', 'UPSTASH_REDIS_REST_TOKEN (optional)']
       }
-      const errorData = await response.json().catch(() => ({}));
-      const message = errorData?.error?.message || `OpenAI failed with status ${response.status}`;
-      return NextResponse.json({ error: sanitizeErrorMessage(message) }, { status: response.status });
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || '';
-    return NextResponse.json({ content });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: sanitizeErrorMessage(error?.message || 'Server error during completion.') },
-      { status: 500 }
-    );
-  }
-}
-
-function sanitizeErrorMessage(message: string): string {
-  if (!message) return message;
-  return message.replace(/sk-[a-zA-Z0-9-]{12,}/gi, 'sk-...[masked]');
+    },
+    { status: 410 } // 410 Gone - indicates the resource is no longer available
+  );
 }

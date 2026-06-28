@@ -1,12 +1,26 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
 export default function PercentageCalculator() {
   const [pctType, setPctType] = useState<'of' | 'what' | 'change'>('of');
   const [pctValA, setPctValA] = useState<number>(15);
   const [pctValB, setPctValB] = useState<number>(200);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const valA = params.get('x');
+    const valB = params.get('y');
+    const type = params.get('type') as 'of' | 'what' | 'change' | null;
+
+    if (valA) setPctValA(Number(valA) || 0);
+    if (valB) setPctValB(Number(valB) || 0);
+    if (type && ['of', 'what', 'change'].includes(type)) setPctType(type);
+  }, []);
 
   // Calculate Percentage tasks
   const percentageResult = useMemo(() => {

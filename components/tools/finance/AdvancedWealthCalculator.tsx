@@ -66,7 +66,9 @@ export function calculateXIRR(cashFlows: CashFlowRow[]): number {
   return r * 100;
 }
 
-export default function AdvancedWealthCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<WealthTab>('xirr');
 
   // Tab 1: XIRR Cash Flows State

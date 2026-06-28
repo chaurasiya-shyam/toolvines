@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import Globe3D from '@/components/tools/shared/Globe3D';
 import * as THREE from 'three';
-import { Calendar, Compass, Eye, EyeOff, MapPin, Download, Star } from 'lucide-react';
+import { Calendar, Compass, Eye, EyeOff, MapPin, Download, Star, BookOpen, ChevronDown } from 'lucide-react';
 
 interface StarInfo {
   name: string;
@@ -71,6 +71,27 @@ const CONSTELLATIONS = [
       { name: 'Schedar', ra: 0.68, dec: 56.54 },
       { name: 'Caph', ra: 0.15, dec: 59.15 },
     ]
+  },
+  // Ursa Minor (Little Dipper)
+  {
+    name: 'Ursa Minor',
+    stars: [
+      { name: 'Polaris', ra: 2.53, dec: 89.26 },
+      { name: 'Kochab', ra: 14.84, dec: 74.15 },
+      { name: 'Pherkad', ra: 15.34, dec: 71.83 },
+      { name: 'Yildun', ra: 17.53, dec: 72.18 },
+    ]
+  },
+  // Leo
+  {
+    name: 'Leo',
+    stars: [
+      { name: 'Regulus', ra: 10.14, dec: 11.96 },
+      { name: 'Denebola', ra: 11.82, dec: 14.57 },
+      { name: 'Algieba', ra: 10.33, dec: 19.84 },
+      { name: 'Zosma', ra: 11.23, dec: 20.52 },
+      { name: 'Chertan', ra: 11.23, dec: 15.43 },
+    ]
   }
 ];
 
@@ -83,6 +104,7 @@ const CITIES = [
   { name: 'Sydney, Australia', lat: -33.8688, lon: 151.2093 },
   { name: 'Cairo, Egypt', lat: 30.0444, lon: 31.2357 },
   { name: 'Moscow, Russia', lat: 55.7558, lon: 37.6173 },
+  { name: 'Custom Coordinates...', lat: 28.6139, lon: 77.2090 },
 ];
 
 function CelestialSphereScene({ 
@@ -170,13 +192,21 @@ export default function SkyAtYourBirth() {
   const [birthDate, setBirthDate] = useState<string>('1995-06-15');
   const [birthTime, setBirthTime] = useState<string>('21:00');
   const [selectedCityIdx, setSelectedCityIdx] = useState<number>(3); // Default Delhi
+  const [customLat, setCustomLat] = useState<number>(28.6139);
+  const [customLon, setCustomLon] = useState<number>(77.2090);
   const [showConstellations, setShowConstellations] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const city = CITIES[selectedCityIdx];
+  const city = useMemo(() => {
+    const base = CITIES[selectedCityIdx];
+    if (base.name.includes('Custom')) {
+      return { name: `Custom (${customLat}°N, ${customLon}°E)`, lat: customLat, lon: customLon };
+    }
+    return base;
+  }, [selectedCityIdx, customLat, customLon]);
 
   // Calculate local sidereal time rotation angle
   const siderealRotation = useMemo(() => {
@@ -319,6 +349,34 @@ export default function SkyAtYourBirth() {
                       <option key={idx} value={idx}>{c.name}</option>
                     ))}
                   </select>
+                  {CITIES[selectedCityIdx]?.name.includes('Custom') && (
+                    <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-850/50 animate-in slide-in-from-top-1 duration-150">
+                      <div>
+                        <label className="block text-[10px] font-mono text-slate-500 mb-1 uppercase">Latitude (°N)</label>
+                        <input
+                          type="number"
+                          min="-90"
+                          max="90"
+                          step="0.0001"
+                          value={customLat}
+                          onChange={(e) => setCustomLat(parseFloat(e.target.value) || 0)}
+                          className="w-full bg-slate-950 border border-slate-850 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono text-slate-500 mb-1 uppercase">Longitude (°E)</label>
+                        <input
+                          type="number"
+                          min="-180"
+                          max="180"
+                          step="0.0001"
+                          value={customLon}
+                          onChange={(e) => setCustomLon(parseFloat(e.target.value) || 0)}
+                          className="w-full bg-slate-950 border border-slate-850 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -378,6 +436,128 @@ export default function SkyAtYourBirth() {
               </Globe3D>
             </div>
           </div>
+        </div>
+
+        {/* Educational Explainer Section */}
+        <div className="w-full mt-8 border-t border-slate-900 pt-8 z-10 relative">
+          <details className="group border border-slate-800 rounded-2xl bg-slate-950/40 p-6 shadow-xl transition-all duration-350">
+            <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-350 list-none select-none">
+              <div className="flex items-center gap-2.5 text-base font-mono tracking-wide">
+                <BookOpen className="h-5 w-5 text-cyan-400" />
+                <span>HOW IT WORKS: THE MATH OF CELESTIAL MAPPING</span>
+              </div>
+              <span className="transition-transform duration-300 group-open:rotate-180">
+                <ChevronDown className="h-5 w-5 text-slate-500" />
+              </span>
+            </summary>
+
+            <div className="mt-6 border-t border-slate-900 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 text-sm text-slate-400 leading-relaxed font-sans">
+              
+              {/* Left Column: Explanations */}
+              <div className="lg:col-span-8 space-y-6">
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-sm flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Compass className="h-4.5 w-4.5 text-cyan-400" />
+                    1. The Celestial Coordinate System
+                  </h4>
+                  <p>
+                    Stars are mapped onto an imaginary sphere surrounding the Earth using coordinates analogous to Earth latitude and longitude:
+                  </p>
+                  <ul className="list-disc pl-5 mt-2 space-y-1.5 text-xs text-slate-500 font-mono">
+                    <li><strong className="text-slate-400">Declination (Dec):</strong> Equivalent to latitude, measured in degrees north (+) or south (-) from the celestial equator (-90° to +90°).</li>
+                    <li><strong className="text-slate-400">Right Ascension (RA):</strong> Equivalent to longitude, measured in hours (0h to 24h) east from the Vernal Equinox point.</li>
+                  </ul>
+                </div>
+
+                <hr className="border-slate-900" />
+
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-sm flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Star className="h-4.5 w-4.5 text-cyan-400" />
+                    2. Sidereal Time & Rotational Alignment
+                  </h4>
+                  <p>
+                    Because Earth rotates, stars shift positions hourly. To plot what is overhead, we calculate the <strong className="text-slate-300">Local Sidereal Time (LST)</strong> based on observer longitude and the day of the year:
+                  </p>
+                  <div className="bg-slate-950/70 rounded-xl p-4 my-3 font-mono text-cyan-400 text-xs md:text-sm border border-slate-850 flex justify-center">
+                    LST ≈ 100° + (D × 0.9856°) + (H × 15°) + λ
+                  </div>
+                  <ul className="list-disc pl-5 mt-2 space-y-1 text-xs text-slate-500 font-mono">
+                    <li><strong>D</strong> = Days elapsed since January 1st of the current year (shifts 3.94 min/day)</li>
+                    <li><strong>H</strong> = Hour of observation (shifts 15 degrees per hour)</li>
+                    <li><strong>λ</strong> = Observer Longitude (positive east, negative west)</li>
+                  </ul>
+                </div>
+
+                <hr className="border-slate-900" />
+
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-slate-200 text-sm font-mono uppercase tracking-wider">Frequently Asked Questions</h4>
+                  <div>
+                    <h5 className="font-bold text-slate-350 text-xs font-mono">Is this star chart historically accurate?</h5>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Yes. The Sidereal Time equations and coordinate grids track the true rotation of the stars relative to Earth&apos;s axial position on any day, time, and longitude coordinate.
+                    </p>
+                  </div>
+                  <div>
+                    <h5 className="font-bold text-slate-350 text-xs font-mono">Why does the sky change based on location?</h5>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Your latitude determines how high the Celestial Equator lies on your horizon, while your longitude shifts the active stars in your Local Sidereal Time window.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: High Fidelity SVG Animation */}
+              <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-2xl border border-slate-850 space-y-4">
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                  Live Sidereal Model
+                </span>
+                
+                <div className="relative h-48 w-48 rounded-full border border-slate-800 bg-slate-950 overflow-hidden flex items-center justify-center shadow-2xl">
+                  {/* Grid Lines */}
+                  <svg className="absolute inset-0 w-full h-full text-slate-900/60" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2,2" />
+                    <circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2,2" />
+                    <line x1="50" y1="10" x2="50" y2="90" stroke="currentColor" strokeWidth="0.5" />
+                    <line x1="10" y1="50" x2="90" y2="50" stroke="currentColor" strokeWidth="0.5" />
+                  </svg>
+                  
+                  {/* Rotating Celestial Elements */}
+                  <div className="absolute w-40 h-40 animate-[spin_30s_linear_infinite] flex items-center justify-center">
+                    <svg className="w-full h-full text-cyan-400/80" viewBox="0 0 100 100">
+                      {/* Constellation Lines */}
+                      <polyline points="30,25 45,35 60,30 55,50 35,45 30,25" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1,1" />
+                      <polyline points="65,60 75,75 50,80" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1,1" />
+                      
+                      {/* Stars */}
+                      <circle cx="30" cy="25" r="1.5" fill="#38bdf8" />
+                      <circle cx="45" cy="35" r="1" fill="#fff" />
+                      <circle cx="60" cy="30" r="1.2" fill="#38bdf8" />
+                      <circle cx="55" cy="50" r="1" fill="#fff" />
+                      <circle cx="35" cy="45" r="1.5" fill="#38bdf8" />
+                      <circle cx="65" cy="60" r="1.8" fill="#fff" />
+                      <circle cx="75" cy="75" r="1" fill="#38bdf8" />
+                      <circle cx="50" cy="80" r="1" fill="#fff" />
+                    </svg>
+                  </div>
+                  
+                  {/* Horizon Boundary Ring */}
+                  <div className="absolute inset-0 rounded-full border border-cyan-500/20 pointer-events-none" />
+                </div>
+
+                <div className="text-center">
+                  <span className="text-[10px] font-mono text-cyan-400 font-bold block animate-pulse">
+                    CELESTIAL ROTATION ACTIVE
+                  </span>
+                  <span className="text-[9px] font-mono text-slate-500 mt-1 block">
+                    1 Full Spin = 23h 56m 4s (Sidereal Day)
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </details>
         </div>
 
         {/* Hidden Export Canvas */}

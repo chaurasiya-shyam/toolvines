@@ -5,7 +5,7 @@ import Globe3D from '@/components/tools/shared/Globe3D';
 import { useThree, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { Sun, Compass, Play, Pause, RefreshCw, ZoomIn, Info, Columns } from 'lucide-react';
+import { Sun, Compass, Play, Pause, RefreshCw, ZoomIn, Info, Columns, BookOpen, ChevronDown } from 'lucide-react';
 
 interface PlanetDetail {
   name: string;
@@ -130,16 +130,20 @@ function OrbitPath({ distance, color }: { distance: number; color: string }) {
   );
 }
 
-function OrbitControlsUpdater({ target }: { target: THREE.Vector3 }) {
+function OrbitControlsUpdater({ target, isSun }: { target: THREE.Vector3; isSun: boolean }) {
   const { camera } = useThree();
   
   useEffect(() => {
-    // Lerp the camera position when focusing a planet
-    if (target.length() > 0) {
+    if (isSun) {
+      // Lerp camera back to top-down overview of Sun
+      const overview = new THREE.Vector3(0, 3.5, 6);
+      camera.position.lerp(overview, 0.15);
+    } else {
+      // Focus planet close-up
       const offset = new THREE.Vector3(target.x, target.y + 0.3, target.z + 0.6);
-      camera.position.lerp(offset, 0.1);
+      camera.position.lerp(offset, 0.15);
     }
-  }, [target, camera]);
+  }, [target, isSun, camera]);
 
   return null;
 }
@@ -308,7 +312,7 @@ export default function SolarSystemExplorer() {
 
             <div className="flex-1 w-full h-full min-h-[400px]">
               <Globe3D cameraPosition={[0, 3.5, 6]}>
-                <OrbitControlsUpdater target={focusedPosition} />
+                <OrbitControlsUpdater target={focusedPosition} isSun={focusedPlanetIdx === null} />
                 
                 {/* Sun */}
                 <mesh position={[0, 0, 0]}>
@@ -364,6 +368,99 @@ export default function SolarSystemExplorer() {
             <p className="text-slate-400 text-sm leading-relaxed mt-2">{activePlanet.desc}</p>
           </div>
         )}
+
+        {/* Educational Explainer Section */}
+        <div className="w-full mt-8 border-t border-slate-900 pt-8 z-10 relative">
+          <details className="group border border-slate-800 rounded-2xl bg-slate-950/40 p-6 shadow-xl transition-all duration-350">
+            <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-350 list-none select-none">
+              <div className="flex items-center gap-2.5 text-base font-mono tracking-wide">
+                <BookOpen className="h-5 w-5 text-amber-500" />
+                <span>HOW IT WORKS: ORBITAL PHYSICS & KEPLER&apos;S LAWS</span>
+              </div>
+              <span className="transition-transform duration-300 group-open:rotate-180">
+                <ChevronDown className="h-5 w-5 text-slate-500" />
+              </span>
+            </summary>
+
+            <div className="mt-6 border-t border-slate-900 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 text-sm text-slate-400 leading-relaxed font-sans">
+              
+              {/* Left Column: Physics Text */}
+              <div className="lg:col-span-8 space-y-6">
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-sm flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Sun className="h-4.5 w-4.5 text-amber-500" />
+                    1. Kepler&apos;s Third Law (The Harmonic Law)
+                  </h4>
+                  <p>
+                    Planets do not orbit the Sun at the same speed. Johannes Kepler discovered that the square of a planet&apos;s orbital period ($T$) is directly proportional to the cube of the semi-major axis ($a$) of its orbit:
+                  </p>
+                  <div className="bg-slate-950/70 rounded-xl p-4 my-3 font-mono text-amber-400 text-xs md:text-sm border border-slate-850 flex justify-center">
+                    T² ∝ a³ &nbsp;⇒&nbsp; T = a^{3/2}
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    As a planet&apos;s distance from the Sun increases, its orbital speed drops exponentially. For instance, Mercury cruises at ~47 km/s, while distant Neptune travels at a leisurely ~5.4 km/s.
+                  </p>
+                </div>
+
+                <hr className="border-slate-900" />
+
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-sm flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Columns className="h-4.5 w-4.5 text-amber-500" />
+                    2. Scale Compression: Standard vs Logarithmic
+                  </h4>
+                  <p>
+                    The solar system is mostly empty space. If drawn to actual scale, the outer planets would be kilometers away, rendering the inner rocky planets completely invisible. 
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    To make exploration possible, this simulator supports a <strong className="text-slate-350">Logarithmic Scale mode</strong>, compressing distance ratios into a normalized model where all planets can be focused and examined together.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column: Kepler Race Track CSS Animation */}
+              <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-2xl border border-slate-850 space-y-4">
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                  Proportional Speed Race
+                </span>
+                
+                {/* Visual Racetrack */}
+                <div className="relative h-44 w-44 rounded-full border border-slate-800 bg-slate-950 flex items-center justify-center overflow-hidden">
+                  
+                  {/* The Sun */}
+                  <div className="h-5 w-5 rounded-full bg-amber-500 shadow-[0_0_12px_#f59e0b] relative z-10" />
+                  
+                  {/* Orbit Track 1: Mercury */}
+                  <div className="absolute h-14 w-14 rounded-full border border-slate-900 flex items-center justify-center animate-[spin_2s_linear_infinite]">
+                    <div className="absolute top-0 h-1.5 w-1.5 rounded-full bg-slate-400" />
+                  </div>
+                  
+                  {/* Orbit Track 2: Venus */}
+                  <div className="absolute h-22 w-22 rounded-full border border-slate-900 flex items-center justify-center animate-[spin_5.1s_linear_infinite]">
+                    <div className="absolute top-0 h-2 w-2 rounded-full bg-amber-600" />
+                  </div>
+
+                  {/* Orbit Track 3: Earth */}
+                  <div className="absolute h-30 w-30 rounded-full border border-slate-900 flex items-center justify-center animate-[spin_8.3s_linear_infinite]">
+                    <div className="absolute top-0 h-2 w-2 rounded-full bg-blue-500" />
+                  </div>
+
+                  {/* Orbit Track 4: Mars */}
+                  <div className="absolute h-38 w-38 rounded-full border border-slate-900 flex items-center justify-center animate-[spin_15.6s_linear_infinite]">
+                    <div className="absolute top-0 h-2 w-2 rounded-full bg-red-500" />
+                  </div>
+                </div>
+
+                <div className="text-center font-mono text-[9px] text-slate-500 space-y-1">
+                  <div className="text-amber-400 font-bold text-[10px] animate-pulse">PROPORTIONAL RELATIVE SPEEDS</div>
+                  <div>Mercury: 88d &nbsp;•&nbsp; Venus: 224d</div>
+                  <div>Earth: 365d &nbsp;•&nbsp; Mars: 687d</div>
+                </div>
+              </div>
+
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   );

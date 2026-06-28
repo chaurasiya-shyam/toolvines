@@ -35,9 +35,11 @@ const INFLATION_COUNTRIES = [
   { name: 'Saudi Arabia', code: 'SA' }
 ];
 
-export default function InterestInflationCalculators() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function InterestInflationCalculators({ tool }: ToolRendererProps) {
   const [toolState, updateToolState] = useToolState('finance-calculators', {
-    tab: 'cagr' as TabType,
+    tab: (tool?.id === 'inflation-calculator' ? 'inflation' : tool?.id === 'compound-interest-calculator' ? 'compound' : 'cagr') as TabType,
     cagrInitial: 100000,
     cagrFinal: 250000,
     cagrYears: 5,
@@ -52,6 +54,15 @@ export default function InterestInflationCalculators() {
     compInterval: 4,
     compMonthlyAdd: 2000,
   });
+
+  useEffect(() => {
+    if (tool?.id) {
+      const targetTab = tool.id === 'inflation-calculator' ? 'inflation' : tool.id === 'compound-interest-calculator' ? 'compound' : 'cagr';
+      if (toolState.tab !== targetTab) {
+        updateToolState({ tab: targetTab });
+      }
+    }
+  }, [tool?.id]);
 
   const {
     tab: activeTab,

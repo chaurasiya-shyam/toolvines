@@ -63,6 +63,8 @@ Behavior:
 
 ## Required Environment Variables
 
+### Core Application
+
 Production application:
 
 - NEXT_PUBLIC_APP_URL=https://toolvines.com
@@ -73,7 +75,21 @@ Preview application for stable dev domain:
 - NEXT_PUBLIC_APP_URL=https://dev.toolvines.com
 - APP_URL=https://dev.toolvines.com
 
-Optional preview behavior without a stable dev domain:
+### AI Services (Required for AI Tools)
+
+For AI-powered tools to work, you need at least one of:
+
+- GEMINI_API_KEY=your_gemini_api_key
+- GROQ_API_KEY=your_groq_api_key
+
+See [AI Setup Guide](./docs/AI_SETUP_GUIDE.md) for detailed instructions.
+
+### Redis Cache (Optional but Recommended)
+
+- UPSTASH_REDIS_REST_URL=your_redis_url
+- UPSTASH_REDIS_REST_TOKEN=your_redis_token
+
+### Optional Services
 
 - Leave NEXT_PUBLIC_APP_URL and APP_URL unset for Preview so the app falls back to Vercel branch/deployment URLs.
 

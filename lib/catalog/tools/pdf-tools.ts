@@ -356,7 +356,6 @@ export const pdfTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    beta: true,
     keywords: [
       'verify pdf signature',
       'pdf signature verifier',
@@ -400,7 +399,6 @@ export const pdfTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    beta: true,
     keywords: [
       'word to pdf',
       'docx to pdf',
@@ -408,13 +406,18 @@ export const pdfTools: Tool[] = [
       'convert docx to pdf client side',
       'convert word to pdf without email',
       'convert docx to pdf no upload limit',
+      'selectable text pdf converter',
+      'searchable pdf generator',
+      'mammoth docx to pdf converter',
+      'jspdf word converter client side',
+      'browser based word to pdf'
     ],
   },
   {
     id: 'pdf-to-word',
     name: 'PDF to Word',
-    description: 'Extract readable paragraphs from PDF and package into RTF format.',
-    fullDescription: 'PDF to Word extracts text layouts client-side and exports them in Rich Text Format (RTF) compatible with Microsoft Word and other word processors.',
+    description: 'Convert PDF documents to editable Word .docx files in your browser.',
+    fullDescription: 'PDF to Word extracts text layouts client-side and exports them as real Open XML .docx files compatible with Microsoft Word and Google Docs. Preserves headings, bold, italic, and page structure.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -422,7 +425,6 @@ export const pdfTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    beta: true,
     keywords: [
       'pdf to word',
       'pdf to docx',
@@ -430,8 +432,12 @@ export const pdfTools: Tool[] = [
       'convert pdf to docx browser',
       'pdf text to docx converter',
       'convert pdf to editable word document',
-      'pdf to rtf',
-      'pdf to rich text format',
+      'pdf to word no upload',
+      'convert pdf to word without watermark',
+      'native docx word exporter',
+      'client side pdf text extractor',
+      'ai pdf to word formatter',
+      'pdf to editable docx'
     ],
   },
 ];

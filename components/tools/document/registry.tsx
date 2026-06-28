@@ -8,10 +8,12 @@ const TextUtilitiesEngine = dynamic(() => import('@/components/tools/document/Te
 const RegexTester = dynamic(() => import('@/components/tools/document/RegexTester'));
 const BiodataMaker = dynamic(() => import('@/components/tools/document/BiodataMaker'));
 const ResumeBuilder = dynamic(() => import('@/components/tools/document/ResumeBuilder'));
+const WordDocumentViewer = dynamic(() => import('@/components/tools/document/WordDocumentViewer'));
 
 export const documentToolRenderers: ToolRendererMap = {
   'biodata-maker': () => <BiodataMaker />,
   'resume-builder': () => <ResumeBuilder />,
+  'word-document-viewer': (props) => <WordDocumentViewer {...props} />,
   'doc-text-cleaner': () => <TextCleaner />,
   'word-counter-pro': () => <WordCounter />,
   'case-converter': () => <CaseConverter />,

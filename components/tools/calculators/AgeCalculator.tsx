@@ -108,7 +108,9 @@ const WEEKDAY_RHYMES: Record<string, string> = {
   'Sunday': 'Blithe and bonny, good and gay — happy, bright, and cheerful.'
 };
 
-export default function AgeCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function AgeCalculator({ tool }: ToolRendererProps) {
   const todayStr = useMemo(() => {
     const d = new Date();
     const y = d.getFullYear();

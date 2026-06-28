@@ -14,6 +14,7 @@ export const calculatorTools: Tool[] = [
     rating: 4.9,
     reviews: 990,
     featured: true,
+    available: true,
     keywords: ['age calculator', 'dob calculator', 'date difference'],
   },
   {
@@ -28,6 +29,7 @@ export const calculatorTools: Tool[] = [
     icon: '⚖️',
     rating: 4.7,
     reviews: 344,
+    available: true,
     keywords: ['bmi calculator', 'health calculator', 'body mass index'],
   },
   {
@@ -41,6 +43,7 @@ export const calculatorTools: Tool[] = [
     icon: '🔥',
     rating: 4.8,
     reviews: 145,
+    available: true,
     keywords: ['calorie calculator', 'tdee calculator', 'daily calorie intake', 'weight loss calories'],
   },
   {
@@ -54,6 +57,7 @@ export const calculatorTools: Tool[] = [
     icon: '💓',
     rating: 4.7,
     reviews: 98,
+    available: true,
     keywords: ['bmr calculator', 'basal metabolic rate', 'calories burned at rest', 'resting metabolism'],
   },
   {
@@ -67,6 +71,7 @@ export const calculatorTools: Tool[] = [
     icon: '📏',
     rating: 4.6,
     reviews: 112,
+    available: true,
     keywords: ['body fat calculator', 'body fat percentage', 'navy body fat calculator', 'fat mass calculator'],
   },
   {
@@ -80,6 +85,7 @@ export const calculatorTools: Tool[] = [
     icon: '🏃',
     rating: 4.8,
     reviews: 167,
+    available: true,
     keywords: ['ideal weight calculator', 'healthy weight calculator', 'devine formula', 'ideal body weight'],
   },
   {
@@ -93,6 +99,7 @@ export const calculatorTools: Tool[] = [
     icon: '👶',
     rating: 4.9,
     reviews: 210,
+    available: true,
     keywords: ['pregnancy due date', 'due date calculator', 'baby due date', 'gestational age calculator'],
   },
   {
@@ -106,6 +113,7 @@ export const calculatorTools: Tool[] = [
     icon: '📅',
     rating: 4.8,
     reviews: 184,
+    available: true,
     keywords: ['ovulation calculator', 'fertile window calculator', 'ovulation calendar', 'conception dates'],
   },
   {
@@ -119,6 +127,7 @@ export const calculatorTools: Tool[] = [
     icon: '💧',
     rating: 4.7,
     reviews: 130,
+    available: true,
     keywords: ['water intake calculator', 'daily water goal', 'hydration calculator', 'how much water to drink'],
   },
   {
@@ -132,6 +141,7 @@ export const calculatorTools: Tool[] = [
     icon: '🎓',
     rating: 4.9,
     reviews: 312,
+    available: true,
     keywords: ['gpa calculator', 'semester gpa', 'grade point average', 'college gpa calculator'],
   },
   {
@@ -145,6 +155,7 @@ export const calculatorTools: Tool[] = [
     icon: '🏫',
     rating: 4.8,
     reviews: 289,
+    available: true,
     keywords: ['cgpa calculator', 'cumulative gpa', 'cgpa to percentage', 'cbse cgpa converter'],
   },
   {
@@ -158,6 +169,7 @@ export const calculatorTools: Tool[] = [
     icon: '✖️',
     rating: 4.7,
     reviews: 215,
+    available: true,
     keywords: ['percentage calculator', 'percent calculator', 'percentage increase', 'fraction to percentage'],
   },
   {
@@ -171,6 +183,7 @@ export const calculatorTools: Tool[] = [
     icon: '📝',
     rating: 4.8,
     reviews: 154,
+    available: true,
     keywords: ['grade calculator', 'final grade calculator', 'exam score needed', 'target grade calculator'],
   },
   {
@@ -184,6 +197,7 @@ export const calculatorTools: Tool[] = [
     icon: '🙋',
     rating: 4.9,
     reviews: 198,
+    available: true,
     keywords: ['attendance calculator', 'classes to attend', 'safe classes to miss', '75 percent attendance'],
   },
   {
@@ -197,6 +211,7 @@ export const calculatorTools: Tool[] = [
     icon: '🎥',
     rating: 4.7,
     reviews: 204,
+    available: true,
     keywords: ['youtube money calculator', 'youtube earnings calculator', 'rpm calculator', 'creator revenue estimator'],
   },
   {
@@ -210,6 +225,7 @@ export const calculatorTools: Tool[] = [
     icon: '⚡',
     rating: 4.6,
     reviews: 87,
+    available: true,
     keywords: ['electricity bill calculator', 'power consumption calculator', 'kwh calculator', 'energy bill estimator'],
   },
   {
@@ -223,6 +239,7 @@ export const calculatorTools: Tool[] = [
     icon: '☀️',
     rating: 4.8,
     reviews: 73,
+    available: true,
     keywords: ['solar roi calculator', 'solar payback period', 'solar panel cost returns', 'solar savings estimator'],
   },
   {
@@ -236,6 +253,7 @@ export const calculatorTools: Tool[] = [
     icon: '🚗',
     rating: 4.8,
     reviews: 142,
+    available: true,
     keywords: ['fuel cost calculator', 'road trip calculator', 'gas cost calculator', 'trip cost split'],
   },
   {
@@ -249,6 +267,7 @@ export const calculatorTools: Tool[] = [
     icon: '🚀',
     rating: 4.9,
     reviews: 65,
+    available: true,
     keywords: ['startup runway calculator', 'burn rate calculator', 'cash runway', 'startup cash flow planning'],
   },
   {
@@ -262,6 +281,7 @@ export const calculatorTools: Tool[] = [
     icon: '📈',
     rating: 4.8,
     reviews: 51,
+    available: true,
     keywords: ['cac ltv calculator', 'ltv cac ratio', 'customer lifetime value', 'customer acquisition cost'],
   },
   {
@@ -275,6 +295,7 @@ export const calculatorTools: Tool[] = [
     icon: '💻',
     rating: 4.7,
     reviews: 43,
+    available: true,
     keywords: ['saas pricing calculator', 'mrr calculator', 'arr calculator', 'saas revenue modeler'],
   },
   {
@@ -288,6 +309,7 @@ export const calculatorTools: Tool[] = [
     icon: '🏢',
     rating: 4.6,
     reviews: 38,
+    available: true,
     keywords: ['business valuation calculator', 'dcf calculator', 'ebitda multiple calculator', 'company value calculator'],
   },
   {
@@ -953,9 +975,9 @@ export const calculatorTools: Tool[] = [
     name: 'YouTube Thumbnail Link Extractor',
     description: 'Extract and download YouTube video thumbnails in high resolution.',
     fullDescription: 'YouTube Thumbnail Link Extractor parses video URLs to output high-resolution thumbnail images for downloading.',
-    categoryId: 'calculators',
-    category: 'Calculators',
-    family: 'calculator',
+    categoryId: 'utilities',
+    category: 'Utilities',
+    family: 'utility',
     icon: '🖼️',
     rating: 4.8,
     reviews: 0,

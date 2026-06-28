@@ -1,17 +1,18 @@
 /**
- * AI Service for client-side OpenAI integration.
+ * AI Service for client-side AI integration.
  * Makes direct requests to OpenAI if a user key is provided,
- * otherwise proxies through our secure server API endpoint.
+ * otherwise proxies through our secure server API endpoint which uses
+ * Gemini (primary) or Groq (fallback) with Redis caching.
  */
 
 export interface OpenAiCompletionParams {
-  apiKey?: string; // Optional client-provided key
+  apiKey?: string; // Optional client-provided OpenAI key (for direct OpenAI requests)
   systemPrompt: string;
   userPrompt: string;
   tone?: string;
   model?: string;
   temperature?: number;
-  tool?: string; // Optional tool identifier
+  tool?: string; // Optional tool identifier (used by server-side orchestrator)
 }
 
 export function sanitizeErrorMessage(message: string): string {
@@ -95,24 +96,44 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
 }
 
 /**
- * Checks if the server has a secure OpenAI API key configured.
+ * Checks if the server has AI providers configured (Gemini or Groq).
  * Makes a quick lightweight check (can be used for UI status indicators).
  */
 export async function checkServerAiStatus(): Promise<boolean> {
   try {
-    const response = await fetch('/api/ai', {
+    const response = await fetch('/api/ai/process', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        systemPrompt: 'status check',
-        userPrompt: 'status check',
+        tool: 'status-check',
+        prompt: 'test',
       }),
     });
-    // A 501 status code indicates the key is NOT configured.
-    // A 200, 400, or other standard responses indicate the route is active and key is present.
-    return response.status !== 501;
+    
+    // If we get back a response, check if it indicates AI is configured
+    if (response.ok) {
+      const data = await response.json();
+      return data.success === true;
+    }
+    
+    // A 501 status code or configuration error indicates AI is not configured
+    if (response.status === 501) {
+      return false;
+    }
+    
+    // Try to parse error message to detect configuration issues
+    try {
+      const errorData = await response.json();
+      const message = errorData?.message || errorData?.error || '';
+      if (message.includes('not configured') || message.includes('configuration error')) {
+        return false;
+      }
+    } catch {}
+    
+    // For other errors, assume the service is configured but having temporary issues
+    return true;
   } catch {
     return false;
   }

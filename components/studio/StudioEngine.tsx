@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { 
   ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCcw, Undo2, Redo2, 
   Download, Sparkles, Layers, Sliders, Type, FileText,
-  User, Check, ChevronRight, HelpCircle, Plus, Minus
+  User, Check, ChevronRight, HelpCircle, Plus, Minus, Trash2
 } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
 import { getStudioConfig, getAdjustedElements } from '@/lib/studio/registry';
@@ -183,13 +183,153 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   };
 
   const handleAddCustomField = (sectionId: string) => {
-    // Custom field addition disabled - no popup prompts
-    console.log('Custom field addition disabled - no popup prompts');
+    const label = window.prompt('Enter label name for new field / नया फील्ड नाम दर्ज करें:');
+    if (!label) return;
+
+    const cleanId = 'custom_' + Date.now();
+    const bindKey = `custom.${cleanId}`;
+
+    const updatedSchema = formSchema.map(sec => {
+      if (sec.id === sectionId) {
+        return {
+          ...sec,
+          fields: [
+            ...sec.fields,
+            { id: cleanId, label, type: 'text' as const, bindKey, placeholder: `Enter ${label}...` }
+          ]
+        };
+      }
+      return sec;
+    });
+    setFormSchema(updatedSchema);
+
+    // Register empty default state
+    setFormData(prev => ({
+      ...prev,
+      [bindKey]: ''
+    }));
+
+    // Inject corresponding canvas elements dynamically to render
+    if (selectedTemplate) {
+      const lastElement = [...elements].reverse().find(el => el.type === 'text' && !el.id.startsWith('custom-'));
+      const startY = lastElement ? lastElement.styles.y + 35 : selectedTemplate.height / 2;
+
+      const newLbl: CanvasElement = {
+        id: `field-lbl-${bindKey}`,
+        type: 'text',
+        name: `Label: ${label}`,
+        visible: true,
+        styles: {
+          x: 50,
+          y: startY,
+          width: 140,
+          height: 25,
+          text: label,
+          fontSize: 12,
+          fontFamily: 'Arial',
+          fill: '#5C1A37',
+          align: 'left',
+          fontWeight: 'bold'
+        }
+      };
+
+      const newVal: CanvasElement = {
+        id: `field-val-${bindKey}`,
+        type: 'text',
+        name: `Value: ${label}`,
+        visible: true,
+        bindKey: bindKey,
+        styles: {
+          x: 200,
+          y: startY,
+          width: 250,
+          height: 25,
+          text: '',
+          fontSize: 12,
+          fontFamily: 'Arial',
+          fill: '#300D1E',
+          align: 'left'
+        }
+      };
+
+      const updated = [...elements, newLbl, newVal];
+      setElements(updated);
+      pushState(updated);
+    }
+    success(`Custom field "${label}" added to form and canvas.`);
   };
 
   const handleAddCustomSection = () => {
-    // Custom section addition disabled - no popup prompts
-    console.log('Custom section addition disabled - no popup prompts');
+    const title = window.prompt('Enter name for the new Section / नया सेक्शन नाम दर्ज करें:');
+    if (!title) return;
+
+    const sectionId = 'sec_' + Date.now();
+    const newSection = {
+      id: sectionId,
+      title,
+      fields: []
+    };
+
+    setFormSchema(prev => [...prev, newSection]);
+    success(`Section "${title}" added successfully. Click "+" next to it to insert custom field rows.`);
+  };
+
+  const handleAddCustomText = () => {
+    if (!selectedTemplate) return;
+    const newElement: CanvasElement = {
+      id: `custom-text-${Date.now()}`,
+      type: 'text',
+      name: 'Custom Text Box',
+      visible: true,
+      styles: {
+        x: selectedTemplate.width / 2 - 100,
+        y: selectedTemplate.height / 2 - 20,
+        width: 200,
+        height: 40,
+        text: 'Custom Text (Double click or edit in sidebar)',
+        fontSize: 14,
+        fontFamily: 'Arial',
+        fill: '#333333',
+        align: 'center',
+        opacity: 1
+      }
+    };
+    const updated = [...elements, newElement];
+    setElements(updated);
+    pushState(updated);
+    success('Added custom text to canvas. Drag or edit text contents in sidebar.');
+  };
+
+  const handleAddCustomLine = () => {
+    if (!selectedTemplate) return;
+    const newElement: CanvasElement = {
+      id: `custom-line-${Date.now()}`,
+      type: 'shape',
+      name: 'Custom Divider Line',
+      visible: true,
+      styles: {
+        x: selectedTemplate.width / 2 - 150,
+        y: selectedTemplate.height / 2,
+        width: 300,
+        height: 3,
+        fill: '#b8336a',
+        stroke: '#b8336a',
+        strokeWidth: 1,
+        shapeType: 'rect'
+      }
+    };
+    const updated = [...elements, newElement];
+    setElements(updated);
+    pushState(updated);
+    success('Added custom divider line to canvas.');
+  };
+
+  const handleDeleteElement = (id: string) => {
+    const updated = elements.filter(el => el.id !== id);
+    setElements(updated);
+    setSelectedIds([]);
+    pushState(updated);
+    success('Element removed from canvas.');
   };
 
   const alignSelectedElements = (alignment: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom') => {
@@ -914,6 +1054,27 @@ Text: "${currentValue}"`;
 
             {activeTab === 'layers' && (
               <div className="space-y-4">
+                {/* Custom element inserters */}
+                <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl space-y-2.5">
+                  <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500">Insert Elements</h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAddCustomText}
+                      className="py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-950/20"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Custom Text
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddCustomLine}
+                      className="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Custom Line
+                    </button>
+                  </div>
+                </div>
+
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
                   Canvas Layers Map
                 </h3>
@@ -1252,6 +1413,15 @@ Text: "${currentValue}"`;
                   {selectedElement.type === 'text' && (
                     <div className="space-y-3 pt-2 border-t border-slate-800">
                       <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Text Content</label>
+                        <textarea
+                          rows={3}
+                          value={selectedElement.styles.text || ''}
+                          onChange={(e) => updateElementStyles(selectedElement.id, { text: e.target.value })}
+                          className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 text-slate-100 px-2 py-1.5 font-sans"
+                        />
+                      </div>
+                      <div>
                         <label className="text-[10px] font-black uppercase text-slate-500">Font Family</label>
                         <select
                           value={selectedElement.styles.fontFamily || 'Arial'}
@@ -1342,6 +1512,18 @@ Text: "${currentValue}"`;
                       </div>
                     </div>
                   )}
+
+                  {/* Delete Element Button */}
+                  <div className="pt-4 border-t border-slate-800 mt-4">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteElement(selectedElement.id)}
+                      className="w-full py-2 bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-900/30 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete Element
+                    </button>
+                  </div>
                 </div>
               )
             )}

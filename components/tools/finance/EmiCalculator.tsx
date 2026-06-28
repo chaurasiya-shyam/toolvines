@@ -46,7 +46,9 @@ function buildSchedule(P: number, r: number, n: number, emi: number): ScheduleRo
   return schedule;
 }
 
-export default function EmiCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function EmiCalculator({ tool }: ToolRendererProps) {
   const [tab, setTab] = useState<CalcTab>('emi');
 
   // EMI Inputs

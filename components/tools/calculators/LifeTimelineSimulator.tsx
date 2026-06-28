@@ -26,7 +26,9 @@ const LIFE_EXPECTANCY_DATA: Record<string, { name: string; male: number; female:
   GLOBAL: { name: 'Global Average', male: 70.8, female: 76.0 },
 };
 
-export default function LifeTimelineSimulator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
   const [isMounted, setIsMounted] = useState(false);
 
   // User input states

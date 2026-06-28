@@ -2,13 +2,16 @@ import { defineToolTests } from '@/test-utils/tool-test-factory';
 import AgeCalculator from './AgeCalculator';
 import { test, expect } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
+import { getToolById } from '@/lib/catalog/helpers';
+
+const tool = getToolById('age-calculator')!;
 
 defineToolTests({
   Component: AgeCalculator,
   toolId: 'age-calculator',
   customTests() {
     test('both date fields use the exact same LocalDateInput pattern', () => {
-      const { container } = render(<AgeCalculator />);
+      const { container } = render(<AgeCalculator tool={tool} />);
       
       const dateInputs = ['dob', 'target-date'];
       dateInputs.forEach(id => {
@@ -23,7 +26,7 @@ defineToolTests({
     });
 
     test('DOB and Target Date inputs sync correctly and trigger age calculation', () => {
-      const { container } = render(<AgeCalculator />);
+      const { container } = render(<AgeCalculator tool={tool} />);
 
       const dobInput = container.querySelector('#dob') as HTMLInputElement;
       const targetDateInput = container.querySelector('#target-date') as HTMLInputElement;

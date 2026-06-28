@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { getCoordinatesForTimezone, CITY_SEARCH_MAP } from './timezone-coordinates';
@@ -240,29 +242,33 @@ interface SearchResult {
 }
 
 export default function WorldClock() {
-  const [now, setNow] = useState<Date | null>(() => {
-    if (typeof window === 'undefined') return null;
-    return new Date();
-  });
-  const [cities, setCities] = useState<CityConfig[]>(() => {
+  const [now, setNow] = useState<Date | null>(null);
+  const [cities, setCities] = useState<CityConfig[]>(DEFAULT_CITIES);
+
+  // Safely load preferences and local timezone on mount
+  useEffect(() => {
+    setNow(new Date());
+
     let baseList = DEFAULT_CITIES;
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('tv_world_clock_cities');
-      if (saved) {
-        try { baseList = JSON.parse(saved); } catch {}
-      }
+    const saved = localStorage.getItem('tv_world_clock_cities');
+    if (saved) {
+      try {
+        baseList = JSON.parse(saved);
+      } catch {}
     }
+
     try {
       const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (localTz) {
         const filtered = baseList.filter((c) => c.tz !== localTz);
         const { flag, region } = getFlagAndRegion(localTz);
         const localCityName = localTz.split('/').pop()?.replace(/_/g, ' ') || 'My Location';
-        return [{ name: `${localCityName} (Local)`, tz: localTz, flag, region }, ...filtered];
+        setCities([{ name: `${localCityName} (Local)`, tz: localTz, flag, region }, ...filtered]);
+        return;
       }
     } catch {}
-    return baseList;
-  });
+    setCities(baseList);
+  }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [use12Hour, setUse12Hour] = useState(true);

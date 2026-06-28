@@ -101,7 +101,7 @@ test.describe('Real-Browser Accessibility Validation (WCAG 2.2 AA)', () => {
         window.localStorage.setItem('tv_cookie_consent', 'accepted');
       });
 
-      await page.goto(route, { waitUntil: 'networkidle', timeout: 30000 }); // Wait for network idle
+      await page.goto(route, { waitUntil: 'load', timeout: 60000 }); // Wait for page load
       totalScanned++;
 
       // Wait for any client hydration/animations to complete

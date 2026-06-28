@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import Link from 'next/link';
@@ -219,6 +221,17 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
     const country = getCountry();
     return getCountrySpecificDefaults(activeTab, country).to;
   });
+
+  // Sync state with tool.id on soft navigation
+  useEffect(() => {
+    if (!tool?.id) return;
+    const cleanId = tool.id.replace('-converter', '');
+    setActiveTab(cleanId as ConversionTab);
+    const country = getCountry();
+    const defaults = getCountrySpecificDefaults(cleanId as ConversionTab, country);
+    setFromUnit(defaults.from);
+    setToUnit(defaults.to);
+  }, [tool?.id]);
 
   const handleTabChange = (tab: ConversionTab) => {
     setActiveTab(tab);

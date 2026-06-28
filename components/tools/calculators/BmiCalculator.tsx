@@ -41,7 +41,9 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export default function BmiCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function BmiCalculator({ tool }: ToolRendererProps) {
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [metricHeightCm, setMetricHeightCm] = useState('');
   const [metricWeightKg, setMetricWeightKg] = useState('');
@@ -303,7 +305,7 @@ export default function BmiCalculator() {
         <div className="relative mt-2 h-5">
           <div
             className="absolute top-0 -translate-x-1/2 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700"
-            style={{ left: markerLeft }}
+            style={{ left: `calc(${markerLeft} * 0.92 + 4%)` }}
           >
             {bmiValue ? bmiValue.toFixed(1) : '--'}
           </div>
