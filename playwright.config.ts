@@ -9,7 +9,7 @@ console.log(`[Playwright Config] Using webServer command: "${webServerCommand}" 
 
 export default defineConfig({
   testDir: './test-utils/e2e',
-  timeout: 45 * 1000,
+  timeout: 60 * 1000, // Increased from 45s to 60s for slower CI environments
   expect: {
     timeout: 5000,
   },

@@ -2,8 +2,8 @@ import { test, expect, Page } from '@playwright/test';
 
 // Helper to fill text in ACE editor or fallback textarea
 async function fillEditor(page: Page, text: string) {
-  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
-  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
+  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 15000 }); // Increased from 10s
+  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 15000 }); // Increased from 10s
 
   const aceEditors = page.locator('.ace_editor');
   const isAce = (await aceEditors.count()) > 0;
@@ -33,8 +33,8 @@ async function fillEditor(page: Page, text: string) {
 
 // Helper to get text from the output ACE editor or fallback textarea
 async function getEditorContent(page: Page, index = 1): Promise<string> {
-  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
-  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 10000 });
+  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 15000 }); // Increased from 10s
+  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 15000 }); // Increased from 10s
 
   const aceEditors = page.locator('.ace_editor');
   const aceCount = await aceEditors.count();

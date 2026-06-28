@@ -1,11 +1,27 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { MapPin, Info, Compass, HelpCircle } from 'lucide-react';
+import { MapPin, Info, Compass, HelpCircle, Navigation, Globe, Loader2, Map as MapIcon } from 'lucide-react';
+
+const CITY_PRESETS = [
+  { name: 'New York, USA', lat: 40.7128, lon: -74.0060 },
+  { name: 'London, UK', lat: 51.5074, lon: -0.1278 },
+  { name: 'Tokyo, Japan', lat: 35.6762, lon: 139.6503 },
+  { name: 'Sydney, Australia', lat: -33.8688, lon: 151.2093 },
+  { name: 'New Delhi, India', lat: 28.6139, lon: 77.2090 },
+  { name: 'Cairo, Egypt', lat: 30.0444, lon: 31.2357 },
+  { name: 'São Paulo, Brazil', lat: -23.5505, lon: -46.6333 },
+  { name: 'Buenos Aires, Argentina', lat: -34.6037, lon: -58.3816 },
+  { name: 'Singapore', lat: 1.3521, lon: 103.8198 },
+  { name: 'Reykjavik, Iceland', lat: 64.1466, lon: -21.9426 },
+];
 
 export default function AntipodeFinder() {
   const [baseLat, setBaseLat] = useState<number>(40.7128); // Default New York
   const [baseLon, setBaseLon] = useState<number>(-74.0060);
+  const [loadingLocation, setLoadingLocation] = useState(false);
+  const [locationName, setLocationName] = useState<string>('New York, USA');
+  const [antipodalLocationName, setAntipodalLocationName] = useState<string>('');
 
   // Leaflet references
   const [leafletLoaded, setLeafletLoaded] = useState(false);
@@ -54,6 +70,89 @@ export default function AntipodeFinder() {
     const lon = baseLon > 0 ? baseLon - 180 : baseLon + 180;
     return { lat, lon };
   }, [baseLat, baseLon]);
+
+  // Fetch location names using reverse geocoding
+  useEffect(() => {
+    // Only run in browser after hydration
+    if (typeof window === 'undefined') return;
+    
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    
+    const fetchLocationNames = async () => {
+      try {
+        // Fetch base location name with timeout
+        const baseResponse = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?lat=${baseLat}&lon=${baseLon}&format=json&zoom=10`,
+          { signal: controller.signal }
+        );
+        if (baseResponse.ok) {
+          const baseData = await baseResponse.json();
+          const baseName = baseData.display_name?.split(',').slice(0, 3).join(',') || 
+                          `${baseLat.toFixed(2)}°, ${baseLon.toFixed(2)}°`;
+          setLocationName(baseName);
+        }
+
+        // Fetch antipodal location name with timeout
+        const antipodeResponse = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?lat=${antipode.lat}&lon=${antipode.lon}&format=json&zoom=10`,
+          { signal: controller.signal }
+        );
+        if (antipodeResponse.ok) {
+          const antipodeData = await antipodeResponse.json();
+          const antiName = antipodeData.display_name?.split(',').slice(0, 3).join(',') || 
+                          `${antipode.lat.toFixed(2)}°, ${antipode.lon.toFixed(2)}°`;
+          setAntipodalLocationName(antiName);
+        }
+      } catch (error: any) {
+        // Silently fail for aborted requests or network errors
+        if (error.name !== 'AbortError') {
+          console.error('Error fetching location names:', error);
+        }
+        // Use coordinates as fallback
+        setLocationName(`${baseLat.toFixed(2)}°, ${baseLon.toFixed(2)}°`);
+        setAntipodalLocationName(`${antipode.lat.toFixed(2)}°, ${antipode.lon.toFixed(2)}°`);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
+
+    const timer = setTimeout(fetchLocationNames, 500);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [baseLat, baseLon, antipode.lat, antipode.lon]);
+
+  // Get user's current location
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser');
+      return;
+    }
+
+    setLoadingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setBaseLat(position.coords.latitude);
+        setBaseLon(position.coords.longitude);
+        setLoadingLocation(false);
+      },
+      (error) => {
+        console.error('Error getting location:', error);
+        alert('Unable to retrieve your location');
+        setLoadingLocation(false);
+      }
+    );
+  };
+
+  // Load preset city
+  const loadPreset = (lat: number, lon: number, name: string) => {
+    setBaseLat(lat);
+    setBaseLon(lon);
+    setLocationName(name);
+  };
 
   // Compute distance through the Earth's core (straight line)
   const coreDistance = useMemo(() => {
@@ -146,48 +245,142 @@ export default function AntipodeFinder() {
 
       <div className="relative z-10 p-6 sm:p-8 space-y-6">
         
+        {/* Header with controls */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
+              <Globe className="w-6 h-6 text-indigo-400" />
+              Antipode Finder
+            </h2>
+            <p className="text-sm text-slate-400 mt-1">Discover the exact opposite point on Earth</p>
+          </div>
+          <button
+            onClick={handleUseMyLocation}
+            disabled={loadingLocation}
+            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loadingLocation ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Getting Location...
+              </>
+            ) : (
+              <>
+                <Navigation className="w-4 h-4" />
+                Use My Location
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* City Presets */}
+        <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <MapIcon className="w-4 h-4 text-slate-400" />
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quick Locations</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CITY_PRESETS.map((city) => (
+              <button
+                key={city.name}
+                onClick={() => loadPreset(city.lat, city.lon, city.name)}
+                className="px-3 py-1.5 bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white rounded-lg text-xs font-medium transition-all"
+              >
+                {city.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Dynamic distance core panel */}
-        <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-          <div>
-            <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block">BASE LOCATION</span>
-            <div className="text-base font-bold text-sky-400 mt-1 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-sky-400" />
-              {baseLat.toFixed(4)}°, {baseLon.toFixed(4)}°
+        <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-xl backdrop-blur-md space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-800">
+              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-2">📍 BASE LOCATION</span>
+              <div className="text-base font-bold text-sky-400 mb-1 flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-sky-400" />
+                {baseLat.toFixed(4)}°, {baseLon.toFixed(4)}°
+              </div>
+              <div className="text-xs text-slate-400 truncate" title={locationName}>
+                {locationName}
+              </div>
+            </div>
+
+            <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-800">
+              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-2">🌀 ANTIPODE POINT (OPPOSITE)</span>
+              <div className="text-base font-bold text-rose-400 mb-1 flex items-center gap-1.5">
+                <Compass className="w-4 h-4 text-rose-400" />
+                {antipode.lat.toFixed(4)}°, {antipode.lon.toFixed(4)}°
+              </div>
+              <div className="text-xs text-slate-400 truncate" title={antipodalLocationName}>
+                {antipodalLocationName || 'Loading...'}
+              </div>
             </div>
           </div>
 
-          <div>
-            <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block">ANTIPODE POINT (OPPOSITE)</span>
-            <div className="text-base font-bold text-rose-400 mt-1 flex items-center gap-1.5">
-              <Compass className="w-4 h-4 text-rose-400" />
-              {antipode.lat.toFixed(4)}°, {antipode.lon.toFixed(4)}°
-            </div>
-          </div>
-
-          <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-850 text-center">
-            <span className="text-[9px] font-mono text-slate-500 uppercase tracking-wide block">THROUGH-CORE DISTANCE</span>
-            <div className="text-lg font-bold font-mono text-emerald-400 mt-0.5">
+          <div className="bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 p-4 rounded-lg border border-emerald-800/50 text-center">
+            <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wide block mb-1">🌍 STRAIGHT-LINE DISTANCE THROUGH EARTH&apos;S CORE</span>
+            <div className="text-2xl font-bold font-mono text-emerald-300">
               {Math.round(coreDistance).toLocaleString()} km
+            </div>
+            <div className="text-xs text-slate-400 mt-1">
+              {(Math.round(coreDistance * 0.621371)).toLocaleString()} miles
             </div>
           </div>
         </div>
 
+        {/* Info Box */}
+        <div className="bg-indigo-950/30 border border-indigo-800/50 rounded-xl p-4 flex gap-3">
+          <Info className="w-5 h-5 text-indigo-400 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-slate-300">
+            <p className="font-semibold text-indigo-300 mb-1">How to use:</p>
+            <p className="text-xs text-slate-400">
+              Click anywhere on Map 1 to select a location. Map 2 will automatically show the exact opposite point on Earth. 
+              Use the presets above for quick access to major cities, or click &ldquo;Use My Location&rdquo; to find your antipode.
+            </p>
+          </div>
+        </div>
+
         {/* Maps Container */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[400px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Map 1 */}
-          <div className="relative bg-slate-950 border border-slate-900 rounded-xl overflow-hidden flex flex-col">
-            <div className="absolute top-3 left-3 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-sky-400 z-50 pointer-events-none">
-              MAP 1: START LOCATION (CLICK TO RE-CENTER)
+          <div className="relative bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col h-[500px]">
+            <div className="absolute top-3 left-3 bg-slate-950/90 border border-sky-600/50 px-3 py-2 rounded-lg text-xs font-semibold text-sky-300 z-[1000] pointer-events-none shadow-lg backdrop-blur-sm">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5" />
+                MAP 1: YOUR LOCATION
+              </div>
+              <div className="text-[10px] text-slate-400 mt-0.5">Click anywhere to change</div>
             </div>
             <div ref={map1ContainerRef} className="flex-1 w-full h-full min-h-0" />
           </div>
 
           {/* Map 2 */}
-          <div className="relative bg-slate-950 border border-slate-900 rounded-xl overflow-hidden flex flex-col">
-            <div className="absolute top-3 left-3 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-rose-400 z-50 pointer-events-none">
-              MAP 2: ANTIPODAL POINT
+          <div className="relative bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col h-[500px]">
+            <div className="absolute top-3 left-3 bg-slate-950/90 border border-rose-600/50 px-3 py-2 rounded-lg text-xs font-semibold text-rose-300 z-[1000] pointer-events-none shadow-lg backdrop-blur-sm">
+              <div className="flex items-center gap-2">
+                <Compass className="w-3.5 h-3.5" />
+                MAP 2: ANTIPODAL POINT
+              </div>
+              <div className="text-[10px] text-slate-400 mt-0.5">Exact opposite on Earth</div>
             </div>
             <div ref={map2ContainerRef} className="flex-1 w-full h-full min-h-0" />
+          </div>
+        </div>
+
+        {/* Fun Facts */}
+        <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <HelpCircle className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-semibold text-cyan-300 mb-2">Did you know?</h3>
+              <ul className="text-xs text-slate-400 space-y-1.5">
+                <li>• Only about 4% of Earth&apos;s land surface has antipodes that both fall on land</li>
+                <li>• Most of the land in the Northern Hemisphere has antipodes in the ocean</li>
+                <li>• The antipode of Spain and Portugal is mostly in New Zealand</li>
+                <li>• If you could drill straight through Earth&apos;s center, you&apos;d need to go about {Math.round(coreDistance)} km!</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
