@@ -8,7 +8,9 @@ import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
 import { trackCalculate, trackToolView } from '@/lib/analytics';
 
-export default function RentVsBuySimulator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
   const { currencySymbol, currencyCode } = useCurrency();
   const [isMounted, setIsMounted] = useState(false);
 

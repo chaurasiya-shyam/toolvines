@@ -548,10 +548,11 @@ export function getAdjustedBiodataElements(
       el.styles.y = 155 + vOffset;
       el.visible = true;
     } else if (
-      el.id.startsWith('sec-header-') ||
+      (el.id.startsWith('sec-header-') ||
       el.id.startsWith('sec-line-') ||
       el.id.startsWith('field-lbl-') ||
-      el.id.startsWith('field-val-')
+      el.id.startsWith('field-val-')) &&
+      !el.id.includes('custom')
     ) {
       el.visible = false;
     }

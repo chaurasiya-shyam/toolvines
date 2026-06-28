@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState, useRef } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useMemo, useState, useRef, useEffect } from 'react';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { useToolAnalytics } from '@/hooks/useToolAnalytics';
@@ -211,8 +213,20 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [errorColumn, setErrorColumn] = useState<number | null>(null);
 
+  // Auto-reformat when indentation or sortKeys changes in formatter mode
+  useEffect(() => {
+    if (mode === 'formatter' && input.trim()) {
+      try {
+        const res = formatJson(input, { indentation, sortKeys });
+        if (res.ok) {
+          setOutput(res.value);
+        }
+      } catch {}
+    }
+  }, [indentation, sortKeys, input, mode]);
+
   const inputEditorRef = useRef<any>(null);
-  const analytics = useToolAnalytics(tool);
+  const analytics = useToolAnalytics(tool!);
 
   // Compute the language mode for the output editor based on mode
   const outputLanguage = useMemo((): string => {
@@ -833,6 +847,39 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           >
             Clear
           </button>
+          {mode === 'formatter' && (
+            <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
+              {/* Indent Dropdown */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 select-none">Indents:</span>
+                <select
+                  value={indentation}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const parsed = val === 'tab' ? 'tab' : Number(val) as 2 | 4;
+                    setIndentation(parsed);
+                  }}
+                  aria-label="Indentation spacing"
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500 cursor-pointer"
+                >
+                  <option value="2">2 Spaces</option>
+                  <option value="4">4 Spaces</option>
+                  <option value="tab">1 Tab</option>
+                </select>
+              </div>
+
+              {/* Sort Keys Checkbox */}
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-slate-600 select-none">
+                <input
+                  type="checkbox"
+                  checked={sortKeys}
+                  onChange={(e) => setSortKeys(e.target.checked)}
+                  className="accent-indigo-650 rounded"
+                />
+                Sort Keys
+              </label>
+            </div>
+          )}
 
           <StickyActionBar>
             <ActionBtn onClick={runPrimaryAction} loading={loading} className="w-full md:w-auto h-9 text-xs">
@@ -896,7 +943,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
               <button
                 type="button"
-                onClick={() => downloadText(output, `${tool.id}-output.txt`)}
+                onClick={() => downloadText(output, `${tool?.id || 'json'}-output.txt`)}
                 className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none"
                 title="Download Output"
               >

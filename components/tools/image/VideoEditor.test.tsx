@@ -41,4 +41,17 @@ vi.stubGlobal('navigator', {
 defineToolTests({
   Component: VideoEditor,
   toolId: 'video-editor',
+  customTests: () => {
+    it('initializes standard workspace timeline state', () => {
+      render(<VideoEditor tool={{ id: 'video-editor', name: 'Video Editor' } as any} />);
+      const textTrackLabel = screen.queryAllByText('Subtitles & Titles');
+      expect(textTrackLabel.length).toBeGreaterThan(0);
+    });
+
+    it('toggles aspect ratio controls', () => {
+      render(<VideoEditor tool={{ id: 'video-editor', name: 'Video Editor' } as any} />);
+      const selectBoxes = screen.queryAllByText('16:9');
+      expect(selectBoxes.length).toBeGreaterThan(0);
+    });
+  }
 });

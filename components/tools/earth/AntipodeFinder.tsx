@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { MapPin, Info, Compass, HelpCircle, Navigation, Globe, Loader2, Map as MapIcon } from 'lucide-react';
+import { MapPin, Info, Compass, HelpCircle, Navigation, Globe, Loader2, Map as MapIcon, BookOpen, ChevronDown } from 'lucide-react';
 
 const CITY_PRESETS = [
   { name: 'New York, USA', lat: 40.7128, lon: -74.0060 },
@@ -368,20 +368,108 @@ export default function AntipodeFinder() {
           </div>
         </div>
 
-        {/* Fun Facts */}
-        <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <HelpCircle className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-semibold text-cyan-300 mb-2">Did you know?</h3>
-              <ul className="text-xs text-slate-400 space-y-1.5">
-                <li>• Only about 4% of Earth&apos;s land surface has antipodes that both fall on land</li>
-                <li>• Most of the land in the Northern Hemisphere has antipodes in the ocean</li>
-                <li>• The antipode of Spain and Portugal is mostly in New Zealand</li>
-                <li>• If you could drill straight through Earth&apos;s center, you&apos;d need to go about {Math.round(coreDistance)} km!</li>
-              </ul>
+        {/* Educational Explainer Section */}
+        <div className="w-full mt-4">
+          <details className="group border border-slate-800 rounded-xl bg-slate-950/40 p-6 shadow-xl transition-all duration-350">
+            <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-300 list-none select-none">
+              <div className="flex items-center gap-2.5 text-sm font-mono tracking-wide">
+                <BookOpen className="h-5 w-5 text-indigo-400" />
+                <span>HOW IT WORKS: THE MATH OF ANTIPODAL MAPPING</span>
+              </div>
+              <span className="transition-transform duration-300 group-open:rotate-180">
+                <ChevronDown className="h-5 w-5 text-slate-500" />
+              </span>
+            </summary>
+
+            <div className="mt-6 border-t border-slate-900 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 text-sm text-slate-400 leading-relaxed font-sans">
+              
+              {/* Left Column: Explanations */}
+              <div className="lg:col-span-8 space-y-5">
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-xs flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Compass className="h-4.5 w-4.5 text-indigo-400" />
+                    1. Computing the Antipode Coordinates
+                  </h4>
+                  <p>
+                    An antipode represents the point on Earth&apos;s surface diametric to your current position. The coordinates are derived as follows:
+                  </p>
+                  <ul className="list-disc pl-5 mt-2 space-y-2 text-xs text-slate-500 font-mono">
+                    <li>
+                      <strong className="text-slate-450">Latitude:</strong> Invert the latitude sign:
+                      <br /><span className="text-indigo-400">φ_antipode = -φ_base</span> (swap Northern & Southern hemispheres).
+                    </li>
+                    <li>
+                      <strong className="text-slate-450">Longitude:</strong> Shift by 180 degrees:
+                      <br /><span className="text-indigo-400">θ_antipode = θ_base + 180°</span> if base is West (-180° to 0°).
+                      <br /><span className="text-indigo-400">θ_antipode = θ_base - 180°</span> if base is East (0° to 180°).
+                    </li>
+                  </ul>
+                </div>
+
+                <hr className="border-slate-900" />
+
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-xs flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Globe className="h-4.5 w-4.5 text-indigo-400" />
+                    2. Straight-line Core Distance
+                  </h4>
+                  <p>
+                    Instead of traversing Earth&apos;s surface (which takes a semi-circumference of ~20,015 km), drilling straight through the core follows a straight chord line. The math maps spherical coordinates to a 3D Cartesian coordinates grid:
+                  </p>
+                  <div className="bg-slate-950/70 rounded-xl p-3 my-2.5 font-mono text-indigo-400 text-xs border border-slate-850 space-y-1">
+                    <div>x = R × cos(φ) × cos(θ)</div>
+                    <div>y = R × cos(φ) × sin(θ)</div>
+                    <div>z = R × sin(φ)</div>
+                    <div className="text-slate-500 mt-1.5 border-t border-slate-900 pt-1">
+                      Distance = √[ (x₁-x₂)² + (y₁-y₂)² + (z₁-z₂)² ]
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500 font-sans">
+                    Where <strong>R</strong> is Earth&apos;s mean radius (~6,371.0 km). For perfect antipodes, the straight-line chord corresponds exactly to the Earth&apos;s diameter (~12,742 km).
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column: High Fidelity Drilling Cross-Section Animation */}
+              <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-xl border border-slate-850 space-y-4">
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                  Earth Drilling Model
+                </span>
+                
+                {/* SVG Earth Drilling Section */}
+                <div className="relative h-44 w-44 rounded-full bg-slate-950 flex items-center justify-center border border-slate-800 shadow-2xl">
+                  <svg className="w-full h-full" viewBox="0 0 100 100">
+                    {/* Mantle Circle */}
+                    <circle cx="50" cy="50" r="45" fill="#3f1e0b" opacity="0.3" stroke="#5c2d12" strokeWidth="0.5" />
+                    {/* Outer Core */}
+                    <circle cx="50" cy="50" r="28" fill="#d97706" opacity="0.45" stroke="#f59e0b" strokeWidth="0.5" />
+                    {/* Inner Core */}
+                    <circle cx="50" cy="50" r="14" fill="#fbbf24" className="animate-pulse" stroke="#fff" strokeWidth="0.25" />
+                    
+                    {/* Drilling Line */}
+                    <line x1="12" y1="18" x2="88" y2="82" stroke="rgba(244, 63, 94, 0.3)" strokeWidth="1" />
+                    {/* Animated Laser Pulse */}
+                    <line x1="12" y1="18" x2="88" y2="82" stroke="#f43f5e" strokeWidth="1.5" strokeDasharray="4, 20" strokeLinecap="round" className="animate-[celestial-spin_6s_linear_infinite]" style={{ transformOrigin: '50% 50%' }} />
+                    
+                    {/* Labels */}
+                    <circle cx="12" cy="18" r="2.5" fill="#38bdf8" />
+                    <circle cx="88" cy="82" r="2.5" fill="#f43f5e" />
+                    
+                    <text x="7" y="14" fill="#38bdf8" fontSize="5" fontWeight="bold" fontFamily="monospace">A</text>
+                    <text x="89" y="89" fill="#f43f5e" fontSize="5" fontWeight="bold" fontFamily="monospace">B</text>
+                  </svg>
+                </div>
+
+                <div className="text-center font-mono text-[9px] text-slate-500 space-y-1">
+                  <div className="text-indigo-400 font-bold text-[10px] animate-pulse">DRILLING PATH TRAVERSED</div>
+                  <div>Crust/Mantle: ~5,780 km chord</div>
+                  <div>Outer Core: ~4,520 km chord</div>
+                  <div>Inner Core: ~2,442 km chord</div>
+                </div>
+              </div>
+
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </div>

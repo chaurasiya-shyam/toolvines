@@ -22,7 +22,9 @@ const inputSchema = z.object({
 
 type FormInputs = z.infer<typeof inputSchema>;
 
-export default function CompoundInterestSimulator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
   const { currencySymbol, currencyCode } = useCurrency();
   const [isMounted, setIsMounted] = useState(false);
   const [mode, setMode] = useState<'sip' | 'lumpsum'>('sip');

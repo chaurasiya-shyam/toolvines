@@ -6,7 +6,9 @@ import { calculateTaxJuly2024 } from './AdvancedSalaryCalculator';
 
 type FreelancerTab = 'presumptive' | 'gst-invoice' | 'tds-tcs';
 
-export default function FreelancerBusinessTaxCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<FreelancerTab>('presumptive');
 
   // Tab 1: Presumptive Taxation State

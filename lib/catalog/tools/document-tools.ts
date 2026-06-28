@@ -575,4 +575,45 @@ export const documentTools: Tool[] = [
       'ats compliant resume format pdf',
     ],
   },
+  {
+    id: 'word-document-viewer',
+    name: 'Open Word / Docs Online',
+    description: 'View Microsoft Word (.docx, .doc) files online directly in your browser. Totally free, secure, and private.',
+    fullDescription: 'Upload and view DOCX and other text documents completely locally. Render headings, styling, paragraphs, and lists instantly without sending any data to the cloud.',
+    categoryId: 'document-tools',
+    category: 'Document Tools',
+    family: 'document',
+    icon: '👁️',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'word document viewer',
+      'view docx online',
+      'docx viewer free',
+      'open word online',
+      'free docs viewer',
+      'read docx file online',
+      'online docx reader',
+      'view word files without office',
+    ],
+    faq: [
+      {
+        question: 'Is my document uploaded to a server?',
+        answer: 'No. The document is opened and rendered completely locally in your browser. Your data never leaves your computer, ensuring absolute privacy.'
+      },
+      {
+        question: 'What file formats are supported?',
+        answer: 'This viewer supports Microsoft Word Document formats (.docx) and standard text formats directly.'
+      },
+      {
+        question: 'Can I edit the Word document here?',
+        answer: 'Currently, this is a secure document reader. You can read, view formatting, copy text, or clean document styling, but editing the source file is not supported.'
+      },
+      {
+        question: 'Is this viewer free to use?',
+        answer: 'Yes, it is 105% free with no registrations, no watermarks, and no usage limits.'
+      }
+    ],
+  },
 ];

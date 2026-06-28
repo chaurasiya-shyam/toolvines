@@ -58,6 +58,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
   const [btnPaddingY, setBtnPaddingY] = useState<number>(12);
   const [btnBorderRadius, setBtnBorderRadius] = useState<number>(8);
   const [btnColor, setBtnColor] = useState<string>('#4f46e5');
+  const [outputTab, setOutputTab] = useState<'css' | 'tailwind'>('css');
 
   // Visual styled outputs & codes
   const generatedStyle = useMemo(() => {
@@ -137,6 +138,41 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         return '';
     }
   }, [activeTab, generatedStyle, flexDir, flexJustify, flexAlign, gridCols, gridRows, gridGap]);
+
+  const tailwindCode = useMemo(() => {
+    switch (activeTab) {
+      case 'css-box-shadow-generator':
+        const r = parseInt(shadowColor.slice(1, 3), 16);
+        const g = parseInt(shadowColor.slice(3, 5), 16);
+        const b = parseInt(shadowColor.slice(5, 7), 16);
+        return `shadow-[${shadowX}px_${shadowY}px_${shadowBlur}px_${shadowSpread}px_rgba(${r},${g},${b},${shadowOpacity})] rounded-[16px]`;
+      case 'css-gradient-generator':
+        return `bg-[${
+          gradType === 'linear'
+            ? `linear-gradient(${gradAngle}deg,${gradColorA},${gradColorB})`
+            : `radial-gradient(circle,${gradColorA},${gradColorB})`
+        }] rounded-[16px]`;
+      case 'glassmorphism-generator':
+        const gr = parseInt(glassColor.slice(1, 3), 16);
+        const gg = parseInt(glassColor.slice(3, 5), 16);
+        const gb = parseInt(glassColor.slice(5, 7), 16);
+        return `bg-[rgba(${gr},${gg},${gb},${glassOpacity})] backdrop-blur-[${glassBlur}px] border border-white/25 rounded-[16px] shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]`;
+      case 'neumorphism-generator':
+        return `bg-[${neuColor}] shadow-[${neuSize}px_${neuSize}px_${neuBlur}px_#bebebe,-${neuSize}px_-${neuSize}px_${neuBlur}px_#ffffff] rounded-[16px]`;
+      case 'flexbox-playground':
+        return `flex flex-${flexDir} justify-${
+          flexJustify === 'center' ? 'center' : flexJustify === 'start' ? 'start' : flexJustify === 'end' ? 'end' : flexJustify === 'between' ? 'between' : 'around'
+        } items-${
+          flexAlign === 'center' ? 'center' : flexAlign === 'start' ? 'start' : flexAlign === 'end' ? 'end' : 'stretch'
+        }`;
+      case 'css-grid-generator':
+        return `grid grid-cols-${gridCols} grid-rows-${gridRows} gap-[${gridGap}px]`;
+      case 'css-button-generator':
+        return `px-[${btnPaddingX}px] py-[${btnPaddingY}px] rounded-[${btnBorderRadius}px] bg-[${btnColor}] text-white font-bold border-none cursor-pointer transition-all hover:brightness-110 hover:-translate-y-0.5`;
+      default:
+        return '';
+    }
+  }, [activeTab, shadowX, shadowY, shadowBlur, shadowSpread, shadowColor, shadowOpacity, gradType, gradAngle, gradColorA, gradColorB, glassBlur, glassOpacity, glassColor, neuColor, neuSize, neuBlur, flexDir, flexJustify, flexAlign, gridCols, gridRows, gridGap, btnPaddingX, btnPaddingY, btnBorderRadius, btnColor]);
 
   return (
     <div className="space-y-6">
@@ -461,21 +497,44 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
             </div>
 
             {/* Generated Code Block */}
-            <div className="mt-4">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
-                Generated CSS Property
-              </span>
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                  {outputTab === 'tailwind' ? 'Tailwind Utility Classes' : 'Generated CSS Property'}
+                </span>
+                
+                <div className="flex gap-1 bg-slate-100 p-0.5 rounded-lg text-[9px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setOutputTab('css')}
+                    className={`px-2 py-0.5 rounded-md transition cursor-pointer ${
+                      outputTab === 'css' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500'
+                    }`}
+                  >
+                    CSS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOutputTab('tailwind')}
+                    className={`px-2 py-0.5 rounded-md transition cursor-pointer ${
+                      outputTab === 'tailwind' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500'
+                    }`}
+                  >
+                    Tailwind
+                  </button>
+                </div>
+              </div>
               <textarea
-                aria-label="Generated CSS code"
+                aria-label="Generated code"
                 readOnly
                 rows={4}
-                value={cssCode}
-                className="tv-textarea mt-2 font-mono text-xs bg-slate-50/50 cursor-default"
+                value={outputTab === 'tailwind' ? tailwindCode : cssCode}
+                className="tv-textarea font-mono text-xs bg-slate-50/50 cursor-default"
               />
             </div>
 
             <div className="mt-4 flex justify-end border-t border-slate-100 pt-3">
-              <CopyBtn value={cssCode} />
+              <CopyBtn value={outputTab === 'tailwind' ? tailwindCode : cssCode} />
             </div>
           </div>
         </div>

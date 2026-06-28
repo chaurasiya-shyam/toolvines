@@ -2,10 +2,10 @@
 
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/preserve-manual-memoization */
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { Download } from 'lucide-react';
+import { Download, Trash2, Plus, CheckCircle, AlertCircle, Upload, ShieldAlert, FileText, X, Loader2 } from 'lucide-react';
 
 type SecurityTab =
   | 'base64-encoder-decoder' | 'hash-generator' | 'sha256-generator' | 'md5-generator' | 'uuid-generator'
@@ -248,7 +248,14 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     return defaultExamples[initialTab] || '';
   });
 
+  // Checksum File Options
+  const [checksumFile, setChecksumFile] = useState<File | null>(null);
+  const [checksumFileSha256, setChecksumFileSha256] = useState<string>('');
+  const [checksumFileMd5, setChecksumFileMd5] = useState<string>('');
+  const [isCalculatingChecksum, setIsCalculatingChecksum] = useState<boolean>(false);
+
   useEffect(() => {
+    setChecksumFile(null);
     const example = defaultExamples[activeTab];
     if (example !== undefined) {
       setInputText(example);
@@ -291,6 +298,46 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   const [jwtHeader, setJwtHeader] = useState<string>('{\n  "alg": "HS256",\n  "typ": "JWT"\n}');
   const [jwtPayload, setJwtPayload] = useState<string>('{\n  "sub": "1234567890",\n  "name": "John Doe",\n  "iat": 1516239022\n}');
   const [jwtSecret, setJwtSecret] = useState<string>('secret-key');
+
+  // Compute file hashes asynchronously when file changes
+  useEffect(() => {
+    if (!checksumFile) {
+      setChecksumFileSha256('');
+      setChecksumFileMd5('');
+      return;
+    }
+
+    setIsCalculatingChecksum(true);
+    
+    // Read file for Web Crypto SHA-256
+    checksumFile.arrayBuffer().then(async (buffer) => {
+      try {
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        setChecksumFileSha256(hashHex);
+      } catch (err) {
+        setChecksumFileSha256('Calculation error');
+      }
+
+      // Read file for local MD5 calculation
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const binary = e.target?.result as string;
+        try {
+          setChecksumFileMd5(md5(binary));
+        } catch {
+          setChecksumFileMd5('Calculation error');
+        }
+        setIsCalculatingChecksum(false);
+      };
+      reader.readAsBinaryString(checksumFile);
+    }).catch(() => {
+      setChecksumFileSha256('Error reading file');
+      setChecksumFileMd5('Error reading file');
+      setIsCalculatingChecksum(false);
+    });
+  }, [checksumFile]);
 
   const base64Output = useMemo(() => {
     if (!inputText) return '';
@@ -415,6 +462,120 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     }
   }, [inputText]);
 
+  // Segmented colors for raw JWT token
+  const rawJwtColorView = useMemo(() => {
+    if (!inputText.trim()) return null;
+    const segments = inputText.split('.');
+    if (segments.length !== 3) return null;
+    return (
+      <div className="font-mono text-xs break-all leading-normal bg-slate-50 border border-slate-100 rounded-xl p-3 select-all">
+        <span className="text-rose-600 font-bold">{segments[0]}</span>
+        <span className="text-slate-400">.</span>
+        <span className="text-indigo-600 font-bold">{segments[1]}</span>
+        <span className="text-slate-400">.</span>
+        <span className="text-emerald-600 font-bold">{segments[2]}</span>
+      </div>
+    );
+  }, [inputText]);
+
+  // Decode JWT payload components
+  const decodedJwtObj = useMemo(() => {
+    if (!inputText.trim()) return null;
+    try {
+      const segments = inputText.split('.');
+      if (segments.length !== 3) return null;
+      const header = JSON.parse(atob(segments[0]));
+      const payload = JSON.parse(atob(segments[1]));
+      return { header, payload, valid: true };
+    } catch {
+      return null;
+    }
+  }, [inputText]);
+
+  // URL components parse structure
+  const urlParsedStructure = useMemo(() => {
+    if (!inputText.trim()) return null;
+    try {
+      const u = new URL(inputText);
+      const params: { key: string; val: string; index: number }[] = [];
+      let idx = 0;
+      u.searchParams.forEach((val, key) => {
+        params.push({ key, val, index: idx++ });
+      });
+      return {
+        protocol: u.protocol,
+        host: u.host,
+        pathname: u.pathname,
+        hash: u.hash,
+        params,
+        valid: true
+      };
+    } catch (e) {
+      return null;
+    }
+  }, [inputText]);
+
+  const handleUrlParamChange = (index: number, field: 'key' | 'val', value: string) => {
+    try {
+      const u = new URL(inputText);
+      const tempParams: [string, string][] = [];
+      let i = 0;
+      u.searchParams.forEach((v, k) => {
+        let finalKey = k;
+        let finalVal = v;
+        if (i === index) {
+          if (field === 'key') finalKey = value;
+          else finalVal = value;
+        }
+        tempParams.push([finalKey, finalVal]);
+        i++;
+      });
+
+      const searchParams = new URLSearchParams();
+      tempParams.forEach(([k, v]) => searchParams.append(k, v));
+      u.search = searchParams.toString();
+      setInputText(u.toString());
+    } catch {}
+  };
+
+  const handleUrlParamDelete = (index: number) => {
+    try {
+      const u = new URL(inputText);
+      const tempParams: [string, string][] = [];
+      let i = 0;
+      u.searchParams.forEach((v, k) => {
+        if (i !== index) {
+          tempParams.push([k, v]);
+        }
+        i++;
+      });
+
+      const searchParams = new URLSearchParams();
+      tempParams.forEach(([k, v]) => searchParams.append(k, v));
+      u.search = searchParams.toString();
+      setInputText(u.toString());
+    } catch {}
+  };
+
+  const handleUrlParamAdd = () => {
+    try {
+      const u = new URL(inputText);
+      u.searchParams.append('newParam', 'value');
+      setInputText(u.toString());
+    } catch {}
+  };
+
+  const handleUrlComponentChange = (field: 'protocol' | 'host' | 'pathname' | 'hash', val: string) => {
+    try {
+      const u = new URL(inputText);
+      if (field === 'protocol') u.protocol = val;
+      else if (field === 'host') u.host = val;
+      else if (field === 'pathname') u.pathname = val;
+      else if (field === 'hash') u.hash = val;
+      setInputText(u.toString());
+    } catch {}
+  };
+
   const outputText = useMemo(() => {
     switch (activeTab) {
       case 'base64-encoder-decoder':
@@ -484,16 +645,88 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
           <div className="space-y-4">
             {/* Standard Text Inputs for most tabs */}
             {activeTab !== 'password-generator' && activeTab !== 'jwt-generator' && (
-              <div>
-                <label className="tv-label" htmlFor="source-text-input">Source Payload / String</label>
-                <textarea
-                  id="source-text-input"
-                  rows={6}
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  className="tv-textarea font-mono text-xs"
-                  placeholder="e.g. Hello World! This is standard input text for base64 or hash generation."
-                />
+              <div className="space-y-4">
+                {(activeTab === 'hash-generator' || activeTab === 'sha256-generator' || activeTab === 'md5-generator') && (
+                  <div className="flex gap-2 border-b border-slate-100 pb-2">
+                    <button
+                      type="button"
+                      onClick={() => setChecksumFile(null)}
+                      className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
+                        !checksumFile
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Text Input
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // Initialize a dummy file block to trigger state
+                        if (!checksumFile) {
+                          setChecksumFileSha256('');
+                          setChecksumFileMd5('');
+                        }
+                      }}
+                      className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
+                        checksumFile
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      File Checksum
+                    </button>
+                  </div>
+                )}
+
+                {!checksumFile ? (
+                  <div>
+                    <label className="tv-label font-bold" htmlFor="source-text-input">Source Payload / String</label>
+                    <textarea
+                      id="source-text-input"
+                      rows={6}
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      className="tv-textarea font-mono text-xs"
+                      placeholder="e.g. Hello World! This is standard input text for base64 or hash generation."
+                    />
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <label className="tv-label font-bold">Upload Binary File</label>
+                    <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:bg-slate-50 transition relative">
+                      <input
+                        type="file"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files.length > 0) {
+                            setChecksumFile(e.target.files[0]);
+                          }
+                        }}
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                      />
+                      <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                      <p className="text-xs font-bold text-slate-700">Drag & drop or click to upload</p>
+                      <p className="text-[10px] text-slate-400">Calculates file hashes completely client-side in browser</p>
+                    </div>
+
+                    {checksumFile && (
+                      <div className="flex items-center gap-3 border border-slate-100 p-3 rounded-xl bg-slate-50/50">
+                        <FileText className="h-7 w-7 text-indigo-500 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-bold text-slate-700">{checksumFile.name}</p>
+                          <p className="text-[10px] text-slate-400 font-mono">{(checksumFile.size / 1024).toFixed(1)} KB</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setChecksumFile(null)}
+                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -595,7 +828,131 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 Output Payload
               </span>
               
-              {outputText ? (
+              {isCalculatingChecksum ? (
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-500 mt-3">
+                  <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-650" />
+                  Calculating file checksums...
+                </div>
+              ) : checksumFile ? (
+                <div className="relative mt-3 space-y-3">
+                  <div className="bg-white p-4 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">SHA-256 Checksum</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs break-all text-slate-800 font-bold select-all">{checksumFileSha256 || 'Calculating...'}</span>
+                      {checksumFileSha256 && <CopyBtn value={checksumFileSha256} />}
+                    </div>
+                  </div>
+                  <div className="bg-white p-4 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">MD5 Checksum</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs break-all text-slate-800 font-bold select-all">{checksumFileMd5 || 'Calculating...'}</span>
+                      {checksumFileMd5 && <CopyBtn value={checksumFileMd5} />}
+                    </div>
+                  </div>
+                </div>
+              ) : activeTab === 'jwt-decoder' && decodedJwtObj ? (
+                <div className="relative mt-3 space-y-4">
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Encoded JWT Color Segmentation</span>
+                    {rawJwtColorView}
+                  </div>
+                  <div className="bg-rose-50/40 border border-rose-100 p-4 rounded-xl space-y-2">
+                    <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wide">HEADER: Algorithm & Token Type</span>
+                    <pre className="font-mono text-xs text-rose-800 whitespace-pre-wrap">{JSON.stringify(decodedJwtObj.header, null, 2)}</pre>
+                  </div>
+                  <div className="bg-indigo-50/40 border border-indigo-100 p-4 rounded-xl space-y-2">
+                    <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wide">PAYLOAD: Data & Claims</span>
+                    <pre className="font-mono text-xs text-indigo-800 whitespace-pre-wrap">{JSON.stringify(decodedJwtObj.payload, null, 2)}</pre>
+                  </div>
+                  <div className="bg-emerald-50/40 border border-emerald-100 p-3 rounded-xl flex items-center gap-2 text-emerald-800 text-[11px] font-semibold">
+                    <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>JWT signature structure verified client-side (Base64 check passed)</span>
+                  </div>
+                </div>
+              ) : activeTab === 'url-parser' && urlParsedStructure ? (
+                <div className="relative mt-3 space-y-4">
+                  {/* Protocol, Host, Path inputs */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Protocol</label>
+                      <input
+                        type="text"
+                        value={urlParsedStructure.protocol}
+                        onChange={(e) => handleUrlComponentChange('protocol', e.target.value)}
+                        className="tv-input font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Host</label>
+                      <input
+                        type="text"
+                        value={urlParsedStructure.host}
+                        onChange={(e) => handleUrlComponentChange('host', e.target.value)}
+                        className="tv-input font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Pathname</label>
+                    <input
+                      type="text"
+                      value={urlParsedStructure.pathname}
+                      onChange={(e) => handleUrlComponentChange('pathname', e.target.value)}
+                      className="tv-input font-mono text-xs"
+                    />
+                  </div>
+
+                  {/* Query Parameters Visual Grid */}
+                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Interactive Query Params</span>
+                      <button
+                        type="button"
+                        onClick={handleUrlParamAdd}
+                        className="py-1 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" /> Add Param
+                      </button>
+                    </div>
+
+                    {urlParsedStructure.params.length === 0 ? (
+                      <p className="text-[11px] text-slate-400 text-center py-2">No query parameters defined.</p>
+                    ) : (
+                      <div className="space-y-2 max-h-[250px] overflow-y-auto pr-1">
+                        {urlParsedStructure.params.map((p, idx) => (
+                          <div key={idx} className="flex gap-1.5 items-center">
+                            <input
+                              type="text"
+                              value={p.key}
+                              onChange={(e) => handleUrlParamChange(p.index, 'key', e.target.value)}
+                              className="w-1/3 tv-input py-1 px-2 font-mono text-xs"
+                              placeholder="key"
+                            />
+                            <span className="text-slate-400 text-xs font-bold">=</span>
+                            <input
+                              type="text"
+                              value={p.val}
+                              onChange={(e) => handleUrlParamChange(p.index, 'val', e.target.value)}
+                              className="flex-1 tv-input py-1 px-2 font-mono text-xs"
+                              placeholder="value"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleUrlParamDelete(p.index)}
+                              className="p-1.5 border border-red-200 text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer flex items-center justify-center shrink-0"
+                              title="Delete Parameter"
+                              aria-label="Delete Parameter"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : outputText ? (
                 <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">

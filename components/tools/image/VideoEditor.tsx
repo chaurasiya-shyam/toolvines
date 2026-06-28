@@ -8,7 +8,8 @@ import {
   RotateCw, RefreshCw, Type, Music, Video, Image as ImageIcon, Sparkles, 
   Download, Mic, VideoOff, Layers, Eye, EyeOff, Lock, Unlock, Plus, X, 
   Save, Sliders, TypeIcon, Film, AlertCircle, Sparkle, Undo2, Redo2,
-  Tv, Monitor, Check, Compass, HelpCircle, Maximize2, Minimize2, Smartphone
+  Tv, Monitor, Check, Compass, HelpCircle, Maximize2, Minimize2, Smartphone,
+  BookOpen, ChevronDown
 } from 'lucide-react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -1231,27 +1232,85 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
   const triggerExport = () => {
     setExportedUrl(null);
-    setExportProgress(10);
-    setStatus({ type: 'info', message: 'Compiling timeline tracks and audio nodes...' });
+    setExportProgress(0);
+    setStatus({ type: 'info', message: 'Initializing canvas capture stream and recording context...' });
 
-    // Mock progress indicators
+    const canvas = previewCanvasRef.current;
+    if (!canvas || typeof window === 'undefined') {
+      setStatus({ type: 'error', message: 'Canvas element not loaded or running server-side.' });
+      setExportProgress(null);
+      return;
+    }
+
+    // Capture canvas stream at the user's selected framerate
+    const fps = exportFps || 30;
+    let stream: MediaStream;
+    try {
+      stream = (canvas as any).captureStream ? (canvas as any).captureStream(fps) : (canvas as any).mozCaptureStream?.(fps);
+    } catch (e) {
+      stream = new MediaStream();
+    }
+
+    if (!stream || !window.MediaRecorder) {
+      // Fallback: If MediaRecorder is unsupported, use the legacy static frame URL mock
+      setStatus({ type: 'info', message: 'MediaRecorder not supported. Compiling single-frame draft...' });
+      setTimeout(() => {
+        const dataUrl = canvas.toDataURL();
+        setExportedUrl(dataUrl);
+        setExportProgress(null);
+        setStatus({ type: 'success', message: 'Studio Single-frame exported successfully!' });
+      }, 1000);
+      return;
+    }
+
+    const chunks: Blob[] = [];
+    let recorder: MediaRecorder;
+    try {
+      const options = { mimeType: 'video/webm;codecs=vp9' };
+      if (MediaRecorder.isTypeSupported(options.mimeType)) {
+        recorder = new MediaRecorder(stream, options);
+      } else {
+        recorder = new MediaRecorder(stream);
+      }
+    } catch {
+      recorder = new MediaRecorder(stream);
+    }
+
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) {
+        chunks.push(e.data);
+      }
+    };
+
+    recorder.onstop = () => {
+      const mime = recorder.mimeType || 'video/webm';
+      const blob = new Blob(chunks, { type: mime });
+      const url = URL.createObjectURL(blob);
+      setExportedUrl(url);
+      setExportProgress(null);
+      setStatus({ type: 'success', message: `Export complete! Video rendered client-side in standard ${mime.split(';')[0]} format.` });
+    };
+
+    // Begin recording
+    recorder.start();
+
+    // Loop through timeline duration and trigger frames rendering
+    let time = 0;
+    const duration = timelineDuration || 10;
+    const step = 0.2; // 200ms per step for compiling speed
     const interval = setInterval(() => {
-      setExportProgress((p) => {
-        if (p === null) return 10;
-        if (p >= 100) {
-          clearInterval(interval);
-          // Generate mock final output download
-          const canvas = previewCanvasRef.current;
-          if (canvas) {
-            const dataUrl = canvas.toDataURL();
-            setExportedUrl(dataUrl);
-          }
-          setStatus({ type: 'success', message: 'Studio Video Export completed! File ready for download.' });
-          return null;
+      time += step;
+      if (time >= duration) {
+        clearInterval(interval);
+        setCurrentTime(duration);
+        if (recorder && recorder.state !== 'inactive') {
+          recorder.stop();
         }
-        return p + 15;
-      });
-    }, 500);
+      } else {
+        setCurrentTime(time);
+        setExportProgress(Math.min(99, Math.floor((time / duration) * 100)));
+      }
+    }, 150);
   };
 
   // ─── Properties update handler ──────────────────────────────────────────────
@@ -3085,6 +3144,114 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
           </div>
         </div>
       )}
+      {/* Educational Explainer Section */}
+      <div className="w-full mt-8 border-t border-slate-900 pt-8 z-10 relative text-left">
+        <details className="group border border-slate-800 rounded-xl bg-slate-950/40 p-6 shadow-xl transition-all duration-350">
+          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-300 list-none select-none">
+            <div className="flex items-center gap-2.5 text-sm font-mono tracking-wide">
+              <BookOpen className="h-5 w-5 text-indigo-400" />
+              <span>HOW IT WORKS: THE TECH BEHIND CLIENT-SIDE VIDEO EDITING</span>
+            </div>
+            <span className="transition-transform duration-300 group-open:rotate-180">
+              <ChevronDown className="h-5 w-5 text-slate-500" />
+            </span>
+          </summary>
+
+          <div className="mt-6 border-t border-slate-900 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 text-sm text-slate-400 leading-relaxed font-sans">
+            
+            {/* Left Column: Technical Explanations */}
+            <div className="lg:col-span-8 space-y-5">
+              <div>
+                <h4 className="font-semibold text-slate-200 text-xs flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                  <Layers className="h-4.5 w-4.5 text-indigo-400" />
+                  1. Timeline Layer Compositing
+                </h4>
+                <p>
+                  Every frame of your video is rendered dynamically onto a background HTML5 <code>&lt;canvas&gt;</code> buffer at 30 or 60 times per second. The compositor reads your tracks, checks which elements intersect with the current playhead time, and draws them sequentially:
+                </p>
+                <div className="bg-slate-950/70 rounded-xl p-3.5 my-2 font-mono text-[11px] text-slate-500 border border-slate-850 space-y-1">
+                  <div>1. Render video/image frame (Base track 2 & 1)</div>
+                  <div>2. Apply CSS filters (brightness, contrast, grayscale)</div>
+                  <div>3. Apply spatial matrices (rotation, flip, scale translate)</div>
+                  <div>4. Render subtitle/text overlays (Track 0)</div>
+                </div>
+              </div>
+
+              <hr className="border-slate-900" />
+
+              <div>
+                <h4 className="font-semibold text-slate-200 text-xs flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                  <Film className="h-4.5 w-4.5 text-indigo-400" />
+                  2. WASM-Free Client-Side Video Rendering
+                </h4>
+                <p>
+                  Instead of uploading raw gigabytes to a remote server, compiling happens directly in the browser:
+                </p>
+                <ul className="list-disc pl-5 mt-2 space-y-2 text-xs text-slate-500">
+                  <li>
+                    <strong className="text-slate-400">Stream Capture:</strong> We capture a real-time media stream directly from the viewport canvas using <code className="text-indigo-400 font-mono">HTMLCanvasElement.captureStream(fps)</code>.
+                  </li>
+                  <li>
+                    <strong className="text-slate-400">GPU-Accelerated Recording:</strong> The stream is fed into the browser&apos;s native <code className="text-indigo-400 font-mono">MediaRecorder</code> API, generating encoded VP9/VP8 WebM video chunks entirely client-side.
+                  </li>
+                  <li>
+                    <strong className="text-slate-400">Local Download:</strong> Once playback reaches the end of the timeline, the chunks are compiled into a single binary Blob and converted to a local download URL.
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Right Column: Compositing Timeline SVG Animation */}
+            <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-xl border border-slate-850 space-y-4">
+              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                Compositor Timeline
+              </span>
+              
+              {/* Timeline Animator */}
+              <div className="relative h-28 w-full bg-slate-950 border border-slate-800 rounded-xl overflow-hidden p-3 flex flex-col justify-between">
+                {/* Horizontal Tracks */}
+                <div className="space-y-2.5 relative">
+                  {/* Track 0: Text */}
+                  <div className="h-4 w-full bg-slate-900/50 rounded border border-dashed border-slate-800 relative">
+                    <div className="absolute top-0.5 bottom-0.5 left-1/3 right-1/4 bg-indigo-600/30 border border-indigo-500/50 rounded flex items-center justify-center text-[7px] text-indigo-400 font-mono font-bold animate-[pulse_2s_infinite]">
+                      Subtitle Layer
+                    </div>
+                  </div>
+                  {/* Track 1: Overlay */}
+                  <div className="h-4 w-full bg-slate-900/50 rounded border border-dashed border-slate-800 relative">
+                    <div className="absolute top-0.5 bottom-0.5 left-1/5 right-1/2 bg-emerald-600/30 border border-emerald-500/50 rounded flex items-center justify-center text-[7px] text-emerald-400 font-mono font-bold">
+                      Logo Watermark
+                    </div>
+                  </div>
+                  {/* Track 2: Video */}
+                  <div className="h-4 w-full bg-slate-900/50 rounded border border-dashed border-slate-800 relative">
+                    <div className="absolute top-0.5 bottom-0.5 left-[10%] right-[10%] bg-blue-600/30 border border-blue-500/50 rounded flex items-center justify-center text-[7px] text-blue-400 font-mono font-bold">
+                      Sunrise Clip
+                    </div>
+                  </div>
+
+                  {/* Playhead Line */}
+                  <div className="absolute top-0 bottom-0 left-[35%] w-[1.5px] bg-rose-500 shadow-md shadow-rose-500/50 animate-[celestial-spin_8s_linear_infinite]" style={{ transformOrigin: '50% 50%' }} />
+                </div>
+
+                <div className="flex justify-between items-center text-[8px] font-mono text-slate-500 pt-1 border-t border-slate-900">
+                  <span>00:00</span>
+                  <span className="text-rose-400 font-bold">PLAYHEAD</span>
+                  <span>00:30</span>
+                </div>
+              </div>
+
+              <div className="text-center font-mono text-[9px] text-slate-500 space-y-1">
+                <div className="text-indigo-400 font-bold text-[10px] animate-pulse">RENDER PIPELINE STATUS</div>
+                <div>Render Rate: 30 FPS / 60 FPS</div>
+                <div>Canvas Resolution: 1920 × 1080 (HD)</div>
+                <div>Format: WebM / MP4 (VP9 Codec)</div>
+              </div>
+            </div>
+
+          </div>
+        </details>
+      </div>
     </div>
   );
 }

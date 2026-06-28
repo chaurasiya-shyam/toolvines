@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { AlertTriangle, Shield, Droplets, Compass } from 'lucide-react';
+import { AlertTriangle, Shield, Droplets, Compass, BookOpen, ChevronDown } from 'lucide-react';
 
 interface ElevationPoint {
   name: string;
@@ -287,6 +287,98 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
           <div className="lg:col-span-3 relative bg-slate-950 border border-slate-900 rounded-2xl overflow-hidden h-[400px]">
             <div ref={mapContainerRef} className="w-full h-full min-h-[400px]" />
           </div>
+        </div>
+
+        {/* Educational Explainer Section */}
+        <div className="w-full mt-8 border-t border-slate-900 pt-8 z-10 relative">
+          <details className="group border border-slate-800 rounded-xl bg-slate-950/40 p-6 shadow-xl transition-all duration-350">
+            <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-300 list-none select-none">
+              <div className="flex items-center gap-2.5 text-sm font-mono tracking-wide">
+                <BookOpen className="h-5 w-5 text-blue-400" />
+                <span>HOW IT WORKS: THE SCIENCE OF SEA LEVEL SIMULATIONS</span>
+              </div>
+              <span className="transition-transform duration-300 group-open:rotate-180">
+                <ChevronDown className="h-5 w-5 text-slate-500" />
+              </span>
+            </summary>
+
+            <div className="mt-6 border-t border-slate-900 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 text-sm text-slate-400 leading-relaxed font-sans">
+              
+              {/* Left Column: Physics Text */}
+              <div className="lg:col-span-8 space-y-5">
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-xs flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Droplets className="h-4.5 w-4.5 text-blue-400" />
+                    1. Calculating Submergence Risk
+                  </h4>
+                  <p>
+                    Flooding risk is a direct function of local elevation coordinates. When the sea level rises by $H$ meters, any coastal coordinates with an elevation $E$ where:
+                  </p>
+                  <div className="bg-slate-950/70 rounded-xl p-3 my-2.5 font-mono text-blue-400 text-xs border border-slate-850 flex justify-center">
+                    E ≤ H
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    will be directly submerged. Coastal cities like Mumbai (average elevation ~3m) or Tokyo delta regions are highly vulnerable because large, high-population areas lie at or below 1m to 2m elevations.
+                  </p>
+                </div>
+
+                <hr className="border-slate-900" />
+
+                <div>
+                  <h4 className="font-semibold text-slate-200 text-xs flex items-center gap-2 mb-2 font-mono uppercase tracking-wider">
+                    <Shield className="h-4.5 w-4.5 text-blue-400" />
+                    2. Protective Infrastructure & Dynamics
+                  </h4>
+                  <p>
+                    In real-world geography, simple elevation checks are supplemented by hydrological connectivity (whether water can actually reach a low-lying zone) and storm-surge/tidal cycles. Large dykes and storm barriers (like London&apos;s Thames Barrier or Tokyo&apos;s G-Cans) protect areas that would otherwise be submerged below sea level.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column: High Fidelity Submergence SVG Animation */}
+              <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-xl border border-slate-850 space-y-4">
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                  Submergence Slope model
+                </span>
+                
+                {/* Coastal Cross Section */}
+                <div className="relative h-44 w-44 rounded-full bg-slate-950 flex items-center justify-center border border-slate-800 shadow-2xl overflow-hidden">
+                  <svg className="w-full h-full" viewBox="0 0 100 100">
+                    {/* Slope Terrain */}
+                    <path d="M 0 90 L 40 90 L 70 60 L 100 30 L 100 100 L 0 100 Z" fill="#2d1a0a" stroke="#452a16" strokeWidth="0.5" />
+                    
+                    {/* Vegetation and Buildings on Slope */}
+                    <rect x="75" y="52" width="6" height="8" fill="#475569" stroke="#334155" strokeWidth="0.25" />
+                    <rect x="88" y="38" width="6" height="4" fill="#94a3b8" stroke="#475569" strokeWidth="0.25" />
+                    <polygon points="75,52 78,48 81,52" fill="#ef4444" />
+                    <polygon points="88,38 91,34 94,38" fill="#b91c1c" />
+                    
+                    {/* Lowlands Houses (Submerged Risk) */}
+                    <rect x="42" y="82" width="5" height="8" fill="#475569" stroke="#334155" strokeWidth="0.25" />
+                    <polygon points="42,82 44.5,79 47,82" fill="#ef4444" />
+
+                    {/* Rising Sea Water Level Overlay */}
+                    <path d="M 0 85 Q 25 84, 50 85 T 100 85 L 100 100 L 0 100 Z" fill="rgba(56, 189, 248, 0.4)" stroke="#0ea5e9" strokeWidth="0.75" className="animate-[pulse_4s_ease-in-out_infinite]" />
+                    <path d="M 0 80 Q 20 78, 45 80 T 100 80 L 100 100 L 0 100 Z" fill="rgba(14, 165, 233, 0.3)" className="animate-[pulse_3s_ease-in-out_infinite]" />
+                  </svg>
+                  
+                  {/* Floating Marker */}
+                  <div className="absolute top-2 right-2 flex items-center gap-1 bg-slate-900/90 border border-blue-500/20 px-1.5 py-0.5 rounded text-[8px] font-mono text-blue-300">
+                    <span className="h-1 w-1 rounded-full bg-blue-500 animate-ping" />
+                    <span>SEA +{seaLevelRise}m</span>
+                  </div>
+                </div>
+
+                <div className="text-center font-mono text-[9px] text-slate-500 space-y-1">
+                  <div className="text-blue-400 font-bold text-[10px] animate-pulse">ELEVATION PROFILE ZONES</div>
+                  <div>Highlands (20m+): Safe Zone</div>
+                  <div>Slope (5m-15m): Low Risk</div>
+                  <div>Deltas (0m-3m): High Flood Risk</div>
+                </div>
+              </div>
+
+            </div>
+          </details>
         </div>
       </div>
     </div>

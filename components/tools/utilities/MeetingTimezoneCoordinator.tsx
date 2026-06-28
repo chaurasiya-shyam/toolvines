@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { useEffect, useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -193,43 +195,48 @@ function getNextId(): string {
 }
 
 export default function MeetingTimezoneCoordinator() {
-  const [baseTz, setBaseTz] = useState(() => {
-    if (typeof window === 'undefined') return 'America/New_York';
-    const savedBase = localStorage.getItem('tv_meeting_tz_base');
-    if (savedBase) return savedBase;
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
-    } catch {
-      return 'America/New_York';
-    }
-  });
+  const [baseTz, setBaseTz] = useState('America/New_York');
   const [selectedHour, setSelectedHour] = useState(14); // Default to 2 PM
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
-  const [members, setMembers] = useState<TeamMember[]>(() => {
-    if (typeof window === 'undefined') return DEFAULT_MEMBERS;
-    const saved = localStorage.getItem('tv_meeting_tz_members');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {}
-    }
-    
-    try {
-      const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (localTz) {
-        return [
-          { id: 'local', name: 'My Time (Local)', tz: localTz, flag: getFlag(localTz) },
-          ...DEFAULT_MEMBERS.filter((m) => m.tz !== localTz).slice(0, 3),
-        ].map((m, idx) => ({ ...m, id: String(idx + 1) }));
-      }
-    } catch {}
-    return DEFAULT_MEMBERS;
-  });
+  const [members, setMembers] = useState<TeamMember[]>(DEFAULT_MEMBERS);
   const [newMemberName, setNewMemberName] = useState('');
   const [newMemberTz, setNewMemberTz] = useState('Europe/London');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+
+  // Safely load preferences on mount
+  useEffect(() => {
+    // 1. Base Timezone
+    const savedBase = localStorage.getItem('tv_meeting_tz_base');
+    if (savedBase) {
+      setBaseTz(savedBase);
+    } else {
+      try {
+        const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (localTz) setBaseTz(localTz);
+      } catch {}
+    }
+
+    // 2. Members List
+    const savedMembers = localStorage.getItem('tv_meeting_tz_members');
+    if (savedMembers) {
+      try {
+        setMembers(JSON.parse(savedMembers));
+      } catch {}
+    } else {
+      try {
+        const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (localTz) {
+          const list = [
+            { id: 'local', name: 'My Time (Local)', tz: localTz, flag: getFlag(localTz) },
+            ...DEFAULT_MEMBERS.filter((m) => m.tz !== localTz).slice(0, 3),
+          ].map((m, idx) => ({ ...m, id: String(idx + 1) }));
+          setMembers(list);
+        }
+      } catch {}
+    }
+  }, []);
 
   const saveMembers = (updated: TeamMember[]) => {
     setMembers(updated);

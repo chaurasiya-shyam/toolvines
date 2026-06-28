@@ -192,6 +192,24 @@ export default function CanvasStage({
     }
   };
 
+  const handleStageDblClick = (e: any) => {
+    if (e.target === stageRef.current || e.target.name() === 'Background') return;
+
+    const id = e.target.id().replace('node-', '');
+    if (!id) return;
+
+    const el = elements.find(item => item.id === id);
+    if (el && el.type === 'text') {
+      if (!el.bindKey || el.id.startsWith('custom-')) {
+        const currentVal = el.styles.text || '';
+        const newVal = window.prompt('Edit custom text value / पाठ संपादित करें:', currentVal);
+        if (newVal !== null) {
+          onUpdateElementStyles(id, { text: newVal });
+        }
+      }
+    }
+  };
+
   // Zooming via mouse wheel
   const handleWheel = (e: any) => {
     e.evt.preventDefault();
@@ -375,6 +393,8 @@ export default function CanvasStage({
         scaleX={zoom}
         scaleY={zoom}
         onClick={handleStageClick}
+        onDblClick={handleStageDblClick}
+        onDblTap={handleStageDblClick}
         onWheel={handleWheel}
         draggable={true}
         onDragStart={(e) => {

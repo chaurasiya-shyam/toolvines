@@ -27,13 +27,34 @@ vi.mock('./providers/groq-provider', () => {
 
 describe('AI Service Orchestrator', () => {
   let orchestrator: AIServiceOrchestrator;
-  
+  let originalGeminiKey: string | undefined;
+  let originalGroqKey: string | undefined;
+
   beforeEach(() => {
+    // Stub API keys so the constructor marks both providers as available.
+    // The actual network calls are fully mocked via vi.mock above.
+    originalGeminiKey = process.env.GEMINI_API_KEY;
+    originalGroqKey = process.env.GROQ_API_KEY;
+    process.env.GEMINI_API_KEY = 'test-gemini-key';
+    process.env.GROQ_API_KEY = 'test-groq-key';
+
     vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     orchestrator = new AIServiceOrchestrator();
   });
 
   afterEach(() => {
+    // Restore original env values
+    if (originalGeminiKey === undefined) {
+      delete process.env.GEMINI_API_KEY;
+    } else {
+      process.env.GEMINI_API_KEY = originalGeminiKey;
+    }
+    if (originalGroqKey === undefined) {
+      delete process.env.GROQ_API_KEY;
+    } else {
+      process.env.GROQ_API_KEY = originalGroqKey;
+    }
     vi.restoreAllMocks();
   });
 

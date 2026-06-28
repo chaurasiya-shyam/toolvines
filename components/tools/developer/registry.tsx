@@ -56,7 +56,7 @@ export const developerToolRenderers: ToolRendererMap = {
   'url-encoder': () => <UrlEncoder />,
   'demo-minifier': ({ tool }) => <DemoMinifier tool={tool} />,
   'demo-formatter': ({ tool }) => <DemoFormatter tool={tool} />,
-  'base64-encoder-decoder': () => <Base64EncoderDecoder />,
+  'base64-encoder-decoder': (props) => <Base64EncoderDecoder {...props} />,
   'hash-generator': (props) => <EncodingSecurityEngine {...props} />,
   'sha256-generator': (props) => <EncodingSecurityEngine {...props} />,
   'md5-generator': (props) => <EncodingSecurityEngine {...props} />,

@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import Link from 'next/link';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -24,6 +26,19 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
     if (tool.id === 'profit-calculator') return 'profit';
     return 'tax';
   });
+
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
+
+  useEffect(() => {
+    if (tool?.id && tool.id !== prevToolId) {
+      setPrevToolId(tool.id);
+      if (tool.id === 'salary-calculator') setActiveTab('salary');
+      else if (tool.id === 'tax-calculator') setActiveTab('tax');
+      else if (tool.id === 'margin-calculator') setActiveTab('margin');
+      else if (tool.id === 'profit-calculator') setActiveTab('profit');
+      else if (tool.id === 'gst-calculator') setActiveTab('gst');
+    }
+  }, [tool?.id, prevToolId]);
 
   // GST State
   const [gstAmount, setGstAmount] = useState<number>(10000); // 10k

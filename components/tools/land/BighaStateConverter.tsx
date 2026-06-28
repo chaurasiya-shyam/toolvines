@@ -31,7 +31,7 @@ const STATES_DATA: StateConfig[] = [
 export default function BighaStateConverter() {
   const { success } = useToast();
   const [inputValue, setInputValue] = useState<string>('1');
-  const [inputUnit, setInputUnit] = useState<'bigha' | 'sqft' | 'acre'>('bigha');
+  const [inputUnit, setInputUnit] = useState<'bigha' | 'sqft' | 'acre' | 'hectare'>('bigha');
   const [selectedStateCode, setSelectedStateCode] = useState<string>('mp'); // MP default for mp-bigha-converter route
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -44,7 +44,7 @@ export default function BighaStateConverter() {
 
     setTimeout(() => {
       if (qValue) setInputValue(qValue);
-      if (qUnit && (qUnit === 'bigha' || qUnit === 'sqft' || qUnit === 'acre')) {
+      if (qUnit && (qUnit === 'bigha' || qUnit === 'sqft' || qUnit === 'acre' || qUnit === 'hectare')) {
         setInputUnit(qUnit as any);
       }
       if (qState) {
@@ -55,9 +55,17 @@ export default function BighaStateConverter() {
           if (matched) setSelectedStateCode(matched.code);
         }
       } else {
-        // Check if path indicates MP route
-        if (window.location.pathname.includes('mp-bigha-converter')) {
-          setSelectedStateCode('mp');
+        // Detect state prefix from pathname (e.g. /tools/up-bigha-converter)
+        const path = window.location.pathname;
+        const match = path.match(/\/tools\/([a-z-]+)-bigha-converter/);
+        if (match && match[1]) {
+          const pathState = match[1];
+          if (pathState === 'up') {
+            setSelectedStateCode('up_pucca');
+          } else {
+            const matched = STATES_DATA.find((s) => s.code === pathState || s.code.startsWith(pathState));
+            if (matched) setSelectedStateCode(matched.code);
+          }
         }
       }
     }, 0);
@@ -76,7 +84,7 @@ export default function BighaStateConverter() {
 
   // Configure slider limits dynamically
   const sliderConfig = useMemo(() => {
-    if (inputUnit === 'acre') {
+    if (inputUnit === 'acre' || inputUnit === 'hectare') {
       return { min: 0.1, max: 100, step: 0.1 };
     } else if (inputUnit === 'sqft') {
       return { min: 500, max: 1000000, step: 500 };
@@ -103,6 +111,8 @@ export default function BighaStateConverter() {
       baselineSqFt = parsedInput;
     } else if (inputUnit === 'acre') {
       baselineSqFt = parsedInput * 43560;
+    } else if (inputUnit === 'hectare') {
+      baselineSqFt = parsedInput * 107639.1;
     }
 
     return STATES_DATA.map((state) => {
@@ -236,6 +246,7 @@ export default function BighaStateConverter() {
                 <option value="bigha">Bigha (Relative to selected state)</option>
                 <option value="sqft">Square Feet (Absolute)</option>
                 <option value="acre">Acre (Absolute)</option>
+                <option value="hectare">Hectare (Absolute)</option>
               </select>
             </div>
 
@@ -244,7 +255,7 @@ export default function BighaStateConverter() {
               <div className="flex justify-between text-xs font-semibold text-slate-500">
                 <span>Quick Adjust</span>
                 <span className="text-indigo-600 font-bold">
-                  {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : 'Acre'}
+                  {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : inputUnit === 'acre' ? 'Acre' : 'Hectare'}
                 </span>
               </div>
               <input
@@ -293,7 +304,7 @@ export default function BighaStateConverter() {
                 <div className="px-4 py-2.5 bg-white border border-slate-100 rounded-xl shadow-xs">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Input Area</span>
                   <span className="text-lg font-black text-slate-800 font-mono">
-                    {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : 'Acre'}
+                    {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : inputUnit === 'acre' ? 'Acre' : 'Hectare'}
                   </span>
                 </div>
                 <ArrowRightLeft className="h-4 w-4 text-indigo-400 shrink-0" />

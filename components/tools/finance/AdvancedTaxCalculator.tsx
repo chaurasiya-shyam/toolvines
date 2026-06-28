@@ -20,7 +20,9 @@ interface TaxResult {
   tax: number; rebate: number; slabs: SlabRow[]
 }
 
-export default function AdvancedTaxCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<TaxTab>('estimator');
   const [fiscalYear, setFiscalYear] = useState<FiscalYear>('2025-26');
 

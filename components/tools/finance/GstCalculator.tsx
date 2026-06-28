@@ -4,7 +4,9 @@ import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { HelpCircle, ChevronDown, BookOpen, Calculator, Percent, ShieldCheck, Scale } from 'lucide-react';
 
-export default function GstCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function GstCalculator({ tool }: ToolRendererProps) {
   const [gstAmount, setGstAmount] = useState<number>(10000); // 10k
   const [gstRate, setGstRate] = useState<number>(18); // 18% GST standard
   const [gstAction, setGstAction] = useState<'add' | 'remove'>('add');

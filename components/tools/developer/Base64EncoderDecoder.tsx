@@ -11,12 +11,16 @@ import { base64WorkerCode } from '@/src/workers/base64.worker';
 
 type Base64Mode = 'encode' | 'decode';
 
-export default function Base64EncoderDecoder() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function Base64EncoderDecoder({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<Base64Mode>('encode');
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
   // Encode state
+  const [inputType, setInputType] = useState<'text' | 'file'>('text');
+  const [textInput, setTextInput] = useState('');
   const [encodedOutput, setEncodedOutput] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -24,6 +28,22 @@ export default function Base64EncoderDecoder() {
   // Decode state
   const [decodeInput, setDecodeInput] = useState('');
   const [decodedFileName, setDecodedFileName] = useState('decoded-file.bin');
+
+  // Instant text encoder helper
+  const handleTextEncode = (text: string) => {
+    if (!text.trim()) {
+      setEncodedOutput('');
+      setStatus(null);
+      return;
+    }
+    try {
+      const base64 = btoa(unescape(encodeURIComponent(text)));
+      setEncodedOutput(base64);
+      setStatus(null);
+    } catch (err: any) {
+      setStatus({ type: 'error', text: 'Error encoding text to Base64.' });
+    }
+  };
 
   // Helper to trigger file upload selection
   const handleSelectFileClick = () => {
@@ -148,29 +168,80 @@ export default function Base64EncoderDecoder() {
 
           {activeTab === 'encode' ? (
             <div className="space-y-4">
-              <div>
-                <label className="tv-label">Upload File to Encode</label>
-                <div
-                  onClick={handleSelectFileClick}
-                  className="border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-all rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 relative"
+              <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1 mb-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputType('text');
+                    setEncodedOutput('');
+                    setStatus(null);
+                  }}
+                  className={`flex-1 py-1.5 rounded-lg text-center cursor-pointer transition-all ${
+                    inputType === 'text'
+                      ? 'bg-white text-indigo-700 shadow-xs font-bold'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
                 >
-                  <input
-                    ref={fileInputRef}
-                    aria-label="Upload file to encode"
-                    type="file"
-                    onChange={handleFileUpload}
-                    className="hidden"
+                  ✍️ Text Input
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputType('file');
+                    setEncodedOutput('');
+                    setStatus(null);
+                  }}
+                  className={`flex-1 py-1.5 rounded-lg text-center cursor-pointer transition-all ${
+                    inputType === 'file'
+                      ? 'bg-white text-indigo-700 shadow-xs font-bold'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                >
+                  📁 File Upload
+                </button>
+              </div>
+
+              {inputType === 'text' ? (
+                <div>
+                  <label className="tv-label" htmlFor="encode-text-input">Plain Text to Encode</label>
+                  <textarea
+                    id="encode-text-input"
+                    rows={8}
+                    value={textInput}
+                    onChange={(e) => {
+                      setTextInput(e.target.value);
+                      handleTextEncode(e.target.value);
+                    }}
+                    className="tv-textarea font-mono text-xs"
+                    placeholder="Type or paste plain text here to encode..."
                     disabled={loading}
                   />
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <Upload className="h-6 w-6 text-slate-400 animate-pulse" />
-                    <p className="text-xs font-semibold text-slate-600">
-                      {selectedFile ? `Selected: ${selectedFile.name} (${(selectedFile.size/1024).toFixed(1)} KB)` : 'Click to select or drag and drop any file'}
-                    </p>
-                    <p className="text-[10px] text-slate-400">Processes completely local in your browser</p>
+                </div>
+              ) : (
+                <div>
+                  <label className="tv-label">Upload File to Encode</label>
+                  <div
+                    onClick={handleSelectFileClick}
+                    className="border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-all rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 relative"
+                  >
+                    <input
+                      ref={fileInputRef}
+                      aria-label="Upload file to encode"
+                      type="file"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      disabled={loading}
+                    />
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      <Upload className="h-6 w-6 text-slate-400 animate-pulse" />
+                      <p className="text-xs font-semibold text-slate-600">
+                        {selectedFile ? `Selected: ${selectedFile.name} (${(selectedFile.size/1024).toFixed(1)} KB)` : 'Click to select or drag and drop any file'}
+                      </p>
+                      <p className="text-[10px] text-slate-400">Processes completely local in your browser</p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4">

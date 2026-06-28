@@ -221,7 +221,9 @@ function reverseCtcLookup(targetMonthly: number, cfg: Omit<SalaryConfig, 'ctc'>)
   return { ctc, breakdown: computeBreakdown({ ...cfg, ctc }) };
 }
 
-export default function AdvancedSalaryCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<SalaryTab>('ctc-to-inhand');
 
   // ── Global Params ───────────────────────────────────────────

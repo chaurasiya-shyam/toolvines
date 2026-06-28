@@ -26,6 +26,7 @@ export interface ElementStyles {
   fill?: string; // Text color, shape fill, emoji fill, or SVG recolor
   stroke?: string;
   strokeWidth?: number;
+  text?: string;
   
   // Text specific
   fontSize?: number;

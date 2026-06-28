@@ -5,7 +5,9 @@ import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
 type PayrollTab = 'labor-cost' | 'epf-interest' | 'esi-pf-splits';
 
-export default function PayrollBenefitsCalculator() {
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+
+export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<PayrollTab>('labor-cost');
 
   // Tab 1: Labor Costing State

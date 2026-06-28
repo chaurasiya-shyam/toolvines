@@ -125,6 +125,18 @@ export default function UniversalLandUnitConverter() {
       if (qState && STATE_FACTORS[qState]) {
         setStateRegion(qState);
       }
+
+      // Detect regional Bangladesh aliases from path (if not overridden by queries)
+      if (!qFrom && !qTo) {
+        const path = window.location.pathname;
+        if (path.includes('katha-converter-bangladesh')) {
+          setFromUnit('katha');
+          setToUnit('square-feet');
+        } else if (path.includes('decimal-converter-bangladesh')) {
+          setFromUnit('decimal');
+          setToUnit('square-feet');
+        }
+      }
     }, 0);
   }, []);
 

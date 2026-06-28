@@ -767,6 +767,11 @@ export const imageTools: Tool[] = [
       'split video client side',
       'voiceover recorder',
       'watermark free video editor',
+      'client side video compiler',
+      'no upload video editor',
+      'browser canvas video editor',
+      'mediarecorder clip joiner',
+      'screen recorder browser tool'
     ],
   },
   {
