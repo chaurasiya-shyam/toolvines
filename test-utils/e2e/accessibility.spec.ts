@@ -101,11 +101,12 @@ test.describe('Real-Browser Accessibility Validation (WCAG 2.2 AA)', () => {
         window.localStorage.setItem('tv_cookie_consent', 'accepted');
       });
 
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'networkidle', timeout: 30000 }); // Wait for network idle
       totalScanned++;
 
       // Wait for any client hydration/animations to complete
-      await page.waitForTimeout(500);
+      // Note: data-hydrated only exists on tool pages, not category/static pages
+      await page.waitForTimeout(1500); // Allow time for hydration and animations
 
       // Perform axe scan
       const results = await new AxeBuilder({ page })

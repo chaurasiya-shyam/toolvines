@@ -73,11 +73,18 @@ export default function AntipodeFinder() {
 
   // Fetch location names using reverse geocoding
   useEffect(() => {
+    // Only run in browser after hydration
+    if (typeof window === 'undefined') return;
+    
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    
     const fetchLocationNames = async () => {
       try {
-        // Fetch base location name
+        // Fetch base location name with timeout
         const baseResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${baseLat}&lon=${baseLon}&format=json&zoom=10`
+          `https://nominatim.openstreetmap.org/reverse?lat=${baseLat}&lon=${baseLon}&format=json&zoom=10`,
+          { signal: controller.signal }
         );
         if (baseResponse.ok) {
           const baseData = await baseResponse.json();
@@ -86,9 +93,10 @@ export default function AntipodeFinder() {
           setLocationName(baseName);
         }
 
-        // Fetch antipodal location name
+        // Fetch antipodal location name with timeout
         const antipodeResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${antipode.lat}&lon=${antipode.lon}&format=json&zoom=10`
+          `https://nominatim.openstreetmap.org/reverse?lat=${antipode.lat}&lon=${antipode.lon}&format=json&zoom=10`,
+          { signal: controller.signal }
         );
         if (antipodeResponse.ok) {
           const antipodeData = await antipodeResponse.json();
@@ -96,13 +104,25 @@ export default function AntipodeFinder() {
                           `${antipode.lat.toFixed(2)}°, ${antipode.lon.toFixed(2)}°`;
           setAntipodalLocationName(antiName);
         }
-      } catch (error) {
-        console.error('Error fetching location names:', error);
+      } catch (error: any) {
+        // Silently fail for aborted requests or network errors
+        if (error.name !== 'AbortError') {
+          console.error('Error fetching location names:', error);
+        }
+        // Use coordinates as fallback
+        setLocationName(`${baseLat.toFixed(2)}°, ${baseLon.toFixed(2)}°`);
+        setAntipodalLocationName(`${antipode.lat.toFixed(2)}°, ${antipode.lon.toFixed(2)}°`);
+      } finally {
+        clearTimeout(timeoutId);
       }
     };
 
     const timer = setTimeout(fetchLocationNames, 500);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [baseLat, baseLon, antipode.lat, antipode.lon]);
 
   // Get user's current location
