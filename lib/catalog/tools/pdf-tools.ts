@@ -400,6 +400,7 @@ export const pdfTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
+    beta: true,
     keywords: [
       'word to pdf',
       'docx to pdf',
@@ -412,8 +413,8 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-to-word',
     name: 'PDF to Word',
-    description: 'Extract readable paragraphs from PDF and package into DOCX format.',
-    fullDescription: 'PDF to Word extracts text layouts client-side and exports them in a formatted Microsoft Word compatible document.',
+    description: 'Extract readable paragraphs from PDF and package into RTF format.',
+    fullDescription: 'PDF to Word extracts text layouts client-side and exports them in Rich Text Format (RTF) compatible with Microsoft Word and other word processors.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -421,6 +422,7 @@ export const pdfTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
+    beta: true,
     keywords: [
       'pdf to word',
       'pdf to docx',
@@ -428,6 +430,8 @@ export const pdfTools: Tool[] = [
       'convert pdf to docx browser',
       'pdf text to docx converter',
       'convert pdf to editable word document',
+      'pdf to rtf',
+      'pdf to rich text format',
     ],
   },
 ];

@@ -35,6 +35,8 @@ const MIME_MAP: Record<string, string> = {
   'text/xml': 'xml',
   'application/xml': 'xml',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/rtf': 'rtf',
+  'text/rtf': 'rtf',
 };
 
 const exportedNames = new Set<string>();
