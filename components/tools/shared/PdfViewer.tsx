@@ -118,7 +118,10 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
           onLoadedRef.current?.();
         }
       } catch (err: any) {
-        console.error('Error loading PDF:', err);
+        // Suppress PasswordException logging - it's expected for encrypted PDFs
+        if (err.name !== 'PasswordException') {
+          console.error('Error loading PDF:', err);
+        }
         if (isMounted) {
           setError(err.message || 'Failed to load PDF document.');
           setLoading(false);

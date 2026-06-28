@@ -76,6 +76,17 @@ async function runQpdf(
 
   qpdf.FS.writeFile(inputPath, inputBytes);
 
+  // Suppress QPDF console errors (they're expected for invalid passwords)
+  const originalConsoleError = console.error;
+  console.error = (...args: any[]) => {
+    // Only suppress QPDF-related errors
+    const message = args.join(' ');
+    if (message.includes('this.program:') || message.includes('qpdf') || message.includes('invalid password')) {
+      return; // Suppress
+    }
+    originalConsoleError(...args);
+  };
+
   let exitOk = false;
   try {
     const ret = qpdf.callMain(args);
@@ -105,6 +116,9 @@ async function runQpdf(
         `QPDF processing failed (status ${e?.status ?? 'unknown'}): ${e?.message ?? 'Unknown error'}`,
       );
     }
+  } finally {
+    // Restore console.error
+    console.error = originalConsoleError;
   }
 
   if (!exitOk) {
@@ -116,7 +130,9 @@ async function runQpdf(
   let resultBytes: Uint8Array;
   try {
     const raw = qpdf.FS.readFile(outputPath) as Uint8Array;
-    resultBytes = new Uint8Array(raw.length);
+    // Create a new ArrayBuffer to ensure proper type compatibility
+    const buffer = new ArrayBuffer(raw.length);
+    resultBytes = new Uint8Array(buffer);
     resultBytes.set(raw);
   } catch {
     throw new Error('QPDF produced no output file. The operation may have failed silently.');
@@ -152,14 +168,15 @@ export async function encryptPDF(
   pdfBytes: Uint8Array,
   userPassword: string,
   ownerPassword?: string,
-): Promise<Uint8Array<ArrayBuffer>> {
+): Promise<Uint8Array> {
   const ownerPwd = ownerPassword || userPassword;
 
   // qpdf --encrypt <user> <owner> 256 -- /input.pdf /output.pdf
   const args = ['--encrypt', userPassword, ownerPwd, '256', '--', '/input.pdf', '/output.pdf'];
 
   const result = await runQpdf(args, '/input.pdf', '/output.pdf', pdfBytes);
-  return result as unknown as Uint8Array<ArrayBuffer>;
+
+  return result;
 }
 
 /**
@@ -169,7 +186,7 @@ export async function encryptPDF(
 export async function decryptPDF(
   pdfBytes: Uint8Array,
   password: string,
-): Promise<Uint8Array<ArrayBuffer>> {
+): Promise<Uint8Array> {
   const args = ['--decrypt', `--password=${password}`, '/input.pdf', '/output.pdf'];
 
   let result: Uint8Array;
@@ -180,5 +197,6 @@ export async function decryptPDF(
       'Incorrect password or unsupported PDF encryption. Please check your password and try again.',
     );
   }
-  return result as unknown as Uint8Array<ArrayBuffer>;
+
+  return result;
 }

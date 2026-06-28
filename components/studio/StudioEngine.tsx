@@ -1023,7 +1023,7 @@ Text: "${currentValue}"`;
         </div>
 
         {/* MIDDLE AREA: Dynamic graphics Canvas viewport */}
-        <div className="hidden lg:flex flex-1 min-h-[500px] h-[600px] lg:h-full lg:min-h-0 relative flex items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
+        <div className="hidden lg:flex flex-1 min-h-[500px] h-[600px] lg:h-full lg:min-h-0 relative items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
           <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
             Canvas size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
           </div>

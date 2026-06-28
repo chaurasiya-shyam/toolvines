@@ -3415,7 +3415,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                           {/* Header row */}
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="bg-indigo-100 text-indigo-700 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide capitalize">{activeShape.type}</span>
+                              <span className="bg-indigo-100 text-indigo-700 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">{activeShape.type}</span>
                               {activeShape.locked && <span className="bg-amber-100 text-amber-700 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5"><Lock className="h-2.5 w-2.5" />Locked</span>}
                             </div>
                             <button onClick={deleteActiveShape} className="text-[10px] text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1 cursor-pointer hover:bg-rose-50 px-2 py-0.5 rounded-lg transition">

@@ -1220,7 +1220,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         if (!passwordKey) return false;
         setStatus(infoStatus('Decrypting PDF…'));
         const docBytes = await decryptPDF(rawBytes, passwordKey);
-        const decryptedFile = new File([docBytes], file.name, { type: 'application/pdf' });
+        const decryptedFile = new File([docBytes as BlobPart], file.name, { type: 'application/pdf' });
         setPdfFile(decryptedFile);
         setRequiresPassword(false);
         // Count pages for the decrypted document
@@ -1286,6 +1286,20 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       }
     }
   };
+
+  useEffect(() => {
+    if (tool?.id) {
+      const nextTab = tool.id as PdfTab;
+      setActiveTab(nextTab);
+      resetFileState();
+      if (pdfFile) {
+        tryLoadPdf(pdfFile, pdfPassword).catch(() => {});
+      } else {
+        setPdfPassword('');
+        setRequiresPassword(false);
+      }
+    }
+  }, [tool?.id]);
 
   function parseRanges(input: string, max: number) {
     const parts = input.split(',').map((value) => value.trim()).filter(Boolean);
@@ -1380,7 +1394,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
           throw new Error('This PDF is password-protected. Please enter the correct password to continue.');
         }
         setStatus(infoStatus('Decrypting PDF…'));
-        rawBytes = await decryptPDF(rawBytes, pdfPassword);
+        rawBytes = new Uint8Array(await decryptPDF(rawBytes, pdfPassword));
         arrayBuffer = rawBytes.buffer as ArrayBuffer;
         setRequiresPassword(false);
       }
@@ -1392,7 +1406,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       if (activeTab === 'pdf-protector') {
         setStatus(infoStatus('Applying AES-256 password protection…'));
         const encBytes = await encryptPDF(rawBytes, pdfPassword);
-        const blob = new Blob([encBytes], { type: 'application/pdf' });
+        const blob = new Blob([encBytes as BlobPart], { type: 'application/pdf' });
+        
         setProcessedBlob(blob);
         setStatus(successStatus('PDF password-protected successfully! Click "Download Result" below.'));
         setRunning(false);
@@ -1403,7 +1418,26 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         // rawBytes are already decrypted above (if the PDF was encrypted).
         // If the file was NOT encrypted, inform the user — still provide the file.
         const blob = new Blob([rawBytes], { type: 'application/pdf' });
+        
         setProcessedBlob(blob);
+
+        if (encrypted) {
+          const decryptedFile = new File([rawBytes], pdfFile.name, { type: 'application/pdf' });
+          setPdfFile(decryptedFile);
+          setRequiresPassword(false);
+          setPdfPassword('');
+          try {
+            const pdfLib = await loadPdfLib();
+            const doc = await pdfLib.PDFDocument.load(rawBytes.buffer as ArrayBuffer, { ignoreEncryption: true });
+            const count = doc.getPageCount();
+            setPdfPagesCount(count);
+            setPageRange(`1-${count}`);
+            setSelectedPages(new Set(Array.from({ length: count }, (_, i) => i)));
+          } catch (e) {
+            console.error('Failed to parse pages of decrypted file:', e);
+          }
+        }
+
         const msg = encrypted
           ? 'PDF unlocked successfully! Download your password-free file below.'
           : 'This PDF was already unlocked (no password protection found). File is ready to download.';
@@ -2039,8 +2073,15 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
+            {/* Unlocked status notice for pdf-unlocker */}
+            {activeTab === 'pdf-unlocker' && !requiresPassword && pdfFile && (
+              <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                🔓 This PDF has no password protection. You can download the copy or proceed to other operations.
+              </p>
+            )}
+
             {/* Password security options */}
-            {['pdf-unlocker', 'pdf-protector'].includes(activeTab) && pdfFile && (
+            {((activeTab === 'pdf-unlocker' && requiresPassword) || activeTab === 'pdf-protector') && pdfFile && (
               <div className="space-y-2">
                 {/* Encrypted-PDF notice for unlocker */}
                 {activeTab === 'pdf-unlocker' && requiresPassword && (
@@ -2048,23 +2089,26 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                     🔒 This PDF is password-protected. Enter the password below, then click <strong>Unlock Secure PDF</strong>.
                   </p>
                 )}
-                <div>
-                  <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
-                  <input
-                    id="pdf-password-input"
-                    type="password"
-                    value={pdfPassword}
-                    onChange={(e) => setPdfPassword(e.target.value)}
-                    placeholder={activeTab === 'pdf-unlocker' ? 'Enter the PDF\'s current password' : 'Set a new password'}
-                    className="tv-input"
-                  />
-                  {activeTab === 'pdf-protector' && (
-                    <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
-                  )}
-                  {activeTab === 'pdf-unlocker' && (
-                    <p className="text-[10px] text-slate-400 mt-1">Enter the existing password to remove protection from this PDF.</p>
-                  )}
-                </div>
+                <form onSubmit={(e) => { e.preventDefault(); }} autoComplete="off">
+                  <div>
+                    <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
+                    <input
+                      id="pdf-password-input"
+                      type="password"
+                      value={pdfPassword}
+                      onChange={(e) => setPdfPassword(e.target.value)}
+                      placeholder={activeTab === 'pdf-unlocker' ? 'Enter the PDF\'s current password' : 'Set a new password'}
+                      className="tv-input"
+                      autoComplete="new-password"
+                    />
+                    {activeTab === 'pdf-protector' && (
+                      <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+                    )}
+                    {activeTab === 'pdf-unlocker' && (
+                      <p className="text-[10px] text-slate-400 mt-1">Enter the existing password to remove protection from this PDF.</p>
+                    )}
+                  </div>
+                </form>
               </div>
             )}
 
@@ -2760,11 +2804,17 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                           onClick={() => {
                             const textToDownload = showFormatted ? formattedOcrText : ocrText;
                             const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' });
+                            const url = URL.createObjectURL(blob);
                             const link = document.createElement('a');
-                            link.href = URL.createObjectURL(blob);
+                            link.href = url;
                             const nameWithoutExt = pdfFile ? pdfFile.name.replace(/\.[^.]+$/, '') : 'extracted-text';
                             link.download = `${nameWithoutExt}-${showFormatted ? 'ai-formatted' : 'raw'}.txt`;
+                            document.body.appendChild(link);
                             link.click();
+                            setTimeout(() => {
+                              document.body.removeChild(link);
+                              URL.revokeObjectURL(url);
+                            }, 100);
                             setStatus(successStatus('TXT file download started.'));
                           }}
                           className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
@@ -2945,6 +2995,19 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                     </div>
                   )}
 
+                  {/* PDF Unlocker — show inline viewer of the unlocked output */}
+                  {activeTab === 'pdf-unlocker' && processedBlob && (
+                    <div className="text-left space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Unlocked PDF Preview</p>
+                      <div className="h-[320px] w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                        <PdfViewer
+                          file={new File([processedBlob], pdfFile?.name ?? 'unlocked.pdf', { type: 'application/pdf' })}
+                          filename={pdfFile?.name ?? 'unlocked.pdf'}
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* PDF Signer — signed output preview with download */}
                   {activeTab === 'pdf-signer' && processedBlob && (
                     <div className="space-y-3 text-left">
@@ -3033,6 +3096,18 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       🔐 When you open the downloaded PDF, your viewer will ask for the password you set. Enter it to access the document.
                     </p>
                   )}
+                </div>
+              ) : pdfFile && requiresPassword ? (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center space-y-4 shadow-inner">
+                  <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl border border-amber-100 shadow-sm animate-pulse">
+                    🔒
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Secure PDF Locked</p>
+                    <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
+                      This file is encrypted. Enter the correct password in the input field to access it.
+                    </p>
+                  </div>
                 </div>
               ) : pdfFile ? (
                 <div className="h-[320px] w-full">

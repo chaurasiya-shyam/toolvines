@@ -92,17 +92,39 @@ export function exportOutputFile(options: ExportOutputFileOptions) {
     }
   }
 
+  // Ensure .pdf extension for PDF files if not already present
+  if (blob.type === 'application/pdf') {
+    if (!safeName.toLowerCase().endsWith('.pdf')) {
+      console.warn('[exportOutputFile] PDF file missing .pdf extension, adding it');
+      safeName = `${safeName}.pdf`;
+    }
+  }
+
   const finalName = resolveDuplicateFilename(safeName);
 
   try {
+    // Use the blob directly without re-wrapping to preserve proper download handling
     const url = URL.createObjectURL(blob);
+    
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = finalName;
+    anchor.setAttribute('download', finalName);
+    anchor.style.cssText = 'display: none;';
+    
     document.body.appendChild(anchor);
     anchor.click();
-    document.body.removeChild(anchor);
-    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    
+    // Clean up
+    window.setTimeout(() => {
+      if (anchor.parentNode) {
+        document.body.removeChild(anchor);
+      }
+    }, 1000);
+    
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 40000);
 
     toast.success(`Successfully exported: ${finalName}`);
   } catch (err: any) {
