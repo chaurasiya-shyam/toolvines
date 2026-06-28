@@ -1991,7 +1991,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   const renderShortcutModal = () => {
     if (!showShortcutModal) return null;
     return (
-      <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowShortcutModal(false)}>
+      <div className="fixed inset-0 z-200 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowShortcutModal(false)}>
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
           {/* Modal header */}
           <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100">
@@ -2075,7 +2075,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     ['?', 'Toggle this guide'],
                   ].map(([k, d]) => (
                     <div key={k} className="flex items-center gap-2">
-                      <kbd className="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-slate-700 min-w-[4rem] text-center shrink-0">{k}</kbd>
+                      <kbd className="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-slate-700 min-w-16 text-center shrink-0">{k}</kbd>
                       <span className="text-[11px] text-slate-650">{d}</span>
                     </div>
                   ))}
@@ -2134,7 +2134,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         {/* Session Recovery Banner */}
         {showRecoveryBanner && recoverableSession && (
           <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4">
-            <div className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-2xl px-5 py-4 flex flex-col gap-3 border border-indigo-500/50 animate-in slide-in-from-top duration-300">
+            <div className="bg-linear-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-2xl px-5 py-4 flex flex-col gap-3 border border-indigo-500/50 animate-in slide-in-from-top duration-300">
               <div className="flex items-start gap-3">
                 <Save className="h-5 w-5 mt-0.5 shrink-0 text-indigo-200" />
                 <div className="flex-1">
@@ -2304,7 +2304,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
               return (
                 <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200/80 rounded-xl mr-1.5 shadow-sm select-none">
                   <span
-                    className="w-2.5 h-2.5 rounded-full border border-black/10 flex-shrink-0 animate-pulse"
+                    className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0 animate-pulse"
                     style={{ backgroundColor: activeCat.color }}
                   />
                   <span className="text-[10px] font-medium text-slate-500">
@@ -3415,7 +3415,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                           {/* Header row */}
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="bg-indigo-100 text-indigo-700 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide capitalize">{activeShape.type}</span>
+                              <span className="bg-indigo-100 text-indigo-700 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">{activeShape.type}</span>
                               {activeShape.locked && <span className="bg-amber-100 text-amber-700 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5"><Lock className="h-2.5 w-2.5" />Locked</span>}
                             </div>
                             <button onClick={deleteActiveShape} className="text-[10px] text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1 cursor-pointer hover:bg-rose-50 px-2 py-0.5 rounded-lg transition">
@@ -3486,7 +3486,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                                       <button key={hex} type="button"
                                         onClick={() => { const n = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: { ...(s.metadata||{}), color: hex } } : s); setShapes(n); saveHistory(n); }}
                                         disabled={activeShape.locked}
-                                        className={`w-6 h-6 rounded-full border-2 transition cursor-pointer flex-shrink-0 ${active ? 'border-slate-800 ring-2 ring-offset-1 ring-indigo-400 scale-110' : 'border-white hover:scale-110 shadow-sm'}`}
+                                        className={`w-6 h-6 rounded-full border-2 transition cursor-pointer shrink-0 ${active ? 'border-slate-800 ring-2 ring-offset-1 ring-indigo-400 scale-110' : 'border-white hover:scale-110 shadow-sm'}`}
                                         style={{ backgroundColor: hex }}
                                       />
                                     );
@@ -3494,7 +3494,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                                   
                                   {/* Custom Color Picker Swatch */}
                                   <div 
-                                    className="relative flex items-center justify-center w-6 h-6 rounded-full border border-slate-300 hover:border-indigo-500 hover:scale-110 shadow-sm cursor-pointer overflow-hidden transition flex-shrink-0 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500"
+                                    className="relative flex items-center justify-center w-6 h-6 rounded-full border border-slate-300 hover:border-indigo-500 hover:scale-110 shadow-sm cursor-pointer overflow-hidden transition shrink-0 bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500"
                                     title="Custom Color Picker"
                                   >
                                     <input

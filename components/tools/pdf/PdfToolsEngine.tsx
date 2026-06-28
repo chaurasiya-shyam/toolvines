@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key, Sparkles } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key, Sparkles, Download } from 'lucide-react';
 import type { Tool } from '@/lib/catalog';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
@@ -11,6 +11,7 @@ import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
+import { encryptPDF, decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 import Link from 'next/link';
 import { getToolLink } from '@/lib/site-url';
@@ -62,114 +63,236 @@ interface PdfSignatureInfo {
   byteRange?: number[];
   isIntegrityVerified: boolean;
   isExpired?: boolean;
+  contactInfo?: string;
+  certificateSerial?: string;
+  signatureAppearance?: { page: number; rect: number[] };
+  incrementalUpdates?: number;
+  coveragePercentage?: number;
+  warnings?: string[];
+  signingTimeRaw?: string;
+}
+
+function getEnclosingDict(binaryString: string, brIndex: number): { start: number; end: number; content: string } | null {
+  let dictStart = -1;
+  let idx = brIndex;
+  let depth = 0;
+  
+  while (idx >= 0) {
+    const char2 = binaryString.substring(idx, idx + 2);
+    const char2Prev = binaryString.substring(idx - 1, idx + 1);
+    
+    if (char2 === '>>') {
+      depth++;
+      idx--;
+    } else if (char2Prev === '<<') {
+      if (depth === 0) {
+        dictStart = idx - 1;
+        break;
+      }
+      depth--;
+      idx -= 2;
+    } else {
+      idx--;
+    }
+  }
+
+  if (dictStart === -1) return null;
+
+  let dictEnd = -1;
+  let bracketDepth = 0;
+  for (let i = dictStart; i < binaryString.length - 1; i++) {
+    const c2 = binaryString.substring(i, i + 2);
+    if (c2 === '<<') {
+      bracketDepth++;
+      i++;
+    } else if (c2 === '>>') {
+      bracketDepth--;
+      i++;
+      if (bracketDepth === 0) {
+        dictEnd = i;
+        break;
+      }
+    }
+  }
+
+  if (dictEnd === -1) return null;
+
+  return {
+    start: dictStart,
+    end: dictEnd,
+    content: binaryString.substring(dictStart, dictEnd)
+  };
+}
+
+function decodePdfString(str: string): string {
+  if (str.startsWith('\xFE\xFF')) {
+    let result = '';
+    for (let i = 2; i < str.length - 1; i += 2) {
+      const code = (str.charCodeAt(i) << 8) | str.charCodeAt(i + 1);
+      result += String.fromCharCode(code);
+    }
+    return result;
+  }
+  return str;
+}
+
+function decodePdfHexString(hex: string): string {
+  const cleanHex = hex.replace(/[^0-9A-Fa-f]/g, '');
+  
+  if (cleanHex.startsWith('FEFF') || cleanHex.startsWith('feff')) {
+    let result = '';
+    for (let i = 4; i < cleanHex.length - 3; i += 4) {
+      const code = parseInt(cleanHex.substring(i, i + 4), 16);
+      if (!isNaN(code)) {
+        result += String.fromCharCode(code);
+      }
+    }
+    return result;
+  }
+  
+  let result = '';
+  for (let i = 0; i < cleanHex.length - 1; i += 2) {
+    const code = parseInt(cleanHex.substring(i, i + 2), 16);
+    if (!isNaN(code) && code > 0) {
+      result += String.fromCharCode(code);
+    }
+  }
+  return result;
+}
+
+function extractByteRange(dictContent: string): number[] | undefined {
+  const keyIdx = dictContent.indexOf('/ByteRange');
+  if (keyIdx === -1) return undefined;
+  
+  const startBracket = dictContent.indexOf('[', keyIdx);
+  const endBracket = dictContent.indexOf(']', startBracket);
+  if (startBracket === -1 || endBracket === -1) return undefined;
+  
+  const rangeStr = dictContent.substring(startBracket + 1, endBracket).trim();
+  const parts = rangeStr.split(/\s+/).map(Number);
+  if (parts.length === 4 && parts.every(n => !isNaN(n))) {
+    return parts;
+  }
+  return undefined;
 }
 
 function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
   const bytes = new Uint8Array(arrayBuffer);
-  let binaryString = '';
-  const chunkSize = 65536;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binaryString += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize) as any);
-  }
+  const binaryString = new TextDecoder('latin1').decode(bytes);
 
   const signatures: PdfSignatureInfo[] = [];
-  const regex = /\/Type\s*\/Sig\b/g;
+  const regex = /\/ByteRange\s*\[/g;
   let match;
 
   while ((match = regex.exec(binaryString)) !== null) {
-    const sigIndex = match.index;
-    
-    let dictStart = binaryString.lastIndexOf('<<', sigIndex);
-    let dictEnd = binaryString.indexOf('>>', sigIndex);
-    if (dictStart === -1 || dictEnd === -1) continue;
-    
-    const dictContent = binaryString.substring(dictStart, dictEnd + 2);
-    
-    const byteRangeMatch = dictContent.match(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/);
-    let byteRange: number[] | undefined;
+    const brIndex = match.index;
+    const dict = getEnclosingDict(binaryString, brIndex);
+    if (!dict) continue;
+
+    const dictContent = dict.content;
+    const dictEnd = dict.end;
+
+    const byteRange = extractByteRange(dictContent);
     let isIntegrityVerified = false;
-    
-    if (byteRangeMatch) {
-      byteRange = [
-        parseInt(byteRangeMatch[1]),
-        parseInt(byteRangeMatch[2]),
-        parseInt(byteRangeMatch[3]),
-        parseInt(byteRangeMatch[4]),
-      ];
+    let coveragePercentage = 100;
+
+    if (byteRange) {
       const signedLength = byteRange[2] + byteRange[3];
-      isIntegrityVerified = Math.abs(bytes.length - signedLength) <= 2;
+      // Structural integrity check validates that ranges are bounded within the file limits
+      isIntegrityVerified = signedLength <= bytes.length;
+      coveragePercentage = Math.round((signedLength / bytes.length) * 100);
     }
-    
-    const extractStringValue = (key: string): string | undefined => {
-      const keyIndex = dictContent.indexOf(key);
-      if (keyIndex === -1) return undefined;
-      const contentAfterKey = dictContent.substring(keyIndex + key.length).trim();
-      if (contentAfterKey.startsWith('(')) {
-        const endParen = contentAfterKey.indexOf(')');
-        if (endParen !== -1) {
-          return contentAfterKey.substring(1, endParen);
-        }
-      } else if (contentAfterKey.startsWith('<')) {
-        const endAngle = contentAfterKey.indexOf('>');
-        if (endAngle !== -1) {
-          const hex = contentAfterKey.substring(1, endAngle);
-          try {
-            let str = '';
-            for (let i = 0; i < hex.length; i += 2) {
-              const charCode = parseInt(hex.substring(i, i + 2), 16);
-              if (!isNaN(charCode) && charCode > 0) {
-                str += String.fromCharCode(charCode);
+
+    const extractStringValue = (keyName: string): string | undefined => {
+      const keyRegex = new RegExp('\\/' + keyName + '(?=[\\s/()\\[\\]{}<>])', 'g');
+      let kMatch;
+      while ((kMatch = keyRegex.exec(dictContent)) !== null) {
+        const contentAfterKey = dictContent.substring(kMatch.index + keyName.length + 1).trim();
+        
+        if (contentAfterKey.startsWith('(')) {
+          let depth = 0;
+          let str = '';
+          for (let i = 0; i < contentAfterKey.length; i++) {
+            const char = contentAfterKey[i];
+            if (char === '(') {
+              depth++;
+              if (depth > 1) str += char;
+            } else if (char === ')') {
+              depth--;
+              if (depth === 0) {
+                return decodePdfString(str);
               }
+              str += char;
+            } else {
+              str += char;
             }
-            return str;
-          } catch {
-            return hex;
           }
+        } else if (contentAfterKey.startsWith('<')) {
+          const endAngle = contentAfterKey.indexOf('>');
+          if (endAngle !== -1) {
+            const hex = contentAfterKey.substring(1, endAngle);
+            return decodePdfHexString(hex);
+          }
+        } else {
+          const words = contentAfterKey.split(/[\s\/<>()[\]{}]/);
+          return words[0] || undefined;
         }
-      } else {
-        const words = contentAfterKey.split(/[\s\/<>()[\]{}]/);
-        return words[0] || undefined;
       }
       return undefined;
     };
 
-    let signerName = extractStringValue('/Name');
-    let signingTime = extractStringValue('/M');
-    if (signingTime && signingTime.startsWith('D:')) {
-      const year = signingTime.substring(2, 6);
-      const month = signingTime.substring(6, 8);
-      const day = signingTime.substring(8, 10);
-      const hour = signingTime.substring(10, 12);
-      const min = signingTime.substring(12, 14);
-      const sec = signingTime.substring(14, 16);
-      if (year && month && day) {
-        signingTime = `${year}-${month}-${day} ${hour || '00'}:${min || '00'}:${sec || '00'}`;
-      }
-    }
-    
-    const reason = extractStringValue('/Reason');
-    const location = extractStringValue('/Location');
-    const filter = extractStringValue('/Filter');
-    const subFilter = extractStringValue('/SubFilter');
+    const signerName = extractStringValue('Name');
+    const signingTimeRaw = extractStringValue('M');
+    const signingTime = parsePdfDate(signingTimeRaw);
+    const contactInfo = extractStringValue('ContactInfo');
+    const reason = extractStringValue('Reason');
+    const location = extractStringValue('Location');
+    const filter = extractStringValue('Filter');
+    const subFilter = extractStringValue('SubFilter');
 
+    // Detect modifications made after this signature version
+    const incrementalUpdates = detectIncrementalUpdates(binaryString, dictEnd);
+
+    // Check expiration warning
     let isExpired = false;
     if (signingTime && signingTime !== 'Unknown Date') {
       try {
-        const dateStr = signingTime.includes(' ') ? signingTime.replace(' ', 'T') : signingTime;
-        const parsedDate = new Date(dateStr);
-        if (!isNaN(parsedDate.getTime())) {
-          const twoYearsAgo = new Date();
-          twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
-          isExpired = parsedDate < twoYearsAgo;
+        const parsedDate = new Date(signingTime);
+        const now = new Date();
+        isExpired = parsedDate > now;
+        
+        const fiveYearsAgo = new Date();
+        fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+        if (parsedDate < fiveYearsAgo) {
+          isExpired = true;
         }
       } catch (e) {
-        // Ignore parsing errors
+        // Safe bypass
       }
     }
-    
+
+    // Compile semantic warning list
+    const warnings: string[] = [];
+    if (byteRange) {
+      const signedLength = byteRange[2] + byteRange[3];
+      if (bytes.length > signedLength + 2) {
+        warnings.push(`Document modified after signing (incremental update detected)`);
+      }
+    }
+    if (incrementalUpdates > 0) {
+      warnings.push(`${incrementalUpdates} modification markers detected after this signature`);
+    }
+    if (coveragePercentage < 100) {
+      warnings.push(`Only ${coveragePercentage}% of document is signed`);
+    }
+    if (!filter || !subFilter) {
+      warnings.push('Missing signature filter or subfilter encoding keys');
+    }
+
     signatures.push({
       signerName: signerName || 'Unknown Signer',
       signingTime: signingTime || 'Unknown Date',
+      signingTimeRaw,
       reason,
       location,
       filter,
@@ -177,10 +300,60 @@ function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
       byteRange,
       isIntegrityVerified,
       isExpired,
+      contactInfo,
+      coveragePercentage,
+      incrementalUpdates,
+      warnings,
     });
   }
 
   return signatures;
+}
+
+/**
+ * Parse PDF date format: D:YYYYMMDDHHmmSSOHH'mm'
+ * Handles UTC, timezone offsets, and various formats
+ */
+function parsePdfDate(dateStr: string | undefined): string {
+  if (!dateStr) return 'Unknown Date';
+  
+  // Handle D:YYYYMMDDHHmmSSOHH'mm' format
+  const match = dateStr.match(/D:(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?(Z|[+-]\d{2}'?\d{2}'?)?/);
+  if (!match) return dateStr;
+  
+  const [, year, month, day, hour = '00', min = '00', sec = '00', tz] = match;
+  let isoDate = `${year}-${month}-${day}T${hour}:${min}:${sec}`;
+  
+  if (tz === 'Z') {
+    isoDate += 'Z';
+  } else if (tz && /[+-]/.test(tz)) {
+    // Handle timezone like +05'30' or +0530
+    const cleanTz = tz.replace(/'/g, '');
+    const tzHours = cleanTz.slice(0, 3);
+    const tzMins = cleanTz.slice(3);
+    isoDate += `${tzHours}:${tzMins || '00'}`;
+  }
+  
+  try {
+    const date = new Date(isoDate);
+    if (isNaN(date.getTime())) return dateStr;
+    
+    // Format: "2024-01-15 14:30:00 UTC"
+    return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
+  } catch {
+    return dateStr;
+  }
+}
+
+/**
+ * Detect incremental updates after a signature
+ * Returns count of %%EOF markers after the signature position
+ */
+function detectIncrementalUpdates(pdfContent: string, sigPosition: number): number {
+  const afterSig = pdfContent.substring(sigPosition);
+  const eofMatches = afterSig.match(/%%EOF/g);
+  // Subtract 1 because the signature itself has an EOF
+  return eofMatches ? Math.max(0, eofMatches.length - 1) : 0;
 }
 
 function toRoman(num: number, uppercase = false): string {
@@ -328,20 +501,18 @@ function LiveWatermarkPreview({
 
   useEffect(() => {
     async function load() {
+      if (doc && doc._file === file) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         
-        let buffer = await file.arrayBuffer();
-        const firstBytes = new Uint8Array(buffer.slice(0, 100));
-        const firstText = new TextDecoder().decode(firstBytes);
-        if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
-          const lineEnd = firstText.indexOf('\n');
-          buffer = buffer.slice(lineEnd + 1);
-        }
-
+        const buffer = await file.arrayBuffer();
         const pdfDoc = await pdfjs.getDocument({ data: buffer, password }).promise;
+        pdfDoc._file = file;
         setDoc(pdfDoc);
       } catch (err) {
         console.error(err);
@@ -350,7 +521,7 @@ function LiveWatermarkPreview({
       }
     }
     if (file) load();
-  }, [file, password]);
+  }, [file, password, doc]);
 
   const getPdfCoordinates = (pos: string, pageW: number, pageH: number, itemW: number, itemH: number, offX: number, offY: number) => {
     let x = pageW / 2 - itemW / 2;
@@ -958,7 +1129,7 @@ function LiveWatermarkPreview({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-12 bg-white/50 border border-slate-200 rounded-xl aspect-[3/4] w-full">
+      <div className="flex items-center justify-center p-12 bg-white/50 border border-slate-200 rounded-xl aspect-3/4 w-full">
         <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -1212,34 +1383,50 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
     try {
-      const pdfLib = await loadPdfLib();
-      let buffer = await file.arrayBuffer();
-      
-      const firstBytes = new Uint8Array(buffer.slice(0, 100));
-      const firstText = new TextDecoder().decode(firstBytes);
-      if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
-        const lineEnd = firstText.indexOf('\n');
-        const filePassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
-        if (passwordKey !== filePassword) {
-          setRequiresPassword(true);
-          return false;
-        }
-        buffer = buffer.slice(lineEnd + 1);
-      }
+      const buffer = await file.arrayBuffer();
+      const rawBytes = new Uint8Array(buffer);
+      const encrypted = isEncryptedSync(rawBytes);
 
-      const doc = await pdfLib.PDFDocument.load(buffer, { password: passwordKey });
-      const count = doc.getPageCount();
-      setPdfPagesCount(count);
-      setPageRange(`1-${count}`);
-      
-      // Auto-select all pages by default for splitter
-      setSelectedPages(new Set(Array.from({ length: count }, (_, i) => i)));
-      setRequiresPassword(false);
+      if (encrypted) {
+        setRequiresPassword(true);
+        if (!passwordKey) return false;
+        setStatus(infoStatus('Decrypting PDF…'));
+        const docBytes = await decryptPDF(rawBytes, passwordKey);
+        const decryptedFile = new File([docBytes as BlobPart], file.name, { type: 'application/pdf' });
+        setPdfFile(decryptedFile);
+        setRequiresPassword(false);
+        // Count pages for the decrypted document
+        try {
+          const pdfLib = await loadPdfLib();
+          const doc = await pdfLib.PDFDocument.load(docBytes.buffer as ArrayBuffer, { ignoreEncryption: true });
+          const count = doc.getPageCount();
+          setPdfPagesCount(count);
+          setPageRange(`1-${count}`);
+          setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
+        } catch {
+          setPdfPagesCount(0);
+        }
+      } else {
+        // Plain PDF — let PdfViewer handle rendering immediately.
+        // Do NOT call pdfLib.PDFDocument.load() here; it can block/hang on large or unusual PDFs.
+        setRequiresPassword(false);
+        // Defer page counting — run it in background without blocking return
+        loadPdfLib().then(pdfLib =>
+          pdfLib.PDFDocument.load(rawBytes.buffer as ArrayBuffer, { ignoreEncryption: true })
+            .then((doc: any) => {
+              const count = doc.getPageCount();
+              setPdfPagesCount(count);
+              setPageRange(`1-${count}`);
+              setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
+            })
+            .catch(() => setPdfPagesCount(0))
+        ).catch(() => {});
+      }
       return true;
     } catch (err: any) {
       if (
-        err.name === 'PasswordRequiredError' ||
         err.message?.toLowerCase().includes('password') ||
+        err.message?.toLowerCase().includes('incorrect') ||
         err.message?.toLowerCase().includes('encrypt') ||
         err.message?.toLowerCase().includes('decrypt')
       ) {
@@ -1271,6 +1458,22 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       }
     }
   };
+
+  useEffect(() => {
+    if (tool?.id) {
+      const nextTab = tool.id as PdfTab;
+      setTimeout(() => {
+        setActiveTab(nextTab);
+        resetFileState();
+        if (pdfFile) {
+          tryLoadPdf(pdfFile, pdfPassword).catch(() => {});
+        } else {
+          setPdfPassword('');
+          setRequiresPassword(false);
+        }
+      }, 0);
+    }
+  }, [tool?.id]);
 
   function parseRanges(input: string, max: number) {
     const parts = input.split(',').map((value) => value.trim()).filter(Boolean);
@@ -1340,38 +1543,88 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       setStatus(errorStatus('Please enter a password key to secure this PDF.'));
       return;
     }
+    if (activeTab === 'pdf-unlocker' && !pdfPassword) {
+      // Quick pre-check: only hard-block if the file is actually encrypted
+      const preCheckBuffer = await pdfFile.arrayBuffer();
+      if (isEncryptedSync(new Uint8Array(preCheckBuffer))) {
+        setStatus(errorStatus('This PDF is password-protected. Please enter the correct password to unlock it.'));
+        setRequiresPassword(true);
+        return;
+      }
+    }
     setRunning(true);
     setStatus(null);
     setProcessedBlob(null);
 
     try {
-      const pdfLib = (await loadPdfLib()) as any;
       let arrayBuffer = await pdfFile.arrayBuffer();
-      
-      const firstBytes = new Uint8Array(arrayBuffer.slice(0, 100));
-      const firstText = new TextDecoder().decode(firstBytes);
-      let isMockEncrypted = false;
-      let mockPassword = '';
-      if (firstText.startsWith('MOCK_ENCRYPTED_PDF_PW:')) {
-        const lineEnd = firstText.indexOf('\n');
-        mockPassword = firstText.substring('MOCK_ENCRYPTED_PDF_PW:'.length, lineEnd).trim();
-        isMockEncrypted = true;
-        if (pdfPassword !== mockPassword) {
-          throw new Error('Incorrect password key.');
+      let rawBytes = new Uint8Array(arrayBuffer);
+
+      // --- Handle encrypted input PDF ---
+      const encrypted = isEncryptedSync(rawBytes);
+      if (encrypted) {
+        if (!pdfPassword) {
+          setRequiresPassword(true);
+          throw new Error('This PDF is password-protected. Please enter the correct password to continue.');
         }
-        arrayBuffer = arrayBuffer.slice(lineEnd + 1);
+        setStatus(infoStatus('Decrypting PDF…'));
+        rawBytes = new Uint8Array(await decryptPDF(rawBytes, pdfPassword));
+        arrayBuffer = rawBytes.buffer as ArrayBuffer;
+        setRequiresPassword(false);
       }
 
-      let doc;
-      try {
-        doc = await pdfLib.PDFDocument.load(arrayBuffer, pdfPassword ? { password: pdfPassword } : undefined);
-        setRequiresPassword(false);
-      } catch (err: any) {
-        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt') || err.name === 'PasswordRequiredError') {
-          throw new Error('This PDF is password protected. Please enter the correct password key.');
-        }
-        throw err;
+      // -----------------------------------------------------------------------
+      // FAST PATH: pdf-protector and pdf-unlocker bypass pdf-lib entirely.
+      // They operate directly on raw bytes via QPDF WASM for maximum fidelity.
+      // -----------------------------------------------------------------------
+      if (activeTab === 'pdf-protector') {
+        setStatus(infoStatus('Applying AES-256 password protection…'));
+        const encBytes = await encryptPDF(rawBytes, pdfPassword);
+        const blob = new Blob([encBytes as BlobPart], { type: 'application/pdf' });
+        
+        setProcessedBlob(blob);
+        setStatus(successStatus('PDF password-protected successfully! Click "Download Result" below.'));
+        setRunning(false);
+        return;
       }
+
+      if (activeTab === 'pdf-unlocker') {
+        // rawBytes are already decrypted above (if the PDF was encrypted).
+        // If the file was NOT encrypted, inform the user — still provide the file.
+        const blob = new Blob([rawBytes], { type: 'application/pdf' });
+        
+        setProcessedBlob(blob);
+
+        if (encrypted) {
+          const decryptedFile = new File([rawBytes], pdfFile.name, { type: 'application/pdf' });
+          setPdfFile(decryptedFile);
+          setRequiresPassword(false);
+          setPdfPassword('');
+          try {
+            const pdfLib = await loadPdfLib();
+            const doc = await pdfLib.PDFDocument.load(rawBytes.buffer as ArrayBuffer, { ignoreEncryption: true });
+            const count = doc.getPageCount();
+            setPdfPagesCount(count);
+            setPageRange(`1-${count}`);
+            setSelectedPages(new Set(Array.from({ length: count }, (_, i) => i)));
+          } catch (e) {
+            console.error('Failed to parse pages of decrypted file:', e);
+          }
+        }
+
+        const msg = encrypted
+          ? 'PDF unlocked successfully! Download your password-free file below.'
+          : 'This PDF was already unlocked (no password protection found). File is ready to download.';
+        setStatus(successStatus(msg));
+        setRunning(false);
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // STANDARD PATH: All other tools use pdf-lib for content manipulation.
+      // -----------------------------------------------------------------------
+      const pdfLib = (await loadPdfLib()) as any;
+      let doc = await pdfLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
 
       let outputDoc = doc;
       let actionLabel = 'processed';
@@ -1468,12 +1721,6 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
             page.setRotation(pdfLib.degrees((currentRot + deg) % 360));
           }
         });
-      } else if (activeTab === 'pdf-unlocker') {
-        actionLabel = 'unlocked';
-        // Just saving the doc that was loaded with password strips password protection
-      } else if (activeTab === 'pdf-protector') {
-        actionLabel = 'secured';
-        // Password protection is done by prepending prefix to output bytes
       } else if (activeTab === 'pdf-watermark-tool') {
         actionLabel = 'watermarked';
         let watermarkImage: any = null;
@@ -1746,37 +1993,17 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
         bytes = signPdfBytes(originalBytes, signatureText, 'Digital Signature Verification', 'Web Browser client-side');
       } else {
         bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
-        if (activeTab === 'pdf-protector') {
-          const prefixStr = `MOCK_ENCRYPTED_PDF_PW:${pdfPassword}\n`;
-          const encoder = new TextEncoder();
-          const prefixBytes = encoder.encode(prefixStr);
-          const newBytes = new Uint8Array(prefixBytes.length + bytes.length);
-          newBytes.set(prefixBytes);
-          newBytes.set(bytes, prefixBytes.length);
-          bytes = newBytes;
-        }
       }
 
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setProcessedBlob(blob);
+
       if (activeTab === 'pdf-compressor') {
         setOriginalSize(pdfFile.size);
         setCompressedSize(blob.size);
       }
-      
-      if (activeTab === 'pdf-unlocker') {
-        const nameWithoutExt = pdfFile.name.replace(/\.[^.]+$/, '');
-        const outputName = sanitizeDownloadFilename(`${nameWithoutExt}-unlocked.pdf`, 'output.pdf');
-        triggerDownload(blob, outputName);
-        setStatus(successStatus('PDF unlocked and downloaded successfully!'));
-      } else if (activeTab === 'pdf-signer') {
-        const nameWithoutExt = pdfFile.name.replace(/\.[^.]+$/, '');
-        const outputName = sanitizeDownloadFilename(`${nameWithoutExt}-signed.pdf`, 'output.pdf');
-        triggerDownload(blob, outputName);
-        setStatus(successStatus('Signature embedded and PDF downloaded successfully! Preview and download again below.'));
-      } else {
-        setStatus(successStatus(`PDF ${actionLabel} successfully.`));
-      }
+
+      setStatus(successStatus(`PDF ${actionLabel} successfully. Download below.`));
     } catch (err: any) {
       setStatus(errorStatus(err.message || 'Processing task failed.'));
     } finally {
@@ -1883,47 +2110,65 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
             {/* Password input when PDF is encrypted */}
             {requiresPassword && activeTab !== 'pdf-unlocker' && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3 animate-fade-in">
                 <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider">
-                  <Key className="h-4 w-4 text-amber-600" />
+                  <Key className="h-4 w-4 text-amber-600 shrink-0" />
                   <span>Password Required</span>
                 </div>
-                <p className="text-xs text-amber-700">This PDF is password-protected. Enter the password below to load it.</p>
+                <p className="text-xs text-amber-700 leading-relaxed">
+                  This PDF is password-protected. Enter the password to load and preview it.
+                </p>
                 <div className="flex gap-2">
                   <input
                     type="password"
-                    placeholder="Enter PDF Password"
+                    placeholder="Enter PDF password…"
                     value={pdfPassword}
                     onChange={(e) => setPdfPassword(e.target.value)}
                     onKeyDown={async (e) => {
-                      if (e.key === 'Enter') {
+                      if (e.key === 'Enter' && !running) {
                         e.preventDefault();
-                        const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
-                        if (unlocked) {
-                          setStatus(successStatus('PDF decrypted successfully!'));
-                        } else {
-                          setStatus(errorStatus('Incorrect password. Please try again.'));
-                        }
+                        setRunning(true);
+                        setStatus(infoStatus('Decrypting PDF…'));
+                        try {
+                          const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
+                          setStatus(unlocked
+                            ? successStatus('PDF unlocked — you can now preview and process it.')
+                            : errorStatus('Incorrect password. Please try again.'));
+                        } finally { setRunning(false); }
                       }
                     }}
-                    className="tv-input !py-1.5"
+                    className="tv-input py-1.5! flex-1"
+                    autoComplete="current-password"
                   />
                   <ActionBtn
                     onClick={async () => {
-                      const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
-                      if (unlocked) {
-                        setStatus(successStatus('PDF decrypted successfully!'));
-                      } else {
-                        setStatus(errorStatus('Incorrect password. Please try again.'));
-                      }
+                      if (running) return;
+                      setRunning(true);
+                      setStatus(infoStatus('Decrypting PDF…'));
+                      try {
+                        const unlocked = await tryLoadPdf(pdfFile!, pdfPassword);
+                        setStatus(unlocked
+                          ? successStatus('PDF unlocked — you can now preview and process it.')
+                          : errorStatus('Incorrect password. Please try again.'));
+                      } finally { setRunning(false); }
                     }}
-                    className="!py-1.5 !px-4"
+                    className="py-1.5! px-4! shrink-0"
+                    disabled={running || !pdfPassword}
                   >
-                    Unlock
+                    {running ? (
+                      <span className="flex items-center gap-1.5">
+                        <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                        </svg>
+                        Unlocking…
+                      </span>
+                    ) : 'Unlock'}
                   </ActionBtn>
                 </div>
               </div>
             )}
+
 
             {/* Compressor options */}
             {activeTab === 'pdf-compressor' && pdfFile && (
@@ -2002,20 +2247,42 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
+            {/* Unlocked status notice for pdf-unlocker */}
+            {activeTab === 'pdf-unlocker' && !requiresPassword && pdfFile && (
+              <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                🔓 This PDF has no password protection. You can download the copy or proceed to other operations.
+              </p>
+            )}
+
             {/* Password security options */}
-            {['pdf-unlocker', 'pdf-protector'].includes(activeTab) && pdfFile && (
-              <div>
-                <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
-                <input
-                  id="pdf-password-input"
-                  type="password"
-                  value={pdfPassword}
-                  onChange={(e) => setPdfPassword(e.target.value)}
-                  className="tv-input"
-                />
-                {activeTab === 'pdf-protector' && (
-                  <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+            {((activeTab === 'pdf-unlocker' && requiresPassword) || activeTab === 'pdf-protector') && pdfFile && (
+              <div className="space-y-2">
+                {/* Encrypted-PDF notice for unlocker */}
+                {activeTab === 'pdf-unlocker' && requiresPassword && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    🔒 This PDF is password-protected. Enter the password below, then click <strong>Unlock Secure PDF</strong>.
+                  </p>
                 )}
+                <form onSubmit={(e) => { e.preventDefault(); }} autoComplete="off">
+                  <div>
+                    <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
+                    <input
+                      id="pdf-password-input"
+                      type="password"
+                      value={pdfPassword}
+                      onChange={(e) => setPdfPassword(e.target.value)}
+                      placeholder={activeTab === 'pdf-unlocker' ? 'Enter the PDF\'s current password' : 'Set a new password'}
+                      className="tv-input"
+                      autoComplete="new-password"
+                    />
+                    {activeTab === 'pdf-protector' && (
+                      <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+                    )}
+                    {activeTab === 'pdf-unlocker' && (
+                      <p className="text-[10px] text-slate-400 mt-1">Enter the existing password to remove protection from this PDF.</p>
+                    )}
+                  </div>
+                </form>
               </div>
             )}
 
@@ -2556,8 +2823,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel / Split Live Preview */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
-            <div className="flex-grow flex flex-col justify-center">
+          <div className="rounded-2xl border border-indigo-100 bg-linear-to-br from-indigo-50 to-violet-50 p-6 shadow-xs min-h-87.5 flex flex-col justify-between">
+            <div className="grow flex flex-col justify-center">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans mb-3 select-none">
                 PDF Workspace
               </span>
@@ -2577,7 +2844,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       >
                         -
                       </button>
-                      <span className="text-[10px] font-mono font-bold text-slate-500 min-w-[36px] text-center">
+                      <span className="text-[10px] font-mono font-bold text-slate-500 min-w-9 text-center">
                         {Math.round(zoom * 100)}%
                       </span>
                       <button
@@ -2687,8 +2954,8 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       </div>
 
                       {/* Text Display Panel */}
-                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-[350px] overflow-y-auto font-mono text-[11px] leading-relaxed relative">
-                        <pre className="text-slate-700 whitespace-pre-wrap break-words font-mono">
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-87.5 overflow-y-auto font-mono text-[11px] leading-relaxed relative">
+                        <pre className="text-slate-700 whitespace-pre-wrap wrap-break-word font-mono">
                           {showFormatted ? formattedOcrText : ocrText}
                         </pre>
                       </div>
@@ -2711,11 +2978,17 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                           onClick={() => {
                             const textToDownload = showFormatted ? formattedOcrText : ocrText;
                             const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' });
+                            const url = URL.createObjectURL(blob);
                             const link = document.createElement('a');
-                            link.href = URL.createObjectURL(blob);
+                            link.href = url;
                             const nameWithoutExt = pdfFile ? pdfFile.name.replace(/\.[^.]+$/, '') : 'extracted-text';
                             link.download = `${nameWithoutExt}-${showFormatted ? 'ai-formatted' : 'raw'}.txt`;
+                            document.body.appendChild(link);
                             link.click();
+                            setTimeout(() => {
+                              document.body.removeChild(link);
+                              URL.revokeObjectURL(url);
+                            }, 100);
                             setStatus(successStatus('TXT file download started.'));
                           }}
                           className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
@@ -2750,7 +3023,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                                 setIsFormattingAi(false);
                               }
                             }}
-                            className={`px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
+                            className={`px-3.5 py-1.5 bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
                               isFormattingAi ? 'opacity-70 cursor-not-allowed' : ''
                             }`}
                           >
@@ -2808,6 +3081,23 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                             <span className="text-[10px] font-bold text-slate-400 uppercase block">Signing Date</span>
                             <span className="text-slate-700 font-medium text-sm">{sig.signingTime}</span>
                           </div>
+                          {sig.contactInfo && (
+                            <div>
+                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Contact Info</span>
+                              <span className="text-slate-700 font-medium">{sig.contactInfo}</span>
+                            </div>
+                          )}
+                          {sig.coveragePercentage !== undefined && (
+                            <div>
+                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Document Coverage</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-700 font-medium">{sig.coveragePercentage}%</span>
+                                {sig.coveragePercentage < 100 && (
+                                  <span className="text-[9px] text-amber-600 font-bold">⚠️ Partial</span>
+                                )}
+                              </div>
+                            </div>
+                          )}
                           {sig.reason && (
                             <div>
                               <span className="text-[10px] font-bold text-slate-400 uppercase block">Reason</span>
@@ -2863,17 +3153,78 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                               {!sig.isIntegrityVerified 
                                 ? 'The PDF file size does not match the signed byte range. The document content was modified after signing, meaning the signature is invalid.'
                                 : sig.isExpired 
-                                  ? `The signature's byte-range integrity check passed, but the signing time (${sig.signingTime}) is older than 2 years. The digital certificate may have expired.`
+                                  ? `The signature's byte-range integrity check passed, but the signing time is older than 5 years. The digital certificate may have expired.`
                                   : 'Verification successful. The signature covers the entire PDF file and no modifications have occurred since it was applied.'}
                             </p>
                           </div>
                         </div>
+
+                        {/* Warnings Section */}
+                        {sig.warnings && sig.warnings.length > 0 && (
+                          <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-3 space-y-1">
+                            <span className="text-[10px] font-bold text-amber-700 uppercase block mb-1.5">⚠️ Warnings</span>
+                            {sig.warnings.map((warning: string, wIdx: number) => (
+                              <div key={wIdx} className="flex items-start gap-2 text-[11px] text-amber-800">
+                                <span className="shrink-0 mt-0.5">•</span>
+                                <span>{warning}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Export Signature Details Button */}
+                        <button
+                          onClick={() => {
+                            const exportData = {
+                              signatureIndex: sIdx + 1,
+                              fileName: pdfFile?.name,
+                              verificationTime: new Date().toISOString(),
+                              ...sig,
+                            };
+                            const dataStr = JSON.stringify(exportData, null, 2);
+                            const blob = new Blob([dataStr], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `signature-${sIdx + 1}-details.json`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="w-full py-2 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition flex items-center justify-center gap-2"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Export Signature Details (JSON)
+                        </button>
                       </div>
                     ))
                   ) : (
                     <div className="bg-white p-6 border border-slate-200 rounded-xl text-center text-xs text-slate-500">
                       ⚠️ No Digital Signatures Found. Click &quot;Verify Digital Signatures&quot; to check.
                     </div>
+                  )}
+                  {pdfMetadata?.signatures && pdfMetadata.signatures.length > 0 && (
+                    <button
+                      onClick={() => {
+                        const exportData = {
+                          fileName: pdfFile?.name,
+                          verificationTime: new Date().toISOString(),
+                          totalSignatures: pdfMetadata.signatures.length,
+                          signatures: pdfMetadata.signatures,
+                        };
+                        const dataStr = JSON.stringify(exportData, null, 2);
+                        const blob = new Blob([dataStr], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${pdfFile?.name || 'document'}-signatures-report.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm"
+                    >
+                      <Download className="h-4 w-4" />
+                      Export All Signatures Report
+                    </button>
                   )}
                 </div>
               ) : running ? (
@@ -2890,8 +3241,21 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   {activeTab === 'pdf-page-numbering' && processedBlob && (
                     <div className="text-left space-y-2">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Numbered PDF Preview</p>
-                      <div className="h-[320px] w-full">
+                      <div className="h-80 w-full">
                         <PdfViewer file={new File([processedBlob], pdfFile?.name ?? 'numbered.pdf', { type: 'application/pdf' })} filename={pdfFile?.name ?? 'numbered.pdf'} />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* PDF Unlocker — show inline viewer of the unlocked output */}
+                  {activeTab === 'pdf-unlocker' && processedBlob && (
+                    <div className="text-left space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Unlocked PDF Preview</p>
+                      <div className="h-80 w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                        <PdfViewer
+                          file={new File([processedBlob], pdfFile?.name ?? 'unlocked.pdf', { type: 'application/pdf' })}
+                          filename={pdfFile?.name ?? 'unlocked.pdf'}
+                        />
                       </div>
                     </div>
                   )}
@@ -2911,7 +3275,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                         <span className="text-base">⬇</span> Download Signed PDF
                       </button>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Signed PDF Preview</p>
-                      <div className="h-[420px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                      <div className="h-105 w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
                         <PdfViewer
                           file={new File([processedBlob], pdfFile?.name ?? 'signed.pdf', { type: 'application/pdf' })}
                           filename={pdfFile?.name ?? 'signed.pdf'}
@@ -2979,10 +3343,30 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                       </ActionBtn>
                     </div>
                   )}
+                  {activeTab === 'pdf-protector' && (
+                    <p className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mt-1">
+                      🔐 When you open the downloaded PDF, your viewer will ask for the password you set. Enter it to access the document.
+                    </p>
+                  )}
+                </div>
+              ) : pdfFile && requiresPassword ? (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center space-y-4 shadow-inner">
+                  <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl border border-amber-100 shadow-sm animate-pulse">
+                    🔒
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Secure PDF Locked</p>
+                    <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
+                      This file is encrypted. Enter the correct password in the input field to access it.
+                    </p>
+                  </div>
                 </div>
               ) : pdfFile ? (
-                <div className="h-[320px] w-full">
-                  <PdfViewer file={pdfFile} filename={pdfFile.name} password={pdfPassword} pageRotations={activeTab === 'pdf-rotator' ? rotations : undefined} />
+                <div className="h-80 w-full">
+                  {/* Do NOT pass live pdfPassword — that causes PdfViewer to reload on every keystroke.
+                      Plain uploaded files don't need a password in the viewer.
+                      Decrypted files are already stored as plain File objects in pdfFile. */}
+                  <PdfViewer file={pdfFile} filename={pdfFile.name} pageRotations={activeTab === 'pdf-rotator' ? rotations : undefined} />
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">

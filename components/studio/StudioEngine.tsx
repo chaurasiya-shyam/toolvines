@@ -707,7 +707,7 @@ Text: "${currentValue}"`;
 
   if (!config || !selectedTemplate) {
     return (
-      <div className="flex items-center justify-center min-h-[400px] text-red-500 font-bold">
+      <div className="flex items-center justify-center min-h-100 text-red-500 font-bold">
         Tool studio configuration not found for: {toolId}
       </div>
     );
@@ -787,7 +787,7 @@ Text: "${currentValue}"`;
             >
               <Minus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
             </button>
-            <span className="text-[10px] sm:text-xs font-bold text-slate-300 min-w-[55px] sm:min-w-[70px] text-center">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-300 min-w-13.75 sm:min-w-17.5 text-center">
               {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
             </span>
             <button
@@ -930,7 +930,7 @@ Text: "${currentValue}"`;
                             : 'bg-slate-900 border-slate-800 text-slate-400'
                         }`}
                       >
-                        <span className="truncate flex-1 max-w-[150px]">{el.name}</span>
+                        <span className="truncate flex-1 max-w-37.5">{el.name}</span>
                         <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => toggleLayerVisible(el.id)}
@@ -1023,7 +1023,7 @@ Text: "${currentValue}"`;
         </div>
 
         {/* MIDDLE AREA: Dynamic graphics Canvas viewport */}
-        <div className="hidden lg:flex flex-1 min-h-[500px] h-[600px] lg:h-full lg:min-h-0 relative flex items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
+        <div className="hidden lg:flex flex-1 min-h-125 h-150 lg:h-full lg:min-h-0 relative items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
           <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
             Canvas size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
           </div>
@@ -1184,7 +1184,7 @@ Text: "${currentValue}"`;
                   {/* Type tag */}
                   <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
                     <span className="text-slate-500">Name:</span>
-                    <span className="font-bold text-slate-300 text-right truncate max-w-[120px]">{selectedElement.name}</span>
+                    <span className="font-bold text-slate-300 text-right truncate max-w-30">{selectedElement.name}</span>
                   </div>
 
                   {/* Coordinates modifier */}
