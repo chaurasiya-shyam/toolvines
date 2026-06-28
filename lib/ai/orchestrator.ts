@@ -51,10 +51,21 @@ const SYSTEM_PROMPTS: Record<string, string> = {
 export class AIServiceOrchestrator {
   private geminiProvider: GeminiProvider;
   private groqProvider: GroqProvider;
+  private geminiAvailable: boolean;
+  private groqAvailable: boolean;
 
   constructor() {
     this.geminiProvider = new GeminiProvider();
     this.groqProvider = new GroqProvider();
+    
+    // Check if API keys are available
+    this.geminiAvailable = !!(process.env.GEMINI_API_KEY || '').trim();
+    this.groqAvailable = !!(process.env.GROQ_API_KEY || '').trim();
+    
+    if (!this.geminiAvailable && !this.groqAvailable) {
+      console.warn('[AI Service] WARNING: No AI API keys configured. AI features will not work.');
+      console.warn('[AI Service] Please set GEMINI_API_KEY or GROQ_API_KEY in your .env file.');
+    }
   }
 
   async process(tool: string, prompt: string): Promise<AIResponse> {
@@ -67,6 +78,22 @@ export class AIServiceOrchestrator {
         success: false,
         cached: false,
         message: 'Invalid input: Tool name and prompt are required.',
+      };
+    }
+
+    // Check if any AI provider is available
+    if (!this.geminiAvailable && !this.groqAvailable) {
+      logStructured({
+        timestamp: new Date().toISOString(),
+        level: 'ERROR',
+        event: 'no_api_keys_configured',
+        tool: cleanTool,
+      });
+      
+      return {
+        success: false,
+        cached: false,
+        message: 'AI service is not configured on this server. Please contact the administrator to set up GEMINI_API_KEY or GROQ_API_KEY environment variables.',
       };
     }
 
@@ -119,45 +146,115 @@ export class AIServiceOrchestrator {
       });
     }
 
-    // 2. Cache Miss - Call Primary Provider (Gemini)
-    try {
-      const geminiResult = await this.geminiProvider.generate(cleanPrompt, geminiSystemPrompt);
-      const durationMs = Date.now() - startTime;
-
-      logStructured({
-        timestamp: new Date().toISOString(),
-        level: 'INFO',
-        event: 'request_success',
-        tool: cleanTool,
-        provider: 'gemini',
-        cached: false,
-        durationMs,
-      });
-
-      // Async save to cache (non-blocking)
-      if (cacheKey) {
-        this.saveToCache(cacheKey, 'gemini', geminiResult).catch(() => {});
-      }
-
+    // 2. Cache Miss - Call Primary Provider (Gemini if available, otherwise Groq)
+    const primaryProvider = this.geminiAvailable ? 'gemini' : (this.groqAvailable ? 'groq' : null);
+    const fallbackProvider = this.geminiAvailable && this.groqAvailable ? 'groq' : null;
+    
+    if (!primaryProvider) {
+      // This shouldn't happen due to earlier check, but just in case
       return {
-        success: true,
-        provider: 'gemini',
+        success: false,
         cached: false,
-        data: geminiResult,
+        message: 'No AI providers are configured.',
       };
-    } catch (geminiError: any) {
-      const geminiDurationMs = Date.now() - startTime;
-      logStructured({
-        timestamp: new Date().toISOString(),
-        level: 'WARN',
-        event: 'primary_provider_failed',
-        tool: cleanTool,
-        provider: 'gemini',
-        durationMs: geminiDurationMs,
-        error: geminiError?.message || String(geminiError),
-      });
+    }
 
-      // 3. Fallback - Call Groq Provider
+    // Try primary provider
+    if (primaryProvider === 'gemini') {
+      try {
+        const geminiResult = await this.geminiProvider.generate(cleanPrompt, geminiSystemPrompt);
+        const durationMs = Date.now() - startTime;
+
+        logStructured({
+          timestamp: new Date().toISOString(),
+          level: 'INFO',
+          event: 'request_success',
+          tool: cleanTool,
+          provider: 'gemini',
+          cached: false,
+          durationMs,
+        });
+
+        // Async save to cache (non-blocking)
+        if (cacheKey) {
+          this.saveToCache(cacheKey, 'gemini', geminiResult).catch(() => {});
+        }
+
+        return {
+          success: true,
+          provider: 'gemini',
+          cached: false,
+          data: geminiResult,
+        };
+      } catch (geminiError: any) {
+        const geminiDurationMs = Date.now() - startTime;
+        logStructured({
+          timestamp: new Date().toISOString(),
+          level: 'WARN',
+          event: 'primary_provider_failed',
+          tool: cleanTool,
+          provider: 'gemini',
+          durationMs: geminiDurationMs,
+          error: geminiError?.message || String(geminiError),
+        });
+
+        // 3. Fallback - Call Groq Provider if available
+        if (fallbackProvider === 'groq') {
+          try {
+            const groqResult = await this.groqProvider.generate(cleanPrompt, groqSystemPrompt);
+            const durationMs = Date.now() - startTime;
+
+            logStructured({
+              timestamp: new Date().toISOString(),
+              level: 'INFO',
+              event: 'fallback_success',
+              tool: cleanTool,
+              provider: 'groq',
+              cached: false,
+              durationMs,
+            });
+
+            // Async save to cache (non-blocking)
+            if (cacheKey) {
+              this.saveToCache(cacheKey, 'groq', groqResult).catch(() => {});
+            }
+
+            return {
+              success: true,
+              provider: 'groq',
+              cached: false,
+              data: groqResult,
+            };
+          } catch (groqError: any) {
+            const totalDurationMs = Date.now() - startTime;
+            logStructured({
+              timestamp: new Date().toISOString(),
+              level: 'ERROR',
+              event: 'all_providers_failed',
+              tool: cleanTool,
+              durationMs: totalDurationMs,
+              error: `Gemini error: ${geminiError?.message || String(geminiError)} | Groq error: ${groqError?.message || String(groqError)}`,
+            });
+
+            return {
+              success: false,
+              cached: false,
+              message: 'The AI assistant is temporarily unavailable. Please try again in a few moments.',
+            };
+          }
+        }
+
+        // No fallback available, return Gemini error
+        return {
+          success: false,
+          cached: false,
+          message: geminiError?.message?.includes('API key') 
+            ? 'AI service configuration error. Please contact the administrator.'
+            : 'The AI assistant is temporarily unavailable. Please try again in a few moments.',
+        };
+      }
+    } else {
+      // Primary is Groq (Gemini not available)
       try {
         const groqResult = await this.groqProvider.generate(cleanPrompt, groqSystemPrompt);
         const durationMs = Date.now() - startTime;
@@ -165,7 +262,7 @@ export class AIServiceOrchestrator {
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
-          event: 'fallback_success',
+          event: 'request_success',
           tool: cleanTool,
           provider: 'groq',
           cached: false,
@@ -188,16 +285,19 @@ export class AIServiceOrchestrator {
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'ERROR',
-          event: 'all_providers_failed',
+          event: 'provider_failed',
           tool: cleanTool,
+          provider: 'groq',
           durationMs: totalDurationMs,
-          error: `Gemini error: ${geminiError?.message || String(geminiError)} | Groq error: ${groqError?.message || String(groqError)}`,
+          error: groqError?.message || String(groqError),
         });
 
         return {
           success: false,
           cached: false,
-          message: 'The AI assistant is temporarily unavailable. Please try again in a few moments.',
+          message: groqError?.message?.includes('API key')
+            ? 'AI service configuration error. Please contact the administrator.'
+            : 'The AI assistant is temporarily unavailable. Please try again in a few moments.',
         };
       }
     }
