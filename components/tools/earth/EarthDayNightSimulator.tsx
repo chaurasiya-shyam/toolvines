@@ -260,9 +260,9 @@ function ThreeGlobe({
         window.WebGLRenderingContext && 
         (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
       );
-      setWebGlAvailable(hasGl);
+      setTimeout(() => setWebGlAvailable(hasGl), 0);
     } catch (e) {
-      setWebGlAvailable(false);
+      setTimeout(() => setWebGlAvailable(false), 0);
     }
   }, []);
 
@@ -327,36 +327,6 @@ function ThreeGlobe({
     }
   }, []);
 
-  if (webGlAvailable === null) {
-    return (
-      <div className="h-full w-full bg-slate-950 flex flex-col items-center justify-center p-6 text-slate-400">
-        <div className="w-8 h-8 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin mb-2" />
-        <span className="text-xs font-mono">Initializing 3D view...</span>
-      </div>
-    );
-  }
-
-  if (!webGlAvailable) {
-    return (
-      <div className="h-full w-full bg-slate-950 flex flex-col items-center justify-center p-8 text-center space-y-4 border border-slate-900 rounded-3xl">
-        <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-full w-fit mx-auto">
-          <Info className="h-8 w-8" />
-        </div>
-        <div>
-          <h4 className="text-sm font-bold text-white">WebGL Unsupported</h4>
-          <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
-            Your browser does not support WebGL graphics. Please switch back to the 2D Map or enable hardware acceleration.
-          </p>
-        </div>
-        <button
-          onClick={onFallbackTo2D}
-          className="px-4 py-2 bg-indigo-500/15 border border-indigo-500/20 hover:bg-indigo-500/20 text-indigo-300 text-xs font-bold rounded-xl cursor-pointer transition-all"
-        >
-          Return to 2D Map
-        </button>
-      </div>
-    );
-  }
 
   // Render ThreeJS Scene
   useEffect(() => {
@@ -379,7 +349,7 @@ function ThreeGlobe({
         alpha: true
       });
     } catch (e) {
-      setWebGlAvailable(false);
+      setTimeout(() => setWebGlAvailable(false), 0);
       return;
     }
     renderer.setSize(width, height);
@@ -629,6 +599,37 @@ function ThreeGlobe({
       renderer.dispose();
     };
   }, [webGlAvailable, activeCoordinates, terminatorData.sunPos, uniforms, onSelectCoords]);
+
+  if (webGlAvailable === null) {
+    return (
+      <div className="h-full w-full bg-slate-950 flex flex-col items-center justify-center p-6 text-slate-400">
+        <div className="w-8 h-8 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin mb-2" />
+        <span className="text-xs font-mono">Initializing 3D view...</span>
+      </div>
+    );
+  }
+
+  if (!webGlAvailable) {
+    return (
+      <div className="h-full w-full bg-slate-950 flex flex-col items-center justify-center p-8 text-center space-y-4 border border-slate-900 rounded-3xl">
+        <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-full w-fit mx-auto">
+          <Info className="h-8 w-8" />
+        </div>
+        <div>
+          <h4 className="text-sm font-bold text-white">WebGL Unsupported</h4>
+          <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+            Your browser does not support WebGL graphics. Please switch back to the 2D Map or enable hardware acceleration.
+          </p>
+        </div>
+        <button
+          onClick={onFallbackTo2D}
+          className="px-4 py-2 bg-indigo-500/15 border border-indigo-500/20 hover:bg-indigo-500/20 text-indigo-300 text-xs font-bold rounded-xl cursor-pointer transition-all"
+        >
+          Return to 2D Map
+        </button>
+      </div>
+    );
+  }
 
   const handlePointerDown = (e: React.PointerEvent) => {
     isDragging.current = true;
@@ -907,7 +908,9 @@ export default function EarthDayNightSimulator() {
         mapRef.current.remove();
         mapRef.current = null;
       }
-      leafletLoaded && setLeafletLoaded(false);
+      if (leafletLoaded) {
+        setTimeout(() => setLeafletLoaded(false), 0);
+      }
       tileLayerRef.current = null;
       terminatorLayerRef.current = null;
       twilightRingRef.current = null;
@@ -1244,6 +1247,7 @@ export default function EarthDayNightSimulator() {
               <button 
                 onClick={() => setShowHelp(true)}
                 title="Open Simulator Guide"
+                aria-label="Open Simulator Guide"
                 className="p-1 text-slate-450 hover:text-indigo-400 hover:bg-slate-900 rounded-lg cursor-pointer transition-colors"
               >
                 <HelpCircle className="w-5 h-5" />
@@ -1396,6 +1400,7 @@ export default function EarthDayNightSimulator() {
                 <button
                   onClick={resetToCurrentTime}
                   title="Sync with Real-time Clock"
+                  aria-label="Sync with Real-time Clock"
                   className="px-3.5 py-2 bg-slate-950 border border-slate-850 hover:border-slate-750 rounded-xl text-xs font-mono text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />

@@ -1462,14 +1462,16 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
   useEffect(() => {
     if (tool?.id) {
       const nextTab = tool.id as PdfTab;
-      setActiveTab(nextTab);
-      resetFileState();
-      if (pdfFile) {
-        tryLoadPdf(pdfFile, pdfPassword).catch(() => {});
-      } else {
-        setPdfPassword('');
-        setRequiresPassword(false);
-      }
+      setTimeout(() => {
+        setActiveTab(nextTab);
+        resetFileState();
+        if (pdfFile) {
+          tryLoadPdf(pdfFile, pdfPassword).catch(() => {});
+        } else {
+          setPdfPassword('');
+          setRequiresPassword(false);
+        }
+      }, 0);
     }
   }, [tool?.id]);
 
