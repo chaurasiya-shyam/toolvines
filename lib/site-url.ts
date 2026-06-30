@@ -103,7 +103,7 @@ export function getToolLink(toolId: string, isClient = false): string {
 }
 
 export function getStudioEditorLink(toolId: string, isClient = false): string {
-  // studio.toolvines.com/[toolId] (mapped to studio.toolvines.com/biodata-maker etc.)
+  // design.toolvines.com/[toolId] (mapped to design.toolvines.com/biodata-maker etc.)
   const targetId = toolId === 'marriage-biodata-maker' ? 'biodata-maker' : toolId;
-  return getAbsoluteUrl(`/${targetId}`, 'studio', isClient);
+  return getAbsoluteUrl(`/${targetId}`, 'design', isClient);
 }

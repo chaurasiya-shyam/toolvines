@@ -170,7 +170,7 @@ export const calculatorTools: Tool[] = [
     rating: 4.7,
     reviews: 215,
     available: true,
-    keywords: ['percentage calculator', 'percent calculator', 'percentage increase', 'fraction to percentage'],
+    keywords: ['percentage calculator', 'percent calculator', 'percentage increase', 'fraction to percentage', 'free percentage calculator online', 'online percent calculator free'],
   },
   {
     id: 'grade-calculator',
@@ -1164,7 +1164,7 @@ export const calculatorTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    keywords: ['marks percentage calculator', 'school grade calculator', 'calculate marks percent', 'student score calculator'],
+    keywords: ['marks percentage calculator', 'school grade calculator', 'calculate marks percent', 'student score calculator', 'free marks percentage calculator online', 'online academic marks percentage calculator', 'free school grade calculator online'],
   },
   {
     id: 'study-hours-calculator',

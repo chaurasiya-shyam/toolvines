@@ -49,6 +49,7 @@ interface MarksRow {
   subject: string;
   obtained: number;
   max: number;
+  weight: number;
 }
 
 const GRADE_POINTS: Record<string, number> = {
@@ -130,10 +131,12 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
   // Marks Percentage State
   const [marksRows, setMarksRows] = useState<MarksRow[]>([
-    { id: '1', subject: 'Mathematics', obtained: 85, max: 100 },
-    { id: '2', subject: 'Science', obtained: 92, max: 100 },
-    { id: '3', subject: 'English', obtained: 78, max: 100 },
+    { id: '1', subject: 'Mathematics', obtained: 85, max: 100, weight: 4 },
+    { id: '2', subject: 'Science', obtained: 92, max: 100, weight: 4 },
+    { id: '3', subject: 'English', obtained: 78, max: 100, weight: 2 },
   ]);
+  const [passingThreshold, setPassingThreshold] = useState<number>(40);
+  const [useWeighting, setUseWeighting] = useState<boolean>(false);
 
   // Study Hours State
   const [studyTarget, setStudyTarget] = useState<number>(4); // daily
@@ -241,25 +244,59 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
   const marksResult = useMemo(() => {
     let sumObtained = 0;
     let sumMax = 0;
+    let sumWeightedPct = 0;
+    let sumWeight = 0;
+    let passedSubjects = 0;
+    let highestSubject = { name: '', score: -1 };
+    let lowestSubject = { name: '', score: 101 };
+
     for (const row of marksRows) {
-      sumObtained += Number(row.obtained) || 0;
-      sumMax += Number(row.max) || 0;
+      const obtained = Number(row.obtained) || 0;
+      const max = Number(row.max) || 100;
+      const weight = Number(row.weight) || 1;
+      const pct = max > 0 ? (obtained / max) * 100 : 0;
+
+      sumObtained += obtained;
+      sumMax += max;
+      sumWeightedPct += pct * weight;
+      sumWeight += weight;
+
+      if (pct >= passingThreshold) {
+        passedSubjects++;
+      }
+
+      if (pct > highestSubject.score) {
+        highestSubject = { name: row.subject, score: pct };
+      }
+      if (pct < lowestSubject.score) {
+        lowestSubject = { name: row.subject, score: pct };
+      }
     }
-    const pct = sumMax > 0 ? (sumObtained / sumMax) * 100 : 0;
+
+    const simplePct = sumMax > 0 ? (sumObtained / sumMax) * 100 : 0;
+    const weightedPct = sumWeight > 0 ? sumWeightedPct / sumWeight : 0;
+    const finalPct = useWeighting ? weightedPct : simplePct;
+
     let grade = 'F';
-    if (pct >= 90) grade = 'A+';
-    else if (pct >= 80) grade = 'A';
-    else if (pct >= 70) grade = 'B';
-    else if (pct >= 60) grade = 'C';
-    else if (pct >= 50) grade = 'D';
+    let division = 'Fail';
+    if (finalPct >= 90) { grade = 'A+'; division = 'Distinction'; }
+    else if (finalPct >= 80) { grade = 'A'; division = 'First Class with Distinction'; }
+    else if (finalPct >= 60) { grade = 'B'; division = 'First Class'; }
+    else if (finalPct >= 50) { grade = 'C'; division = 'Second Class'; }
+    else if (finalPct >= passingThreshold) { grade = 'D'; division = 'Pass'; }
 
     return {
-      percentage: parseFloat(pct.toFixed(1)),
+      percentage: parseFloat(finalPct.toFixed(1)),
       grade,
+      division,
       sumObtained,
       sumMax,
+      passedSubjects,
+      totalSubjects: marksRows.length,
+      highestSubject: highestSubject.score >= 0 ? highestSubject : null,
+      lowestSubject: lowestSubject.score <= 100 ? lowestSubject : null,
     };
-  }, [marksRows]);
+  }, [marksRows, passingThreshold, useWeighting]);
 
   // 7. Calculate Study Hours
   const studyHoursResult = useMemo(() => {
@@ -312,7 +349,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             : `Can safely miss ${attendanceResult.classes} classes`
         }`;
       case 'marks-percentage':
-        return `Academic Marks Percentage\nObtained: ${marksResult.sumObtained}/${marksResult.sumMax}\nPercentage: ${marksResult.percentage}%\nGrade: ${marksResult.grade}`;
+        return `Academic Marks Percentage\nObtained: ${marksResult.sumObtained}/${marksResult.sumMax} marks\nPercentage: ${marksResult.percentage}%\nGrade: ${marksResult.grade}\nDivision: ${marksResult.division}\nPassed: ${marksResult.passedSubjects}/${marksResult.totalSubjects} subjects`;
       case 'study-hours':
         return `Weekly Study Budget\nWeekly Study Target: ${studyHoursResult.weeklyStudy} hours\nRemaining Leisure Time: ${studyHoursResult.freeTime} hours`;
       case 'exam-score':
@@ -370,7 +407,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
   const addMarksRow = () => {
     const id = (marksRows.length + 1).toString();
-    setMarksRows([...marksRows, { id, subject: `Subject ${id}`, obtained: 80, max: 100 }]);
+    setMarksRows([...marksRows, { id, subject: `Subject ${id}`, obtained: 80, max: 100, weight: 3 }]);
   };
 
   const removeMarksRow = (id: string) => {
@@ -705,49 +742,114 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
           {activeTab === 'marks-percentage' && (
             <div className="space-y-4">
-              <div className="max-h-[300px] overflow-y-auto space-y-3 pr-1">
-                {marksRows.map((row) => (
-                  <div key={row.id} className="grid grid-cols-12 gap-2 items-center">
-                    <div className="col-span-6">
-                      <input
-                        type="text"
-                        value={row.subject}
-                        aria-label={`Subject Name ${row.id}`}
-                        onChange={(e) => updateMarksRow(row.id, 'subject', e.target.value)}
-                        className="tv-input"
-                      />
-                    </div>
-                    <div className="col-span-3">
-                      <input
-                        type="number"
-                        value={row.obtained}
-                        aria-label={`Marks Obtained ${row.id}`}
-                        onChange={(e) => updateMarksRow(row.id, 'obtained', Number(e.target.value))}
-                        className="tv-input"
-                        placeholder="Obtained"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <input
-                        type="number"
-                        value={row.max}
-                        aria-label={`Max Marks ${row.id}`}
-                        onChange={(e) => updateMarksRow(row.id, 'max', Number(e.target.value))}
-                        className="tv-input"
-                        placeholder="Max"
-                      />
-                    </div>
-                    <div className="col-span-1 text-center">
-                      <button
-                        type="button"
-                        onClick={() => removeMarksRow(row.id)}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-bold"
-                      >
-                        ✕
-                      </button>
-                    </div>
+              {/* Calculator Settings */}
+              <div className="grid gap-4 sm:grid-cols-2 p-4 bg-slate-50 rounded-xl border border-slate-155">
+                <div>
+                  <label className="tv-label">Calculation Mode</label>
+                  <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => setUseWeighting(false)}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                        !useWeighting ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Simple Average
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUseWeighting(true)}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                        useWeighting ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Weighted (Credits)
+                    </button>
                   </div>
-                ))}
+                </div>
+                <div>
+                  <label className="tv-label flex justify-between">
+                    <span>Passing Marks Threshold</span>
+                    <span className="font-mono font-bold text-indigo-600">{passingThreshold}%</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="30"
+                    max="100"
+                    value={passingThreshold}
+                    onChange={(e) => setPassingThreshold(Number(e.target.value))}
+                    className="w-full mt-2 accent-indigo-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              {/* Table list of subjects */}
+              <div className="space-y-3">
+                <div className="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 font-mono uppercase px-1">
+                  <div className="col-span-4">Subject</div>
+                  <div className="col-span-2.5 text-center font-semibold">Obtained</div>
+                  <div className="col-span-2.5 text-center font-semibold">Max Marks</div>
+                  {useWeighting && <div className="col-span-2 text-center font-semibold">Weight</div>}
+                  <div className={useWeighting ? 'col-span-1' : 'col-span-3'}></div>
+                </div>
+
+                <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
+                  {marksRows.map((row) => (
+                    <div key={row.id} className="grid grid-cols-12 gap-2 items-center bg-slate-50/40 p-1.5 rounded-lg border border-slate-100 hover:border-slate-200 transition-all">
+                      <div className="col-span-4">
+                        <input
+                          type="text"
+                          value={row.subject}
+                          aria-label={`Subject Name ${row.id}`}
+                          onChange={(e) => updateMarksRow(row.id, 'subject', e.target.value)}
+                          className="tv-input bg-white h-9 text-xs"
+                        />
+                      </div>
+                      <div className="col-span-2.5">
+                        <input
+                          type="number"
+                          value={row.obtained}
+                          aria-label={`Marks Obtained ${row.id}`}
+                          onChange={(e) => updateMarksRow(row.id, 'obtained', Number(e.target.value))}
+                          className="tv-input bg-white h-9 text-center text-xs"
+                          placeholder="Obtained"
+                        />
+                      </div>
+                      <div className="col-span-2.5">
+                        <input
+                          type="number"
+                          value={row.max}
+                          aria-label={`Max Marks ${row.id}`}
+                          onChange={(e) => updateMarksRow(row.id, 'max', Number(e.target.value))}
+                          className="tv-input bg-white h-9 text-center text-xs"
+                          placeholder="Max"
+                        />
+                      </div>
+                      {useWeighting && (
+                        <div className="col-span-2">
+                          <input
+                            type="number"
+                            value={row.weight}
+                            aria-label={`Weight ${row.id}`}
+                            onChange={(e) => updateMarksRow(row.id, 'weight', Number(e.target.value))}
+                            className="tv-input bg-white h-9 text-center text-xs"
+                            placeholder="Weight"
+                          />
+                        </div>
+                      )}
+                      <div className={`text-center ${useWeighting ? 'col-span-1' : 'col-span-3 text-right pr-2'}`}>
+                        <button
+                          type="button"
+                          onClick={() => removeMarksRow(row.id)}
+                          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 transition-all font-bold cursor-pointer"
+                          title="Remove Subject"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
               <button
                 type="button"
@@ -975,20 +1077,104 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             )}
 
             {activeTab === 'marks-percentage' && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
                   <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
                     Aggregate Marks Score
                   </span>
-                  <span className="text-5xl font-black text-indigo-700 block">
+                  <span className="text-5xl font-black text-indigo-700 block mt-1">
                     {marksResult.percentage}%
                   </span>
-                  <span className="mt-2 text-sm font-semibold text-slate-700 block">
-                    Obtained: {marksResult.sumObtained} / {marksResult.sumMax} marks
+                  
+                  {/* Progress Bar */}
+                  <div className="w-full bg-indigo-100 h-2 rounded-full mt-3 overflow-hidden">
+                    <div 
+                      className="bg-indigo-600 h-full rounded-full transition-all duration-500" 
+                      style={{ width: `${marksResult.percentage}%` }}
+                    />
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="inline-flex items-center rounded-md bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                      Grade: {marksResult.grade}
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-700">
+                      {marksResult.division}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="border-t border-indigo-100/70 pt-4 space-y-3">
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="bg-white/60 p-2.5 rounded-lg border border-indigo-100/50">
+                      <span className="text-slate-400 block font-mono text-[9px] uppercase">Total Obtained</span>
+                      <span className="text-sm font-bold text-slate-700">{marksResult.sumObtained} / {marksResult.sumMax} marks</span>
+                    </div>
+                    <div className="bg-white/60 p-2.5 rounded-lg border border-indigo-100/50">
+                      <span className="text-slate-400 block font-mono text-[9px] uppercase">Subjects Pass</span>
+                      <span className={`text-sm font-bold ${marksResult.passedSubjects === marksResult.totalSubjects ? 'text-emerald-600' : 'text-rose-500'}`}>
+                        {marksResult.passedSubjects} / {marksResult.totalSubjects} passed
+                      </span>
+                    </div>
+                  </div>
+
+                  {marksResult.highestSubject && (
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100/40">
+                        <span className="text-emerald-600 font-bold block font-mono text-[9px] uppercase">⭐ Top Subject</span>
+                        <span className="text-xs text-slate-700 font-semibold truncate block mt-0.5" title={marksResult.highestSubject.name}>
+                          {marksResult.highestSubject.name}
+                        </span>
+                        <span className="text-xs font-bold text-emerald-700">{marksResult.highestSubject.score.toFixed(1)}%</span>
+                      </div>
+                      {marksResult.lowestSubject && (
+                        <div className="bg-amber-50/50 p-2.5 rounded-lg border border-amber-100/40">
+                          <span className="text-amber-600 font-bold block font-mono text-[9px] uppercase">⚠️ Lowest Subject</span>
+                          <span className="text-xs text-slate-700 font-semibold truncate block mt-0.5" title={marksResult.lowestSubject.name}>
+                            {marksResult.lowestSubject.name}
+                          </span>
+                          <span className="text-xs font-bold text-amber-700">{marksResult.lowestSubject.score.toFixed(1)}%</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Individual Subject Breakdown List */}
+                <div className="border-t border-indigo-100/70 pt-4">
+                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block mb-2.5">
+                    Subject Performance
                   </span>
-                  <span className="mt-1 text-xs font-bold text-indigo-600 uppercase tracking-wider block">
-                    Grade Label: {marksResult.grade}
-                  </span>
+                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                    {marksRows.map((row) => {
+                      const obtained = Number(row.obtained) || 0;
+                      const max = Number(row.max) || 100;
+                      const pct = max > 0 ? (obtained / max) * 100 : 0;
+                      const passed = pct >= passingThreshold;
+                      return (
+                        <div key={row.id} className="text-xs space-y-1.5 p-2 bg-white/40 rounded-lg border border-indigo-150">
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="font-semibold text-slate-700 truncate max-w-[120px]">{row.subject}</span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="font-mono text-[10px] text-slate-500">{obtained}/{max}</span>
+                              <span className={`font-bold font-mono ${passed ? 'text-emerald-600' : 'text-rose-500'}`}>
+                                {pct.toFixed(1)}%
+                              </span>
+                              <span className={`text-[8px] font-bold px-1 rounded ${passed ? 'bg-emerald-50 text-emerald-600 border border-emerald-100/50' : 'bg-rose-50 text-rose-500 border border-rose-100/50'}`}>
+                                {passed ? 'Pass' : 'Fail'}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full rounded-full transition-all duration-300 ${passed ? 'bg-emerald-500' : 'bg-rose-500'}`} 
+                              style={{ width: `${Math.min(100, pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}

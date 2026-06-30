@@ -104,10 +104,16 @@ for (const [q, ids] of faqQuestionMap.entries()) {
   }
 }
 
-// ─── 4. Missing Keywords ───────────────────────────────────────────────
+// ─── 4. Missing Keywords & Duplicates ──────────────────────────────────
 for (const tool of tools) {
   if (!tool.keywords || tool.keywords.length < 3) {
     error(tool.id, `Too few keywords: ${tool.keywords?.length ?? 0} (minimum 3 required)`);
+  } else {
+    const trimmed = tool.keywords.map((k) => k.trim().toLowerCase());
+    const duplicates = trimmed.filter((item, index) => trimmed.indexOf(item) !== index);
+    if (duplicates.length > 0) {
+      error(tool.id, `Duplicate keywords found: ${Array.from(new Set(duplicates)).join(', ')}`);
+    }
   }
 }
 

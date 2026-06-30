@@ -10,6 +10,7 @@ export default defineConfig({
     globals: true,
     testTimeout: 60000,
     hookTimeout: 60000,
+    maxWorkers: 2,
     exclude: [
       '**/node_modules/**',
       '**/.next/**',

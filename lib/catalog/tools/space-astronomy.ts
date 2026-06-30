@@ -79,7 +79,9 @@ export const spaceAstronomyTools: Tool[] = [
       'how old am i on mars',
       'moon phase on birthday',
       'heartbeats since birth',
-      'planetary alignment birthday'
+      'planetary alignment birthday',
+      'free birthday universe explorer online',
+      'online cosmic birthday profile generator free'
     ],
   },
   {

@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { 
   ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCcw, Undo2, Redo2, 
   Download, Sparkles, Layers, Sliders, Type, FileText,
-  User, Check, ChevronRight, HelpCircle, Plus, Minus, Trash2
+  User, Check, ChevronRight, ChevronLeft, HelpCircle, Plus, Minus, Trash2
 } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
 import { getStudioConfig, getAdjustedElements } from '@/lib/studio/registry';
@@ -112,6 +112,31 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   const [translatingKeys, setTranslatingKeys] = useState<Record<string, boolean>>({});
   const [resetTrigger, setResetTrigger] = useState<number>(0);
   const [pageCount, setPageCount] = useState<number>(1);
+  const [stageInstance, setStageInstance] = useState<any>(null);
+
+  // Multipage Viewport Navigation State
+  const [activePage, setActivePage] = useState<number>(1);
+
+  // Custom modal states for adding fields/sections
+  const [isAddSectionModalOpen, setIsAddSectionModalOpen] = useState(false);
+  const [newSectionTitle, setNewSectionTitle] = useState('');
+  const [isAddFieldModalOpen, setIsAddFieldModalOpen] = useState(false);
+  const [activeAddFieldSectionId, setActiveAddFieldSectionId] = useState<string | null>(null);
+  const [newFieldLabel, setNewFieldLabel] = useState('');
+  const [newFieldType, setNewFieldType] = useState<'text' | 'textarea' | 'select' | 'image'>('text');
+
+  // Custom Confirm Dialog State
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  } | null>(null);
+
+  // Cap activePage to pageCount limits
+  useEffect(() => {
+    setActivePage(p => Math.min(p, pageCount));
+  }, [pageCount]);
 
   // History Undo/Redo stacks
   const [history, setHistory] = useState<CanvasElement[][]>([elements]);
@@ -183,19 +208,25 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   };
 
   const handleAddCustomField = (sectionId: string) => {
-    const label = window.prompt('Enter label name for new field / नया फील्ड नाम दर्ज करें:');
-    if (!label) return;
+    setActiveAddFieldSectionId(sectionId);
+    setNewFieldLabel('');
+    setNewFieldType('text');
+    setIsAddFieldModalOpen(true);
+  };
+
+  const executeAddCustomField = (label: string, type: 'text' | 'textarea' | 'select' | 'image') => {
+    if (!label.trim() || !activeAddFieldSectionId) return;
 
     const cleanId = 'custom_' + Date.now();
     const bindKey = `custom.${cleanId}`;
 
     const updatedSchema = formSchema.map(sec => {
-      if (sec.id === sectionId) {
+      if (sec.id === activeAddFieldSectionId) {
         return {
           ...sec,
           fields: [
             ...sec.fields,
-            { id: cleanId, label, type: 'text' as const, bindKey, placeholder: `Enter ${label}...` }
+            { id: cleanId, label: label.trim(), type, bindKey, placeholder: `Enter ${label}...` }
           ]
         };
       }
@@ -235,15 +266,15 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
 
       const newVal: CanvasElement = {
         id: `field-val-${bindKey}`,
-        type: 'text',
-        name: `Value: ${label}`,
+        type: type === 'image' ? 'image' : 'text',
+        name: `${type === 'image' ? 'Photo' : 'Value'}: ${label}`,
         visible: true,
         bindKey: bindKey,
         styles: {
           x: 200,
           y: startY,
-          width: 250,
-          height: 25,
+          width: type === 'image' ? 100 : 250,
+          height: type === 'image' ? 120 : 25,
           text: '',
           fontSize: 12,
           fontFamily: 'Arial',
@@ -256,26 +287,113 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
       setElements(updated);
       pushState(updated);
     }
+    setIsAddFieldModalOpen(false);
     success(`Custom field "${label}" added to form and canvas.`);
   };
 
   const handleAddCustomSection = () => {
-    const title = window.prompt('Enter name for the new Section / नया सेक्शन नाम दर्ज करें:');
-    if (!title) return;
+    setNewSectionTitle('');
+    setIsAddSectionModalOpen(true);
+  };
+
+  const executeAddCustomSection = (title: string) => {
+    if (!title.trim()) return;
 
     const sectionId = 'sec_' + Date.now();
     const newSection = {
       id: sectionId,
-      title,
+      title: title.trim(),
       fields: []
     };
 
     setFormSchema(prev => [...prev, newSection]);
+    setIsAddSectionModalOpen(false);
     success(`Section "${title}" added successfully. Click "+" next to it to insert custom field rows.`);
+  };
+
+  const handleMoveSection = (sectionId: string, direction: 'up' | 'down') => {
+    const idx = formSchema.findIndex(sec => sec.id === sectionId);
+    if (idx === -1) return;
+    if (direction === 'up' && idx === 0) return;
+    if (direction === 'down' && idx === formSchema.length - 1) return;
+
+    const updated = [...formSchema];
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    const temp = updated[idx];
+    updated[idx] = updated[targetIdx];
+    updated[targetIdx] = temp;
+
+    setFormSchema(updated);
+    success('Reordered form sections layout sequence.');
+  };
+
+  const handleDeleteSection = (sectionId: string) => {
+    const section = formSchema.find(s => s.id === sectionId);
+    if (!section) return;
+
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Delete Section',
+      message: `Are you sure you want to delete the section "${section.title}"? This will also remove any bound custom fields from the canvas.`,
+      onConfirm: () => {
+        setFormSchema(prev => prev.filter(s => s.id !== sectionId));
+
+        // Cleanup bound elements from canvas stage
+        const fieldBindKeys = section.fields.map(f => f.bindKey);
+        const updatedElements = elements.filter(el => {
+          if (el.bindKey && fieldBindKeys.includes(el.bindKey)) return false;
+          if (fieldBindKeys.some(key => el.id.includes(key))) return false;
+          return true;
+        });
+
+        setElements(updatedElements);
+        pushState(updatedElements);
+        success(`Deleted section "${section.title}" and cleared bound canvas nodes.`);
+      }
+    });
+  };
+
+  const handleRemovePage = () => {
+    if (pageCount <= 1 || !selectedTemplate) return;
+
+    const targetPageToRemove = pageCount;
+    const singlePageHeight = selectedTemplate.height;
+    const pageStartY = (targetPageToRemove - 1) * singlePageHeight;
+
+    // Check if there are any custom/bound elements placed on this page
+    const elementsOnDeletedPage = elements.filter(el => {
+      const isLayout = el.id === 'background' || el.id === 'sidebar-bg' || el.id === 'vertical-divider';
+      return !isLayout && el.styles.y >= pageStartY && el.styles.y < pageStartY + singlePageHeight;
+    });
+
+    const executeRemoval = () => {
+      // Clean up elements belonging to the deleted page bounds
+      const updatedElements = elements.filter(el => {
+        const isLayout = el.id === 'background' || el.id === 'sidebar-bg' || el.id === 'vertical-divider';
+        return isLayout || el.styles.y < pageStartY;
+      });
+
+      setElements(updatedElements);
+      pushState(updatedElements);
+      setPageCount(p => p - 1);
+      success(`Removed Page ${targetPageToRemove} and cleaned up coordinates.`);
+    };
+
+    if (elementsOnDeletedPage.length > 0) {
+      setConfirmDialog({
+        isOpen: true,
+        title: 'Remove Document Page',
+        message: `Page ${targetPageToRemove} contains elements. Removing this page will delete those elements. Do you want to proceed?`,
+        onConfirm: executeRemoval
+      });
+    } else {
+      executeRemoval();
+    }
   };
 
   const handleAddCustomText = () => {
     if (!selectedTemplate) return;
+    const pageOffset = (activePage - 1) * selectedTemplate.height;
     const newElement: CanvasElement = {
       id: `custom-text-${Date.now()}`,
       type: 'text',
@@ -283,7 +401,7 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
       visible: true,
       styles: {
         x: selectedTemplate.width / 2 - 100,
-        y: selectedTemplate.height / 2 - 20,
+        y: selectedTemplate.height / 2 - 20 + pageOffset,
         width: 200,
         height: 40,
         text: 'Custom Text (Double click or edit in sidebar)',
@@ -302,6 +420,7 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
 
   const handleAddCustomLine = () => {
     if (!selectedTemplate) return;
+    const pageOffset = (activePage - 1) * selectedTemplate.height;
     const newElement: CanvasElement = {
       id: `custom-line-${Date.now()}`,
       type: 'shape',
@@ -309,7 +428,7 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
       visible: true,
       styles: {
         x: selectedTemplate.width / 2 - 150,
-        y: selectedTemplate.height / 2,
+        y: selectedTemplate.height / 2 + pageOffset,
         width: 300,
         height: 3,
         fill: '#b8336a',
@@ -343,7 +462,9 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
     if (selectedElements.length === 1) {
       const el = selectedElements[0];
       const pageW = selectedTemplate.width;
-      const pageH = selectedTemplate.height * pageCount;
+      const singlePageH = selectedTemplate.height;
+      const elPage = Math.max(0, Math.min(pageCount - 1, Math.floor(el.styles.y / singlePageH)));
+      const pageStartY = elPage * singlePageH;
       const w = el.styles.width || 0;
       const h = el.styles.height || 0;
 
@@ -353,9 +474,9 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
       if (alignment === 'left') newX = 0;
       else if (alignment === 'center') newX = (pageW - w) / 2;
       else if (alignment === 'right') newX = pageW - w;
-      else if (alignment === 'top') newY = 0;
-      else if (alignment === 'middle') newY = (pageH - h) / 2;
-      else if (alignment === 'bottom') newY = pageH - h;
+      else if (alignment === 'top') newY = pageStartY;
+      else if (alignment === 'middle') newY = pageStartY + (singlePageH - h) / 2;
+      else if (alignment === 'bottom') newY = pageStartY + singlePageH - h;
 
       updates.push({ id: el.id, styles: { x: newX, y: newY } });
     } else {
@@ -525,19 +646,57 @@ Text: "${currentValue}"`;
 
   // EXPORT UTILITIES (High DPI PNG & print PDF)
   const handleExportPng = () => {
-    const canvasElement = document.querySelector('canvas') as HTMLCanvasElement;
-    if (!canvasElement) {
-      toastError('Drawing canvas not found.');
+    if (!stageInstance || !selectedTemplate) {
+      toastError('Drawing workspace is not fully loaded yet.');
       return;
     }
+
+    info('Preparing high-resolution image export...');
     
-    // Create temporary link element to trigger downlods
-    const dataUrl = canvasElement.toDataURL('image/png', 1.0);
-    const link = document.createElement('a');
-    link.download = `${toolId}-design.png`;
-    link.href = dataUrl;
-    link.click();
-    success('Exported high-res PNG image.');
+    // Clear selection temporarily to hide transformer line guides
+    const prevSelectedIds = [...selectedIds];
+    setSelectedIds([]);
+
+    setTimeout(() => {
+      try {
+        const oldScale = stageInstance.scale();
+        const oldPos = stageInstance.position();
+        const oldHeight = stageInstance.height();
+
+        // Temporarily resize stage height to full document length & reset coordinates
+        stageInstance.height(selectedTemplate.height * pageCount);
+        stageInstance.scale({ x: 1, y: 1 });
+        stageInstance.position({ x: 0, y: 0 });
+        stageInstance.draw();
+
+        const dataUrl = stageInstance.toDataURL({
+          x: 0,
+          y: 0,
+          width: selectedTemplate ? selectedTemplate.width : stageInstance.width(),
+          height: selectedTemplate ? selectedTemplate.height * pageCount : stageInstance.height(),
+          pixelRatio: 2 // High quality 2x upscale (print resolution)
+        });
+
+        // Restore transform and height states
+        stageInstance.height(oldHeight);
+        stageInstance.scale(oldScale);
+        stageInstance.position(oldPos);
+        stageInstance.draw();
+
+        // Restore user element highlights
+        setSelectedIds(prevSelectedIds);
+
+        // Download trigger
+        const link = document.createElement('a');
+        link.download = `${toolId}-design.png`;
+        link.href = dataUrl;
+        link.click();
+        success('Exported high-resolution PNG image.');
+      } catch (err) {
+        console.error('PNG export failed:', err);
+        toastError('Failed to generate high-resolution image.');
+      }
+    }, 50);
   };
 
   const handleExportPdf = async () => {
@@ -631,7 +790,7 @@ Text: "${currentValue}"`;
           if (!isVisible) continue;
 
           const isLayout = el.id === 'background' || el.id === 'sidebar-bg' || el.id === 'vertical-divider';
-          const elementPage = Math.floor(el.styles.y / singlePageHeight);
+          const elementPage = Math.max(0, Math.min(pageCount - 1, Math.floor(el.styles.y / singlePageHeight)));
 
           if (!isLayout && elementPage !== pIdx) continue;
 
@@ -809,23 +968,66 @@ Text: "${currentValue}"`;
 
       pdf.save(`${toolId}-design.pdf`);
       success('Document compiled and downloaded as vector PDF.');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Vector PDF export failed, falling back to canvas screenshot:', err);
-      // Fallback: draw screenshot image of canvas
+      if (!stageInstance) {
+        toastError('Failed to generate PDF. Drawing workspace is not ready.');
+        return;
+      }
       try {
-        if (!canvasElement) throw new Error('Canvas not found');
         const { jsPDF } = await import('jspdf');
-        const pdf = new jsPDF({
-          orientation: imgWidth > imgHeight ? 'landscape' : 'portrait',
-          unit: 'px',
-          format: [imgWidth, imgHeight]
-        });
-        const imgData = canvasElement.toDataURL('image/jpeg', 1.0);
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-        pdf.save(`${toolId}-design.pdf`);
-        success('Document downloaded as high-quality PDF image.');
-      } catch (fallbackErr) {
-        toastError('Failed to generate PDF. Make sure all assets are loaded.');
+        const prevSelectedIds = [...selectedIds];
+        setSelectedIds([]);
+
+        setTimeout(() => {
+          try {
+            const oldScale = stageInstance.scale();
+            const oldPos = stageInstance.position();
+            const oldHeight = stageInstance.height();
+
+            // Temporarily resize stage height to full document length & reset coordinates
+            stageInstance.height(selectedTemplate.height * pageCount);
+            stageInstance.scale({ x: 1, y: 1 });
+            stageInstance.position({ x: 0, y: 0 });
+            stageInstance.draw();
+
+            const pdf = new jsPDF({
+              orientation: imgWidth > singlePageHeight ? 'landscape' : 'portrait',
+              unit: 'px',
+              format: [imgWidth, singlePageHeight]
+            });
+
+            for (let pIdx = 0; pIdx < pageCount; pIdx++) {
+              if (pIdx > 0) {
+                pdf.addPage([imgWidth, singlePageHeight]);
+              }
+              const pageDataUrl = stageInstance.toDataURL({
+                x: 0,
+                y: pIdx * singlePageHeight,
+                width: imgWidth,
+                height: singlePageHeight,
+                pixelRatio: 2
+              });
+              pdf.addImage(pageDataUrl, 'PNG', 0, 0, imgWidth, singlePageHeight);
+            }
+
+            // Restore transform and height states
+            stageInstance.height(oldHeight);
+            stageInstance.scale(oldScale);
+            stageInstance.position(oldPos);
+            stageInstance.draw();
+            setSelectedIds(prevSelectedIds);
+
+            pdf.save(`${toolId}-design.pdf`);
+            success('Document downloaded as high-quality multi-page PDF.');
+          } catch (fallbackErr) {
+            console.error('Fallback PDF export failed:', fallbackErr);
+            toastError('Failed to generate PDF.');
+          }
+        }, 50);
+      } catch (loadErr) {
+        console.error('PDF Library loading failed:', loadErr);
+        toastError('Failed to load PDF export module.');
       }
     }
   };
@@ -872,6 +1074,13 @@ Text: "${currentValue}"`;
           <span className="hidden sm:inline text-xs text-slate-500 border-l border-slate-800 pl-3">
             v1.0 (Canvas Engine)
           </span>
+          <button
+            onClick={handleToggleFullscreen}
+            className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer ml-2 shadow-xs border border-indigo-500/30"
+          >
+            {isFullscreen ? <Minimize2 className="h-3 w-3 text-indigo-200" /> : <Maximize2 className="h-3 w-3" />}
+            {isFullscreen ? "Exit Fullscreen" : "Fullscreen View"}
+          </button>
         </div>
 
         {/* Viewport & History controls */}
@@ -919,7 +1128,7 @@ Text: "${currentValue}"`;
         {toolId === 'resume-builder' && (
           <div className="flex items-center gap-1 sm:gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5">
             <button
-              onClick={() => setPageCount(p => Math.max(1, p - 1))}
+              onClick={handleRemovePage}
               disabled={pageCount <= 1}
               className="p-1 text-slate-400 hover:text-white disabled:opacity-40 transition cursor-pointer"
               title="Remove Page"
@@ -931,7 +1140,15 @@ Text: "${currentValue}"`;
               {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
             </span>
             <button
-              onClick={() => setPageCount(p => Math.min(4, p + 1))}
+              onClick={() => {
+                setPageCount(p => {
+                  const nextVal = Math.min(4, p + 1);
+                  if (nextVal > p) {
+                    setActivePage(nextVal);
+                  }
+                  return nextVal;
+                });
+              }}
               disabled={pageCount >= 4}
               className="p-1 text-slate-400 hover:text-white disabled:opacity-40 transition cursor-pointer"
               title="Add Page"
@@ -1017,6 +1234,8 @@ Text: "${currentValue}"`;
                 translatingKeys={translatingKeys}
                 onAddField={handleAddCustomField}
                 onAddSection={handleAddCustomSection}
+                onMoveSection={handleMoveSection}
+                onDeleteSection={handleDeleteSection}
               />
             )}
 
@@ -1185,10 +1404,69 @@ Text: "${currentValue}"`;
 
         {/* MIDDLE AREA: Dynamic graphics Canvas viewport */}
         <div className="hidden lg:flex flex-1 min-h-125 h-150 lg:h-full lg:min-h-0 relative items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900">
-          <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-            Canvas size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
-          </div>
+          
+          {/* Vertical Page Thumbnail Selector Sidebar */}
+          {pageCount > 1 && (
+            <div className="absolute left-6 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2.5 bg-slate-950/70 border border-slate-800 p-2.5 rounded-2xl shadow-xl backdrop-blur-md">
+              <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest text-center mb-1">
+                Pages
+              </span>
+              {Array.from({ length: pageCount }).map((_, idx) => {
+                const pNum = idx + 1;
+                const isPageActive = activePage === pNum;
+                return (
+                  <button
+                    key={pNum}
+                    onClick={() => setActivePage(pNum)}
+                    className={`w-14 h-20 rounded-lg border transition relative flex flex-col items-center justify-between p-1 bg-slate-900 select-none cursor-pointer ${
+                      isPageActive
+                        ? 'border-indigo-500 ring-2 ring-indigo-500/20 shadow-md shadow-indigo-950/50'
+                        : 'border-slate-800 hover:border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    <div className="flex-1 w-full flex items-center justify-center bg-slate-950/40 rounded border border-slate-850 text-[9px] font-bold text-slate-350">
+                      {pNum}
+                    </div>
+                    <span className={`text-[7px] font-black uppercase mt-1 ${isPageActive ? 'text-indigo-400' : 'text-slate-500'}`}>
+                      Page {pNum}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
+          {/* Floating Next/Prev Pagination Overlay */}
+          {pageCount > 1 && (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 bg-slate-950/85 backdrop-blur-md px-4 py-2 border border-slate-800 rounded-2xl shadow-xl">
+              <button
+                type="button"
+                onClick={() => setActivePage(p => Math.max(1, p - 1))}
+                disabled={activePage <= 1}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                title="Previous Page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="text-[10px] font-black text-slate-350 select-none uppercase tracking-wider">
+                Page {activePage} of {pageCount}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivePage(p => Math.min(pageCount, p + 1))}
+                disabled={activePage >= pageCount}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                title="Next Page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+            Canvas size: {selectedTemplate.width} × {selectedTemplate.height}px (Page {activePage} of {pageCount})
+          </div>
+ 
           <div className="w-full h-full flex items-center justify-center">
             {isPending ? (
               <div className="text-slate-400 font-bold flex items-center gap-2">
@@ -1204,18 +1482,21 @@ Text: "${currentValue}"`;
                 onSelect={setSelectedIds}
                 lang={lang}
                 width={selectedTemplate.width}
-                height={selectedTemplate.height * pageCount}
+                height={selectedTemplate.height}
                 pageCount={pageCount}
+                activePage={activePage}
                 zoom={zoom}
                 onZoomChange={setZoom}
                 panX={panX}
-                panY={panY}
-                onPanChange={(x, y) => {
+                panY={panY - (activePage - 1) * selectedTemplate.height * zoom}
+                onPanChange={(x, y, z) => {
                   setPanX(x);
-                  setPanY(y);
+                  const activeZoom = z ?? zoom;
+                  setPanY(y + (activePage - 1) * selectedTemplate.height * activeZoom);
                 }}
                 onUpdateElementStyles={updateElementStyles}
                 resetTrigger={resetTrigger}
+                onStageReady={setStageInstance}
               />
             )}
           </div>
@@ -1369,6 +1650,31 @@ Text: "${currentValue}"`;
                       />
                     </div>
                   </div>
+
+                  {/* Page placement selector */}
+                  {pageCount > 1 && (
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black uppercase text-slate-500">Document Page</label>
+                      <select
+                        value={Math.max(1, Math.min(pageCount, Math.floor(selectedElement.styles.y / selectedTemplate.height) + 1))}
+                        onChange={(e) => {
+                          const targetPage = parseInt(e.target.value);
+                          const currentY = selectedElement.styles.y;
+                          const singlePageHeight = selectedTemplate.height;
+                          const relativeY = currentY % singlePageHeight;
+                          const newY = relativeY + (targetPage - 1) * singlePageHeight;
+                          updateElementStyles(selectedElement.id, { y: newY });
+                          setActivePage(targetPage);
+                          success(`Moved element to Page ${targetPage}`);
+                        }}
+                        className="w-full text-xs rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 font-bold text-indigo-400"
+                      >
+                        {Array.from({ length: pageCount }).map((_, idx) => (
+                          <option key={idx} value={idx + 1}>Page {idx + 1}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   {/* Size modifier */}
                   <div className="grid grid-cols-2 gap-2">
@@ -1575,8 +1881,36 @@ Text: "${currentValue}"`;
           </header>
           <div className="flex-1 relative flex items-center justify-center p-4 bg-slate-900 overflow-hidden">
             <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-              Size: {selectedTemplate.width} × {selectedTemplate.height * pageCount}px
+              Size: {selectedTemplate.width} × {selectedTemplate.height}px (Page {activePage} of {pageCount})
             </div>
+
+            {/* Floating Next/Prev Pagination Overlay for Mobile Preview */}
+            {pageCount > 1 && (
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 bg-slate-950/85 backdrop-blur-md px-4 py-2 border border-slate-800 rounded-2xl shadow-xl">
+                <button
+                  type="button"
+                  onClick={() => setActivePage(p => Math.max(1, p - 1))}
+                  disabled={activePage <= 1}
+                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                  title="Previous Page"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="text-[10px] font-black text-slate-350 select-none uppercase tracking-wider">
+                  Page {activePage} of {pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActivePage(p => Math.min(pageCount, p + 1))}
+                  disabled={activePage >= pageCount}
+                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                  title="Next Page"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
             <div className="w-full h-full flex items-center justify-center">
               <CanvasStage
                 toolId={toolId}
@@ -1586,19 +1920,153 @@ Text: "${currentValue}"`;
                 onSelect={setSelectedIds}
                 lang={lang}
                 width={selectedTemplate.width}
-                height={selectedTemplate.height * pageCount}
+                height={selectedTemplate.height}
                 pageCount={pageCount}
+                activePage={activePage}
                 zoom={zoom}
                 onZoomChange={setZoom}
                 panX={panX}
-                panY={panY}
-                onPanChange={(x, y) => {
+                panY={panY - (activePage - 1) * selectedTemplate.height * zoom}
+                onPanChange={(x, y, z) => {
                   setPanX(x);
-                  setPanY(y);
+                  const activeZoom = z ?? zoom;
+                  setPanY(y + (activePage - 1) * selectedTemplate.height * activeZoom);
                 }}
                 onUpdateElementStyles={updateElementStyles}
                 resetTrigger={resetTrigger}
+                onStageReady={setStageInstance}
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* React Modal: Add Custom Section */}
+      {isAddSectionModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-350">
+              Create Custom Section
+            </h3>
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-450 uppercase block">
+                Section Name (English & Hindi)
+              </label>
+              <input
+                type="text"
+                value={newSectionTitle}
+                onChange={(e) => setNewSectionTitle(e.target.value)}
+                placeholder="e.g. Projects / परियोजनाएं"
+                className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans"
+                autoFocus
+              />
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setIsAddSectionModalOpen(false)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => executeAddCustomSection(newSectionTitle)}
+                disabled={!newSectionTitle.trim()}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Create Section
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* React Modal: Add Custom Field */}
+      {isAddFieldModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-350">
+              Add Custom Row Field
+            </h3>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-slate-450 uppercase block">
+                  Field Label Name
+                </label>
+                <input
+                  type="text"
+                  value={newFieldLabel}
+                  onChange={(e) => setNewFieldLabel(e.target.value)}
+                  placeholder="e.g. Graduation Year / स्नातक वर्ष"
+                  className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans"
+                  autoFocus
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-slate-450 uppercase block">
+                  Input Form Type
+                </label>
+                <select
+                  value={newFieldType}
+                  onChange={(e) => setNewFieldType(e.target.value as any)}
+                  className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans"
+                >
+                  <option value="text">Single Line Text Input</option>
+                  <option value="textarea">Multi-line Paragraph Textarea</option>
+                  <option value="image">Profile Photo Image Upload</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setIsAddFieldModalOpen(false)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => executeAddCustomField(newFieldLabel, newFieldType)}
+                disabled={!newFieldLabel.trim()}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Add Field Row
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* React Modal: Custom Confirmation Dialog */}
+      {confirmDialog && confirmDialog.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4 text-center">
+            <h3 className="text-sm font-black uppercase tracking-wider text-slate-100">
+              {confirmDialog.title}
+            </h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              {confirmDialog.message}
+            </p>
+            <div className="flex gap-2 justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDialog(null)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  confirmDialog.onConfirm();
+                  setConfirmDialog(null);
+                }}
+                className="px-4 py-2 bg-red-650 hover:bg-red-550 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Confirm Delete
+              </button>
             </div>
           </div>
         </div>

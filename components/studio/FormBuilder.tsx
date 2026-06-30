@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { Sparkles, ChevronDown, ChevronUp, Plus, ArrowUp, ArrowDown, Trash2 } from 'lucide-react';
 import { FormSection, FormField } from '@/lib/studio/types';
 import PhotoCropper from './PhotoCropper';
 
@@ -15,6 +15,8 @@ interface FormBuilderProps {
   translatingKeys?: Record<string, boolean>;
   onAddField?: (sectionId: string) => void;
   onAddSection?: () => void;
+  onMoveSection?: (sectionId: string, direction: 'up' | 'down') => void;
+  onDeleteSection?: (sectionId: string) => void;
 }
 
 export default function FormBuilder({
@@ -28,7 +30,9 @@ export default function FormBuilder({
   onTranslate,
   translatingKeys = {},
   onAddField,
-  onAddSection
+  onAddSection,
+  onMoveSection,
+  onDeleteSection
 }: FormBuilderProps) {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
     // Default expand the first section
@@ -101,8 +105,44 @@ export default function FormBuilder({
               >
                 {section.title}
               </button>
-              
-              <div className="flex items-center gap-2 pl-2">
+                            <div className="flex items-center gap-2 pl-2">
+                {onMoveSection && (
+                  <div className="flex items-center gap-0.5 border-r border-slate-200 dark:border-slate-800 pr-1.5 mr-0.5">
+                    <button
+                      type="button"
+                      onClick={() => onMoveSection(section.id, 'up')}
+                      disabled={formSchema.indexOf(section) === 0}
+                      className="p-1 rounded-lg text-slate-400 hover:text-slate-650 dark:hover:text-slate-200 disabled:opacity-30 disabled:hover:text-slate-400 transition cursor-pointer"
+                      title="Move Section Up"
+                      aria-label="Move Section Up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onMoveSection(section.id, 'down')}
+                      disabled={formSchema.indexOf(section) === formSchema.length - 1}
+                      className="p-1 rounded-lg text-slate-400 hover:text-slate-650 dark:hover:text-slate-200 disabled:opacity-30 disabled:hover:text-slate-400 transition cursor-pointer"
+                      title="Move Section Down"
+                      aria-label="Move Section Down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                {onDeleteSection && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteSection(section.id)}
+                    className="p-1 rounded-lg text-slate-400 hover:text-rose-500 transition cursor-pointer mr-0.5"
+                    title="Delete Section"
+                    aria-label="Delete Section"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+
                 {onAddField && (
                   <button
                     type="button"

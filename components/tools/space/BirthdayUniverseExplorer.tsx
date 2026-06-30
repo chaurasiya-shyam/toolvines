@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Globe3D from '@/components/tools/shared/Globe3D';
 import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
 import * as THREE from 'three';
-import { Calendar, Compass, Heart, Moon, Share2, ArrowRight, HelpCircle, Loader2, Info, User, MessageSquare, Printer } from 'lucide-react';
+import { Calendar, Compass, Heart, Moon, Share2, ArrowRight, HelpCircle, Loader2, Info, User, MessageSquare } from 'lucide-react';
 import { useToolState } from '@/hooks/useToolState';
 import { trackError } from '@/lib/analytics/tool-events';
 import { QRCodeCanvas } from 'qrcode.react';
@@ -505,71 +505,7 @@ export default function BirthdayUniverseExplorer() {
     }
   };
 
-  // Handle high-quality print preview/printing
-  const handlePrintCard = async () => {
-    try {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const success = await renderPosterCanvas(canvas);
-      if (success) {
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-          printWindow.document.write(`
-            <html>
-              <head>
-                <title>Cosmic Birthday Profile - ${userName}</title>
-                <style>
-                  body {
-                    margin: 0;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    background-color: #020208;
-                  }
-                  img {
-                    max-width: 100%;
-                    max-height: 100vh;
-                    object-fit: contain;
-                  }
-                  @media print {
-                    @page {
-                      size: A4 portrait;
-                      margin: 0;
-                    }
-                    body {
-                      background-color: #020208 !important;
-                      -webkit-print-color-adjust: exact !important;
-                      print-color-adjust: exact !important;
-                    }
-                    img {
-                      width: 100%;
-                      height: 100%;
-                      object-fit: contain;
-                    }
-                  }
-                </style>
-              </head>
-              <body>
-                <img src="${canvas.toDataURL('image/png')}" />
-                <script>
-                  window.onload = () => {
-                    setTimeout(() => {
-                      window.print();
-                      window.close();
-                    }, 500);
-                  };
-                </script>
-              </body>
-            </html>
-          `);
-          printWindow.document.close();
-        }
-      }
-    } catch (err: any) {
-      console.error(err);
-      trackError('birthday-universe', `Canvas poster print failure: ${err.message}`);
-    }
-  };
+
 
   return (
     <div className="relative w-full bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden select-none">
@@ -676,14 +612,7 @@ export default function BirthdayUniverseExplorer() {
                 <Share2 className="w-4 h-4" />
                 {isGeneratingCard ? 'Generating Poster...' : 'Download Cosmic Poster'}
               </button>
-              <button
-                onClick={handlePrintCard}
-                disabled={stats.daysLived <= 0}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-slate-200 font-semibold rounded-lg text-xs transition-all disabled:opacity-40 cursor-pointer"
-              >
-                <Printer className="w-4 h-4" />
-                Print / Save A4 PDF
-              </button>
+
             </div>
           </div>
 

@@ -8,6 +8,7 @@ import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
 import { getSiteUrl } from '@/lib/site-url'
 import { WebMcpProvider } from '@/components/WebMcpProvider'
+import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
 
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
@@ -230,6 +231,7 @@ export default function RootLayout({
 
         {/* WebMCP: registers ToolVines tools with browser AI agent API (Chrome 149+) */}
         <WebMcpProvider />
+        <TelemetryMonitor />
 
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>

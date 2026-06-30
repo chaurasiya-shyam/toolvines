@@ -47,7 +47,7 @@ export const earthSimulationTools: Tool[] = [
       { question: 'What is an antipode?', answer: 'An antipode is the spot on the Earth\'s surface that is directly opposite to another location. A line connecting the two points passes straight through the center of the Earth.' },
       { question: 'Why do most antipodes land in the ocean?', answer: 'Because oceans cover over 70% of the Earth\'s surface, the vast majority of land coordinates have antipodes located in open water.' }
     ],
-    keywords: ['antipode finder', 'opposite side of the earth map', 'what is directly below me', 'dig to China map', 'antipodal coordinates calculator']
+    keywords: ['antipode finder', 'opposite side of the earth map', 'what is directly below me', 'dig to China map', 'antipodal coordinates calculator', 'free antipode finder online', 'online antipode map calculator free']
   },
   {
     id: 'internet-route-simulator',

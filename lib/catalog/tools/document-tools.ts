@@ -533,6 +533,7 @@ export const documentTools: Tool[] = [
     rating: 4.9,
     reviews: 0,
     available: true,
+    beta: true,
     keywords: [
       'biodata maker',
       'free biodata maker',
@@ -561,6 +562,7 @@ export const documentTools: Tool[] = [
     rating: 4.9,
     reviews: 0,
     available: true,
+    beta: true,
     keywords: [
       'resume builder',
       'free resume builder',

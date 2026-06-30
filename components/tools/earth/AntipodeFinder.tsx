@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MapPin, Info, Compass, HelpCircle, Navigation, Globe, Loader2, Map as MapIcon, BookOpen, ChevronDown } from 'lucide-react';
+import { getCoordinatesForTimezone } from '@/components/tools/utilities/timezone-coordinates';
+import { toast } from '@/lib/toast';
 
 const CITY_PRESETS = [
   { name: 'New York, USA', lat: 40.7128, lon: -74.0060 },
@@ -125,14 +127,36 @@ export default function AntipodeFinder() {
     };
   }, [baseLat, baseLon, antipode.lat, antipode.lon]);
 
-  // Get user's current location
+  // Get user's current location with timezone-based fallback
   const handleUseMyLocation = () => {
+    setLoadingLocation(true);
+
+    const triggerTimezoneFallback = (reason: string) => {
+      console.log(`Using timezone fallback: ${reason}`);
+      try {
+        const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (localTz) {
+          const coords = getCoordinatesForTimezone(localTz, new Date());
+          setBaseLat(coords[0]);
+          setBaseLon(coords[1]);
+          
+          const localCityName = localTz.split('/').pop()?.replace(/_/g, ' ') || 'My Location';
+          setLocationName(`${localCityName} (Local timezone)`);
+        } else {
+          toast.error('Unable to retrieve your location or resolve timezone.');
+        }
+      } catch (e) {
+        console.error('Failed to resolve timezone coordinates:', e);
+        toast.error('Unable to retrieve your location.');
+      }
+      setLoadingLocation(false);
+    };
+
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser');
+      triggerTimezoneFallback('Geolocation API not supported by browser');
       return;
     }
 
-    setLoadingLocation(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setBaseLat(position.coords.latitude);
@@ -140,10 +164,10 @@ export default function AntipodeFinder() {
         setLoadingLocation(false);
       },
       (error) => {
-        console.error('Error getting location:', error);
-        alert('Unable to retrieve your location');
-        setLoadingLocation(false);
-      }
+        console.warn('Geolocation failed, falling back to timezone:', error);
+        triggerTimezoneFallback(error.message || 'Geolocation error');
+      },
+      { timeout: 5000 } // Add a 5 second timeout so it doesn't hang forever
     );
   };
 
