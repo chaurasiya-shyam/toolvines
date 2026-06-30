@@ -16,16 +16,18 @@ interface CanvasStageProps {
   width: number;
   height: number;
   pageCount?: number;
+  activePage?: number;
   zoom: number;
   onZoomChange: (zoom: number) => void;
   panX: number;
   panY: number;
-  onPanChange: (x: number, y: number) => void;
+  onPanChange: (x: number, y: number, currentZoom?: number) => void;
   onUpdateElementStyles: (
     idOrUpdates: string | { id: string; styles: Partial<ElementStyles> }[],
     styles?: Partial<ElementStyles>
   ) => void;
   resetTrigger?: number;
+  onStageReady?: (stage: any) => void;
 }
 
 // Helper to resolve localized text strings (splits by ' / ')
@@ -48,13 +50,15 @@ export default function CanvasStage({
   width,
   height,
   pageCount = 1,
+  activePage = 1,
   zoom,
   onZoomChange,
   panX,
   panY,
   onPanChange,
   onUpdateElementStyles,
-  resetTrigger = 0
+  resetTrigger = 0,
+  onStageReady
 }: CanvasStageProps) {
   const stageRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -64,6 +68,108 @@ export default function CanvasStage({
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const [dragStartPos, setDragStartPos] = useState<Record<string, { x: number; y: number }>>({});
+
+  // Touch Pinch Zoom States & Helpers
+  const [lastDist, setLastDist] = useState<number>(0);
+  const [lastCenter, setLastCenter] = useState<{ x: number; y: number } | null>(null);
+
+  // Custom text editor prompt state
+  const [editTextState, setEditTextState] = useState<{
+    isOpen: boolean;
+    elementId: string;
+    currentValue: string;
+  } | null>(null);
+
+  const getDistance = (p1: { x: number; y: number }, p2: { x: number; y: number }) => {
+    return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+  };
+
+  const getCenter = (p1: { x: number; y: number }, p2: { x: number; y: number }) => {
+    return {
+      x: (p1.x + p2.x) / 2,
+      y: (p1.y + p2.y) / 2,
+    };
+  };
+
+  const handleTouchStart = (e: any) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const touch1 = e.evt.touches[0];
+    const touch2 = e.evt.touches[1];
+
+    if (touch1 && touch2) {
+      stage.draggable(false);
+      const dist = getDistance(
+        { x: touch1.clientX, y: touch1.clientY },
+        { x: touch2.clientX, y: touch2.clientY }
+      );
+      setLastDist(dist);
+      setLastCenter(getCenter(
+        { x: touch1.clientX, y: touch1.clientY },
+        { x: touch2.clientX, y: touch2.clientY }
+      ));
+    }
+  };
+
+  const handleTouchMove = (e: any) => {
+    const touch1 = e.evt.touches[0];
+    const touch2 = e.evt.touches[1];
+
+    if (touch1 && touch2 && lastDist > 0 && lastCenter) {
+      const dist = getDistance(
+        { x: touch1.clientX, y: touch1.clientY },
+        { x: touch2.clientX, y: touch2.clientY }
+      );
+
+      const center = getCenter(
+        { x: touch1.clientX, y: touch1.clientY },
+        { x: touch2.clientX, y: touch2.clientY }
+      );
+
+      const oldScale = zoom;
+      const stage = stageRef.current;
+      if (!stage) return;
+
+      const containerRect = containerRef.current?.getBoundingClientRect();
+      if (!containerRect) return;
+      const pointerX = center.x - containerRect.left;
+      const pointerY = center.y - containerRect.top;
+
+      const mousePointTo = {
+        x: (pointerX - panX) / oldScale,
+        y: (pointerY - panY) / oldScale,
+      };
+
+      const ratio = dist / lastDist;
+      let newScale = oldScale * ratio;
+      newScale = Math.max(0.15, Math.min(newScale, 3.0));
+
+      onZoomChange(newScale);
+      onPanChange(
+        pointerX - mousePointTo.x * newScale,
+        pointerY - mousePointTo.y * newScale,
+        newScale
+      );
+
+      setLastDist(dist);
+      setLastCenter(center);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    const stage = stageRef.current;
+    if (stage) {
+      stage.draggable(true);
+    }
+    setLastDist(0);
+    setLastCenter(null);
+  };
+
+  useEffect(() => {
+    if (stageRef.current && onStageReady) {
+      onStageReady(stageRef.current);
+    }
+  }, [onStageReady]);
 
   const adjustedElements = getAdjustedElements(toolId, elements, formData, width, height);
 
@@ -97,7 +203,7 @@ export default function CanvasStage({
     const py = (containerSize.height - height * clampedZoom) / 2;
 
     onZoomChange(clampedZoom);
-    onPanChange(px, py);
+    onPanChange(px, py, clampedZoom);
   }, [width, height, resetTrigger, containerSize.width, containerSize.height]);
 
   // Load photos & image assets & SVG symbols
@@ -202,10 +308,11 @@ export default function CanvasStage({
     if (el && el.type === 'text') {
       if (!el.bindKey || el.id.startsWith('custom-')) {
         const currentVal = el.styles.text || '';
-        const newVal = window.prompt('Edit custom text value / पाठ संपादित करें:', currentVal);
-        if (newVal !== null) {
-          onUpdateElementStyles(id, { text: newVal });
-        }
+        setEditTextState({
+          isOpen: true,
+          elementId: id,
+          currentValue: currentVal
+        });
       }
     }
   };
@@ -231,7 +338,8 @@ export default function CanvasStage({
     onZoomChange(clampedScale);
     onPanChange(
       pointer.x - mousePointTo.x * clampedScale,
-      pointer.y - mousePointTo.y * clampedScale
+      pointer.y - mousePointTo.y * clampedScale,
+      clampedScale
     );
   };
 
@@ -396,6 +504,9 @@ export default function CanvasStage({
         onDblClick={handleStageDblClick}
         onDblTap={handleStageDblClick}
         onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
         draggable={true}
         onDragStart={(e) => {
           if (e.target === stageRef.current) {
@@ -407,7 +518,7 @@ export default function CanvasStage({
         onDragEnd={(e) => {
           if (e.target === stageRef.current) {
             setIsPanning(false);
-            onPanChange(e.target.x(), e.target.y());
+            onPanChange(e.target.x(), e.target.y(), zoom);
           }
         }}
         className="outline-hidden"
@@ -416,6 +527,10 @@ export default function CanvasStage({
           {adjustedElements.map((el) => {
             const isSelected = selectedIds.includes(el.id);
             let isVisible = el.visible !== false;
+
+            // Shift layout elements (page backgrounds, columns, lines) to follow activePage
+            const isLayout = el.id === 'background' || el.id === 'sidebar-bg' || el.id === 'vertical-divider';
+            const currentY = isLayout ? (activePage - 1) * height : el.styles.y;
 
             // Hide empty optional fields
             if (el.hideIfEmptyKey) {
@@ -459,7 +574,7 @@ export default function CanvasStage({
                       key={el.id}
                       id={`node-${el.id}`}
                       x={el.styles.x}
-                      y={el.styles.y}
+                      y={currentY}
                       width={el.styles.width || 40}
                       height={el.styles.height || 40}
                       rotation={el.styles.rotation}
@@ -480,7 +595,7 @@ export default function CanvasStage({
                   key={el.id}
                   id={`node-${el.id}`}
                   x={el.styles.x}
-                  y={el.styles.y}
+                  y={currentY}
                   width={el.styles.width}
                   height={el.styles.height}
                   rotation={el.styles.rotation}
@@ -515,7 +630,7 @@ export default function CanvasStage({
                     key={el.id}
                     id={`node-${el.id}`}
                     x={el.styles.x}
-                    y={el.styles.y}
+                    y={currentY}
                     width={el.styles.width}
                     height={el.styles.height}
                     rotation={el.styles.rotation}
@@ -531,7 +646,7 @@ export default function CanvasStage({
                   key={el.id}
                   id={`node-${el.id}`}
                   x={el.styles.x}
-                  y={el.styles.y}
+                  y={currentY}
                   width={el.styles.width}
                   height={el.styles.height}
                   rotation={el.styles.rotation}
@@ -554,7 +669,7 @@ export default function CanvasStage({
                     key={el.id}
                     id={`node-${el.id}`}
                     x={el.styles.x}
-                    y={el.styles.y}
+                    y={currentY}
                     radius={el.styles.width / 2}
                     rotation={el.styles.rotation}
                     opacity={el.styles.opacity}
@@ -576,7 +691,7 @@ export default function CanvasStage({
                   key={el.id}
                   id={`node-${el.id}`}
                   x={el.styles.x}
-                  y={el.styles.y}
+                  y={currentY}
                   width={el.styles.width}
                   height={el.styles.height}
                   rotation={el.styles.rotation}
@@ -675,6 +790,51 @@ export default function CanvasStage({
           />
         </Layer>
       </Stage>
+
+      {/* React Modal: Edit Custom Text Value */}
+      {editTextState && editTextState.isOpen && (
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-350">
+              Edit Custom Text Value
+            </h3>
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-450 uppercase block">
+                Text Content
+              </label>
+              <textarea
+                value={editTextState.currentValue}
+                onChange={(e) => setEditTextState({
+                  ...editTextState,
+                  currentValue: e.target.value
+                })}
+                placeholder="Enter text box value..."
+                className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans resize-y min-h-[80px]"
+                autoFocus
+              />
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setEditTextState(null)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateElementStyles(editTextState.elementId, { text: editTextState.currentValue });
+                  setEditTextState(null);
+                }}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Apply Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -938,7 +938,7 @@ export const utilityTools: Tool[] = [
     rating: 4.9,
     reviews: 512,
     featured: true,
-    keywords: ['world clock', 'global time zones', 'current time cities', 'international time', 'time zone clock', 'time zones', 'dst check', 'utc clock', 'local clock'],
+    keywords: ['world clock', 'global time zones', 'current time cities', 'international time', 'time zone clock', 'time zones', 'dst check', 'utc clock', 'local clock', 'free world clock online', 'online global timezone clock free'],
   },
   {
     id: 'meeting-timezone-coordinator',
@@ -995,7 +995,7 @@ export const utilityTools: Tool[] = [
     icon: '📅',
     rating: 4.8,
     reviews: 445,
-    keywords: ['business days calculator', 'working days counter', 'exclude holidays', 'workday calculator', 'business day counter'],
+    keywords: ['business days calculator', 'working days counter', 'exclude holidays', 'workday calculator', 'business day counter', 'free business days calculator online', 'online working days counter free'],
   },
   {
     id: 'days-countdown-timer',

@@ -125,6 +125,16 @@ function validateTools() {
       addIssue(issues, 'invalid-seo-metadata', `Tool ${tool.id} includes an overly short keyword`);
     }
 
+    const trimmedKeywords = tool.keywords.map((k: string) => k.trim().toLowerCase());
+    const duplicateKeywords = trimmedKeywords.filter((item: string, index: number) => trimmedKeywords.indexOf(item) !== index);
+    if (duplicateKeywords.length > 0) {
+      addIssue(
+        issues,
+        'invalid-seo-metadata',
+        `Tool ${tool.id} has duplicate keywords: ${Array.from(new Set(duplicateKeywords)).join(', ')}`,
+      );
+    }
+
     const expectedCanonical = tool.subdomainSlug
       ? `https://${tool.subdomainSlug}.toolvines.com`
       : `/tools/${tool.id}`;

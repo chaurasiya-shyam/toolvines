@@ -11,7 +11,6 @@ const CATEGORY_SUBDOMAINS: Record<string, string> = {
   developer:   '/categories/developer-tools',
   space:       '/categories/space-astronomy-tools',
   property:    '/categories/land-measurement-tools',
-  design:      '/categories/design-studio',
   ai:          '/categories/ai-tools',
   calculators: '/categories/calculators',
   annotation:  '/categories/annotation-tools',
@@ -24,8 +23,6 @@ const TOOL_SUBDOMAINS: Record<string, string> = {
   'qr-code-generator': 'qr-code-generator',
   'biodata': 'biodata-maker',
   'annotation-tool': 'annotation-viewer',
-  // screenshot-mockup-suite was previously a subdomain; now canonical at /tools/screenshot-mockup-suite
-  'screenshot-mockup-suite': 'screenshot-mockup-suite',
 };
 
 /** Domains that should pass through without subdomain processing */
@@ -92,9 +89,27 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const incomingPath = url.pathname;
 
-  if (subdomain === 'studio') {
-    url.pathname = `/studio${incomingPath}`;
-    return withCurrencyCookie(request, NextResponse.rewrite(url));
+  // Handle design studio subdomain redirects
+  if (subdomain === 'design') {
+    const cleanPath = incomingPath.replace(/^\//, '');
+    if (cleanPath === 'biodata-maker' || cleanPath === 'resume-builder') {
+      url.pathname = `/studio/${cleanPath}`;
+      return withCurrencyCookie(request, NextResponse.rewrite(url));
+    }
+    
+    // Otherwise, rewrite design.toolvines.com/ to /categories/design-studio
+    if (incomingPath === '/' || incomingPath === '/categories/design-studio') {
+      url.pathname = '/categories/design-studio';
+      return withCurrencyCookie(request, NextResponse.rewrite(url));
+    }
+
+    if (incomingPath !== '/') {
+      const currentHost = request.headers.get('host') ?? '';
+      const hostParts = currentHost.split('.');
+      const newHost = hostParts.slice(1).join('.');
+      const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
+      return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
+    }
   }
 
   // Famous tool subdomain → rewrite to /tools/[id]

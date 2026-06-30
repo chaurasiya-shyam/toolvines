@@ -25,6 +25,8 @@ export const pdfTools: Tool[] = [
       'merge scanned pdf documents',
       'combine pdf for email',
       'pdf merger no watermark',
+      'free pdf merger online',
+      'online pdf merger free',
     ],
     subdomainSlug: 'pdf-merger',
   },
@@ -227,6 +229,8 @@ export const pdfTools: Tool[] = [
       'open password protected pdf online',
       'pdf password remover no upload',
       'decrypt pdf file online',
+      'free pdf unlocker online',
+      'online pdf password remover free',
     ],
   },
   {
@@ -250,6 +254,8 @@ export const pdfTools: Tool[] = [
       'lock pdf with password free',
       'encrypt pdf for sharing',
       'protect pdf from editing online',
+      'free pdf protector online',
+      'online pdf password protector free',
     ],
   },
   {

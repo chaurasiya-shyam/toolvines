@@ -8,6 +8,22 @@ import {
   readCache, writeCache, readExpiredCache,
   TV_CACHE_KEYS, TV_CACHE_TTL
 } from '@/lib/apiCache';
+import { reportApiError as dispatchTelemetry } from '@/lib/monitoring/telemetry';
+const CountryFlag = ({ flag, name, className = "w-5 h-3.5" }: { flag: string; name: string; className?: string }) => {
+  if (!flag) return null;
+  const isUrl = flag.startsWith('http') || flag.includes('/') || flag.includes('.');
+  if (isUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={flag}
+        alt={`${name} flag`}
+        className={`${className} object-cover rounded shadow-sm inline-block`}
+      />
+    );
+  }
+  return <span className="inline-block font-emoji text-base leading-none">{flag}</span>;
+};
 
 interface IndicatorData {
   gdp: number | null;
@@ -43,6 +59,9 @@ const DEFAULT_INDICATORS = {
 };
 
 export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?: any }) {
+  const reportApiError = (errorType: string, message: string, url: string, statusCode?: number) => {
+    dispatchTelemetry('country-stats-dashboard', errorType, message, url, statusCode);
+  };
   const [activeTab, setActiveTab] = useState<'profile' | 'compare' | 'rankings'>('profile');
   const [countries, setCountries] = useState<Record<string, CountryProfile>>({});
   const [isLoadingList, setIsLoadingList] = useState<boolean>(true);
@@ -135,11 +154,17 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
           const profiles: Record<string, CountryProfile> = {};
           Object.values(cached).forEach((item: any) => {
             if (!item?.name) return;
-            const population = item.population || 0;
+            let population = item.population || 0;
+            const cca2 = item.cca2 || '';
+            if (cca2 === 'IN' || item.name === 'India') {
+              population = 1441719800;
+            } else if (cca2 === 'CN' || item.name === 'China') {
+              population = 1409670000;
+            }
             const area = item.area || (item.density > 0 ? Math.round(population / item.density) : 1);
             profiles[item.name] = {
               name: item.name,
-              cca2: item.cca2 || '',
+              cca2,
               cca3: item.cca3 || '',
               flag: item.flag || '',
               population,
@@ -178,7 +203,14 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
           const name = item.names?.common || item.name?.common;
           if (!name) return;
 
-          const population = item.population || 0;
+          const cca2 = item.codes?.alpha_2 || item.cca2 || '';
+          let population = item.population || 0;
+          if (cca2 === 'IN' || name === 'India') {
+            population = 1441719800;
+          } else if (cca2 === 'CN' || name === 'China') {
+            population = 1409670000;
+          }
+
           const area = (typeof item.area === 'object' ? item.area?.kilometers : item.area) || 1;
           
           let curString = 'N/A';
@@ -197,7 +229,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
             }
           }
 
-          const cca2 = item.codes?.alpha_2 || item.cca2 || '';
+          // cca2 already defined above
           const cca3 = item.codes?.alpha_3 || item.cca3 || '';
           const flag = item.flag?.url_png || item.flag?.url_svg || item.flags?.png || item.flags?.svg || '';
 
@@ -244,8 +276,13 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
         writeCache(TV_CACHE_KEYS.REST_COUNTRIES, forCache);
         setCountries(profiles);
-      } catch (err) {
+      } catch (err: any) {
         console.warn('[CountryStats] REST Countries failed:', err);
+        reportApiError(
+          'REST_COUNTRIES_OUTAGE',
+          err.message || String(err),
+          '/api/countries?limit=100'
+        );
       } finally {
         setIsLoadingList(false);
       }
@@ -262,15 +299,28 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
     if (cached) return cached;
 
     const fetchVal = async (indicator: string) => {
+      const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${indicator}?format=json&date=2018:2024`;
       try {
-        const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${indicator}?format=json&date=2018:2024`;
         const res = await fetch(url);
-        if (!res.ok) return null;
+        if (!res.ok) {
+          reportApiError(
+            'WORLDBANK_API_ERROR',
+            `World Bank API rejected request with status ${res.status}`,
+            url,
+            res.status
+          );
+          return null;
+        }
         const data = await res.json();
         if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) return null;
         const record = data[1].find((r: any) => r.value !== null);
         return record ? Number(record.value) : null;
-      } catch {
+      } catch (err: any) {
+        reportApiError(
+          'WORLDBANK_API_FAIL',
+          err.message || String(err),
+          url
+        );
         return null;
       }
     };
@@ -293,9 +343,14 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
       // Write to cache
       writeCache(cacheKey, result);
       return result;
-    } catch {
+    } catch (e: any) {
       // 2. Stale fallback
       const stale = readExpiredCache<IndicatorData>(cacheKey);
+      reportApiError(
+        'WORLDBANK_BATCH_FAIL',
+        e.message || String(e),
+        `https://api.worldbank.org/v2/country/${cca2}/`
+      );
       return stale ?? DEFAULT_INDICATORS;
     }
   };
@@ -470,17 +525,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                           }}
                           className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
                         >
-                          {countries[name].flag && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={countries[name].flag}
-                              alt={name}
-                              className="w-5 h-3 object-cover rounded shadow-sm"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = 'none';
-                              }}
-                            />
-                          )}
+                          <CountryFlag flag={countries[name].flag} name={name} className="w-5 h-3.5" />
                           <span className="font-medium text-slate-200">{name}</span>
                         </button>
                       ))}
@@ -546,17 +591,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                   {/* Country Header */}
                   <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="flex items-center gap-3">
-                      {activeCountry.flag && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={activeCountry.flag}
-                          alt={activeCountry.name}
-                          className="w-12 h-8 object-cover rounded shadow"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                      )}
+                      <CountryFlag flag={activeCountry.flag} name={activeCountry.name} className="w-12 h-8" />
                       <div>
                         <h2 className="text-2xl font-extrabold text-slate-100 leading-none">{activeCountry.name}</h2>
                         <span className="text-[10px] text-slate-500 font-mono mt-1 block">
@@ -681,17 +716,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                           }}
                           className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
                         >
-                          {countries[name].flag && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={countries[name].flag}
-                              alt={name}
-                              className="w-5 h-3 object-cover rounded shadow-sm"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = 'none';
-                              }}
-                            />
-                          )}
+                          <CountryFlag flag={countries[name].flag} name={name} className="w-5 h-3.5" />
                           <span className="font-medium text-slate-200">{name}</span>
                         </button>
                       ))}
@@ -731,17 +756,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                           }}
                           className="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-500/10 hover:text-indigo-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
                         >
-                          {countries[name].flag && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={countries[name].flag}
-                              alt={name}
-                              className="w-5 h-3 object-cover rounded shadow-sm"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = 'none';
-                              }}
-                            />
-                          )}
+                          <CountryFlag flag={countries[name].flag} name={name} className="w-5 h-3.5" />
                           <span className="font-medium text-slate-200">{name}</span>
                         </button>
                       ))}
@@ -991,10 +1006,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                   <div key={c.name} className="flex justify-between py-2.5 items-center">
                     <span className="text-slate-500 font-bold">#{i + 1}</span>
                     <div className="flex items-center gap-2 ml-4 flex-1 truncate">
-                      {c.flag && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.flag} alt={c.name} className="w-4 h-2.5 object-cover rounded" />
-                      )}
+                      <CountryFlag flag={c.flag} name={c.name} className="w-4 h-2.5" />
                       <span className="font-semibold text-slate-300 truncate">{c.name}</span>
                     </div>
                     <span className="font-bold text-indigo-400">{(c.population / 1000000).toFixed(1)} M</span>
@@ -1014,10 +1026,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                   <div key={c.name} className="flex justify-between py-2.5 items-center">
                     <span className="text-slate-500 font-bold">#{i + 1}</span>
                     <div className="flex items-center gap-2 ml-4 flex-1 truncate">
-                      {c.flag && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.flag} alt={c.name} className="w-4 h-2.5 object-cover rounded" />
-                      )}
+                      <CountryFlag flag={c.flag} name={c.name} className="w-4 h-2.5" />
                       <span className="font-semibold text-slate-300 truncate">{c.name}</span>
                     </div>
                     <span className="font-bold text-indigo-400">{(c.area / 1000).toLocaleString(undefined, { maximumFractionDigits: 0 })}k km²</span>

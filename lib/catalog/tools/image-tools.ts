@@ -36,6 +36,8 @@ export const imageTools: Tool[] = [
       'reduce image dimensions online',
       'make image smaller pixels',
       'change image size without photoshop',
+      'free image resizer online',
+      'online image resizer free',
     ],
     subdomainSlug: 'image-resizer',
   },
@@ -75,7 +77,6 @@ export const imageTools: Tool[] = [
       'youtube resizer',
       'youtube banner size',
       'resize image for youtube',
-      'youtube thumbnail resizer',
       'youtube channel art creator',
       'youtube banner converter',
       'linkedin resizer',
@@ -89,6 +90,8 @@ export const imageTools: Tool[] = [
       'twitter header creator',
       'x post resizer',
       'twitter profile photo size',
+      'free social media resizer online',
+      'online social media image cropper free',
     ],
   },
   {
@@ -111,6 +114,7 @@ export const imageTools: Tool[] = [
       'instagram crop online',
       'resize image for instagram post',
       'instagram profile picture resizer',
+      'free instagram image resizer online',
     ],
   },
   {
@@ -132,6 +136,8 @@ export const imageTools: Tool[] = [
       'facebook story resizer',
       'facebook post resizer',
       'facebook event cover creator',
+      'free facebook image resizer online',
+      'online facebook banner cropper free',
     ],
   },
   {
@@ -153,6 +159,8 @@ export const imageTools: Tool[] = [
       'youtube thumbnail resizer',
       'youtube channel art creator',
       'youtube banner converter',
+      'free youtube image resizer online',
+      'online youtube thumbnail creator free',
     ],
   },
   {
@@ -173,6 +181,8 @@ export const imageTools: Tool[] = [
       'resize image for linkedin',
       'linkedin post resizer',
       'linkedin header photo resizer',
+      'free linkedin image resizer online',
+      'online linkedin banner converter free',
     ],
   },
   {
@@ -194,6 +204,8 @@ export const imageTools: Tool[] = [
       'twitter header creator',
       'x post resizer',
       'twitter profile photo size',
+      'free twitter x image resizer online',
+      'online twitter header maker free',
     ],
   },
   {
@@ -621,6 +633,8 @@ export const imageTools: Tool[] = [
       'check image dimensions online',
       'view image file info',
       'image format and size checker',
+      'free image metadata viewer online',
+      'online png jpg info reader free',
     ],
   },
   {
@@ -645,6 +659,8 @@ export const imageTools: Tool[] = [
       'read exif data from jpg',
       'find where photo was taken',
       'photo taken date extractor',
+      'free photo exif data viewer online',
+      'online jpg exif reader free',
     ],
   },
   {
@@ -755,7 +771,7 @@ export const imageTools: Tool[] = [
     rating: 4.9,
     reviews: 0,
     available: true,
-    beta: true,
+    beta: false,
     keywords: [
       'video editor',
       'browser video editor',
@@ -799,6 +815,8 @@ export const imageTools: Tool[] = [
       'before after image slider',
       'product mockup generator',
       'mesh gradient generator',
+      'free mockup generator online',
+      'online screenshot beautifier free',
     ],
   },
 ];

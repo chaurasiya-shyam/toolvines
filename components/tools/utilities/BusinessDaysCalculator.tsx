@@ -81,9 +81,11 @@ export default function BusinessDaysCalculator() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ businessDays: number; totalDays: number; holidays: HolidayDate[]; weekends: number } | null>(null);
   const [error, setError] = useState('');
+  const [warning, setWarning] = useState('');
 
   const calculate = useCallback(async () => {
     setError('');
+    setWarning('');
     setResult(null);
     if (!startDate) {
       setError('Start date required: The start date field is empty. Please select a valid start date using the calendar input.');
@@ -109,6 +111,7 @@ export default function BusinessDaysCalculator() {
       setLoading(true);
       try {
         const years = new Set([s.getFullYear(), e.getFullYear()]);
+        let apiFailed = false;
         const results = await Promise.all(
           [...years].map(async (y) => {
             const cacheKey = `tv_holidays_${country}_${y}`;
@@ -174,12 +177,16 @@ export default function BusinessDaysCalculator() {
               } catch (e) {}
             }
 
-            // If everything fails, track error and throw
+            // If everything fails, track error and return empty array
+            apiFailed = true;
             trackError('business-days-calculator', `Failed to fetch holidays for ${country} in ${y}`);
-            throw new Error(`Holiday APIs and cache fallback failed for ${country} in ${y}`);
+            return [];
           }),
         );
         holidays = results.flat();
+        if (apiFailed) {
+          setWarning('Public holiday data is unavailable for the selected country. Calculation is based on weekends only.');
+        }
       } catch (err: any) {
         setError(`Failed to fetch public holidays: ${err?.message || 'Network error'}. Business days calculated excluding weekends only.`);
         holidays = [];
@@ -261,6 +268,7 @@ export default function BusinessDaysCalculator() {
           </ActionBtn>
         </div>
 
+        {warning && <div className="mt-4"><StatusBadge type="info">{warning}</StatusBadge></div>}
         {error && <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div>}
       </div>
 

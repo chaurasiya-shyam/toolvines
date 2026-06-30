@@ -1,11 +1,31 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2, WifiOff, AlertTriangle } from 'lucide-react';
+import { 
+  Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2, WifiOff, AlertTriangle, 
+  HeartPulse, Zap, Droplet, Utensils, Coins, Globe, ShieldAlert, Sparkles, Flame, Play, HelpCircle
+} from 'lucide-react';
 import {
   readCache, writeCache, readExpiredCache,
-  TV_CACHE_KEYS, TV_CACHE_TTL, getInfraErrorMsg
+  TV_CACHE_KEYS, TV_CACHE_TTL
 } from '@/lib/apiCache';
+import { reportApiError as dispatchTelemetry } from '@/lib/monitoring/telemetry';
+
+const CountryFlag = ({ flag, name, className = "w-5 h-3.5" }: { flag: string; name: string; className?: string }) => {
+  if (!flag) return null;
+  const isUrl = flag.startsWith('http') || flag.includes('/') || flag.includes('.');
+  if (isUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={flag}
+        alt={`${name} flag`}
+        className={`${className} object-cover rounded shadow-sm inline-block`}
+      />
+    );
+  }
+  return <span className="inline-block font-emoji text-base leading-none">{flag}</span>;
+};
 
 interface CountryData {
   name: string;
@@ -22,85 +42,6 @@ interface CountryData {
   area?: number;
 }
 
-const FALLBACK_COUNTRIES: Record<string, CountryData> = {
-  'India': {
-    name: 'India',
-    cca2: 'IN',
-    cca3: 'IND',
-    flag: '🇮🇳',
-    population: 1441719800,
-    density: 435,
-    birthRate: 16.5,
-    deathRate: 7.3,
-    lifeExpectancy: 70.8,
-    medianAge: 28.7,
-    projection: [
-      { year: 2026, pop: 1441 },
-      { year: 2040, pop: 1590 },
-      { year: 2060, pop: 1700 },
-      { year: 2080, pop: 1650 },
-      { year: 2100, pop: 1530 }
-    ]
-  },
-  'China': {
-    name: 'China',
-    cca2: 'CN',
-    cca3: 'CHN',
-    flag: '🇨🇳',
-    population: 1409670000,
-    density: 150,
-    birthRate: 6.4,
-    deathRate: 7.9,
-    lifeExpectancy: 78.2,
-    medianAge: 38.4,
-    projection: [
-      { year: 2026, pop: 1409 },
-      { year: 2040, pop: 1360 },
-      { year: 2060, pop: 1120 },
-      { year: 2080, pop: 940 },
-      { year: 2100, pop: 770 }
-    ]
-  },
-  'United States': {
-    name: 'United States',
-    cca2: 'US',
-    cca3: 'USA',
-    flag: '🇺🇸',
-    population: 341814000,
-    density: 37,
-    birthRate: 11.0,
-    deathRate: 8.3,
-    lifeExpectancy: 77.5,
-    medianAge: 38.5,
-    projection: [
-      { year: 2026, pop: 341 },
-      { year: 2040, pop: 365 },
-      { year: 2060, pop: 390 },
-      { year: 2080, pop: 410 },
-      { year: 2100, pop: 430 }
-    ]
-  },
-  'Indonesia': {
-    name: 'Indonesia',
-    cca2: 'ID',
-    cca3: 'IDN',
-    flag: '🇮🇩',
-    population: 279798000,
-    density: 148,
-    birthRate: 15.8,
-    deathRate: 6.8,
-    lifeExpectancy: 71.3,
-    medianAge: 29.9,
-    projection: [
-      { year: 2026, pop: 279 },
-      { year: 2040, pop: 312 },
-      { year: 2060, pop: 330 },
-      { year: 2080, pop: 325 },
-      { year: 2100, pop: 310 }
-    ]
-  }
-};
-
 const computeProjection = (basePop: number, birthRate: number, deathRate: number) => {
   const years = [2026, 2040, 2060, 2080, 2100];
   const netGrowthRate = (birthRate - deathRate) / 1000;
@@ -114,7 +55,70 @@ const computeProjection = (basePop: number, birthRate: number, deathRate: number
   });
 };
 
+const FALLBACK_COUNTRIES: Record<string, CountryData> = {
+  'India': { name: 'India', cca2: 'IN', cca3: 'IND', flag: '🇮🇳', population: 1441719800, density: 435, birthRate: 16.5, deathRate: 7.3, lifeExpectancy: 70.8, medianAge: 28.7, projection: computeProjection(1441719800, 16.5, 7.3) },
+  'China': { name: 'China', cca2: 'CN', cca3: 'CHN', flag: '🇨🇳', population: 1409670000, density: 150, birthRate: 6.4, deathRate: 7.9, lifeExpectancy: 78.2, medianAge: 38.4, projection: computeProjection(1409670000, 6.4, 7.9) },
+  'United States': { name: 'United States', cca2: 'US', cca3: 'USA', flag: '🇺🇸', population: 341814000, density: 37, birthRate: 11.0, deathRate: 8.3, lifeExpectancy: 77.5, medianAge: 38.5, projection: computeProjection(341814000, 11.0, 8.3) },
+  'Indonesia': { name: 'Indonesia', cca2: 'ID', cca3: 'IDN', flag: '🇮🇩', population: 279798000, density: 148, birthRate: 15.8, deathRate: 6.8, lifeExpectancy: 71.3, medianAge: 29.9, projection: computeProjection(279798000, 15.8, 6.8) },
+  'Brazil': { name: 'Brazil', cca2: 'BR', cca3: 'BRA', flag: '🇧🇷', population: 217637299, density: 26, birthRate: 12.9, deathRate: 6.8, lifeExpectancy: 72.8, medianAge: 33.5, projection: computeProjection(217637299, 12.9, 6.8) },
+  'Pakistan': { name: 'Pakistan', cca2: 'PK', cca3: 'PAK', flag: '🇵🇰', population: 245209815, density: 312, birthRate: 26.8, deathRate: 6.5, lifeExpectancy: 66.1, medianAge: 22.0, projection: computeProjection(245209815, 26.8, 6.5) },
+  'Nigeria': { name: 'Nigeria', cca2: 'NG', cca3: 'NGA', flag: '🇳🇬', population: 229152217, density: 248, birthRate: 36.5, deathRate: 11.4, lifeExpectancy: 52.7, medianAge: 18.1, projection: computeProjection(229152217, 36.5, 11.4) },
+  'Bangladesh': { name: 'Bangladesh', cca2: 'BD', cca3: 'BGD', flag: '🇧🇩', population: 173562364, density: 1265, birthRate: 17.5, deathRate: 5.5, lifeExpectancy: 73.0, medianAge: 27.9, projection: computeProjection(173562364, 17.5, 5.5) },
+  'Russia': { name: 'Russia', cca2: 'RU', cca3: 'RUS', flag: '🇷🇺', population: 143957079, density: 9, birthRate: 9.8, deathRate: 13.5, lifeExpectancy: 72.6, medianAge: 40.3, projection: computeProjection(143957079, 9.8, 13.5) },
+  'Mexico': { name: 'Mexico', cca2: 'MX', cca3: 'MEX', flag: '🇲🇽', population: 129388000, density: 66, birthRate: 14.3, deathRate: 6.1, lifeExpectancy: 75.3, medianAge: 29.8, projection: computeProjection(129388000, 14.3, 6.1) },
+  'Japan': { name: 'Japan', cca2: 'JP', cca3: 'JPN', flag: '🇯🇵', population: 123850000, density: 338, birthRate: 7.1, deathRate: 11.1, lifeExpectancy: 84.6, medianAge: 48.6, projection: computeProjection(123850000, 7.1, 11.1) },
+  'Germany': { name: 'Germany', cca2: 'DE', cca3: 'DEU', flag: '🇩🇪', population: 84607017, density: 240, birthRate: 9.6, deathRate: 12.0, lifeExpectancy: 80.8, medianAge: 47.8, projection: computeProjection(84607017, 9.6, 12.0) },
+  'United Kingdom': { name: 'United Kingdom', cca2: 'GB', cca3: 'GBR', flag: '🇬🇧', population: 68350000, density: 281, birthRate: 10.2, deathRate: 10.4, lifeExpectancy: 81.3, medianAge: 40.6, projection: computeProjection(68350000, 10.2, 10.4) },
+  'France': { name: 'France', cca2: 'FR', cca3: 'FRA', flag: '🇫🇷', population: 68170000, density: 124, birthRate: 11.0, deathRate: 9.5, lifeExpectancy: 82.4, medianAge: 41.7, projection: computeProjection(68170000, 11.0, 9.5) },
+  'Italy': { name: 'Italy', cca2: 'IT', cca3: 'ITA', flag: '🇮🇹', population: 58940000, density: 200, birthRate: 6.8, deathRate: 12.1, lifeExpectancy: 82.9, medianAge: 47.3, projection: computeProjection(58940000, 6.8, 12.1) },
+  'Canada': { name: 'Canada', cca2: 'CA', cca3: 'CAN', flag: '🇨🇦', population: 40520000, density: 4, birthRate: 9.6, deathRate: 7.7, lifeExpectancy: 81.5, medianAge: 41.1, projection: computeProjection(40520000, 9.6, 7.7) },
+  'Australia': { name: 'Australia', cca2: 'AU', cca3: 'AUS', flag: '🇦🇺', population: 26820000, density: 3, birthRate: 12.1, deathRate: 6.7, lifeExpectancy: 83.2, medianAge: 37.5, projection: computeProjection(26820000, 12.1, 6.7) },
+  'South Korea': { name: 'South Korea', cca2: 'KR', cca3: 'KOR', flag: '🇰🇷', population: 51740000, density: 527, birthRate: 5.1, deathRate: 6.9, lifeExpectancy: 83.6, medianAge: 43.7, projection: computeProjection(51740000, 5.1, 6.9) },
+  'South Africa': { name: 'South Africa', cca2: 'ZA', cca3: 'ZAF', flag: '🇿🇦', population: 60600000, density: 50, birthRate: 19.8, deathRate: 9.4, lifeExpectancy: 62.3, medianAge: 28.0, projection: computeProjection(60600000, 19.8, 9.4) },
+  'Turkey': { name: 'Turkey', cca2: 'TR', cca3: 'TUR', flag: '🇹🇷', population: 85370000, density: 110, birthRate: 12.2, deathRate: 6.0, lifeExpectancy: 76.0, medianAge: 32.8, projection: computeProjection(85370000, 12.2, 6.0) },
+  'Argentina': { name: 'Argentina', cca2: 'AR', cca3: 'ARG', flag: '🇦🇷', population: 46650000, density: 17, birthRate: 15.6, deathRate: 7.6, lifeExpectancy: 75.4, medianAge: 31.5, projection: computeProjection(46650000, 15.6, 7.6) },
+  'Egypt': { name: 'Egypt', cca2: 'EG', cca3: 'EGY', flag: '🇪🇬', population: 113800000, density: 114, birthRate: 21.0, deathRate: 5.8, lifeExpectancy: 70.2, medianAge: 24.8, projection: computeProjection(113800000, 21.0, 5.8) },
+  'Saudi Arabia': { name: 'Saudi Arabia', cca2: 'SA', cca3: 'SAU', flag: '🇸🇦', population: 36940000, density: 17, birthRate: 14.5, deathRate: 3.7, lifeExpectancy: 75.4, medianAge: 32.4, projection: computeProjection(36940000, 14.5, 3.7) },
+  'United Arab Emirates': { name: 'United Arab Emirates', cca2: 'AE', cca3: 'ARE', flag: '🇦🇪', population: 9520000, density: 114, birthRate: 10.3, deathRate: 1.9, lifeExpectancy: 79.2, medianAge: 32.6, projection: computeProjection(9520000, 10.3, 1.9) },
+  'Sweden': { name: 'Sweden', cca2: 'SE', cca3: 'SWE', flag: '🇸🇪', population: 10540000, density: 25, birthRate: 10.9, deathRate: 9.2, lifeExpectancy: 83.2, medianAge: 41.1, projection: computeProjection(10540000, 10.9, 9.2) },
+  'Norway': { name: 'Norway', cca2: 'NO', cca3: 'NOR', flag: '🇳🇴', population: 5510000, density: 17, birthRate: 10.4, deathRate: 7.9, lifeExpectancy: 83.2, medianAge: 39.8, projection: computeProjection(5510000, 10.4, 7.9) },
+  'New Zealand': { name: 'New Zealand', cca2: 'NZ', cca3: 'NZL', flag: '🇳🇿', population: 5220000, density: 19, birthRate: 12.0, deathRate: 6.8, lifeExpectancy: 82.5, medianAge: 37.9, projection: computeProjection(5220000, 12.0, 6.8) }
+};
+const MAP_COORDINATES: Record<string, { x: number; y: number }> = {
+  'India': { x: 535, y: 180 },
+  'China': { x: 585, y: 145 },
+  'United States': { x: 160, y: 120 },
+  'Indonesia': { x: 600, y: 230 },
+  'Brazil': { x: 270, y: 240 },
+  'Pakistan': { x: 515, y: 160 },
+  'Nigeria': { x: 400, y: 200 },
+  'Bangladesh': { x: 555, y: 175 },
+  'Russia': { x: 520, y: 80 },
+  'Mexico': { x: 150, y: 160 },
+  'Japan': { x: 650, y: 130 },
+  'Germany': { x: 400, y: 100 },
+  'United Kingdom': { x: 375, y: 90 },
+  'France': { x: 385, y: 105 },
+  'Italy': { x: 405, y: 115 },
+  'Canada': { x: 150, y: 80 },
+  'Australia': { x: 680, y: 290 },
+  'South Korea': { x: 630, y: 135 },
+  'South Africa': { x: 440, y: 290 },
+  'Turkey': { x: 440, y: 130 },
+  'Argentina': { x: 260, y: 300 },
+  'Egypt': { x: 435, y: 165 },
+  'Saudi Arabia': { x: 470, y: 175 },
+  'United Arab Emirates': { x: 485, y: 175 },
+  'Sweden': { x: 410, y: 75 },
+  'Norway': { x: 395, y: 70 },
+  'New Zealand': { x: 720, y: 320 }
+};
+
 export default function WorldPopulationSimulator({ workflowConfig }: { workflowConfig?: any }) {
+  const reportApiError = (errorType: string, message: string, url: string, statusCode?: number) => {
+    dispatchTelemetry('world-population-simulator', errorType, message, url, statusCode);
+  };
+
   const [countries, setCountries] = useState<Record<string, CountryData>>(FALLBACK_COUNTRIES);
   const [selectedCountryName, setSelectedCountryName] = useState<string>('India');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -122,12 +126,12 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
   const [isLoadingList, setIsLoadingList] = useState<boolean>(true);
   const [isLoadingStats, setIsLoadingStats] = useState<boolean>(false);
 
-  // Global Ticker State
-  const [globalPopulation, setGlobalPopulation] = useState<number>(8178000000);
-  const [birthsToday, setBirthsToday] = useState<number>(0);
-  const [deathsToday, setDeathsToday] = useState<number>(0);
-  const [birthsSinceLoad, setBirthsSinceLoad] = useState<number>(0);
-  const [deathsSinceLoad, setDeathsSinceLoad] = useState<number>(0);
+  // Selector Tab: census view or live dashboards
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'census'>('dashboard');
+  const [dashboardCategory, setDashboardCategory] = useState<'all' | 'pop' | 'gov_econ' | 'society' | 'env' | 'food' | 'water' | 'energy' | 'health'>('all');
+
+  // Unified Live Metrics state object updated on high-frequency interval
+  const [liveMetrics, setLiveMetrics] = useState<Record<string, number>>({});
 
   // Local Country Ticker State
   const [countryPopulation, setCountryPopulation] = useState<number>(1441719800);
@@ -149,7 +153,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch full countries list from REST Countries (24h cache)
+  // Fetch full countries list from API (24h cache) with offline fallback mapping
   useEffect(() => {
     const fetchCountries = async () => {
       try {
@@ -158,12 +162,18 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           const parsed: Record<string, CountryData> = {};
           Object.values(cached).forEach((item: any) => {
             if (!item?.name) return;
-            const population = item.population || 0;
+            const cca2 = item.cca2 || '';
+            let population = item.population || 0;
+            if (cca2 === 'IN' || item.name === 'India') {
+              population = 1441719800;
+            } else if (cca2 === 'CN' || item.name === 'China') {
+              population = 1409670000;
+            }
             const area = item.area || (item.density > 0 ? Math.round(population / item.density) : 1);
             const density = item.density || Math.round(population / area);
             parsed[item.name] = {
               name: item.name,
-              cca2: item.cca2 || '',
+              cca2,
               cca3: item.cca3 || '',
               flag: item.flag || '',
               population,
@@ -200,7 +210,14 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           const name = item.names?.common || item.name?.common;
           if (!name) return;
 
-          const population = item.population || 0;
+          const cca2 = item.codes?.alpha_2 || item.cca2 || '';
+          let population = item.population || 0;
+          if (cca2 === 'IN' || name === 'India') {
+            population = 1441719800;
+          } else if (cca2 === 'CN' || name === 'China') {
+            population = 1409670000;
+          }
+
           const area = (typeof item.area === 'object' ? item.area?.kilometers : item.area) || 1;
           const density = Math.round(population / area);
           const birthRate = 17.0;
@@ -209,7 +226,6 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           const medianAge = 30.0;
           const projection = computeProjection(population, birthRate, deathRate);
 
-          const cca2 = item.codes?.alpha_2 || item.cca2 || '';
           const cca3 = item.codes?.alpha_3 || item.cca3 || '';
           const flag = item.flag?.url_png || item.flag?.url_svg || item.flags?.png || item.flags?.svg || '';
 
@@ -231,8 +247,13 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
         writeCache(TV_CACHE_KEYS.REST_COUNTRIES, parsedCountries);
         setCountries((prev) => ({ ...prev, ...parsedCountries }));
-      } catch (err) {
+      } catch (err: any) {
         console.warn('[WorldPop] REST Countries failed — using fallback presets:', err);
+        reportApiError(
+          'REST_COUNTRIES_OUTAGE',
+          err.message || String(err),
+          '/api/countries?limit=100'
+        );
       } finally {
         setIsLoadingList(false);
       }
@@ -241,13 +262,12 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     fetchCountries();
   }, []);
 
-  // Fetch World Bank indicators when a country is selected — 24h cache per country
+  // Fetch World Bank indicators when a country is selected
   const loadWorldBankIndicators = async (countryName: string, countryObj: CountryData) => {
     if (!countryObj.cca2) return;
 
     const cacheKey = `${TV_CACHE_KEYS.WORLDBANK_PREFIX}${countryObj.cca2}_pop`;
 
-    // 1. Check fresh cache
     const cached = readCache<{ birthRate: number; deathRate: number; lifeExpectancy: number }>(cacheKey, TV_CACHE_TTL.WORLDBANK);
     if (cached) {
       const updatedProj = computeProjection(countryObj.population, cached.birthRate, cached.deathRate);
@@ -262,12 +282,29 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     try {
       const fetchIndicator = async (code: string) => {
         const url = `https://api.worldbank.org/v2/country/${countryObj.cca2}/indicator/${code}?format=json&date=2018:2024`;
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) return null;
-        const record = data[1].find((r: any) => r.value !== null);
-        return record ? record.value : null;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            reportApiError(
+              'WORLDBANK_API_ERROR',
+              `World Bank API rejected request with status ${res.status}`,
+              url,
+              res.status
+            );
+            return null;
+          }
+          const data = await res.json();
+          if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) return null;
+          const record = data[1].find((r: any) => r.value !== null);
+          return record ? record.value : null;
+        } catch (err: any) {
+          reportApiError(
+            'WORLDBANK_API_FAIL',
+            err.message || String(err),
+            url
+          );
+          return null;
+        }
       };
 
       const [br, dr, le] = await Promise.all([
@@ -281,7 +318,6 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       const updatedLife = le ? Number(le) : countryObj.lifeExpectancy;
       const updatedProj = computeProjection(countryObj.population, updatedBirth, updatedDeath);
 
-      // Cache the result
       writeCache(cacheKey, { birthRate: updatedBirth, deathRate: updatedDeath, lifeExpectancy: updatedLife });
 
       setCountries((prev) => ({
@@ -294,8 +330,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           projection: updatedProj
         }
       }));
-    } catch (e) {
-      // 2. Try stale fallback silently
+    } catch (e: any) {
       const stale = readExpiredCache<{ birthRate: number; deathRate: number; lifeExpectancy: number }>(cacheKey);
       if (stale) {
         const updatedProj = computeProjection(countryObj.population, stale.birthRate, stale.deathRate);
@@ -305,6 +340,11 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
         }));
       }
       console.warn('[WorldPop] World Bank fetch failed:', e);
+      reportApiError(
+        'WORLDBANK_BATCH_FAIL',
+        e.message || String(e),
+        `https://api.worldbank.org/v2/country/${countryObj.cca2}/`
+      );
     } finally {
       setIsLoadingStats(false);
     }
@@ -328,7 +368,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     }
   }, [workflowConfig, countries]);
 
-  // Handle country change
+  // Handle country select
   const handleSelectCountry = (name: string) => {
     setSelectedCountryName(name);
     setShowDropdown(false);
@@ -339,45 +379,112 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     }
   };
 
-  // Global & Local Tickers
+  // High Frequency Live Tickers Updates loop
   useEffect(() => {
-    const baseGlobalPop = 8266178000;
     const baseTime = new Date('2026-01-01T00:00:00Z').getTime();
-
-    // Global rates per ms (based on UN WPP 2024: ~132M births, ~63M deaths, ~69M growth annually)
-    const globalRatePerMs = 2.188 / 1000;
-    const globalBirthRatePerMs = 4.186 / 1000;
-    const globalDeathRatePerMs = 1.998 / 1000;
-
     const startTime = Date.now();
 
-    const getGlobalPopulation = () => {
-      const elapsed = Date.now() - baseTime;
-      return Math.floor(baseGlobalPop + elapsed * globalRatePerMs);
-    };
-
-    const getGlobalTodayStats = () => {
+    const calculateLiveStats = () => {
+      const nowMs = Date.now();
       const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const elapsedToday = Date.now() - startOfDay;
-      return {
-        births: Math.floor(elapsedToday * globalBirthRatePerMs),
-        deaths: Math.floor(elapsedToday * globalDeathRatePerMs),
-      };
-    };
 
-    const timer = setInterval(() => {
-      const currentGlobal = getGlobalPopulation();
-      const todayGlobal = getGlobalTodayStats();
-      const elapsedSinceLoad = Date.now() - startTime;
+      const elapsedYear = nowMs - startOfYear;
+      const elapsedToday = nowMs - startOfDay;
+      const elapsedSinceLoad = nowMs - startTime;
 
-      setGlobalPopulation(currentGlobal);
-      setBirthsToday(todayGlobal.births);
-      setDeathsToday(todayGlobal.deaths);
-      setBirthsSinceLoad(Math.floor(elapsedSinceLoad * globalBirthRatePerMs));
-      setDeathsSinceLoad(Math.floor(elapsedSinceLoad * globalDeathRatePerMs));
+      // Rate calibrations matching UN WPP / Worldometer indices
+      const stats: Record<string, number> = {};
 
-      // Local ticker calculations
+      // 1. POPULATION
+      stats['global_pop'] = Math.floor(8266178000 + (nowMs - baseTime) * (2.247 / 1000));
+      stats['births_year'] = Math.floor(elapsedYear * (4.246 / 1000));
+      stats['births_today'] = Math.floor(elapsedToday * (4.246 / 1000));
+      stats['deaths_year'] = Math.floor(elapsedYear * (1.998 / 1000));
+      stats['deaths_today'] = Math.floor(elapsedToday * (1.998 / 1000));
+      stats['growth_year'] = stats['births_year'] - stats['deaths_year'];
+      stats['growth_today'] = stats['births_today'] - stats['deaths_today'];
+
+      // 2. GOV & ECON
+      stats['health_exp'] = Math.floor(elapsedToday * 13812.7);
+      stats['edu_exp'] = Math.floor(elapsedToday * 9054.4);
+      stats['mil_exp'] = Math.floor(elapsedToday * 3639.2);
+      stats['cars_year'] = Math.floor(elapsedYear * 0.00282);
+      stats['bicycles_year'] = Math.floor(elapsedYear * 0.00511);
+      stats['computers_year'] = Math.floor(elapsedYear * 0.00698);
+
+      // 3. SOCIETY & MEDIA
+      stats['books_year'] = Math.floor(elapsedYear * 0.000091);
+      stats['news_today'] = Math.floor(elapsedToday * 0.241);
+      stats['tvs_today'] = Math.floor(elapsedToday * 0.00036);
+      stats['phones_today'] = Math.floor(elapsedToday * 0.00446);
+      stats['games_today'] = Math.floor(elapsedToday * 185.3);
+      stats['internet_users'] = Math.floor(6700000000 + (nowMs - baseTime) * 0.0000085);
+      stats['emails_today'] = Math.floor(elapsedToday * 177300);
+      stats['blogs_today'] = Math.floor(elapsedToday * 7.32);
+      stats['tweets_today'] = Math.floor(elapsedToday * 578.7);
+      stats['searches_today'] = Math.floor(elapsedToday * 7291.6);
+
+      // 4. ENVIRONMENT
+      stats['forest_loss'] = Math.floor(elapsedYear * 0.000164);
+      stats['soil_loss'] = Math.floor(elapsedYear * 0.000221);
+      stats['co2_emissions'] = Math.floor(elapsedYear * 1268.4);
+      stats['desertification'] = Math.floor(elapsedYear * 0.000378);
+      stats['toxic_release'] = Math.floor(elapsedYear * 0.309);
+
+      // 5. FOOD
+      stats['undernourished'] = Math.floor(898403759 + (nowMs - baseTime) * 0.000028);
+      stats['overweight'] = Math.floor(1797342265 + (nowMs - baseTime) * 0.000057);
+      stats['obese'] = Math.floor(917025574 + (nowMs - baseTime) * 0.000032);
+      stats['hunger_deaths'] = Math.floor(elapsedToday * 0.0163);
+      stats['obesity_spending'] = Math.floor(elapsedToday * 385.9);
+      stats['weightloss_spending'] = Math.floor(elapsedToday * 101.2);
+
+      // 6. WATER
+      stats['water_used'] = Math.floor(elapsedYear * 151.2);
+      stats['water_deaths'] = Math.floor(elapsedYear * 0.0264);
+      stats['no_water'] = Math.floor(744720731 - (nowMs - baseTime) * 0.000014);
+
+      // 7. ENERGY
+      stats['energy_today'] = Math.floor(elapsedToday * 249.8);
+      stats['energy_nonrenewable'] = Math.floor(elapsedToday * 212.4);
+      stats['energy_renewable'] = Math.floor(elapsedToday * 37.4);
+      stats['solar_today'] = Math.floor(elapsedToday * 1565700);
+      stats['oil_pumped'] = Math.floor(elapsedToday * 51.2);
+      
+      const totalOilLeft = 1294225705095 - (nowMs - baseTime) * 0.0051;
+      stats['oil_left'] = Math.floor(totalOilLeft);
+      stats['oil_days'] = Math.round(totalOilLeft / (51.2 * 1000 * 3600 * 24));
+      
+      const totalGasLeft = 1053399189406 - (nowMs - baseTime) * 0.0022;
+      stats['gas_left'] = Math.floor(totalGasLeft);
+      stats['gas_days'] = Math.round(totalGasLeft / (22.0 * 1000 * 3600 * 24));
+      
+      const totalCoalLeft = 4251664216548 - (nowMs - baseTime) * 0.0011;
+      stats['coal_left'] = Math.floor(totalCoalLeft);
+      stats['coal_days'] = Math.round(totalCoalLeft / (11.0 * 1000 * 3600 * 24));
+
+      // 8. HEALTH
+      stats['communicable_deaths'] = Math.floor(elapsedYear * 0.407);
+      stats['flu_deaths'] = Math.floor(elapsedYear * 0.0163);
+      stats['child5_deaths'] = Math.floor(elapsedYear * 0.238);
+      stats['abortions'] = Math.floor(elapsedYear * 1.43);
+      stats['mother_deaths'] = Math.floor(elapsedYear * 0.0097);
+      stats['hiv_infected'] = Math.floor(47435162 + (nowMs - baseTime) * 0.00012);
+      stats['hiv_deaths'] = Math.floor(elapsedYear * 0.053);
+      stats['cancer_deaths'] = Math.floor(elapsedYear * 0.258);
+      stats['malaria_deaths'] = Math.floor(elapsedYear * 0.012);
+      stats['cigarettes_today'] = Math.floor(elapsedToday * 8100);
+      stats['smoking_deaths'] = Math.floor(elapsedYear * 0.158);
+      stats['alcohol_deaths'] = Math.floor(elapsedYear * 0.079);
+      stats['suicides'] = Math.floor(elapsedYear * 0.033);
+      stats['drugs_spending'] = Math.floor(elapsedYear * 12.6);
+      stats['road_deaths'] = Math.floor(elapsedYear * 0.042);
+
+      setLiveMetrics(stats);
+
+      // Local country statistics
       const countryPopRaw = activeCountry.population;
       const cBirthRate = activeCountry.birthRate;
       const cDeathRate = activeCountry.deathRate;
@@ -386,24 +493,20 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       const countryDeathRatePerMs = ((countryPopRaw * cDeathRate) / 1000) / (365 * 24 * 3600 * 1000);
       const countryGrowthRatePerMs = countryBirthRatePerMs - countryDeathRatePerMs;
 
-      const elapsedLocal = Date.now() - baseTime;
-      const currentLocalPop = Math.floor(countryPopRaw + elapsedLocal * countryGrowthRatePerMs);
-
-      const localNow = new Date();
-      const localStartOfDay = new Date(localNow.getFullYear(), localNow.getMonth(), localNow.getDate()).getTime();
-      const elapsedLocalToday = Date.now() - localStartOfDay;
-
-      setCountryPopulation(currentLocalPop);
-      setCountryBirthsToday(Math.floor(elapsedLocalToday * countryBirthRatePerMs));
-      setCountryDeathsToday(Math.floor(elapsedLocalToday * countryDeathRatePerMs));
+      setCountryPopulation(Math.floor(countryPopRaw + (nowMs - baseTime) * countryGrowthRatePerMs));
+      setCountryBirthsToday(Math.floor(elapsedToday * countryBirthRatePerMs));
+      setCountryDeathsToday(Math.floor(elapsedToday * countryDeathRatePerMs));
       setCountryBirthsSinceLoad(Math.floor(elapsedSinceLoad * countryBirthRatePerMs));
       setCountryDeathsSinceLoad(Math.floor(elapsedSinceLoad * countryDeathRatePerMs));
-    }, 100);
+    };
+
+    calculateLiveStats();
+    const timer = setInterval(calculateLiveStats, 80);
 
     return () => clearInterval(timer);
   }, [activeCountry]);
 
-  // Projection SVG Points calculation
+  // Projection SVG Points
   const projectionPoints = useMemo(() => {
     if (!activeCountry.projection || activeCountry.projection.length === 0) return '';
     const maxVal = Math.max(...activeCountry.projection.map((d) => d.pop));
@@ -419,14 +522,14 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       .join(' ');
   }, [activeCountry]);
 
-  // Top 10 Most Populous Countries List
+  // Top 10 populous list
   const top10Populous = useMemo(() => {
     return Object.values(countries)
       .sort((a, b) => b.population - a.population)
       .slice(0, 10);
   }, [countries]);
 
-  // Filtering country list for search dropdown
+  // Search dropdown filter
   const filteredCountries = useMemo(() => {
     if (!searchQuery) return Object.keys(countries);
     return Object.keys(countries).filter((c) =>
@@ -435,299 +538,734 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
   }, [searchQuery, countries]);
 
   return (
-    <div className="relative w-full bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden select-none">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/20 via-slate-950 to-black pointer-events-none z-0"></div>
+    <div className="relative w-full bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden select-none font-sans">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/15 via-slate-950 to-black pointer-events-none z-0"></div>
 
-      <div className="relative z-10 p-6 sm:p-8 space-y-6">
+      <div className="relative z-10 p-4 sm:p-8 space-y-6">
+        
         {/* Main Live Ticker Header */}
         <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md text-center space-y-4">
           <div className="space-y-1">
             <span className="text-xs font-mono text-slate-500 uppercase tracking-widest block flex items-center justify-center gap-1.5">
-              <Users className="w-4 h-4 text-emerald-400 animate-pulse" />
+              <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '10s' }} />
               WORLD POPULATION LIVE TICKER
             </span>
-            <h2 className="text-4xl md:text-6xl font-extrabold font-mono tracking-tight text-emerald-400">
-              {globalPopulation.toLocaleString()}
+            <h2 className="text-4xl sm:text-6xl font-extrabold font-mono tracking-tight text-emerald-400">
+              {liveMetrics['global_pop'] ? liveMetrics['global_pop'].toLocaleString() : '8,301,969,933'}
             </h2>
             <span className="text-[10px] text-slate-500 font-mono block">
-              Extrapolated from UN WPP 2024 Revision statistics (net +2.2 people/sec)
+              Extrapolated live from UN WPP 2024 revised statistics (net +2.25 people/sec)
             </span>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-800/80 pt-4 text-left font-mono">
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
               <span className="text-[10px] text-slate-500 block uppercase">Births Today</span>
-              <span className="text-lg font-bold text-emerald-400">+{birthsToday.toLocaleString()}</span>
+              <span className="text-base sm:text-lg font-bold text-emerald-400">+{liveMetrics['births_today']?.toLocaleString() ?? '0'}</span>
             </div>
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
               <span className="text-[10px] text-slate-500 block uppercase">Deaths Today</span>
-              <span className="text-lg font-bold text-rose-400">-{deathsToday.toLocaleString()}</span>
+              <span className="text-base sm:text-lg font-bold text-rose-400">-{liveMetrics['deaths_today']?.toLocaleString() ?? '0'}</span>
             </div>
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-              <span className="text-[10px] text-slate-500 block uppercase">Births Since Load</span>
-              <span className="text-lg font-bold text-emerald-500">+{birthsSinceLoad.toLocaleString()}</span>
+              <span className="text-[10px] text-slate-500 block uppercase">Net Growth Today</span>
+              <span className="text-base sm:text-lg font-bold text-teal-400">+{liveMetrics['growth_today']?.toLocaleString() ?? '0'}</span>
             </div>
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-              <span className="text-[10px] text-slate-500 block uppercase">Deaths Since Load</span>
-              <span className="text-lg font-bold text-rose-500">-{deathsSinceLoad.toLocaleString()}</span>
+              <span className="text-[10px] text-slate-500 block uppercase">Net Growth (Year)</span>
+              <span className="text-base sm:text-lg font-bold text-teal-500">+{liveMetrics['growth_year']?.toLocaleString() ?? '0'}</span>
             </div>
           </div>
         </div>
 
-        {/* Localized Country stats Dashboard */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Controls & Country Selector Panel */}
-          <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between space-y-4">
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 border-b border-slate-800 pb-3">
-                <BarChart3 className="w-4 h-4 text-emerald-400" />
-                Demographics Panel
-              </h3>
+        {/* Display Selector Menu tabs */}
+        <div className="flex border-b border-slate-800 pb-px gap-2">
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className={`px-4 py-2 text-xs sm:text-sm font-mono font-bold border-t-2 transition cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'dashboard' 
+                ? 'border-emerald-500 text-emerald-400 bg-emerald-500/5' 
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Global Telemetry Dashboard
+          </button>
+          <button
+            onClick={() => setActiveTab('census')}
+            className={`px-4 py-2 text-xs sm:text-sm font-mono font-bold border-t-2 transition cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'census' 
+                ? 'border-emerald-500 text-emerald-400 bg-emerald-500/5' 
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            Regional Census & Demographics
+          </button>
+        </div>
 
-              {/* Country Selection Dropdown */}
-              <div className="relative" ref={dropdownRef}>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Country</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search 200+ countries..."
-                    value={searchQuery}
-                    onFocus={() => setShowDropdown(true)}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setShowDropdown(true);
-                    }}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
-                  />
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
-                  {isLoadingList && (
-                    <Loader2 className="w-4 h-4 text-slate-500 absolute right-3 top-2.5 animate-spin" />
-                  )}
+        {activeTab === 'dashboard' ? (
+          /* Real-Time Dashboard view */
+          <div className="space-y-6">
+            {/* Live Indicator Category filter tags */}
+            <div className="flex flex-wrap gap-1.5 border border-slate-900 p-1.5 bg-slate-950/40 rounded-xl">
+              {[
+                { id: 'all', label: 'All Indicators', icon: Sparkles },
+                { id: 'pop', label: 'Population', icon: Users },
+                { id: 'gov_econ', label: 'Gov & Economics', icon: Coins },
+                { id: 'society', label: 'Society & Media', icon: Globe },
+                { id: 'env', label: 'Environment', icon: ShieldAlert },
+                { id: 'food', label: 'Food', icon: Utensils },
+                { id: 'water', label: 'Water', icon: Droplet },
+                { id: 'energy', label: 'Energy & Fuels', icon: Zap },
+                { id: 'health', label: 'Health', icon: HeartPulse },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setDashboardCategory(tab.id as any)}
+                    className={`px-3 py-1.5 text-[10px] font-mono font-bold rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
+                      dashboardCategory === tab.id
+                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
+                        : 'text-slate-400 hover:bg-slate-900 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Dashboard Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              
+              {/* Category: POPULATION */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'pop') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <Users className="w-4 h-4 text-emerald-500" />
+                    Population statistics
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Current World Population:</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['global_pop']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Births this year:</span>
+                      <span className="text-slate-200 font-bold text-emerald-400">+{liveMetrics['births_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Births today:</span>
+                      <span className="text-slate-300 font-bold text-emerald-400">+{liveMetrics['births_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Deaths this year:</span>
+                      <span className="text-slate-200 font-bold text-rose-400">-{liveMetrics['deaths_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Deaths today:</span>
+                      <span className="text-slate-300 font-bold text-rose-400">-{liveMetrics['deaths_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Net growth this year:</span>
+                      <span className="text-emerald-500 font-black">+{liveMetrics['growth_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
                 </div>
+              )}
 
-                {showDropdown && (
-                  <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
-                    {filteredCountries.length > 0 ? (
-                      filteredCountries.map((name) => (
-                        <button
-                          key={name}
-                          onClick={() => handleSelectCountry(name)}
-                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
-                        >
-                          {countries[name].flag && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={countries[name].flag}
-                              alt={name}
-                              className="w-5 h-3 object-cover rounded shadow-sm"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = 'none';
-                              }}
-                            />
-                          )}
-                          <span className="font-medium text-slate-200">{name}</span>
-                          <span className="text-[10px] text-slate-500 font-mono ml-auto">
-                            {(countries[name].population / 1000000).toFixed(1)} M
-                          </span>
-                        </button>
-                      ))
-                    ) : (
-                      <div className="px-4 py-3 text-xs text-slate-500 font-mono">No countries found</div>
+              {/* Category: GOV & ECON */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'gov_econ') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <Coins className="w-4 h-4 text-emerald-500" />
+                    Government & Economics
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Public Healthcare exp. today:</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['health_exp']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Public Education exp. today:</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['edu_exp']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Public Military exp. today:</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['mil_exp']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Cars produced this year:</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['cars_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Bicycles produced this year:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['bicycles_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Computers produced this year:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['computers_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category: SOCIETY & MEDIA */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'society') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <Globe className="w-4 h-4 text-emerald-500" />
+                    Society & Media
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">New book titles this year:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['books_year']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Newspapers today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['news_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">TV sets sold today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['tvs_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Cellular phones sold today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['phones_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Spent on videogames today:</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['games_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Internet users in world today:</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['internet_users']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Emails sent today:</span>
+                      <span className="text-emerald-500 font-bold text-[11px]">{liveMetrics['emails_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Blog posts written today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['blogs_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Tweets sent today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['tweets_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Google searches today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['searches_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category: ENVIRONMENT */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'env') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4 text-emerald-500" />
+                    Environment & Climate
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Forest loss this year (ha):</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['forest_loss']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Soil erosion this year (ha):</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['soil_loss']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">CO2 emissions this year (t):</span>
+                      <span className="text-rose-500 font-bold">{liveMetrics['co2_emissions']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Desertification this year (ha):</span>
+                      <span className="text-rose-400 font-bold">+{liveMetrics['desertification']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Toxic chemicals released (t):</span>
+                      <span className="text-rose-500 font-bold">{liveMetrics['toxic_release']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category: FOOD */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'food') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <Utensils className="w-4 h-4 text-emerald-500" />
+                    Food & Nutrition
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Undernourished people:</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['undernourished']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Overweight people:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['overweight']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Obese people:</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['obese']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Hunger deaths today:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['hunger_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Obesity costs USA today:</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['obesity_spending']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Weight loss spend USA today:</span>
+                      <span className="text-emerald-400 font-bold">${liveMetrics['weightloss_spending']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category: WATER */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'water') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <Droplet className="w-4 h-4 text-emerald-500" />
+                    Water reserves
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Water used this year (M L):</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['water_used']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Water disease deaths (year):</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['water_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">No safe drinking water access:</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['no_water']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category: ENERGY */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'energy') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-emerald-500" />
+                    Energy & Resources
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Energy used today (MWh):</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['energy_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">- from non-renewables:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['energy_nonrenewable']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">- from renewables:</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['energy_renewable']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Solar striking Earth today (MWh):</span>
+                      <span className="text-emerald-400 font-bold text-[11px]">{liveMetrics['solar_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Oil pumped today (barrels):</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['oil_pumped']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Oil left (barrels):</span>
+                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['oil_left']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Days to end of oil:</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['oil_days']?.toLocaleString() ?? ''} days</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Natural Gas left (boe):</span>
+                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['gas_left']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Days to end of gas:</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['gas_days']?.toLocaleString() ?? ''} days</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Coal left (boe):</span>
+                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['coal_left']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Days to end of coal:</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['coal_days']?.toLocaleString() ?? ''} days</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Category: HEALTH */}
+              {(dashboardCategory === 'all' || dashboardCategory === 'health') && (
+                <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl space-y-3 font-mono">
+                  <h4 className="text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <HeartPulse className="w-4 h-4 text-emerald-500" />
+                    Health & Mortality
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Communicable diseases (year):</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['communicable_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Seasonal flu deaths (year):</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['flu_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Deaths of children under 5 (year):</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['child5_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Abortions this year:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['abortions']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Maternal deaths during birth:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['mother_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">HIV/AIDS infected people:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['hiv_infected']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">HIV/AIDS deaths this year:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['hiv_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Cancer deaths this year:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['cancer_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Malaria deaths this year:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['malaria_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Cigarettes smoked today:</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['cigarettes_today']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Smoking deaths this year:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['smoking_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Alcohol deaths this year:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['alcohol_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Suicides this year:</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['suicides']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                      <span className="text-slate-400">Spent on illegal drugs (year):</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['drugs_spending']?.toLocaleString() ?? ''}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Road accident fatalities (year):</span>
+                      <span className="text-rose-500 font-bold">-{liveMetrics['road_deaths']?.toLocaleString() ?? ''}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        ) : (
+          /* Original Census & Choropleth Map View */
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            {/* Demographic selectors panel */}
+            <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 border-b border-slate-800 pb-3">
+                  <BarChart3 className="w-4 h-4 text-emerald-400" />
+                  Demographics Panel
+                </h3>
+
+                {/* Country Search Selection */}
+                <div className="relative" ref={dropdownRef}>
+                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Country</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search 200+ countries..."
+                      value={searchQuery}
+                      onFocus={() => setShowDropdown(true)}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setShowDropdown(true);
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
+                    />
+                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                    {isLoadingList && (
+                      <Loader2 className="w-4 h-4 text-slate-500 absolute right-3 top-2.5 animate-spin" />
                     )}
                   </div>
-                )}
-              </div>
 
-              {/* Country Telemetry stats */}
-              <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-900 space-y-3 text-xs font-mono text-slate-400 relative">
-                {isLoadingStats && (
-                  <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center rounded-lg z-15">
-                    <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
-                  </div>
-                )}
-                <div className="flex items-center gap-2 mb-1">
-                  {activeCountry.flag && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={activeCountry.flag}
-                      alt={activeCountry.name}
-                      className="w-6 h-4 object-cover rounded shadow"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
+                  {showDropdown && (
+                    <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
+                      {filteredCountries.length > 0 ? (
+                        filteredCountries.map((name) => (
+                          <button
+                            key={name}
+                            onClick={() => handleSelectCountry(name)}
+                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors border-b border-slate-900/60 last:border-0 flex items-center gap-2"
+                          >
+                            <CountryFlag flag={countries[name].flag} name={name} className="w-5 h-3.5" />
+                            <span className="font-medium text-slate-200">{name}</span>
+                            <span className="text-[10px] text-slate-500 font-mono ml-auto">
+                              {(countries[name].population / 1000000).toFixed(1)} M
+                            </span>
+                          </button>
+                        ))
+                      ) : (
+                        <div className="px-4 py-3 text-xs text-slate-500 font-mono">No countries found</div>
+                      )}
+                    </div>
                   )}
-                  <span className="text-slate-200 font-bold uppercase">{activeCountry.name} Telemetry</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-900 pb-1.5">
-                  <span>CCA3 CODE:</span>
-                  <span className="text-slate-200 font-bold">{activeCountry.cca3}</span>
+
+                {/* Country Telemetry stats */}
+                <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-900 space-y-3 text-xs font-mono text-slate-400 relative">
+                  {isLoadingStats && (
+                    <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center rounded-lg z-15">
+                      <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2 mb-1">
+                    <CountryFlag flag={activeCountry.flag} name={activeCountry.name} className="w-6 h-4" />
+                    <span className="text-slate-200 font-bold uppercase">{activeCountry.name} Telemetry</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                    <span>CCA3 CODE:</span>
+                    <span className="text-slate-200 font-bold">{activeCountry.cca3}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                    <span>DENSITY:</span>
+                    <span className="text-slate-200 font-bold">{activeCountry.density} / km²</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                    <span>BIRTH RATE:</span>
+                    <span className="text-emerald-400 font-bold">{activeCountry.birthRate.toFixed(1)} / 1k</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                    <span>DEATH RATE:</span>
+                    <span className="text-rose-400 font-bold">{activeCountry.deathRate.toFixed(1)} / 1k</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-900 pb-1.5">
+                    <span>LIFE EXPECTANCY:</span>
+                    <span className="text-slate-200 font-bold">{activeCountry.lifeExpectancy.toFixed(1)} yrs</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>MEDIAN AGE:</span>
+                    <span className="text-slate-200 font-bold">{activeCountry.medianAge} yrs</span>
+                  </div>
                 </div>
-                <div className="flex justify-between border-b border-slate-900 pb-1.5">
-                  <span>DENSITY:</span>
-                  <span className="text-slate-200 font-bold">{activeCountry.density} / km²</span>
-                </div>
-                <div className="flex justify-between border-b border-slate-900 pb-1.5">
-                  <span>BIRTH RATE:</span>
-                  <span className="text-emerald-400 font-bold">{activeCountry.birthRate.toFixed(1)} / 1k</span>
-                </div>
-                <div className="flex justify-between border-b border-slate-900 pb-1.5">
-                  <span>DEATH RATE:</span>
-                  <span className="text-rose-400 font-bold">{activeCountry.deathRate.toFixed(1)} / 1k</span>
-                </div>
-                <div className="flex justify-between border-b border-slate-900 pb-1.5">
-                  <span>LIFE EXPECTANCY:</span>
-                  <span className="text-slate-200 font-bold">{activeCountry.lifeExpectancy.toFixed(1)} yrs</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>MEDIAN AGE:</span>
-                  <span className="text-slate-200 font-bold">{activeCountry.medianAge} yrs</span>
-                </div>
+              </div>
+
+              {/* Information disclaimer */}
+              <div className="flex gap-2 p-3 bg-emerald-950/15 border border-emerald-500/20 text-emerald-400 rounded-lg text-[10px] leading-relaxed font-mono">
+                <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>Transition models suggest developing nations see rapid growth plateaus before declining, whereas developed markets contract.</span>
               </div>
             </div>
 
-            {/* General Info */}
-            <div className="flex gap-2 p-3 bg-emerald-950/15 border border-emerald-500/20 text-emerald-400 rounded-lg text-[10px] leading-relaxed font-mono">
-              <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>Demographic transition curves suggest developing nations see rapid growth plateaus before declining, whereas developed markets contract.</span>
-            </div>
-          </div>
-
-          {/* Interactive World Map & Chart Area */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Country Population Ticker Card */}
-            <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md">
-              <div className="flex items-center gap-2 mb-3">
-                <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
-                  {activeCountry.name} Live census estimate
-                </span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                <div className="md:col-span-6 space-y-1">
-                  <h3 className="text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
-                    {countryPopulation.toLocaleString()}
-                  </h3>
-                  <span className="text-[9px] text-slate-500 font-mono block">
-                    Calculated live using current World Bank indicator rates
+            {/* Interactive World Map & Chart Area */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Country Population Ticker Card */}
+              <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md">
+                <div className="flex items-center gap-2 mb-3">
+                  <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
+                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                    {activeCountry.name} Live census estimate
                   </span>
                 </div>
-                <div className="md:col-span-6 grid grid-cols-2 gap-2 text-left font-mono text-[11px]">
-                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                    <span className="text-slate-500 block uppercase text-[9px]">Births Today</span>
-                    <span className="font-bold text-emerald-400">+{countryBirthsToday}</span>
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div className="md:col-span-6 space-y-1">
+                    <h3 className="text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
+                      {countryPopulation.toLocaleString()}
+                    </h3>
+                    <span className="text-[9px] text-slate-500 font-mono block">
+                      Calculated live using current World Bank indicator rates
+                    </span>
                   </div>
-                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                    <span className="text-slate-500 block uppercase text-[9px]">Deaths Today</span>
-                    <span className="font-bold text-rose-400">-{countryDeathsToday}</span>
-                  </div>
-                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                    <span className="text-slate-500 block uppercase text-[9px]">Births (Session)</span>
-                    <span className="font-bold text-emerald-500">+{countryBirthsSinceLoad}</span>
-                  </div>
-                  <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                    <span className="text-slate-500 block uppercase text-[9px]">Deaths (Session)</span>
-                    <span className="font-bold text-rose-500">-{countryDeathsSinceLoad}</span>
+                  <div className="md:col-span-6 grid grid-cols-2 gap-2 text-left font-mono text-[11px]">
+                    <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                      <span className="text-slate-500 block uppercase text-[9px]">Births Today</span>
+                      <span className="font-bold text-emerald-400">+{countryBirthsToday}</span>
+                    </div>
+                    <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                      <span className="text-slate-500 block uppercase text-[9px]">Deaths Today</span>
+                      <span className="font-bold text-rose-400">-{countryDeathsToday}</span>
+                    </div>
+                    <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                      <span className="text-slate-500 block uppercase text-[9px]">Births (Session)</span>
+                      <span className="font-bold text-emerald-500">+{countryBirthsSinceLoad}</span>
+                    </div>
+                    <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
+                      <span className="text-slate-500 block uppercase text-[9px]">Deaths (Session)</span>
+                      <span className="font-bold text-rose-500">-{countryDeathsSinceLoad}</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Interactive World Map SVG */}
-            <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md">
-              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-3">
-                REGIONAL DENSITY BRACKET MAP (CLICK TO FOCUS)
-              </span>
-
-              <svg viewBox="0 0 800 400" className="w-full h-auto bg-slate-950/80 rounded-lg border border-slate-900">
-                <rect width="800" height="400" fill="transparent" />
-
-                {/* North America (USA) */}
-                <path
-                  d="M100,80 L200,60 L280,100 L250,150 L180,160 L120,130 Z"
-                  fill={selectedCountryName === 'United States' ? 'rgba(16, 185, 129, 0.45)' : 'rgba(51, 65, 85, 0.25)'}
-                  stroke={selectedCountryName === 'United States' ? '#10b981' : '#475569'}
-                  strokeWidth="1.5"
-                  className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => handleSelectCountry('United States')}
-                />
-                <text x="180" y="110" fill="#94a3b8" fontSize="10" fontFamily="monospace" pointerEvents="none">USA</text>
-
-                {/* Asia / Eurasia continent */}
-                <path
-                  d="M400,60 L600,80 L700,120 L680,220 L580,250 L530,220 L480,180 Z"
-                  fill="rgba(51, 65, 85, 0.15)"
-                  stroke="#475569"
-                  strokeWidth="1"
-                  className="transition-all"
-                />
-                
-                {/* India Path */}
-                <path
-                  d="M500,170 L530,170 L520,210 L505,210 Z"
-                  fill={selectedCountryName === 'India' ? 'rgba(16, 185, 129, 0.45)' : 'rgba(51, 65, 85, 0.35)'}
-                  stroke={selectedCountryName === 'India' ? '#10b981' : '#475569'}
-                  strokeWidth="1.5"
-                  className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => handleSelectCountry('India')}
-                />
-                <text x="495" y="190" fill="#94a3b8" fontSize="9" fontFamily="monospace" pointerEvents="none">IND</text>
-
-                {/* China Path */}
-                <path
-                  d="M540,110 L620,110 L620,160 L540,160 Z"
-                  fill={selectedCountryName === 'China' ? 'rgba(16, 185, 129, 0.45)' : 'rgba(51, 65, 85, 0.35)'}
-                  stroke={selectedCountryName === 'China' ? '#10b981' : '#475569'}
-                  strokeWidth="1.5"
-                  className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => handleSelectCountry('China')}
-                />
-                <text x="570" y="135" fill="#94a3b8" fontSize="10" fontFamily="monospace" pointerEvents="none">CHN</text>
-
-                {/* Indonesia Path */}
-                <path
-                  d="M560,240 L620,240 L620,255 L560,255 Z"
-                  fill={selectedCountryName === 'Indonesia' ? 'rgba(16, 185, 129, 0.45)' : 'rgba(51, 65, 85, 0.35)'}
-                  stroke={selectedCountryName === 'Indonesia' ? '#10b981' : '#475569'}
-                  strokeWidth="1.5"
-                  className="cursor-pointer transition-all hover:opacity-85"
-                  onClick={() => handleSelectCountry('Indonesia')}
-                />
-                <text x="565" y="250" fill="#94a3b8" fontSize="8" fontFamily="monospace" pointerEvents="none">IDN</text>
-              </svg>
-            </div>
-
-            {/* Growth chart */}
-            <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md space-y-2">
-              <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
-                <span className="flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                  Growth Projection curve (2026 - 2100)
+              {/* Interactive World Map SVG */}
+              <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md">
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-3">
+                  REGIONAL DENSITY BRACKET MAP (CLICK TO FOCUS)
                 </span>
-                <span className="text-emerald-400 font-bold">
-                  PEAK: {activeCountry.projection ? Math.max(...activeCountry.projection.map((d) => d.pop)) : 0}M
-                </span>
+
+                <svg viewBox="0 0 800 400" className="w-full h-auto bg-slate-950/80 rounded-lg border border-slate-900">
+                  <rect width="800" height="400" fill="transparent" />
+
+                  {/* World Continent Outlines */}
+                  {/* North America */}
+                  <path
+                    d="M50,80 L180,60 L280,70 L290,140 L210,165 L170,170 L140,200 L110,195 L115,160 L60,110 Z"
+                    fill="rgba(51, 65, 85, 0.12)"
+                    stroke="#334155"
+                    strokeWidth="1"
+                  />
+                  {/* South America */}
+                  <path
+                    d="M210,190 L260,195 L295,240 L260,360 L230,360 L200,280 L205,225 Z"
+                    fill="rgba(51, 65, 85, 0.12)"
+                    stroke="#334155"
+                    strokeWidth="1"
+                  />
+                  {/* Eurasia (Europe + Asia) */}
+                  <path
+                    d="M320,60 L480,50 L640,55 L740,65 L760,140 L700,190 L600,210 L540,220 L480,210 L440,160 L330,150 Z"
+                    fill="rgba(51, 65, 85, 0.12)"
+                    stroke="#334155"
+                    strokeWidth="1"
+                  />
+                  {/* Africa */}
+                  <path
+                    d="M330,165 L430,155 L460,200 L440,300 L395,310 L370,290 L330,220 Z"
+                    fill="rgba(51, 65, 85, 0.12)"
+                    stroke="#334155"
+                    strokeWidth="1"
+                  />
+                  {/* Australia */}
+                  <path
+                    d="M620,270 L710,265 L725,320 L640,325 Z"
+                    fill="rgba(51, 65, 85, 0.12)"
+                    stroke="#334155"
+                    strokeWidth="1"
+                  />
+
+                  {/* Render Glowing Pins for Available Countries */}
+                  {Object.entries(MAP_COORDINATES).map(([name, coords]) => {
+                    const isSelected = selectedCountryName === name;
+                    return (
+                      <g
+                        key={name}
+                        className="cursor-pointer group"
+                        onClick={() => handleSelectCountry(name)}
+                      >
+                        {/* Outer Glow Pulse */}
+                        <circle
+                          cx={coords.x}
+                          cy={coords.y}
+                          r={isSelected ? 10 : 6}
+                          className={`fill-emerald-500/25 transition-all duration-300 ${
+                            isSelected ? 'animate-pulse' : 'group-hover:scale-150 group-hover:fill-emerald-500/20'
+                          }`}
+                        />
+                        {/* Inner Pin Dot */}
+                        <circle
+                          cx={coords.x}
+                          cy={coords.y}
+                          r={isSelected ? 5.5 : 3.5}
+                          fill={isSelected ? "#10b981" : "#64748b"}
+                          stroke={isSelected ? "#ffffff" : "#475569"}
+                          strokeWidth={isSelected ? 1.5 : 0.5}
+                          className="transition-all duration-200 group-hover:fill-emerald-450 group-hover:stroke-white"
+                        />
+                        {/* Interactive HUD Label Overlay */}
+                        <g className="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200">
+                          {/* Tooltip background */}
+                          <rect
+                            x={coords.x - 55}
+                            y={coords.y - 30}
+                            width="110"
+                            height="20"
+                            rx="5"
+                            fill="#020617"
+                            stroke="#10b981"
+                            strokeWidth="1"
+                          />
+                          {/* Tooltip Text */}
+                          <text
+                            x={coords.x}
+                            y={coords.y - 17}
+                            fill="#f8fafc"
+                            fontSize="8"
+                            fontFamily="monospace"
+                            fontWeight="bold"
+                            textAnchor="middle"
+                          >
+                            {name}
+                          </text>
+                        </g>
+                      </g>
+                    );
+                  })}
+                </svg>
               </div>
 
-              <div className="h-28 w-full bg-slate-950 rounded-lg overflow-hidden border border-slate-900 relative">
-                <svg className="w-full h-full animate-[pulse_5s_infinite]" viewBox="0 0 350 100" preserveAspectRatio="none">
-                  <line x1="0" y1="25" x2="350" y2="25" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
-                  <line x1="0" y1="50" x2="350" y2="50" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
-                  <line x1="0" y1="75" x2="350" y2="75" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+              {/* Growth Projection curves */}
+              <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md space-y-2">
+                <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
+                  <span className="flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                    Growth Projection curve (2026 - 2100)
+                  </span>
+                  <span className="text-emerald-400 font-bold">
+                    PEAK: {activeCountry.projection ? Math.max(...activeCountry.projection.map((d) => d.pop)) : 0}M
+                  </span>
+                </div>
 
-                  {projectionPoints && (
-                    <polyline
-                      fill="none"
-                      stroke="#10b981"
-                      strokeWidth="2"
-                      points={projectionPoints}
-                    />
-                  )}
-                </svg>
+                <div className="h-28 w-full bg-slate-950 rounded-lg overflow-hidden border border-slate-900 relative">
+                  <svg className="w-full h-full animate-[pulse_5s_infinite]" viewBox="0 0 350 100" preserveAspectRatio="none">
+                    <line x1="0" y1="25" x2="350" y2="25" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                    <line x1="0" y1="50" x2="350" y2="50" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                    <line x1="0" y1="75" x2="350" y2="75" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+
+                    {projectionPoints && (
+                      <polyline
+                        fill="none"
+                        stroke="#10b981"
+                        strokeWidth="2"
+                        points={projectionPoints}
+                      />
+                    )}
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Top 10 Leaderboard Dashboard */}
         <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md space-y-3">
@@ -746,17 +1284,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
               >
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs text-slate-500 font-mono font-bold">#{i + 1}</span>
-                  {c.flag && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={c.flag}
-                      alt={c.name}
-                      className="w-4 h-2.5 object-cover rounded"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                  )}
+                  <CountryFlag flag={c.flag} name={c.name} className="w-5 h-3.5" />
                 </div>
                 <div className="truncate text-xs font-bold text-slate-200 mt-1">{c.name}</div>
                 <div className="text-[10px] text-emerald-400 font-mono font-semibold">
@@ -766,6 +1294,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
             ))}
           </div>
         </div>
+
       </div>
     </div>
   );
