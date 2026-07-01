@@ -196,12 +196,9 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${sansFont.variable} bg-background`}>
-      {/* Preconnect for Google Fonts used in PDF signature tool — prevents CLS from late font loads */}
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Fira+Code:wght@400;500&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://k.clarity.ms" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
       </head>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />

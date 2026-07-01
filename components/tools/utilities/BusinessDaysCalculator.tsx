@@ -48,6 +48,11 @@ function toLocalDateValue(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+function toUtcDateValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
 interface HolidayDate {
   date: string;
   name: string;
@@ -95,8 +100,8 @@ export default function BusinessDaysCalculator() {
       setError('End date required: The end date field is empty. Please select a valid end date using the calendar input.');
       return;
     }
-    const s = new Date(startDate + 'T00:00:00');
-    const e = new Date(endDate + 'T00:00:00');
+    const s = new Date(startDate + 'T00:00:00Z');
+    const e = new Date(endDate + 'T00:00:00Z');
     if (!isFinite(s.getTime()) || !isFinite(e.getTime())) {
       setError('Invalid date formatting: The entered dates are not recognized. Please check standard date inputs.');
       return;
@@ -110,7 +115,7 @@ export default function BusinessDaysCalculator() {
     if (excludeHolidays) {
       setLoading(true);
       try {
-        const years = new Set([s.getFullYear(), e.getFullYear()]);
+        const years = new Set([s.getUTCFullYear(), e.getUTCFullYear()]);
         let apiFailed = false;
         const results = await Promise.all(
           [...years].map(async (y) => {
@@ -133,15 +138,18 @@ export default function BusinessDaysCalculator() {
             try {
               const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${country}`);
               if (r.ok) {
-                const data = await r.json();
-                const mapped = data.map((h: { date: string; name: string }) => ({
-                  date: h.date,
-                  name: h.name,
-                }));
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem(cacheKey, JSON.stringify({ data: mapped, timestamp: Date.now() }));
+                const text = await r.text();
+                if (text && text.trim()) {
+                  const data = JSON.parse(text);
+                  const mapped = data.map((h: { date: string; name: string }) => ({
+                    date: h.date,
+                    name: h.name,
+                  }));
+                  if (typeof window !== 'undefined') {
+                    localStorage.setItem(cacheKey, JSON.stringify({ data: mapped, timestamp: Date.now() }));
+                  }
+                  return mapped;
                 }
-                return mapped;
               }
             } catch (err) {
               console.warn('Nager.Date fetch failed, trying Open Holidays API...', err);
@@ -152,15 +160,18 @@ export default function BusinessDaysCalculator() {
               const fallbackUrl = `https://openholidaysapi.org/PublicHolidays?countryIsoCode=${country}&validFrom=${y}-01-01&validTo=${y}-12-31`;
               const r = await fetch(fallbackUrl);
               if (r.ok) {
-                const data = await r.json();
-                const mapped = data.map((h: any) => ({
-                  date: h.startDate,
-                  name: h.name?.[0]?.text || h.name || 'Public Holiday',
-                }));
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem(cacheKey, JSON.stringify({ data: mapped, timestamp: Date.now() }));
+                const text = await r.text();
+                if (text && text.trim()) {
+                  const data = JSON.parse(text);
+                  const mapped = data.map((h: any) => ({
+                    date: h.startDate,
+                    name: h.name?.[0]?.text || h.name || 'Public Holiday',
+                  }));
+                  if (typeof window !== 'undefined') {
+                    localStorage.setItem(cacheKey, JSON.stringify({ data: mapped, timestamp: Date.now() }));
+                  }
+                  return mapped;
                 }
-                return mapped;
               }
             } catch (err) {
               console.warn('Open Holidays API fetch failed', err);
@@ -203,8 +214,8 @@ export default function BusinessDaysCalculator() {
     const cur = new Date(s);
     const weekendDaysList = getWeekendDays(country);
     while (cur <= e) {
-      const day = cur.getDay();
-      const dateStr = toLocalDateValue(cur);
+      const day = cur.getUTCDay();
+      const dateStr = toUtcDateValue(cur);
       const isWeekend = weekendDaysList.includes(day);
       const isHoliday = holidaySet.has(dateStr);
       if (isWeekend) {
@@ -215,7 +226,7 @@ export default function BusinessDaysCalculator() {
       } else {
         businessDays++;
       }
-      cur.setDate(cur.getDate() + 1);
+      cur.setUTCDate(cur.getUTCDate() + 1);
     }
 
     const totalDays = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
