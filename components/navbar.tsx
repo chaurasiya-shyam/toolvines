@@ -10,6 +10,7 @@ import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { getAbsoluteUrl, getCategoryLink, getToolLink, getSiteUrl } from '@/lib/site-url';
+import { useBrandTheme, type BrandTheme } from '@/lib/contexts/BrandThemeContext';
 
 interface SearchResultItem {
   id: string;

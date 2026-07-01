@@ -6,6 +6,7 @@ import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
+import { BrandThemeSwitcherWidget } from '@/components/theme/BrandThemeSwitcherWidget'
 import { getSiteUrl } from '@/lib/site-url'
 import { WebMcpProvider } from '@/components/WebMcpProvider'
 import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
@@ -15,6 +16,7 @@ import { Navbar } from '../components/navbar'
 import { Footer } from '../components/footer'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
+import { BrandThemeProvider } from '@/lib/contexts/BrandThemeContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
 import { tools } from '@/lib/catalog'
 import { isToolAccessible } from '@/lib/catalog/availability'
@@ -198,36 +200,41 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Fira+Code:wght@400;500&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }} />
-        <ToastProvider>
-          <CurrencyProvider>
-            <HideOnEmbed>
-              <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-99999 focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
-              >
-                Skip to Main Content
-              </a>
-            </HideOnEmbed>
-            <ShortcutListener />
-            <NavigationProgressProvider>
+        <BrandThemeProvider>
+          <ToastProvider>
+            <CurrencyProvider>
               <HideOnEmbed>
-                <Navbar />
+                <a
+                  href="#main-content"
+                  className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-99999 focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
+                >
+                  Skip to Main Content
+                </a>
               </HideOnEmbed>
-              <main id="main-content" tabIndex={-1} className="outline-none">
-                {children}
-              </main>
-              <HideOnEmbed>
-                <Footer />
-                <FeedbackWidget />
-              </HideOnEmbed>
-            </NavigationProgressProvider>
-          </CurrencyProvider>
-        </ToastProvider>
+              <ShortcutListener />
+              <NavigationProgressProvider>
+                <HideOnEmbed>
+                  <Navbar />
+                </HideOnEmbed>
+                <main id="main-content" tabIndex={-1} className="outline-none">
+                  {children}
+                </main>
+                <HideOnEmbed>
+                  <Footer />
+                  <FeedbackWidget />
+                  <BrandThemeSwitcherWidget />
+                </HideOnEmbed>
+              </NavigationProgressProvider>
+            </CurrencyProvider>
+          </ToastProvider>
+        </BrandThemeProvider>
 
         {/* WebMCP: registers ToolVines tools with browser AI agent API (Chrome 149+) */}
         <WebMcpProvider />

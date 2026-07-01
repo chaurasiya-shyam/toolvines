@@ -82,6 +82,7 @@ export interface CanvasElement {
   emoji?: string; // Emoji character
   hideIfEmptyKey?: string;
   isDragged?: boolean;
+  baseFontSize?: number;
 }
 
 export interface StudioTemplate {

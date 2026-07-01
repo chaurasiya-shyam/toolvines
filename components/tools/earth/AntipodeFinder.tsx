@@ -83,9 +83,9 @@ export default function AntipodeFinder() {
     
     const fetchLocationNames = async () => {
       try {
-        // Fetch base location name with timeout
+        // Fetch base location name with timeout via secure local proxy
         const baseResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${baseLat}&lon=${baseLon}&format=json&zoom=10`,
+          `/api/geocoding/reverse?lat=${baseLat}&lon=${baseLon}`,
           { signal: controller.signal }
         );
         if (baseResponse.ok) {
@@ -95,9 +95,9 @@ export default function AntipodeFinder() {
           setLocationName(baseName);
         }
 
-        // Fetch antipodal location name with timeout
+        // Fetch antipodal location name with timeout via secure local proxy
         const antipodeResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${antipode.lat}&lon=${antipode.lon}&format=json&zoom=10`,
+          `/api/geocoding/reverse?lat=${antipode.lat}&lon=${antipode.lon}`,
           { signal: controller.signal }
         );
         if (antipodeResponse.ok) {

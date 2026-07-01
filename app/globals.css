@@ -45,6 +45,14 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  
+  --color-indigo-50: var(--theme-primary-50);
+  --color-indigo-100: var(--theme-primary-100);
+  --color-indigo-200: var(--theme-primary-200);
+  --color-indigo-500: var(--theme-primary-500);
+  --color-indigo-600: var(--theme-primary-600);
+  --color-indigo-650: var(--theme-primary-650);
+  --color-indigo-700: var(--theme-primary-700);
 }
 
 :root {
@@ -79,7 +87,17 @@
   --card-foreground: var(--slate-900);
   --popover: #ffffff;
   --popover-foreground: var(--slate-900);
-  --primary: var(--indigo-600);
+  
+  /* Baseline Theme Primary Colors (Indigo default) */
+  --theme-primary-50: #f0f4ff;
+  --theme-primary-100: #e0e7ff;
+  --theme-primary-200: #c7d2fe;
+  --theme-primary-500: #6366f1;
+  --theme-primary-600: #4f46e5;
+  --theme-primary-650: #4338ca;
+  --theme-primary-700: #3730a3;
+
+  --primary: var(--theme-primary-600);
   --primary-foreground: #ffffff;
   --secondary: var(--cyan-500);
   --secondary-foreground: #ffffff;
@@ -90,21 +108,21 @@
   --destructive: #ef4444;
   --border: var(--slate-200);
   --input: #ffffff;
-  --ring: var(--indigo-500);
-  --chart-1: var(--indigo-600);
+  --ring: var(--theme-primary-500);
+  --chart-1: var(--theme-primary-600);
   --chart-2: var(--cyan-500);
-  --chart-3: var(--indigo-500);
+  --chart-3: var(--theme-primary-500);
   --chart-4: var(--slate-500);
   --chart-5: var(--slate-400);
   --radius: 0.625rem;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--slate-900);
-  --sidebar-primary: var(--indigo-600);
+  --sidebar-primary: var(--theme-primary-600);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: var(--cyan-500);
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: var(--slate-200);
-  --sidebar-ring: var(--indigo-500);
+  --sidebar-ring: var(--theme-primary-500);
 }
 
 .dark {
@@ -115,7 +133,17 @@
   --card-foreground: var(--slate-50);
   --popover: var(--slate-800);
   --popover-foreground: var(--slate-50);
-  --primary: var(--indigo-500);
+  
+  /* Baseline Theme Primary Colors (Indigo dark default) */
+  --theme-primary-50: #1e1b4b;
+  --theme-primary-100: #312e81;
+  --theme-primary-200: #3730a3;
+  --theme-primary-500: #6366f1;
+  --theme-primary-600: #4f46e5;
+  --theme-primary-650: #4338ca;
+  --theme-primary-700: #3730a3;
+
+  --primary: var(--theme-primary-500);
   --primary-foreground: var(--slate-900);
   --secondary: var(--cyan-500);
   --secondary-foreground: var(--slate-900);
@@ -126,20 +154,104 @@
   --destructive: #f87171;
   --border: var(--slate-700);
   --input: var(--slate-800);
-  --ring: var(--indigo-400);
-  --chart-1: var(--indigo-500);
+  --ring: var(--theme-primary-500);
+  --chart-1: var(--theme-primary-500);
   --chart-2: var(--cyan-500);
-  --chart-3: var(--indigo-400);
+  --chart-3: var(--theme-primary-500);
   --chart-4: var(--slate-400);
   --chart-5: var(--slate-500);
   --sidebar: var(--slate-800);
   --sidebar-foreground: var(--slate-50);
-  --sidebar-primary: var(--indigo-500);
+  --sidebar-primary: var(--theme-primary-500);
   --sidebar-primary-foreground: var(--slate-900);
   --sidebar-accent: var(--cyan-500);
   --sidebar-accent-foreground: var(--slate-900);
   --sidebar-border: var(--slate-700);
-  --sidebar-ring: var(--indigo-400);
+  --sidebar-ring: var(--theme-primary-500);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Brand Theme Overrides
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Emerald Theme */
+:root[data-brand-theme="emerald"] {
+  --theme-primary-50: #ecfdf5;
+  --theme-primary-100: #d1fae5;
+  --theme-primary-200: #a7f3d0;
+  --theme-primary-500: #10b981;
+  --theme-primary-600: #059669;
+  --theme-primary-650: #047857;
+  --theme-primary-700: #065f46;
+}
+.dark[data-brand-theme="emerald"] {
+  --theme-primary-50: #064e3b;
+  --theme-primary-100: #065f46;
+  --theme-primary-200: #047857;
+  --theme-primary-500: #10b981;
+  --theme-primary-600: #059669;
+  --theme-primary-650: #047857;
+  --theme-primary-700: #065f46;
+}
+
+/* Violet Theme */
+:root[data-brand-theme="violet"] {
+  --theme-primary-50: #f5f3ff;
+  --theme-primary-100: #ede9fe;
+  --theme-primary-200: #ddd6fe;
+  --theme-primary-500: #8b5cf6;
+  --theme-primary-600: #7c3aed;
+  --theme-primary-650: #6d28d9;
+  --theme-primary-700: #5b21b6;
+}
+.dark[data-brand-theme="violet"] {
+  --theme-primary-50: #2e1065;
+  --theme-primary-100: #4c1d95;
+  --theme-primary-200: #5b21b6;
+  --theme-primary-500: #8b5cf6;
+  --theme-primary-600: #7c3aed;
+  --theme-primary-650: #6d28d9;
+  --theme-primary-700: #5b21b6;
+}
+
+/* Rose Theme */
+:root[data-brand-theme="rose"] {
+  --theme-primary-50: #fff1f2;
+  --theme-primary-100: #ffe4e6;
+  --theme-primary-200: #fecdd3;
+  --theme-primary-500: #f43f5e;
+  --theme-primary-600: #e11d48;
+  --theme-primary-650: #be123c;
+  --theme-primary-700: #9f1239;
+}
+.dark[data-brand-theme="rose"] {
+  --theme-primary-50: #4c0519;
+  --theme-primary-100: #881337;
+  --theme-primary-200: #9f1239;
+  --theme-primary-500: #f43f5e;
+  --theme-primary-600: #e11d48;
+  --theme-primary-650: #be123c;
+  --theme-primary-700: #9f1239;
+}
+
+/* Amber Theme */
+:root[data-brand-theme="amber"] {
+  --theme-primary-50: #fffbeb;
+  --theme-primary-100: #fef3c7;
+  --theme-primary-200: #fde68a;
+  --theme-primary-500: #f59e0b;
+  --theme-primary-600: #d97706;
+  --theme-primary-650: #b45309;
+  --theme-primary-700: #92400e;
+}
+.dark[data-brand-theme="amber"] {
+  --theme-primary-50: #451a03;
+  --theme-primary-100: #78350f;
+  --theme-primary-200: #92400e;
+  --theme-primary-500: #f59e0b;
+  --theme-primary-600: #d97706;
+  --theme-primary-650: #b45309;
+  --theme-primary-700: #92400e;
 }
 
 @media (prefers-color-scheme: dark) {
