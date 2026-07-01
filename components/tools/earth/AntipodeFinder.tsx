@@ -136,12 +136,13 @@ export default function AntipodeFinder() {
       try {
         const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
         if (localTz) {
-          const coords = getCoordinatesForTimezone(localTz, new Date());
+          const coords = getCoordinatesForTimezone(localTz, new Date()) || [40.7128, -74.0060];
           setBaseLat(coords[0]);
           setBaseLon(coords[1]);
           
           const localCityName = localTz.split('/').pop()?.replace(/_/g, ' ') || 'My Location';
           setLocationName(`${localCityName} (Local timezone)`);
+          toast.success(`Used timezone fallback location (${localCityName})`);
         } else {
           toast.error('Unable to retrieve your location or resolve timezone.');
         }
@@ -157,18 +158,24 @@ export default function AntipodeFinder() {
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setBaseLat(position.coords.latitude);
-        setBaseLon(position.coords.longitude);
-        setLoadingLocation(false);
-      },
-      (error) => {
-        console.warn('Geolocation failed, falling back to timezone:', error);
-        triggerTimezoneFallback(error.message || 'Geolocation error');
-      },
-      { timeout: 5000 } // Add a 5 second timeout so it doesn't hang forever
-    );
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setBaseLat(position.coords.latitude);
+          setBaseLon(position.coords.longitude);
+          setLoadingLocation(false);
+          toast.success('Current location loaded successfully!');
+        },
+        (error) => {
+          console.warn('Geolocation failed, falling back to timezone:', error);
+          triggerTimezoneFallback(error.message || 'Geolocation error');
+        },
+        { timeout: 5000, enableHighAccuracy: false } // 5 second timeout
+      );
+    } catch (err: any) {
+      console.warn('Geolocation call threw exception, using fallback:', err);
+      triggerTimezoneFallback(err.message || 'Geolocation invocation exception');
+    }
   };
 
   // Load preset city

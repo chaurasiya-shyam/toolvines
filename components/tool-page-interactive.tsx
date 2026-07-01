@@ -46,7 +46,7 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
   const showSidePanel = showAssistant || showPresets;
 
   return (
-    <div className={`mt-8 grid min-w-0 gap-5 ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
+    <div className={`mt-8 grid min-w-0 gap-5 min-h-[480px] ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
       <section className="min-w-0">
         <ErrorBoundary key={tool.id}>
           <ToolInterface

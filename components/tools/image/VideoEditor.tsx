@@ -9,7 +9,7 @@ import {
   Download, Mic, VideoOff, Layers, Eye, EyeOff, Lock, Unlock, Plus, X, 
   Save, Sliders, TypeIcon, Film, AlertCircle, Sparkle, Undo2, Redo2,
   Tv, Monitor, Check, Compass, HelpCircle, Maximize2, Minimize2, Smartphone,
-  BookOpen, ChevronDown
+  BookOpen, ChevronDown, Share2
 } from 'lucide-react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -688,7 +688,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
   const [aiSilenceThreshold, setAiSilenceThreshold] = useState(-30); // dB threshold
   
   // ─── Export States ─────────────────────────────────────────────────────────
-  const [exportFormat, setExportFormat] = useState<'mp4' | 'webm' | 'gif'>('mp4');
+  const [exportFormat, setExportFormat] = useState<'mp4' | 'webm' | 'gif' | 'mov' | 'mkv' | 'mp3' | 'wav' | 'm4a' | 'ogg'>('mp4');
   const [exportResolution, setExportResolution] = useState<'720p' | '1080p' | '4k'>('1080p');
   const [exportFps, setExportFps] = useState<24 | 30 | 60>(30);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
@@ -699,6 +699,10 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
   // ─── Refs ───────────────────────────────────────────────────────────────────
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const exportIntervalRef = useRef<any>(null);
+  const activeRecorderRef = useRef<MediaRecorder | null>(null);
+  const activeAudioContextRef = useRef<AudioContext | null>(null);
+  const activeAudioConnectionsRef = useRef<{ source: MediaElementAudioSourceNode; element: HTMLMediaElement }[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const timelineContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1316,6 +1320,11 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
         }
 
         if (mediaEl) {
+          // Always synchronize speed playbackRate
+          if (mediaEl.playbackRate !== clip.speed) {
+            mediaEl.playbackRate = clip.speed;
+          }
+          
           const isActive = isPlaying && currentTime >= clip.start && currentTime <= clip.start + clip.duration;
           if (isActive) {
             if (mediaEl.paused) {
@@ -1919,57 +1928,151 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
   // ─── Export Engine ──────────────────────────────────────────────────────────
 
+  const cancelExport = () => {
+    if (exportIntervalRef.current) {
+      clearInterval(exportIntervalRef.current);
+      exportIntervalRef.current = null;
+    }
+    if (activeRecorderRef.current && activeRecorderRef.current.state !== 'inactive') {
+      try {
+        activeRecorderRef.current.stop();
+      } catch (e) {}
+      activeRecorderRef.current = null;
+    }
+    if (activeAudioConnectionsRef.current) {
+      activeAudioConnectionsRef.current.forEach((conn) => {
+        try {
+          conn.source.disconnect();
+        } catch (e) {}
+      });
+      activeAudioConnectionsRef.current = [];
+    }
+    if (activeAudioContextRef.current) {
+      try {
+        activeAudioContextRef.current.close();
+      } catch (e) {}
+      activeAudioContextRef.current = null;
+    }
+    setIsPlaying(false);
+    setExportProgress(null);
+    setStatus({ type: 'info', message: 'Export cancelled.' });
+  };
+
+  const handleShare = async () => {
+    if (!exportedUrl) return;
+    setStatus({ type: 'info', message: 'Preparing share options...' });
+    try {
+      const response = await fetch(exportedUrl);
+      const blob = await response.blob();
+      const filename = `toolvines-project-${Date.now()}.${exportFormat}`;
+      const file = new File([blob], filename, { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'My Video Project',
+          text: 'Check out this video project I created with ToolVines Studio Video Editor!',
+        });
+        setStatus({ type: 'success', message: 'Project shared successfully!' });
+      } else {
+        await navigator.share({
+          title: 'My Video Project',
+          text: 'I just exported a project using ToolVines Studio!',
+          url: window.location.href
+        });
+        setStatus({ type: 'success', message: 'Link shared!' });
+      }
+    } catch (error: any) {
+      if (error.name !== 'AbortError') {
+        setStatus({ type: 'error', message: `Sharing failed: ${error.message || error}` });
+      } else {
+        setStatus({ type: 'info', message: 'Sharing cancelled.' });
+      }
+    }
+  };
+
   const triggerExport = () => {
     setExportedUrl(null);
     setExportProgress(0);
     setStatus({ type: 'info', message: 'Initializing high-fidelity compiler and audio-video mixer...' });
 
-    const canvas = previewCanvasRef.current;
-    if (!canvas || typeof window === 'undefined') {
-      setStatus({ type: 'error', message: 'Canvas element not loaded or running server-side.' });
+    const isAudioOnly = ['mp3', 'wav', 'm4a', 'ogg'].includes(exportFormat);
+
+    // ─── Export Validations ───
+    if (clips.length === 0) {
+      setStatus({ type: 'error', message: 'Export Failed: The timeline is empty. Add video, audio, or text clips first.' });
       setExportProgress(null);
       return;
     }
 
-    // Capture canvas stream at the user's selected framerate
-    const fps = exportFps || 30;
-    let videoStream: MediaStream;
-    try {
-      videoStream = (canvas as any).captureStream ? (canvas as any).captureStream(fps) : (canvas as any).mozCaptureStream?.(fps);
-    } catch (e) {
-      videoStream = new MediaStream();
-    }
-
-    const videoTrack = videoStream.getVideoTracks()[0];
-    if (!videoTrack) {
-      setStatus({ type: 'error', message: 'Failed to capture visual frame stream.' });
+    const hasOfflineClips = clips.some(c => c.src === 'offline-media');
+    if (hasOfflineClips) {
+      setStatus({ type: 'error', message: 'Export Failed: One or more media clips are offline. Please re-link or upload your files.' });
       setExportProgress(null);
       return;
     }
 
-    // Set up Web Audio compiler and mixer
+    if (isAudioOnly) {
+      const hasAudioSource = clips.some(c => {
+        if (c.type === 'audio') return true;
+        if (c.type === 'video' && c.volume > 0) return true;
+        return false;
+      });
+      if (!hasAudioSource) {
+        setStatus({ type: 'error', message: 'Export Failed: No audio tracks or videos with audio found on the timeline for audio-only export.' });
+        setExportProgress(null);
+        return;
+      }
+    }
+
+    let videoTrack: MediaStreamTrack | null = null;
+
+    if (!isAudioOnly) {
+      const canvas = previewCanvasRef.current;
+      if (!canvas || typeof window === 'undefined') {
+        setStatus({ type: 'error', message: 'Canvas element not loaded or running server-side.' });
+        setExportProgress(null);
+        return;
+      }
+
+      const fps = exportFps || 30;
+      let videoStream: MediaStream;
+      try {
+        videoStream = (canvas as any).captureStream ? (canvas as any).captureStream(fps) : (canvas as any).mozCaptureStream?.(fps);
+      } catch (e) {
+        videoStream = new MediaStream();
+      }
+
+      videoTrack = videoStream.getVideoTracks()[0] || null;
+      if (!videoTrack) {
+        setStatus({ type: 'error', message: 'Failed to capture visual frame stream.' });
+        setExportProgress(null);
+        return;
+      }
+    }
+
     let mixedStreamNode: MediaStreamAudioDestinationNode | null = null;
     let audioContext: AudioContext | null = null;
-    const audioConnections: { source: MediaElementAudioSourceNode; element: HTMLAudioElement }[] = [];
+    const audioConnections: { source: MediaElementAudioSourceNode; element: HTMLMediaElement }[] = [];
 
     try {
       const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
       audioContext = new AudioCtxClass();
       mixedStreamNode = audioContext.createMediaStreamDestination();
 
-      // Connect all active audio elements in the library to the destination stream
       clips.forEach((clip) => {
-        if (clip.type === 'audio') {
-          const audioEl = audioElementsRef.current.get(clip.id);
-          if (audioEl) {
+        if (clip.type === 'audio' || clip.type === 'video') {
+          const el = clip.type === 'audio'
+            ? audioElementsRef.current.get(clip.id)
+            : videoElementsRef.current.get(clip.id);
+          if (el) {
             try {
-              const sourceNode = audioContext!.createMediaElementSource(audioEl);
+              const sourceNode = audioContext!.createMediaElementSource(el);
               sourceNode.connect(mixedStreamNode!);
-              // Also connect to destination speakers so the user can monitor the export compilation
               sourceNode.connect(audioContext!.destination);
-              audioConnections.push({ source: sourceNode, element: audioEl });
+              audioConnections.push({ source: sourceNode, element: el });
             } catch (e) {
-              console.warn('Audio element was already connected:', e);
+              console.warn('Media element was already connected:', e);
             }
           }
         }
@@ -1982,25 +2085,85 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
       console.warn('Failed to mix audio tracks, exporting video only:', audioErr);
     }
 
-    // Combine tracks into single target stream
-    const combinedTracks: MediaStreamTrack[] = [videoTrack];
+    const combinedTracks: MediaStreamTrack[] = [];
+    if (videoTrack) {
+      combinedTracks.push(videoTrack);
+    }
     if (mixedStreamNode && mixedStreamNode.stream.getAudioTracks().length > 0) {
       combinedTracks.push(mixedStreamNode.stream.getAudioTracks()[0]);
     }
     const combinedStream = new MediaStream(combinedTracks);
 
+    let mimeType = 'video/webm';
+    if (isAudioOnly) {
+      if (exportFormat === 'mp3') {
+        mimeType = 'audio/mpeg';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'audio/mp3';
+      } else if (exportFormat === 'wav') {
+        mimeType = 'audio/wav';
+      } else if (exportFormat === 'm4a') {
+        mimeType = 'audio/mp4';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'audio/aac';
+      } else if (exportFormat === 'ogg') {
+        mimeType = 'audio/ogg;codecs=opus';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'audio/ogg';
+      }
+      
+      if (mimeType && !MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/webm;codecs=opus';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'audio/webm';
+      }
+    } else {
+      if (exportFormat === 'mp4') {
+        mimeType = 'video/mp4;codecs=h264';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/mp4;codecs=avc1';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/mp4';
+      } else if (exportFormat === 'webm') {
+        mimeType = 'video/webm;codecs=vp9';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm;codecs=vp8';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+      } else if (exportFormat === 'mov') {
+        mimeType = 'video/quicktime';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/mp4';
+      } else if (exportFormat === 'mkv') {
+        mimeType = 'video/x-matroska';
+      } else if (exportFormat === 'gif') {
+        mimeType = 'image/gif';
+      }
+
+      if (mimeType && !MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'video/webm;codecs=vp9';
+        if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+      }
+    }
+
+    let finalMimeType = mimeType;
+    let fallbackWarning = '';
+    
+    try {
+      if (finalMimeType && !MediaRecorder.isTypeSupported(finalMimeType)) {
+        finalMimeType = isAudioOnly ? 'audio/webm' : 'video/webm';
+        fallbackWarning = `Your browser does not support native ${exportFormat.toUpperCase()} encoding. Falling back to standard WebM.`;
+      }
+    } catch (e) {
+      finalMimeType = isAudioOnly ? 'audio/webm' : 'video/webm';
+    }
+
     const chunks: Blob[] = [];
     let recorder: MediaRecorder;
     try {
-      const options = { mimeType: 'video/webm;codecs=vp9' };
-      if (MediaRecorder.isTypeSupported(options.mimeType)) {
-        recorder = new MediaRecorder(combinedStream, options);
+      if (finalMimeType) {
+        recorder = new MediaRecorder(combinedStream, { mimeType: finalMimeType });
       } else {
         recorder = new MediaRecorder(combinedStream);
       }
     } catch {
       recorder = new MediaRecorder(combinedStream);
     }
+
+    activeRecorderRef.current = recorder;
+    activeAudioContextRef.current = audioContext;
+    activeAudioConnectionsRef.current = audioConnections;
 
     recorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) {
@@ -2009,33 +2172,36 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     };
 
     recorder.onstop = () => {
-      const mime = recorder.mimeType || 'video/webm';
+      const mime = recorder.mimeType || finalMimeType || (isAudioOnly ? 'audio/webm' : 'video/webm');
       const blob = new Blob(chunks, { type: mime });
       const url = URL.createObjectURL(blob);
       
-      // Clean up Web Audio connections to restore standard playback functionality
       audioConnections.forEach((conn) => {
         try {
           conn.source.disconnect();
         } catch (e) {}
       });
+      activeAudioConnectionsRef.current = [];
       if (audioContext) {
         audioContext.close();
       }
+      activeAudioContextRef.current = null;
+      activeRecorderRef.current = null;
 
       setExportedUrl(url);
       setExportProgress(null);
+      
+      const formatLabel = exportFormat.toUpperCase();
       setStatus({ 
         type: 'success', 
-        message: `Studio Export Complete! Compiled video with audio mixed in ${mime.split(';')[0]} format.` 
+        message: fallbackWarning 
+          ? `Studio Export Complete (with fallback)! Compiled project as ${formatLabel} (saved in WebM codec).`
+          : `Studio Export Complete! Compiled project in ${formatLabel} format.` 
       });
     };
 
-    // Prepare timeline and trigger playback
     setCurrentTime(0);
     setIsPlaying(true);
-    
-    // Begin recording
     recorder.start();
 
     const duration = timelineDuration || 10;
@@ -2045,6 +2211,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
       const elapsedSec = (Date.now() - exportStartRealTime) / 1000;
       if (elapsedSec >= duration) {
         clearInterval(checkInterval);
+        exportIntervalRef.current = null;
         setIsPlaying(false);
         setCurrentTime(duration);
         if (recorder && recorder.state !== 'inactive') {
@@ -2054,6 +2221,8 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
         setExportProgress(Math.min(99, Math.floor((elapsedSec / duration) * 100)));
       }
     }, 100);
+
+    exportIntervalRef.current = checkInterval;
   };
 
   // ─── Properties update handler ──────────────────────────────────────────────
@@ -2494,42 +2663,70 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                       onChange={(e) => setExportFormat(e.target.value as any)}
                       className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300"
                     >
-                      <option value="mp4">MP4 Video</option>
-                      <option value="webm">WebM Video</option>
-                      <option value="gif">GIF Anim</option>
+                      <optgroup label="Video Formats">
+                        <option value="mp4">MP4 Video</option>
+                        <option value="webm">WebM Video</option>
+                        <option value="mov">MOV QuickTime</option>
+                        <option value="mkv">MKV Video</option>
+                        <option value="gif">GIF Anim</option>
+                      </optgroup>
+                      <optgroup label="Audio-Only Formats">
+                        <option value="mp3">MP3 Audio</option>
+                        <option value="wav">WAV Audio</option>
+                        <option value="m4a">M4A Audio</option>
+                        <option value="ogg">OGG Audio</option>
+                      </optgroup>
                     </select>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-slate-500 text-[9px]">Resolution</label>
-                    <select
-                      value={exportResolution}
-                      onChange={(e) => setExportResolution(e.target.value as any)}
-                      className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300"
-                    >
-                      <option value="720p">720p (Fast)</option>
-                      <option value="1080p">1080p (HD)</option>
-                    </select>
-                  </div>
+                  
+                  {!['mp3', 'wav', 'm4a', 'ogg'].includes(exportFormat) ? (
+                    <div className="flex flex-col gap-1">
+                      <label className="text-slate-500 text-[9px]">Resolution</label>
+                      <select
+                        value={exportResolution}
+                        onChange={(e) => setExportResolution(e.target.value as any)}
+                        className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300"
+                      >
+                        <option value="720p">720p (Fast)</option>
+                        <option value="1080p">1080p (HD)</option>
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1 opacity-45">
+                      <label className="text-slate-500 text-[9px]">Resolution</label>
+                      <div className="bg-slate-950 border border-slate-900 rounded px-1.5 py-1 text-[9px] text-slate-500 font-bold text-center">
+                        N/A (Audio)
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-2 border-t border-slate-800 space-y-2">
                   <button
                     onClick={triggerExport}
                     disabled={exportProgress !== null}
-                    className="w-full flex items-center justify-center gap-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-[10px] font-bold text-white rounded-lg transition disabled:bg-indigo-400 uppercase tracking-wider"
+                    className="w-full flex items-center justify-center gap-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-[10px] font-bold text-white rounded-lg transition disabled:bg-indigo-400 uppercase tracking-wider cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5" />
                     {exportProgress !== null ? `Exporting (${exportProgress}%)` : 'Start Export'}
                   </button>
 
                   {exportedUrl && (
-                    <a
-                      href={exportedUrl}
-                      download={`toolvines-mobile-project.${exportFormat}`}
-                      className="w-full flex items-center justify-center gap-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-[10px] font-bold text-white rounded-lg transition uppercase tracking-wider"
-                    >
-                      <Download className="h-3.5 w-3.5" /> Save to Device
-                    </a>
+                    <div className="grid grid-cols-2 gap-2">
+                      <a
+                        href={exportedUrl}
+                        download={`toolvines-mobile-project.${exportFormat}`}
+                        className="w-full flex items-center justify-center gap-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-[10px] font-bold text-white rounded-lg transition uppercase tracking-wider"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Save
+                      </a>
+                      <button
+                        onClick={handleShare}
+                        className="w-full flex items-center justify-center gap-1 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-705 text-[10px] font-bold text-white rounded-lg transition uppercase tracking-wider cursor-pointer"
+                      >
+                        <Share2 className="h-3.5 w-3.5 text-indigo-400" /> Share
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -2563,6 +2760,47 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             })}
           </div>
         </div>
+        
+        {/* Blocking Export Progress Overlay (Mobile) */}
+        {exportProgress !== null && (
+          <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center z-50 p-4 space-y-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-xl">
+              <div className="flex justify-center">
+                <div className="relative flex items-center justify-center">
+                  <div className="h-10 w-10 rounded-full border-2 border-slate-800 border-t-indigo-500 animate-spin" />
+                  <Sparkle className="h-4 w-4 text-indigo-400 absolute animate-pulse" />
+                </div>
+              </div>
+              
+              <div className="space-y-1">
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider">Exporting project</h3>
+                <p className="text-slate-450 text-[9px] leading-relaxed">
+                  Please keep this tab open. Compiling media client-side...
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[10px] font-mono font-bold text-slate-400 px-1">
+                  <span>Progress</span>
+                  <span className="text-indigo-400">{exportProgress}%</span>
+                </div>
+                <div className="w-full bg-slate-850 h-1.5 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                  <div 
+                    className="bg-indigo-500 h-full rounded-full transition-all duration-300"
+                    style={{ width: `${exportProgress}%` }}
+                  />
+                </div>
+              </div>
+
+              <button
+                onClick={cancelExport}
+                className="w-full py-1.5 bg-slate-950 hover:bg-red-950/30 border border-slate-800 hover:border-red-900 text-slate-450 hover:text-red-400 rounded-lg font-bold text-[9px] uppercase tracking-wider transition cursor-pointer"
+              >
+                Cancel Export
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -3322,43 +3560,61 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
                 <div className="space-y-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-slate-500 font-medium">Resolution Preset</label>
-                    <select
-                      value={exportResolution}
-                      onChange={(e) => setExportResolution(e.target.value as any)}
-                      className="tv-input text-xs"
-                    >
-                      <option value="720p">720p (HD, Fast Render)</option>
-                      <option value="1080p">1080p (Full HD, Standard)</option>
-                      <option value="4k">4K (Ultra HD, Sharpest)</option>
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
                     <label className="text-slate-500 font-medium">Export Format</label>
                     <select
                       value={exportFormat}
                       onChange={(e) => setExportFormat(e.target.value as any)}
                       className="tv-input text-xs"
                     >
-                      <option value="mp4">MP4 Video</option>
-                      <option value="webm">WebM Video</option>
-                      <option value="gif">Animated GIF</option>
+                      <optgroup label="Video Formats">
+                        <option value="mp4">MP4 Video (H.264)</option>
+                        <option value="webm">WebM Video (VP9/VP8)</option>
+                        <option value="mov">MOV (QuickTime)</option>
+                        <option value="mkv">MKV (Matroska)</option>
+                        <option value="gif">Animated GIF</option>
+                      </optgroup>
+                      <optgroup label="Audio-Only Formats">
+                        <option value="mp3">MP3 Audio</option>
+                        <option value="wav">WAV Lossless Audio</option>
+                        <option value="m4a">M4A (AAC Audio)</option>
+                        <option value="ogg">OGG (Opus Audio)</option>
+                      </optgroup>
                     </select>
                   </div>
 
-                  <div className="flex flex-col gap-1">
-                    <label className="text-slate-500 font-medium">Frame Rate</label>
-                    <select
-                      value={exportFps}
-                      onChange={(e) => setExportFps(Number(e.target.value) as any)}
-                      className="tv-input text-xs"
-                    >
-                      <option value={24}>24 FPS (Cinematic)</option>
-                      <option value={30}>30 FPS (Standard)</option>
-                      <option value={60}>60 FPS (Smooth Action)</option>
-                    </select>
-                  </div>
+                  {!['mp3', 'wav', 'm4a', 'ogg'].includes(exportFormat) ? (
+                    <>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-slate-500 font-medium">Resolution Preset</label>
+                        <select
+                          value={exportResolution}
+                          onChange={(e) => setExportResolution(e.target.value as any)}
+                          className="tv-input text-xs"
+                        >
+                          <option value="720p">720p (HD, Fast Render)</option>
+                          <option value="1080p">1080p (Full HD, Standard)</option>
+                          <option value="4k">4K (Ultra HD, Sharpest)</option>
+                        </select>
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        <label className="text-slate-500 font-medium">Frame Rate</label>
+                        <select
+                          value={exportFps}
+                          onChange={(e) => setExportFps(Number(e.target.value) as any)}
+                          className="tv-input text-xs"
+                        >
+                          <option value={24}>24 FPS (Cinematic)</option>
+                          <option value={30}>30 FPS (Standard)</option>
+                          <option value={60}>60 FPS (Smooth Action)</option>
+                        </select>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-2 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-center text-slate-500">
+                      ℹ️ Video settings (Resolution, FPS) are disabled for audio-only exports.
+                    </div>
+                  )}
 
                   <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                     <button
@@ -3390,14 +3646,25 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/60 rounded-xl text-center">
                           <p className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-400">✨ Export complete! Ready to save locally.</p>
                         </div>
-                        <a
-                          href={exportedUrl}
-                          download={`toolvines-studio-project.${exportFormat}`}
-                          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition shadow-md shadow-emerald-250 dark:shadow-none text-xs uppercase tracking-wider cursor-pointer"
-                        >
-                          <Download className="h-4 w-4" />
-                          Download file ({exportResolution})
-                        </a>
+                        <div className="flex flex-col gap-2 w-full">
+                          <a
+                            href={exportedUrl}
+                            download={`toolvines-studio-project.${exportFormat}`}
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition shadow-md shadow-emerald-250 dark:shadow-none text-xs uppercase tracking-wider cursor-pointer"
+                          >
+                            <Download className="h-4 w-4" />
+                            {['mp3', 'wav', 'm4a', 'ogg'].includes(exportFormat)
+                              ? `Download Audio (${exportFormat.toUpperCase()})`
+                              : `Download Video (${exportResolution})`}
+                          </a>
+                          <button
+                            onClick={handleShare}
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-white rounded-xl font-bold transition text-xs uppercase tracking-wider cursor-pointer"
+                          >
+                            <Share2 className="h-4 w-4 text-indigo-400" />
+                            Share Project
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -4415,6 +4682,55 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
           </div>
         </details>
+        
+        {/* Blocking Export Progress Overlay (Desktop) */}
+        {exportProgress !== null && (
+          <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center z-50 p-6 space-y-6">
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-md w-full text-center space-y-6 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 animate-pulse" />
+              
+              <div className="flex justify-center">
+                <div className="relative flex items-center justify-center">
+                  <div className="h-16 w-16 rounded-full border-4 border-slate-800 border-t-indigo-500 animate-spin" />
+                  <Sparkle className="h-6 w-6 text-indigo-400 absolute animate-pulse" />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-white uppercase tracking-wider">Exporting Media</h3>
+                <p className="text-slate-400 text-xs leading-relaxed">
+                  Please keep this tab active. The editor is rendering each frame and mixing audio tracks directly in your browser.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-mono font-bold text-slate-400 px-1">
+                  <span>Compiling project...</span>
+                  <span className="text-indigo-400">{exportProgress}%</span>
+                </div>
+                <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                  <div 
+                    className="bg-gradient-to-r from-indigo-500 to-purple-600 h-full rounded-full transition-all duration-300"
+                    style={{ width: `${exportProgress}%` }}
+                  />
+                </div>
+              </div>
+              
+              <div className="text-[10px] text-slate-500 flex items-center justify-center gap-1.5 font-medium">
+                <Tv className="h-3.5 w-3.5" />
+                Exporting as {exportFormat.toUpperCase()}
+                {!['mp3', 'wav', 'm4a', 'ogg'].includes(exportFormat) && ` · ${exportResolution} · ${exportFps} FPS`}
+              </div>
+
+              <button
+                onClick={cancelExport}
+                className="w-full py-2 bg-slate-850 hover:bg-red-950/40 border border-slate-800 hover:border-red-900 text-slate-400 hover:text-red-400 rounded-xl font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+              >
+                Cancel Export
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

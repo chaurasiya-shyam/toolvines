@@ -612,7 +612,7 @@ export function Navbar() {
 
   return (
     <>
-      <nav ref={navRef} className={`${isOpen ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl`}>
+      <nav ref={navRef} className={`${isOpen ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 min-h-[64px] xl:min-h-[72px] border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_-20px_rgba(15,23,42,0.6)] backdrop-blur-xl`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
             <Link
@@ -621,7 +621,7 @@ export function Navbar() {
               aria-disabled={isNavigating}
               className={`shrink-0 pr-2 flex items-center gap-3 text-base font-bold text-slate-900 sm:text-lg xl:text-xl ${isNavigating ? 'cursor-progress opacity-70' : ''}`}
             >
-              <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" />
+              <Image src="/logo.png" alt="ToolVines logo" width={36} height={36} className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25" priority />
               <span className="whitespace-nowrap">ToolVines</span>
             </Link>
 

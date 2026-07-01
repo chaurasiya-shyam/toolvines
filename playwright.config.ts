@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 const useProductionServer = fs.existsSync(path.join(__dirname, '.next', 'BUILD_ID')) && !!process.env.CI;
-const webServerCommand = useProductionServer ? 'npm run start' : 'npm run dev';
+const webServerCommand = useProductionServer ? 'npm run start -- -p 3008' : 'npm run dev -- -p 3008';
 
 console.log(`[Playwright Config] Using webServer command: "${webServerCommand}" (production build ${useProductionServer ? 'found' : 'not found, falling back to dev server'})`);
 
@@ -13,14 +13,14 @@ export default defineConfig({
   expect: {
     timeout: 5000,
   },
-  fullyParallel: true,
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : 2,
+  workers: 1,
   reporter: 'list',
   use: {
     actionTimeout: 0,
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:3008',
     trace: 'on-first-retry',
   },
   projects: [
@@ -53,7 +53,7 @@ export default defineConfig({
   ],
   webServer: {
     command: webServerCommand,
-    url: 'http://localhost:3000',
+    url: 'http://localhost:3008',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
   },

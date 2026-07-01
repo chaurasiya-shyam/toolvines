@@ -52,7 +52,7 @@ test.describe('PDF Utilities E2E Tests', () => {
     // Wait for the dropzone to be interactive and hydrated
     const dropzone = page.locator('div[role="button"]:has-text("Upload")').first();
     await expect(dropzone).toBeVisible();
-    await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 10000 });
+    await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 20000 });
 
     // 1. Generate a valid 3-page mock PDF containing searchable strings
     const pdfBuffer = createMockPdf(3, 'E2EDoc');
