@@ -106,7 +106,11 @@ test.describe('Real-Browser Accessibility Validation (WCAG 2.2 AA)', () => {
 
       // Wait for any client hydration/animations to complete
       // Note: data-hydrated only exists on tool pages, not category/static pages
-      await page.waitForTimeout(1500); // Allow time for hydration and animations
+      if (route.includes('/tools/')) {
+        await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 15000 });
+      } else {
+        await page.waitForTimeout(1500); // Allow time for hydration and animations
+      }
 
       // Perform axe scan
       const results = await new AxeBuilder({ page })

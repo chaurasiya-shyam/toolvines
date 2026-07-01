@@ -67,6 +67,20 @@ export default function CanvasStage({
   const [snapLines, setSnapLines] = useState<{ x?: number; y?: number }[]>([]);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [isPanning, setIsPanning] = useState(false);
+  const [fontRedrawNonce, setFontRedrawNonce] = useState(0);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && document.fonts) {
+      const handleFontsLoaded = () => {
+        setFontRedrawNonce(n => n + 1);
+      };
+      document.fonts.ready.then(handleFontsLoaded);
+      document.fonts.addEventListener('loadingdone', handleFontsLoaded);
+      return () => {
+        document.fonts.removeEventListener('loadingdone', handleFontsLoaded);
+      };
+    }
+  }, []);
   const [dragStartPos, setDragStartPos] = useState<Record<string, { x: number; y: number }>>({});
 
   // Touch Pinch Zoom States & Helpers
@@ -592,7 +606,7 @@ export default function CanvasStage({
 
               return (
                 <Text
-                  key={el.id}
+                  key={`${el.id}-${fontRedrawNonce}`}
                   id={`node-${el.id}`}
                   x={el.styles.x}
                   y={currentY}

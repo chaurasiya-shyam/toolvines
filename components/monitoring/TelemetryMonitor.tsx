@@ -16,7 +16,10 @@ export function TelemetryMonitor() {
       if (
         url.includes('/api/telemetry/error') || 
         url.includes('/api/feedback') || 
-        url.includes('discord.com/api/webhooks')
+        url.includes('discord.com/api/webhooks') ||
+        url.includes('date.nager.at') ||
+        url.includes('openholidaysapi.org') ||
+        url.includes('openstreetmap.org')
       ) {
         return originalFetch.apply(this, [input, init]);
       }

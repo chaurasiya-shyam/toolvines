@@ -117,6 +117,10 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   // Multipage Viewport Navigation State
   const [activePage, setActivePage] = useState<number>(1);
 
+  // Global typography states
+  const [globalFontFamily, setGlobalFontFamily] = useState<string>('Arial');
+  const [globalFontSizeScale, setGlobalFontSizeScale] = useState<number>(1.0);
+
   // Custom modal states for adding fields/sections
   const [isAddSectionModalOpen, setIsAddSectionModalOpen] = useState(false);
   const [newSectionTitle, setNewSectionTitle] = useState('');
@@ -570,7 +574,50 @@ Text: "${currentValue}"`;
     setSelectedIds([]);
     setPageCount(1);
     setFormSchema(config ? [...config.formSchema] : []);
+    setGlobalFontFamily('Arial');
+    setGlobalFontSizeScale(1.0);
     success(`Loaded template: ${template.name}`);
+  };
+
+  const handleApplyGlobalFontFamily = (font: string) => {
+    setGlobalFontFamily(font);
+    const updated = elements.map(el => {
+      if (el.type === 'text' && el.id !== 'background' && el.id !== 'sidebar-bg' && el.id !== 'vertical-divider') {
+        return {
+          ...el,
+          styles: {
+            ...el.styles,
+            fontFamily: font
+          }
+        };
+      }
+      return el;
+    });
+    setElements(updated);
+    pushState(updated);
+    success(`Applied global font family: ${font}`);
+  };
+
+  const handleApplyGlobalFontSizeScale = (scale: number) => {
+    setGlobalFontSizeScale(scale);
+    const updated = elements.map(el => {
+      if (el.type === 'text' && el.id !== 'background' && el.id !== 'sidebar-bg' && el.id !== 'vertical-divider') {
+        // Retrieve or initialize baseFontSize property
+        const baseSize = el.baseFontSize || el.styles.fontSize || 12;
+        const newSize = Math.max(6, Math.round(baseSize * scale));
+        return {
+          ...el,
+          baseFontSize: baseSize,
+          styles: {
+            ...el.styles,
+            fontSize: newSize
+          }
+        };
+      }
+      return el;
+    });
+    setElements(updated);
+    pushState(updated);
   };
 
   // Zoom / Viewport utilities
@@ -1267,6 +1314,60 @@ Text: "${currentValue}"`;
                       </button>
                     );
                   })}
+                </div>
+
+                <div className="pt-4 border-t border-slate-850 space-y-4">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                    Global Typography Style
+                  </h3>
+
+                  <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl space-y-4">
+                    <div>
+                      <label className="text-[10px] font-black uppercase text-slate-500 block mb-1">Global Font Family</label>
+                      <select
+                        value={globalFontFamily}
+                        onChange={(e) => handleApplyGlobalFontFamily(e.target.value)}
+                        className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-slate-200 outline-none cursor-pointer"
+                      >
+                        <option value="Arial">Arial (Sans-serif)</option>
+                        <option value="Inter">Inter (Premium Web Sans)</option>
+                        <option value="Lora">Lora (Premium Web Serif)</option>
+                        <option value="Fira Code">Fira Code (Premium Monospace)</option>
+                        <option value="Noto Sans Devanagari">Noto Devanagari (Hindi Web)</option>
+                        <option value="Georgia">Georgia (Serif)</option>
+                        <option value="Times New Roman">Times New Roman (Serif)</option>
+                        <option value="Courier New">Courier New (Monospace)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-500 mb-1">
+                        <span>Global Font Size Scale</span>
+                        <span className="text-indigo-400 font-bold">{Math.round(globalFontSizeScale * 100)}%</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="range"
+                          min="0.8"
+                          max="1.5"
+                          step="0.05"
+                          value={globalFontSizeScale}
+                          onChange={(e) => handleApplyGlobalFontSizeScale(parseFloat(e.target.value))}
+                          className="flex-1 accent-indigo-500 h-1 cursor-pointer"
+                        />
+                        <button
+                          onClick={() => handleApplyGlobalFontSizeScale(1.0)}
+                          className="px-2 py-1 bg-slate-950 border border-slate-800 hover:border-slate-700 text-[9px] font-bold rounded-lg text-slate-450 hover:text-white transition cursor-pointer"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                      <p className="text-[9px] text-slate-500 mt-1.5 leading-normal">
+                        Scales the font size of all text layout blocks on the canvas together.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
