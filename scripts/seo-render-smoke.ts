@@ -32,7 +32,18 @@ async function waitForServer(url: string, attempts = 50) {
 }
 
 function extractCanonical(html: string) {
-  return html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] ?? null;
+  const links = html.match(/<link[^>]+>/gi);
+  if (!links) return null;
+  
+  for (const link of links) {
+    if (/rel=["']canonical["']/i.test(link)) {
+      const hrefMatch = link.match(/href=["']([^"']+)["']/i);
+      if (hrefMatch) {
+        return hrefMatch[1];
+      }
+    }
+  }
+  return null;
 }
 
 function canonicalEndsWith(html: string, path: string) {
@@ -45,7 +56,14 @@ function extractTitle(html: string) {
 }
 
 function hasMetaRobotsNoindex(html: string) {
-  return /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html);
+  const metas = html.match(/<meta[^>]+>/gi);
+  if (!metas) return false;
+  for (const meta of metas) {
+    if (/name=["']robots["']/i.test(meta) && /content=["'][^"']*noindex[^"']*["']/i.test(meta)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function hasNotFoundBody(html: string) {
