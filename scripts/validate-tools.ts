@@ -214,8 +214,12 @@ function validateTools() {
       addIssue(issues, 'invalid-category-seo', `Category ${category.id} has featured tools outside the category`);
     }
 
+    const expectedCanonical = category.subdomain
+      ? `https://${category.subdomain}.toolvines.com`
+      : `/categories/${category.id}`;
+
     const categoryMetadata = buildCategoryMetadata(category, seoContent.seoDescription);
-    if (categoryMetadata.alternates?.canonical !== `/categories/${category.id}`) {
+    if (categoryMetadata.alternates?.canonical !== expectedCanonical) {
       addIssue(issues, 'invalid-category-seo', `Category ${category.id} metadata canonical is incorrect`);
     }
   }

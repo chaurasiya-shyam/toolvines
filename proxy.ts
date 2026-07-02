@@ -69,9 +69,19 @@ function withCurrencyCookie(request: NextRequest, response: NextResponse): NextR
 function extractSubdomain(host: string): string {
   // Strip port for local dev (e.g. bmi-calculator.localhost:3000)
   const hostWithoutPort = host.split(':')[0];
+
+  // Do not process subdomains for Vercel preview deployments
+  if (hostWithoutPort.endsWith('.vercel.app')) {
+    return '';
+  }
+
   // Strip the root domain
   const parts = hostWithoutPort.split('.');
-  if (parts.length < 2) return '';
+  // If host is just root domain (e.g., toolvines.com, localhost)
+  if (parts.length <= 2) {
+    return '';
+  }
+
   // e.g. ['bmi-calculator', 'toolvines', 'com'] → 'bmi-calculator'
   // e.g. ['bmi-calculator', 'localhost'] → 'bmi-calculator'
   const subdomain = parts[0];
@@ -147,8 +157,9 @@ export function proxy(request: NextRequest) {
     return withCurrencyCookie(request, NextResponse.rewrite(url));
   }
 
-  // Unknown subdomain — pass through (ops subdomains handled by external services)
-  return withCurrencyCookie(request, NextResponse.next());
+  // Unknown subdomain — rewrite to a non-existent path to trigger a true branded 404 Not Found response
+  url.pathname = '/_unknown_subdomain_404';
+  return withCurrencyCookie(request, NextResponse.rewrite(url));
 }
 
 export default proxy;

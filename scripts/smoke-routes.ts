@@ -49,8 +49,11 @@ async function main() {
   const firstCategory = categories[0];
   assert(firstCategory, 'No category available for smoke test.');
   const categoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: firstCategory.id }) });
-  assert(categoryMetadata.alternates?.canonical === `/categories/${firstCategory.id}`, 'Category canonical metadata mismatch.');
-  assert(categoryMetadata.openGraph?.url?.toString().endsWith(`/categories/${firstCategory.id}`), 'Category Open Graph URL mismatch.');
+  const expectedCategoryCanonical = firstCategory.subdomain
+    ? `https://${firstCategory.subdomain}.toolvines.com`
+    : `/categories/${firstCategory.id}`;
+  assert(categoryMetadata.alternates?.canonical === expectedCategoryCanonical, 'Category canonical metadata mismatch.');
+  assert(categoryMetadata.openGraph?.url?.toString().endsWith(expectedCategoryCanonical), 'Category Open Graph URL mismatch.');
   const unknownCategoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: '__missing-category__' }) });
   assert(unknownCategoryMetadata.title === 'Category Not Found', 'Unknown category metadata should return Category Not Found.');
   assert(typeof unknownCategoryMetadata.robots === 'object' && unknownCategoryMetadata.robots?.index === false, 'Unknown category metadata should be noindex.');
