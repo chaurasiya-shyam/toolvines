@@ -57,10 +57,10 @@ test.describe('SEO Metadata & Schema Validation', () => {
     const title = await page.title();
     expect(title.toLowerCase()).toContain('developer');
 
-    // Canonical link
+    // Canonical link should point to the subdomain URL or fallback route
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toBeAttached();
     const href = await canonical.getAttribute('href');
-    expect(href).toContain('/categories/developer-tools');
+    expect(href).toMatch(/(developer\.toolvines\.com|developer\.localhost:\d+|\/categories\/developer-tools)/);
   });
 });

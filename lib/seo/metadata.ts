@@ -55,11 +55,21 @@ export function buildPageMetadata({ title, description, canonicalPath, ogAlt, op
   };
 }
 
+export function getSubdomainUrl(subdomain: string): string {
+  const siteUrl = getSiteUrl();
+  try {
+    const url = new URL(siteUrl);
+    return `${url.protocol}//${subdomain}.${url.host}`;
+  } catch {
+    return `https://${subdomain}.toolvines.com`;
+  }
+}
+
 export function buildToolMetadata(tool: Tool): Metadata {
   // Tools with a subdomainSlug get their canonical URL set to the subdomain.
   // This tells Google that bmi-calculator.toolvines.com is the authoritative URL.
   const canonicalPath = tool.subdomainSlug
-    ? `https://${tool.subdomainSlug}.toolvines.com`
+    ? getSubdomainUrl(tool.subdomainSlug)
     : `/tools/${tool.id}`;
 
   return buildPageMetadata({
@@ -77,10 +87,14 @@ export function buildCategoryMetadata(category: Category, description: string): 
     new Set(categoryTools.flatMap((t) => t.keywords || []))
   );
 
+  const canonicalPath = category.subdomain
+    ? getSubdomainUrl(category.subdomain)
+    : `/categories/${category.id}`;
+
   return buildPageMetadata({
     title: category.name,
     description,
-    canonicalPath: `/categories/${category.id}`,
+    canonicalPath,
     ogAlt: `${category.name} tools on ${SITE_NAME}`,
     keywords,
   });
@@ -108,6 +122,9 @@ export function buildNotFoundMetadata(title: string, description: string): Metad
     robots: {
       index: false,
       follow: false,
+    },
+    alternates: {
+      canonical: null,
     },
   };
 }

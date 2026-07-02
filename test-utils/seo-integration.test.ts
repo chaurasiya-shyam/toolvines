@@ -101,6 +101,7 @@ describe('SEO & Integration Verification', () => {
       expect(meta.title).toBe('Not Found');
       expect(meta.description).toBe('Not Found Desc');
       expect(meta.robots).toEqual({ index: false, follow: false });
+      expect(meta.alternates?.canonical).toBeNull();
     });
 
     test('getAbsoluteUrl prepends app URL', () => {

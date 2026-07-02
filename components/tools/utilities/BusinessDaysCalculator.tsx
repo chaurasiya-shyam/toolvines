@@ -39,6 +39,100 @@ const WEEKEND_REGISTRY: Record<string, number[]> = {
   SA: [5, 6], // Friday, Saturday
 };
 
+const INDIAN_HOLIDAY_REGISTRY: Record<number, { date: string; name: string }[]> = {
+  2024: [
+    { date: '2024-01-26', name: 'Republic Day' },
+    { date: '2024-03-08', name: 'Maha Shivratri' },
+    { date: '2024-03-25', name: 'Holi' },
+    { date: '2024-03-29', name: 'Good Friday' },
+    { date: '2024-04-11', name: 'Eid-ul-Fitr' },
+    { date: '2024-04-21', name: 'Mahavir Jayanti' },
+    { date: '2024-05-23', name: 'Buddha Purnima' },
+    { date: '2024-06-17', name: 'Eid-ul-Zuha (Bakrid)' },
+    { date: '2024-07-17', name: 'Muharram' },
+    { date: '2024-08-15', name: 'Independence Day' },
+    { date: '2024-08-26', name: 'Janmashtami' },
+    { date: '2024-09-16', name: 'Milad-un-Nabi (Eid-e-Milad)' },
+    { date: '2024-10-02', name: 'Mahatma Gandhi Birthday' },
+    { date: '2024-10-12', name: 'Dussehra' },
+    { date: '2024-10-31', name: 'Diwali (Deepavali)' },
+    { date: '2024-11-15', name: 'Guru Nanak Birthday' },
+    { date: '2024-12-25', name: 'Christmas Day' },
+  ],
+  2025: [
+    { date: '2025-01-26', name: 'Republic Day' },
+    { date: '2025-02-26', name: 'Maha Shivaratri' },
+    { date: '2025-03-14', name: 'Holi' },
+    { date: '2025-03-31', name: 'Id-ul-Fitr' },
+    { date: '2025-04-10', name: 'Mahavir Jayanti' },
+    { date: '2025-04-18', name: 'Good Friday' },
+    { date: '2025-05-12', name: 'Buddha Purnima' },
+    { date: '2025-06-07', name: 'Id-ul-Zuha (Bakrid)' },
+    { date: '2025-07-06', name: 'Muharram' },
+    { date: '2025-08-15', name: 'Independence Day' },
+    { date: '2025-08-16', name: 'Janmashtami' },
+    { date: '2025-08-27', name: 'Ganesh Chaturthi' },
+    { date: '2025-09-05', name: 'Milad-un-Nabi (Id-e-Milad)' },
+    { date: '2025-10-02', name: 'Mahatma Gandhi Birthday / Dussehra' },
+    { date: '2025-10-20', name: 'Diwali (Deepavali)' },
+    { date: '2025-11-05', name: 'Guru Nanak Birthday' },
+    { date: '2025-12-25', name: 'Christmas Day' },
+  ],
+  2026: [
+    { date: '2026-01-26', name: 'Republic Day' },
+    { date: '2026-03-04', name: 'Holi' },
+    { date: '2026-03-21', name: 'Id-ul-Fitr' },
+    { date: '2026-03-26', name: 'Ram Navami' },
+    { date: '2026-03-31', name: 'Mahavir Jayanti' },
+    { date: '2026-04-03', name: 'Good Friday' },
+    { date: '2026-05-01', name: 'Buddha Purnima' },
+    { date: '2026-05-27', name: 'Id-ul-Zuha (Bakrid)' },
+    { date: '2026-06-26', name: 'Muharram' },
+    { date: '2026-08-15', name: 'Independence Day' },
+    { date: '2026-08-26', name: 'Id-e-Milad' },
+    { date: '2026-09-04', name: 'Janmashtami' },
+    { date: '2026-10-02', name: 'Mahatma Gandhi Birthday' },
+    { date: '2026-10-20', name: 'Dussehra' },
+    { date: '2026-11-08', name: 'Diwali (Deepavali)' },
+    { date: '2026-11-24', name: 'Guru Nanak Birthday' },
+    { date: '2026-12-25', name: 'Christmas Day' },
+  ],
+  2027: [
+    { date: '2027-01-26', name: 'Republic Day' },
+    { date: '2027-03-06', name: 'Maha Shivaratri' },
+    { date: '2027-03-10', name: 'Id-ul-Fitr' },
+    { date: '2027-03-22', name: 'Holi' },
+    { date: '2027-03-26', name: 'Good Friday' },
+    { date: '2027-04-15', name: 'Rama Navami' },
+    { date: '2027-05-17', name: 'Bakrid (Eid-ul-Adha)' },
+    { date: '2027-06-16', name: 'Muharram' },
+    { date: '2027-08-15', name: 'Independence Day' },
+    { date: '2027-08-25', name: 'Janmashtami' },
+    { date: '2027-10-02', name: 'Mahatma Gandhi Birthday' },
+    { date: '2027-10-09', name: 'Dussehra' },
+    { date: '2027-10-29', name: 'Diwali (Deepavali)' },
+    { date: '2027-11-14', name: 'Guru Nanak Birthday' },
+    { date: '2027-12-25', name: 'Christmas Day' },
+  ],
+  2028: [
+    { date: '2028-01-26', name: 'Republic Day' },
+    { date: '2028-02-23', name: 'Maha Shivaratri' },
+    { date: '2028-02-27', name: 'Id-ul-Fitr' },
+    { date: '2028-03-11', name: 'Holi' },
+    { date: '2028-04-03', name: 'Rama Navami' },
+    { date: '2028-04-14', name: 'Good Friday' },
+    { date: '2028-05-06', name: 'Bakrid (Eid-ul-Adha)' },
+    { date: '2028-06-04', name: 'Muharram' },
+    { date: '2028-08-13', name: 'Janmashtami' },
+    { date: '2028-08-15', name: 'Independence Day' },
+    { date: '2028-10-02', name: 'Mahatma Gandhi Birthday' },
+    { date: '2028-09-28', name: 'Dussehra' },
+    { date: '2028-10-18', name: 'Diwali (Deepavali)' },
+    { date: '2028-11-02', name: 'Guru Nanak Birthday' },
+    { date: '2028-12-25', name: 'Christmas Day' },
+  ]
+};
+
 function getWeekendDays(countryCode: string): number[] {
   return WEEKEND_REGISTRY[countryCode] || [0, 6]; // Default to Sunday (0) and Saturday (6)
 }
@@ -132,6 +226,15 @@ export default function BusinessDaysCalculator() {
               } catch (e) {
                 console.warn('Failed to parse cached holidays', e);
               }
+            }
+
+            // Check local fallback registry if country is IN
+            if (country === 'IN' && INDIAN_HOLIDAY_REGISTRY[y]) {
+              const localHolidays = INDIAN_HOLIDAY_REGISTRY[y];
+              if (typeof window !== 'undefined') {
+                localStorage.setItem(cacheKey, JSON.stringify({ data: localHolidays, timestamp: Date.now() }));
+              }
+              return localHolidays;
             }
 
             // Try Nager.Date API

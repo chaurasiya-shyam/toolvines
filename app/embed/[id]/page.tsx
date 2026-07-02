@@ -23,6 +23,9 @@ export async function generateMetadata({ params }: EmbedPageProps): Promise<Meta
     return {
       title: 'Tool Not Found',
       robots: { index: false, follow: false },
+      alternates: {
+        canonical: null,
+      },
     };
   }
 
