@@ -77,6 +77,13 @@ function extractSubdomain(host: string): string {
 
   // Strip the root domain
   const parts = hostWithoutPort.split('.');
+  
+  // If the host is an IPv4 address, it has no subdomain
+  const isIp = parts.every((part) => /^\d+$/.test(part));
+  if (isIp && parts.length === 4) {
+    return '';
+  }
+
   // If host is just root domain (e.g., toolvines.com, localhost)
   if (parts.length <= 2) {
     return '';
