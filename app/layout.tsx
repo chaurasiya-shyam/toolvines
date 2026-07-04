@@ -6,7 +6,6 @@ import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
-import { BrandThemeSwitcherWidget } from '@/components/theme/BrandThemeSwitcherWidget'
 import { getSiteUrl } from '@/lib/site-url'
 import { WebMcpProvider } from '@/components/WebMcpProvider'
 import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
@@ -226,7 +225,6 @@ export default function RootLayout({
                 <HideOnEmbed>
                   <Footer />
                   <FeedbackWidget />
-                  <BrandThemeSwitcherWidget />
                 </HideOnEmbed>
               </NavigationProgressProvider>
             </CurrencyProvider>
