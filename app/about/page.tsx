@@ -8,7 +8,7 @@ const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'About ToolVines',
-  description: 'Meet the ToolVines team and discover how we build secure, browser-first tools for images, PDFs, developer workflows, and calculations.',
+  description: 'Meet the team behind ToolVines, a browser-first productivity platform developed and maintained by NeelStack Technologies.',
   alternates: {
     canonical: '/about',
   },
@@ -35,19 +35,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { TeamAvatar } from '@/components/TeamAvatar';
-
-const AvatarNeelam = () => (
-  <TeamAvatar src="/team/neelam.jpg" alt="Neelam Chaurasiya" avatarType="neelam" sizeClass="h-24 w-24" />
-);
-
-const AvatarShyam = () => (
-  <TeamAvatar src="/team/shyam.jpg" alt="Shyam Chaurasiya" avatarType="shyam" sizeClass="h-24 w-24" />
-);
-
-const AvatarVishnu = () => (
-  <TeamAvatar src="/team/vishnu.jpg" alt="Vishnu Chaurasiya" avatarType="vishnu" sizeClass="h-24 w-24" />
-);
 
 export default function AboutPage() {
   const schemaGraph = {
@@ -56,10 +43,10 @@ export default function AboutPage() {
       {
         '@type': 'Organization',
         '@id': `${SITE_URL}/about/#organization`,
-        'name': 'ToolVines',
-        'url': SITE_URL,
+        'name': 'NeelStack Technologies',
+        'url': 'https://neelstack.com',
         'logo': `${SITE_URL}/logo.png`,
-        'description': 'ToolVines is a platform offering AI-powered tools, PDF utilities, image processing tools, calculators, converters, and productivity solutions.',
+        'description': 'NeelStack Technologies is an enterprise software and AI solutions company, developer of ToolVines, NaukariMitra, SarkariMitra, and DhruvaOS.',
         'sameAs': [
           'https://www.linkedin.com/company/toolvines',
           'https://www.facebook.com/toolvines',
@@ -74,27 +61,27 @@ export default function AboutPage() {
         'jobTitle': 'Co-Founder',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'ToolVines'
+          'name': 'NeelStack Technologies'
         },
         'sameAs': 'https://www.linkedin.com/in/neelam-chaurasiya-b39881418'
       },
       {
         '@type': 'Person',
         'name': 'Shyam Chaurasiya',
-        'jobTitle': 'Lead Software Architect',
+        'jobTitle': 'Founder & Engineering Lead',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'ToolVines'
+          'name': 'NeelStack Technologies'
         },
         'sameAs': 'https://www.linkedin.com/in/shyamssc'
       },
       {
         '@type': 'Person',
         'name': 'Vishnu Chaurasiya',
-        'jobTitle': 'Software Engineer',
+        'jobTitle': 'Senior Developer',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'ToolVines'
+          'name': 'NeelStack Technologies'
         },
         'sameAs': 'https://www.linkedin.com/in/vishnu-chaurasiya-1210-'
       },
@@ -130,7 +117,7 @@ export default function AboutPage() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Company Profile</p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">About ToolVines</h1>
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
-              ToolVines is a platform offering AI-powered tools, PDF utilities, image processing tools, calculators, converters, and productivity solutions designed to help users complete everyday digital tasks quickly and efficiently.
+              ToolVines is a browser-first productivity platform developed and maintained by NeelStack Technologies, offering AI-powered tools, PDF utilities, image processing tools, calculators, converters, and productivity solutions designed to help users complete everyday digital tasks quickly and efficiently.
             </p>
           </div>
 
@@ -172,13 +159,12 @@ export default function AboutPage() {
             {/* Neelam */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between text-center relative group hover:border-indigo-300 transition-colors">
               <div className="space-y-4">
-                <AvatarNeelam />
                 <div>
                   <h3 className="text-base font-black text-slate-850">Neelam Chaurasiya</h3>
                   <p className="text-xs text-indigo-650 font-bold mt-0.5">Co-Founder</p>
                 </div>
                 <p className="text-xs leading-relaxed text-slate-550 text-justify">
-                  Neelam oversees business operations, strategic planning, partnerships, and growth initiatives at ToolVines. She works closely with the product and engineering teams to help deliver practical digital solutions that simplify everyday workflows.
+                  Focused on operations, business strategy and company growth.
                 </p>
               </div>
               <div className="mt-5 pt-4 border-t border-slate-100">
@@ -197,13 +183,12 @@ export default function AboutPage() {
             {/* Shyam */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between text-center relative group hover:border-indigo-300 transition-colors">
               <div className="space-y-4">
-                <AvatarShyam />
                 <div>
                   <h3 className="text-base font-black text-slate-850">Shyam Chaurasiya</h3>
-                  <p className="text-xs text-indigo-650 font-bold mt-0.5">Lead Software Architect</p>
+                  <p className="text-xs text-indigo-650 font-bold mt-0.5">Founder & Engineering Lead</p>
                 </div>
                 <p className="text-xs leading-relaxed text-slate-550 text-justify">
-                  Shyam leads platform architecture, software engineering, AI integration, infrastructure, and product development. He is responsible for designing and building the core technology behind ToolVines.
+                  Responsible for product architecture, software engineering and technology strategy.
                 </p>
               </div>
               <div className="mt-5 pt-4 border-t border-slate-100">
@@ -222,13 +207,12 @@ export default function AboutPage() {
             {/* Vishnu */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between text-center relative group hover:border-indigo-300 transition-colors">
               <div className="space-y-4">
-                <AvatarVishnu />
                 <div>
                   <h3 className="text-base font-black text-slate-850">Vishnu Chaurasiya</h3>
-                  <p className="text-xs text-indigo-650 font-bold mt-0.5">Software Engineer</p>
+                  <p className="text-xs text-indigo-650 font-bold mt-0.5">Senior Developer</p>
                 </div>
                 <p className="text-xs leading-relaxed text-slate-550 text-justify">
-                  Vishnu contributes to frontend and backend development, testing, feature implementation, and platform maintenance across the ToolVines ecosystem.
+                  Responsible for high-performance frontend interfaces, backend features, and system reliability.
                 </p>
               </div>
               <div className="mt-5 pt-4 border-t border-slate-100">

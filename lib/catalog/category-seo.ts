@@ -61,8 +61,8 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     featuredToolIds: ['video-editor'],
   },
   'annotation-tools': {
-    intro: 'Draw, edit, and export image annotations for machine learning datasets in COCO, YOLO, and LabelMe formats.',
-    seoDescription: 'Explore free online annotation tools. Create bounding boxes, polygons, and markers for computer vision models completely locally in your browser.',
+    intro: 'Draw, edit, and export image annotations for machine learning datasets—including window, door, facade, and architectural annotation targets.',
+    seoDescription: 'Explore free online image annotation tools. Generate bounding boxes and polygons for machine learning datasets and computer vision models completely locally in your browser.',
     faq: [
       {
         question: 'What annotation shapes are supported?',

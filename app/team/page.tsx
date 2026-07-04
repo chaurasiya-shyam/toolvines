@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cpu, Code2, Network, ShieldAlert } from 'lucide-react';
+import { Cpu, Code2, Network } from 'lucide-react';
 import { Linkedin } from '@/components/social-icons';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -7,7 +7,7 @@ const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'Meet the Team',
-  description: 'Learn about the leadership, engineers, and software architects behind ToolVines and our technical mission.',
+  description: 'Learn about the leadership, engineers, and founders behind ToolVines and NeelStack Technologies.',
   alternates: {
     canonical: '/team',
   },
@@ -20,20 +20,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { TeamAvatar } from '@/components/TeamAvatar';
-
-const AvatarNeelam = () => (
-  <TeamAvatar src="/team/neelam.jpg" alt="Neelam Chaurasiya" avatarType="neelam" sizeClass="h-28 w-28" />
-);
-
-const AvatarShyam = () => (
-  <TeamAvatar src="/team/shyam.jpg" alt="Shyam Chaurasiya" avatarType="shyam" sizeClass="h-28 w-28" />
-);
-
-const AvatarVishnu = () => (
-  <TeamAvatar src="/team/vishnu.jpg" alt="Vishnu Chaurasiya" avatarType="vishnu" sizeClass="h-28 w-28" />
-);
-
 export default function TeamPage() {
   const schemaGraph = {
     '@context': 'https://schema.org',
@@ -41,8 +27,8 @@ export default function TeamPage() {
       {
         '@type': 'Organization',
         '@id': `${SITE_URL}/team/#organization`,
-        'name': 'ToolVines',
-        'url': SITE_URL,
+        'name': 'NeelStack Technologies',
+        'url': 'https://neelstack.com',
         'logo': `${SITE_URL}/logo.png`,
       },
       {
@@ -51,27 +37,27 @@ export default function TeamPage() {
         'jobTitle': 'Co-Founder',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'ToolVines'
+          'name': 'NeelStack Technologies'
         },
         'sameAs': 'https://www.linkedin.com/in/neelam-chaurasiya-b39881418'
       },
       {
         '@type': 'Person',
         'name': 'Shyam Chaurasiya',
-        'jobTitle': 'Lead Software Architect',
+        'jobTitle': 'Founder & Engineering Lead',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'ToolVines'
+          'name': 'NeelStack Technologies'
         },
         'sameAs': 'https://www.linkedin.com/in/shyamssc'
       },
       {
         '@type': 'Person',
         'name': 'Vishnu Chaurasiya',
-        'jobTitle': 'Software Engineer',
+        'jobTitle': 'Senior Developer',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'ToolVines'
+          'name': 'NeelStack Technologies'
         },
         'sameAs': 'https://www.linkedin.com/in/vishnu-chaurasiya-1210-'
       },
@@ -106,7 +92,7 @@ export default function TeamPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Our People</p>
           <h1 className="text-4xl font-black text-slate-900 tracking-tight sm:text-5xl">Meet the Team</h1>
           <p className="text-base text-slate-500 leading-relaxed">
-            The core team managing, designing, and operating ToolVines to provide browser-local productivity utilities for millions of users worldwide.
+            The core team at NeelStack Technologies managing, designing, and operating ToolVines to provide browser-local productivity utilities for users worldwide.
           </p>
         </section>
 
@@ -114,17 +100,14 @@ export default function TeamPage() {
         <section className="space-y-8">
 
           {/* Neelam */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs flex flex-col md:flex-row gap-6 items-center md:items-start group hover:border-indigo-200 transition-colors">
-            <div className="shrink-0">
-              <AvatarNeelam />
-            </div>
-            <div className="flex-1 space-y-3 text-center md:text-left">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs group hover:border-indigo-200 transition-colors">
+            <div className="space-y-3 text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Neelam Chaurasiya</h2>
-                <p className="text-sm text-indigo-600 font-bold mt-0.5">Co-Founder</p>
+                <p className="text-sm text-indigo-650 font-bold mt-0.5">Co-Founder</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-                Neelam oversees business operations, strategic planning, partnerships, and growth initiatives at ToolVines. She works closely with the product and engineering teams to help deliver practical digital solutions that simplify everyday workflows.
+                Focused on operations, business strategy and company growth.
               </p>
               <div className="pt-2">
                 <a
@@ -140,17 +123,14 @@ export default function TeamPage() {
           </div>
 
           {/* Shyam */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs flex flex-col md:flex-row gap-6 items-center md:items-start group hover:border-indigo-200 transition-colors">
-            <div className="shrink-0">
-              <AvatarShyam />
-            </div>
-            <div className="flex-1 space-y-3 text-center md:text-left">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs group hover:border-indigo-200 transition-colors">
+            <div className="space-y-3 text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Shyam Chaurasiya</h2>
-                <p className="text-sm text-indigo-600 font-bold mt-0.5">Lead Software Architect</p>
+                <p className="text-sm text-indigo-650 font-bold mt-0.5">Founder & Engineering Lead</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-                Shyam leads platform architecture, software engineering, AI integration, infrastructure, and product development. He is responsible for designing and building the core technology behind ToolVines.
+                Responsible for product architecture, software engineering and technology strategy.
               </p>
               <div className="pt-2">
                 <a
@@ -166,17 +146,14 @@ export default function TeamPage() {
           </div>
 
           {/* Vishnu */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs flex flex-col md:flex-row gap-6 items-center md:items-start group hover:border-indigo-200 transition-colors">
-            <div className="shrink-0">
-              <AvatarVishnu />
-            </div>
-            <div className="flex-1 space-y-3 text-center md:text-left">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs group hover:border-indigo-200 transition-colors">
+            <div className="space-y-3 text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Vishnu Chaurasiya</h2>
-                <p className="text-sm text-indigo-600 font-bold mt-0.5">Software Engineer</p>
+                <p className="text-sm text-indigo-650 font-bold mt-0.5">Senior Developer</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-                Vishnu contributes to frontend and backend development, testing, feature implementation, and platform maintenance across the ToolVines ecosystem.
+                Responsible for high-performance frontend interfaces, backend features, and system reliability.
               </p>
               <div className="pt-2">
                 <a

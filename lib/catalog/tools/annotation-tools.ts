@@ -6,7 +6,7 @@ export const annotationTools: Tool[] = [
     name: 'Universal Annotation Tool & Dataset Builder',
     description: 'Draw, edit, and inspect image annotations with interactive canvas and COCO, LabelMe, and YOLO import/export support.',
     fullDescription:
-      'Draw annotations (bounding boxes, polygons, circles, lines) on images, manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.',
+      'Draw annotations (bounding boxes, polygons, circles, lines) on images for machine learning datasets (like window, door, facade, or object detection training datasets). Manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.',
     categoryId: 'annotation-tools',
     category: 'Annotation Tools',
     family: 'developer',
@@ -15,7 +15,18 @@ export const annotationTools: Tool[] = [
     reviews: 0,
     available: true,
     subdomainSlug: 'annotation-tool',
-    keywords: ['image annotation tool', 'coco dataset builder', 'labelme editor', 'yolo bounding box maker', 'annotation viewer'],
+    keywords: [
+      'image annotation tool',
+      'coco dataset builder',
+      'labelme editor',
+      'yolo bounding box maker',
+      'annotation viewer',
+      'window door annotation',
+      'machine learning annotation',
+      'computer vision labeler',
+      'dataset marking tool',
+      'object detection annotator'
+    ],
     howToSteps: [
       {
         name: 'Upload Image or PDF',

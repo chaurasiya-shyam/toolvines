@@ -174,3 +174,151 @@ export function CategoryGuideSection({ content }: { content: string }) {
     </section>
   );
 }
+
+export function CategoryComparisonSection({ categoryId }: { categoryId: string }) {
+  const comparisonData: Record<
+    string,
+    {
+      title: string;
+      subtitle: string;
+      headers: string[];
+      rows: { name: string; desc: string; output: string; link: string }[];
+    }
+  > = {
+    'pdf-tools': {
+      title: 'PDF Tool Comparison',
+      subtitle: 'Compare features of our browser-based PDF utilities.',
+      headers: ['Tool', 'Ideal Use Case', 'Output Format', 'Action'],
+      rows: [
+        {
+          name: 'PDF Merger',
+          desc: 'Combining separate reports, invoices, or slides into a single document.',
+          output: 'PDF',
+          link: '/tools/pdf-merger',
+        },
+        {
+          name: 'PDF Splitter',
+          desc: 'Extracting specific page ranges or saving individual pages as standalone PDFs.',
+          output: 'PDF',
+          link: '/tools/pdf-splitter',
+        },
+        {
+          name: 'PDF Compressor',
+          desc: 'Optimizing rendering density to shrink PDF file sizes for email sharing.',
+          output: 'PDF',
+          link: '/tools/pdf-compressor',
+        },
+      ],
+    },
+    'image-tools': {
+      title: 'Image Tool Comparison',
+      subtitle: 'Compare browser-based image resizing and compression features.',
+      headers: ['Tool', 'Ideal Use Case', 'Output Format', 'Action'],
+      rows: [
+        {
+          name: 'Image Compressor',
+          desc: 'Reduce file size of JPG, PNG, or WEBP images with custom quality controls.',
+          output: 'Compressed Image',
+          link: '/tools/image-compressor',
+        },
+        {
+          name: 'Image Resizer',
+          desc: 'Change width and height dimensions of images using pixels or percentages.',
+          output: 'Resized Image',
+          link: '/tools/image-resizer',
+        },
+        {
+          name: 'Image Cropper',
+          desc: 'Trim margins or select a precise aspect ratio window (e.g. 1:1, 16:9).',
+          output: 'Cropped Image',
+          link: '/tools/image-cropper',
+        },
+      ],
+    },
+    'developer-tools': {
+      title: 'Developer Tool Comparison',
+      subtitle: 'Compare utilities built to parse, format, and decode developer data.',
+      headers: ['Tool', 'Ideal Use Case', 'Output Format', 'Action'],
+      rows: [
+        {
+          name: 'JSON Formatter',
+          desc: 'Beautify raw JSON payloads, inspect hierarchy paths, and resolve syntax errors.',
+          output: 'Formatted JSON',
+          link: '/tools/json-formatter',
+        },
+        {
+          name: 'Base64 Encoder/Decoder',
+          desc: 'Convert plain text or binary assets to and from Base64 string representations.',
+          output: 'Base64 Text / Binary',
+          link: '/tools/base64-encoder-decoder',
+        },
+        {
+          name: 'JWT Decoder',
+          desc: 'Decode JSON Web Token payloads to verify signatures, claims, and headers.',
+          output: 'Decoded JSON fields',
+          link: '/tools/jwt-decoder',
+        },
+      ],
+    },
+    'calculators': {
+      title: 'Calculator Tool Comparison',
+      subtitle: 'Compare our high-precision online calculators.',
+      headers: ['Calculator', 'Ideal Use Case', 'Output Format', 'Action'],
+      rows: [
+        {
+          name: 'Age Calculator',
+          desc: 'Determine exact age in years, months, days, minutes, and seconds from a birth date.',
+          output: 'Detailed age breakdown',
+          link: '/tools/age-calculator',
+        },
+        {
+          name: 'GPA Calculator',
+          desc: 'Calculate semester or cumulative Grade Point Average based on grades and course credits.',
+          output: 'GPA Score (0.00-4.00)',
+          link: '/tools/gpa-calculator',
+        },
+        {
+          name: 'Salary Calculator',
+          desc: 'Convert hourly, weekly, monthly, or annual wages to net payout breakdowns.',
+          output: 'Net payout summary table',
+          link: '/tools/salary-calculator',
+        },
+      ],
+    },
+  };
+
+  const data = comparisonData[categoryId];
+  if (!data) return null;
+
+  return (
+    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900">{data.title}</h2>
+      <p className="mt-1 text-sm text-slate-600">{data.subtitle}</p>
+      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 shadow-2xs">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700 bg-white">
+          <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-800">
+            <tr>
+              {data.headers.map((header) => (
+                <th key={header} scope="col" className="px-6 py-4">{header}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 font-medium">
+            {data.rows.map((row) => (
+              <tr key={row.name}>
+                <td className="px-6 py-4 font-bold text-slate-900 whitespace-nowrap">{row.name}</td>
+                <td className="px-6 py-4 text-slate-600 min-w-[250px]">{row.desc}</td>
+                <td className="px-6 py-4 text-slate-500 whitespace-nowrap">{row.output}</td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <Link href={getAbsoluteUrl(row.link)} className="text-indigo-650 hover:text-indigo-850 hover:underline">
+                    Use Tool →
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

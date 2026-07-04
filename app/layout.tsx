@@ -22,7 +22,7 @@ import { tools } from '@/lib/catalog'
 import { isToolAccessible } from '@/lib/catalog/availability'
 import './globals.css'
 
-const sansFont = Inter({ variable: '--font-sans', subsets: ['latin'] })
+const sansFont = Inter({ variable: '--font-inter', subsets: ['latin'] })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''

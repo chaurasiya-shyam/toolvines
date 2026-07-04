@@ -16,6 +16,7 @@ import {
   CategoryToolGridSection,
   RelatedCategoriesSection,
   CategoryGuideSection,
+  CategoryComparisonSection,
 } from '@/components/category-page-sections';
 import { generateCategoryContent } from '@/lib/seo/category-content-generator';
 
@@ -126,6 +127,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         />
 
         <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} />
+
+        <CategoryComparisonSection categoryId={category.id} />
 
         <RelatedCategoriesSection categories={relatedCategories} />
 
