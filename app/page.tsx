@@ -458,7 +458,171 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-slate-200 bg-white px-4 py-14 sm:px-6 lg:px-8">
+      {/* How Browser-Local Processing Works */}
+      <section className="bg-slate-50 border-t border-slate-200 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 text-center">
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700 mb-2">
+              🔒 On-Device Privacy
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              How Browser-Local Processing Works
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-slate-600">
+              ToolVines is engineered to keep your files secure. Every transaction runs entirely inside your browser sandbox.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 mb-4">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">1. No Upload Pipelines</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  When you select a PDF or image, it is read into your browser&apos;s local memory. The file is never transmitted to our servers or hosted in external storage.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 mb-4">
+                  <Bolt className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">2. Client-Side Computation</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Calculations, file format conversions, and rendering are executed via client-side JavaScript and HTML5 canvas layers executing in your local thread.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 mb-4">
+                  <Zap className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">3. Direct Sandboxed Saving</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  The outputs are converted into local data buffers and downloaded directly to your machine. No file logs, records, or cached buffers exist on our backend.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PDF Tools Comparison Block */}
+      <section className="bg-white border-y border-slate-200 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 text-center">
+            <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-cyan-700 mb-2">
+              📊 Core Utilities
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              PDF Tool Comparison
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-slate-600">
+              Quickly compare features of our most-used browser-based PDF utilities.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700 bg-white">
+              <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-800">
+                <tr>
+                  <th scope="col" className="px-6 py-4">Tool</th>
+                  <th scope="col" className="px-6 py-4">Ideal Use Case</th>
+                  <th scope="col" className="px-6 py-4">Output Formats</th>
+                  <th scope="col" className="px-6 py-4">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-medium">
+                <tr>
+                  <td className="px-6 py-4 font-bold text-slate-900">PDF Merger</td>
+                  <td className="px-6 py-4 text-slate-600">Combining separate reports, invoices, or slides into a single document.</td>
+                  <td className="px-6 py-4 text-slate-500">PDF</td>
+                  <td className="px-6 py-4">
+                    <Link href={getAbsoluteUrl('/tools/pdf-merger')} className="text-indigo-600 hover:text-indigo-800 hover:underline">
+                      Merge PDF →
+                    </Link>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-4 font-bold text-slate-900">PDF Splitter</td>
+                  <td className="px-6 py-4 text-slate-600">Extracting specific page ranges or saving individual pages as standalone PDFs.</td>
+                  <td className="px-6 py-4 text-slate-500">PDF</td>
+                  <td className="px-6 py-4">
+                    <Link href={getAbsoluteUrl('/tools/pdf-splitter')} className="text-indigo-600 hover:text-indigo-800 hover:underline">
+                      Split PDF →
+                    </Link>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-4 font-bold text-slate-900">PDF Compressor</td>
+                  <td className="px-6 py-4 text-slate-600">Optimizing font and image rendering density to shrink PDF file sizes for email sharing.</td>
+                  <td className="px-6 py-4 text-slate-500">PDF</td>
+                  <td className="px-6 py-4">
+                    <Link href={getAbsoluteUrl('/tools/pdf-compressor')} className="text-indigo-600 hover:text-indigo-800 hover:underline">
+                      Compress PDF →
+                    </Link>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Short Homepage FAQ */}
+      <section className="px-4 py-16 sm:px-6 lg:px-8 bg-slate-50/50">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-10 text-center">
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-100 px-3 py-1 text-xs font-bold text-teal-700 mb-2">
+              💡 FAQs
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-3 text-slate-600">
+              Clear answers regarding privacy, usage rules, and platform access.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+              <h3 className="text-base font-bold text-slate-900">How does ToolVines guarantee file privacy?</h3>
+              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                We design our tools around client-side browser execution. When you compress an image or edit a PDF, all processing executes directly in your local browser sandbox. No file data is sent to our servers.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+              <h3 className="text-base font-bold text-slate-900">Will these tools add watermarks to my files?</h3>
+              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                No. ToolVines does not add branding, logos, or watermarks to your outputs. All exported files (PDFs, images, data files) are saved completely clean.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+              <h3 className="text-base font-bold text-slate-900">Do I need to pay or create an account?</h3>
+              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                No sign-up, registration, or credit card is required. All core utilities are immediately available to use for free without any usage limits.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+              <h3 className="text-base font-bold text-slate-900">Which file formats are supported?</h3>
+              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                ToolVines supports high-utility formats across category sets, including PDF, JPG, PNG, WEBP, JSON, CSV, and YOLO/LabelMe dataset formats.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-slate-200 bg-white px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl text-center">
           <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">Built for Consistent, Trustworthy Productivity</h2>
           <p className="mx-auto mt-4 max-w-4xl text-base leading-7 text-slate-600 sm:text-lg">

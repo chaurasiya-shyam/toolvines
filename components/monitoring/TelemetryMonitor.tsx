@@ -3,6 +3,20 @@
 import { useEffect } from 'react';
 import { reportApiError } from '@/lib/monitoring/telemetry';
 
+function isTrackingUrl(url: string): boolean {
+  const lower = url.toLowerCase();
+  return (
+    lower.includes('clarity') ||
+    lower.includes('google-analytics') ||
+    lower.includes('doubleclick') ||
+    lower.includes('analytics') ||
+    lower.includes('google.com/g/collect') ||
+    lower.includes('/g/collect') ||
+    lower.includes('googletagmanager') ||
+    lower.includes('googleadservices')
+  );
+}
+
 export function TelemetryMonitor() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -28,13 +42,7 @@ export function TelemetryMonitor() {
         const response = await originalFetch.apply(this, [input, init]);
 
         if (!response.ok) {
-          const isTrackingUrl = 
-            url.includes('clarity') || 
-            url.includes('google-analytics') || 
-            url.includes('doubleclick') || 
-            url.includes('analytics');
-
-          if (!isTrackingUrl) {
+          if (!isTrackingUrl(url)) {
             const pagePath = window.location.pathname;
             const toolId = pagePath.split('/').pop() || 'site-wide';
 
@@ -50,13 +58,7 @@ export function TelemetryMonitor() {
 
         return response;
       } catch (err: any) {
-        const isTrackingUrl = 
-          url.includes('clarity') || 
-          url.includes('google-analytics') || 
-          url.includes('doubleclick') || 
-          url.includes('analytics');
-
-        if (!isTrackingUrl) {
+        if (!isTrackingUrl(url)) {
           const pagePath = window.location.pathname;
           const toolId = pagePath.split('/').pop() || 'site-wide';
 

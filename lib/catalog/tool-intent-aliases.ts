@@ -127,6 +127,18 @@ const staticAliases: ToolIntentAlias[] = [
     query: { mode: 'labelme' },
   },
   {
+    slug: 'machine-learning-image-annotation-tool',
+    canonicalToolId: 'annotation-viewer',
+    title: 'Machine Learning Image Annotation Tool',
+    description: 'Free online image annotation tool for machine learning datasets. Annotate bounding boxes and export to YOLO, COCO, or LabelMe formats.',
+  },
+  {
+    slug: 'window-door-annotation-tool',
+    canonicalToolId: 'annotation-viewer',
+    title: 'Window & Door Annotation Tool for Computer Vision',
+    description: 'Annotate windows, doors, and architectural components on images for machine learning object detection datasets.',
+  },
+  {
     slug: 'merge-pdf-free-no-watermark',
     canonicalToolId: 'pdf-merger',
     title: 'Merge PDF Free Online No Watermark',

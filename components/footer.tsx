@@ -85,7 +85,16 @@ export function Footer() {
             </p>
 
             <p className="mt-3 max-w-md text-xs leading-6 text-slate-500 dark:text-slate-500">
-              Developed and maintained by the ToolVines Team.
+              Designed, developed, and maintained by{' '}
+              <a
+                href="https://neelstack.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
+              >
+                NeelStack Technologies
+              </a>
+              .
             </p>
 
             <div className="mt-5 flex gap-4 text-slate-400 dark:text-slate-500">
@@ -264,7 +273,16 @@ export function Footer() {
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-sm font-medium text-slate-900 dark:text-white">
-                © {isMounted ? new Date().getFullYear() : 2026} ToolVines. All rights reserved.
+                © {isMounted ? new Date().getFullYear() : 2026} ToolVines. A product of{' '}
+                <a
+                  href="https://neelstack.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
+                >
+                  NeelStack Technologies
+                </a>
+                . All rights reserved.
               </p>
 
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">

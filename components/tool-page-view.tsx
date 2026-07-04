@@ -20,6 +20,7 @@ import {
 } from '@/components/tool-page-sections';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { generateToolContent } from '@/lib/seo/content-generator';
+import { CategoryComparisonSection } from '@/components/category-page-sections';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
@@ -294,6 +295,7 @@ export function ToolPageView({
               <ToolUseCasesSection useCases={generatedContent.useCases} />
               <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
               <ToolFaqSection faqs={generatedContent.faqs} />
+              <CategoryComparisonSection categoryId={tool.categoryId} />
               {[
                 { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
                 { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
@@ -327,6 +329,7 @@ export function ToolPageView({
             <ToolUseCasesSection useCases={generatedContent.useCases} />
             <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
             <ToolFaqSection faqs={generatedContent.faqs} />
+            <CategoryComparisonSection categoryId={tool.categoryId} />
             {[
               { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
               { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
