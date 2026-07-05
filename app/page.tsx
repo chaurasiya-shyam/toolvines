@@ -116,16 +116,16 @@ export default function Home() {
               <p className="text-xs font-semibold text-slate-500 mb-2.5">Trending Searches:</p>
               <div className="flex flex-wrap gap-2">
                 {[
-                  { name: 'Age Calculator', link: '/tools/calculators/age-calculator' },
-                  { name: 'PDF Merger', link: '/tools/pdf/pdf-merger' },
-                  { name: 'Image Compressor', link: '/tools/image/image-compressor' },
-                  { name: 'Case Converter', link: '/tools/document/case-converter' },
-                  { name: 'Base64 Decoder', link: '/tools/developer/base64-decoder' },
-                  { name: 'JSON Formatter', link: '/tools/developer/json-formatter' },
+                  { name: 'Age Calculator', id: 'age-calculator' },
+                  { name: 'PDF Merger', id: 'pdf-merger' },
+                  { name: 'Image Compressor', id: 'image-compressor' },
+                  { name: 'Case Converter', id: 'case-converter' },
+                  { name: 'Base64 Decoder', id: 'base64-decoder' },
+                  { name: 'JSON Formatter', id: 'json-formatter' },
                 ].map((tag) => (
                   <Link
                     key={tag.name}
-                    href={getAbsoluteUrl(tag.link)}
+                    href={getToolLink(tag.id)}
                     className="inline-flex items-center rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:text-indigo-700 transition"
                   >
                     🔍 {tag.name}

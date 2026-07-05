@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Search, CornerDownLeft, Sparkles, Clock, Compass, ArrowRight, CornerRightDown } from 'lucide-react';
 import { tools, categories } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
-import { getToolLink, getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
+import { getToolLink, getCategoryLink, getAbsoluteUrl, getSiteUrl } from '@/lib/site-url';
 
 interface SearchResultItem {
   id: string;
@@ -37,7 +37,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
     <span>
       {parts.map((part, i) =>
         regex.test(part) ? (
-          <strong key={i} className="text-indigo-650 font-extrabold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
+          <strong key={i} className="text-indigo-650 dark:text-indigo-400 font-extrabold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
             {part}
           </strong>
         ) : (
@@ -224,17 +224,36 @@ export function HomepageSearch() {
     } catch (e) {}
   }, []);
 
+  const safeNavigate = useCallback((url: string) => {
+    if (typeof window !== 'undefined') {
+      try {
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+          const targetUrl = new URL(url);
+          if (targetUrl.host === window.location.host) {
+            router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
+          } else {
+            window.location.href = url;
+          }
+          return;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    router.push(url);
+  }, [router]);
+
   // Handle select/navigate
   const handleSelectResult = useCallback((item: SearchResultItem | typeof tools[number] | typeof categories[number], type: 'tool' | 'category') => {
     if (type === 'tool') {
       trackVisit(item.id);
-      router.push(getToolLink(item.id));
+      safeNavigate(getToolLink(item.id));
     } else {
-      router.push(getCategoryLink(item.id));
+      safeNavigate(getCategoryLink(item.id));
     }
     setIsOpen(false);
     setQuery('');
-  }, [router, trackVisit]);
+  }, [safeNavigate, trackVisit]);
 
   // Click outside listener
   useEffect(() => {
@@ -295,7 +314,7 @@ export function HomepageSearch() {
             : 'border-slate-200 hover:border-slate-300'
         }`}
       >
-        <Search className={`absolute left-4.5 h-5.5 w-5.5 transition-colors ${isOpen ? 'text-indigo-650' : 'text-slate-400'}`} />
+        <Search className={`absolute left-4.5 h-5.5 w-5.5 transition-colors ${isOpen ? 'text-indigo-650 dark:text-indigo-400' : 'text-slate-400'}`} />
         
         <input
           ref={inputRef}
@@ -388,7 +407,7 @@ export function HomepageSearch() {
                 <Link
                   href={`/tools?query=${encodeURIComponent(query)}`}
                   onClick={() => setIsOpen(false)}
-                  className="inline-flex items-center gap-1 text-[11px] font-black text-indigo-650 hover:text-indigo-850 hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-black text-indigo-650 dark:text-indigo-400 hover:text-indigo-850 dark:hover:text-indigo-300 hover:underline"
                 >
                   View all matching tools <ArrowRight className="h-3 w-3" />
                 </Link>

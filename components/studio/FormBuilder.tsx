@@ -147,7 +147,7 @@ export default function FormBuilder({
                   <button
                     type="button"
                     onClick={() => onAddField(section.id)}
-                    className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 hover:text-indigo-650 transition cursor-pointer"
+                    className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 hover:text-indigo-650 dark:hover:text-indigo-400 transition cursor-pointer"
                     title="Add Custom Field"
                     aria-label="Add Custom Field"
                   >
