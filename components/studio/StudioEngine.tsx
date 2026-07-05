@@ -1940,7 +1940,7 @@ Text: "${currentValue}"`;
       </div>
 
       {/* Floating Action Button (FAB) for mobile preview */}
-      <div className="fixed bottom-6 right-6 z-40 lg:hidden flex flex-col gap-2">
+      <div className="fixed bottom-6 left-6 z-40 lg:hidden flex flex-col gap-2">
         <button
           onClick={() => setShowMobilePreviewModal(true)}
           className="flex items-center gap-2 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg shadow-indigo-650/40 text-xs font-black uppercase tracking-wider transition hover:scale-105 active:scale-95 border border-indigo-500 cursor-pointer animate-bounce"
@@ -2017,8 +2017,8 @@ Text: "${currentValue}"`;
                 toolId={toolId}
                 elements={elements}
                 formData={formData}
-                selectedIds={selectedIds}
-                onSelect={setSelectedIds}
+                selectedIds={[]}
+                onSelect={() => {}}
                 lang={lang}
                 width={selectedTemplate.width}
                 height={selectedTemplate.height}
@@ -2036,6 +2036,7 @@ Text: "${currentValue}"`;
                 onUpdateElementStyles={updateElementStyles}
                 resetTrigger={resetTrigger}
                 onStageReady={setStageInstance}
+                readOnly={true}
               />
             </div>
           </div>

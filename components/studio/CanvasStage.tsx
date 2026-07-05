@@ -28,6 +28,7 @@ interface CanvasStageProps {
   ) => void;
   resetTrigger?: number;
   onStageReady?: (stage: any) => void;
+  readOnly?: boolean;
 }
 
 // Helper to resolve localized text strings (splits by ' / ')
@@ -58,7 +59,8 @@ export default function CanvasStage({
   onPanChange,
   onUpdateElementStyles,
   resetTrigger = 0,
-  onStageReady
+  onStageReady,
+  readOnly = false
 }: CanvasStageProps) {
   const stageRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -290,6 +292,7 @@ export default function CanvasStage({
 
   // Handle stage selection / click
   const handleStageClick = (e: any) => {
+    if (readOnly) return;
     // If click on background or empty area, clear selection
     if (e.target === stageRef.current || e.target.name() === 'Background') {
       onSelect([]);
@@ -299,36 +302,29 @@ export default function CanvasStage({
     // Check if clicked element is part of selection
     const id = e.target.id().replace('node-', '');
     if (id) {
-      // Toggle selection with Shift key
-      if (e.evt.shiftKey) {
-        if (selectedIds.includes(id)) {
-          onSelect(selectedIds.filter(selectedId => selectedId !== id));
+      const el = elements.find(item => item.id === id);
+      // Only allow selection of candidate photo (type === 'image')
+      if (el && el.type === 'image') {
+        // Toggle selection with Shift key
+        if (e.evt.shiftKey) {
+          if (selectedIds.includes(id)) {
+            onSelect(selectedIds.filter(selectedId => selectedId !== id));
+          } else {
+            onSelect([...selectedIds, id]);
+          }
         } else {
-          onSelect([...selectedIds, id]);
+          onSelect([id]);
         }
       } else {
-        onSelect([id]);
+        // Clicking non-image elements clears selection
+        onSelect([]);
       }
     }
   };
 
   const handleStageDblClick = (e: any) => {
-    if (e.target === stageRef.current || e.target.name() === 'Background') return;
-
-    const id = e.target.id().replace('node-', '');
-    if (!id) return;
-
-    const el = elements.find(item => item.id === id);
-    if (el && el.type === 'text') {
-      if (!el.bindKey || el.id.startsWith('custom-')) {
-        const currentVal = el.styles.text || '';
-        setEditTextState({
-          isOpen: true,
-          elementId: id,
-          currentValue: currentVal
-        });
-      }
-    }
+    // Disable double click inline text editing to prevent layout breaking
+    return;
   };
 
   // Zooming via mouse wheel
@@ -594,7 +590,7 @@ export default function CanvasStage({
                       rotation={el.styles.rotation}
                       opacity={el.styles.opacity}
                       image={loadedImage}
-                      draggable={!el.locked}
+                      draggable={false}
                       onDragStart={(e: any) => handleDragStart(e, el.id)}
                       onDragMove={(e: any) => handleDragMove(e, el.id)}
                       onDragEnd={(e: any) => handleDragEnd(e, el.id)}
@@ -620,7 +616,7 @@ export default function CanvasStage({
                   fontFamily={el.styles.fontFamily || 'Arial'}
                   fontStyle={el.styles.fontWeight === 'bold' ? 'bold' : 'normal'}
                   align={el.styles.align || 'left'}
-                  draggable={!el.locked}
+                  draggable={false}
                   onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
@@ -666,7 +662,7 @@ export default function CanvasStage({
                   rotation={el.styles.rotation}
                   opacity={el.styles.opacity}
                   image={loadedImage}
-                  draggable={!el.locked}
+                  draggable={readOnly ? false : !el.locked}
                   onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
@@ -690,7 +686,7 @@ export default function CanvasStage({
                     fill={el.styles.fill}
                     stroke={el.styles.stroke}
                     strokeWidth={el.styles.strokeWidth}
-                    draggable={!el.locked}
+                    draggable={false}
                     name={el.name}
                     onDragStart={(e: any) => handleDragStart(e, el.id)}
                     onDragMove={(e: any) => handleDragMove(e, el.id)}
@@ -713,7 +709,7 @@ export default function CanvasStage({
                   fill={el.styles.fill}
                   stroke={el.styles.stroke}
                   strokeWidth={el.styles.strokeWidth}
-                  draggable={!el.locked}
+                  draggable={false}
                   name={el.name}
                   onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
@@ -790,18 +786,20 @@ export default function CanvasStage({
           })}
 
           {/* Interactive Element Transformer */}
-          <Transformer
-            ref={transformerRef}
-            boundBoxFunc={(oldBox: any, newBox: any) => {
-              // limit minimum sizes
-              if (newBox.width < 10 || newBox.height < 10) {
-                return oldBox;
-              }
-              return newBox;
-            }}
-            keepRatio={true}
-            enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']}
-          />
+          {!readOnly && (
+            <Transformer
+              ref={transformerRef}
+              boundBoxFunc={(oldBox: any, newBox: any) => {
+                // limit minimum sizes
+                if (newBox.width < 10 || newBox.height < 10) {
+                  return oldBox;
+                }
+                return newBox;
+              }}
+              keepRatio={true}
+              enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']}
+            />
+          )}
         </Layer>
       </Stage>
 

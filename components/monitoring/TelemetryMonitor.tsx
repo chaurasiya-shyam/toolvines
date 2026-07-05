@@ -26,8 +26,10 @@ export function TelemetryMonitor() {
     window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
       const url = typeof input === 'string' ? input : (input instanceof URL ? input.toString() : input.url);
 
-      // Exclude self-reporting loop triggers and direct discord webhooks if any
+      // Exclude Next.js internal RSC and prefetch/asset requests, self-reporting loops, etc.
       if (
+        url.includes('_rsc=') ||
+        url.includes('/_next/') ||
         url.includes('/api/telemetry/error') || 
         url.includes('/api/feedback') || 
         url.includes('discord.com/api/webhooks') ||

@@ -67,28 +67,28 @@ const BIODATA_FORM_SCHEMA = [
 ] as any[];
 
 const BIODATA_DEFAULT_DATA = {
-  'personal.name': 'Rajesh Kumar Sharma',
-  'personal.dob': '1995-10-15',
-  'personal.tob': '08:45 AM',
-  'personal.pob': 'Jaipur, Rajasthan',
-  'personal.height': '5\'11" (180 cm)',
-  'personal.complexion': 'Fair / गोरा रंग',
-  'personal.rashi': 'Mithun (Gemini)',
-  'personal.gothra': 'Bhargava',
+  'personal.name': '',
+  'personal.dob': '',
+  'personal.tob': '',
+  'personal.pob': '',
+  'personal.height': '',
+  'personal.complexion': '',
+  'personal.rashi': '',
+  'personal.gothra': '',
   'religious.header': '|| श्री गणेशाय नमः ||',
-  'personal.education': 'B.Tech in Computer Science from IIT Delhi',
-  'personal.occupation': 'Senior Software Engineer at Amazon',
-  'personal.income': '₹24 Lakhs per annum',
-  'personal.fatherName': 'Mr. Devendra Sharma',
-  'personal.fatherOccupation': 'Retired Government Bank Manager',
-  'personal.motherName': 'Mrs. Sunita Sharma',
-  'personal.brothers': '1 Younger Brother (Completing MBA)',
-  'personal.sisters': 'None',
-  'personal.familyType': 'Nuclear Family (Moderate Values)',
-  'personal.nativePlace': 'Ajmer, Rajasthan',
-  'personal.phone': '+91 98765 43210',
-  'personal.email': 'rajesh.sharma@example.com',
-  'personal.address': 'H-402, Shanti Vihar, Malviya Nagar, Jaipur, Rajasthan',
+  'personal.education': '',
+  'personal.occupation': '',
+  'personal.income': '',
+  'personal.fatherName': '',
+  'personal.fatherOccupation': '',
+  'personal.motherName': '',
+  'personal.brothers': '',
+  'personal.sisters': '',
+  'personal.familyType': '',
+  'personal.nativePlace': '',
+  'personal.phone': '',
+  'personal.email': '',
+  'personal.address': '',
   'photoUrl': ''
 };
 
@@ -136,16 +136,16 @@ const RESUME_FORM_SCHEMA = [
 ] as any[];
 
 const RESUME_DEFAULT_DATA = {
-  'personal.name': 'JOHN DOE',
-  'personal.title': 'Senior Software Architect',
-  'personal.contactLine': 'john.doe@email.com  |  +1 (555) 123-4567  |  San Francisco, CA  |  github.com/johndoe',
-  'resume.summary.text': 'Highly motivated and experienced Software Engineer with 8+ years of expertise in full-stack web applications design, development, and cloud solutions architectures. Proven track record of leading development teams to deliver secure, resilient, and performant digital products.',
-  'resume.experience.details': 'Lead Software Architect | Global Tech Solutions Inc. | 2021 - Present\n• Directed the architectural design of a core microservices infrastructure handling 20M+ requests daily, improving response times by 35%.\n• Mentored 8 junior developers and introduced automated testing frameworks, cutting build pipeline failures by 50%.\n\nSoftware Engineer | Innovate Corp | 2018 - 2021\n• Architected and shipped a client-side offline visual engine, boosting engagement metrics by 25% across key user segments.\n• Optimized database query paths and indexes, cutting server latency costs by 15%.',
-  'resume.projects.details': 'ToolVines Studio - Unified Drawing Workspace (2026)\nDesigned and deployed a state-of-the-art interactive editor mapping Konva elements and drag transforms, rendering layouts watermark-free.\n\nATS Intelligence Checker (2025)\nBuilt an AI-assisted keyword extraction and match scoring system analyzing cover letters and resume formats against target descriptions.',
-  'resume.sidebar_contact': '✉ john.doe@email.com\n☎ +1 (555) 123-4567\n📍 San Francisco, CA\n🔗 linkedin.com/in/johndoe\n🖥 github.com/johndoe',
-  'resume.sidebar_skills': '• JavaScript / TypeScript\n• React / Next.js\n• Node.js / Express\n• Konva Canvas Editor\n• Amazon Web Services\n• Docker & Kubernetes\n• CI/CD Pipelines\n• Git Version Control\n• Python & Data Science\n• Go Backend Dev',
-  'resume.sidebar_education': 'Stanford University\nMS in Computer Science\n(2016 - 2018)\n\nUC Berkeley\nBS in Engineering\n(2012 - 2016)',
-  'resume.sidebar_languages': '• English (Fluent)\n• Hindi (Bilingual)\n• Spanish (Conversational)'
+  'personal.name': '',
+  'personal.title': '',
+  'personal.contactLine': '',
+  'resume.summary.text': '',
+  'resume.experience.details': '',
+  'resume.projects.details': '',
+  'resume.sidebar_contact': '',
+  'resume.sidebar_skills': '',
+  'resume.sidebar_education': '',
+  'resume.sidebar_languages': ''
 };
 
 export const studioRegistry: Record<string, ToolStudioConfig> = {
