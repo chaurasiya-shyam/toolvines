@@ -194,7 +194,7 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${sansFont.variable} bg-background`}>
+    <html lang="en" className={`${sansFont.variable} bg-background`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

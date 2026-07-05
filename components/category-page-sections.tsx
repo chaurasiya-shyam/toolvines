@@ -16,16 +16,16 @@ export function CategoryBackLink() {
 
 export function CategoryHeroSection({ category, toolCount, intro }: { category: Category; toolCount: number; intro?: string | null }) {
   return (
-    <div className="mb-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="mb-10 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
       <div className="mb-5 flex items-center gap-4">
         <div className="text-6xl">{category.icon}</div>
         <div>
-          <h1 className="text-4xl font-bold text-slate-900">{category.name}</h1>
-          <p className="mt-2 text-lg text-slate-600">{toolCount} tools available</p>
+          <h1 className="text-4xl font-bold text-slate-900 dark:text-white">{category.name}</h1>
+          <p className="mt-2 text-lg text-slate-600 dark:text-slate-400">{toolCount} tools available</p>
         </div>
       </div>
-      <p className="max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">{category.description}</p>
-      {intro ? <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">{intro}</p> : null}
+      <p className="max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base">{category.description}</p>
+      {intro ? <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base">{intro}</p> : null}
     </div>
   );
 }
@@ -36,8 +36,8 @@ export function CategoryFeaturedToolsSection({ tools }: { tools: Tool[] }) {
   }
 
   return (
-    <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">Featured Tools</h2>
+    <section className="mb-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Featured Tools</h2>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {tools.map((tool) => (
           <ToolCard key={`featured-${tool.id}`} {...tool} />
@@ -50,8 +50,8 @@ export function CategoryFeaturedToolsSection({ tools }: { tools: Tool[] }) {
 export function CategoryToolGridSection({ tools, hasFeaturedTools }: { tools: Tool[]; hasFeaturedTools: boolean }) {
   if (tools.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
-        <p className="text-lg text-slate-600">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-14 text-center">
+        <p className="text-lg text-slate-600 dark:text-slate-400">
           {hasFeaturedTools ? 'All tools in this category are already listed above.' : 'No tools available in this category yet'}
         </p>
       </div>
@@ -87,18 +87,18 @@ export function CategoryQuickRoutesSection({
   }
 
   return (
-    <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
-      {subtitle ? <p className="mt-1 text-sm text-slate-600">{subtitle}</p> : null}
+    <section className="mb-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{title}</h2>
+      {subtitle ? <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 transition-colors hover:border-indigo-200 dark:hover:border-indigo-850 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
           >
-            <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-            <p className="mt-1 text-xs leading-5 text-slate-600">{item.description}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">{item.title}</p>
+            <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-450">{item.description}</p>
           </Link>
         ))}
       </div>
@@ -112,17 +112,17 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
   }
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">Related Categories</h2>
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Related Categories</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((item) => (
           <Link
             key={item.id}
             href={getCategoryLink(item.id)}
-            className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 transition-colors hover:border-indigo-200 dark:hover:border-indigo-850 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
           >
-            <p className="text-lg font-semibold text-slate-900">{item.name}</p>
-            <p className="mt-1 text-sm text-slate-600">{item.description}</p>
+            <p className="text-lg font-semibold text-slate-900 dark:text-white">{item.name}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{item.description}</p>
           </Link>
         ))}
       </div>
@@ -136,15 +136,15 @@ export function CategoryFaqSection({ items }: { items: CategoryFaqItem[] }) {
   }
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">Category FAQ</h2>
-      <div className="mt-4 divide-y divide-slate-200">
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Category FAQ</h2>
+      <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
         {items.map((item) => (
           <details key={item.question} className="group py-4">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 group-open:text-indigo-700">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 dark:text-slate-200 group-open:text-indigo-700 dark:group-open:text-indigo-400">
               {item.question}
             </summary>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{item.answer}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{item.answer}</p>
           </details>
         ))}
       </div>
@@ -156,19 +156,19 @@ export function CategoryGuideSection({ content }: { content: string }) {
   if (!content) return null;
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-      <div className="prose prose-slate max-w-none">
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+      <div className="prose prose-slate dark:prose-invert max-w-none">
         {content.split('\n\n').map((paragraph, index) => {
           if (paragraph.startsWith('### ')) {
-            return <h4 key={index} className="text-lg font-bold text-slate-900 mt-5 mb-2">{paragraph.replace('### ', '')}</h4>;
+            return <h4 key={index} className="text-lg font-bold text-slate-900 dark:text-white mt-5 mb-2">{paragraph.replace('### ', '')}</h4>;
           }
           if (paragraph.startsWith('## ')) {
-            return <h3 key={index} className="text-xl font-bold text-slate-900 mt-6 mb-3 border-b border-slate-200 pb-2">{paragraph.replace('## ', '')}</h3>;
+            return <h3 key={index} className="text-xl font-bold text-slate-900 dark:text-white mt-6 mb-3 border-b border-slate-200 dark:border-slate-800 pb-2">{paragraph.replace('## ', '')}</h3>;
           }
           if (paragraph.startsWith('# ')) {
-            return <h2 key={index} className="text-2xl font-extrabold text-slate-900 mb-6">{paragraph.replace('# ', '')}</h2>;
+            return <h2 key={index} className="text-2xl font-extrabold text-slate-900 dark:text-white mb-6">{paragraph.replace('# ', '')}</h2>;
           }
-          return <p key={index} className="text-sm sm:text-base leading-7 text-slate-600 mb-4 whitespace-pre-line">{paragraph}</p>;
+          return <p key={index} className="text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-400 mb-4 whitespace-pre-line">{paragraph}</p>;
         })}
       </div>
     </section>
@@ -291,26 +291,26 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
   if (!data) return null;
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900">{data.title}</h2>
-      <p className="mt-1 text-sm text-slate-600">{data.subtitle}</p>
-      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 shadow-2xs">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700 bg-white">
-          <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-800">
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{data.title}</h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{data.subtitle}</p>
+      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+        <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900">
+          <thead className="bg-slate-50 dark:bg-slate-950 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
             <tr>
               {data.headers.map((header) => (
                 <th key={header} scope="col" className="px-6 py-4">{header}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 font-medium">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
             {data.rows.map((row) => (
               <tr key={row.name}>
-                <td className="px-6 py-4 font-bold text-slate-900 whitespace-nowrap">{row.name}</td>
-                <td className="px-6 py-4 text-slate-600 min-w-[250px]">{row.desc}</td>
-                <td className="px-6 py-4 text-slate-500 whitespace-nowrap">{row.output}</td>
+                <td className="px-6 py-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">{row.name}</td>
+                <td className="px-6 py-4 text-slate-600 dark:text-slate-400 min-w-[250px]">{row.desc}</td>
+                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">{row.output}</td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <Link href={getAbsoluteUrl(row.link)} className="text-indigo-650 hover:text-indigo-850 hover:underline">
+                  <Link href={getAbsoluteUrl(row.link)} className="text-indigo-650 dark:text-indigo-400 hover:text-indigo-850 dark:hover:text-indigo-300 hover:underline">
                     Use Tool →
                   </Link>
                 </td>
