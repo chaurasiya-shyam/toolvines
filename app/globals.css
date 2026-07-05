@@ -362,11 +362,21 @@
     color: rgb(15 23 42);
     caret-color: rgb(79 70 229);
   }
+  .dark input,
+  .dark textarea,
+  .dark select {
+    color: rgb(241 245 249);
+    caret-color: rgb(129 140 248);
+  }
 
   input::placeholder,
   textarea::placeholder {
     color: rgb(100 116 139);
     opacity: 1;
+  }
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: rgb(148 163 184);
   }
 
   input:disabled,
@@ -375,6 +385,12 @@
     color: rgb(71 85 105);
     background-color: rgb(241 245 249);
     opacity: 1;
+  }
+  .dark input:disabled,
+  .dark textarea:disabled,
+  .dark select:disabled {
+    color: rgb(148 163 184);
+    background-color: rgb(30 41 59);
   }
 
   input:focus-visible,
@@ -459,23 +475,23 @@
   }
 
   .tv-card {
-    @apply rounded-2xl border border-slate-200 bg-white p-4 sm:p-5;
+    @apply rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 sm:p-5;
   }
 
   .tv-label {
-    @apply mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-600;
+    @apply mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400;
   }
 
   .tv-input {
-    @apply h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm transition;
-    @apply placeholder:text-slate-500 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 focus:outline-none;
-    @apply disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-600;
+    @apply h-11 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm text-slate-900 dark:text-slate-100 shadow-sm transition;
+    @apply placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 focus:outline-none;
+    @apply disabled:cursor-not-allowed disabled:border-slate-200 dark:disabled:border-slate-800 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-600 dark:disabled:text-slate-400;
   }
 
   .tv-textarea {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 shadow-sm transition;
-    @apply placeholder:text-slate-500 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 focus:outline-none;
-    @apply disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-600;
+    @apply w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm leading-6 text-slate-900 dark:text-slate-100 shadow-sm transition;
+    @apply placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 focus:outline-none;
+    @apply disabled:cursor-not-allowed disabled:border-slate-200 dark:disabled:border-slate-800 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-600 dark:disabled:text-slate-400;
   }
 
   .tv-scroll-x {

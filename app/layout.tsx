@@ -196,6 +196,29 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sansFont.variable} bg-background`}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                function tv_applyTheme() {
+                  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (isDark) {
+                    document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                  }
+                }
+                tv_applyTheme();
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                if (mq.addEventListener) {
+                  mq.addEventListener('change', tv_applyTheme);
+                } else {
+                  mq.onchange = tv_applyTheme;
+                }
+              } catch (_) {}
+            `,
+          }}
+        />
         <link rel="preconnect" href="https://k.clarity.ms" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
       </head>
