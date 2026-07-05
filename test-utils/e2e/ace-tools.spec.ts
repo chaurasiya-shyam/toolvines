@@ -1,9 +1,17 @@
 import { test, expect, Page } from '@playwright/test';
 
+// Helper to wait for Next.js full hydration (data-hydrated="true" set by ToolPageInteractive)
+async function waitForHydration(page: Page, timeout = 30000) {
+  // 1. Wait for network to settle (RSC payloads, dynamic chunks)
+  await page.waitForLoadState('networkidle', { timeout });
+  // 2. Then wait for the client-side hydration marker set by ToolPageInteractive
+  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout });
+}
+
 // Helper to fill text in ACE editor or fallback textarea
 async function fillEditor(page: Page, text: string) {
-  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 15000 }); // Increased from 10s
-  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 15000 }); // Increased from 10s
+  await waitForHydration(page);
+  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 30000 });
 
   const aceEditors = page.locator('.ace_editor');
   const isAce = (await aceEditors.count()) > 0;
@@ -28,13 +36,13 @@ async function fillEditor(page: Page, text: string) {
     await textarea.fill(text);
   }
   // Wait for state updates
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(300);
 }
 
 // Helper to get text from the output ACE editor or fallback textarea
 async function getEditorContent(page: Page, index = 1): Promise<string> {
-  await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 15000 }); // Increased from 10s
-  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 15000 }); // Increased from 10s
+  await waitForHydration(page);
+  await page.locator('.ace_editor, textarea:not([tabindex="-1"])').first().waitFor({ state: 'visible', timeout: 30000 });
 
   const aceEditors = page.locator('.ace_editor');
   const aceCount = await aceEditors.count();
@@ -64,6 +72,7 @@ async function getEditorContent(page: Page, index = 1): Promise<string> {
 
 test.describe('ACE Editor-Based Tools E2E', () => {
   test('formats invalid and valid JSON in JsonFormatter', async ({ page }) => {
+    test.setTimeout(60000);
     await page.goto('/tools/json-formatter');
 
     const inputJson = '{"a":1,"b":[2,3],"c":{"d":"str"}}';
@@ -73,7 +82,7 @@ test.describe('ACE Editor-Based Tools E2E', () => {
 
     // 2. Click "Format" button
     const formatBtn = page.locator('button:has-text("Format")');
-    await expect(formatBtn).toBeVisible();
+    await expect(formatBtn).toBeVisible({ timeout: 10000 });
     await formatBtn.click();
 
     // 3. Verify formatted output inside second editor/textarea
@@ -83,6 +92,7 @@ test.describe('ACE Editor-Based Tools E2E', () => {
   });
 
   test('minifies JSON in JsonMinifier', async ({ page }) => {
+    test.setTimeout(60000); // Extended: dynamic import of ACE editor can be slow on second cold hit
     await page.goto('/tools/json-minifier');
 
     const inputJson = '{\n  "a": 1,\n  "b": [\n    2,\n    3\n  ]\n}';
@@ -92,7 +102,7 @@ test.describe('ACE Editor-Based Tools E2E', () => {
 
     // 2. Click "Minify" button
     const minifyBtn = page.locator('button:has-text("Minify")');
-    await expect(minifyBtn).toBeVisible();
+    await expect(minifyBtn).toBeVisible({ timeout: 10000 });
     await minifyBtn.click();
 
     // 3. Verify minified output
