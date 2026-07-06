@@ -1,10 +1,31 @@
 import path from 'path';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+let satelliteWasmPath = false;
+let satelliteBaseReleasePath = false;
+let satellitePthreadsReleasePath = false;
+try {
+  satelliteWasmPath = require.resolve('satellite.js/dist/wasm/index.js');
+} catch (e) {
+  // Ignore
+}
+try {
+  satelliteBaseReleasePath = require.resolve('satellite.js/wasm-build/base-release/index.js');
+} catch (e) {
+  // Ignore
+}
+try {
+  satellitePthreadsReleasePath = require.resolve('satellite.js/wasm-build/pthreads-release/index.js');
+} catch (e) {
+  // Ignore
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   devIndicators: false,
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, webpack }) => {
     // Disable node-canvas module resolution globally since Konva only needs it in native Node contexts
     config.resolve.fallback = {
       ...config.resolve.fallback,
@@ -26,8 +47,17 @@ const nextConfig = {
         'node:child_process': false,
         'node:process': false,
         'satellite.js/dist/wasm/index.js': false,
-        [path.resolve(process.cwd(), 'node_modules/satellite.js/dist/wasm/index.js')]: false,
+        'satellite.js/wasm-build/base-release/index.js': false,
+        'satellite.js/wasm-build/pthreads-release/index.js': false,
+        ...(satelliteWasmPath ? { [satelliteWasmPath]: false } : {}),
+        ...(satelliteBaseReleasePath ? { [satelliteBaseReleasePath]: false } : {}),
+        ...(satellitePthreadsReleasePath ? { [satellitePthreadsReleasePath]: false } : {}),
       };
+      config.plugins.push(
+        new webpack.IgnorePlugin({
+          resourceRegExp: /^node:/,
+        })
+      );
     }
     return config;
   },
@@ -38,6 +68,8 @@ const nextConfig = {
       'node:child_process': './lib/empty-mock.js',
       'node:process': './lib/empty-mock.js',
       'satellite.js/dist/wasm/index.js': './lib/empty-mock.js',
+      'satellite.js/wasm-build/base-release/index.js': './lib/empty-mock.js',
+      'satellite.js/wasm-build/pthreads-release/index.js': './lib/empty-mock.js',
     },
   },
   experimental: {
