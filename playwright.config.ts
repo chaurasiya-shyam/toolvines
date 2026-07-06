@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 const useProductionServer = fs.existsSync(path.join(__dirname, '.next', 'BUILD_ID')) && !!process.env.CI;
-const webServerCommand = useProductionServer ? 'npm run start -- -p 3008' : 'npm run dev -- -p 3008';
+const webServerCommand = useProductionServer ? 'pnpm start -p 3008' : 'pnpm dev -p 3008';
 
 console.log(`[Playwright Config] Using webServer command: "${webServerCommand}" (production build ${useProductionServer ? 'found' : 'not found, falling back to dev server'})`);
 

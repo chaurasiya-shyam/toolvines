@@ -7,10 +7,10 @@ const BIODATA_FORM_SCHEMA = [
     id: 'personal',
     title: 'Personal Profile / व्यक्तिगत विवरण',
     fields: [
-      { id: 'name', label: 'Full Name / पूरा नाम', type: 'text', bindKey: 'personal.name', placeholder: 'Rajesh Kumar Sharma' },
+      { id: 'name', label: 'Full Name / पूरा नाम', type: 'text', bindKey: 'personal.name', placeholder: 'e.g. Rajesh Kumar Sharma' },
       { id: 'dob', label: 'Date of Birth / जन्म तिथि', type: 'date', bindKey: 'personal.dob' },
       { id: 'tob', label: 'Time of Birth / जन्म समय', type: 'text', bindKey: 'personal.tob', placeholder: 'e.g. 08:45 AM' },
-      { id: 'pob', label: 'Place of Birth / जन्म स्थान', type: 'text', bindKey: 'personal.pob', placeholder: 'Jaipur, Rajasthan' },
+      { id: 'pob', label: 'Place of Birth / जन्म स्थान', type: 'text', bindKey: 'personal.pob', placeholder: 'e.g. Jaipur, Rajasthan' },
       { id: 'height', label: 'Height / लंबाई', type: 'text', bindKey: 'personal.height', placeholder: "e.g. 5'11\" (180 cm)" },
       { id: 'complexion', label: 'Complexion / रंग', type: 'text', bindKey: 'personal.complexion', placeholder: 'e.g. Fair / गेहूंआ' },
       { id: 'rashi', label: 'Rashi / राशि', type: 'text', bindKey: 'personal.rashi', placeholder: 'e.g. Mithun (Gemini)' },
@@ -37,31 +37,31 @@ const BIODATA_FORM_SCHEMA = [
     id: 'education',
     title: 'Education & Career / शिक्षा एवं व्यवसाय',
     fields: [
-      { id: 'education', label: 'Education / शिक्षा', type: 'text', bindKey: 'personal.education', placeholder: 'B.Tech in Computer Science from IIT Delhi' },
-      { id: 'occupation', label: 'Occupation / व्यवसाय', type: 'text', bindKey: 'personal.occupation', placeholder: 'Senior Software Engineer at Amazon' },
-      { id: 'income', label: 'Annual Income / वार्षिक आय', type: 'text', bindKey: 'personal.income', placeholder: '₹24 Lakhs per annum' }
+      { id: 'education', label: 'Education / शिक्षा', type: 'text', bindKey: 'personal.education', placeholder: 'e.g. B.Tech in Computer Science from IIT Delhi' },
+      { id: 'occupation', label: 'Occupation / व्यवसाय', type: 'text', bindKey: 'personal.occupation', placeholder: 'e.g. Senior Software Engineer at Amazon' },
+      { id: 'income', label: 'Annual Income / वार्षिक आय', type: 'text', bindKey: 'personal.income', placeholder: 'e.g. ₹24 Lakhs per annum' }
     ]
   },
   {
     id: 'family',
     title: 'Family Details / पारिवारिक विवरण',
     fields: [
-      { id: 'fatherName', label: "Father's Name / पिता का नाम", type: 'text', bindKey: 'personal.fatherName', placeholder: 'Mr. Devendra Sharma' },
-      { id: 'fatherOccupation', label: "Father's Occ / पिता का व्यवसाय", type: 'text', bindKey: 'personal.fatherOccupation', placeholder: 'Retired Government Bank Manager' },
-      { id: 'motherName', label: "Mother's Name / माता का नाम", type: 'text', bindKey: 'personal.motherName', placeholder: 'Mrs. Sunita Sharma' },
-      { id: 'brothers', label: 'Brothers / भाई', type: 'text', bindKey: 'personal.brothers', placeholder: '1 Younger Brother (Completing MBA)' },
-      { id: 'sisters', label: 'Sisters / बहनें', type: 'text', bindKey: 'personal.sisters', placeholder: 'None' },
-      { id: 'familyType', label: 'Family Values / परिवार का प्रकार', type: 'text', bindKey: 'personal.familyType', placeholder: 'Nuclear Family (Moderate Values)' },
-      { id: 'nativePlace', label: 'Native Place / मूल निवास स्थान', type: 'text', bindKey: 'personal.nativePlace', placeholder: 'Ajmer, Rajasthan' }
+      { id: 'fatherName', label: "Father's Name / पिता का नाम", type: 'text', bindKey: 'personal.fatherName', placeholder: 'e.g. Mr. Devendra Sharma' },
+      { id: 'fatherOccupation', label: "Father's Occ / पिता का व्यवसाय", type: 'text', bindKey: 'personal.fatherOccupation', placeholder: 'e.g. Retired Government Bank Manager' },
+      { id: 'motherName', label: "Mother's Name / माता का नाम", type: 'text', bindKey: 'personal.motherName', placeholder: 'e.g. Mrs. Sunita Sharma' },
+      { id: 'brothers', label: 'Brothers / भाई', type: 'text', bindKey: 'personal.brothers', placeholder: 'e.g. 1 Younger Brother (Completing MBA)' },
+      { id: 'sisters', label: 'Sisters / बहनें', type: 'text', bindKey: 'personal.sisters', placeholder: 'e.g. None' },
+      { id: 'familyType', label: 'Family Values / परिवार का प्रकार', type: 'text', bindKey: 'personal.familyType', placeholder: 'e.g. Nuclear Family (Moderate Values)' },
+      { id: 'nativePlace', label: 'Native Place / मूल निवास स्थान', type: 'text', bindKey: 'personal.nativePlace', placeholder: 'e.g. Ajmer, Rajasthan' }
     ]
   },
   {
     id: 'contact',
     title: 'Contact & Address / संपर्क एवं पता',
     fields: [
-      { id: 'phone', label: 'Phone / मोबाइल नंबर', type: 'text', bindKey: 'personal.phone', placeholder: '+91 98765 43210' },
-      { id: 'email', label: 'Email Address / ईमेल आईडी', type: 'text', bindKey: 'personal.email', placeholder: 'rajesh.sharma@example.com' },
-      { id: 'address', label: 'Residential Address / रहने का पता', type: 'textarea', bindKey: 'personal.address', placeholder: 'H-402, Shanti Vihar, Malviya Nagar, Jaipur, RJ' }
+      { id: 'phone', label: 'Phone / मोबाइल नंबर', type: 'text', bindKey: 'personal.phone', placeholder: 'e.g. +91 98765 43210' },
+      { id: 'email', label: 'Email Address / ईमेल आईडी', type: 'text', bindKey: 'personal.email', placeholder: 'e.g. rajesh.sharma@example.com' },
+      { id: 'address', label: 'Residential Address / रहने का पता', type: 'textarea', bindKey: 'personal.address', placeholder: 'e.g. H-402, Shanti Vihar, Malviya Nagar, Jaipur, RJ' }
     ]
   }
 ] as any[];
@@ -97,40 +97,40 @@ const RESUME_FORM_SCHEMA = [
     id: 'personal',
     title: 'Personal Info',
     fields: [
-      { id: 'name', label: 'Full Name', type: 'text', bindKey: 'personal.name', placeholder: 'John Doe' },
-      { id: 'title', label: 'Professional Title', type: 'text', bindKey: 'personal.title', placeholder: 'Senior Software Engineer' },
-      { id: 'contactLine', label: 'Contact Header (Single Column)', type: 'text', bindKey: 'personal.contactLine', placeholder: 'john.doe@email.com  |  +1 (555) 123-4567  |  San Francisco, CA' }
+      { id: 'name', label: 'Full Name', type: 'text', bindKey: 'personal.name', placeholder: 'e.g. John Doe' },
+      { id: 'title', label: 'Professional Title', type: 'text', bindKey: 'personal.title', placeholder: 'e.g. Senior Software Engineer' },
+      { id: 'contactLine', label: 'Contact Header (Single Column)', type: 'text', bindKey: 'personal.contactLine', placeholder: 'e.g. john.doe@email.com  |  +1 (555) 123-4567  |  San Francisco, CA' }
     ]
   },
   {
     id: 'summary',
     title: 'Professional Summary',
     fields: [
-      { id: 'text', label: 'Profile Summary', type: 'textarea', bindKey: 'resume.summary.text', placeholder: 'Highly motivated developer...' }
+      { id: 'text', label: 'Profile Summary', type: 'textarea', bindKey: 'resume.summary.text', placeholder: 'e.g. Highly motivated developer...' }
     ]
   },
   {
     id: 'experience',
     title: 'Work Experience',
     fields: [
-      { id: 'details', label: 'Experience Details', type: 'textarea', bindKey: 'resume.experience.details', placeholder: 'Job Title | Company | Dates\n• Accomplishment 1...' }
+      { id: 'details', label: 'Experience Details', type: 'textarea', bindKey: 'resume.experience.details', placeholder: 'e.g. Job Title | Company | Dates\n• Accomplishment 1...' }
     ]
   },
   {
     id: 'projects',
     title: 'Featured Projects',
     fields: [
-      { id: 'details', label: 'Projects Details', type: 'textarea', bindKey: 'resume.projects.details', placeholder: 'Project Title | Dates\nDescription of project...' }
+      { id: 'details', label: 'Projects Details', type: 'textarea', bindKey: 'resume.projects.details', placeholder: 'e.g. Project Title | Dates\nDescription of project...' }
     ]
   },
   {
     id: 'sidebar',
     title: 'Sidebar Sections (Two Column layout)',
     fields: [
-      { id: 'contact', label: 'Sidebar Contact Details', type: 'textarea', bindKey: 'resume.sidebar_contact', placeholder: '✉ john.doe@email.com\n☎ +1 (555) 123-4567' },
-      { id: 'skills', label: 'Sidebar Core Skills', type: 'textarea', bindKey: 'resume.sidebar_skills', placeholder: '• React\n• Node.js\n• TypeScript' },
-      { id: 'education', label: 'Sidebar Education', type: 'textarea', bindKey: 'resume.sidebar_education', placeholder: 'Stanford University\nMS in Computer Science' },
-      { id: 'languages', label: 'Sidebar Languages', type: 'textarea', bindKey: 'resume.sidebar_languages', placeholder: '• English (Fluent)' }
+      { id: 'contact', label: 'Sidebar Contact Details', type: 'textarea', bindKey: 'resume.sidebar_contact', placeholder: 'e.g. ✉ john.doe@email.com\n☎ +1 (555) 123-4567' },
+      { id: 'skills', label: 'Sidebar Core Skills', type: 'textarea', bindKey: 'resume.sidebar_skills', placeholder: 'e.g. • React\n• Node.js\n• TypeScript' },
+      { id: 'education', label: 'Sidebar Education', type: 'textarea', bindKey: 'resume.sidebar_education', placeholder: 'e.g. Stanford University\nMS in Computer Science' },
+      { id: 'languages', label: 'Sidebar Languages', type: 'textarea', bindKey: 'resume.sidebar_languages', placeholder: 'e.g. • English (Fluent)' }
     ]
   }
 ] as any[];

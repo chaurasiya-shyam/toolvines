@@ -15,13 +15,13 @@ ToolVines is a Next.js 16 application for browser-based tools across image, PDF,
 ## Runtime Requirements
 
 - Node.js 20.11.0 or higher
-- npm 10+
+- pnpm 9+
 
 ## Local Development
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 App runs at:
@@ -31,20 +31,20 @@ App runs at:
 ## Scripts
 
 ```bash
-npm run dev        # start local dev server with webpack
-npm run dev:turbo  # start local dev server with turbopack
-npm run typecheck  # run TypeScript checks
-npm run lint       # run ESLint with zero warnings allowed
-npm run build      # create production build
-npm run start      # start production server
-npm run check      # typecheck + lint + build
-npm run quality    # unified quality gate: typecheck + lint + build + unit tests + E2E tests
-npm run validate-tools          # validate tool catalog, manifests, routes, and renderers
-npm run audit-tools             # print tool inventory and structural health
-npm run audit-seo               # print SEO quality findings and scorecard
-npm run smoke-routes            # run route metadata/static-param smoke checks
-npm run seo-render-smoke        # validate rendered HTML SEO output
-npm run audit-recommendation-ctr -- path/to/events.json  # recommendation CTR by section/rank
+pnpm dev        # start local dev server with webpack
+pnpm dev:turbo  # start local dev server with turbopack
+pnpm typecheck  # run TypeScript checks
+pnpm lint       # run ESLint with zero warnings allowed
+pnpm build      # create production build
+pnpm start      # start production server
+pnpm check      # typecheck + lint + build
+pnpm quality    # unified quality gate: typecheck + lint + build + unit tests + E2E tests
+pnpm validate-tools          # validate tool catalog, manifests, routes, and renderers
+pnpm audit-tools             # print tool inventory and structural health
+pnpm audit-seo               # print SEO quality findings and scorecard
+pnpm smoke-routes            # run route metadata/static-param smoke checks
+pnpm seo-render-smoke        # validate rendered HTML SEO output
+pnpm audit-recommendation-ctr -- path/to/events.json  # recommendation CTR by section/rank
 ```
 
 ## CI/CD Setup
@@ -149,8 +149,8 @@ Optional legacy/manual deploy secrets:
 Run:
 
 ```bash
-npm ci
-npm run quality
+pnpm install --frozen-lockfile
+pnpm quality
 ```
 
 Expected result:
