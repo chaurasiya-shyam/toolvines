@@ -23,6 +23,7 @@ const TOOL_SUBDOMAINS: Record<string, string> = {
   'qr-code-generator': 'qr-code-generator',
   'biodata': 'biodata-maker',
   'annotation-tool': 'annotation-viewer',
+  'video-editor': 'video-editor',
 };
 
 /** Domains that should pass through without subdomain processing */

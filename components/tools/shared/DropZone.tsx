@@ -19,6 +19,7 @@ interface DropZoneProps {
   icon?: ReactNode;
   maxFiles?: number;
   maxSize?: number;
+  minSize?: number;
   allowPaste?: boolean;
   files?: File[];
   onRemoveFile?: (index: number) => void;
@@ -37,6 +38,7 @@ export function DropZone({
   icon,
   maxFiles,
   maxSize,
+  minSize,
   allowPaste = true,
   files,
   onRemoveFile,
@@ -105,6 +107,11 @@ export function DropZone({
       }
       uniqueNames.add(f.name);
 
+      if (minSize && f.size < minSize) {
+        setError(`File "${f.name}" is smaller than the minimum required size of ${formatBytes(minSize)}.`);
+        return;
+      }
+
       if (limitBytes && f.size > limitBytes) {
         setError(`File "${f.name}" exceeds the maximum size of ${formatBytes(limitBytes)}.`);
         return;
@@ -121,7 +128,7 @@ export function DropZone({
     }
 
     resolvedOnFiles(uniqueFiles);
-  }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize]);
+  }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize, minSize]);
 
   useEffect(() => {
     if (!allowPaste) return;
@@ -218,6 +225,12 @@ export function DropZone({
       <div>
         <p className="text-sm font-semibold text-slate-800">{label}</p>
         {sublabel ? <p className="mt-0.5 text-xs text-slate-600">{sublabel}</p> : null}
+        <p className="mt-1 text-[10px] font-medium text-slate-500">
+          {minSize 
+            ? `File size limits: min ${formatBytes(minSize)}, max ${formatBytes(maxSize ?? DEFAULT_MAX_SIZE_BYTES)}`
+            : `Maximum file size: ${formatBytes(maxSize ?? DEFAULT_MAX_SIZE_BYTES)}`
+          }
+        </p>
       </div>
       <p className="max-w-full rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-xs">
         Click to browse or drag and drop

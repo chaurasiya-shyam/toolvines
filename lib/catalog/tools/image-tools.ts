@@ -771,7 +771,7 @@ export const imageTools: Tool[] = [
     rating: 4.9,
     reviews: 0,
     available: true,
-    beta: true,
+    subdomainSlug: 'video-editor',
     keywords: [
       'video editor',
       'browser video editor',

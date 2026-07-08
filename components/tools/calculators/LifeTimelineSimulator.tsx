@@ -147,7 +147,7 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
     setIsLoadingStats(true);
     try {
       const fetchIndicator = async (code: string) => {
-        const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${code}?format=json&date=2018:2024`;
+        const url = `/api/worldbank?cca2=${cca2}&indicator=${code}`;
         const res = await fetch(url);
         if (!res.ok) return null;
         const data = await res.json();

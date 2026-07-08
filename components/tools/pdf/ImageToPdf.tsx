@@ -66,6 +66,54 @@ async function convertToPngBuffer(file: File): Promise<ArrayBuffer> {
   return blob.arrayBuffer();
 }
 
+async function resizeAndCompressImage(file: File, src: string, maxDimension = 1920): Promise<{ buffer: ArrayBuffer; mime: string }> {
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error('Could not decode image for optimization.'));
+    i.src = src;
+  });
+
+  let width = image.width;
+  let height = image.height;
+
+  if (width > maxDimension || height > maxDimension) {
+    if (width > height) {
+      height = Math.round((height * maxDimension) / width);
+      width = maxDimension;
+    } else {
+      width = Math.round((width * maxDimension) / height);
+      height = maxDimension;
+    }
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    throw new Error('Canvas context not available.');
+  }
+
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, width, height);
+
+  const exportMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((nextBlob) => {
+      if (!nextBlob) {
+        reject(new Error('Could not optimize image.'));
+        return;
+      }
+      resolve(nextBlob);
+    }, exportMime, exportMime === 'image/jpeg' ? 0.85 : undefined);
+  });
+
+  const buffer = await blob.arrayBuffer();
+  return { buffer, mime: exportMime };
+}
+
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 
 export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
@@ -79,6 +127,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [progressCurrent, setProgressCurrent] = useState(0);
   const [progressTotal, setProgressTotal] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [optimizeImages, setOptimizeImages] = useState(true);
 
   // Cleanup object URLs to prevent memory leaks
   useEffect(() => {
@@ -165,20 +214,32 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
         const file = item.file;
         const mime = file.type.toLowerCase();
-        const src = await fileToDataUrl(file);
+        const src = item.src || URL.createObjectURL(file);
         const dimensions = await imageDimensions(src);
         const page = document.addPage([dimensions.width, dimensions.height]);
 
-        if (mime === 'image/png') {
-          const embedded = await document.embedPng(await file.arrayBuffer());
-          page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
-        } else if (mime === 'image/jpeg' || mime === 'image/jpg') {
-          const embedded = await document.embedJpg(await file.arrayBuffer());
+        const shouldOptimize = optimizeImages && (
+          file.size > 1.5 * 1024 * 1024 || dimensions.width > 1920 || dimensions.height > 1920
+        );
+
+        if (shouldOptimize) {
+          const { buffer, mime: optMime } = await resizeAndCompressImage(file, src);
+          const embedded = optMime === 'image/png' 
+            ? await document.embedPng(buffer)
+            : await document.embedJpg(buffer);
           page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
         } else {
-          const converted = await convertToPngBuffer(file);
-          const embedded = await document.embedPng(converted);
-          page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+          if (mime === 'image/png') {
+            const embedded = await document.embedPng(await file.arrayBuffer());
+            page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+          } else if (mime === 'image/jpeg' || mime === 'image/jpg') {
+            const embedded = await document.embedJpg(await file.arrayBuffer());
+            page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+          } else {
+            const converted = await convertToPngBuffer(file);
+            const embedded = await document.embedPng(converted);
+            page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+          }
         }
       }
 
@@ -203,6 +264,8 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
         accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,image/tiff"
         multiple
         onFiles={onFiles}
+        minSize={1024}
+        maxSize={50 * 1024 * 1024}
         label="Drop images to convert into one PDF"
         sublabel="JPG, PNG, and WebP are recommended"
         icon={<FileImage className="h-5 w-5" />}
@@ -248,6 +311,20 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           <div className="mt-4">
             <label className="tv-label">Output filename</label>
             <input value={outputName} onChange={(event) => setOutputName(event.target.value)} disabled={isProcessing} className="tv-input" maxLength={120} />
+          </div>
+
+          <div className="mt-3 flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="optimizeImages"
+              checked={optimizeImages}
+              onChange={(e) => setOptimizeImages(e.target.checked)}
+              disabled={isProcessing}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer"
+            />
+            <label htmlFor="optimizeImages" className="text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              Optimize & compress large images (Recommended)
+            </label>
           </div>
 
           {/* Progress Bar */}

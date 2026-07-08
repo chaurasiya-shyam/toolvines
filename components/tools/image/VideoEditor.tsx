@@ -404,7 +404,7 @@ function generateVideoThumbnails(url: string, duration: number): Promise<string[
     video.src = url;
     video.muted = true;
     video.playsInline = true;
-    video.preload = 'auto';
+    video.preload = 'metadata';
     
     const thumbnails: string[] = [];
     const numFrames = 5;
@@ -856,6 +856,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             videoEl.muted = true;
             videoEl.playsInline = true;
             videoEl.loop = false;
+            videoEl.preload = 'metadata';
             videoEl.addEventListener('seeked', () => {
               drawCanvasFrameRef.current?.(currentTimeRef.current);
             });
@@ -1602,6 +1603,23 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     setStatus({ type: 'success', message: 'Asset files loaded to Library.' });
 
     Array.from(files).forEach((file) => {
+      const minLimit = 100;
+      const maxLimit = 500 * 1024 * 1024;
+      if (file.size < minLimit) {
+        setStatus({
+          type: 'error',
+          message: `File "${file.name}" is smaller than the minimum size of 100B.`
+        });
+        return;
+      }
+      if (file.size > maxLimit) {
+        setStatus({
+          type: 'error',
+          message: `File "${file.name}" exceeds the maximum limit of 500MB.`
+        });
+        return;
+      }
+
       const url = URL.createObjectURL(file);
       const isAudio = file.type.startsWith('audio');
       const isVideo = file.type.startsWith('video');
@@ -1635,11 +1653,35 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             let waveformData: number[] | undefined;
             let thumbnails: string[] | undefined;
 
+            const isLargeFile = file.size > (isVideo ? 50 : 15) * 1024 * 1024;
+
             if (isAudio) {
-              const rawPeaks = await extractWaveformData(url);
-              waveformData = Array.from(rawPeaks);
+              if (isLargeFile) {
+                const mockPeaks = [];
+                for (let i = 0; i < 60; i++) {
+                  mockPeaks.push(0.15 + Math.sin(i * 0.45) * 0.4 + Math.random() * 0.25);
+                }
+                waveformData = mockPeaks;
+                setStatus({
+                  type: 'info',
+                  message: `Audio file "${file.name}" is large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Waveform generation bypassed to speed up loading.`,
+                });
+              } else {
+                const rawPeaks = await extractWaveformData(url);
+                waveformData = Array.from(rawPeaks);
+              }
             } else if (isVideo) {
-              thumbnails = await generateVideoThumbnails(url, realDuration);
+              if (isLargeFile) {
+                thumbnails = [
+                  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="34"><rect width="60" height="34" fill="%230f172a"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%2364748b" font-size="8" font-family="sans-serif">Video</text></svg>'
+                ];
+                setStatus({
+                  type: 'info',
+                  message: `Video file "${file.name}" is large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Thumbnail generation bypassed to optimize performance.`,
+                });
+              } else {
+                thumbnails = await generateVideoThumbnails(url, realDuration);
+              }
             }
 
             // Progressively populate assets details
@@ -2441,14 +2483,18 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             {mobileActiveTab === 'library' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Asset Library</span>
+                  <div className="flex flex-col">
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Asset Library</span>
+                    <span className="text-[7px] text-slate-500 font-semibold mt-0.5">Limits: 100B - 500MB</span>
+                  </div>
                   <label 
                     onClick={() => {
                       if (document.fullscreenElement) {
                         wasFullscreenBeforeUploadRef.current = true;
                       }
                     }}
-                    className="flex items-center gap-1 cursor-pointer bg-slate-950 hover:bg-slate-800 border border-slate-800 px-2 py-0.5 rounded text-[10px] font-semibold text-slate-350 transition"
+                    className="flex items-center gap-1 cursor-pointer bg-slate-950 hover:bg-slate-800 border border-slate-800 px-2 py-0.5 rounded text-[10px] font-semibold text-slate-355 transition"
+                    title="File size limits: 100B - 500MB"
                   >
                     <Plus className="h-3 w-3" /> Upload
                     <input type="file" accept="video/*,audio/*,image/*" multiple className="sr-only" onChange={handleFileUpload} />
@@ -2984,7 +3030,10 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                   </div>
                 )}
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asset Library</span>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asset Library</span>
+                    <span className="text-[8px] text-slate-500 font-semibold mt-0.5">Limits: 100B - 500MB</span>
+                  </div>
                   <label 
                     onClick={() => {
                       if (document.fullscreenElement) {
@@ -2992,6 +3041,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                       }
                     }}
                     className="flex items-center gap-1 cursor-pointer bg-slate-100 hover:bg-slate-200 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 dark:border-slate-800 px-2 py-1 rounded text-[11px] font-semibold text-slate-600 dark:text-slate-350 transition"
+                    title="File size limits: 100B - 500MB"
                   >
                     <Plus className="h-3 w-3" /> Upload Files
                     <input type="file" accept="video/*,audio/*,image/*" multiple className="sr-only" onChange={handleFileUpload} />
@@ -3104,7 +3154,10 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                         <p className="text-slate-500 dark:text-slate-400 text-[10px] leading-relaxed">
                           This media track is offline. Link the original file to resume player rendering and enable playback.
                         </p>
-                        <label className="block text-center bg-rose-600 hover:bg-rose-750 text-white rounded-lg px-3 py-1.5 text-[11px] font-bold cursor-pointer transition select-none">
+                        <label 
+                          className="block text-center bg-rose-600 hover:bg-rose-750 text-white rounded-lg px-3 py-1.5 text-[11px] font-bold cursor-pointer transition select-none"
+                          title="File size limits: 100B - 500MB"
+                        >
                           🔗 Link File Source
                           <input 
                             type="file" 
@@ -3113,6 +3166,22 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                             onChange={(e) => {
                               const file = e.target.files?.[0];
                               if (file) {
+                                const minLimit = 100;
+                                const maxLimit = 500 * 1024 * 1024;
+                                if (file.size < minLimit) {
+                                  setStatus({
+                                    type: 'error',
+                                    message: `File "${file.name}" is smaller than the minimum size of 100B.`
+                                  });
+                                  return;
+                                }
+                                if (file.size > maxLimit) {
+                                  setStatus({
+                                    type: 'error',
+                                    message: `File "${file.name}" exceeds the maximum limit of 500MB.`
+                                  });
+                                  return;
+                                }
                                 const newUrl = URL.createObjectURL(file);
                                 const originalSrc = activeClip.originalSrc;
                                 

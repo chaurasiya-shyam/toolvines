@@ -281,13 +281,13 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     setIsLoadingStats(true);
     try {
       const fetchIndicator = async (code: string) => {
-        const url = `https://api.worldbank.org/v2/country/${countryObj.cca2}/indicator/${code}?format=json&date=2018:2024`;
+        const url = `/api/worldbank?cca2=${countryObj.cca2}&indicator=${code}`;
         try {
           const res = await fetch(url);
           if (!res.ok) {
             reportApiError(
               'WORLDBANK_API_ERROR',
-              `World Bank API rejected request with status ${res.status}`,
+              `Proxy World Bank API rejected request with status ${res.status}`,
               url,
               res.status
             );
