@@ -361,7 +361,7 @@ global.fetch = vi.fn().mockImplementation((input: RequestInfo | URL, init?: Requ
     }));
   }
 
-  if (url.includes('api.worldbank.org')) {
+  if (url.includes('api.worldbank.org') || url.includes('/api/worldbank')) {
     return Promise.resolve(createMockResponse(JSON.stringify([
       { page: 1, pages: 1, per_page: 50, total: 1 },
       [

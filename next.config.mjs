@@ -2,6 +2,8 @@ import path from 'path';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
+const normalizePath = (p) => typeof p === 'string' ? p.replace(/\\/g, '/') : false;
+
 let satelliteWasmPath = false;
 let satelliteBaseReleasePath = false;
 let satellitePthreadsReleasePath = false;
@@ -32,6 +34,37 @@ const nextConfig = {
       canvas: false,
     };
 
+    // Apply satellite.js WASM ignores/aliases globally for both server and browser
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      'satellite.js/dist/wasm/index.js': false,
+      'satellite.js/wasm-build/base-release/index.js': false,
+      'satellite.js/wasm-build/pthreads-release/index.js': false,
+      ...(satelliteWasmPath ? { 
+        [satelliteWasmPath]: false, 
+        [normalizePath(satelliteWasmPath)]: false 
+      } : {}),
+      ...(satelliteBaseReleasePath ? { 
+        [satelliteBaseReleasePath]: false, 
+        [normalizePath(satelliteBaseReleasePath)]: false 
+      } : {}),
+      ...(satellitePthreadsReleasePath ? { 
+        [satellitePthreadsReleasePath]: false, 
+        [normalizePath(satellitePthreadsReleasePath)]: false 
+      } : {}),
+    };
+
+    config.plugins.push(
+      new webpack.IgnorePlugin({
+        resourceRegExp: /wasm-build|pthreads-release|dist\/wasm/,
+        contextRegExp: /satellite\.js/,
+      }),
+      new webpack.NormalModuleReplacementPlugin(
+        /wasm-build|pthreads-release|dist\/wasm/,
+        path.resolve('./lib/empty-mock.js')
+      )
+    );
+
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -46,12 +79,6 @@ const nextConfig = {
         'node:worker_threads': false,
         'node:child_process': false,
         'node:process': false,
-        'satellite.js/dist/wasm/index.js': false,
-        'satellite.js/wasm-build/base-release/index.js': false,
-        'satellite.js/wasm-build/pthreads-release/index.js': false,
-        ...(satelliteWasmPath ? { [satelliteWasmPath]: false } : {}),
-        ...(satelliteBaseReleasePath ? { [satelliteBaseReleasePath]: false } : {}),
-        ...(satellitePthreadsReleasePath ? { [satellitePthreadsReleasePath]: false } : {}),
       };
       config.plugins.push(
         new webpack.IgnorePlugin({

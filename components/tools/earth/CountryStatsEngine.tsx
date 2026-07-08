@@ -299,13 +299,13 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
     if (cached) return cached;
 
     const fetchVal = async (indicator: string) => {
-      const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${indicator}?format=json&date=2018:2024`;
+      const url = `/api/worldbank?cca2=${cca2}&indicator=${indicator}`;
       try {
         const res = await fetch(url);
         if (!res.ok) {
           reportApiError(
             'WORLDBANK_API_ERROR',
-            `World Bank API rejected request with status ${res.status}`,
+            `Proxy World Bank API rejected request with status ${res.status}`,
             url,
             res.status
           );
@@ -558,13 +558,13 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                       <span>REGION:</span>
                       <span className="text-slate-200 font-bold">{activeCountry.region}</span>
                     </div>
-                    <div className="flex justify-between border-b border-slate-900 pb-1.5">
-                      <span>CURRENCY:</span>
-                      <span className="text-slate-200 font-bold truncate max-w-[120px]">{activeCountry.currency}</span>
+                    <div className="flex justify-between items-start border-b border-slate-900 pb-1.5 gap-2">
+                      <span className="flex-shrink-0">CURRENCY:</span>
+                      <span className="text-slate-200 font-bold text-right break-words">{activeCountry.currency}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span>LANGUAGES:</span>
-                      <span className="text-slate-200 font-bold truncate max-w-[120px]">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="flex-shrink-0">LANGUAGES:</span>
+                      <span className="text-slate-200 font-bold text-right break-words max-w-[185px]">
                         {activeCountry.languages.join(', ') || 'N/A'}
                       </span>
                     </div>

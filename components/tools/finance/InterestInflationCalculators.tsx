@@ -144,9 +144,9 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
       }
 
       try {
-        const url = `https://api.worldbank.org/v2/country/${selectedCountryCode}/indicator/FP.CPI.TOTL.ZG?format=json&date=2000:2024`;
+        const url = `/api/worldbank?cca2=${selectedCountryCode}&indicator=FP.CPI.TOTL.ZG&dateRange=2000:2024`;
         const res = await fetch(url);
-        if (!res.ok) throw new Error(`World Bank API error ${res.status}`);
+        if (!res.ok) throw new Error(`Proxy API error ${res.status}`);
         const data = await res.json();
 
         if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) {

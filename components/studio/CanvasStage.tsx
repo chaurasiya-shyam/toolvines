@@ -26,6 +26,7 @@ interface CanvasStageProps {
     idOrUpdates: string | { id: string; styles: Partial<ElementStyles> }[],
     styles?: Partial<ElementStyles>
   ) => void;
+  onFormChange?: (key: string, value: any) => void;
   resetTrigger?: number;
   onStageReady?: (stage: any) => void;
   readOnly?: boolean;
@@ -58,6 +59,7 @@ export default function CanvasStage({
   panY,
   onPanChange,
   onUpdateElementStyles,
+  onFormChange,
   resetTrigger = 0,
   onStageReady,
   readOnly = false
@@ -86,8 +88,10 @@ export default function CanvasStage({
   const [dragStartPos, setDragStartPos] = useState<Record<string, { x: number; y: number }>>({});
 
   // Touch Pinch Zoom States & Helpers
-  const [lastDist, setLastDist] = useState<number>(0);
-  const [lastCenter, setLastCenter] = useState<{ x: number; y: number } | null>(null);
+  const [touchStartZoom, setTouchStartZoom] = useState<number>(1);
+  const [touchStartPan, setTouchStartPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [touchStartDist, setTouchStartDist] = useState<number>(0);
+  const [touchStartCenter, setTouchStartCenter] = useState<{ x: number; y: number } | null>(null);
 
   // Custom text editor prompt state
   const [editTextState, setEditTextState] = useState<{
@@ -119,11 +123,14 @@ export default function CanvasStage({
         { x: touch1.clientX, y: touch1.clientY },
         { x: touch2.clientX, y: touch2.clientY }
       );
-      setLastDist(dist);
-      setLastCenter(getCenter(
+      setTouchStartDist(dist);
+      setTouchStartZoom(zoom);
+      setTouchStartPan({ x: panX, y: panY });
+      const center = getCenter(
         { x: touch1.clientX, y: touch1.clientY },
         { x: touch2.clientX, y: touch2.clientY }
-      ));
+      );
+      setTouchStartCenter(center);
     }
   };
 
@@ -131,7 +138,7 @@ export default function CanvasStage({
     const touch1 = e.evt.touches[0];
     const touch2 = e.evt.touches[1];
 
-    if (touch1 && touch2 && lastDist > 0 && lastCenter) {
+    if (touch1 && touch2 && touchStartDist > 0 && touchStartCenter) {
       const dist = getDistance(
         { x: touch1.clientX, y: touch1.clientY },
         { x: touch2.clientX, y: touch2.clientY }
@@ -142,33 +149,32 @@ export default function CanvasStage({
         { x: touch2.clientX, y: touch2.clientY }
       );
 
-      const oldScale = zoom;
       const stage = stageRef.current;
       if (!stage) return;
 
       const containerRect = containerRef.current?.getBoundingClientRect();
       if (!containerRect) return;
-      const pointerX = center.x - containerRect.left;
-      const pointerY = center.y - containerRect.top;
+      const pointerX = touchStartCenter.x - containerRect.left;
+      const pointerY = touchStartCenter.y - containerRect.top;
 
       const mousePointTo = {
-        x: (pointerX - panX) / oldScale,
-        y: (pointerY - panY) / oldScale,
+        x: (pointerX - touchStartPan.x) / touchStartZoom,
+        y: (pointerY - touchStartPan.y) / touchStartZoom,
       };
 
-      const ratio = dist / lastDist;
-      let newScale = oldScale * ratio;
+      const ratio = dist / touchStartDist;
+      let newScale = touchStartZoom * ratio;
       newScale = Math.max(0.15, Math.min(newScale, 3.0));
 
-      onZoomChange(newScale);
-      onPanChange(
-        pointerX - mousePointTo.x * newScale,
-        pointerY - mousePointTo.y * newScale,
-        newScale
-      );
+      // Calculate shift from center movement (pan adjustment)
+      const dx = center.x - touchStartCenter.x;
+      const dy = center.y - touchStartCenter.y;
 
-      setLastDist(dist);
-      setLastCenter(center);
+      const newPanX = pointerX - mousePointTo.x * newScale + dx;
+      const newPanY = pointerY - mousePointTo.y * newScale + dy;
+
+      onZoomChange(newScale);
+      onPanChange(newPanX, newPanY, newScale);
     }
   };
 
@@ -177,9 +183,11 @@ export default function CanvasStage({
     if (stage) {
       stage.draggable(true);
     }
-    setLastDist(0);
-    setLastCenter(null);
+    setTouchStartDist(0);
+    setTouchStartCenter(null);
   };
+
+
 
   useEffect(() => {
     if (stageRef.current && onStageReady) {
@@ -187,7 +195,15 @@ export default function CanvasStage({
     }
   }, [onStageReady]);
 
-  const adjustedElements = getAdjustedElements(toolId, elements, formData, width, height);
+  const safeNum = (val: any, fallback: number = 1): number => {
+    const n = Number(val);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  };
+
+  const safeWidth = safeNum(width, 800);
+  const safeHeight = safeNum(height, 1100);
+
+  const adjustedElements = getAdjustedElements(toolId, elements, formData, safeWidth, safeHeight);
 
   // ResizeObserver to track container actual dimensions
   useEffect(() => {
@@ -203,6 +219,56 @@ export default function CanvasStage({
     observer.observe(containerRef.current);
     return () => observer.disconnect();
   }, []);
+
+  // Copy-Paste keyboard handlers on selected text elements
+  useEffect(() => {
+    const handleGlobalCopy = (e: ClipboardEvent) => {
+      if (readOnly || selectedIds.length !== 1) return;
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+        return;
+      }
+
+      const selId = selectedIds[0];
+      const el = elements.find(item => item.id === selId);
+      if (el && el.type === 'text') {
+        let displayText = el.text || '';
+        if (el.bindKey) {
+          displayText = formData[el.bindKey] ?? '';
+        }
+        e.clipboardData?.setData('text/plain', displayText);
+        e.preventDefault();
+      }
+    };
+
+    const handleGlobalPaste = async (e: ClipboardEvent) => {
+      if (readOnly || selectedIds.length !== 1) return;
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+        return;
+      }
+
+      const text = e.clipboardData?.getData('text');
+      if (text) {
+        const selId = selectedIds[0];
+        const el = elements.find(item => item.id === selId);
+        if (el && el.type === 'text') {
+          if (el.bindKey && onFormChange) {
+            onFormChange(el.bindKey, text);
+          } else {
+            onUpdateElementStyles(selId, { text });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('copy', handleGlobalCopy);
+    window.addEventListener('paste', handleGlobalPaste);
+    return () => {
+      window.removeEventListener('copy', handleGlobalCopy);
+      window.removeEventListener('paste', handleGlobalPaste);
+    };
+  }, [readOnly, selectedIds, elements, formData, onFormChange, onUpdateElementStyles]);
 
   // Centering logic when template dimensions, reset trigger or container size changes
   useEffect(() => {
@@ -276,7 +342,10 @@ export default function CanvasStage({
 
       const nodes = selectedIds
         .map(id => stage.findOne(`#node-${id}`))
-        .filter(Boolean);
+        .filter(node => {
+          if (!node) return false;
+          return node.visible() !== false && node.width() > 0 && node.height() > 0;
+        });
 
       if (typeof transformerRef.current.nodes === 'function') {
         transformerRef.current.nodes(nodes);
@@ -303,8 +372,8 @@ export default function CanvasStage({
     const id = e.target.id().replace('node-', '');
     if (id) {
       const el = elements.find(item => item.id === id);
-      // Only allow selection of candidate photo (type === 'image')
-      if (el && el.type === 'image') {
+      // Allow selection of layout elements / text and images
+      if (el && (el.type === 'image' || el.type === 'text' || el.type === 'shape')) {
         // Toggle selection with Shift key
         if (e.evt.shiftKey) {
           if (selectedIds.includes(id)) {
@@ -316,15 +385,29 @@ export default function CanvasStage({
           onSelect([id]);
         }
       } else {
-        // Clicking non-image elements clears selection
+        // Clicking other elements clears selection
         onSelect([]);
       }
     }
   };
 
   const handleStageDblClick = (e: any) => {
-    // Disable double click inline text editing to prevent layout breaking
-    return;
+    if (readOnly) return;
+    const id = e.target.id().replace('node-', '');
+    if (id) {
+      const el = elements.find(item => item.id === id);
+      if (el && el.type === 'text') {
+        let displayText = el.text || '';
+        if (el.bindKey) {
+          displayText = formData[el.bindKey] ?? '';
+        }
+        setEditTextState({
+          isOpen: true,
+          elementId: id,
+          currentValue: displayText
+        });
+      }
+    }
   };
 
   // Zooming via mouse wheel
@@ -495,10 +578,19 @@ export default function CanvasStage({
     node.scaleY(1);
   };
 
+  if (containerSize.width === 0 || containerSize.height === 0) {
+    return (
+      <div
+        ref={containerRef}
+        className="w-full h-full bg-slate-200/80 dark:bg-slate-900 border border-slate-350 dark:border-slate-800"
+      />
+    );
+  }
+
   return (
     <div
       ref={containerRef}
-      className={`relative w-full h-full overflow-hidden bg-slate-100/60 dark:bg-slate-950/40 rounded-3xl border border-slate-200 dark:border-slate-800 ${
+      className={`relative w-full h-full overflow-hidden bg-slate-200/80 dark:bg-slate-900 border border-slate-350 dark:border-slate-800 ${
         isPanning ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -534,6 +626,25 @@ export default function CanvasStage({
         className="outline-hidden"
       >
         <Layer>
+          {/* Word Processor Page Drop Shadow and Outlines */}
+          {Array.from({ length: pageCount }).map((_, idx) => (
+            <Rect
+              key={`page-shadow-rect-${idx}`}
+              x={0}
+              y={idx * safeHeight}
+              width={safeWidth}
+              height={safeHeight}
+              fill="#ffffff"
+              shadowColor="#000000"
+              shadowBlur={15}
+              shadowOpacity={0.08}
+              shadowOffset={{ x: 0, y: 5 }}
+              stroke="#cbd5e1"
+              strokeWidth={1}
+              listening={false}
+            />
+          ))}
+
           {adjustedElements.map((el) => {
             const isSelected = selectedIds.includes(el.id);
             let isVisible = el.visible !== false;
@@ -606,8 +717,8 @@ export default function CanvasStage({
                   id={`node-${el.id}`}
                   x={el.styles.x}
                   y={currentY}
-                  width={el.styles.width}
-                  height={el.styles.height}
+                  width={safeNum(el.styles.width, 1)}
+                  height={safeNum(el.styles.height, 1)}
                   rotation={el.styles.rotation}
                   opacity={el.styles.opacity}
                   text={displayText}
@@ -621,6 +732,14 @@ export default function CanvasStage({
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                   onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
+                  onMouseEnter={(e: any) => {
+                    const stage = e.target.getStage();
+                    if (stage) stage.container().style.cursor = 'text';
+                  }}
+                  onMouseLeave={(e: any) => {
+                    const stage = e.target.getStage();
+                    if (stage) stage.container().style.cursor = isPanning ? 'grabbing' : 'grab';
+                  }}
                 />
               );
             }
@@ -633,7 +752,7 @@ export default function CanvasStage({
               }
               const loadedImage = images[src];
 
-              if (!loadedImage) {
+              if (!loadedImage || loadedImage.width === 0 || loadedImage.height === 0) {
                 // Return a visual bounding rect placeholder
                 return (
                   <Rect
@@ -657,16 +776,24 @@ export default function CanvasStage({
                   id={`node-${el.id}`}
                   x={el.styles.x}
                   y={currentY}
-                  width={el.styles.width}
-                  height={el.styles.height}
+                  width={safeNum(el.styles.width, 1)}
+                  height={safeNum(el.styles.height, 1)}
                   rotation={el.styles.rotation}
                   opacity={el.styles.opacity}
                   image={loadedImage}
-                  draggable={readOnly ? false : !el.locked}
+                  draggable={false}
                   onDragStart={(e: any) => handleDragStart(e, el.id)}
                   onDragMove={(e: any) => handleDragMove(e, el.id)}
                   onDragEnd={(e: any) => handleDragEnd(e, el.id)}
                   onTransformEnd={(e: any) => handleTransformEnd(e, el.id)}
+                  onMouseEnter={(e: any) => {
+                    const stage = e.target.getStage();
+                    if (stage) stage.container().style.cursor = 'pointer';
+                  }}
+                  onMouseLeave={(e: any) => {
+                    const stage = e.target.getStage();
+                    if (stage) stage.container().style.cursor = isPanning ? 'grabbing' : 'grab';
+                  }}
                 />
               );
             }
@@ -680,7 +807,7 @@ export default function CanvasStage({
                     id={`node-${el.id}`}
                     x={el.styles.x}
                     y={currentY}
-                    radius={el.styles.width / 2}
+                    radius={safeNum(el.styles.width, 2) / 2}
                     rotation={el.styles.rotation}
                     opacity={el.styles.opacity}
                     fill={el.styles.fill}
@@ -702,8 +829,8 @@ export default function CanvasStage({
                   id={`node-${el.id}`}
                   x={el.styles.x}
                   y={currentY}
-                  width={el.styles.width}
-                  height={el.styles.height}
+                  width={safeNum(el.styles.width, 1)}
+                  height={safeNum(el.styles.height, 1)}
                   rotation={el.styles.rotation}
                   opacity={el.styles.opacity}
                   fill={el.styles.fill}
@@ -789,15 +916,9 @@ export default function CanvasStage({
           {!readOnly && (
             <Transformer
               ref={transformerRef}
-              boundBoxFunc={(oldBox: any, newBox: any) => {
-                // limit minimum sizes
-                if (newBox.width < 10 || newBox.height < 10) {
-                  return oldBox;
-                }
-                return newBox;
-              }}
-              keepRatio={true}
-              enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']}
+              resizeEnabled={false}
+              rotateEnabled={false}
+              enabledAnchors={[]}
             />
           )}
         </Layer>
@@ -836,7 +957,12 @@ export default function CanvasStage({
               <button
                 type="button"
                 onClick={() => {
-                  onUpdateElementStyles(editTextState.elementId, { text: editTextState.currentValue });
+                  const el = elements.find(item => item.id === editTextState.elementId);
+                  if (el && el.bindKey && onFormChange) {
+                    onFormChange(el.bindKey, editTextState.currentValue);
+                  } else {
+                    onUpdateElementStyles(editTextState.elementId, { text: editTextState.currentValue });
+                  }
                   setEditTextState(null);
                 }}
                 className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition cursor-pointer"

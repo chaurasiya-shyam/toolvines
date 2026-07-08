@@ -54,7 +54,6 @@ const BIODATA_THEMES: ThemeConfig[] = [
 export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
   const width = theme.isMobile ? 600 : 800;
   const height = theme.isMobile ? 1200 : 1100;
-  
   const isDarkBg = theme.bg === '#1C1C1E';
   
   const elements: CanvasElement[] = [];
@@ -65,14 +64,7 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
     type: 'shape',
     name: 'Background',
     locked: true,
-    styles: {
-      x: 0,
-      y: 0,
-      width,
-      height,
-      fill: theme.bg,
-      shapeType: 'rect'
-    }
+    styles: { x: 0, y: 0, width, height, fill: theme.bg, shapeType: 'rect' }
   });
 
   // Border Outer
@@ -81,15 +73,7 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
     type: 'shape',
     name: 'Outer Border',
     locked: true,
-    styles: {
-      x: 15,
-      y: 15,
-      width: width - 30,
-      height: height - 30,
-      stroke: theme.border,
-      strokeWidth: theme.borderWidth,
-      shapeType: 'rect'
-    }
+    styles: { x: 15, y: 15, width: width - 30, height: height - 30, stroke: theme.border, strokeWidth: theme.borderWidth, shapeType: 'rect' }
   });
 
   // Corner Decorations
@@ -105,14 +89,7 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
       type: 'shape',
       name: 'Corner Decor',
       locked: true,
-      styles: {
-        x: c.x,
-        y: c.y,
-        width: 10,
-        height: 10,
-        fill: theme.accent,
-        shapeType: 'circle'
-      }
+      styles: { x: c.x, y: c.y, width: 10, height: 10, fill: theme.accent, shapeType: 'circle' }
     });
   });
 
@@ -122,15 +99,7 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
     type: 'text',
     name: 'Header Symbol',
     text: theme.symbol,
-    styles: {
-      x: width / 2 - 20,
-      y: 40,
-      width: 40,
-      height: 40,
-      fontSize: 28,
-      align: 'center',
-      fontFamily: theme.fontFamily
-    }
+    styles: { x: width / 2 - 20, y: 40, width: 40, height: 40, fontSize: 28, align: 'center', fontFamily: theme.fontFamily }
   });
 
   // Religious Header Option
@@ -140,17 +109,7 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
     name: 'Religious Header',
     bindKey: 'religious.header',
     text: '|| श्री गणेशाय नमः ||',
-    styles: {
-      x: 50,
-      y: 85,
-      width: width - 100,
-      height: 30,
-      fontSize: 16,
-      fontWeight: 'bold',
-      align: 'center',
-      fill: theme.primaryText,
-      fontFamily: theme.fontFamily
-    }
+    styles: { x: 50, y: 85, width: width - 100, height: 30, fontSize: 16, fontWeight: 'bold', align: 'center', fill: theme.primaryText, fontFamily: theme.fontFamily }
   });
 
   // Title "BIODATA"
@@ -159,18 +118,7 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
     type: 'text',
     name: 'Biodata Title',
     text: 'BIODATA',
-    styles: {
-      x: 50,
-      y: 115,
-      width: width - 100,
-      height: 40,
-      fontSize: 26,
-      fontWeight: 'bold',
-      align: 'center',
-      fill: theme.primaryText,
-      fontFamily: theme.fontFamily,
-      letterSpacing: 4
-    }
+    styles: { x: 50, y: 115, width: width - 100, height: 40, fontSize: 26, fontWeight: 'bold', align: 'center', fill: theme.primaryText, fontFamily: theme.fontFamily, letterSpacing: 4 }
   });
 
   // Divider Line
@@ -178,174 +126,204 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
     id: 'title-divider',
     type: 'shape',
     name: 'Title Divider',
-    styles: {
-      x: width / 2 - 100,
-      y: 155,
-      width: 200,
-      height: 2,
-      fill: theme.accent,
-      shapeType: 'rect'
-    }
+    styles: { x: width / 2 - 100, y: 155, width: 200, height: 2, fill: theme.accent, shapeType: 'rect' }
   });
 
-  // Photo Frame (optional bindKey photoUrl)
-  const showPhotoFrame = true;
-  if (showPhotoFrame) {
-    elements.push({
-      id: 'photo-frame-bg',
-      type: 'shape',
-      name: 'Photo Frame Border',
-      styles: {
-        x: width - 175,
-        y: 175,
-        width: 126,
-        height: 166,
-        fill: isDarkBg ? '#2C2C2E' : '#F2F2F7',
-        stroke: theme.accent,
-        strokeWidth: 2,
-        shapeType: 'rect'
-      }
-    });
+  // Photo 1 Slot (Main Photo Frame)
+  elements.push({
+    id: 'photo-frame-bg',
+    type: 'shape',
+    name: 'Photo Frame Border',
+    styles: { x: width - 175, y: 175, width: 126, height: 166, fill: isDarkBg ? '#2C2C2E' : '#F2F2F7', stroke: theme.accent, strokeWidth: 2, shapeType: 'rect' }
+  });
 
-    elements.push({
-      id: 'candidate-photo',
-      type: 'image',
-      name: 'Candidate Photo',
-      bindKey: 'photoUrl',
-      src: '',
-      styles: {
-        x: width - 172,
-        y: 178,
-        width: 120,
-        height: 160
-      }
-    });
-  }
+  elements.push({
+    id: 'candidate-photo',
+    type: 'image',
+    name: 'Candidate Photo',
+    bindKey: 'photoUrl',
+    src: '',
+    styles: { x: width - 172, y: 178, width: 120, height: 160 }
+  });
 
-  // Visual layout configurations:
-  // Render personal details, family details, education details, contact details, expectations
-  
-  // Section Headers
+  // Additional Photo Slots (Bottom Photo Grid)
+  elements.push({
+    id: 'photo-frame-bg-2',
+    type: 'shape',
+    name: 'Photo Frame 2 Border',
+    styles: { x: width / 2 - 130, y: height - 220, width: 110, height: 140, fill: isDarkBg ? '#2C2C2E' : '#F2F2F7', stroke: theme.accent, strokeWidth: 1.5, shapeType: 'rect' }
+  });
+  elements.push({
+    id: 'candidate-photo-2',
+    type: 'image',
+    name: 'Additional Photo 1',
+    bindKey: 'photoUrl2',
+    src: '',
+    styles: { x: width / 2 - 127, y: height - 217, width: 104, height: 134 }
+  });
+
+  elements.push({
+    id: 'photo-frame-bg-3',
+    type: 'shape',
+    name: 'Photo Frame 3 Border',
+    styles: { x: width / 2 + 20, y: height - 220, width: 110, height: 140, fill: isDarkBg ? '#2C2C2E' : '#F2F2F7', stroke: theme.accent, strokeWidth: 1.5, shapeType: 'rect' }
+  });
+  elements.push({
+    id: 'candidate-photo-3',
+    type: 'image',
+    name: 'Additional Photo 2',
+    bindKey: 'photoUrl3',
+    src: '',
+    styles: { x: width / 2 + 23, y: height - 217, width: 104, height: 134 }
+  });
+
+  // Structural sections setup
   const sections = [
-    { title: 'PERSONAL PROFILE / व्यक्तिगत विवरण', y: 175, fields: [
+    { id: 'sec_personal', title: 'PERSONAL PROFILE / व्यक्तिगत विवरण', y: 175, fields: [
       { label: 'Name / नाम', bindKey: 'name' },
       { label: 'Date of Birth / जन्म तिथि', bindKey: 'dob' },
       { label: 'Time of Birth / जन्म समय', bindKey: 'tob' },
       { label: 'Place of Birth / जन्म स्थान', bindKey: 'pob' },
       { label: 'Height / लंबाई', bindKey: 'height' },
-      { label: 'Complexion / रंग', bindKey: 'complexion' },
-      { label: 'Rashi / राशि', bindKey: 'rashi' },
-      { label: 'Gothra / गोत्र', bindKey: 'gothra' }
+      { label: 'Complexion / रंग', bindKey: 'complexion' }
     ]},
-    { title: 'EDUCATION & PROFESSION / शिक्षा एवं व्यवसाय', y: theme.isMobile ? 540 : 495, fields: [
+    { id: 'sec_astro', title: 'HOROSCOPE DETAILS / कुंडली विवरण', y: 350, fields: [
+      { label: 'Rashi / राशि', bindKey: 'rashi' },
+      { label: 'Nakshatra / नक्षत्र', bindKey: 'nakshatra' },
+      { label: 'Gothra / गोत्र', bindKey: 'gothra' },
+      { label: 'Manglik / मांगलिक', bindKey: 'manglik' },
+      { label: 'Gan / गण', bindKey: 'gan' },
+      { label: 'Nadi / नाड़ी', bindKey: 'nadi' }
+    ]},
+    { id: 'sec_education', title: 'EDUCATION & PROFESSION / शिक्षा एवं व्यवसाय', y: 495, fields: [
       { label: 'Education / शिक्षा', bindKey: 'education' },
       { label: 'Occupation / व्यवसाय', bindKey: 'occupation' },
       { label: 'Annual Income / वार्षिक आय', bindKey: 'income' }
     ]},
-    { title: 'FAMILY DETAILS / पारिवारिक विवरण', y: theme.isMobile ? 730 : 660, fields: [
-      { label: 'Father / पिता का नाम', bindKey: 'fatherName' },
-      { label: 'Father Occ. / पिता का व्यवसाय', bindKey: 'fatherOccupation' },
-      { label: 'Mother / माता का नाम', bindKey: 'motherName' },
-      { label: 'Brothers / भाई', bindKey: 'brothers' },
-      { label: 'Sisters / बहनें', bindKey: 'sisters' },
+    { id: 'sec_family', title: 'FAMILY DETAILS / पारिवारिक विवरण', y: 660, fields: [
       { label: 'Family Type / परिवार का प्रकार', bindKey: 'familyType' },
       { label: 'Native Place / मूल निवास स्थान', bindKey: 'nativePlace' }
-    ]},
-    { title: 'CONTACT DETAILS & EXPECTATIONS / संपर्क एवं अपेक्षाएं', y: theme.isMobile ? 1010 : 920, fields: [
-      { label: 'Contact Number / संपर्क सूत्र', bindKey: 'phone' },
-      { label: 'Email Address / ईमेल आईडी', bindKey: 'email' },
+    ], isRelationGrid: true },
+    { id: 'sec_contact', title: 'CONTACT DETAILS / संपर्क सूत्र', y: 920, fields: [
+      { label: 'Contact Number / मोबाइल', bindKey: 'phone' },
+      { label: 'Email Address / ईमेल', bindKey: 'email' },
       { label: 'Residential Address / पता', bindKey: 'address' }
     ]}
   ];
 
-    sections.forEach((sec, sIdx) => {
-      // Section header title
-      elements.push({
-        id: `sec-header-${sIdx}`,
-        type: 'text',
-        name: `Section Header ${sIdx}`,
-        text: sec.title,
-        styles: {
-          x: 50,
-          y: sec.y,
-          width: sIdx === 0 ? width - 250 : width - 100,
-          height: 25,
-          fontSize: 14,
-          fontWeight: 'bold',
-          fill: theme.primaryText,
-          fontFamily: theme.fontFamily
-        }
-      });
-  
-      // Header bottom line
-      elements.push({
-        id: `sec-line-${sIdx}`,
-        type: 'shape',
-        name: `Section Line ${sIdx}`,
-        styles: {
-          x: 50,
-          y: sec.y + 20,
-          width: sIdx === 0 ? width - 250 : width - 100,
-          height: 1,
-          fill: theme.accent,
-          shapeType: 'rect'
-        }
-      });
-
-    // Render fields inside the section
-    let startY = sec.y + 30;
-    sec.fields.forEach((field, fIdx) => {
-      let xLabel = 50;
-      let xVal = 220;
-      let fieldY = startY + fIdx * 25;
-      
-      // Personal details column splitting (two columns for personal info if not mobile)
-      if (sIdx === 0 && !theme.isMobile) {
-        if (fIdx >= 4) {
-          xLabel = 400;
-          xVal = 550;
-          fieldY = startY + (fIdx - 4) * 25;
-        }
-      }
-      
-      // Label text
-      elements.push({
-        id: `field-lbl-${field.bindKey}`,
-        type: 'text',
-        name: `${field.label} Label`,
-        text: field.label + ' :',
-        hideIfEmptyKey: `personal.${field.bindKey}`,
-        styles: {
-          x: xLabel,
-          y: fieldY,
-          width: xVal - xLabel - 10,
-          height: 20,
-          fontSize: 12,
-          fontWeight: 'bold',
-          fill: theme.secondaryText,
-          fontFamily: theme.fontFamily
-        }
-      });
-
-      // Bound value text
-      elements.push({
-        id: `field-val-${field.bindKey}`,
-        type: 'text',
-        name: `${field.label} Value`,
-        bindKey: `personal.${field.bindKey}`, // Binds dynamically under 'personal.' key space
-        hideIfEmptyKey: `personal.${field.bindKey}`,
-        text: '',
-        styles: {
-          x: xVal,
-          y: fieldY,
-          width: theme.isMobile ? width - xVal - 50 : (sIdx === 0 && fIdx < 4 ? width - 180 - xVal - 15 : width - xVal - 50),
-          height: 20,
-          fontSize: 12,
-          fill: isDarkBg ? '#FFFFFF' : '#1A1A1A',
-          fontFamily: theme.fontFamily
-        }
-      });
+  sections.forEach((sec, sIdx) => {
+    // Section Header Title
+    elements.push({
+      id: `sec-header-${sec.id}`,
+      type: 'text',
+      name: `Section Header: ${sec.title}`,
+      text: sec.title,
+      styles: { x: 50, y: sec.y, width: sec.id === 'sec_personal' ? width - 250 : width - 100, height: 25, fontSize: 13, fontWeight: 'bold', fill: theme.primaryText, fontFamily: theme.fontFamily }
     });
+
+    // Section line
+    elements.push({
+      id: `sec-line-${sec.id}`,
+      type: 'shape',
+      name: `Section Line: ${sec.title}`,
+      styles: { x: 50, y: sec.y + 18, width: sec.id === 'sec_personal' ? width - 250 : width - 100, height: 1, fill: theme.accent, shapeType: 'rect' }
+    });
+
+    if (sec.isRelationGrid) {
+      // Draw Family Relations Table columns
+      // Aligned rows for 5 standard relation roles
+      const relationRows = [1, 2, 3, 4, 5];
+      relationRows.forEach((rIdx, fIdx) => {
+        const rowY = sec.y + 30 + fIdx * 25;
+        
+        elements.push({
+          id: `rel-role-${rIdx}`,
+          type: 'text',
+          name: `Relation ${rIdx} Role`,
+          bindKey: `personal.relation${rIdx}_role`,
+          styles: { x: 50, y: rowY, width: 140, height: 20, fontSize: 11, fontWeight: 'bold', fill: theme.secondaryText, fontFamily: theme.fontFamily }
+        });
+
+        elements.push({
+          id: `rel-name-${rIdx}`,
+          type: 'text',
+          name: `Relation ${rIdx} Name`,
+          bindKey: `personal.relation${rIdx}_name`,
+          styles: { x: 200, y: rowY, width: 230, height: 20, fontSize: 11, fill: isDarkBg ? '#FFFFFF' : '#1A1A1A', fontFamily: theme.fontFamily }
+        });
+
+        elements.push({
+          id: `rel-occ-${rIdx}`,
+          type: 'text',
+          name: `Relation ${rIdx} Occupation`,
+          bindKey: `personal.relation${rIdx}_occ`,
+          styles: { x: 440, y: rowY, width: 310, height: 20, fontSize: 11, fill: theme.secondaryText, fontFamily: theme.fontFamily }
+        });
+      });
+
+      // Render other family fields (Family Type, Native Place) below the grid
+      const baseFamilyFieldsY = sec.y + 30 + 5 * 25 + 10;
+      sec.fields.forEach((field, fIdx) => {
+        const fieldY = baseFamilyFieldsY + fIdx * 25;
+        elements.push({
+          id: `field-lbl-${field.bindKey}`,
+          type: 'text',
+          name: `${field.label} Label`,
+          text: field.label + ' :',
+          styles: { x: 50, y: fieldY, width: 140, height: 20, fontSize: 11, fontWeight: 'bold', fill: theme.secondaryText, fontFamily: theme.fontFamily }
+        });
+
+        elements.push({
+          id: `field-val-${field.bindKey}`,
+          type: 'text',
+          name: `${field.label} Value`,
+          bindKey: `personal.${field.bindKey}`,
+          styles: { x: 200, y: fieldY, width: width - 250, height: 20, fontSize: 11, fill: isDarkBg ? '#FFFFFF' : '#1A1A1A', fontFamily: theme.fontFamily }
+        });
+      });
+
+    } else {
+      // Normal Field Drawing
+      let startY = sec.y + 30;
+      sec.fields.forEach((field, fIdx) => {
+        let xLabel = 50;
+        let xVal = 200;
+        let fieldY = startY + fIdx * 25;
+        
+        // personal details columns splitting
+        if (sec.id === 'sec_personal' && !theme.isMobile) {
+          if (fIdx >= 4) {
+            xLabel = 350;
+            xVal = 470;
+            fieldY = startY + (fIdx - 4) * 25;
+          }
+        }
+
+        elements.push({
+          id: `field-lbl-${field.bindKey}`,
+          type: 'text',
+          name: `${field.label} Label`,
+          text: field.label + ' :',
+          styles: { x: xLabel, y: fieldY, width: xVal - xLabel - 10, height: 20, fontSize: 11, fontWeight: 'bold', fill: theme.secondaryText, fontFamily: theme.fontFamily }
+        });
+
+        elements.push({
+          id: `field-val-${field.bindKey}`,
+          type: 'text',
+          name: `${field.label} Value`,
+          bindKey: `personal.${field.bindKey}`,
+          styles: { 
+            x: xVal, 
+            y: fieldY, 
+            width: theme.isMobile ? width - xVal - 50 : (sec.id === 'sec_personal' && fIdx < 4 ? width - 180 - xVal - 15 : width - xVal - 50), 
+            height: 20, 
+            fontSize: 11, 
+            fill: isDarkBg ? '#FFFFFF' : '#1A1A1A', 
+            fontFamily: theme.fontFamily 
+          }
+        });
+      });
+    }
   });
 
   return elements;
@@ -368,135 +346,104 @@ export function getAdjustedBiodataElements(
   };
 
   const hasPhoto = !!formData['photoUrl'];
+  const hasPhoto2 = !!formData['photoUrl2'];
+  const hasPhoto3 = !!formData['photoUrl3'];
 
+  // Define dynamic Y positioning
   const sections = [
-    {
-      idx: 0,
-      fields: ['name', 'dob', 'tob', 'pob', 'height', 'complexion', 'rashi', 'gothra']
-    },
-    {
-      idx: 1,
-      fields: ['education', 'occupation', 'income']
-    },
-    {
-      idx: 2,
-      fields: ['fatherName', 'fatherOccupation', 'motherName', 'brothers', 'sisters', 'familyType', 'nativePlace']
-    },
-    {
-      idx: 3,
-      fields: ['phone', 'email', 'address']
-    }
+    { id: 'sec_personal', fields: ['name', 'dob', 'tob', 'pob', 'height', 'complexion'] },
+    { id: 'sec_astro', fields: ['rashi', 'gothra', 'nakshatra', 'manglik', 'gan', 'nadi'] },
+    { id: 'sec_education', fields: ['education', 'occupation', 'income'] },
+    { id: 'sec_family', fields: ['relation1_name', 'relation2_name', 'relation3_name', 'familyType', 'nativePlace'], isRelationGrid: true },
+    { id: 'sec_contact', fields: ['phone', 'email', 'address'] }
   ];
 
   const newYCoords: Record<string, number> = {};
-  const visibleSections: boolean[] = [false, false, false, false];
+  const visibleSections: boolean[] = [true, false, false, false, false];
 
-  visibleSections[0] = true; // Personal info section is always visible
-
-  for (let sIdx = 1; sIdx < 4; sIdx++) {
+  for (let sIdx = 1; sIdx < 5; sIdx++) {
     const sec = sections[sIdx];
     visibleSections[sIdx] = sec.fields.some(f => isFieldVisible(f));
   }
 
   let currentY = 175;
 
-  for (let sIdx = 0; sIdx < 4; sIdx++) {
+  for (let sIdx = 0; sIdx < 5; sIdx++) {
+    const sec = sections[sIdx];
     if (!visibleSections[sIdx]) {
-      const headerEl = adjusted.find(el => el.id === `sec-header-${sIdx}`);
-      const lineEl = adjusted.find(el => el.id === `sec-line-${sIdx}`);
+      const headerEl = adjusted.find(el => el.id === `sec-header-${sec.id}`);
+      const lineEl = adjusted.find(el => el.id === `sec-line-${sec.id}`);
       if (headerEl) headerEl.visible = false;
       if (lineEl) lineEl.visible = false;
 
-      sections[sIdx].fields.forEach(f => {
-        const lblEl = adjusted.find(el => el.id === `field-lbl-${f}`);
-        const valEl = adjusted.find(el => el.id === `field-val-${f}`);
-        if (lblEl) lblEl.visible = false;
-        if (valEl) valEl.visible = false;
+      // Hide all standard section items
+      adjusted.forEach(el => {
+        if (el.id.includes(sec.id) || el.id.includes(`field-lbl-${sec.id}`) || el.id.includes(`field-val-${sec.id}`)) {
+          el.visible = false;
+        }
       });
       continue;
     }
 
-    newYCoords[`sec-header-${sIdx}`] = currentY;
-    newYCoords[`sec-line-${sIdx}`] = currentY + 20;
+    newYCoords[`sec-header-${sec.id}`] = currentY;
+    newYCoords[`sec-line-${sec.id}`] = currentY + 18;
 
     const startY = currentY + 30;
     let sectionHeight = 30;
 
-    if (sIdx === 0) {
+    if (sec.id === 'sec_personal') {
       if (!isMobile) {
         const leftFields = ['name', 'dob', 'tob', 'pob'];
-        const rightFields = ['height', 'complexion', 'rashi', 'gothra'];
-
+        const rightFields = ['height', 'complexion'];
         const visibleLeft = leftFields.filter(f => isFieldVisible(f));
         const visibleRight = rightFields.filter(f => isFieldVisible(f));
 
         visibleLeft.forEach((f, idx) => {
           newYCoords[`field-lbl-${f}`] = startY + idx * 25;
           newYCoords[`field-val-${f}`] = startY + idx * 25;
-
-          const lblEl = adjusted.find(el => el.id === `field-lbl-${f}`);
-          const valEl = adjusted.find(el => el.id === `field-val-${f}`);
-          if (lblEl && !lblEl.isDragged) {
-            lblEl.styles.x = 50;
-            lblEl.styles.width = 120;
-          }
-          if (valEl && !valEl.isDragged) {
-            valEl.styles.x = 175;
-            valEl.styles.width = hasPhoto ? 160 : 200;
-          }
         });
-
         visibleRight.forEach((f, idx) => {
           newYCoords[`field-lbl-${f}`] = startY + idx * 25;
           newYCoords[`field-val-${f}`] = startY + idx * 25;
-
-          const lblEl = adjusted.find(el => el.id === `field-lbl-${f}`);
-          const valEl = adjusted.find(el => el.id === `field-val-${f}`);
-          if (lblEl && !lblEl.isDragged) {
-            lblEl.styles.x = hasPhoto ? 350 : 400;
-            lblEl.styles.width = hasPhoto ? 110 : 120;
-          }
-          if (valEl && !valEl.isDragged) {
-            valEl.styles.x = hasPhoto ? 465 : 530;
-            valEl.styles.width = hasPhoto ? 150 : 220;
-          }
         });
 
-        const maxVisibleRows = Math.max(visibleLeft.length, visibleRight.length);
-        sectionHeight = 30 + maxVisibleRows * 25;
-
-        if (hasPhoto) {
-          newYCoords['photo-frame-bg'] = currentY;
-          newYCoords['candidate-photo'] = currentY + 3;
-          sectionHeight = Math.max(sectionHeight, 175);
-        }
+        sectionHeight = 30 + Math.max(visibleLeft.length, visibleRight.length) * 25;
       } else {
-        const visibleFields = sections[sIdx].fields.filter(f => isFieldVisible(f));
+        const visibleFields = sec.fields.filter(f => isFieldVisible(f));
         visibleFields.forEach((f, idx) => {
           newYCoords[`field-lbl-${f}`] = startY + idx * 25;
           newYCoords[`field-val-${f}`] = startY + idx * 25;
-
-          const valEl = adjusted.find(el => el.id === `field-val-${f}`);
-          if (valEl && !valEl.isDragged) {
-            const xVal = valEl.styles.x || 220;
-            if (idx < 6 && hasPhoto) {
-              valEl.styles.width = 600 - 180 - xVal - 15;
-            } else {
-              valEl.styles.width = 600 - xVal - 50;
-            }
-          }
         });
-
         sectionHeight = 30 + visibleFields.length * 25;
-
-        if (hasPhoto) {
-          newYCoords['photo-frame-bg'] = currentY;
-          newYCoords['candidate-photo'] = currentY + 3;
-          sectionHeight = Math.max(sectionHeight, 175);
-        }
       }
+
+      if (hasPhoto) {
+        newYCoords['photo-frame-bg'] = currentY;
+        newYCoords['candidate-photo'] = currentY + 3;
+        sectionHeight = Math.max(sectionHeight, 175);
+      }
+
+    } else if (sec.isRelationGrid) {
+      // Layout relations table rows
+      const relationRows = [1, 2, 3, 4, 5];
+      relationRows.forEach((rIdx, fIdx) => {
+        const rowY = startY + fIdx * 25;
+        newYCoords[`rel-role-${rIdx}`] = rowY;
+        newYCoords[`rel-name-${rIdx}`] = rowY;
+        newYCoords[`rel-occ-${rIdx}`] = rowY;
+      });
+
+      const baseFamilyFieldsY = startY + 5 * 25 + 10;
+      const otherFields = ['familyType', 'nativePlace'];
+      otherFields.forEach((f, idx) => {
+        newYCoords[`field-lbl-${f}`] = baseFamilyFieldsY + idx * 25;
+        newYCoords[`field-val-${f}`] = baseFamilyFieldsY + idx * 25;
+      });
+
+      sectionHeight = 30 + 5 * 25 + 10 + otherFields.length * 25;
+
     } else {
-      const visibleFields = sections[sIdx].fields.filter(f => isFieldVisible(f));
+      const visibleFields = sec.fields.filter(f => isFieldVisible(f));
       visibleFields.forEach((f, idx) => {
         newYCoords[`field-lbl-${f}`] = startY + idx * 25;
         newYCoords[`field-val-${f}`] = startY + idx * 25;
@@ -507,9 +454,18 @@ export function getAdjustedBiodataElements(
     currentY += sectionHeight + 30;
   }
 
-  const totalUsedHeight = currentY - 30 - 175;
-  const availableHeight = (templateHeight - 60) - 175;
+  // Position Bottom Photo Grid
+  if (hasPhoto2 || hasPhoto3) {
+    const photoGridY = currentY;
+    newYCoords['photo-frame-bg-2'] = photoGridY;
+    newYCoords['candidate-photo-2'] = photoGridY + 3;
+    newYCoords['photo-frame-bg-3'] = photoGridY;
+    newYCoords['candidate-photo-3'] = photoGridY + 3;
+    currentY += 160;
+  }
 
+  const totalUsedHeight = currentY - 175;
+  const availableHeight = (templateHeight - 60) - 175;
   let vOffset = 0;
   if (totalUsedHeight < availableHeight) {
     vOffset = Math.floor((availableHeight - totalUsedHeight) / 2);
@@ -522,39 +478,31 @@ export function getAdjustedBiodataElements(
       el.styles.y = newYCoords[el.id] + vOffset;
       el.visible = true;
     } else if (el.id === 'photo-frame-bg') {
-      if (hasPhoto) {
-        el.styles.y = (newYCoords['photo-frame-bg'] ?? 175) + vOffset;
-        el.visible = true;
-      } else {
-        el.visible = false;
-      }
+      el.visible = hasPhoto;
+      if (hasPhoto) el.styles.y = (newYCoords['photo-frame-bg'] || 175) + vOffset;
     } else if (el.id === 'candidate-photo') {
-      if (hasPhoto) {
-        el.styles.y = (newYCoords['candidate-photo'] ?? 178) + vOffset;
-        el.visible = true;
-      } else {
-        el.visible = false;
-      }
+      el.visible = hasPhoto;
+      if (hasPhoto) el.styles.y = (newYCoords['candidate-photo'] || 178) + vOffset;
+    } else if (el.id === 'photo-frame-bg-2') {
+      el.visible = hasPhoto2;
+      if (hasPhoto2) el.styles.y = (newYCoords['photo-frame-bg-2'] || (templateHeight - 220)) + vOffset;
+    } else if (el.id === 'candidate-photo-2') {
+      el.visible = hasPhoto2;
+      if (hasPhoto2) el.styles.y = (newYCoords['candidate-photo-2'] || (templateHeight - 217)) + vOffset;
+    } else if (el.id === 'photo-frame-bg-3') {
+      el.visible = hasPhoto3;
+      if (hasPhoto3) el.styles.y = (newYCoords['photo-frame-bg-3'] || (templateHeight - 220)) + vOffset;
+    } else if (el.id === 'candidate-photo-3') {
+      el.visible = hasPhoto3;
+      if (hasPhoto3) el.styles.y = (newYCoords['candidate-photo-3'] || (templateHeight - 217)) + vOffset;
     } else if (el.id === 'header-symbol') {
       el.styles.y = 40 + vOffset;
-      el.visible = true;
     } else if (el.id === 'religious-header') {
       el.styles.y = 85 + vOffset;
-      el.visible = true;
     } else if (el.id === 'biodata-title') {
       el.styles.y = 115 + vOffset;
-      el.visible = true;
     } else if (el.id === 'title-divider') {
       el.styles.y = 155 + vOffset;
-      el.visible = true;
-    } else if (
-      (el.id.startsWith('sec-header-') ||
-      el.id.startsWith('sec-line-') ||
-      el.id.startsWith('field-lbl-') ||
-      el.id.startsWith('field-val-')) &&
-      !el.id.includes('custom')
-    ) {
-      el.visible = false;
     }
   });
 
