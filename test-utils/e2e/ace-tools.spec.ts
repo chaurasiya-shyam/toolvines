@@ -2,9 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 
 // Helper to wait for Next.js full hydration (data-hydrated="true" set by ToolPageInteractive)
 async function waitForHydration(page: Page, timeout = 30000) {
-  // 1. Wait for network to settle (RSC payloads, dynamic chunks)
-  await page.waitForLoadState('networkidle', { timeout });
-  // 2. Then wait for the client-side hydration marker set by ToolPageInteractive
+  // Wait for the client-side hydration marker set by ToolPageInteractive
   await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout });
 }
 

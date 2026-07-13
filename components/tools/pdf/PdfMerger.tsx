@@ -14,6 +14,68 @@ import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/val
 import PdfPageGrid, { type GridPageItem } from './PdfPageGrid';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 
+async function convertImageToPdfFile(file: File, pdfLib: any): Promise<File> {
+  const document = await pdfLib.PDFDocument.create();
+  const src = URL.createObjectURL(file);
+  
+  const imgDims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.width, height: img.height });
+    img.onerror = () => reject(new Error('Could not decode image dimensions.'));
+    img.src = src;
+  }).finally(() => {
+    URL.revokeObjectURL(src);
+  });
+  
+  const page = document.addPage([imgDims.width, imgDims.height]);
+  const mime = file.type.toLowerCase();
+  const arrayBuffer = await file.arrayBuffer();
+  
+  let embeddedImage;
+  if (mime === 'image/png') {
+    embeddedImage = await document.embedPng(arrayBuffer);
+  } else if (mime === 'image/jpeg' || mime === 'image/jpg') {
+    embeddedImage = await document.embedJpg(arrayBuffer);
+  } else {
+    const canvas = document.createElement('canvas');
+    canvas.width = imgDims.width;
+    canvas.height = imgDims.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas context not available');
+    
+    const imgSrc = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error('Could not decode image for canvas render.'));
+      i.src = imgSrc;
+    }).finally(() => {
+      URL.revokeObjectURL(imgSrc);
+    });
+    ctx.drawImage(img, 0, 0);
+    
+    const pngBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob: Blob | null) => {
+        if (!blob) reject(new Error('Could not convert image to PNG'));
+        else resolve(blob);
+      }, 'image/png');
+    });
+    
+    embeddedImage = await document.embedPng(await pngBlob.arrayBuffer());
+  }
+  
+  page.drawImage(embeddedImage, {
+    x: 0,
+    y: 0,
+    width: imgDims.width,
+    height: imgDims.height,
+  });
+  
+  const pdfBytes = await document.save();
+  const baseName = file.name.replace(/\.[^/.]+$/, "");
+  return new File([pdfBytes], `${baseName}.pdf`, { type: 'application/pdf' });
+}
+
 export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   void _tool;
   const [files, setFiles] = useState<PdfFileItem[]>([]);
@@ -160,12 +222,24 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
     const validFiles: File[] = [];
     for (const candidate of newFiles) {
-      const validationError = await validatePdfFile(candidate);
-      if (validationError) {
-        setStatus(errorStatus(`${candidate.name}: ${validationError}`));
-        continue;
+      if (candidate.type.startsWith('image/')) {
+        try {
+          setStatus(successStatus(`Converting image ${candidate.name} to PDF...`));
+          const pdfLib = await loadPdfLib();
+          const converted = await convertImageToPdfFile(candidate, pdfLib);
+          validFiles.push(converted);
+        } catch (err: any) {
+          setStatus(errorStatus(`Failed to convert image ${candidate.name}: ${err.message}`));
+          continue;
+        }
+      } else {
+        const validationError = await validatePdfFile(candidate);
+        if (validationError) {
+          setStatus(errorStatus(`${candidate.name}: ${validationError}`));
+          continue;
+        }
+        validFiles.push(candidate);
       }
-      validFiles.push(candidate);
     }
 
     if (validFiles.length === 0) {
@@ -175,7 +249,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     setFiles((previous) => {
       const merged = [...previous, ...validFiles.map((file) => ({ id: `${file.name}-${Date.now()}-${Math.random()}`, file }))];
       if (merged.length > PDF_LIMITS.maxFilesInMerge) {
-        setStatus(errorStatus(`You can merge up to ${PDF_LIMITS.maxFilesInMerge} PDFs at once.`));
+        setStatus(errorStatus(`You can merge up to ${PDF_LIMITS.maxFilesInMerge} files at once.`));
         return merged.slice(0, PDF_LIMITS.maxFilesInMerge);
       }
       setStatus(null);
@@ -279,7 +353,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
   return (
     <div className="space-y-5 pb-20 md:pb-0">
-      <DropZone accept="application/pdf" multiple onFiles={onFiles} label="Add PDF files to merge" sublabel="Files are processed in your browser" icon={<FileText className="h-5 w-5" />} />
+      <DropZone accept="application/pdf,image/*" multiple onFiles={onFiles} label="Add PDF or Image files to merge" sublabel="Files are processed in your browser" icon={<FileText className="h-5 w-5" />} />
       {files.length > 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">

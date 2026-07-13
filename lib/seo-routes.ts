@@ -21,7 +21,6 @@ export function getPopularIntentRoutes() {
   return [
     ...popularImageTargetKbs.map((value) => `/image-to/${value}kb`),
     ...dedicatedIntentRoutes,
-    ...imageConverterAliasSlugs.map((slug) => `/${slug}`),
     ...toolIntentAliasSlugs.map((slug) => `/${slug}`),
   ];
 }
