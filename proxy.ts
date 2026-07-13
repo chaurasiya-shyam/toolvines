@@ -86,7 +86,9 @@ function extractSubdomain(host: string): string {
   }
 
   // If host is just root domain (e.g., toolvines.com, localhost)
-  if (parts.length <= 2) {
+  const isLocal = hostWithoutPort.endsWith('localhost') || hostWithoutPort.endsWith('127.0.0.1');
+  const rootPartsCount = isLocal ? 1 : 2;
+  if (parts.length <= rootPartsCount) {
     return '';
   }
 

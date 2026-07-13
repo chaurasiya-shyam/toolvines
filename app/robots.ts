@@ -44,7 +44,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: '/',
       },
     ],
-    host: baseUrl,
+    host: baseUrl.replace(/^https?:\/\//, ''),
     sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

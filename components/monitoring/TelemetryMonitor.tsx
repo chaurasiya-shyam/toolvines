@@ -13,7 +13,10 @@ function isTrackingUrl(url: string): boolean {
     lower.includes('google.com/g/collect') ||
     lower.includes('/g/collect') ||
     lower.includes('googletagmanager') ||
-    lower.includes('googleadservices')
+    lower.includes('googleadservices') ||
+    lower.includes('vitals') ||
+    lower.includes('/va/') ||
+    lower.includes('speed-insights')
   );
 }
 

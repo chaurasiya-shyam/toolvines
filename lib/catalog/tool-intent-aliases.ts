@@ -254,7 +254,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: `${fromS}-to-${toS}`,
       canonicalToolId: 'land-unit-converter',
       title: `${fromN} to ${toN} Converter`,
-      description: `Convert ${fromN} to ${toN} instantly. Accurate area converter for real estate, plots, and land survey measurements.`,
+      description: `Convert ${fromN} to ${toN} instantly. Get accurate area conversion values for real estate, plot mapping, and agricultural land survey measurements online.`,
       query: { from: fromS, to: toS },
     });
   }
@@ -289,7 +289,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: `${slug}-converter`,
       canonicalToolId: 'land-unit-converter',
       title: `${name} Converter & Area Calculator`,
-      description: `Convert ${name} to other standard land units like Acre, Square Feet, Hectare, and Square Meter.`,
+      description: `Convert ${name} to other standard land units like Acre, Square Feet, Hectare, and Square Meter. Calculate area conversion values for real estate plots.`,
       query: { from: slug },
     });
   }
@@ -313,7 +313,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: `${s.slug}-bigha-converter`,
       canonicalToolId: 'bigha-state-converter',
       title: `${s.name} Bigha Converter`,
-      description: `Convert Bigha and Katha to Sq Ft, Acre, and Hectare specifically using ${s.name} local conversion factors.`,
+      description: `Convert Bigha and Katha to Sq Ft, Acre, and Hectare online. Get accurate results using regional ${s.name} land unit conversion factors.`,
       query: { state: s.slug },
     });
   }
@@ -360,7 +360,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: `${slug}-area-calculator`,
       canonicalToolId: 'land-area-calculator',
       title: `${name} Area Calculator`,
-      description: `Calculate the total land or plot area of a ${name.toLowerCase()} shape using boundary dimensions.`,
+      description: `Calculate the total land, plot, or field area of a ${name.toLowerCase()} shape using boundary dimensions. Get instant area calculations in multiple units.`,
       query: { shape: slug },
     });
   }
@@ -383,7 +383,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: `${slug}-calculator`,
       canonicalToolId: 'property-construction-calculators',
       title: `${name} Calculator`,
-      description: `Calculate property ${name.toLowerCase()} ratios, costs, coverage, and financial appreciation projections.`,
+      description: `Calculate property ${name.toLowerCase()} ratios, costs, coverage, and financial appreciation projections. Free real estate and construction planning calculator.`,
       query: { tool: slug },
     });
   }
@@ -403,7 +403,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: slug,
       canonicalToolId: 'survey-gis-tools',
       title: name,
-      description: `Calculate geographic metrics, coordinate formats, bearing vectors, and geodesic distances.`,
+      description: `Calculate geographic metrics, coordinate formats, bearing vectors, and geodesic distances. Free online tool for land survey and GIS mapping applications.`,
       query: { tool: slug },
     });
   }
@@ -421,7 +421,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: slug,
       canonicalToolId: 'government-revenue-tools',
       title: name,
-      description: `Estimate government stamp duties, registration fees, capital gains indexation, and transfer taxes.`,
+      description: `Estimate government stamp duties, registration fees, capital gains indexation, and transfer taxes. Calculate property purchase costs and tax liabilities online.`,
       query: { tool: slug },
     });
   }
@@ -444,7 +444,7 @@ function generateLandAliases(): ToolIntentAlias[] {
       slug: slug,
       canonicalToolId: 'professional-construction-calculator',
       title: `${name} Calculator`,
-      description: `Calculate professional ${name.toLowerCase()} volumes, spacing, layouts, and construction material metrics.`,
+      description: `Calculate professional ${name.toLowerCase()} volumes, spacing, layouts, and construction material metrics. Free engineering and builders calculator.`,
       query: { tool: slug },
     });
   }
@@ -687,7 +687,7 @@ function generateCountryAliases(): ToolIntentAlias[] {
       slug: `${c}-country-statistics`,
       canonicalToolId: 'country-stats',
       title: `${titleCase} Statistics, GDP, Population & Life Expectancy`,
-      description: `View ${titleCase} live population census, GDP growth rate, literacy rate, internet users, and climate emissions.`,
+      description: `View ${titleCase} live population census, GDP growth rate, literacy rate, internet users, and carbon emissions. Comprehensive historical and current statistics.`,
       query: { country: titleCase }
     });
   }
