@@ -212,7 +212,13 @@ vi.mock('react-ace', () => {
 
 // Mock ACE builds - prevent dynamic imports in tests
 vi.mock('ace-builds/src-noconflict/mode-json', () => ({}));
+vi.mock('ace-builds/src-noconflict/mode-javascript', () => ({}));
+vi.mock('ace-builds/src-noconflict/mode-typescript', () => ({}));
+vi.mock('ace-builds/src-noconflict/mode-python', () => ({}));
+vi.mock('ace-builds/src-noconflict/mode-yaml', () => ({}));
+vi.mock('ace-builds/src-noconflict/mode-xml', () => ({}));
 vi.mock('ace-builds/src-noconflict/theme-github', () => ({}));
+vi.mock('ace-builds/src-noconflict/theme-one_dark', () => ({}));
 vi.mock('ace-builds/src-noconflict/ext-language_tools', () => ({}));
 
 // Mock useToolAnalytics

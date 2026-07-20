@@ -21,19 +21,38 @@ const DEFAULT_MEMBERS: TeamMember[] = [
 ];
 
 function getFlag(tz: string): string {
-  const usZones = [
-    'New_York', 'Chicago', 'Denver', 'Los_Angeles', 'Phoenix', 'Anchorage', 'Honolulu',
-    'Detroit', 'Indianapolis', 'Louisville', 'Boise', 'Adak', 'Menominee', 'North_Dakota',
-    'Yakutat', 'Nome', 'Sitka', 'Metlakatla', 'Juneau'
-  ];
-  if (tz.startsWith('America/') && usZones.some(z => tz.includes(z))) return '🇺🇸';
-  if (tz.includes('London')) return '🇬🇧';
-  if (tz.includes('Kolkata')) return '🇮🇳';
-  if (tz.includes('Tokyo')) return '🇯🇵';
-  if (tz.includes('Paris') || tz.includes('Berlin') || tz.includes('Rome') || tz.includes('Madrid') || tz.includes('Brussels')) return '🇪🇺';
-  if (tz.includes('Sydney') || tz.includes('Melbourne')) return '🇦🇺';
-  if (tz.includes('Singapore')) return '🇸🇬';
-  if (tz.includes('Dubai')) return '🇦🇪';
+  const MAP: Record<string, string> = {
+    'America/New_York': '🇺🇸', 'America/Chicago': '🇺🇸', 'America/Denver': '🇺🇸',
+    'America/Los_Angeles': '🇺🇸', 'America/Phoenix': '🇺🇸', 'America/Anchorage': '🇺🇸',
+    'America/Honolulu': '🇺🇸', 'America/Toronto': '🇨🇦', 'America/Vancouver': '🇨🇦',
+    'America/Montreal': '🇨🇦', 'America/Mexico_City': '🇲🇽', 'America/Bogota': '🇨🇴',
+    'America/Lima': '🇵🇪', 'America/Santiago': '🇨🇱', 'America/Sao_Paulo': '🇧🇷',
+    'America/Argentina/Buenos_Aires': '🇦🇷', 'America/Caracas': '🇻🇪',
+    'Europe/London': '🇬🇧', 'Europe/Paris': '🇫🇷', 'Europe/Berlin': '🇩🇪',
+    'Europe/Madrid': '🇪🇸', 'Europe/Rome': '🇮🇹', 'Europe/Amsterdam': '🇳🇱',
+    'Europe/Brussels': '🇧🇪', 'Europe/Vienna': '🇦🇹', 'Europe/Zurich': '🇨🇭',
+    'Europe/Stockholm': '🇸🇪', 'Europe/Oslo': '🇳🇴', 'Europe/Copenhagen': '🇩🇰',
+    'Europe/Helsinki': '🇫🇮', 'Europe/Warsaw': '🇵🇱', 'Europe/Prague': '🇨🇿',
+    'Europe/Budapest': '🇭🇺', 'Europe/Athens': '🇬🇷', 'Europe/Moscow': '🇷🇺',
+    'Europe/Istanbul': '🇹🇷', 'Europe/Kyiv': '🇺🇦',
+    'Asia/Dubai': '🇦🇪', 'Asia/Riyadh': '🇸🇦', 'Asia/Kuwait': '🇰🇼',
+    'Asia/Karachi': '🇵🇰', 'Asia/Kolkata': '🇮🇳', 'Asia/Colombo': '🇱🇰',
+    'Asia/Dhaka': '🇧🇩', 'Asia/Bangkok': '🇹🇭', 'Asia/Ho_Chi_Minh': '🇻🇳',
+    'Asia/Jakarta': '🇮🇩', 'Asia/Singapore': '🇸🇬', 'Asia/Kuala_Lumpur': '🇲🇾',
+    'Asia/Manila': '🇵🇭', 'Asia/Tokyo': '🇯🇵', 'Asia/Seoul': '🇰🇷',
+    'Asia/Shanghai': '🇨🇳', 'Asia/Hong_Kong': '🇭🇰',
+    'Australia/Sydney': '🇦🇺', 'Australia/Melbourne': '🇦🇺', 'Australia/Brisbane': '🇦🇺',
+    'Australia/Perth': '🇦🇺', 'Pacific/Auckland': '🇳🇿',
+    'Africa/Cairo': '🇪🇬', 'Africa/Lagos': '🇳🇬', 'Africa/Johannesburg': '🇿🇦',
+    'Africa/Nairobi': '🇰🇪', 'UTC': '🌐',
+  };
+  if (MAP[tz]) return MAP[tz];
+  if (tz.startsWith('America/')) return '🇺🇸';
+  if (tz.startsWith('Europe/')) return '🇪🇺';
+  if (tz.startsWith('Asia/')) return '🌏';
+  if (tz.startsWith('Africa/')) return '🌍';
+  if (tz.startsWith('Pacific/')) return '🌊';
+  if (tz.startsWith('Australia/')) return '🇦🇺';
   return '🌐';
 }
 
@@ -589,11 +608,43 @@ export default function MeetingTimezoneCoordinator() {
         {/* Copy/Export meeting props */}
         {members.length > 0 && (
           <div className="mt-5 border-t border-slate-100 pt-4 space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center flex-wrap gap-2">
               <span className="text-xs text-slate-500">
                 Select any time slot directly in the matrix to compare offsets.
               </span>
-              <CopyBtn value={copyText} />
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const [y, m, d] = selectedDate.split('-').map(Number);
+                    const dtStart = new Date(Date.UTC(y, m - 1, d, selectedHour, 0, 0));
+                    const dtEnd = new Date(dtStart.getTime() + 60 * 60 * 1000);
+                    const fmt = (dt: Date) => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                    const desc = members.map(me => {
+                      const t = getTargetTimeForBaseHour(baseTz, me.tz, selectedHour, selectedDate);
+                      return `${me.flag} ${me.name}: ${t.label} (${t.dateLabel})`;
+                    }).join('\\n');
+                    const ics = [
+                      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ToolVines//MeetingCoordinator//EN',
+                      'BEGIN:VEVENT',
+                      `DTSTART:${fmt(dtStart)}`,
+                      `DTEND:${fmt(dtEnd)}`,
+                      `SUMMARY:Team Meeting`,
+                      `DESCRIPTION:${desc}`,
+                      'END:VEVENT', 'END:VCALENDAR'
+                    ].join('\r\n');
+                    const blob = new Blob([ics], { type: 'text/calendar' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = 'meeting.ics'; a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
+                >
+                  📅 Export .ics
+                </button>
+                <CopyBtn value={copyText} />
+              </div>
             </div>
 
             {goldenHours.length > 0 && (
@@ -601,7 +652,7 @@ export default function MeetingTimezoneCoordinator() {
                 🎉 <strong>Recommended Overlap Hours (Your Zone):</strong>{' '}
                 {goldenHours.map((h) => {
                   return h === 0 ? '12:00 AM' : h === 12 ? '12:00 PM' : h > 12 ? `${h - 12}:00 PM` : `${h}:00 AM`;
-                }).join(', ')} (Best compatibility for all participants).
+                }).join(', ')} — Best compatibility for all {members.length} participants.
               </div>
             )}
           </div>

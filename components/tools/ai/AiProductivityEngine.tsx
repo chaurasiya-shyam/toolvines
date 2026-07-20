@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -9,12 +9,13 @@ import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
 import { useToast } from '@/lib/hooks/useToast';
-import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy } from 'lucide-react';
+import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy, Download, Eye, Code2, History, RotateCcw } from 'lucide-react';
 
 type AiTab =
   | 'readme-generator' | 'user-story-generator' | 'sql-query-generator'
   | 'bash-command-generator' | 'excel-formula-generator' | 'meta-description-generator' | 'blog-title-generator'
-  | 'email-generator' | 'meeting-notes-summarizer' | 'prompt-generator' | 'prompt-refiner'
+  | 'ai-text-summarizer' | 'ai-paragraph-rewriter' | 'commit-message-generator'
+  | 'meeting-notes-summarizer' | 'prompt-generator' | 'prompt-refiner'
   | 'ai-email-writer' | 'ai-resume-builder' | 'ai-cover-letter-generator' | 'ai-action-item-extractor'
   | 'ai-job-description-generator' | 'ai-sop-generator' | 'ai-documentation-generator';
 
@@ -26,7 +27,9 @@ const systemPrompts: Record<AiTab, string> = {
   'excel-formula-generator': 'You are a spreadsheet expert. Generate clean Excel / Google Sheets formulas for the user\'s request.',
   'meta-description-generator': 'You are an SEO expert. Write an optimized SEO meta description (keep it under 160 characters) based on the user\'s topic and keywords.',
   'blog-title-generator': 'You are a content marketer. Generate 5 catchy, click-worthy, SEO-optimized blog titles based on the user\'s topic and keywords.',
-  'email-generator': 'You are a professional business writer. Draft a polished, structured email based on the user\'s topic and details.',
+  'ai-text-summarizer': 'You are a professional summarizer. Condense the provided text into a clear, concise summary highlighting only the most important points and key takeaways.',
+  'ai-paragraph-rewriter': 'You are a professional editor. Rewrite the provided paragraph for improved clarity, flow, and readability. Maintain the original meaning while improving structure and tone.',
+  'commit-message-generator': 'You are a professional conventional git commit message generator. Generate a clean, conventional commit message based on the user\'s input code changes or diff details. Format it with a type(scope): description headline followed by bullet points if necessary.',
   'meeting-notes-summarizer': 'You are an administrative assistant. Summarize meeting transcripts into clean bulleted notes, highlighting key decisions, objectives, and Action Items.',
   'prompt-generator': 'You are a prompt engineering expert. Generate a highly structured, effective prompt (including roles, instructions, and output format) based on the user\'s requirements.',
   'prompt-refiner': 'You are a prompt optimizer. Refine the user\'s raw prompt into a structured, highly clear, and optimized version.',
@@ -110,11 +113,17 @@ const tabMetadata: Record<AiTab, TabMetadata> = {
     detailsLabel: 'Article Concept & Core Keywords',
     detailsPlaceholder: 'e.g. 10 tips to optimize Next.js rendering speed, SSR caching, and image resizing. Keywords: speed, lighthouse, web-vitals.',
   },
-  'email-generator': {
-    titleLabel: 'Email Subject',
-    titlePlaceholder: 'e.g. Project Delivery Update',
-    detailsLabel: 'Key Points / Call to Action',
-    detailsPlaceholder: 'e.g. Let the client know that Sprint 4 is complete. Request a review meeting on Tuesday morning at 10 AM.',
+  'ai-text-summarizer': {
+    titleLabel: 'Content Title / Topic',
+    titlePlaceholder: 'e.g. Q3 Financial Report Summary',
+    detailsLabel: 'Text to Summarize',
+    detailsPlaceholder: 'e.g. Paste the long-form article, report, or notes you want condensed into key points...',
+  },
+  'ai-paragraph-rewriter': {
+    titleLabel: 'Paragraph Context / Goal',
+    titlePlaceholder: 'e.g. Product description rewrite for clarity',
+    detailsLabel: 'Paragraph to Rewrite',
+    detailsPlaceholder: 'e.g. Paste the paragraph you want improved. The AI will rewrite it with better clarity and flow.',
   },
   'ai-email-writer': {
     titleLabel: 'Email Topic',
@@ -126,7 +135,7 @@ const tabMetadata: Record<AiTab, TabMetadata> = {
     titleLabel: 'Meeting Topic',
     titlePlaceholder: 'e.g. Q3 Roadmap Review',
     detailsLabel: 'Raw Meeting Transcript',
-    detailsPlaceholder: 'e.g. John: We need to ship the SEO crawler by next Friday. Sarah: I will finish the metadata schemas by Wednesday...',
+    detailsPlaceholder: 'e.g. Speaker 1: We need to ship the SEO crawler by next Friday. Speaker 2: I will finish the metadata schemas by Wednesday...',
   },
   'prompt-generator': {
     titleLabel: 'Prompt Goal',
@@ -176,6 +185,12 @@ const tabMetadata: Record<AiTab, TabMetadata> = {
     detailsLabel: 'Source Code Snippet',
     detailsPlaceholder: 'e.g. function calc(p, r, t) { return p * Math.pow(1 + r, t); }',
   },
+  'commit-message-generator': {
+    titleLabel: 'Scope / Affected Module',
+    titlePlaceholder: 'e.g. auth, api, ui',
+    detailsLabel: 'Git Diff / Code Changes',
+    detailsPlaceholder: 'e.g. Refactor inputs verification logic, clean up error boundaries inside auth callbacks.',
+  },
 };
 
 const TAB_CATEGORIES: Record<AiTab, 'dev' | 'writing' | 'business'> = {
@@ -184,9 +199,11 @@ const TAB_CATEGORIES: Record<AiTab, 'dev' | 'writing' | 'business'> = {
   'bash-command-generator': 'dev',
   'excel-formula-generator': 'dev',
   'ai-documentation-generator': 'dev',
+  'commit-message-generator': 'dev',
   'meta-description-generator': 'writing',
   'blog-title-generator': 'writing',
-  'email-generator': 'writing',
+  'ai-text-summarizer': 'writing',
+  'ai-paragraph-rewriter': 'writing',
   'ai-email-writer': 'writing',
   'prompt-generator': 'writing',
   'prompt-refiner': 'writing',
@@ -205,6 +222,52 @@ const CATEGORIES = [
   { id: 'writing', label: '✍️ Writing & SEO' },
   { id: 'business', label: '💼 Business & PM' },
 ];
+
+// Tabs that produce markdown output — eligible for preview mode
+const MARKDOWN_OUTPUT_TABS: AiTab[] = [
+  'readme-generator', 'user-story-generator', 'meeting-notes-summarizer',
+  'prompt-generator', 'ai-cover-letter-generator', 'ai-action-item-extractor',
+  'ai-job-description-generator', 'ai-sop-generator', 'ai-text-summarizer',
+  'ai-paragraph-rewriter',
+];
+
+const HIST_KEY = 'tv_ai_history';
+
+interface HistoryEntry {
+  id: string;
+  tab: AiTab;
+  tabLabel: string;
+  title: string;
+  output: string;
+  timestamp: number;
+}
+
+// Minimal regex-based markdown renderer (no external deps)
+function renderMarkdown(text: string): string {
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Headers
+    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-bold text-slate-800 mt-3 mb-1">$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2 class="text-base font-bold text-slate-900 mt-4 mb-1 border-b border-slate-200 pb-1">$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1 class="text-lg font-black text-slate-900 mt-4 mb-2">$1</h1>')
+    // Bold & italic
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em class="italic text-slate-700">$1</em>')
+    // Tables (basic)
+    .replace(/^\|(.+)\|$/gm, (line) => {
+      const cells = line.split('|').filter(Boolean);
+      if (cells.every(c => /^[-:\s]+$/.test(c))) return '';
+      const tag = 'td';
+      return '<tr>' + cells.map(c => `<${tag} class="px-3 py-1.5 border border-slate-200 text-xs">${c.trim()}</${tag}>`).join('') + '</tr>';
+    })
+    // Lists
+    .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc text-sm text-slate-700">$1</li>')
+    .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal text-sm text-slate-700">$1</li>')
+    // Inline code
+    .replace(/`([^`]+)`/g, '<code class="bg-slate-100 text-indigo-700 text-xs px-1 py-0.5 rounded font-mono">$1</code>')
+    // Line breaks
+    .replace(/\n/g, '<br/>');
+}
 
 export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const { success } = useToast();
@@ -227,19 +290,21 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         ['sql-query-generator', '📊 SQL Query'],
         ['bash-command-generator', '🐚 Bash Script'],
         ['excel-formula-generator', '📈 Excel Formula'],
+        ['commit-message-generator', '💾 Commit Msg'],
+        ['ai-documentation-generator', '📄 Code Doc'],
         ['meta-description-generator', '🏷️ Meta Desc'],
         ['blog-title-generator', '📰 Blog Headline'],
-        ['email-generator', '✉️ Business Email'],
+        ['ai-email-writer', '✉️ Smart Email'],
+        ['ai-text-summarizer', '⚡ Text Summary'],
+        ['ai-paragraph-rewriter', '✍️ Rewriter'],
         ['meeting-notes-summarizer', '📝 Notes Summary'],
         ['prompt-generator', '🧠 Prompt Pro'],
         ['prompt-refiner', '🎛️ Refine Prompt'],
-        ['ai-email-writer', '✍️ Smart Email'],
         ['ai-resume-builder', '💼 Resume Builder'],
         ['ai-cover-letter-generator', '✉️ Cover Letter'],
         ['ai-action-item-extractor', '📋 Action Tasks'],
         ['ai-job-description-generator', '🏢 Job Post'],
         ['ai-sop-generator', '📚 SOP Template'],
-        ['ai-documentation-generator', '📄 Code Doc'],
       ] as const
     ).filter(([tab]) => selectedCategory === 'all' || TAB_CATEGORIES[tab] === selectedCategory);
   }, [selectedCategory]);
@@ -280,6 +345,21 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [tone, setTone] = useState<string>('professional');
   const [lengthLimit, setLengthLimit] = useState<string>('medium');
 
+  // Per-tool enhancement states
+  const [sqlDialect, setSqlDialect] = useState<string>('PostgreSQL');
+  const [bashOs, setBashOs] = useState<string>('Linux');
+  const [excelApp, setExcelApp] = useState<string>('Excel');
+  const [docLanguage, setDocLanguage] = useState<string>('JSDoc');
+  const [commitType, setCommitType] = useState<string>('feat');
+  const [metaLimit, setMetaLimit] = useState<number>(160);
+  const [blogAudience, setBlogAudience] = useState<string>('General Public');
+  const [emailType, setEmailType] = useState<string>('Inquiry');
+  const [coverCompany, setCoverCompany] = useState<string>('');
+  const [coverLength, setCoverLength] = useState<string>('Standard');
+  const [sopDept, setSopDept] = useState<string>('Engineering');
+  const [sopCompliance, setSopCompliance] = useState<string>('None');
+  const [jdSalary, setJdSalary] = useState<string>('');
+
   // ATS Resume Analyzer specific states
   const [resumeSubTab, setResumeSubTab] = useState<'points' | 'ats'>('points');
   const [jobDescription, setJobDescription] = useState<string>('');
@@ -294,9 +374,84 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     setGeneratedOutput('');
     setError('');
     setAtsResult(null);
+    setSqlDialect('PostgreSQL');
+    setBashOs('Linux');
+    setExcelApp('Excel');
+    setDocLanguage('JSDoc');
+    setCommitType('feat');
+    setMetaLimit(160);
+    setBlogAudience('General Public');
+    setEmailType('Inquiry');
+    setCoverCompany('');
+    setCoverLength('Standard');
+    setSopDept('Engineering');
+    setSopCompliance('None');
+    setJdSalary('');
   }
 
   const settings = useAiSettings();
+
+  // Output view mode (raw text vs markdown preview)
+  const [outputViewMode, setOutputViewMode] = useState<'raw' | 'preview'>('raw');
+
+  // Generation history
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+
+  // Load history from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(HIST_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setTimeout(() => setHistory(parsed), 0);
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+
+  const saveToHistory = useCallback((tab: AiTab, title: string, output: string) => {
+    const tabInfo = ([
+      ['readme-generator', '📖 README Gen'], ['user-story-generator', '🙋 User Story'],
+      ['sql-query-generator', '📊 SQL Query'], ['bash-command-generator', '🐚 Bash Script'],
+      ['excel-formula-generator', '📈 Excel Formula'], ['ai-documentation-generator', '📄 Code Doc'],
+      ['meta-description-generator', '🏷️ Meta Desc'], ['blog-title-generator', '📰 Blog Headline'],
+      ['ai-email-writer', '✉️ Smart Email'], ['ai-text-summarizer', '⚡ Text Summary'],
+      ['ai-paragraph-rewriter', '✍️ Rewriter'], ['meeting-notes-summarizer', '📝 Notes Summary'],
+      ['prompt-generator', '🧠 Prompt Pro'], ['prompt-refiner', '🎛️ Refine Prompt'],
+      ['ai-resume-builder', '💼 Resume Builder'], ['ai-cover-letter-generator', '✉️ Cover Letter'],
+      ['ai-action-item-extractor', '📋 Action Tasks'], ['ai-job-description-generator', '🏢 Job Post'],
+      ['ai-sop-generator', '📚 SOP Template'],
+    ] as const).find(([t]) => t === tab);
+    const entry: HistoryEntry = {
+      id: Date.now().toString(),
+      tab,
+      tabLabel: tabInfo?.[1] ?? tab,
+      title: title || tab,
+      output,
+      timestamp: Date.now(),
+    };
+    setHistory(prev => {
+      const next = [entry, ...prev].slice(0, 10);
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  }, []);
+
+  const handleDownload = useCallback((format: 'txt' | 'md') => {
+    if (!generatedOutput) return;
+    const blob = new Blob([generatedOutput], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeTab}-output.${format}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    success(`Downloaded as ${activeTab}-output.${format}`);
+  }, [activeTab, generatedOutput, success]);
+
 
   const meta = useMemo(() => {
     return tabMetadata[activeTab] || {
@@ -399,7 +554,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           mockReport += `3. Structure descriptions using active verb qualifiers (designed, consolidated, spearheaded).`;
 
           setGeneratedOutput(mockReport);
-        }, 1000);
+        }, 10);
       }
       return;
     }
@@ -423,17 +578,27 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       } else if (activeTab === 'user-story-generator') {
         res = `As a registered user,\nI want to log in using the validation module,\nSo that I can access secure dashboard states.\n\nAcceptance Criteria:\n1. Given validation is successful, then route to home page.\n2. Given incorrect parameters, then display error label.`;
       } else if (activeTab === 'sql-query-generator') {
-        res = `SELECT * FROM users\nWHERE status = 'active'\n  AND validation_date >= NOW() - INTERVAL '30 days'\nORDER BY created_at DESC;`;
+        res = `-- SQL Dialect: ${sqlDialect}\nSELECT * FROM users\nWHERE status = 'active'\n  AND validation_date >= NOW() - INTERVAL '30 days'\nORDER BY created_at DESC;`;
       } else if (activeTab === 'bash-command-generator') {
-        res = `#!/bin/bash\n# Automation command for: ${inputText}\necho "Initializing deployment tasks..."\nfind . -name "*.log" -type f -delete\nnpm run build`;
+        res = `# Target OS: ${bashOs}\n# Automation command for: ${inputText}\necho "Initializing tasks..."\n`;
+        if (bashOs === 'Windows PowerShell') {
+          res += `Get-ChildItem -Path . -Filter *.log -Recurse | Remove-Item`;
+        } else {
+          res += `find . -name "*.log" -type f -delete`;
+        }
       } else if (activeTab === 'excel-formula-generator') {
-        res = `=IFERROR(VLOOKUP(A2, B2:D100, 3, FALSE), "No Records Match")`;
+        res = `=IFERROR(VLOOKUP(A2, B2:D100, 3, FALSE), "No Records Match")\n# Styled for ${excelApp}`;
       } else if (activeTab === 'meta-description-generator') {
         res = `Discover the optimized ${inputTitle} tool. Learn how to parse ${inputKeywords} easily in your browser with zero latency. Try it now!`;
+        if (res.length > metaLimit) {
+          res = res.slice(0, metaLimit - 3) + '...';
+        }
       } else if (activeTab === 'blog-title-generator') {
-        res = `1. 10 Mistakes to Avoid When Working With ${inputTitle}\n2. The Ultimate Guide to Formatting ${inputKeywords} Effectively\n3. Boost Productivity: How ${inputTitle} Saves Hours of Coding`;
-      } else if (activeTab === 'email-generator' || activeTab === 'ai-email-writer') {
-        res = `Subject: Quick updates on: ${inputTitle}\n\nHi Team,\n\nHope this is helpful. I wanted to share some details on: ${inputText}.\n\nKeywords checked: ${inputKeywords}.\n\nBest regards,\n[Your Name]`;
+        res = `1. 10 Mistakes to Avoid When Working With ${inputTitle} (For ${blogAudience})\n2. The Ultimate Guide to Formatting ${inputKeywords} Effectively\n3. Boost Productivity: How ${inputTitle} Saves Hours of Coding`;
+      } else if (activeTab === 'ai-email-writer') {
+        res = `Subject: Quick updates on: ${inputTitle} [Type: ${emailType}]\n\nHi Team,\n\nHope this is helpful. I wanted to share some details on: ${inputText}.\n\nKeywords checked: ${inputKeywords}.\n\nBest regards,\n[Your Name]`;
+      } else if (activeTab === 'commit-message-generator') {
+        res = `${commitType}(${inputTitle || 'scope'}): optimize processing logic\n\n- Refactored inputs verification logic\n- Cleaned up error boundaries inside auth callbacks\n- Improved loading state performance`;
       } else if (activeTab === 'meeting-notes-summarizer') {
         res = `## Meeting Summary: ${inputTitle}\n\n- **Objective**: Discuss optimization of validation callbacks.\n- **Decisions**: Implement client-side rule validation.\n- **Action Items**:\n  - Clean up formatting bugs (Owner: Dev, Due: EOD)`;
       } else if (activeTab === 'prompt-generator') {
@@ -443,21 +608,26 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       } else if (activeTab === 'ai-resume-builder') {
         res = `- Refactored the core login module for ${inputTitle}, boosting validation speeds by 25%.\n- Authored 20+ automated unit test files ensuring full test coverage code bounds.\n- Consolidated 11 frontend React engines, optimizing client footprint.`;
       } else if (activeTab === 'ai-cover-letter-generator') {
-        res = `Dear Hiring Manager,\n\nI am writing to apply for the Engineer position. I was excited to learn about your goals in ${inputTitle}. My background in optimizing ${inputKeywords} matches the qualifications you are looking for.\n\nThank you for your time.`;
+        res = `Dear Hiring Manager at ${coverCompany || 'the Company'},\n\nI am writing to apply for the ${inputTitle || 'Engineer'} position. I was excited to learn about your goals in my background optimizing ${inputKeywords || 'relevant skills'}.\n\nThank you for your time. [Length Preset: ${coverLength}]\n\nSincerely,\n[Your Name]`;
       } else if (activeTab === 'ai-action-item-extractor') {
         res = `| Task Description | Assigned Owner | Priority | Target Timeline |\n| --- | --- | --- | --- |\n| Optimize validation callbacks | Dev Team | High | Next Sprint |\n| Write unit tests for calculators | QA Lead | Medium | EOD |`;
       } else if (activeTab === 'ai-job-description-generator') {
         res = `## Job Description: ${jdSeniority} ${inputTitle}\n\n`;
         res += `**Company Environment**: ${jdCompanyType}\n`;
+        res += `**Salary Range**: ${jdSalary || 'Competitive'}\n`;
         res += `**Target Profile Keywords**: ${inputKeywords}\n\n`;
         res += `### About the Opportunity\nWe are looking to hire a talented, highly motivated ${jdSeniority} ${inputTitle} on a full-time basis to join our team. In this role, you will help design and scale high-fidelity user experiences and maintain code bounds within our ${jdCompanyType}.\n\n`;
         res += `### Core Responsibilities & Impact\n- Lead design and implementation of customer-facing components.\n- Write clear, maintainable code incorporating technical specifications: ${inputText}.\n- Drive standard code reviews, ensuring visual aesthetics and SEO audits parameters.\n\n`;
         res += `### Required Skills & Qualifications\n- Professional competency with: ${inputKeywords}.\n- Strong analytical capacity and experience solving complex edge cases.\n- Demonstrated team player within ${jdCompanyType} dynamics.\n\n`;
-        res += `### Benefits & Perks\n- Competitive salary package.\n- Flexible work-from-home options.\n- Health benefits, retirement contributions, and personal development budgets.`;
+        res += `### Benefits & Perks\n- Salary Range: ${jdSalary || 'Competitive'}\n- Flexible work-from-home options.\n- Health benefits, retirement contributions, and personal development budgets.`;
       } else if (activeTab === 'ai-sop-generator') {
-        res = `# Standard Operating Procedure: ${inputTitle}\n\n## 1. Objective\nOutline rules to safely execute validation checks.\n\n## 2. Steps\n1. Receive inputs payload.\n2. Trigger local sanitization checks.\n3. Log outputs coordinates.`;
+        res = `# Standard Operating Procedure: ${inputTitle}\n\n**Department:** ${sopDept}\n**Compliance Target:** ${sopCompliance}\n\n## 1. Objective\nOutline rules to safely execute validation checks.\n\n## 2. Steps\n1. Receive inputs payload.\n2. Trigger local sanitization checks.\n3. Log outputs coordinates.`;
       } else if (activeTab === 'ai-documentation-generator') {
-        res = `/**\n * @function validateInputs\n * @description Analyzes input parameters for validation compliance.\n * @param {string} payload - Raw input text coordinates.\n * @returns {boolean} True if syntax complies with rules.\n */`;
+        res = `/**\n * @module ${inputTitle || 'CoreModule'}\n * @format ${docLanguage}\n */\n\n/**\n * @function validateInputs\n * @description Analyzes input parameters for validation compliance.\n * @param {string} payload - Raw input text coordinates.\n * @returns {boolean} True if syntax complies with rules.\n */`;
+      } else if (activeTab === 'ai-text-summarizer') {
+        res = `**Summary:**\n\n${inputTitle ? `**Topic:** ${inputTitle}\n\n` : ''}The provided content covers several key themes. The core argument centers around the main subject, highlighting important findings and contextual background.\n\n**Key Takeaways:**\n- Main point extracted from the source content\n- Supporting evidence or data reference\n- Conclusions or action-relevant insights`;
+      } else if (activeTab === 'ai-paragraph-rewriter') {
+        res = `**Rewritten Version:**\n\n${inputTitle ? `**Context:** ${inputTitle}\n\n` : ''}[Improved version of your paragraph with enhanced clarity, better sentence flow, and more precise word choices. The original meaning is preserved while the structure is optimized for readability and professional tone.]`;
       } else {
         res = `Processed AI template output for ${activeTab}.`;
       }
@@ -476,9 +646,36 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         let sysPrompt = `${systemPrompts[activeTab]} Tone: ${tone}. Length: ${lengthLimit}.`;
         let usrPrompt = `Title: ${inputTitle}\nKeywords: ${inputKeywords}\nTone: ${tone}\nLength: ${lengthLimit}\nInput:\n${inputText}`;
         
-        if (activeTab === 'ai-job-description-generator') {
-          sysPrompt = `You are an expert recruitment and talent advisor. Generate a highly detailed, professional, and well-structured Job Description in markdown. Integrate role seniority level, company type, required skills, and key responsibilities/objectives. Tone: ${tone}. Length: ${lengthLimit}.`;
-          usrPrompt = `Job Title: ${inputTitle}\nSeniority Level: ${jdSeniority}\nCompany Type: ${jdCompanyType}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications & Detail Context:\n${inputText}`;
+        if (activeTab === 'sql-query-generator') {
+          sysPrompt = `You are an expert database administrator. Translate the user's natural language request into a clean SQL query using the ${sqlDialect} database dialect. Return ONLY SQL.`;
+          usrPrompt = `Request: ${inputText}\nContext / Keywords: ${inputKeywords}`;
+        } else if (activeTab === 'bash-command-generator') {
+          sysPrompt = `You are a Linux and terminal shell command expert. Generate clean script commands for the target OS: ${bashOs}.`;
+          usrPrompt = `Objective: ${inputText}\nTitle Context: ${inputTitle}`;
+        } else if (activeTab === 'excel-formula-generator') {
+          sysPrompt = `You are a spreadsheet formula assistant. Generate a clean formula for the ${excelApp} application.`;
+          usrPrompt = `Goal: ${inputText}`;
+        } else if (activeTab === 'ai-documentation-generator') {
+          sysPrompt = `You are a senior engineer. Generate professional inline code documentation in the ${docLanguage} standard format.`;
+          usrPrompt = `Module Name: ${inputTitle}\nCode Snippet:\n${inputText}`;
+        } else if (activeTab === 'commit-message-generator') {
+          sysPrompt = `You are a conventional git commit generator. Draft a clean message using prefix: ${commitType}.`;
+          usrPrompt = `Affected Scope: ${inputTitle}\nKeywords: ${inputKeywords}\nDiff Changes:\n${inputText}`;
+        } else if (activeTab === 'blog-title-generator') {
+          sysPrompt = `You are a content writer. Generate 5 catch titles targeting: ${blogAudience}.`;
+          usrPrompt = `Niche: ${inputTitle}\nKeywords: ${inputKeywords}`;
+        } else if (activeTab === 'ai-email-writer') {
+          sysPrompt = `You are a business communicator. Write a professional email of type: ${emailType}.`;
+          usrPrompt = `Subject: ${inputTitle}\nDetails Context:\n${inputText}`;
+        } else if (activeTab === 'ai-cover-letter-generator') {
+          sysPrompt = `You are a career consultant. Write a professional, personalized cover letter for the hiring company ${coverCompany || 'the hiring company'} at a ${coverLength} length.`;
+          usrPrompt = `Job Title: ${inputTitle}\nCandidate Experience Highlights:\n${inputText}\nKeywords: ${inputKeywords}`;
+        } else if (activeTab === 'ai-sop-generator') {
+          sysPrompt = `Write a detailed Standard Operating Procedure (SOP) for the ${sopDept} department complying with ${sopCompliance} guidelines.`;
+          usrPrompt = `Goal: ${inputTitle}\nSteps: ${inputText}`;
+        } else if (activeTab === 'ai-job-description-generator') {
+          sysPrompt = `You are an expert recruitment and talent advisor. Generate a highly detailed, professional, and well-structured Job Description in markdown. Integrate role seniority level, company type, salary range (${jdSalary || 'Competitive'}), required skills, and key responsibilities/objectives. Tone: ${tone}. Length: ${lengthLimit}.`;
+          usrPrompt = `Job Title: ${inputTitle}\nSeniority Level: ${jdSeniority}\nCompany Type: ${jdCompanyType}\nSalary Range: ${jdSalary || 'Competitive'}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications & Detail Context:\n${inputText}`;
         }
 
         const result = await callOpenAi({
@@ -490,8 +687,10 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           tool: activeTab,
         });
         setGeneratedOutput(result);
+        saveToHistory(activeTab, inputTitle, result);
       } catch (err: any) {
-        setGeneratedOutput(getLocalStaticFallback());
+        const fallback = getLocalStaticFallback();
+        setGeneratedOutput(fallback);
         setError(`AI generation failed (${err?.message || 'network connection'}). Displaying local static template fallback.`);
       } finally {
         setIsGenerating(false);
@@ -500,15 +699,15 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       // Offline fallback mock
       setTimeout(() => {
         setIsGenerating(false);
-        setGeneratedOutput(getLocalStaticFallback());
-      }, 1000);
+        const fallback = getLocalStaticFallback();
+        setGeneratedOutput(fallback);
+        saveToHistory(activeTab, inputTitle, fallback);
+      }, 10);
     }
   };
 
   const handleSelectTemplate = (templatePrompt: string) => {
     setInputText(templatePrompt);
-    setInputTitle('Custom AI Prompt Template');
-    setInputKeywords('prompt, engineering, template');
   };
 
   return (
@@ -686,7 +885,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="tv-label" htmlFor="jd-seniority-select">Seniority Level</label>
                     <select
@@ -719,6 +918,18 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                       <option value="Creative / Tech Agency">Creative / Tech Agency</option>
                       <option value="Non-Profit Organization">Non-Profit Organization</option>
                     </select>
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="jd-salary-input">Salary Range (optional)</label>
+                    <input
+                      id="jd-salary-input"
+                      type="text"
+                      value={jdSalary}
+                      onChange={(e) => setJdSalary(e.target.value)}
+                      className="tv-input mt-1"
+                      placeholder="e.g. $100k - $120k"
+                      disabled={isGenerating}
+                    />
                   </div>
                 </div>
 
@@ -785,6 +996,240 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                     />
                   </div>
                 </div>
+
+                {/* Custom Options Grid based on activeTab */}
+                {(activeTab === 'sql-query-generator' ||
+                  activeTab === 'bash-command-generator' ||
+                  activeTab === 'excel-formula-generator' ||
+                  activeTab === 'ai-documentation-generator' ||
+                  activeTab === 'commit-message-generator' ||
+                  activeTab === 'blog-title-generator' ||
+                  activeTab === 'ai-email-writer' ||
+                  activeTab === 'ai-cover-letter-generator' ||
+                  activeTab === 'meta-description-generator' ||
+                  activeTab === 'ai-sop-generator') && (
+                  <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
+                    {activeTab === 'sql-query-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="sql-dialect-select">SQL Dialect</label>
+                        <select
+                          id="sql-dialect-select"
+                          value={sqlDialect}
+                          onChange={(e) => setSqlDialect(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="PostgreSQL">PostgreSQL</option>
+                          <option value="MySQL">MySQL</option>
+                          <option value="SQLite">SQLite</option>
+                          <option value="Microsoft SQL Server">Microsoft SQL Server</option>
+                          <option value="Oracle">Oracle</option>
+                          <option value="BigQuery">BigQuery</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'bash-command-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="bash-os-select">Target Operating System</label>
+                        <select
+                          id="bash-os-select"
+                          value={bashOs}
+                          onChange={(e) => setBashOs(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="Linux">Linux / Bash</option>
+                          <option value="macOS">macOS / Zsh</option>
+                          <option value="Windows PowerShell">Windows PowerShell</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'excel-formula-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="excel-app-select">Spreadsheet Application</label>
+                        <select
+                          id="excel-app-select"
+                          value={excelApp}
+                          onChange={(e) => setExcelApp(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="Excel">Microsoft Excel</option>
+                          <option value="Google Sheets">Google Sheets</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'ai-documentation-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="doc-lang-select">Documentation Standard</label>
+                        <select
+                          id="doc-lang-select"
+                          value={docLanguage}
+                          onChange={(e) => setDocLanguage(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="JSDoc">JSDoc</option>
+                          <option value="TSDoc">TSDoc</option>
+                          <option value="Python Docstring">Python Docstring</option>
+                          <option value="Go Doc">Go Doc</option>
+                          <option value="JavaDoc">JavaDoc</option>
+                          <option value="RustDoc">RustDoc</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'commit-message-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="commit-type-select">Commit Type</label>
+                        <select
+                          id="commit-type-select"
+                          value={commitType}
+                          onChange={(e) => setCommitType(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="feat">feat (New Feature)</option>
+                          <option value="fix">fix (Bug Fix)</option>
+                          <option value="docs">docs (Documentation)</option>
+                          <option value="style">style (Formatting/Clean)</option>
+                          <option value="refactor">refactor (Code Restructure)</option>
+                          <option value="perf">perf (Performance)</option>
+                          <option value="test">test (Testing Suite)</option>
+                          <option value="chore">chore (Build/Tooling)</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'blog-title-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="blog-audience-select">Target Audience</label>
+                        <select
+                          id="blog-audience-select"
+                          value={blogAudience}
+                          onChange={(e) => setBlogAudience(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="General Public">General Public</option>
+                          <option value="Developers">Developers</option>
+                          <option value="Business Leaders">Business Leaders</option>
+                          <option value="Marketers">Marketers</option>
+                          <option value="Students">Students</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'ai-email-writer' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="email-type-select">Email Purpose Preset</label>
+                        <select
+                          id="email-type-select"
+                          value={emailType}
+                          onChange={(e) => setEmailType(e.target.value)}
+                          className="tv-input mt-1"
+                          disabled={isGenerating}
+                        >
+                          <option value="Inquiry">General Inquiry</option>
+                          <option value="Follow-up">Follow-up sync</option>
+                          <option value="Apology">Apology details</option>
+                          <option value="Announcement">Team Announcement</option>
+                          <option value="Pitch">Product/Service Pitch</option>
+                          <option value="Formal Request">Formal request</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeTab === 'ai-cover-letter-generator' && (
+                      <>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="cover-company-input">Target Company Name</label>
+                          <input
+                            id="cover-company-input"
+                            type="text"
+                            value={coverCompany}
+                            onChange={(e) => setCoverCompany(e.target.value)}
+                            className="tv-input mt-1"
+                            placeholder="e.g. NeelStack Solutions"
+                            disabled={isGenerating}
+                          />
+                        </div>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="cover-length-select">Cover Letter Length</label>
+                          <select
+                            id="cover-length-select"
+                            value={coverLength}
+                            onChange={(e) => setCoverLength(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="Short">Short (1-2 brief paragraphs)</option>
+                            <option value="Standard">Standard (3 detailed paragraphs)</option>
+                            <option value="Detailed">Detailed (Comprehensive profile)</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
+
+                    {activeTab === 'meta-description-generator' && (
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="tv-label" htmlFor="meta-limit-input">Max Character Target ({metaLimit} chars)</label>
+                        <input
+                          id="meta-limit-input"
+                          type="range"
+                          min={120}
+                          max={160}
+                          value={metaLimit}
+                          onChange={(e) => setMetaLimit(Number(e.target.value))}
+                          className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 mt-3"
+                          disabled={isGenerating}
+                        />
+                      </div>
+                    )}
+
+                    {activeTab === 'ai-sop-generator' && (
+                      <>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="sop-dept-select">Target Department</label>
+                          <select
+                            id="sop-dept-select"
+                            value={sopDept}
+                            onChange={(e) => setSopDept(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="Engineering">Engineering</option>
+                            <option value="Product">Product Development</option>
+                            <option value="Operations">Operations</option>
+                            <option value="HR / People">HR / People</option>
+                            <option value="Sales / Marketing">Sales / Marketing</option>
+                            <option value="Finance / Compliance">Finance & Compliance</option>
+                          </select>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="sop-compliance-select">Compliance Target Standard</label>
+                          <select
+                            id="sop-compliance-select"
+                            value={sopCompliance}
+                            onChange={(e) => setSopCompliance(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="None">None (General Standard)</option>
+                            <option value="ISO 9001">ISO 9001 quality check</option>
+                            <option value="OSHA">OSHA safety rules</option>
+                            <option value="GDPR">GDPR privacy checks</option>
+                            <option value="HIPAA">HIPAA medical compliance</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
 
                 <div>
                   <label className="tv-label" htmlFor="project-details-input">{meta.detailsLabel}</label>
@@ -915,9 +1360,56 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         <div className="lg:col-span-6 space-y-6">
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-violet-50/60 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
             <div>
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
-                {activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'ATS Feedback Report' : 'Generated Output'}
-              </span>
+              {/* Output panel header */}
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest font-sans">
+                  {activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'ATS Feedback Report' : 'Generated Output'}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {/* Raw/Preview toggle for markdown tools */}
+                  {generatedOutput && MARKDOWN_OUTPUT_TABS.includes(activeTab) && (
+                    <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-[10px] font-bold no-print">
+                      <button
+                        type="button"
+                        onClick={() => setOutputViewMode('raw')}
+                        className={`flex items-center gap-1 px-2 py-1 rounded transition ${outputViewMode === 'raw' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'}`}
+                        aria-label="Raw text view"
+                      >
+                        <Code2 className="h-3 w-3" /> Raw
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOutputViewMode('preview')}
+                        className={`flex items-center gap-1 px-2 py-1 rounded transition ${outputViewMode === 'preview' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'}`}
+                        aria-label="Markdown preview"
+                      >
+                        <Eye className="h-3 w-3" /> Preview
+                      </button>
+                    </div>
+                  )}
+                  {/* Download buttons */}
+                  {generatedOutput && (
+                    <div className="flex gap-1 no-print">
+                      <button
+                        type="button"
+                        onClick={() => handleDownload('txt')}
+                        className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-50 transition"
+                        aria-label="Download as .txt"
+                      >
+                        <Download className="h-3 w-3" /> .txt
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownload('md')}
+                        className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-50 transition"
+                        aria-label="Download as .md"
+                      >
+                        <Download className="h-3 w-3" /> .md
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
 
               {isGenerating ? (
                 <div className="text-center py-20 space-y-3">
@@ -933,8 +1425,33 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   {/* ATS Summary visual card */}
                   {atsResult && (
                     <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center gap-4 mt-3">
-                      <div className="relative flex items-center justify-center h-16 w-16 shrink-0 rounded-full bg-slate-50 border-4 border-indigo-500">
-                        <span className="text-lg font-black text-indigo-700 font-mono">{atsResult.score}%</span>
+                      <div className="relative flex items-center justify-center h-16 w-16 shrink-0">
+                        {/* Circular progress SVG */}
+                        <svg className="absolute w-full h-full transform -rotate-90">
+                          {/* Background track */}
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r="28"
+                            strokeWidth="4"
+                            stroke="#e2e8f0"
+                            fill="transparent"
+                          />
+                          {/* Animated progress track */}
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r="28"
+                            strokeWidth="4"
+                            stroke={atsResult.score >= 80 ? '#10b981' : atsResult.score >= 50 ? '#f59e0b' : '#f43f5e'}
+                            fill="transparent"
+                            strokeDasharray={2 * Math.PI * 28}
+                            strokeDashoffset={2 * Math.PI * 28 * (1 - atsResult.score / 100)}
+                            className="transition-all duration-1000 ease-out"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <span className="text-sm font-black text-slate-800 z-10 font-mono">{atsResult.score}%</span>
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 block uppercase">ATS Keyword Match Index</span>
@@ -1017,6 +1534,19 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                         </div>
                       </div>
                     </>
+                  ) : outputViewMode === 'preview' && MARKDOWN_OUTPUT_TABS.includes(activeTab) ? (
+                    <div
+                      className="relative rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden mt-3"
+                    >
+                      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500 font-sans">Markdown Preview</span>
+                        <CopyBtn value={generatedOutput} />
+                      </div>
+                      <div
+                        className="max-h-[500px] overflow-auto p-5 text-slate-800 bg-white leading-relaxed"
+                        dangerouslySetInnerHTML={{ __html: renderMarkdown(generatedOutput) }}
+                      />
+                    </div>
                   ) : (
                     <div className="relative rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden mt-3">
                       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
@@ -1030,6 +1560,18 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                       </pre>
                     </div>
                   )}
+
+                  {/* Word & char count */}
+                  <div className="flex items-center justify-between text-[10px] text-slate-400 px-1 no-print">
+                    <span>
+                      {generatedOutput.split(/\s+/).filter(Boolean).length} words · {generatedOutput.length.toLocaleString()} chars
+                      {activeTab === 'meta-description-generator' && (
+                        <span className={`ml-2 font-bold ${generatedOutput.length > 160 ? 'text-rose-500' : generatedOutput.length > 145 ? 'text-amber-500' : 'text-emerald-500'}`}>
+                          {generatedOutput.length > 160 ? '⚠ Over 160 char limit' : generatedOutput.length > 145 ? '⚠ Near 160 char limit' : '✓ Within SEO limit'}
+                        </span>
+                      )}
+                    </span>
+                  </div>
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
@@ -1059,6 +1601,53 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
             : 'AI-style output generated locally for demo workflow.'}
         </StatusBadge>
       )}
+
+      {/* Generation History Panel */}
+      {history.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden no-print">
+          <button
+            type="button"
+            onClick={() => setShowHistory(h => !h)}
+            className="w-full flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <div className="flex items-center gap-2">
+              <History className="h-4 w-4 text-slate-400" />
+              <span>Recent Generations</span>
+              <span className="rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black px-1.5 py-0.5">{history.length}</span>
+            </div>
+            <span className="text-slate-400">{showHistory ? '▲ Hide' : '▼ Show'}</span>
+          </button>
+          {showHistory && (
+            <div className="divide-y divide-slate-200 border-t border-slate-200">
+              {history.map((entry) => (
+                <div key={entry.id} className="flex items-center justify-between gap-3 px-4 py-2.5 bg-white hover:bg-slate-50 transition">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-indigo-600 shrink-0">{entry.tabLabel}</span>
+                      <span className="text-xs text-slate-700 font-medium truncate">{entry.title}</span>
+                    </div>
+                    <span className="text-[10px] text-slate-400">
+                      {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {entry.output.length.toLocaleString()} chars
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGeneratedOutput(entry.output);
+                      success('Output restored from history');
+                    }}
+                    className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 transition"
+                    aria-label="Restore generation"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Restore
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
+

@@ -1,67 +1,192 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useCallback } from 'react';
+import { useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
+import { Download, X, AlertCircle, Info } from 'lucide-react';
+
+type EncoderMode = 'auto' | 'encode' | 'decode';
+
+const PLACEHOLDERS: Record<EncoderMode, string> = {
+  encode:
+    'Paste plain text or URL to encode (e.g., Hello World! → Hello%20World%21  or  https://example.com/path?name=Firstname%20Lastname)',
+  decode:
+    'Paste a URL-encoded string to decode (e.g., Hello%20World%21 → Hello World!  or  https%3A%2F%2Fexample.com)',
+  auto: 'Paste any text or encoded URL — auto-detects whether to encode or decode for you',
+};
+
+const MODE_LABELS: Record<EncoderMode, string> = {
+  auto: '⚡ Auto',
+  encode: '🔒 Encode',
+  decode: '🔓 Decode',
+};
 
 export default function UrlEncoder() {
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState<'auto' | 'encode' | 'decode'>('auto');
+  const [mode, setMode] = useState<EncoderMode>('auto');
 
-  const output = useMemo(() => {
-    if (!input.trim()) {
-      return '';
+  const result = useMemo(() => {
+    if (!input.trim())
+      return { output: '', error: null, autoDetected: null as 'encoded' | 'decoded' | null };
+
+    if (mode === 'encode') {
+      return { output: encodeURIComponent(input), error: null, autoDetected: null };
     }
 
+    if (mode === 'decode') {
+      try {
+        return { output: decodeURIComponent(input), error: null, autoDetected: null };
+      } catch {
+        return {
+          output: '',
+          error:
+            'Invalid encoded string — contains malformed percent-escape sequences (e.g. a lone % not followed by two hex digits). Switch to Encode mode if you meant to encode this text.',
+          autoDetected: null,
+        };
+      }
+    }
+
+    // Auto mode — try decode first, fall back to encode
     try {
-      if (mode === 'encode') {
-        return encodeURIComponent(input);
-      }
-      if (mode === 'decode') {
-        return decodeURIComponent(input);
-      }
       const decoded = decodeURIComponent(input);
-      return decoded !== input ? decoded : encodeURIComponent(input);
+      if (decoded !== input) {
+        return { output: decoded, error: null, autoDetected: 'encoded' as const };
+      }
     } catch {
-      return encodeURIComponent(input);
+      // malformed encoded string — fall through to encode
     }
+    return { output: encodeURIComponent(input), error: null, autoDetected: 'decoded' as const };
   }, [input, mode]);
+
+  const { output, error, autoDetected } = result;
+
+  const handleDownload = useCallback(() => {
+    if (!output) return;
+    const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `url-${mode === 'decode' ? 'decoded' : 'encoded'}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [output, mode]);
+
+  const charCount = output.length;
+  const byteSize = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(output).byteLength : charCount;
 
   return (
     <div className="space-y-5">
-      <div className="flex gap-2">
+      {/* Mode selector */}
+      <div className="flex flex-wrap gap-2 items-center">
         {(['auto', 'encode', 'decode'] as const).map((value) => (
-          <button key={value} type="button" onClick={() => setMode(value)} className={`min-h-11 rounded-full border px-4 py-1.5 text-xs font-semibold capitalize ${mode === value ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>
-            {value}
+          <button
+            key={value}
+            type="button"
+            onClick={() => setMode(value)}
+            className={`min-h-10 rounded-xl border px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              mode === value
+                ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
+                : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600'
+            }`}
+          >
+            {MODE_LABELS[value]}
           </button>
         ))}
+
+        {input && (
+          <button
+            type="button"
+            onClick={() => setInput('')}
+            className="ml-auto flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-500 border border-slate-200 rounded-xl px-3 py-1.5 hover:border-red-200 transition-all bg-white cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+            Clear
+          </button>
+        )}
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1fr_0.95fr]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <label className="mb-2 block text-sm font-semibold text-slate-700">Input</label>
-          <textarea value={input} onChange={(event) => setInput(sanitizeUserText(event.target.value, TEXT_LIMITS.maxInputChars))} maxLength={TEXT_LIMITS.maxInputChars} rows={10} className="tv-textarea font-mono" placeholder="Paste URL or text to encode/decode (e.g., https://example.com/path?name=val or Hello World!)" />
+
+      {/* Error badge */}
+      {error && (
+        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 font-medium leading-relaxed">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-500" />
+          {error}
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
-          <div>
-            <p className="mb-2 text-sm font-semibold text-slate-700">Output</p>
-            {output ? (
-              <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+      )}
+
+      {/* Auto-detected badge */}
+      {autoDetected && mode === 'auto' && (
+        <div className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs text-indigo-700 font-semibold">
+          <Info className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+          Auto-detected: Input was{' '}
+          <span className="font-black mx-0.5">{autoDetected}</span> —{' '}
+          {autoDetected === 'encoded' ? 'decoded' : 'encoded'} for you
+        </div>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* Input Panel */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <label htmlFor="url-encoder-input" className="mb-2 block text-sm font-semibold text-slate-700">
+            Input
+          </label>
+          <textarea
+            id="url-encoder-input"
+            value={input}
+            onChange={(e) =>
+              setInput(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))
+            }
+            maxLength={TEXT_LIMITS.maxInputChars}
+            rows={10}
+            className="tv-textarea font-mono"
+            placeholder={PLACEHOLDERS[mode]}
+          />
+          <p className="mt-1.5 text-[10px] text-slate-400 text-right">
+            {input.length.toLocaleString()} / {TEXT_LIMITS.maxInputChars.toLocaleString()} chars
+          </p>
+        </div>
+
+        {/* Output Panel */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
+          <p className="mb-2 text-sm font-semibold text-slate-700">Output</p>
+
+          {output ? (
+            <>
+              <div className="relative rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex-1">
                 <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Output URL / Text
                   </span>
-                  <CopyBtn value={output} />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownload}
+                      className="flex items-center gap-1 py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition cursor-pointer"
+                    >
+                      <Download className="h-3 w-3" />
+                      Download
+                    </button>
+                    <CopyBtn value={output} />
+                  </div>
                 </div>
-                <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                <pre className="max-h-[320px] overflow-auto p-4 font-mono text-xs text-slate-800 whitespace-pre-wrap break-all leading-relaxed">
                   <code>{output}</code>
                 </pre>
               </div>
-            ) : (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
-                Output appears here.
+
+              {/* Stats */}
+              <div className="mt-2 flex gap-4 text-[10px] text-slate-400 font-mono">
+                <span>{charCount.toLocaleString()} chars</span>
+                <span>{byteSize.toLocaleString()} bytes</span>
               </div>
-            )}
-          </div>
+            </>
+          ) : (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 flex-1 flex items-center justify-center min-h-[250px]">
+              {error ? 'Fix the error above to see output.' : 'Output appears here.'}
+            </div>
+          )}
         </div>
       </div>
     </div>

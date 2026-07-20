@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextSummarizer from './TextSummarizer';
+import AiProductivityEngine from './AiProductivityEngine';
 
 defineToolTests({
-  Component: TextSummarizer,
+  Component: AiProductivityEngine,
   toolId: 'ai-text-summarizer',
 });

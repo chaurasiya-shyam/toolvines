@@ -1321,7 +1321,7 @@ ${text}`;
                 alignment: 'center',
                 children: [
                   new TextRun({
-                    text: (formData['personal.name'] || 'JOHN DOE').toUpperCase(),
+                    text: (formData['personal.name'] || 'FIRSTNAME LASTNAME').toUpperCase(),
                     bold: true,
                     size: 32,
                     font: 'Arial',

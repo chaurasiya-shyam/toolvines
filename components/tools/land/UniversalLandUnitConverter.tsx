@@ -2,7 +2,16 @@
 
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { HelpCircle, ChevronDown, BookOpen, Calculator, Compass, Ruler } from 'lucide-react';
+import { ChevronDown, BookOpen, Calculator, Compass, Ruler, ArrowLeftRight, History, Trash2 } from 'lucide-react';
+
+// ─── Conversion history entry ─────────────────────────────────────────────────
+interface HistoryEntry {
+  id: string;
+  value: number;
+  fromUnit: string;
+  toUnit: string;
+  result: string;
+}
 
 // Conversion factors relative to Square Feet (1 unit = X sq ft)
 const UNIT_FACTORS: Record<string, number> = {
@@ -99,12 +108,25 @@ const STATE_LABELS: Record<string, string> = {
   jharkhand: 'Jharkhand (27,211 sq ft)',
 };
 
+const HISTORY_KEY = 'land-unit-converter-history';
+
+function loadHistory(): HistoryEntry[] {
+  if (typeof window === 'undefined') return [];
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]'); } catch { return []; }
+}
+
+function saveHistory(entries: HistoryEntry[]) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, 5))); } catch { /**/ }
+}
+
 export default function UniversalLandUnitConverter() {
   const [value, setValue] = useState<number>(1);
   const [fromUnit, setFromUnit] = useState<string>('acre');
   const [toUnit, setToUnit] = useState<string>('square-feet');
   const [stateRegion, setStateRegion] = useState<string>('up');
   const [accuracy, setAccuracy] = useState<number>(4);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+  const [showHistory, setShowHistory] = useState(false);
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
@@ -206,29 +228,44 @@ export default function UniversalLandUnitConverter() {
     return converted.toFixed(accuracy).replace(/\.?0+$/, '');
   }, [value, fromUnit, toUnit, accuracy, getFactorInSqFt]);
 
-  // Unified grid conversion values in sq ft
+  // Scroll up to see result
+  const recordHistory = (newResult: string) => {
+    if (!newResult || isNaN(value) || value <= 0) return;
+    const entry: HistoryEntry = { id: `${Date.now()}`, value, fromUnit, toUnit, result: newResult };
+    setHistory((prev) => {
+      const deduped = prev.filter((h) => !(h.value === value && h.fromUnit === fromUnit && h.toUnit === toUnit));
+      const next = [entry, ...deduped].slice(0, 5);
+      saveHistory(next);
+      return next;
+    });
+  };
+
+  // Copy text
   const baselineSqFt = useMemo(() => {
     const num = value;
     if (isNaN(num) || num < 0) return 0;
     return num * getFactorInSqFt(fromUnit);
   }, [value, fromUnit, getFactorInSqFt]);
 
-  // Unified equivalents to display
+  // Unified equivalents to display (expanded — 18 units)
   const gridEquivalents = useMemo(() => {
     if (baselineSqFt <= 0) return [];
-    
-    const targetUnits = ['square-feet', 'square-meter', 'square-yard', 'acre', 'hectare', 'guntha', 'cent', 'bigha', 'katha'];
-    
+    const targetUnits = [
+      'square-feet', 'square-meter', 'square-yard', 'square-kilometer',
+      'acre', 'hectare', 'are', 'guntha', 'cent', 'decimal',
+      'bigha', 'katha', 'biswa', 'kanal', 'marla',
+      'gaj', 'ground', 'ankanam',
+    ];
     return targetUnits.map((u) => {
       const targetSqFt = getFactorInSqFt(u);
       const converted = baselineSqFt / targetSqFt;
       return {
         unit: u,
         label: UNIT_LABELS[u] || u,
-        value: converted.toFixed(3).replace(/\.?0+$/, ''),
+        value: converted.toFixed(accuracy).replace(/\.?0+$/, ''),
       };
     });
-  }, [baselineSqFt, getFactorInSqFt]);
+  }, [baselineSqFt, getFactorInSqFt, accuracy]);
 
   // Real-world scale comparisons
   const scaleComparisons = useMemo(() => {
@@ -256,6 +293,12 @@ export default function UniversalLandUnitConverter() {
     toUnit === 'biswa';
 
   const copyText = result ? `${value} ${UNIT_LABELS[fromUnit] || fromUnit} = ${result} ${UNIT_LABELS[toUnit] || toUnit}` : '';
+
+  // Swap from/to units
+  const swapUnits = () => {
+    setFromUnit(toUnit);
+    setToUnit(fromUnit);
+  };
 
   return (
     <div className="space-y-6">
@@ -293,6 +336,18 @@ export default function UniversalLandUnitConverter() {
               min="0"
               step="any"
             />
+          </div>
+
+          {/* Swap button row */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={swapUnits}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 transition-all"
+              aria-label="Swap from and to units"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" /> Swap Units ⇄
+            </button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -432,7 +487,7 @@ export default function UniversalLandUnitConverter() {
               <p className="mt-2 text-xs text-slate-500 font-medium">
                 Equivalent to {value} {UNIT_LABELS[fromUnit] || fromUnit}
               </p>
-              <div className="mt-4 flex justify-end">
+              <div className="mt-4 flex justify-end" onClick={() => result && recordHistory(result)} role="presentation">
                 <CopyBtn value={copyText} />
               </div>
             </div>
@@ -441,19 +496,64 @@ export default function UniversalLandUnitConverter() {
           {/* Unified Equivalents Grid */}
           {gridEquivalents.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Unified Equivalent Units</h3>
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <Ruler className="h-3.5 w-3.5 text-indigo-500" /> All Unit Equivalents ({gridEquivalents.length} units)
+              </h3>
               <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
                 {gridEquivalents.map((item) => (
                   <div key={item.unit} className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center font-mono">
-                    <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider truncate" title={item.label}>
-                      {item.unit === 'bigha' || item.unit === 'katha' ? `${item.label} (${stateRegion.toUpperCase()})` : item.label}
+                    <span className="block text-[10px] font-sans font-bold text-slate-600 uppercase tracking-wider truncate" title={item.label}>
+                      {item.unit === 'bigha' || item.unit === 'katha' || item.unit === 'biswa' ? `${item.label} (${stateRegion.toUpperCase()})` : item.label}
                     </span>
                     <span className="block text-sm font-bold text-slate-700 mt-1 truncate" title={item.value}>
-                      {Number(item.value).toLocaleString('en-IN', { maximumFractionDigits: 3 })}
+                      {Number(item.value).toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                     </span>
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Conversion History */}
+          {history.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <History className="h-3.5 w-3.5 text-indigo-500" /> Recent Conversions
+                </h3>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowHistory((v) => !v)}
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                  >
+                    {showHistory ? 'Hide' : 'Show'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setHistory([]); saveHistory([]); }}
+                    className="text-xs font-semibold text-red-400 hover:text-red-600 flex items-center gap-1 transition"
+                    aria-label="Clear conversion history"
+                  >
+                    <Trash2 className="h-3 w-3" /> Clear
+                  </button>
+                </div>
+              </div>
+              {showHistory && (
+                <div className="space-y-1.5">
+                  {history.map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => { setValue(h.value); setFromUnit(h.fromUnit); setToUnit(h.toUnit); }}
+                      className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 hover:bg-indigo-50 hover:border-indigo-100 transition"
+                    >
+                      <span className="text-xs font-mono text-slate-600 flex-1">{h.value} {UNIT_LABELS[h.fromUnit] || h.fromUnit} = <strong className="text-indigo-600">{h.result}</strong> {UNIT_LABELS[h.toUnit] || h.toUnit}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0">Recall</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -198,7 +198,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
       {
         inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '{"a": 1, "b": {"c": 2}}' }],
         actionButtonText: 'Convert',
-        expectedOutput: 'allKeys',
+        expectedOutput: 'totalKeys',
       },
     ],
     invalidPresets: [
@@ -214,7 +214,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
       {
         inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '[1, 2, 2, 3]' }],
         actionButtonText: 'Convert',
-        expectedOutput: 'Array deduplicated.',
+        expectedOutput: 'Array deduplicated',
       },
     ],
     invalidPresets: [
@@ -661,10 +661,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'textarea[placeholder*="text"]', value: 'This is a very long text to summarize. It contains multiple sentences to make it substantial. We want a clean summary.' },
+          { selector: '#project-title-input', value: 'Q3 Financial Report' },
+          { selector: '#project-details-input', value: 'This is a very long text to summarize. It contains multiple sentences to make it substantial. We want a clean summary with key points extracted.' },
         ],
-        actionButtonText: 'Summarize',
-        expectedOutput: 'summary',
+        actionButtonText: 'Generate',
+        expectedOutput: 'Summary',
       },
     ],
     invalidPresets: [],
@@ -673,10 +674,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'textarea[placeholder*="paragraph"]', value: 'This is a draft paragraph that needs polishing.' },
+          { selector: '#project-title-input', value: 'Product description rewrite' },
+          { selector: '#project-details-input', value: 'This is a draft paragraph that needs polishing and better clarity.' },
         ],
-        actionButtonText: 'Rewrite',
-        expectedOutput: 'Concise tone:',
+        actionButtonText: 'Generate',
+        expectedOutput: 'Rewritten',
       },
     ],
     invalidPresets: [],
@@ -1832,9 +1834,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'auth' },
+          { selector: '#project-details-input', value: 'Refactor inputs verification logic, clean up error boundaries inside auth callbacks.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate',
+        expectedOutput: 'feat(auth)',
       }
     ],
     invalidPresets: [],
@@ -1906,17 +1910,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'blog-title-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'email-generator': {
     validPresets: [
       {
         inputs: [

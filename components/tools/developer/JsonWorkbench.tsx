@@ -14,7 +14,7 @@ import { JsonSearchModal } from '@/components/tools/json/JsonSearch';
 import { JsonStats } from '@/components/tools/json/JsonStats';
 import { JsonTreeView } from '@/components/tools/json/JsonTreeView';
 import { JsonTypeGenerator } from '@/components/tools/json/JsonTypeGenerator';
-import { GitBranch, Search, FileCode2, Type, X, FileJson } from 'lucide-react';
+import { GitBranch, Search, FileCode2, Type, X, FileJson, Sun, Moon, ArrowLeftRight } from 'lucide-react';
 import { formatJson } from '@/lib/json/formatter';
 import { flattenJson, unflattenJson } from '@/lib/json/flatten';
 import { minifyJson } from '@/lib/json/minifier';
@@ -108,7 +108,359 @@ function stringifyFallback(value: unknown) {
   return JSON.stringify(value, null, 2);
 }
 
-function convertToLanguage(input: string, language: Exclude<JsonWorkbenchMode, 'formatter' | 'validator' | 'minifier' | 'viewer' | 'compare' | 'patch' | 'search' | 'flatten' | 'unflatten' | 'escape' | 'unescape' | 'keys' | 'array' | 'schema' | 'typescript' | 'zod' | 'json-to-yaml' | 'yaml-to-json' | 'json-to-xml' | 'xml-to-json' | 'json-to-csv' | 'csv-to-json' | 'json-to-excel' | 'excel-to-json' | 'merge' | 'coco-to-yolo' | 'yolo-to-coco' | 'labelme-to-yolo' | 'yolo-to-labelme' | 'coco-validator' | 'yolo-validator' | 'dataset-merger' | 'annotation-viewer'>) {
+function toPascalCase(str: string): string {
+  if (!str) return 'RootModel';
+  return str
+    .replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase())
+    .replace(/^[a-z]/, (m) => m.toUpperCase());
+}
+
+function toCamelCase(str: string): string {
+  const pascal = toPascalCase(str);
+  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
+}
+
+function toSnakeCase(str: string): string {
+  return str
+    .replace(/([A-Z])/g, '_$1')
+    .toLowerCase()
+    .replace(/^_/, '')
+    .replace(/[^a-z0-9_]/g, '_');
+}
+
+function singularize(name: string): string {
+  if (name.endsWith('ies')) return name.slice(0, -3) + 'y';
+  if (name.endsWith('s') && !name.endsWith('ss')) return name.slice(0, -1);
+  return name;
+}
+
+function generateGraphQL(data: any, rootName = 'RootModel'): string {
+  const types: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): string {
+    if (val === null || val === undefined) return 'String';
+    if (typeof val === 'boolean') return 'Boolean';
+    if (typeof val === 'number') return Number.isInteger(val) ? 'Int' : 'Float';
+    if (typeof val === 'string') return 'String';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return '[String]';
+      const elemType = processValue(val[0], singularize(keyName));
+      return `[${elemType}]`;
+    }
+    if (typeof val === 'object') {
+      const typeName = toPascalCase(keyName);
+      buildType(val, typeName);
+      return typeName;
+    }
+    return 'String';
+  }
+
+  function buildType(obj: any, typeName: string) {
+    if (generatedNames.has(typeName) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(typeName);
+
+    const fields: string[] = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const fieldType = processValue(v, k);
+      fields.push(`  ${k}: ${fieldType}`);
+    }
+    types.push(`type ${typeName} {\n${fields.join('\n')}\n}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildType(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return types.reverse().join('\n\n');
+}
+
+function generatePrisma(data: any, rootName = 'RootModel'): string {
+  const models: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): { type: string } {
+    if (val === null || val === undefined) return { type: 'String?' };
+    if (typeof val === 'boolean') return { type: 'Boolean' };
+    if (typeof val === 'number') return { type: Number.isInteger(val) ? 'Int' : 'Float' };
+    if (typeof val === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}/.test(val)) return { type: 'DateTime' };
+      return { type: 'String' };
+    }
+    if (Array.isArray(val)) {
+      if (val.length === 0) return { type: 'String[]' };
+      const first = val[0];
+      if (typeof first === 'object' && first !== null) return { type: 'Json' };
+      const inner = processValue(first, singularize(keyName));
+      return { type: `${inner.type}[]` };
+    }
+    if (typeof val === 'object') {
+      const modelName = toPascalCase(keyName);
+      buildModel(val, modelName);
+      return { type: modelName };
+    }
+    return { type: 'String' };
+  }
+
+  function buildModel(obj: any, modelName: string) {
+    if (generatedNames.has(modelName) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(modelName);
+
+    const fields: string[] = [];
+    let hasId = false;
+
+    for (const [k, v] of Object.entries(obj)) {
+      const { type } = processValue(v, k);
+      let decoration = '';
+      const lk = k.toLowerCase();
+      if (!hasId && (lk === 'id' || lk === '_id')) {
+        decoration = ' @id @default(autoincrement())';
+        hasId = true;
+      } else if (!hasId && lk === 'uuid') {
+        decoration = ' @id @default(uuid())';
+        hasId = true;
+      } else if (lk === 'email') {
+        decoration = ' @unique';
+      } else if (lk === 'createdat' || lk === 'created_at') {
+        decoration = ' @default(now())';
+      } else if (lk === 'updatedat' || lk === 'updated_at') {
+        decoration = ' @updatedAt';
+      }
+      fields.push(`  ${k} ${type}${decoration}`);
+    }
+
+    if (!hasId) {
+      fields.unshift('  id Int @id @default(autoincrement())');
+    }
+
+    models.push(`model ${modelName} {\n${fields.join('\n')}\n}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildModel(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return models.reverse().join('\n\n');
+}
+
+function generateCSharp(data: any, rootName = 'RootModel'): string {
+  const classes: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): string {
+    if (val === null || val === undefined) return 'string?';
+    if (typeof val === 'boolean') return 'bool';
+    if (typeof val === 'number') return Number.isInteger(val) ? 'int' : 'double';
+    if (typeof val === 'string') return 'string';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return 'List<string>';
+      const elemType = processValue(val[0], singularize(keyName));
+      return `List<${elemType}>`;
+    }
+    if (typeof val === 'object') {
+      const className = toPascalCase(keyName);
+      buildClass(val, className);
+      return className;
+    }
+    return 'object';
+  }
+
+  function buildClass(obj: any, className: string) {
+    if (generatedNames.has(className) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(className);
+
+    const props: string[] = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const propType = processValue(v, k);
+      const propName = toPascalCase(k);
+      props.push(`    [JsonPropertyName("${k}")]\n    public ${propType} ${propName} { get; set; }`);
+    }
+
+    classes.push(`public class ${className}\n{\n${props.join('\n\n')}\n}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildClass(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return `using System.Text.Json.Serialization;\nusing System.Collections.Generic;\n\n${classes.reverse().join('\n\n')}`;
+}
+
+function generateJava(data: any, rootName = 'RootModel'): string {
+  const classes: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): string {
+    if (val === null || val === undefined) return 'Object';
+    if (typeof val === 'boolean') return 'Boolean';
+    if (typeof val === 'number') return Number.isInteger(val) ? 'Integer' : 'Double';
+    if (typeof val === 'string') return 'String';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return 'List<String>';
+      const elemType = processValue(val[0], singularize(keyName));
+      return `List<${elemType}>`;
+    }
+    if (typeof val === 'object') {
+      const className = toPascalCase(keyName);
+      buildClass(val, className);
+      return className;
+    }
+    return 'Object';
+  }
+
+  function buildClass(obj: any, className: string) {
+    if (generatedNames.has(className) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(className);
+
+    const fields: string[] = [];
+    const methods: string[] = [];
+
+    for (const [k, v] of Object.entries(obj)) {
+      const fieldType = processValue(v, k);
+      const fieldName = toCamelCase(k);
+      const pascalName = toPascalCase(k);
+
+      fields.push(`    @JsonProperty("${k}")\n    private ${fieldType} ${fieldName};`);
+
+      methods.push(`    public ${fieldType} get${pascalName}() {\n        return ${fieldName};\n    }\n\n    public void set${pascalName}(${fieldType} ${fieldName}) {\n        this.${fieldName} = ${fieldName};\n    }`);
+    }
+
+    classes.push(`public class ${className} {\n${fields.join('\n\n')}\n\n${methods.join('\n\n')}\n}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildClass(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return `import com.fasterxml.jackson.annotation.JsonProperty;\nimport java.util.List;\n\n${classes.reverse().join('\n\n')}`;
+}
+
+function generatePython(data: any, rootName = 'RootModel'): string {
+  const classes: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): string {
+    if (val === null || val === undefined) return 'Optional[Any]';
+    if (typeof val === 'boolean') return 'bool';
+    if (typeof val === 'number') return Number.isInteger(val) ? 'int' : 'float';
+    if (typeof val === 'string') return 'str';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return 'List[str]';
+      const elemType = processValue(val[0], singularize(keyName));
+      return `List[${elemType}]`;
+    }
+    if (typeof val === 'object') {
+      const className = toPascalCase(keyName);
+      buildClass(val, className);
+      return className;
+    }
+    return 'Any';
+  }
+
+  function buildClass(obj: any, className: string) {
+    if (generatedNames.has(className) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(className);
+
+    const fields: string[] = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const fieldType = processValue(v, k);
+      const fieldName = toSnakeCase(k);
+      fields.push(`    ${fieldName}: ${fieldType}`);
+    }
+
+    classes.push(`@dataclass\nclass ${className}:\n${fields.length > 0 ? fields.join('\n') : '    pass'}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildClass(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return `from dataclasses import dataclass\nfrom typing import List, Optional, Any\n\n${classes.reverse().join('\n\n')}`;
+}
+
+function generateGo(data: any, rootName = 'RootModel'): string {
+  const structs: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): string {
+    if (val === null || val === undefined) return 'any';
+    if (typeof val === 'boolean') return 'bool';
+    if (typeof val === 'number') return Number.isInteger(val) ? 'int64' : 'float64';
+    if (typeof val === 'string') return 'string';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return '[]string';
+      const elemType = processValue(val[0], singularize(keyName));
+      return `[]${elemType}`;
+    }
+    if (typeof val === 'object') {
+      const structName = toPascalCase(keyName);
+      buildStruct(val, structName);
+      return structName;
+    }
+    return 'any';
+  }
+
+  function buildStruct(obj: any, structName: string) {
+    if (generatedNames.has(structName) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(structName);
+
+    const fields: string[] = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const fieldType = processValue(v, k);
+      const fieldName = toPascalCase(k);
+      fields.push(`\t${fieldName} ${fieldType} \`json:"${k}"\``);
+    }
+
+    structs.push(`type ${structName} struct {\n${fields.join('\n')}\n}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildStruct(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return structs.reverse().join('\n\n');
+}
+
+function generateRust(data: any, rootName = 'RootModel'): string {
+  const structs: string[] = [];
+  const generatedNames = new Set<string>();
+
+  function processValue(val: any, keyName: string): string {
+    if (val === null || val === undefined) return 'Option<serde_json::Value>';
+    if (typeof val === 'boolean') return 'bool';
+    if (typeof val === 'number') return Number.isInteger(val) ? 'i64' : 'f64';
+    if (typeof val === 'string') return 'String';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return 'Vec<String>';
+      const elemType = processValue(val[0], singularize(keyName));
+      return `Vec<${elemType}>`;
+    }
+    if (typeof val === 'object') {
+      const structName = toPascalCase(keyName);
+      buildStruct(val, structName);
+      return structName;
+    }
+    return 'serde_json::Value';
+  }
+
+  function buildStruct(obj: any, structName: string) {
+    if (generatedNames.has(structName) || typeof obj !== 'object' || !obj) return;
+    generatedNames.add(structName);
+
+    const fields: string[] = [];
+    for (const [k, v] of Object.entries(obj)) {
+      const fieldType = processValue(v, k);
+      const fieldName = toSnakeCase(k);
+      if (fieldName !== k) {
+        fields.push(`    #[serde(rename = "${k}")]`);
+      }
+      fields.push(`    pub ${fieldName}: ${fieldType},`);
+    }
+
+    structs.push(`#[derive(Debug, Serialize, Deserialize)]\npub struct ${structName} {\n${fields.join('\n')}\n}`);
+  }
+
+  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
+  buildStruct(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
+
+  return `use serde::{Deserialize, Serialize};\n\n${structs.reverse().join('\n\n')}`;
+}
+
+function convertToLanguage(input: string, language: string) {
   const parsed = parseJsonInput(input);
   if (!parsed.ok) {
     return {
@@ -117,21 +469,22 @@ function convertToLanguage(input: string, language: Exclude<JsonWorkbenchMode, '
     };
   }
 
-  const schema = stringifyFallback(parsed.value);
-
-  const templates: Record<string, string> = {
-    graphql: `type RootModel {\n  payload: JSON\n}`,
-    prisma: `model RootModel {\n  id Int @id @default(autoincrement())\n  payload Json\n}`,
-    csharp: `public class RootModel {\n  public string Payload { get; set; } = @\"${schema.replaceAll('"', '""')}\";\n}`,
-    java: `public class RootModel {\n  private String payload = \"${schema.replaceAll('"', '\\"')}\";\n}`,
-    python: `from dataclasses import dataclass\n\n@dataclass\nclass RootModel:\n    payload: dict = ${schema}`,
-    go: `type RootModel struct {\n  Payload map[string]any \`json:\"payload\"\`\n}`,
-    rust: `#[derive(Debug, serde::Serialize, serde::Deserialize)]\nstruct RootModel {\n  payload: serde_json::Value,\n}`,
-  };
+  const val = parsed.value;
+  let output = '';
+  switch (language) {
+    case 'graphql': output = generateGraphQL(val); break;
+    case 'prisma': output = generatePrisma(val); break;
+    case 'csharp': output = generateCSharp(val); break;
+    case 'java': output = generateJava(val); break;
+    case 'python': output = generatePython(val); break;
+    case 'go': output = generateGo(val); break;
+    case 'rust': output = generateRust(val); break;
+    default: output = JSON.stringify(val, null, 2);
+  }
 
   return {
     ok: true as const,
-    output: templates[language],
+    output,
   };
 }
 
@@ -212,6 +565,25 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [schemaInput, setSchemaInput] = useState('{\n  "type": "object",\n  "properties": {\n    "name": { "type": "string" }\n  },\n  "required": ["name"]\n}');
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [errorColumn, setErrorColumn] = useState<number | null>(null);
+
+  // Advanced Tool States
+  const [editorTheme, setEditorTheme] = useState<'github' | 'one_dark'>('github');
+  const [arrayOp, setArrayOp] = useState<'dedupe' | 'sort' | 'filter' | 'pluck' | 'flatten' | 'uniqueByKey' | 'slice'>('dedupe');
+  const [arrayKey, setArrayKey] = useState('');
+  const [arraySortDir, setArraySortDir] = useState<'asc' | 'desc'>('asc');
+  const [arrayFilterVal, setArrayFilterVal] = useState('');
+  const [arraySliceOffset, setArraySliceOffset] = useState(0);
+  const [arraySliceLimit, setArraySliceLimit] = useState(10);
+  const [mergeStrategy, setMergeStrategy] = useState<'deep' | 'shallow' | 'concat' | 'replace'>('deep');
+  const [escapeTarget, setEscapeTarget] = useState<'json' | 'html' | 'sql' | 'js'>('json');
+  const [stripQuotes, setStripQuotes] = useState(false);
+
+  function swapInputs() {
+    const temp = input;
+    setInput(secondaryInput);
+    setSecondaryInput(temp);
+    setSuccess('Swapped Input A and Input B.');
+  }
 
   // Auto-reformat when indentation or sortKeys changes in formatter mode
   useEffect(() => {
@@ -479,17 +851,39 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'escape') {
-      setOutput(JSON.stringify(input));
-      setSuccess('JSON string escaped.');
+      let result = '';
+      if (escapeTarget === 'json') {
+        result = JSON.stringify(input);
+        if (stripQuotes && result.startsWith('"') && result.endsWith('"')) {
+          result = result.slice(1, -1);
+        }
+      } else if (escapeTarget === 'html') {
+        result = input
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      } else if (escapeTarget === 'sql') {
+        result = input.replace(/'/g, "''").replace(/\\/g, '\\\\');
+      } else if (escapeTarget === 'js') {
+        result = input.replace(/`/g, '\\`').replace(/\${/g, '\\${');
+      }
+      setOutput(result);
+      setSuccess(`String escaped for ${escapeTarget.toUpperCase()}.`);
       return;
     }
 
     if (mode === 'unescape') {
       try {
-        setOutput(JSON.parse(input));
-        setSuccess('JSON string unescaped.');
+        let strToParse = input.trim();
+        if (!strToParse.startsWith('"') && !strToParse.endsWith('"')) {
+          strToParse = `"${strToParse}"`;
+        }
+        setOutput(JSON.parse(strToParse));
+        setSuccess('String unescaped.');
       } catch {
-        setError('Input is not a valid escaped JSON string.');
+        setError('Input is not a valid escaped string.');
       }
       return;
     }
@@ -509,21 +903,71 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
       const keys = Array.from(new Set(result.hits.map((hit) => hit.key).filter(Boolean))) as string[];
       const paths = result.hits.map((hit) => hit.path);
-      setOutput(JSON.stringify({ allKeys: keys, allPaths: paths, uniqueKeys: keys.length }, null, 2));
-      setSuccess('Key extraction complete.');
+      setOutput(JSON.stringify({ totalKeys: keys.length, keys, paths }, null, 2));
+      setSuccess(`Extracted ${keys.length} unique keys.`);
       return;
     }
 
     if (mode === 'array') {
       const parsed = parseJsonInput(input);
       if (!parsed.ok || !Array.isArray(parsed.value)) {
-        setError('Input must be a JSON array.');
+        setError('Input must be a JSON array (e.g. [1, 2, 3] or [{"id": 1}]).');
         return;
       }
 
-      const deduped = Array.from(new Map(parsed.value.map((item) => [JSON.stringify(item), item])).values());
-      setOutput(JSON.stringify(deduped, null, 2));
-      setSuccess('Array deduplicated.');
+      let res = parsed.value;
+      if (arrayOp === 'dedupe') {
+        res = Array.from(new Map(res.map((item) => [JSON.stringify(item), item])).values());
+        setSuccess(`Array deduplicated (${parsed.value.length} → ${res.length} items).`);
+      } else if (arrayOp === 'sort') {
+        res = [...res].sort((a, b) => {
+          let va = arrayKey && typeof a === 'object' && a !== null ? a[arrayKey] : a;
+          let vb = arrayKey && typeof b === 'object' && b !== null ? b[arrayKey] : b;
+          if (typeof va === 'string' && typeof vb === 'string') {
+            return arraySortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+          }
+          return arraySortDir === 'asc' ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+        });
+        setSuccess(`Array sorted by ${arrayKey || 'value'} (${arraySortDir.toUpperCase()}).`);
+      } else if (arrayOp === 'filter') {
+        const query = arrayFilterVal.toLowerCase();
+        res = res.filter((item) => {
+          if (!query) return true;
+          if (arrayKey && typeof item === 'object' && item !== null) {
+            return String(item[arrayKey] ?? '').toLowerCase().includes(query);
+          }
+          return JSON.stringify(item).toLowerCase().includes(query);
+        });
+        setSuccess(`Array filtered (${parsed.value.length} → ${res.length} items).`);
+      } else if (arrayOp === 'pluck') {
+        if (!arrayKey) {
+          setError('Please specify a key to pluck.');
+          return;
+        }
+        res = res.map((item) => (typeof item === 'object' && item !== null ? item[arrayKey] : null));
+        setSuccess(`Plucked key "${arrayKey}" from ${res.length} items.`);
+      } else if (arrayOp === 'flatten') {
+        res = res.flat(Infinity);
+        setSuccess(`Array flattened (${res.length} items).`);
+      } else if (arrayOp === 'uniqueByKey') {
+        if (!arrayKey) {
+          setError('Please specify a key to deduplicate by.');
+          return;
+        }
+        const seen = new Set();
+        res = res.filter((item) => {
+          const val = typeof item === 'object' && item !== null ? item[arrayKey] : item;
+          if (seen.has(val)) return false;
+          seen.add(val);
+          return true;
+        });
+        setSuccess(`Deduplicated by key "${arrayKey}" (${parsed.value.length} → ${res.length} items).`);
+      } else if (arrayOp === 'slice') {
+        res = res.slice(arraySliceOffset, arraySliceOffset + arraySliceLimit);
+        setSuccess(`Sliced array items ${arraySliceOffset} to ${arraySliceOffset + arraySliceLimit}.`);
+      }
+
+      setOutput(JSON.stringify(res, null, 2));
       return;
     }
 
@@ -826,13 +1270,27 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3">
         {/* Left Side: Input Actions & Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleInputChange(SAMPLE_JSON)}
-            className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none"
+          {/* Sample Preset Selector */}
+          <select
+            aria-label="Load Sample JSON"
+            onChange={(e) => {
+              if (!e.target.value) return;
+              if (e.target.value === 'object') {
+                handleInputChange(`{\n  "user": {\n    "id": 101,\n    "name": "NeelStack ToolVines",\n    "email": "contact@neelstack.com",\n    "roles": ["admin", "developer"],\n    "active": true\n  }\n}`);
+              } else if (e.target.value === 'array') {
+                handleInputChange(`[\n  { "id": 1, "product": "MacBook Pro M3", "price": 1999, "category": "Laptops", "stock": 42 },\n  { "id": 2, "product": "Sony WH-1000XM5", "price": 399, "category": "Audio", "stock": 18 },\n  { "id": 3, "product": "LG UltraGear 27\\"", "price": 549, "category": "Monitors", "stock": 9 },\n  { "id": 4, "product": "Keychron K2 V2", "price": 99, "category": "Keyboards", "stock": 64 }\n]`);
+              } else if (e.target.value === 'nested') {
+                handleInputChange(`{\n  "status": 200,\n  "success": true,\n  "data": {\n    "organization": {\n      "name": "NeelStack Solutions",\n      "established": 2024,\n      "location": "Mumbai, India",\n      "departments": [\n        { "name": "Engineering", "teamSize": 35, "lead": "Alex Turner" },\n        { "name": "Design & UX", "teamSize": 12, "lead": "Sarah Chen" }\n      ]\n    }\n  }\n}`);
+              }
+              e.target.value = '';
+            }}
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none outline-none focus:border-indigo-500"
           >
-            Sample
-          </button>
+            <option value="">💡 Load Sample...</option>
+            <option value="object">💡 User Object</option>
+            <option value="array">📊 Products Array (4 items)</option>
+            <option value="nested">🏢 Nested API Response</option>
+          </select>
           
           <button
             type="button"
@@ -897,6 +1355,107 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               />
               Validate against JSON Schema
             </label>
+          )}
+
+          {/* Dual Input Swap Button */}
+          {isDualInputMode && (
+            <button
+              type="button"
+              onClick={swapInputs}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer select-none"
+              title="Swap Input A and Input B"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+              Swap A ⇄ B
+            </button>
+          )}
+
+          {/* Array Tool Options Bar */}
+          {mode === 'array' && (
+            <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-3">
+              <select
+                value={arrayOp}
+                onChange={(e) => setArrayOp(e.target.value as any)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500 cursor-pointer"
+              >
+                <option value="dedupe">✨ Deduplicate</option>
+                <option value="sort">🔀 Sort Array</option>
+                <option value="filter">🔍 Filter Items</option>
+                <option value="pluck">🎯 Pluck Key</option>
+                <option value="flatten">📦 Flatten Array</option>
+                <option value="uniqueByKey">🔑 Unique by Key</option>
+                <option value="slice">✂️ Slice / Paginate</option>
+              </select>
+
+              {(arrayOp === 'sort' || arrayOp === 'pluck' || arrayOp === 'uniqueByKey' || arrayOp === 'filter') && (
+                <input
+                  type="text"
+                  placeholder={arrayOp === 'filter' ? 'Search query...' : 'Object Key (e.g. id)'}
+                  value={arrayOp === 'filter' ? arrayFilterVal : arrayKey}
+                  onChange={(e) => arrayOp === 'filter' ? setArrayFilterVal(e.target.value) : setArrayKey(e.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs outline-none focus:border-indigo-500 w-32"
+                />
+              )}
+
+              {arrayOp === 'sort' && (
+                <select
+                  value={arraySortDir}
+                  onChange={(e) => setArraySortDir(e.target.value as any)}
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                >
+                  <option value="asc">Ascending (A → Z)</option>
+                  <option value="desc">Descending (Z → A)</option>
+                </select>
+              )}
+
+              {arrayOp === 'slice' && (
+                <div className="flex items-center gap-1 text-xs">
+                  <span className="text-[10px] font-bold text-slate-500">Offset:</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={arraySliceOffset}
+                    onChange={(e) => setArraySliceOffset(Number(e.target.value))}
+                    className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
+                  />
+                  <span className="text-[10px] font-bold text-slate-500">Limit:</span>
+                  <input
+                    type="number"
+                    min="1"
+                    value={arraySliceLimit}
+                    onChange={(e) => setArraySliceLimit(Number(e.target.value))}
+                    className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Escape Options */}
+          {mode === 'escape' && (
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
+              <select
+                value={escapeTarget}
+                onChange={(e) => setEscapeTarget(e.target.value as any)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700"
+              >
+                <option value="json">JSON String</option>
+                <option value="html">HTML Attribute</option>
+                <option value="sql">SQL Query</option>
+                <option value="js">JS Template Literal</option>
+              </select>
+              {escapeTarget === 'json' && (
+                <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={stripQuotes}
+                    onChange={(e) => setStripQuotes(e.target.checked)}
+                    className="accent-indigo-600 rounded"
+                  />
+                  Strip Outer Quotes
+                </label>
+              )}
+            </div>
           )}
 
           {mode === 'search' && (
@@ -990,6 +1549,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             placeholder="Paste first JSON here (A)..."
             highlighted
             ariaLabel="Input A"
+            theme={editorTheme}
           />
           <JsonEditor
             value={secondaryInput}
@@ -999,6 +1559,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             placeholder="Paste second JSON here (B)..."
             highlighted
             ariaLabel="Input B"
+            theme={editorTheme}
           />
           {isCompareMode ? (
             <div className="xl:col-span-2">
@@ -1033,6 +1594,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               highlighted
               ariaLabel={inputAriaLabel}
               editorInstanceRef={inputEditorRef}
+              theme={editorTheme}
             />
           </div>
           
@@ -1049,6 +1611,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 uploadLabel="Upload JSON Schema"
                 placeholder="Paste JSON Schema here…"
                 ariaLabel="JSON Schema (Rules)"
+                theme={editorTheme}
               />
             ) : mode === 'formatter' && secondaryPanel === 'tree' ? (
               <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -1075,6 +1638,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 placeholder="Output will appear here after running the action…"
                 language={outputLanguage}
                 ariaLabel="Editor"
+                theme={editorTheme}
               />
             )}
           </div>

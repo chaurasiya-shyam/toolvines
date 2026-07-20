@@ -1257,7 +1257,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
 
   // Signer Options
   const [signatureType, setSignatureType] = useState<'draw' | 'type' | 'upload'>('type');
-  const [signatureText, setSignatureText] = useState<string>('John Doe');
+  const [signatureText, setSignatureText] = useState<string>('Authorized Signatory');
   const [signatureFont, setSignatureFont] = useState<string>('Caveat');
   const [signatureImagePreview, setSignatureImagePreview] = useState<string>('');
   const [signatureScale, setSignatureScale] = useState<number>(100);
@@ -1373,7 +1373,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
     setOriginalSize(null);
     setCompressedSize(null);
     setSignatureImagePreview('');
-    setSignatureText('John Doe');
+    setSignatureText('Authorized Signatory');
     setSignatureOffsetX(50);
     setSignatureOffsetY(50);
     setSignatureScale(100);
@@ -2534,7 +2534,7 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                         value={signatureText}
                         onChange={(e) => setSignatureText(e.target.value)}
                         className="tv-input"
-                        placeholder="e.g. John Doe"
+                        placeholder="e.g. Authorized Signatory / Full Name"
                       />
                     </div>
                     <div>

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
-const useProductionServer = fs.existsSync(path.join(__dirname, '.next', 'BUILD_ID')) && !!process.env.CI;
+const useProductionServer = fs.existsSync(path.join(__dirname, '.next', 'BUILD_ID'));
 const webServerCommand = useProductionServer ? 'pnpm start -p 3008' : 'pnpm dev -p 3008';
 
 console.log(`[Playwright Config] Using webServer command: "${webServerCommand}" (production build ${useProductionServer ? 'found' : 'not found, falling back to dev server'})`);
@@ -20,7 +20,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     actionTimeout: 0,
-    baseURL: 'http://localhost:3008',
+    baseURL: 'http://127.0.0.1:3008',
     trace: 'on-first-retry',
   },
   projects: [
@@ -53,7 +53,7 @@ export default defineConfig({
   ],
   webServer: {
     command: webServerCommand,
-    url: 'http://localhost:3008',
+    url: 'http://127.0.0.1:3008',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
   },

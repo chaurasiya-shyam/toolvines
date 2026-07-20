@@ -1,6 +1,31 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getSiteUrl } from './lib/site-url-base';
+import { tools, categories } from './lib/catalog/data';
+
+function getSubdomainRedirectUrl(request: NextRequest, subdomain: string, path: string = '/'): URL {
+  const host = request.headers.get('host') ?? '';
+  const protocol = request.nextUrl.protocol;
+  const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
+  const portPart = host.split(':')[1] ? `:${host.split(':')[1]}` : '';
+
+  let newHost = host;
+  if (isLocal) {
+    newHost = `${subdomain}.localhost${portPart}`;
+  } else {
+    const hostWithoutPort = host.split(':')[0];
+    if (hostWithoutPort.includes('dev.toolvines.com')) {
+      newHost = `${subdomain}.dev.toolvines.com`;
+    } else {
+      const parts = hostWithoutPort.split('.');
+      const baseHost = parts.slice(-2).join('.');
+      if (baseHost === 'toolvines.com') {
+        newHost = `${subdomain}.toolvines.com`;
+      }
+    }
+  }
+  return new URL(path + request.nextUrl.search, `${protocol}//${newHost}`);
+}
 
 /** Category subdomains → category route paths */
 const CATEGORY_SUBDOMAINS: Record<string, string> = {
@@ -103,8 +128,36 @@ export function proxy(request: NextRequest) {
   const host = request.headers.get('host') ?? '';
   const subdomain = extractSubdomain(host);
 
-  // No subdomain or root domain — pass through
-  if (!subdomain) return withCurrencyCookie(request, NextResponse.next());
+  // No subdomain or root domain — handle redirects if the path has a dedicated subdomain
+  if (!subdomain) {
+    const path = request.nextUrl.pathname;
+    
+    // Redirect /tools/[id] to [subdomainSlug].toolvines.com
+    if (path.startsWith('/tools/')) {
+      const toolId = path.split('/')[2];
+      if (toolId) {
+        const tool = tools.find((t) => t.id === toolId);
+        if (tool && tool.subdomainSlug) {
+          const redirectUrl = getSubdomainRedirectUrl(request, tool.subdomainSlug, '/');
+          return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+        }
+      }
+    }
+    
+    // Redirect /categories/[id] to [subdomain].toolvines.com
+    if (path.startsWith('/categories/')) {
+      const categoryId = path.split('/')[2];
+      if (categoryId) {
+        const category = categories.find((c) => c.id === categoryId);
+        if (category && category.subdomain) {
+          const redirectUrl = getSubdomainRedirectUrl(request, category.subdomain, '/');
+          return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+        }
+      }
+    }
+
+    return withCurrencyCookie(request, NextResponse.next());
+  }
 
   const url = request.nextUrl.clone();
   const incomingPath = url.pathname;

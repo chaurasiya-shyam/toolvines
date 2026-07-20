@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import ParagraphRewriter from './ParagraphRewriter';
+import AiProductivityEngine from './AiProductivityEngine';
 
 defineToolTests({
-  Component: ParagraphRewriter,
+  Component: AiProductivityEngine,
   toolId: 'ai-paragraph-rewriter',
 });

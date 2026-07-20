@@ -302,7 +302,7 @@ export default function BighaStateConverter() {
             <div className="mt-4 space-y-4">
               <div className="flex items-center gap-3">
                 <div className="px-4 py-2.5 bg-white border border-slate-100 rounded-xl shadow-xs">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Input Area</span>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block">Input Area</span>
                   <span className="text-lg font-black text-slate-800 font-mono">
                     {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : inputUnit === 'acre' ? 'Acre' : 'Hectare'}
                   </span>
@@ -322,19 +322,19 @@ export default function BighaStateConverter() {
               {selectedStateEquivalents && (
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
-                    <span className="text-[10px] text-slate-400 block font-bold">Square Feet</span>
+                    <span className="text-[10px] text-slate-600 block font-bold">Square Feet</span>
                     <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.sqFt} Sq Ft</span>
                   </div>
                   <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
-                    <span className="text-[10px] text-slate-400 block font-bold">Katha</span>
+                    <span className="text-[10px] text-slate-600 block font-bold">Katha</span>
                     <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.kathas} Katha</span>
                   </div>
                   <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
-                    <span className="text-[10px] text-slate-400 block font-bold">Acres</span>
+                    <span className="text-[10px] text-slate-600 block font-bold">Acres</span>
                     <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.acres} Acres</span>
                   </div>
                   <div className="bg-white/80 border border-slate-200/50 rounded-xl p-3 text-xs">
-                    <span className="text-[10px] text-slate-400 block font-bold">Hectares</span>
+                    <span className="text-[10px] text-slate-600 block font-bold">Hectares</span>
                     <span className="text-sm font-black text-slate-700 font-mono mt-1 block">{selectedStateEquivalents.hectares} ha</span>
                   </div>
                 </div>

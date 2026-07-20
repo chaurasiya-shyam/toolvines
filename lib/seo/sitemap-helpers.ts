@@ -6,6 +6,20 @@ import type { ToolFamily } from '@/lib/catalog/types';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
+function getSubdomainSitemapUrl(subdomain: string, base: string): string {
+  try {
+    const url = new URL(base);
+    const isLocal = url.hostname.includes('localhost') || url.hostname.includes('127.0.0.1');
+    const portPart = url.port ? `:${url.port}` : '';
+    if (isLocal) {
+      return `${url.protocol}//${subdomain}.localhost${portPart}`;
+    }
+    return `${url.protocol}//${subdomain}.${url.host}`;
+  } catch {
+    return `https://${subdomain}.toolvines.com`;
+  }
+}
+
 /**
  * Shared helper: build sitemap entries for tools filtered by family or category.
  * Returns XML Response for use in Next.js route handlers.
@@ -25,7 +39,7 @@ export function buildToolFamilySitemap(
       return true;
     })
     .map((tool) => ({
-      url: `${base}/tools/${tool.id}`,
+      url: tool.subdomainSlug ? getSubdomainSitemapUrl(tool.subdomainSlug, base) : `${base}/tools/${tool.id}`,
       changeFrequency,
       priority: tool.featured ? Math.min(priority + 0.1, 1.0) : priority,
     }));
@@ -34,7 +48,7 @@ export function buildToolFamilySitemap(
 export function buildCategorySitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return categories.map((cat) => ({
-    url: `${base}/categories/${cat.id}`,
+    url: cat.subdomain ? getSubdomainSitemapUrl(cat.subdomain, base) : `${base}/categories/${cat.id}`,
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   }));

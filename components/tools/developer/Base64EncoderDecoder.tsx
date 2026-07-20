@@ -50,39 +50,58 @@ export default function Base64EncoderDecoder({ tool }: ToolRendererProps) {
     fileInputRef.current?.click();
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setStatus(null);
-      setLoading(true);
-      
-      try {
-        const buffer = await file.arrayBuffer();
-        const bridge = createWorkerBridge<
-          { action: string; payload: any },
-          { success: boolean; value?: string; error?: string }
-        >({
-          workerCode: base64WorkerCode,
-        });
-        
-        const result = await bridge.run(
-          { action: 'encode', payload: { buffer, type: file.type } },
-          [buffer]
-        );
-        
-        if (result.success && result.value) {
-          setEncodedOutput(result.value);
-          setStatus({ type: 'success', text: `Encoded file: ${file.name} successfully.` });
-        } else {
-          setStatus({ type: 'error', text: result.error || 'Failed to encode file.' });
-        }
-      } catch (err: any) {
-        setStatus({ type: 'error', text: err.message || 'Error processing file.' });
-      } finally {
-        setLoading(false);
-      }
+const MAX_FILE_SIZE_MB = 50;
+
+  const handleFileUpload = async (file: File) => {
+    if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+      setStatus({ type: 'error', text: `File is too large (${(file.size / 1048576).toFixed(1)} MB). Maximum allowed size is ${MAX_FILE_SIZE_MB} MB.` });
+      return;
     }
+    setSelectedFile(file);
+    setStatus(null);
+    setLoading(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      const bridge = createWorkerBridge<
+        { action: string; payload: any },
+        { success: boolean; value?: string; error?: string }
+      >({
+        workerCode: base64WorkerCode,
+      });
+
+      const result = await bridge.run(
+        { action: 'encode', payload: { buffer, type: file.type } },
+        [buffer]
+      );
+
+      if (result.success && result.value) {
+        setEncodedOutput(result.value);
+        setStatus({ type: 'success', text: `Encoded "${file.name}" (${(file.size / 1024).toFixed(1)} KB) successfully.` });
+      } else {
+        setStatus({ type: 'error', text: result.error || `Failed to encode "${file.name}". The file may be corrupted or unreadable.` });
+      }
+    } catch (err: any) {
+      setStatus({ type: 'error', text: err.message || `Error reading "${file.name}" — the file may be too large or in an unsupported format.` });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFileInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await handleFileUpload(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const file = e.dataTransfer.files?.[0];
+    if (file) await handleFileUpload(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   const handleDecode = async () => {
@@ -222,22 +241,26 @@ export default function Base64EncoderDecoder({ tool }: ToolRendererProps) {
                   <label className="tv-label">Upload File to Encode</label>
                   <div
                     onClick={handleSelectFileClick}
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
                     className="border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-all rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 relative"
                   >
                     <input
                       ref={fileInputRef}
                       aria-label="Upload file to encode"
                       type="file"
-                      onChange={handleFileUpload}
+                      onChange={handleFileInputChange}
                       className="hidden"
                       disabled={loading}
                     />
                     <div className="flex flex-col items-center justify-center space-y-2">
-                      <Upload className="h-6 w-6 text-slate-400 animate-pulse" />
+                      <Upload className={`h-6 w-6 text-slate-400 ${loading ? 'animate-pulse' : ''}`} />
                       <p className="text-xs font-semibold text-slate-600">
-                        {selectedFile ? `Selected: ${selectedFile.name} (${(selectedFile.size/1024).toFixed(1)} KB)` : 'Click to select or drag and drop any file'}
+                        {selectedFile
+                          ? `Selected: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
+                          : 'Click to select or drag and drop any file'}
                       </p>
-                      <p className="text-[10px] text-slate-400">Processes completely local in your browser</p>
+                      <p className="text-[10px] text-slate-400">Max {MAX_FILE_SIZE_MB} MB · Processes completely local in your browser</p>
                     </div>
                   </div>
                 </div>

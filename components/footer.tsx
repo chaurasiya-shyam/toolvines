@@ -92,14 +92,14 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="font-semibold text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
               >
-                NeelStack Technologies
+                NeelStack
               </a>
               .
             </p>
 
             <div className="mt-5 flex gap-4 text-slate-400 dark:text-slate-500">
               <a
-                href="https://www.linkedin.com/company/toolvines"
+                href="https://www.linkedin.com/company/neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
@@ -119,7 +119,7 @@ export function Footer() {
                 <Facebook className="h-5 w-5" />
               </a>
               <a
-                href="https://www.instagram.com/toolvines"
+                href="https://www.instagram.com/_neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
@@ -129,7 +129,7 @@ export function Footer() {
                 <Instagram className="h-5 w-5" />
               </a>
               <a
-                href="https://www.youtube.com/@toolvinesofficial"
+                href="https://www.youtube.com/@neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
@@ -139,7 +139,7 @@ export function Footer() {
                 <Youtube className="h-5 w-5" />
               </a>
               <a
-                href="https://x.com/toolvines"
+                href="https://x.com/neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
@@ -280,7 +280,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="font-semibold text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
                 >
-                  NeelStack Technologies
+                  NeelStack Solutions Private Limited
                 </a>
                 . All rights reserved.
               </p>

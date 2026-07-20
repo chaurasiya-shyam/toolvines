@@ -159,11 +159,11 @@ export default function RootLayout({
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
     sameAs: [
-      'https://www.linkedin.com/company/toolvines',
+      'https://www.linkedin.com/company/neelstack',
       'https://www.facebook.com/toolvines',
-      'https://www.instagram.com/toolvines',
-      'https://www.youtube.com/@toolvinesofficial',
-      'https://x.com/toolvines'
+      'https://www.instagram.com/_neelstack',
+      'https://www.youtube.com/@neelstack',
+      'https://x.com/neelstack'
     ],
   }
 

@@ -114,11 +114,11 @@ export default function ContactPage() {
 
               <div className="space-y-2.5">
                 {[
-                  { name: 'LinkedIn Company', icon: Linkedin, color: 'hover:text-blue-700 hover:bg-blue-50 border-slate-200', url: 'https://www.linkedin.com/company/toolvines' },
-                  { name: 'Facebook Page', icon: Facebook, color: 'hover:text-blue-800 hover:bg-blue-50 border-slate-200', url: 'https://www.facebook.com/toolvines' },
-                  { name: 'Instagram', icon: Instagram, color: 'hover:text-pink-700 hover:bg-pink-50 border-slate-200', url: 'https://www.instagram.com/toolvines' },
-                  { name: 'YouTube', icon: Youtube, color: 'hover:text-red-700 hover:bg-red-50 border-slate-200', url: 'https://www.youtube.com/@toolvinesofficial' },
-                  { name: 'X (Twitter)', icon: Twitter, color: 'hover:text-slate-800 hover:bg-slate-100 border-slate-200', url: 'https://x.com/toolvines' },
+                  { name: 'LinkedIn Company', icon: Linkedin, color: 'hover:text-blue-700 hover:bg-blue-50 border-slate-200', url: 'https://www.linkedin.com/company/neelstack' },
+                  { name: 'Facebook Page', icon: Facebook, color: 'hover:text-blue-800 hover:bg-blue-50 border-slate-200', url: 'https://www.facebook.com/neelstack' },
+                  { name: 'Instagram', icon: Instagram, color: 'hover:text-pink-700 hover:bg-pink-50 border-slate-200', url: 'https://www.instagram.com/neelstack' },
+                  { name: 'YouTube', icon: Youtube, color: 'hover:text-red-700 hover:bg-red-50 border-slate-200', url: 'https://www.youtube.com/@neelstack' },
+                  { name: 'X (Twitter)', icon: Twitter, color: 'hover:text-slate-800 hover:bg-slate-100 border-slate-200', url: 'https://x.com/neelstack' },
                 ].map((soc) => {
                   const Icon = soc.icon;
                   return (

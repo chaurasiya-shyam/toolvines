@@ -72,7 +72,7 @@ export function buildResumeElements(theme: typeof RESUME_THEMES[number]): Canvas
       type: 'text',
       name: 'Full Name',
       bindKey: 'personal.name',
-      text: 'JOHN DOE',
+      text: 'FIRSTNAME LASTNAME',
       styles: {
         x: 50,
         y: 50,
@@ -111,7 +111,7 @@ export function buildResumeElements(theme: typeof RESUME_THEMES[number]): Canvas
       type: 'text',
       name: 'Contact Information',
       bindKey: 'personal.contactLine',
-      text: 'john.doe@email.com  |  +1 (555) 123-4567  |  San Francisco, CA  |  github.com/johndoe',
+      text: 'email@example.com  |  +1 (555) 000-0000  |  City, Country  |  github.com/user',
       styles: {
         x: 50,
         y: 110,
@@ -260,7 +260,7 @@ export function buildResumeElements(theme: typeof RESUME_THEMES[number]): Canvas
       type: 'text',
       name: 'Contact Details',
       bindKey: 'resume.sidebar_contact',
-      text: '✉ john.doe@email.com\n☎ +1 (555) 123-4567\n📍 San Francisco, CA\n🔗 linkedin.com/in/johndoe\n🖥 github.com/johndoe',
+      text: '✉ email@example.com\n☎ +1 (555) 000-0000\n📍 City, Country\n🔗 linkedin.com/in/user\n🖥 github.com/user',
       styles: {
         x: 30,
         y: 85,
@@ -394,7 +394,7 @@ export function buildResumeElements(theme: typeof RESUME_THEMES[number]): Canvas
       type: 'text',
       name: 'Candidate Name',
       bindKey: 'personal.name',
-      text: 'JOHN DOE',
+      text: 'FIRSTNAME LASTNAME',
       styles: {
         x: rightColX,
         y: 60,

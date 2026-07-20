@@ -114,6 +114,11 @@ const nextConfig = {
         destination: '/image-to/:target',
         permanent: true,
       },
+      {
+        source: '/tools/email-generator',
+        destination: '/tools/ai-email-writer',
+        permanent: true,
+      },
     ];
   },
 
