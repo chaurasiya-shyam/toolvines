@@ -1,10 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { buildJsonTree, type JsonTreeNode } from '@/lib/json/tree';
-import { ChevronRight, ChevronDown, Copy, Check } from 'lucide-react';
-
-// ─── Type badge ───────────────────────────────────────────────────────────────
+import { Copy, Check, Plus, Minus, Search } from 'lucide-react';
 
 const TYPE_COLORS: Record<string, string> = {
   string: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -24,8 +22,6 @@ function TypeBadge({ type }: { type: string }) {
   );
 }
 
-// ─── Copy-path button ─────────────────────────────────────────────────────────
-
 function CopyPath({ path }: { path: string }) {
   const [done, setDone] = useState(false);
   function copy() {
@@ -38,6 +34,7 @@ function CopyPath({ path }: { path: string }) {
       type="button"
       onClick={(e) => { e.stopPropagation(); copy(); }}
       title="Copy path"
+      aria-label="Copy JSON path"
       className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-300 opacity-0 transition-opacity group-hover/node:opacity-100 hover:text-indigo-500"
     >
       {done ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
@@ -45,52 +42,77 @@ function CopyPath({ path }: { path: string }) {
   );
 }
 
-// ─── Recursive tree node ──────────────────────────────────────────────────────
-
-function TreeNode({ node, depth = 0 }: { node: JsonTreeNode; depth?: number }) {
+function TreeNode({ node, depth = 0, forceOpen, filterQuery }: { node: JsonTreeNode; depth?: number; forceOpen?: boolean | null; filterQuery?: string }) {
   const hasChildren = Boolean(node.children?.length);
-  const [open, setOpen] = useState(depth < 2); // auto-expand first 2 levels
+  const [open, setOpen] = useState(depth < 2);
+  const [prevForceOpen, setPrevForceOpen] = useState(forceOpen);
+
+  if (forceOpen !== undefined && forceOpen !== null && forceOpen !== prevForceOpen) {
+    setPrevForceOpen(forceOpen);
+    setOpen(forceOpen);
+  }
+
+  // Check filter match
+  const matchesFilter = useMemo(() => {
+    if (!filterQuery) return true;
+    const q = filterQuery.toLowerCase();
+    return (
+      node.label.toLowerCase().includes(q) ||
+      node.path.toLowerCase().includes(q) ||
+      (node.valuePreview && String(node.valuePreview).toLowerCase().includes(q))
+    );
+  }, [node, filterQuery]);
+
+  if (filterQuery && !matchesFilter && !hasChildren) {
+    return null;
+  }
 
   return (
     <li className="group/node">
       <div
         className={[
-          'flex items-start gap-1 rounded-lg px-2 py-1.5 text-xs transition-colors',
-          hasChildren ? 'cursor-pointer hover:bg-slate-50' : 'cursor-default',
+          'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs transition-all',
+          hasChildren ? 'cursor-pointer hover:bg-slate-100/80' : 'cursor-default',
+          filterQuery && matchesFilter ? 'bg-amber-50/80 border border-amber-200' : '',
         ].join(' ')}
         onClick={() => hasChildren && setOpen((o) => !o)}
         role={hasChildren ? 'button' : undefined}
         aria-expanded={hasChildren ? open : undefined}
+        aria-label={hasChildren ? `Toggle ${node.label}` : node.label}
       >
-        {/* Expand toggle */}
-        <span className="mt-0.5 shrink-0 text-slate-300">
+        {/* Colorful + / - Expand Toggle Badge */}
+        <span className="shrink-0 select-none">
           {hasChildren ? (
             open ? (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <span className="flex h-4 w-4 items-center justify-center rounded-md border border-rose-300 bg-rose-50 font-mono text-[11px] font-black text-rose-600 shadow-2xs hover:bg-rose-100 transition">
+                −
+              </span>
             ) : (
-              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="flex h-4 w-4 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 font-mono text-[11px] font-black text-emerald-600 shadow-2xs hover:bg-emerald-100 transition">
+                +
+              </span>
             )
           ) : (
-            <span className="inline-block w-3.5" />
+            <span className="inline-block w-4" />
           )}
         </span>
 
         {/* Key / label */}
-        <span className="font-semibold text-slate-700">{node.label}</span>
+        <span className="font-bold text-slate-800">{node.label}</span>
 
         {/* Value preview */}
         {node.valuePreview && !hasChildren ? (
-          <span className="ml-1 truncate text-slate-400 max-w-[160px]">
+          <span className="ml-1 truncate text-slate-500 max-w-[240px] font-mono">
             {node.valuePreview}
           </span>
         ) : null}
 
-        {/* Type badge */}
-        <span className="ml-auto flex shrink-0 items-center gap-1">
+        {/* Type badge & Item Count */}
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <TypeBadge type={node.valueType} />
           {hasChildren ? (
-            <span className="text-[10px] text-slate-400">
-              {node.children!.length} item{node.children!.length !== 1 ? 's' : ''}
+            <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-150 px-1.5 py-0.5 rounded-md">
+              {node.children!.length} {node.children!.length === 1 ? 'item' : 'items'}
             </span>
           ) : null}
           <CopyPath path={node.path} />
@@ -98,10 +120,10 @@ function TreeNode({ node, depth = 0 }: { node: JsonTreeNode; depth?: number }) {
       </div>
 
       {/* Children */}
-      {hasChildren && open ? (
-        <ul className="ml-5 mt-0.5 space-y-0.5 border-l border-slate-100 pl-2">
+      {hasChildren && (open || (filterQuery && matchesFilter)) ? (
+        <ul className="ml-5 mt-1 space-y-0.5 border-l-2 border-slate-200/60 pl-2">
           {node.children!.map((child) => (
-            <TreeNode key={child.path} node={child} depth={depth + 1} />
+            <TreeNode key={child.path} node={child} depth={depth + 1} forceOpen={forceOpen} filterQuery={filterQuery} />
           ))}
         </ul>
       ) : null}
@@ -109,32 +131,67 @@ function TreeNode({ node, depth = 0 }: { node: JsonTreeNode; depth?: number }) {
   );
 }
 
-// ─── Root component ───────────────────────────────────────────────────────────
-
 export function JsonTreeView({ input }: { input: string }) {
   const result = useMemo(() => buildJsonTree(input), [input]);
+  const [forceOpen, setForceOpen] = useState<boolean | null>(null);
+  const [filterQuery, setFilterQuery] = useState('');
 
   if (!input.trim()) {
     return (
       <div className="flex h-24 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-400">
-        Provide JSON input to view the tree.
+        Provide JSON input to view the interactive tree.
       </div>
     );
   }
 
   if (!result.ok) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-        {result.error}
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-600 font-semibold">
+        ⚠️ {result.error}
       </div>
     );
   }
 
   return (
-    <div className="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white p-3">
-      <ul className="space-y-0.5">
-        <TreeNode node={result.tree} />
-      </ul>
+    <div className="rounded-2xl border border-slate-200 bg-white p-3 space-y-3 shadow-xs">
+      {/* Tree Controls Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="flex items-center gap-1.5 flex-1 max-w-xs">
+          <div className="relative w-full">
+            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search tree nodes & values..."
+              value={filterQuery}
+              onChange={(e) => setFilterQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setForceOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
+          >
+            <Plus className="h-3.5 w-3.5 text-emerald-600" /> Expand All
+          </button>
+          <button
+            type="button"
+            onClick={() => setForceOpen(false)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer shadow-2xs"
+          >
+            <Minus className="h-3.5 w-3.5 text-rose-600" /> Collapse All
+          </button>
+        </div>
+      </div>
+
+      <div className="max-h-[60vh] overflow-auto pr-1">
+        <ul className="space-y-0.5">
+          <TreeNode node={result.tree} forceOpen={forceOpen} filterQuery={filterQuery} />
+        </ul>
+      </div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'About ToolVines',
-  description: 'Meet the team behind ToolVines, a browser-first productivity platform developed and maintained by NeelStack Technologies.',
+  description: 'Meet the team behind ToolVines, a browser-first productivity platform developed and maintained by NeelStack Solutions Private Limited.',
   alternates: {
     canonical: '/about',
   },
@@ -43,16 +43,16 @@ export default function AboutPage() {
       {
         '@type': 'Organization',
         '@id': `${SITE_URL}/about/#organization`,
-        'name': 'NeelStack Technologies',
+        'name': 'NeelStack Solutions Private Limited',
         'url': 'https://neelstack.com',
         'logo': `${SITE_URL}/logo.png`,
-        'description': 'NeelStack Technologies is an enterprise software and AI solutions company, developer of ToolVines, NaukariMitra, SarkariMitra, and DhruvaOS.',
+        'description': 'NeelStack Solutions Private Limited is an enterprise software and AI solutions company, developer of ToolVines, NaukariMitra, SarkariMitra, and DhruvaOS.',
         'sameAs': [
-          'https://www.linkedin.com/company/toolvines',
+          'https://www.linkedin.com/company/neelstack',
           'https://www.facebook.com/toolvines',
-          'https://www.instagram.com/toolvines',
-          'https://www.youtube.com/@toolvinesofficial',
-          'https://x.com/toolvines'
+          'https://www.instagram.com/_neelstack',
+          'https://www.youtube.com/@neelstack',
+          'https://x.com/neelstack'
         ]
       },
       {
@@ -61,7 +61,7 @@ export default function AboutPage() {
         'jobTitle': 'Co-Founder',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'NeelStack Technologies'
+          'name': 'NeelStack Solutions Private Limited'
         },
         'sameAs': 'https://www.linkedin.com/in/neelam-chaurasiya-b39881418'
       },
@@ -71,7 +71,7 @@ export default function AboutPage() {
         'jobTitle': 'Founder & Engineering Lead',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'NeelStack Technologies'
+          'name': 'NeelStack Solutions Private Limited'
         },
         'sameAs': 'https://www.linkedin.com/in/shyamssc'
       },
@@ -81,7 +81,7 @@ export default function AboutPage() {
         'jobTitle': 'Senior Developer',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'NeelStack Technologies'
+          'name': 'NeelStack Solutions Private Limited'
         },
         'sameAs': 'https://www.linkedin.com/in/vishnu-chaurasiya-1210-'
       },
@@ -117,7 +117,7 @@ export default function AboutPage() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Company Profile</p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">About ToolVines</h1>
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
-              ToolVines is a browser-first productivity platform developed and maintained by NeelStack Technologies, offering AI-powered tools, PDF utilities, image processing tools, calculators, converters, and productivity solutions designed to help users complete everyday digital tasks quickly and efficiently.
+              ToolVines is a browser-first productivity platform developed and maintained by NeelStack Solutions Private Limited, offering AI-powered tools, PDF utilities, image processing tools, calculators, converters, and productivity solutions designed to help users complete everyday digital tasks quickly and efficiently.
             </p>
           </div>
 
@@ -247,11 +247,11 @@ export default function AboutPage() {
           </div>
           <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             {[
-              { name: 'LinkedIn', icon: Linkedin, color: 'text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100', url: 'https://www.linkedin.com/company/toolvines' },
+              { name: 'LinkedIn', icon: Linkedin, color: 'text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100', url: 'https://www.linkedin.com/company/neelstack' },
               { name: 'Facebook', icon: Facebook, color: 'text-blue-800 bg-blue-50/50 border-blue-200 hover:bg-blue-100/50', url: 'https://www.facebook.com/toolvines' },
-              { name: 'Instagram', icon: Instagram, color: 'text-pink-700 bg-pink-50 border-pink-200 hover:bg-pink-100', url: 'https://www.instagram.com/toolvines' },
-              { name: 'YouTube', icon: Youtube, color: 'text-red-700 bg-red-50 border-red-200 hover:bg-red-100', url: 'https://www.youtube.com/@toolvinesofficial' },
-              { name: 'X (Twitter)', icon: Twitter, color: 'text-slate-800 bg-slate-100 border-slate-350 hover:bg-slate-200', url: 'https://x.com/toolvines' },
+              { name: 'Instagram', icon: Instagram, color: 'text-pink-700 bg-pink-50 border-pink-200 hover:bg-pink-100', url: 'https://www.instagram.com/_neelstack' },
+              { name: 'YouTube', icon: Youtube, color: 'text-red-700 bg-red-50 border-red-200 hover:bg-red-100', url: 'https://www.youtube.com/@neelstack' },
+              { name: 'X (Twitter)', icon: Twitter, color: 'text-slate-800 bg-slate-100 border-slate-350 hover:bg-slate-200', url: 'https://x.com/neelstack' },
             ].map((soc) => {
               const Icon = soc.icon;
               return (

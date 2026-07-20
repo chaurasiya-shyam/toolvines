@@ -20,7 +20,7 @@ const PRESETS: Preset[] = [
     pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$',
     flags: 'g',
     description: 'Validates standard email addresses.',
-    sample: 'john.doe@example.com, invalid-email@, test@domain.org'
+    sample: 'user@example.com, invalid-email@, test@domain.org'
   },
   {
     name: 'URL (HTTP/HTTPS)',

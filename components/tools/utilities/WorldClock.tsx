@@ -271,10 +271,16 @@ export default function WorldClock() {
   }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [use12Hour, setUse12Hour] = useState(true);
+  const [use12Hour, setUse12Hour] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('tv_wc_12h');
+    return saved !== null ? saved === '1' : true;
+  });
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [viewMode, setViewMode] = useState<'split' | 'grid'>('split');
+  const [showBizHours, setShowBizHours] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
   // Leaflet state & refs
@@ -525,16 +531,43 @@ export default function WorldClock() {
             </div>
 
             <button
-              onClick={() => setUse12Hour(!use12Hour)}
+              onClick={() => {
+                const next = !use12Hour;
+                setUse12Hour(next);
+                localStorage.setItem('tv_wc_12h', next ? '1' : '0');
+              }}
               className="tv-btn-secondary h-8 px-3 text-xs"
             >
               {use12Hour ? '12h' : '24h'}
+            </button>
+            <button
+              onClick={() => setShowBizHours(v => !v)}
+              className={`h-8 px-3 text-xs rounded-xl border font-semibold transition-all ${
+                showBizHours
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'
+              }`}
+              title="Toggle business hours overlay"
+            >
+              🕘 Biz Hours
             </button>
             <button
               onClick={handleReset}
               className="tv-btn-secondary h-8 px-3 text-xs"
             >
               Reset
+            </button>
+            <button
+              onClick={() => {
+                if (typeof window === 'undefined') return;
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                  setShareCopied(true);
+                  setTimeout(() => setShareCopied(false), 2000);
+                });
+              }}
+              className="h-8 px-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-indigo-400 hover:text-indigo-600 font-semibold transition-all"
+            >
+              {shareCopied ? '✓ Copied!' : '🔗 Share'}
             </button>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-600">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
@@ -753,6 +786,15 @@ export default function WorldClock() {
                           <span className={`text-[9px] font-medium ${day ? 'text-amber-500' : 'text-indigo-400'}`}>
                             {day ? '☀️ Day' : '🌙 Night'}
                           </span>
+                          {showBizHours && (
+                            <span className={`block text-[9px] font-bold mt-0.5 ${
+                              hour >= 8 && hour < 17 ? 'text-emerald-600' :
+                              hour >= 6 && hour < 22 ? 'text-amber-600' :
+                              'text-rose-400'
+                            }`}>
+                              {hour >= 8 && hour < 17 ? '🟢 Work' : hour >= 6 && hour < 22 ? '🟡 Awake' : '🔴 Sleep'}
+                            </span>
+                          )}
                         </div>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleRemoveCity(city.tz); }}

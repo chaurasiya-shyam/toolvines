@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import CommitMessageGenerator from './CommitMessageGenerator';
+import AiProductivityEngine from './AiProductivityEngine';
 
 defineToolTests({
-  Component: CommitMessageGenerator,
+  Component: AiProductivityEngine,
   toolId: 'commit-message-generator',
 });

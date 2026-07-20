@@ -29,6 +29,7 @@ const CURRENCIES = [
 interface DayEntry {
   clockIn: string;
   clockOut: string;
+  breakMins: number;
 }
 
 function parseTime(t: string): number | null {
@@ -60,7 +61,7 @@ export default function TimecardCalculator() {
 
   const [entries, setEntries] = useState<Record<string, DayEntry>>(() => {
     const allPossibleDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    return Object.fromEntries(allPossibleDays.map((d) => [d, { clockIn: '09:00', clockOut: '17:00' }]));
+    return Object.fromEntries(allPossibleDays.map((d) => [d, { clockIn: '09:00', clockOut: '17:00', breakMins: 0 }]));
   });
 
   const [rate, setRate] = useState('25');
@@ -83,13 +84,19 @@ export default function TimecardCalculator() {
     setEntries((prev) => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
   };
 
+  const updateBreak = (day: string, value: string) => {
+    const v = parseInt(value, 10);
+    setEntries((prev) => ({ ...prev, [day]: { ...prev[day], breakMins: isNaN(v) || v < 0 ? 0 : v } }));
+  };
+
   const dayResults = useMemo(() => {
     return activeDays.map((day) => {
-      const { clockIn, clockOut } = entries[day];
+      const { clockIn, clockOut, breakMins } = entries[day];
       const inMin = parseTime(clockIn);
       const outMin = parseTime(clockOut);
       if (inMin === null || outMin === null || outMin <= inMin) return { day, minutes: 0, error: outMin !== null && inMin !== null && outMin <= inMin };
-      return { day, minutes: outMin - inMin, error: false };
+      const worked = outMin - inMin - (breakMins || 0);
+      return { day, minutes: Math.max(0, worked), error: false };
     });
   }, [activeDays, entries]);
 
@@ -195,22 +202,32 @@ export default function TimecardCalculator() {
       {/* Weekly Timecard entries */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <p className="mb-4 text-sm font-semibold text-slate-700">Daily Hours Entry</p>
+        
+        {/* Column Headers */}
+        <div className="grid grid-cols-[80px_1fr_1fr_1fr_80px] gap-2 px-4 mb-2 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
+          <div className="text-left">Day</div>
+          <div>In</div>
+          <div>Out</div>
+          <div>Break (m)</div>
+          <div className="text-right">Worked</div>
+        </div>
+
         <div className="space-y-2">
           {activeDays.map((day, i) => {
             const res = dayResults[i];
             return (
               <div
                 key={day}
-                className="grid grid-cols-[100px_1fr_1fr_80px] items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2"
+                className="grid grid-cols-[80px_1fr_1fr_1fr_80px] items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2"
               >
-                <span className="text-sm font-semibold text-slate-700">{day.slice(0, 3)}</span>
+                <span className="text-sm font-semibold text-slate-700 text-left">{day.slice(0, 3)}</span>
                 <div>
                   <label className="sr-only">{day} Clock In</label>
                   <input
                     type="time"
                     value={entries[day].clockIn}
                     onChange={(e) => update(day, 'clockIn', e.target.value)}
-                    className="tv-input py-1.5 text-sm"
+                    className="tv-input py-1.5 text-sm text-center"
                     aria-label={`${day} clock in`}
                   />
                 </div>
@@ -220,11 +237,23 @@ export default function TimecardCalculator() {
                     type="time"
                     value={entries[day].clockOut}
                     onChange={(e) => update(day, 'clockOut', e.target.value)}
-                    className="tv-input py-1.5 text-sm"
+                    className="tv-input py-1.5 text-sm text-center"
                     aria-label={`${day} clock out`}
                   />
                 </div>
-                <div className="text-right">
+                <div>
+                  <label className="sr-only">{day} Break Minutes</label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={entries[day].breakMins || ''}
+                    onChange={(e) => updateBreak(day, e.target.value)}
+                    className="tv-input py-1.5 text-sm text-center"
+                    aria-label={`${day} break minutes`}
+                  />
+                </div>
+                <div className="text-right font-mono">
                   {res.error ? (
                     <span className="text-xs font-medium text-rose-500">Invalid</span>
                   ) : (
@@ -297,10 +326,19 @@ export default function TimecardCalculator() {
       </div>
 
       {/* Summary card */}
-      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
+      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 print:border-none print:bg-white print:p-0">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-sm font-semibold text-indigo-700">Weekly Summary</p>
-          <CopyBtn value={copyText} />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition-all hover:bg-indigo-600 hover:text-white"
+            >
+              🖨️ Print / PDF
+            </button>
+            <CopyBtn value={copyText} />
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div>

@@ -29,7 +29,6 @@ const SYSTEM_PROMPTS: Record<string, string> = {
   'excel-formula-generator': 'Generate clean Excel/Google Sheets formulas matching the request.',
   'meta-description-generator': 'Write an optimized SEO meta description under 160 characters.',
   'blog-title-generator': 'Generate 5 catchy, SEO-optimized blog titles.',
-  'email-generator': 'Draft a structured business email template based on subject and objectives.',
   'ai-email-writer': 'Draft a polished, structured email based on details.',
   'meeting-notes-summarizer': 'Summarize notes into bulleted takeaways, decisions, and Action Items table.',
   'prompt-generator': 'Create a highly structured LLM prompt instruction template based on guidelines.',

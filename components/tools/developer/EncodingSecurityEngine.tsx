@@ -5,7 +5,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { Download, Trash2, Plus, CheckCircle, AlertCircle, Upload, ShieldAlert, FileText, X, Loader2 } from 'lucide-react';
+import { Download, Trash2, Plus, CheckCircle, AlertCircle, Upload, ShieldAlert, FileText, X, Loader2, RefreshCw, Eye, EyeOff } from 'lucide-react';
 
 type SecurityTab =
   | 'base64-encoder-decoder' | 'hash-generator' | 'sha256-generator' | 'md5-generator' | 'uuid-generator'
@@ -224,11 +224,26 @@ function md5(string: string): string {
   return ret;
 }
 
+// base64url → standard base64
+function normalizeBase64(s: string): string {
+  return s.replace(/-/g, '+').replace(/_/g, '/').replace(/={0,2}$/, (m) => m || '='.repeat((4 - (s.length % 4)) % 4));
+}
+
 export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<SecurityTab>(() => {
     if (!tool?.id) return 'base64-encoder-decoder';
     return tool.id as SecurityTab;
   });
+
+  // UUID explicit generate counter (not tied to inputText)
+  const [uuidGenerateCount, setUuidGenerateCount] = useState(0);
+  const [uuidBulkCount, setUuidBulkCount] = useState(1);
+
+  // File hash mode toggle (proper boolean, not null-guard hack)
+  const [fileHashMode, setFileHashMode] = useState(false);
+
+  // Password reveal toggle
+  const [showPassword, setShowPassword] = useState(false);
 
   const defaultExamples = useMemo(() => ({
     'base64-encoder-decoder': 'Hello World!',
@@ -256,6 +271,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
 
   useEffect(() => {
     setChecksumFile(null);
+    setFileHashMode(false);
     const example = defaultExamples[activeTab];
     if (example !== undefined) {
       setInputText(example);
@@ -296,8 +312,13 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
 
   // JWT Specific Options
   const [jwtHeader, setJwtHeader] = useState<string>('{\n  "alg": "HS256",\n  "typ": "JWT"\n}');
-  const [jwtPayload, setJwtPayload] = useState<string>('{\n  "sub": "1234567890",\n  "name": "John Doe",\n  "iat": 1516239022\n}');
+  const [jwtPayload, setJwtPayload] = useState<string>('{\n  "sub": "1234567890",\n  "name": "User Name",\n  "iat": 1516239022\n}');
   const [jwtSecret, setJwtSecret] = useState<string>('secret-key');
+  const [nowMs, setNowMs] = useState<number>(0);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+  }, [inputText]);
 
   // Compute file hashes asynchronously when file changes
   useEffect(() => {
@@ -359,22 +380,21 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   const [uuidOutput, setUuidOutput] = useState('');
   const [passwordOutput, setPasswordOutput] = useState('');
 
-  useEffect(() => {
-    let val = '';
+  const generateUuid = (): string => {
     if (typeof window !== 'undefined' && window.crypto && window.crypto.randomUUID) {
-      val = window.crypto.randomUUID();
-    } else {
-      val = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-        const r = (Math.random() * 16) | 0;
-        const v = c === 'x' ? r : (r & 0x3) | 0x8;
-        return v.toString(16);
-      });
+      return window.crypto.randomUUID();
     }
-    const timer = setTimeout(() => {
-      setUuidOutput(val);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [inputText]);
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    });
+  };
+
+  useEffect(() => {
+    const uuids = Array.from({ length: Math.min(uuidBulkCount, 20) }, generateUuid);
+    setUuidOutput(uuids.join('\n'));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uuidGenerateCount, uuidBulkCount]);
 
   useEffect(() => {
     let pool = '';
@@ -382,20 +402,17 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     if (passLower) pool += 'abcdefghijklmnopqrstuvwxyz';
     if (passDigits) pool += '0123456789';
     if (passSymbols) pool += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
-    
-    const timer = setTimeout(() => {
-      if (!pool) {
-        setPasswordOutput('Please select at least one character set.');
-        return;
-      }
-      
-      let pass = '';
-      for (let i = 0; i < passLength; i++) {
-        pass += pool.charAt(Math.floor(Math.random() * pool.length));
-      }
-      setPasswordOutput(pass);
-    }, 0);
-    return () => clearTimeout(timer);
+
+    if (!pool) {
+      setPasswordOutput('Please select at least one character set.');
+      return;
+    }
+
+    // Use cryptographically secure random values
+    const array = new Uint32Array(passLength);
+    window.crypto.getRandomValues(array);
+    const pass = Array.from(array, (n) => pool[n % pool.length]).join('');
+    setPasswordOutput(pass);
   }, [passLength, passUpper, passLower, passDigits, passSymbols]);
 
   const passwordStrength = useMemo(() => {
@@ -424,25 +441,38 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   const jwtDecodeResult = useMemo(() => {
     if (!inputText.trim()) return '';
     try {
-      const segments = inputText.split('.');
+      const segments = inputText.trim().split('.');
       if (segments.length !== 3) {
         return 'Invalid JWT token layout: The token does not contain exactly three segments separated by dots. A standard JWT consists of three parts (Header.Payload.Signature). Please ensure the token is complete.';
       }
-      const header = atob(segments[0]);
-      const payload = atob(segments[1]);
-      return `Header:\n${JSON.stringify(JSON.parse(header), null, 2)}\n\nPayload:\n${JSON.stringify(JSON.parse(payload), null, 2)}`;
+      const header = JSON.parse(atob(normalizeBase64(segments[0])));
+      const payload = JSON.parse(atob(normalizeBase64(segments[1])));
+
+      // Check expiry
+      let expiryNote = '';
+      if (payload.exp) {
+        const expDate = new Date(payload.exp * 1000);
+        const refTime = nowMs > 0 ? nowMs : 0;
+        const isExpired = refTime > payload.exp * 1000;
+        expiryNote = `\n\nExpiry: ${expDate.toUTCString()} — ${isExpired ? '⚠️ TOKEN IS EXPIRED' : '✅ Token is valid'}`;
+      }
+
+      return `Header:\n${JSON.stringify(header, null, 2)}\n\nPayload:\n${JSON.stringify(payload, null, 2)}${expiryNote}`;
     } catch (e) {
-      return 'JWT decoding failed: The token segments could not be parsed. Please verify that the input is a valid base64-encoded JWT structure.';
+      return 'JWT decoding failed: The token segments could not be parsed. Please verify that the input is a valid base64url-encoded JWT structure.';
     }
-  }, [inputText]);
+  }, [inputText, nowMs]);
 
   const jwtGeneratedOutput = useMemo(() => {
     try {
-      const headerBase64 = btoa(JSON.stringify(JSON.parse(jwtHeader)));
-      const payloadBase64 = btoa(JSON.stringify(JSON.parse(jwtPayload)));
-      // Mock signature for client-side generator tests
-      const signatureBase64 = btoa(sha256(`${headerBase64}.${payloadBase64}.${jwtSecret}`)).substring(0, 32);
-      return `${headerBase64}.${payloadBase64}.${signatureBase64}`;
+      const headerBase64 = btoa(JSON.stringify(JSON.parse(jwtHeader)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+      const payloadBase64 = btoa(JSON.stringify(JSON.parse(jwtPayload)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+      // ⚠️ DEMO ONLY: This uses SHA-256 hash as a mock signature.
+      // Real JWTs require server-side HMAC-SHA256 signing — this token cannot be cryptographically verified.
+      const mockSig = sha256(`${headerBase64}.${payloadBase64}.${jwtSecret}`).substring(0, 43);
+      return `${headerBase64}.${payloadBase64}.${mockSig}`;
     } catch (e) {
       return 'Invalid JSON syntax: The JWT header or payload contains syntax errors. Please make sure both are valid JSON structures with proper braces and quotes (e.g. {"key": "value"}).';
     }
@@ -635,6 +665,26 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
         ))}
       </div>
 
+      {/* UUID Generator — explicit generate controls, shown above input panel */}
+      {activeTab === 'uuid-generator' && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-semibold text-slate-600" htmlFor="uuid-bulk">Count</label>
+            <select id="uuid-bulk" value={uuidBulkCount} onChange={(e) => setUuidBulkCount(Number(e.target.value))} className="tv-input w-20 py-1">
+              {[1,5,10,20].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUuidGenerateCount((c) => c + 1)}
+            className="flex items-center gap-2 py-2 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Generate UUID{uuidBulkCount > 1 ? 's' : ''}
+          </button>
+          <p className="text-[10px] text-slate-400">Uses <code>crypto.randomUUID()</code> — v4 UUIDs</p>
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
@@ -650,9 +700,9 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   <div className="flex gap-2 border-b border-slate-100 pb-2">
                     <button
                       type="button"
-                      onClick={() => setChecksumFile(null)}
+                      onClick={() => { setFileHashMode(false); setChecksumFile(null); }}
                       className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
-                        !checksumFile
+                        !fileHashMode
                           ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
                           : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
                       }`}
@@ -661,15 +711,9 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        // Initialize a dummy file block to trigger state
-                        if (!checksumFile) {
-                          setChecksumFileSha256('');
-                          setChecksumFileMd5('');
-                        }
-                      }}
+                      onClick={() => { setFileHashMode(true); }}
                       className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
-                        checksumFile
+                        fileHashMode
                           ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
                           : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
                       }`}
@@ -679,7 +723,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   </div>
                 )}
 
-                {!checksumFile ? (
+                {!fileHashMode ? (
                   <div>
                     <label className="tv-label font-bold" htmlFor="source-text-input">Source Payload / String</label>
                     <textarea
@@ -693,7 +737,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <label className="tv-label font-bold">Upload Binary File</label>
+                    <label className="tv-label font-bold">Upload File for Checksum</label>
                     <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:bg-slate-50 transition relative">
                       <input
                         type="file"
@@ -705,7 +749,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                         className="absolute inset-0 opacity-0 cursor-pointer"
                       />
                       <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                      <p className="text-xs font-bold text-slate-700">Drag & drop or click to upload</p>
+                      <p className="text-xs font-bold text-slate-700">Drag &amp; drop or click to upload</p>
                       <p className="text-[10px] text-slate-400">Calculates file hashes completely client-side in browser</p>
                     </div>
 
@@ -718,7 +762,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                         </div>
                         <button
                           type="button"
-                          onClick={() => setChecksumFile(null)}
+                          onClick={() => { setChecksumFile(null); }}
                           className="text-slate-400 hover:text-slate-600 cursor-pointer"
                         >
                           <X className="h-4 w-4" />
@@ -750,7 +794,10 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
             {activeTab === 'password-generator' && (
               <div className="space-y-4">
                 <div>
-                  <label className="tv-label" htmlFor="password-length-input">Password Length ({passLength})</label>
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <label htmlFor="password-length-input">Password Length</label>
+                    <span className="font-bold text-indigo-600">{passLength} chars</span>
+                  </div>
                   <input
                     id="password-length-input"
                     type="range"
@@ -779,12 +826,34 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                     Symbols (@#$%)
                   </label>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    let pool = '';
+                    if (passUpper) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                    if (passLower) pool += 'abcdefghijklmnopqrstuvwxyz';
+                    if (passDigits) pool += '0123456789';
+                    if (passSymbols) pool += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+                    if (!pool) return;
+                    const array = new Uint32Array(passLength);
+                    window.crypto.getRandomValues(array);
+                    setPasswordOutput(Array.from(array, (n) => pool[n % pool.length]).join(''));
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Regenerate Password
+                </button>
+                <p className="text-[10px] text-slate-400 text-center">🔐 Uses <code>crypto.getRandomValues()</code> — cryptographically secure</p>
               </div>
             )}
 
             {/* JWT Generator inputs */}
             {activeTab === 'jwt-generator' && (
               <div className="space-y-4">
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800 font-semibold leading-relaxed">
+                  <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600" />
+                  <span>⚠️ <strong>DEMO ONLY</strong> — This generates a mock token using a SHA-256 hash as the signature. It is <strong>not real HMAC-signed</strong> and cannot be cryptographically verified by any server. For production use, always sign JWTs server-side.</span>
+                </div>
                 <div>
                   <label className="tv-label" htmlFor="jwt-header-input">JWT Header (JSON)</label>
                   <textarea
@@ -806,13 +875,14 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   />
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="jwt-secret-input">Secret Key (Signature)</label>
+                  <label className="tv-label" htmlFor="jwt-secret-input">Mock Secret Key</label>
                   <input
                     id="jwt-secret-input"
                     type="text"
                     value={jwtSecret}
                     onChange={(e) => setJwtSecret(e.target.value)}
                     className="tv-input"
+                    placeholder="e.g. my-secret-key"
                   />
                 </div>
               </div>
@@ -956,9 +1026,19 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 <div className="relative mt-3 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
-                      Output Payload
+                      {activeTab === 'password-strength-checker' ? 'Strength Analysis' : 'Output Payload'}
                     </span>
                     <div className="flex items-center gap-2">
+                      {activeTab === 'password-strength-checker' && (
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition flex items-center gap-1 cursor-pointer"
+                        >
+                          {showPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                          {showPassword ? 'Hide' : 'Show'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={handleDownload}
@@ -970,9 +1050,52 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                       <CopyBtn value={outputText} />
                     </div>
                   </div>
-                  <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
-                    <code>{outputText}</code>
-                  </pre>
+
+                  {/* Password Strength — visual bar + criteria */}
+                  {activeTab === 'password-strength-checker' && (
+                    <div className="p-4 space-y-3">
+                      <div className="font-mono text-sm break-all">
+                        {showPassword ? inputText : '•'.repeat(Math.min(inputText.length, 40))}
+                      </div>
+                      <div>
+                        <div className="flex justify-between text-xs font-bold mb-1">
+                          <span className={passwordStrength.color}>{passwordStrength.label}</span>
+                          <span className="text-slate-400">{passwordStrength.score}/9</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              passwordStrength.score >= 8 ? 'bg-emerald-500' :
+                              passwordStrength.score >= 5 ? 'bg-amber-400' : 'bg-red-400'
+                            }`}
+                            style={{ width: `${(passwordStrength.score / 9) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 text-[10px]">
+                        {[
+                          { label: '8+ characters', pass: inputText.length >= 8 },
+                          { label: '12+ characters', pass: inputText.length >= 12 },
+                          { label: 'Uppercase (A-Z)', pass: /[A-Z]/.test(inputText) },
+                          { label: 'Lowercase (a-z)', pass: /[a-z]/.test(inputText) },
+                          { label: 'Numbers (0-9)', pass: /[0-9]/.test(inputText) },
+                          { label: 'Symbols (!@#$)', pass: /[^a-zA-Z0-9]/.test(inputText) },
+                        ].map(({ label, pass }) => (
+                          <div key={label} className={`flex items-center gap-1 font-semibold ${pass ? 'text-emerald-600' : 'text-slate-400'}`}>
+                            {pass ? <CheckCircle className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
+                            {label}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-slate-400">Entropy estimate: ~{inputText.length * 4} bits</p>
+                    </div>
+                  )}
+
+                  {activeTab !== 'password-strength-checker' && (
+                    <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
+                      <code>{outputText}</code>
+                    </pre>
+                  )}
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
@@ -981,8 +1104,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
               )}
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
-            </div>
+
           </div>
         </div>
       </div>

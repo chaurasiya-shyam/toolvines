@@ -34,6 +34,9 @@ export interface Category {
   description: string;
   /** If set, this category gets its own subdomain hub: e.g. 'calculators' → calculators.toolvines.com */
   subdomain?: string;
+  /** Distinguish core utility categories vs educational explainers / fun-fact tools */
+  isCore?: boolean;
+  type?: 'core' | 'explainer' | 'fun-fact';
 }
 
 export interface HomeFeature {

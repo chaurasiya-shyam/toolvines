@@ -1,15 +1,21 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, useMemo, type ChangeEvent } from 'react';
 import dynamic from 'next/dynamic';
-import { Upload, Copy, Trash2, Check } from 'lucide-react';
+import { Upload, Copy, Trash2, Check, Maximize2, Minimize2, ArrowUpDown } from 'lucide-react';
 import { validateJsonInput } from '@/lib/json/validator';
 
 const AceEditor = dynamic(
   async () => {
     const ace = await import('react-ace');
     await import('ace-builds/src-noconflict/mode-json');
+    await import('ace-builds/src-noconflict/mode-javascript');
+    await import('ace-builds/src-noconflict/mode-typescript');
+    await import('ace-builds/src-noconflict/mode-python');
+    await import('ace-builds/src-noconflict/mode-yaml');
+    await import('ace-builds/src-noconflict/mode-xml');
     await import('ace-builds/src-noconflict/theme-github');
+    await import('ace-builds/src-noconflict/theme-one_dark');
     await import('ace-builds/src-noconflict/ext-language_tools');
     return ace;
   },
@@ -31,6 +37,7 @@ export type JsonEditorProps = {
   onChange: (value: string) => void;
   /** Language mode for syntax highlighting */
   language?: string;
+  theme?: string;
   readOnly?: boolean;
   placeholder?: string;
   /** Called when user pastes content */
@@ -66,6 +73,7 @@ export function JsonEditor({
   value,
   onChange,
   language = 'json',
+  theme = 'github',
   readOnly,
   placeholder,
   onPaste,
@@ -76,14 +84,22 @@ export function JsonEditor({
   editorInstanceRef,
   heightClassName,
   showValidation = true,
-  autoGrow = false,
-  minLines = 12,
 }: JsonEditorProps) {
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const aceEditorRef = useRef<any>(null);
   const [copied, setCopied] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isTallHeight, setIsTallHeight] = useState(false);
 
   const isReadOnly = Boolean(readOnly);
+
+  // Stats for header badge
+  const lineCount = useMemo(() => (value ? value.split('\n').length : 0), [value]);
+  const byteSize = useMemo(() => (value ? new Blob([value]).size : 0), [value]);
+  const formattedSize = useMemo(() => {
+    if (byteSize < 1024) return `${byteSize} B`;
+    return `${(byteSize / 1024).toFixed(1)} KB`;
+  }, [byteSize]);
 
   // Validation — only active for JSON language
   const validation = language === 'json' && showValidation ? validateJsonInput(value) : { valid: true, suggestions: [] };
@@ -113,138 +129,206 @@ export function JsonEditor({
   // ── Render ────────────────────────────────────────────────────────────────
 
   const hasValidationError = showValidation && language === 'json' && !validation.valid && value?.trim();
-  const defaultHeightClass = 'h-[350px]';
+  const defaultHeightClass = isTallHeight ? 'h-[650px]' : 'h-[460px]';
   const height = heightClassName ?? defaultHeightClass;
 
+  const editorContent = (
+    <AceEditor
+      mode={language}
+      theme={theme}
+      value={value}
+      onChange={onChange}
+      onPaste={onPaste}
+      onLoad={(editor) => {
+        aceEditorRef.current = editor;
+        if (editorInstanceRef) {
+          editorInstanceRef.current = editor;
+        }
+      }}
+      name={`json-editor-${ariaLabel.replace(/\s+/g, '-')}`}
+      readOnly={isReadOnly}
+      placeholder={placeholder}
+      width="100%"
+      height="100%"
+      fontSize={14}
+      showPrintMargin={false}
+      showGutter={true}
+      highlightActiveLine={!isReadOnly}
+      setOptions={{
+        enableBasicAutocompletion: false,
+        enableLiveAutocompletion: false,
+        enableSnippets: false,
+        showLineNumbers: true,
+        tabSize: 2,
+        useWorker: false,
+        wrap: true,
+        foldStyle: 'markbegin',
+        displayIndentGuides: true,
+        showFoldWidgets: true,
+        fadeFoldWidgets: false,
+        highlightSelectedWord: true,
+        cursorStyle: 'smooth',
+        animatedScroll: true,
+      }}
+      editorProps={{ $blockScrolling: true }}
+      style={{
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        lineHeight: '1.6',
+      }}
+    />
+  );
+
   return (
-    <div
-      className={[
-        'flex flex-col rounded-2xl border bg-white overflow-hidden',
-        highlighted ? 'border-indigo-300 shadow-sm shadow-indigo-100' : 'border-slate-200',
-      ].join(' ')}
-    >
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-3 py-2">
-        <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-600">
-          {ariaLabel}
-        </p>
+    <>
+      <div
+        className={[
+          'flex flex-col rounded-2xl border bg-white overflow-hidden shadow-xs transition-all',
+          highlighted ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200',
+        ].join(' ')}
+      >
+        {/* ── Header ─────────────────────────────────────────────────────────── */}
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2">
+          <div className="flex items-center gap-2 truncate">
+            <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-700">
+              {ariaLabel}
+            </p>
+            {value ? (
+              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 font-mono">
+                {lineCount} lines · {formattedSize}
+              </span>
+            ) : null}
+          </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {/* Copy */}
-          {value ? (
-            <button
-              type="button"
-              onClick={handleCopy}
-              title="Copy content"
-              aria-label={`Copy ${ariaLabel}`}
-              className={[
-                'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150 hover:scale-110',
-                copied
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
-                  : 'border-slate-200 bg-white hover:border-indigo-300 hover:text-indigo-600',
-              ].join(' ')}
-            >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            </button>
-          ) : null}
-
-          {/* Clear */}
-          {!isReadOnly && value ? (
-            <button
-              type="button"
-              onClick={handleClear}
-              title="Clear content"
-              aria-label={`Clear ${ariaLabel}`}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-110 hover:border-red-300 hover:text-red-500"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          ) : null}
-
-          {/* Upload */}
-          {onUpload && !isReadOnly ? (
-            <>
+          <div className="flex shrink-0 items-center gap-1">
+            {/* Height Expand Toggle */}
+            {!heightClassName && (
               <button
                 type="button"
-                onClick={() => uploadInputRef.current?.click()}
-                title={uploadLabel ?? 'Upload file'}
-                aria-label={uploadLabel ?? `Upload ${ariaLabel}`}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-110 hover:border-indigo-300 hover:text-indigo-600"
+                onClick={() => setIsTallHeight((h) => !h)}
+                title={isTallHeight ? 'Standard Height (460px)' : 'Expanded Height (650px)'}
+                aria-label={isTallHeight ? 'Set standard editor height' : 'Set tall editor height'}
+                className={`inline-flex h-7 px-2 items-center justify-center gap-1 rounded-lg border text-[10px] font-bold transition-all duration-150 ${
+                  isTallHeight
+                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                }`}
               >
-                <Upload className="h-3.5 w-3.5" />
+                <ArrowUpDown className="h-3 w-3" />
+                <span>{isTallHeight ? 'Tall' : 'Normal'}</span>
               </button>
-              <input
-                ref={uploadInputRef}
-                type="file"
-                accept=".json,.yaml,.yml,.xml,.csv,.txt,application/json,text/plain"
-                className="hidden"
-                onChange={handleUploadChange}
-              />
-            </>
-          ) : null}
+            )}
+
+            {/* Maximize Fullscreen Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(true)}
+              title="Expand to Fullscreen"
+              aria-label="Expand to Fullscreen"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-indigo-300 hover:text-indigo-600"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+
+            {/* Copy */}
+            {value ? (
+              <button
+                type="button"
+                onClick={handleCopy}
+                title="Copy content"
+                aria-label={`Copy ${ariaLabel}`}
+                className={[
+                  'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150 hover:scale-105',
+                  copied
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
+                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:text-indigo-600',
+                ].join(' ')}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
+            ) : null}
+
+            {/* Clear */}
+            {!isReadOnly && value ? (
+              <button
+                type="button"
+                onClick={handleClear}
+                title="Clear content"
+                aria-label={`Clear ${ariaLabel}`}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-105 hover:border-red-300 hover:text-red-500"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
+
+            {/* Upload */}
+            {onUpload && !isReadOnly ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => uploadInputRef.current?.click()}
+                  title={uploadLabel ?? 'Upload file'}
+                  aria-label={uploadLabel ?? `Upload ${ariaLabel}`}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-105 hover:border-indigo-300 hover:text-indigo-600"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                </button>
+                <input
+                  ref={uploadInputRef}
+                  type="file"
+                  accept=".json,.yaml,.yml,.xml,.csv,.txt,application/json,text/plain"
+                  className="hidden"
+                  onChange={handleUploadChange}
+                />
+              </>
+            ) : null}
+          </div>
         </div>
+
+        {/* ── ACE Editor Container ────────────────────────────────────────────────── */}
+        <div
+          className={`${height} overflow-hidden bg-slate-50`}
+          aria-label={ariaLabel}
+        >
+          {editorContent}
+        </div>
+
+        {/* ── Validation Footer ─────────────────────────────────────────────────────── */}
+        {hasValidationError ? (
+          <div className="flex shrink-0 items-start gap-2 border-t border-red-100 bg-red-50 px-3 py-2">
+            <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse" />
+            <p className="text-[11px] text-red-700">
+              <span className="font-semibold">Invalid JSON — </span>
+              {validation.reason}
+            </p>
+          </div>
+        ) : null}
       </div>
 
-      {/* ── ACE Editor ──────────────────────────────────────────────────── */}
-      <div
-        className={`${height} overflow-hidden bg-slate-50`}
-        aria-label={ariaLabel}
-      >
-        <AceEditor
-          mode={language}
-          theme="github"
-          value={value}
-          onChange={onChange}
-          onPaste={onPaste}
-          onLoad={(editor) => {
-            aceEditorRef.current = editor;
-            if (editorInstanceRef) {
-              editorInstanceRef.current = editor;
-            }
-          }}
-          name={`json-editor-${ariaLabel.replace(/\s+/g, '-')}`}
-          readOnly={isReadOnly}
-          placeholder={placeholder}
-          width="100%"
-          height="100%"
-          fontSize={14}
-          showPrintMargin={false}
-          showGutter={true}
-          highlightActiveLine={!isReadOnly}
-          setOptions={{
-            enableBasicAutocompletion: false,
-            enableLiveAutocompletion: false,
-            enableSnippets: false,
-            showLineNumbers: true,
-            tabSize: 2,
-            useWorker: false, // Disable worker to avoid validation conflicts
-            wrap: true,
-            foldStyle: 'markbegin',
-            displayIndentGuides: true,
-            showFoldWidgets: true,
-            fadeFoldWidgets: false,
-            highlightSelectedWord: true,
-            cursorStyle: 'smooth',
-            animatedScroll: true,
-          }}
-          editorProps={{ $blockScrolling: true }}
-          style={{
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-            lineHeight: '1.6',
-          }}
-        />
-      </div>
-
-      {/* ── Validation ─────────────────────────────────────────────────────── */}
-      {hasValidationError ? (
-        <div className="flex shrink-0 items-start gap-2 border-t border-red-100 bg-red-50 px-3 py-2">
-          <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-red-500" />
-          <p className="text-[11px] text-red-700">
-            <span className="font-semibold">Invalid JSON — </span>
-            {validation.reason}
-          </p>
+      {/* ── Fullscreen Overlay Modal ─────────────────────────────────────────── */}
+      {isFullscreen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/90 backdrop-blur-md p-4 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between border-b border-slate-700 bg-slate-800 px-5 py-3 rounded-t-2xl">
+            <div className="flex items-center gap-3">
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">{ariaLabel} (Fullscreen View)</h3>
+              {value && (
+                <span className="rounded-md bg-slate-700 border border-slate-600 px-2 py-0.5 text-xs font-mono text-slate-300">
+                  {lineCount} lines · {formattedSize}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(false)}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-600 transition cursor-pointer"
+            >
+              <Minimize2 className="h-4 w-4" /> Close Fullscreen
+            </button>
+          </div>
+          <div className="flex-1 bg-white rounded-b-2xl overflow-hidden">
+            {editorContent}
+          </div>
         </div>
-      ) : null}
-    </div>
+      )}
+    </>
   );
 }

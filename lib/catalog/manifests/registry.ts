@@ -231,7 +231,6 @@ import { bashCommandGeneratorManifest } from '@/lib/catalog/manifests/bash-comma
 import { excelFormulaGeneratorManifest } from '@/lib/catalog/manifests/excel-formula-generator.manifest';
 import { metaDescriptionGeneratorManifest } from '@/lib/catalog/manifests/meta-description-generator.manifest';
 import { blogTitleGeneratorManifest } from '@/lib/catalog/manifests/blog-title-generator.manifest';
-import { emailGeneratorManifest } from '@/lib/catalog/manifests/email-generator.manifest';
 import { meetingNotesSummarizerManifest } from '@/lib/catalog/manifests/meeting-notes-summarizer.manifest';
 import { promptGeneratorManifest } from '@/lib/catalog/manifests/prompt-generator.manifest';
 import { promptRefinerManifest } from '@/lib/catalog/manifests/prompt-refiner.manifest';
@@ -585,7 +584,6 @@ const manifests: ToolManifest[] = [
   excelFormulaGeneratorManifest,
   metaDescriptionGeneratorManifest,
   blogTitleGeneratorManifest,
-  emailGeneratorManifest,
   meetingNotesSummarizerManifest,
   promptGeneratorManifest,
   promptRefinerManifest,

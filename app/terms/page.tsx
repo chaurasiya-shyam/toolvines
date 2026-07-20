@@ -46,7 +46,7 @@ export default function TermsPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Legal</p>
             <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Terms of Service</h1>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-               These Terms of Service govern your use of ToolVines, owned and operated by NeelStack Technologies, and its online tools.
+               These Terms of Service govern your use of ToolVines, owned and operated by NeelStack Solutions Private Limited, and its online tools.
             </p>
             <p className="mt-2 text-xs font-medium text-slate-500">Last updated: {updatedOn}</p>
           </header>
@@ -83,7 +83,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-lg font-semibold text-slate-900">4. Intellectual Property</h2>
               <p className="mt-2">
-                ToolVines branding, UI design, site content, and underlying software are the property of NeelStack Technologies and are protected by applicable intellectual property laws.
+                ToolVines branding, UI design, site content, and underlying software are the property of NeelStack Solutions Private Limited and are protected by applicable intellectual property laws.
                 You retain ownership of your original input content.
               </p>
             </section>
@@ -125,7 +125,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-lg font-semibold text-slate-900">9. Governing Law &amp; Jurisdiction</h2>
               <p className="mt-2">
-                These Terms of Service, and any disputes arising out of or related to them or your use of the website, shall be governed by and construed in accordance with the laws of India, without regard to conflict of laws principles. ToolVines is operated by NeelStack Technologies, and you agree to submit to the exclusive jurisdiction of the competent courts in India to resolve any such disputes.
+                These Terms of Service, and any disputes arising out of or related to them or your use of the website, shall be governed by and construed in accordance with the laws of India, without regard to conflict of laws principles. ToolVines is operated by NeelStack Solutions Private Limited, and you agree to submit to the exclusive jurisdiction of the competent courts in India to resolve any such disputes.
               </p>
             </section>
 

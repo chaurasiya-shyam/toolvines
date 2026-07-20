@@ -31,6 +31,7 @@ export default function Home() {
   const dailyCuriosity = getDailyCuriosity();
   const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
   const roundedToolCount = Math.floor(accessibleTools.length / 10) * 10;
+  const coreCategories = categories.filter((c) => c.isCore !== false);
 
   const popularToolIds = [
     'age-calculator',
@@ -96,7 +97,7 @@ export default function Home() {
                 <p className="text-xs text-slate-500 dark:text-slate-400">Ready tools</p>
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900 dark:text-white">{categories.length}</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-white">{coreCategories.length}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Core categories</p>
               </div>
               <div>
@@ -147,7 +148,7 @@ export default function Home() {
             <p className="mt-1 text-slate-500 dark:text-slate-400 text-sm">Explore specialized workflows grouped by utility category.</p>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {categories.map((category) => (
+            {coreCategories.map((category) => (
               <Link
                 key={category.id}
                 href={getCategoryLink(category.id)}

@@ -20,6 +20,8 @@ export const categories: Category[] = [
     icon: '📘',
     description: 'Split, merge, and convert PDF files with browser-based workflows.',
     subdomain: 'pdf',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'image-tools',
@@ -27,6 +29,8 @@ export const categories: Category[] = [
     icon: '🖼️',
     description: 'Resize, compress, and optimize images without leaving your browser.',
     subdomain: 'image',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'video-tools',
@@ -34,12 +38,16 @@ export const categories: Category[] = [
     icon: '🎬',
     description: 'Edit, trim, crop, reframe, and add overlays or captions to videos in your browser.',
     subdomain: 'video',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'document-tools',
     name: 'Document Tools',
     icon: '📝',
     description: 'Edit text content, extract copy, and clean document formatting quickly.',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'design-studio',
@@ -47,6 +55,8 @@ export const categories: Category[] = [
     icon: '🎨',
     description: 'Design and customize professional document layouts, resumes, and biodatas using drag-and-drop canvas tools.',
     subdomain: 'design',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'ai-tools',
@@ -54,6 +64,8 @@ export const categories: Category[] = [
     icon: '🤖',
     description: 'Productivity-first AI helpers for summaries, rewrites, and idea generation.',
     subdomain: 'ai',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'calculators',
@@ -61,12 +73,16 @@ export const categories: Category[] = [
     icon: '🧮',
     description: 'Accurate everyday calculators for age, finance, and health metrics.',
     subdomain: 'calculators',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'utilities',
     name: 'Utilities',
     icon: '🧰',
     description: 'Small, dependable utilities for quick formatting and conversion tasks.',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'developer-tools',
@@ -74,6 +90,8 @@ export const categories: Category[] = [
     icon: '🧪',
     description: 'Developer-focused tools for formatting, encoding, debugging, and productivity workflows.',
     subdomain: 'developer',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'annotation-tools',
@@ -81,6 +99,8 @@ export const categories: Category[] = [
     icon: '🏷️',
     description: 'Universal browser-first dataset builder and image annotator tools.',
     subdomain: 'annotation',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'land-measurement-tools',
@@ -88,6 +108,8 @@ export const categories: Category[] = [
     icon: '🏡',
     description: 'Convert regional land measurement units, calculate plot space ratios, and estimate construction volume.',
     subdomain: 'property',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'finance-calculators',
@@ -95,6 +117,8 @@ export const categories: Category[] = [
     icon: '💵',
     description: 'Calculate loan EMIs, investment compounding returns, salary payouts, GST, and profit margins.',
     subdomain: 'finance',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'space-astronomy-tools',
@@ -102,18 +126,24 @@ export const categories: Category[] = [
     icon: '🌌',
     description: 'Track satellites in real-time, predict passes, and visualize orbits on 2D and 3D maps.',
     subdomain: 'space',
+    isCore: true,
+    type: 'core',
   },
   {
     id: 'explainers',
     name: 'How It Works Explainers',
     icon: '💡',
     description: 'Visual step-by-step explainers detailing how modern technology, networks, and financial systems operate.',
+    isCore: false,
+    type: 'explainer',
   },
   {
     id: 'earth-simulation-tools',
     name: 'Earth, Geography & Simulation Tools',
     icon: '🌍',
     description: 'Explore geographic antipodes, day/night terminators, simulated internet routes, flood risks, and what-if scenarios.',
+    isCore: false,
+    type: 'fun-fact',
   },
 ];
 

@@ -46,7 +46,7 @@ export default function PrivacyPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Legal</p>
             <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Privacy Policy</h1>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              This policy explains how ToolVines, owned and operated by NeelStack Technologies, handles personal information when you use our online tools and website.
+              This policy explains how ToolVines, owned and operated by NeelStack Solutions Private Limited, handles personal information when you use our online tools and website.
             </p>
             <p className="mt-2 text-xs font-medium text-slate-500">Last updated: {updatedOn}</p>
           </header>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-lg font-semibold text-slate-900">1. Introduction</h2>
               <p className="mt-2">
-                ToolVines is a browser-first productivity platform developed and operated by NeelStack Technologies. We provide high-utility online tools for images, PDFs, documents, calculators, and developer workflows. We are committed to privacy by design and minimal data collection while providing reliable services.
+                ToolVines is a browser-first productivity platform developed and operated by NeelStack Solutions Private Limited. We provide high-utility online tools for images, PDFs, documents, calculators, and developer workflows. We are committed to privacy by design and minimal data collection while providing reliable services.
               </p>
             </section>
 

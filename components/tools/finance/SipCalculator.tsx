@@ -2,148 +2,280 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { FileDown, HelpCircle, ChevronDown, BookOpen, Calculator, Coins, TrendingUp } from 'lucide-react';
-
+import { FileDown, ChevronDown, BookOpen, Calculator, Coins, TrendingUp, Target, Info } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
-export default function SipCalculator({ tool }: ToolRendererProps) {
-  const [monthlyInvest, setMonthlyInvest] = useState<number>(10000); // 10k monthly
-  const [returnRate, setReturnRate] = useState<number>(12); // 12% returns
-  const [tenureYears, setTenureYears] = useState<number>(15); // 15 years
-  const [investType, setInvestType] = useState<'sip' | 'lumpsum'>('sip');
+// ─── Formatters ───────────────────────────────────────────────────────────────
+const fmtINR = (num: number) => {
+  if (num >= 10000000) return `₹ ${(num / 10000000).toFixed(2).replace(/\.00$/, '')} Crore`;
+  if (num >= 100000) return `₹ ${(num / 100000).toFixed(2).replace(/\.00$/, '')} Lakh`;
+  return `₹ ${Math.round(num).toLocaleString('en-IN')}`;
+};
+const fmtINRShort = (num: number) => {
+  if (num >= 10000000) return `₹${(num / 10000000).toFixed(1)}Cr`;
+  if (num >= 100000) return `₹${(num / 100000).toFixed(1)}L`;
+  if (num >= 1000) return `₹${(num / 1000).toFixed(0)}K`;
+  return `₹${Math.round(num).toLocaleString('en-IN')}`;
+};
 
-  // Sync URL search parameters to state on mount
+// ─── Types ────────────────────────────────────────────────────────────────────
+type InvestType = 'sip' | 'lumpsum' | 'stepup';
+
+// ─── SVG Growth Chart ─────────────────────────────────────────────────────────
+function GrowthChart({ invested: investedArr, wealth: wealthArr }: { invested: number[]; wealth: number[] }) {
+  if (wealthArr.length < 2) return null;
+
+  const W = 560;
+  const H = 200;
+  const PAD = { top: 24, right: 16, bottom: 32, left: 68 };
+  const cW = W - PAD.left - PAD.right;
+  const cH = H - PAD.top - PAD.bottom;
+  const n = wealthArr.length;
+  const maxY = Math.max(...wealthArr, 1);
+
+  const xS = (i: number) => PAD.left + (i / (n - 1)) * cW;
+  const yS = (v: number) => PAD.top + cH - Math.min((v / maxY) * cH, cH);
+
+  // Wealth area
+  const wealthPath = wealthArr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xS(i).toFixed(1)},${yS(v).toFixed(1)}`).join(' ');
+  const wealthArea = `${wealthPath} L${xS(n - 1).toFixed(1)},${(PAD.top + cH).toFixed(1)} L${xS(0).toFixed(1)},${(PAD.top + cH).toFixed(1)} Z`;
+
+  // Invested area
+  const investedPath = investedArr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xS(i).toFixed(1)},${yS(v).toFixed(1)}`).join(' ');
+  const investedArea = `${investedPath} L${xS(n - 1).toFixed(1)},${(PAD.top + cH).toFixed(1)} L${xS(0).toFixed(1)},${(PAD.top + cH).toFixed(1)} Z`;
+
+  const yTickVals = [0, 0.25, 0.5, 0.75, 1].map((f) => maxY * f);
+  const xStep = Math.max(1, Math.floor(n / 5));
+  const xTickIdxs = [...new Set([0, ...Array.from({ length: n }, (_, i) => i).filter((i) => i % xStep === 0), n - 1])];
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+        <TrendingUp className="h-4 w-4 text-indigo-500" />
+        Wealth Growth Chart
+      </h3>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full"
+        role="img"
+        aria-label="Wealth growth chart showing invested amount and estimated maturity value over years"
+      >
+        {yTickVals.map((v) => {
+          const y = yS(v);
+          return (
+            <g key={v}>
+              <line x1={PAD.left} y1={y} x2={W - PAD.right} y2={y} stroke="#f1f5f9" strokeWidth="1" />
+              <text x={PAD.left - 5} y={y + 4} textAnchor="end" fontSize="9" fill="#94a3b8" fontFamily="sans-serif">
+                {fmtINRShort(v)}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Wealth area (green) */}
+        <path d={wealthArea} fill="rgba(16,185,129,0.12)" />
+        <path d={wealthPath} fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinejoin="round" />
+
+        {/* Invested area (blue) */}
+        <path d={investedArea} fill="rgba(99,102,241,0.15)" />
+        <path d={investedPath} fill="none" stroke="#6366f1" strokeWidth="2" strokeLinejoin="round" strokeDasharray="5,3" />
+
+        {xTickIdxs.map((i) => (
+          <text key={i} x={xS(i)} y={H - 8} textAnchor="middle" fontSize="9" fill="#94a3b8" fontFamily="sans-serif">
+            Yr{i + 1}
+          </text>
+        ))}
+
+        {/* Legend */}
+        <rect x={PAD.left} y={6} width="8" height="8" fill="#10b981" rx="2" />
+        <text x={PAD.left + 12} y={14} fontSize="9" fill="#64748b" fontFamily="sans-serif">Maturity Value</text>
+        <rect x={PAD.left + 110} y={6} width="8" height="8" fill="#6366f1" rx="2" />
+        <text x={PAD.left + 122} y={14} fontSize="9" fill="#64748b" fontFamily="sans-serif">Amount Invested</text>
+      </svg>
+    </div>
+  );
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+export default function SipCalculator({ tool }: ToolRendererProps) {
+  const [investType, setInvestType] = useState<InvestType>('sip');
+
+  // SIP / Lumpsum inputs
+  const [monthlyInvest, setMonthlyInvest] = useState<number>(10000);
+  const [returnRate, setReturnRate] = useState<number>(12);
+  const [tenureYears, setTenureYears] = useState<number>(15);
+
+  // Step-up SIP
+  const [stepUpPct, setStepUpPct] = useState<number>(10);
+
+  // Goal-based
+  const [goalAmount, setGoalAmount] = useState<number>(10000000); // 1 Crore
+
+  // Inflation
+  const [inflationRate, setInflationRate] = useState<number>(6);
+  const [showInflation, setShowInflation] = useState(false);
+
+  // LTCG
+  const [showLtcg, setShowLtcg] = useState(false);
+
+  // URL sync — read
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const qInvest = params.get('invest');
-    const qRate = params.get('rate');
-    const qTenure = params.get('tenure');
-    const qType = params.get('type');
-
     setTimeout(() => {
+      const qInvest = params.get('invest');
+      const qRate = params.get('rate');
+      const qTenure = params.get('tenure');
+      const qType = params.get('type');
       if (qInvest) setMonthlyInvest(Number(qInvest));
       if (qRate) setReturnRate(Number(qRate));
       if (qTenure) setTenureYears(Number(qTenure));
-      if (qType === 'sip' || qType === 'lumpsum') setInvestType(qType);
+      if (qType === 'sip' || qType === 'lumpsum' || qType === 'stepup') setInvestType(qType);
     }, 0);
   }, []);
 
-  // Sync state to URL search parameters on change
+  // URL sync — write
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     params.set('invest', monthlyInvest.toString());
     params.set('rate', returnRate.toString());
     params.set('tenure', tenureYears.toString());
     params.set('type', investType);
-    const newRelativePathQuery = window.location.pathname + '?' + params.toString();
-    window.history.replaceState(null, '', newRelativePathQuery);
+    window.history.replaceState(null, '', window.location.pathname + '?' + params.toString());
   }, [monthlyInvest, returnRate, tenureYears, investType]);
 
-  // Dynamic input configuration based on investment type
+  // Input config based on type
   const inputConfig = useMemo(() => {
-    if (investType === 'sip') {
-      return {
-        label: 'Monthly Investment',
-        min: 500,
-        max: 250000,
-        step: 500,
-        placeholder: 'Enter Monthly Investment Amount',
-      };
-    } else {
-      return {
-        label: 'Total Lumpsum Investment',
-        min: 1000,
-        max: 5000000,
-        step: 1000,
-        placeholder: 'Enter One-time Lumpsum Amount',
-      };
+    if (investType === 'lumpsum') {
+      return { label: 'Total Lumpsum Investment', min: 1000, max: 5000000, step: 1000, placeholder: 'One-time lumpsum amount' };
     }
+    return { label: investType === 'stepup' ? 'Starting Monthly SIP' : 'Monthly Investment', min: 500, max: 250000, step: 500, placeholder: 'Monthly investment amount' };
   }, [investType]);
 
-  // Calculate SIP or Lumpsum Returns
+  // ─── Core SIP/Lumpsum/StepUp calculation ────────────────────────────────
   const sipResults = useMemo(() => {
     const P = monthlyInvest;
     const r = returnRate / 100;
     const n = tenureYears;
 
     if (P <= 0 || r < 0 || n <= 0) {
-      return { invested: 0, gains: 0, wealth: 0, investedPct: 50, gainsPct: 50, schedule: [] };
+      return { wealth: 0, invested: 0, gains: 0, investedPct: 50, gainsPct: 50, schedule: [] as { year: number; invested: number; gains: number; balance: number }[] };
     }
 
     let wealth = 0;
     let invested = 0;
-    const schedule: Array<{ year: number; invested: number; gains: number; balance: number }> = [];
+    const schedule: { year: number; invested: number; gains: number; balance: number }[] = [];
 
     if (investType === 'sip') {
       const monthlyRate = returnRate / 12 / 100;
-      const totalMonths = tenureYears * 12;
-      
-      if (monthlyRate === 0) {
-        wealth = P * totalMonths;
-      } else {
-        wealth = P * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
-      }
+      const totalMonths = n * 12;
+      wealth = monthlyRate === 0
+        ? P * totalMonths
+        : P * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
       invested = P * totalMonths;
-      
-      for (let y = 1; y <= tenureYears; y++) {
+      for (let y = 1; y <= n; y++) {
         const months = y * 12;
-        let yrWealth = 0;
-        if (monthlyRate === 0) {
-          yrWealth = P * months;
-        } else {
-          yrWealth = P * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
-        }
+        const yrWealth = monthlyRate === 0 ? P * months : P * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
         const yrInvested = P * months;
-        schedule.push({
-          year: y,
-          invested: yrInvested,
-          gains: Math.max(0, yrWealth - yrInvested),
-          balance: yrWealth,
-        });
+        schedule.push({ year: y, invested: yrInvested, gains: Math.max(0, yrWealth - yrInvested), balance: yrWealth });
       }
-    } else {
-      // Lumpsum Formula: M = P * (1 + r)^n
+    } else if (investType === 'lumpsum') {
       wealth = P * Math.pow(1 + r, n);
       invested = P;
-      
-      for (let y = 1; y <= tenureYears; y++) {
+      for (let y = 1; y <= n; y++) {
         const yrWealth = P * Math.pow(1 + r, y);
-        schedule.push({
-          year: y,
-          invested: P,
-          gains: Math.max(0, yrWealth - P),
-          balance: yrWealth,
-        });
+        schedule.push({ year: y, invested: P, gains: Math.max(0, yrWealth - P), balance: yrWealth });
       }
+    } else {
+      // Step-up SIP
+      const monthlyRate = returnRate / 12 / 100;
+      const stepFactor = stepUpPct / 100;
+      let totalWealth = 0;
+      let totalInvested = 0;
+      let currentSIP = P;
+      for (let y = 1; y <= n; y++) {
+        // Wealth from this year's SIP for remaining years
+        const remainingMonths = (n - y + 1) * 12;
+        const yrContribWealth = monthlyRate === 0
+          ? currentSIP * 12 * (n - y + 1)
+          : currentSIP * ((Math.pow(1 + monthlyRate, remainingMonths) - 1) / monthlyRate) * (1 + monthlyRate);
+        totalInvested += currentSIP * 12;
+        const yrTotalWealth = y === n ? totalWealth + yrContribWealth : 0; // approximate at end
+        schedule.push({ year: y, invested: Math.round(totalInvested), gains: 0, balance: 0 });
+        currentSIP = Math.round(currentSIP * (1 + stepFactor));
+      }
+      // Recalculate properly
+      currentSIP = P;
+      let balance = 0;
+      let invSum = 0;
+      const monthlyRate2 = returnRate / 12 / 100;
+      for (let y = 1; y <= n; y++) {
+        for (let m = 0; m < 12; m++) {
+          balance = balance * (1 + monthlyRate2) + currentSIP;
+          invSum += currentSIP;
+        }
+        schedule[y - 1] = { year: y, invested: Math.round(invSum), gains: Math.max(0, Math.round(balance - invSum)), balance: Math.round(balance) };
+        currentSIP = Math.round(currentSIP * (1 + stepFactor));
+      }
+      wealth = balance;
+      invested = invSum;
     }
 
     const gains = Math.max(0, wealth - invested);
     const investedPct = wealth > 0 ? Math.round((invested / wealth) * 100) : 100;
-    const gainsPct = 100 - investedPct;
+    return { wealth: Math.round(wealth), invested: Math.round(invested), gains: Math.round(gains), investedPct, gainsPct: 100 - investedPct, schedule };
+  }, [monthlyInvest, returnRate, tenureYears, investType, stepUpPct]);
 
-    return {
-      wealth: Math.round(wealth),
-      invested: Math.round(invested),
-      gains: Math.round(gains),
-      investedPct,
-      gainsPct,
-      schedule,
+  // ─── Goal-based reverse SIP ──────────────────────────────────────────────
+  const goalSIP = useMemo(() => {
+    const r = returnRate / 12 / 100;
+    const n = tenureYears * 12;
+    if (goalAmount <= 0 || r <= 0 || n <= 0) return { sip: 0, lumpsum: 0 };
+    // SIP needed
+    const sip = (goalAmount * r) / (((Math.pow(1 + r, n) - 1) / r) * (1 + r));
+    // Lumpsum needed
+    const lumpsum = goalAmount / Math.pow(1 + returnRate / 100, tenureYears);
+    return { sip: Math.ceil(sip), lumpsum: Math.ceil(lumpsum) };
+  }, [goalAmount, returnRate, tenureYears]);
+
+  // ─── Inflation-adjusted value ────────────────────────────────────────────
+  const inflationAdjusted = useMemo(() => {
+    const realValue = sipResults.wealth / Math.pow(1 + inflationRate / 100, tenureYears);
+    return Math.round(realValue);
+  }, [sipResults.wealth, inflationRate, tenureYears]);
+
+  // ─── Benchmark comparison ────────────────────────────────────────────────
+  const benchmarks = useMemo(() => {
+    const P = monthlyInvest;
+    const n = tenureYears;
+    if (P <= 0 || n <= 0) return [];
+    const calcSIP = (rate: number) => {
+      const monthlyRate = rate / 12 / 100;
+      const totalMonths = n * 12;
+      return monthlyRate === 0 ? P * totalMonths : P * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
     };
-  }, [monthlyInvest, returnRate, tenureYears, investType]);
+    return [
+      { name: 'Fixed Deposit (FD)', rate: 7, wealth: Math.round(calcSIP(7)), color: 'text-slate-600' },
+      { name: 'PPF', rate: 7.1, wealth: Math.round(calcSIP(7.1)), color: 'text-blue-600' },
+      { name: 'NPS (Tier I)', rate: 10, wealth: Math.round(calcSIP(10)), color: 'text-violet-600' },
+      { name: `Your Rate (${returnRate}%)`, rate: returnRate, wealth: sipResults.wealth, color: 'text-emerald-600' },
+    ].sort((a, b) => a.wealth - b.wealth);
+  }, [monthlyInvest, tenureYears, returnRate, sipResults.wealth]);
+
+  // ─── LTCG Tax ────────────────────────────────────────────────────────────
+  const ltcgTax = useMemo(() => {
+    const totalGains = sipResults.gains;
+    const exemption = 100000; // ₹1L exempt per year
+    const taxableGains = Math.max(0, totalGains - exemption * tenureYears);
+    const ltcgAmount = Math.round(taxableGains * 0.1);
+    const postTaxWealth = sipResults.wealth - ltcgAmount;
+    return { taxableGains: Math.round(taxableGains), ltcgAmount, postTaxWealth: Math.round(postTaxWealth) };
+  }, [sipResults.gains, sipResults.wealth, tenureYears]);
 
   const sipCopy = investType === 'sip'
-    ? `SIP Investment Projections\nMonthly Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return Rate: ${returnRate}%\nTenure: ${tenureYears} Years\nTotal Invested: ₹ ${sipResults.invested.toLocaleString('en-IN')}\nEst. Wealth: ₹ ${sipResults.wealth.toLocaleString('en-IN')}\nEst. Gains: ₹ ${sipResults.gains.toLocaleString('en-IN')}`
-    : `Lumpsum Investment Projections\nOne-time Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return Rate: ${returnRate}%\nTenure: ${tenureYears} Years\nTotal Invested: ₹ ${sipResults.invested.toLocaleString('en-IN')}\nEst. Wealth: ₹ ${sipResults.wealth.toLocaleString('en-IN')}\nEst. Gains: ₹ ${sipResults.gains.toLocaleString('en-IN')}`;
-
-  const formatIndianCurrencyWords = (num: number) => {
-    if (num >= 10000000) {
-      return `₹ ${(num / 10000000).toFixed(2).replace(/\.00$/, '')} Crore`;
-    }
-    if (num >= 100000) {
-      return `₹ ${(num / 100000).toFixed(2).replace(/\.00$/, '')} Lakh`;
-    }
-    return `₹ ${num.toLocaleString('en-IN')}`;
-  };
+    ? `SIP Investment Projections\nMonthly Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return: ${returnRate}%\nTenure: ${tenureYears} Years\nTotal Invested: ${fmtINR(sipResults.invested)}\nEst. Wealth: ${fmtINR(sipResults.wealth)}\nEst. Gains: ${fmtINR(sipResults.gains)}`
+    : investType === 'stepup'
+    ? `Step-Up SIP Projections\nStarting SIP: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nAnnual Step-Up: ${stepUpPct}%\nExpected Return: ${returnRate}%\nTenure: ${tenureYears} Years\nEst. Wealth: ${fmtINR(sipResults.wealth)}`
+    : `Lumpsum Investment Projections\nOne-Time Investment: ₹ ${monthlyInvest.toLocaleString('en-IN')}\nExpected Return: ${returnRate}%\nTenure: ${tenureYears} Years\nEst. Wealth: ${fmtINR(sipResults.wealth)}`;
 
   const exportToCsv = () => {
     const headers = ['Year', 'Total Invested (INR)', 'Estimated Maturity Value (INR)', 'Estimated Capital Gains (INR)'];
@@ -153,7 +285,6 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
       Math.round(row.balance).toString(),
       Math.round(row.gains).toString(),
     ]);
-
     const csvContent = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -169,7 +300,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
   return (
     <div className="space-y-8">
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* SIP Inputs */}
+        {/* ── Inputs ──────────────────────────────────────────────────────── */}
         <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
@@ -178,41 +309,33 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             </div>
           </div>
 
-          {/* Investment Type Selector */}
-          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-            <button
-              type="button"
-              onClick={() => {
-                setInvestType('sip');
-                // Adjust default amount for SIP if it exceeds SIP max
-                if (monthlyInvest > 250000) setMonthlyInvest(25000);
-              }}
-              className={`py-2 px-3 text-center text-xs font-bold rounded-xl transition cursor-pointer select-none ${
-                investType === 'sip' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-650 hover:text-slate-900'
-              }`}
-            >
-              Monthly SIP
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setInvestType('lumpsum');
-                // Adjust default amount for lumpsum if it's too small
-                if (monthlyInvest < 1000) setMonthlyInvest(100000);
-              }}
-              className={`py-2 px-3 text-center text-xs font-bold rounded-xl transition cursor-pointer select-none ${
-                investType === 'lumpsum' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-650 hover:text-slate-900'
-              }`}
-            >
-              Lumpsum One-Time
-            </button>
+          {/* Investment type selector */}
+          <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+            {([
+              { key: 'sip', label: 'Monthly SIP' },
+              { key: 'lumpsum', label: 'Lumpsum' },
+              { key: 'stepup', label: 'Step-Up SIP' },
+            ] as const).map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setInvestType(key);
+                  if (key === 'lumpsum' && monthlyInvest < 1000) setMonthlyInvest(100000);
+                  if (key !== 'lumpsum' && monthlyInvest > 250000) setMonthlyInvest(25000);
+                }}
+                className={`py-2 px-2 text-center text-xs font-bold rounded-xl transition cursor-pointer select-none ${investType === key ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          {/* Investment Amount */}
+          {/* Investment amount */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-semibold text-slate-600">
               <span className="font-bold text-slate-700">{inputConfig.label}</span>
-              <span className="text-indigo-600 font-bold">{formatIndianCurrencyWords(monthlyInvest)}</span>
+              <span className="text-indigo-600 font-bold">{fmtINR(monthlyInvest)}</span>
             </div>
             <input
               type="range"
@@ -222,6 +345,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               value={monthlyInvest}
               onChange={(e) => setMonthlyInvest(Number(e.target.value))}
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+              aria-label="Investment amount slider"
             />
             <input
               type="number"
@@ -233,11 +357,40 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             />
           </div>
 
-          {/* Expected Return Rate */}
+          {/* Step-up % (step-up mode only) */}
+          {investType === 'stepup' && (
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <span className="font-bold text-slate-700">Annual SIP Increment (%)</span>
+                <span className="text-indigo-600 font-bold">{stepUpPct}% / yr</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={50}
+                step={1}
+                value={stepUpPct}
+                onChange={(e) => setStepUpPct(Number(e.target.value))}
+                className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+                aria-label="Annual step-up increment percentage slider"
+              />
+              <input
+                type="number"
+                value={stepUpPct}
+                onChange={(e) => setStepUpPct(Number(e.target.value))}
+                className="tv-input"
+                step="1"
+                min="1"
+                placeholder="Step-up percentage"
+              />
+            </div>
+          )}
+
+          {/* Expected return rate */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-semibold text-slate-600">
               <span className="font-bold text-slate-700">Expected Return Rate (p.a.)</span>
-              <span className="text-indigo-600 font-bold">{returnRate} %</span>
+              <span className="text-indigo-600 font-bold">{returnRate}%</span>
             </div>
             <input
               type="range"
@@ -247,6 +400,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               value={returnRate}
               onChange={(e) => setReturnRate(Number(e.target.value))}
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+              aria-label="Expected return rate slider"
             />
             <input
               type="number"
@@ -259,7 +413,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             />
           </div>
 
-          {/* Investment Duration */}
+          {/* Tenure */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-semibold text-slate-600">
               <span className="font-bold text-slate-700">Investment Duration (Years)</span>
@@ -273,6 +427,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               value={tenureYears}
               onChange={(e) => setTenureYears(Number(e.target.value))}
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+              aria-label="Investment tenure slider"
             />
             <input
               type="number"
@@ -280,119 +435,234 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               onChange={(e) => setTenureYears(Number(e.target.value))}
               className="tv-input"
               min="1"
-              placeholder="Tenure Years"
+              placeholder="Tenure in years"
             />
           </div>
         </div>
 
-        {/* SIP Outputs */}
+        {/* ── Outputs ──────────────────────────────────────────────────────── */}
         <div className="lg:col-span-6 space-y-6">
+          {/* Main result */}
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
             <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Estimated Maturity Value</span>
             <div className="mt-1">
-              <span className="text-4xl font-black text-indigo-700">₹ {sipResults.wealth.toLocaleString('en-IN')}</span>
+              <span className="text-4xl font-black text-indigo-700">{fmtINR(sipResults.wealth)}</span>
             </div>
-
             <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
               <div>
-                <span className="block text-slate-500 font-sans">Total Invested Amount</span>
-                <span className="text-sm font-bold text-slate-800">₹ {sipResults.invested.toLocaleString('en-IN')}</span>
+                <span className="block text-slate-500 font-sans">Total Invested</span>
+                <span className="text-sm font-bold text-slate-800">{fmtINR(sipResults.invested)}</span>
               </div>
               <div>
-                <span className="block text-slate-500 font-sans">Estimated Capital Gain</span>
-                <span className="text-sm font-bold text-emerald-600">₹ {sipResults.gains.toLocaleString('en-IN')}</span>
+                <span className="block text-slate-500 font-sans">Estimated Gains</span>
+                <span className="text-sm font-bold text-emerald-600">{fmtINR(sipResults.gains)}</span>
               </div>
             </div>
-
-            {/* Progress visual */}
+            {/* Progress bar */}
             <div className="mt-5 space-y-2">
               <div className="flex h-3 overflow-hidden rounded-full bg-indigo-200">
-                <div style={{ width: `${sipResults.investedPct}%` }} className="bg-indigo-600" />
-                <div style={{ width: `${sipResults.gainsPct}%` }} className="bg-emerald-500" />
+                <div style={{ width: `${sipResults.investedPct}%` }} className="bg-indigo-600 transition-all duration-500" />
+                <div style={{ width: `${sipResults.gainsPct}%` }} className="bg-emerald-500 transition-all duration-500" />
               </div>
               <div className="flex justify-between text-[10px] font-semibold text-slate-500">
                 <span>Invested: {sipResults.investedPct}%</span>
                 <span>Gains: {sipResults.gainsPct}%</span>
               </div>
             </div>
-
             <div className="mt-5 flex justify-end">
               <CopyBtn value={sipCopy} />
             </div>
           </div>
 
-          {/* SIP Schedule */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Yearly Growth Projections</h3>
-              <button
-                onClick={exportToCsv}
-                disabled={sipResults.schedule.length === 0}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-all"
-              >
-                <FileDown className="h-3.5 w-3.5" />
-                <span>Export CSV</span>
+          {/* Inflation-adjusted section */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <Info className="h-3.5 w-3.5 text-amber-500" /> Inflation-Adjusted Value
+              </h3>
+              <button type="button" onClick={() => setShowInflation((v) => !v)} className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                {showInflation ? 'Hide' : 'Configure'}
               </button>
             </div>
-            <div className="max-h-[220px] overflow-y-auto pr-1">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase tracking-wider sticky top-0 bg-white z-10">
-                    <th className="pb-2">Year</th>
-                    <th className="pb-2 text-right">Invested</th>
-                    <th className="pb-2 text-right">Maturity Value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
-                  {sipResults.schedule.map((row) => (
-                    <tr key={row.year} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-2 font-semibold text-slate-700">Year {row.year}</td>
-                      <td className="py-2 text-right">₹ {row.invested.toLocaleString('en-IN')}</td>
-                      <td className="py-2 text-right text-indigo-600 font-bold">₹ {Math.round(row.balance).toLocaleString('en-IN')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {showInflation && (
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <label htmlFor="inflation-rate" className="font-bold">Assumed Inflation Rate (%)</label>
+                  <span className="text-amber-600 font-bold">{inflationRate}%</span>
+                </div>
+                <input id="inflation-rate" type="range" min="1" max="15" step="0.5" value={inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-amber-500 cursor-pointer" aria-label="Inflation rate slider" />
+                <input type="number" value={inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="tv-input" step="0.5" min="0" />
+              </div>
+            )}
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-black text-amber-700">{fmtINR(inflationAdjusted)}</span>
+              <span className="text-xs text-slate-500">in today&apos;s purchasing power</span>
             </div>
+            <p className="text-[10px] text-slate-400 leading-normal">
+              At {inflationRate}% inflation, your {fmtINR(sipResults.wealth)} corpus after {tenureYears} years is worth ~{fmtINR(inflationAdjusted)} in today&apos;s money.
+            </p>
+          </div>
+
+          {/* LTCG Tax indicator */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">📋 LTCG Tax Estimate</h3>
+              <button type="button" onClick={() => setShowLtcg((v) => !v)} className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                {showLtcg ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {showLtcg && (
+              <div className="space-y-2 text-xs">
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+                    <span className="block text-slate-400">Taxable Gains</span>
+                    <span className="font-bold text-slate-700">{fmtINR(ltcgTax.taxableGains)}</span>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+                    <span className="block text-slate-400">LTCG Tax @ 10%</span>
+                    <span className="font-bold text-red-600">{fmtINR(ltcgTax.ltcgAmount)}</span>
+                  </div>
+                </div>
+                <div className="bg-emerald-50 rounded-lg p-2.5 border border-emerald-100">
+                  <span className="block text-slate-400">Post-Tax Wealth</span>
+                  <span className="font-bold text-emerald-700 text-sm">{fmtINR(ltcgTax.postTaxWealth)}</span>
+                </div>
+                <p className="text-[10px] text-slate-400 leading-normal">*LTCG on equity MF: 10% on gains exceeding ₹1L/yr (per Budget 2024). STCG: 20% if redeemed &lt;1 yr. Consult a CA for actual tax filing.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Educational Collapsible Section */}
+      {/* ── SVG Growth Chart ────────────────────────────────────────────────── */}
+      <GrowthChart
+        invested={sipResults.schedule.map((r) => r.invested)}
+        wealth={sipResults.schedule.map((r) => r.balance)}
+      />
+
+      {/* ── Goal-based Reverse Calculator ───────────────────────────────────── */}
+      <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-6 shadow-sm space-y-4">
+        <div className="flex items-center gap-2.5">
+          <Target className="h-5 w-5 text-violet-600" />
+          <h3 className="text-sm font-bold text-violet-800 uppercase tracking-wider">Goal-Based Reverse Calculator</h3>
+        </div>
+        <p className="text-xs text-slate-500">Set your target corpus — find out how much you need to invest.</p>
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs font-semibold text-slate-600">
+            <label htmlFor="goal-amount" className="font-bold text-slate-700">Target Corpus (₹)</label>
+            <span className="text-violet-700 font-bold">{fmtINR(goalAmount)}</span>
+          </div>
+          <input id="goal-slider" type="range" min="100000" max="100000000" step="100000" value={goalAmount} onChange={(e) => setGoalAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-violet-100 accent-violet-600 cursor-pointer" aria-label="Goal corpus slider" />
+          <input id="goal-amount" type="number" value={goalAmount} onChange={(e) => setGoalAmount(Number(e.target.value))} className="tv-input" min="0" placeholder="Target corpus amount" />
+        </div>
+        <p className="text-[10px] text-slate-400">At {returnRate}% return over {tenureYears} years to reach {fmtINR(goalAmount)}:</p>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-white rounded-xl p-4 border border-violet-100 text-center shadow-sm">
+            <span className="block text-[10px] text-slate-400 font-semibold uppercase">Monthly SIP Required</span>
+            <span className="text-2xl font-black text-violet-700 mt-1 block">{fmtINR(goalSIP.sip)}</span>
+            <span className="text-[10px] text-slate-400">/ month</span>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-violet-100 text-center shadow-sm">
+            <span className="block text-[10px] text-slate-400 font-semibold uppercase">One-Time Lumpsum</span>
+            <span className="text-2xl font-black text-violet-700 mt-1 block">{fmtINR(goalSIP.lumpsum)}</span>
+            <span className="text-[10px] text-slate-400">today</span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Benchmark Comparison ───────────────────────────────────────────── */}
+      {investType !== 'lumpsum' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-indigo-500" /> Benchmark Comparison
+            <span className="text-[10px] font-normal text-slate-400 normal-case">(monthly SIP of {fmtINR(monthlyInvest)} over {tenureYears} yrs)</span>
+          </h3>
+          <div className="space-y-2">
+            {benchmarks.map((b) => {
+              const pct = sipResults.wealth > 0 ? Math.min((b.wealth / sipResults.wealth) * 100, 100) : 0;
+              return (
+                <div key={b.name} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-semibold text-slate-700">{b.name}</span>
+                    <span className={`font-bold ${b.color}`}>{fmtINR(b.wealth)}</span>
+                  </div>
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: b.rate === returnRate ? '#10b981' : '#6366f1', opacity: b.rate === returnRate ? 1 : 0.5 }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── Yearly Schedule Table ──────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Yearly Growth Projections</h3>
+          <button
+            onClick={exportToCsv}
+            type="button"
+            disabled={sipResults.schedule.length === 0}
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-all disabled:opacity-40"
+            aria-label="Export yearly growth projections to CSV"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+        <div className="max-h-[220px] overflow-y-auto pr-1">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase tracking-wider sticky top-0 bg-white z-10 text-[10px]">
+                <th className="pb-2">Year</th>
+                <th className="pb-2 text-right">Invested</th>
+                <th className="pb-2 text-right">Capital Gains</th>
+                <th className="pb-2 text-right">Maturity Value</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
+              {sipResults.schedule.map((row) => (
+                <tr key={row.year} className="hover:bg-slate-50 transition-colors">
+                  <td className="py-2 font-semibold text-slate-700">Year {row.year}</td>
+                  <td className="py-2 text-right">₹ {row.invested.toLocaleString('en-IN')}</td>
+                  <td className="py-2 text-right text-emerald-600">₹ {row.gains.toLocaleString('en-IN')}</td>
+                  <td className="py-2 text-right text-indigo-600 font-bold">₹ {Math.round(row.balance).toLocaleString('en-IN')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ── Educational Section ────────────────────────────────────────────── */}
       <div className="w-full">
         <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all duration-350">
           <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
             <div className="flex items-center gap-2.5 text-base">
               <BookOpen className="h-5 w-5 text-indigo-600" />
-              <span>How {investType === 'sip' ? 'SIP' : 'Lumpsum'} Works: Formulas & Growth Examples</span>
+              <span>How {investType === 'sip' ? 'SIP' : investType === 'stepup' ? 'Step-Up SIP' : 'Lumpsum'} Works: Formulas &amp; Examples</span>
             </div>
             <span className="transition-transform duration-300 group-open:rotate-180">
               <ChevronDown className="h-5 w-5 text-slate-500" />
             </span>
           </summary>
-
           <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed">
-            {investType === 'sip' ? (
+            {investType === 'sip' || investType === 'stepup' ? (
               <div>
                 <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
                   <Calculator className="h-4.5 w-4.5 text-indigo-500" />
                   The SIP Compound Interest Formula
                 </h4>
-                <p className="mb-4">
-                  A Systematic Investment Plan (SIP) allows you to invest a fixed amount regularly. Since interest is compounded monthly on recurring installments, the maturity value is computed using the future value of an ordinary annuity formula:
-                </p>
+                <p className="mb-4">A Systematic Investment Plan (SIP) allows regular investing with monthly compounding using the future value annuity formula:</p>
                 <div className="bg-slate-50 rounded-xl p-4 flex justify-center items-center my-3 font-mono text-indigo-700 text-base md:text-lg border border-slate-100">
-                  M = P x [((1 + i)^n - 1) / i] x (1 + i)
+                  M = P × [((1 + i)^n - 1) / i] × (1 + i)
                 </div>
-                <p className="mt-2 text-xs text-slate-500">
-                  Where:
-                </p>
-                <ul className="list-disc pl-5 mt-1 text-xs space-y-1 text-slate-500">
-                  <li><strong>M</strong> = Future Maturity Value</li>
-                  <li><strong>P</strong> = Monthly SIP Contribution Amount</li>
-                  <li><strong>i</strong> = Monthly Interest Rate, which is: <code>(Expected Annual Return Rate / 12) / 100</code></li>
-                  <li><strong>n</strong> = Total Number of Installments (Months), which is: <code>Investment Duration in Years x 12</code></li>
-                </ul>
+                {investType === 'stepup' && (
+                  <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-xs text-indigo-800 mt-3">
+                    <strong>Step-Up SIP:</strong> Each year, your monthly SIP increases by the step-up percentage. For example, starting at ₹10,000/mo with a 10% annual step-up: Year 1 = ₹10,000, Year 2 = ₹11,000, Year 3 = ₹12,100, and so on. This mirrors salary growth and dramatically increases corpus compared to a flat SIP.
+                  </div>
+                )}
               </div>
             ) : (
               <div>
@@ -400,150 +670,24 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
                   <Calculator className="h-4.5 w-4.5 text-indigo-500" />
                   The Lumpsum Compound Interest Formula
                 </h4>
-                <p className="mb-4">
-                  A Lumpsum investment represents a one-time principal commitment compounded annually over the selected tenure. The maturity value is computed using the standard compound interest formula:
-                </p>
-                <div className="bg-slate-50 rounded-xl p-4 flex justify-center items-center my-3 font-mono text-indigo-700 text-base md:text-lg border border-slate-100">
-                  M = P x (1 + r)^n
+                <div className="bg-slate-50 rounded-xl p-4 flex justify-center items-center my-3 font-mono text-indigo-700 text-base border border-slate-100">
+                  M = P × (1 + r)^n
                 </div>
-                <p className="mt-2 text-xs text-slate-500">
-                  Where:
-                </p>
-                <ul className="list-disc pl-5 mt-1 text-xs space-y-1 text-slate-500">
-                  <li><strong>M</strong> = Estimated Future Maturity Value</li>
-                  <li><strong>P</strong> = One-time Principal Lumpsum Investment</li>
-                  <li><strong>r</strong> = Expected Annual Interest/Return Rate (percentage / 100)</li>
-                  <li><strong>n</strong> = Investment Tenure Duration in Years</li>
-                </ul>
               </div>
             )}
-
             <hr className="border-slate-100" />
-
-            {investType === 'sip' ? (
-              <div>
-                <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
-                  <span className="flex items-center justify-center h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">1</span>
-                  Step-by-Step SIP Example
-                </h4>
-                <p className="mb-3">
-                  Let&apos;s say you invest <strong>₹10,000 monthly</strong> at an expected annual return of <strong>12%</strong> for a duration of <strong>1 year (12 months)</strong>:
-                </p>
-                
-                <div className="bg-slate-50 rounded-xl p-4 space-y-2.5 font-mono text-xs border border-slate-100">
-                  <div>
-                    <span className="text-slate-400"># Input Variables</span>
-                    <br />P = 10,000
-                    <br />Expected Return = 12% p.a.
-                    <br />i = (12 / 12) / 100 = 0.01 per month
-                    <br />n = 1 x 12 = 12 months
-                  </div>
-                  <div>
-                    <span className="text-slate-400"># Compound Formula</span>
-                    <br />M = 10,000 x [((1 + 0.01)^12 - 1) / 0.01] x (1 + 0.01)
-                    <br />M = 10,000 x [((1.01)^12 - 1) / 0.01] x 1.01
-                  </div>
-                  <div>
-                    <span className="text-slate-400"># Compounding Factor (1.01)^12</span>
-                    <br />(1.01)^12 ≈ 1.126825
-                  </div>
-                  <div>
-                    <span className="text-slate-400"># Final Maturity Calculation</span>
-                    <br />M = 10,000 x [(1.126825 - 1) / 0.01] x 1.01
-                    <br />M = 10,000 x [0.126825 / 0.01] x 1.01
-                    <br />M = 10,000 x 12.6825 x 1.01
-                    <br />M ≈ ₹1,28,093
-                  </div>
+            <div className="space-y-3">
+              <h4 className="font-bold text-slate-800 text-sm">Frequently Asked Questions</h4>
+              {[
+                { q: 'Are SIP returns guaranteed?', a: 'No, SIP returns depend on market performance. The return % you select is a projection based on historical averages.' },
+                { q: 'What is rupee cost averaging?', a: 'Investing a fixed amount monthly means you buy more units when prices are low and fewer when high, smoothing your average purchase cost over time.' },
+                { q: 'Can I increase my SIP amount?', a: 'Yes — use the Step-Up SIP mode to model annual increments. You can also top up with a lumpsum at any time.' },
+              ].map((faq, i) => (
+                <div key={i}>
+                  <h5 className="font-semibold text-slate-700 text-xs">{faq.q}</h5>
+                  <p className="text-xs text-slate-500 mt-1">{faq.a}</p>
                 </div>
-                
-                <p className="mt-3">
-                  After 12 months, your total out-of-pocket investment is <strong>₹1,20,000</strong>. The final maturity value is approximately <strong>₹1,28,093</strong>, netting you an estimated capital gain of <strong>₹8,093</strong>.
-                </p>
-              </div>
-            ) : (
-              <div>
-                <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
-                  <span className="flex items-center justify-center h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">1</span>
-                  Step-by-Step Lumpsum Example
-                </h4>
-                <p className="mb-3">
-                  Let&apos;s say you invest a one-time lumpsum of <strong>₹1,00,000</strong> at an expected annual return rate of <strong>12%</strong> for a duration of <strong>5 years</strong>:
-                </p>
-                
-                <div className="bg-slate-50 rounded-xl p-4 space-y-2.5 font-mono text-xs border border-slate-100">
-                  <div>
-                    <span className="text-slate-400"># Input Variables</span>
-                    <br />P = 1,00,000
-                    <br />Expected Return = 12% p.a.
-                    <br />r = 12 / 100 = 0.12
-                    <br />n = 5 years
-                  </div>
-                  <div>
-                    <span className="text-slate-400"># Compound Formula</span>
-                    <br />M = 1,00,000 x (1 + 0.12)^5
-                    <br />M = 1,00,000 x (1.12)^5
-                  </div>
-                  <div>
-                    <span className="text-slate-400"># Compounding Factor (1.12)^5</span>
-                    <br />(1.12)^5 ≈ 1.762341
-                  </div>
-                  <div>
-                    <span className="text-slate-400"># Final Maturity Calculation</span>
-                    <br />M = 1,00,000 x 1.762341
-                    <br />M ≈ ₹1,76,234
-                  </div>
-                </div>
-                
-                <p className="mt-3">
-                  Your one-time investment of <strong>₹1,00,000</strong> grows to approximately <strong>₹1,76,234</strong> after 5 years, yielding an estimated capital gain of <strong>₹76,234</strong>.
-                </p>
-              </div>
-            )}
-
-            <hr className="border-slate-100" />
-
-            <div className="space-y-4">
-              <h4 className="font-bold text-slate-800 text-sm">Frequently Asked Questions (FAQ)</h4>
-              
-              <div className="space-y-3">
-                {investType === 'sip' ? (
-                  <>
-                    <div>
-                      <h5 className="font-semibold text-slate-700 text-xs">Are SIP returns guaranteed?</h5>
-                      <p className="text-xs text-slate-500 mt-1">
-                        No, SIP returns are linked to financial asset market performance. The returns percentage you select is a projection based on historical averages.
-                      </p>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-slate-700 text-xs">What is rupee cost averaging?</h5>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Rupee cost averaging means you buy more fund units when prices are low and fewer units when prices are high, smoothing out the average purchase cost over time.
-                      </p>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div>
-                      <h5 className="font-semibold text-slate-700 text-xs">Is a lumpsum investment better than an SIP?</h5>
-                      <p className="text-xs text-slate-500 mt-1">
-                        A lumpsum investment benefits more from compounding when markets grow steadily over long horizons. However, SIPs are lower-risk because they don&apos;t require timing the market.
-                      </p>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-slate-700 text-xs">How does compounding frequency impact a lumpsum?</h5>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Compounding frequency dictates how often interest is calculated and added to the principal. Annual compounding is standard for equity mutual funds, while banks compound fixed deposits (FD) quarterly.
-                      </p>
-                    </div>
-                  </>
-                )}
-                <div>
-                  <h5 className="font-semibold text-slate-700 text-xs">Can I increase or decrease my investment amount?</h5>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Yes, you can adjust future contribution sizes or add lumpsum top-ups to your mutual fund holdings at any time according to your investment plan.
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </details>

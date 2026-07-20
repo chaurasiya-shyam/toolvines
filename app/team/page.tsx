@@ -7,7 +7,7 @@ const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'Meet the Team',
-  description: 'Learn about the leadership, engineers, and founders behind ToolVines and NeelStack Technologies.',
+  description: 'Learn about the leadership, engineers, and founders behind ToolVines and NeelStack Solutions Private Limited.',
   alternates: {
     canonical: '/team',
   },
@@ -27,7 +27,7 @@ export default function TeamPage() {
       {
         '@type': 'Organization',
         '@id': `${SITE_URL}/team/#organization`,
-        'name': 'NeelStack Technologies',
+        'name': 'NeelStack Solutions Private Limited',
         'url': 'https://neelstack.com',
         'logo': `${SITE_URL}/logo.png`,
       },
@@ -37,7 +37,7 @@ export default function TeamPage() {
         'jobTitle': 'Co-Founder',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'NeelStack Technologies'
+          'name': 'NeelStack Solutions Private Limited'
         },
         'sameAs': 'https://www.linkedin.com/in/neelam-chaurasiya-b39881418'
       },
@@ -47,7 +47,7 @@ export default function TeamPage() {
         'jobTitle': 'Founder & Engineering Lead',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'NeelStack Technologies'
+          'name': 'NeelStack Solutions Private Limited'
         },
         'sameAs': 'https://www.linkedin.com/in/shyamssc'
       },
@@ -57,7 +57,7 @@ export default function TeamPage() {
         'jobTitle': 'Senior Developer',
         'worksFor': {
           '@type': 'Organization',
-          'name': 'NeelStack Technologies'
+          'name': 'NeelStack Solutions Private Limited'
         },
         'sameAs': 'https://www.linkedin.com/in/vishnu-chaurasiya-1210-'
       },
@@ -92,7 +92,7 @@ export default function TeamPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Our People</p>
           <h1 className="text-4xl font-black text-slate-900 tracking-tight sm:text-5xl">Meet the Team</h1>
           <p className="text-base text-slate-500 leading-relaxed">
-            The core team at NeelStack Technologies managing, designing, and operating ToolVines to provide browser-local productivity utilities for users worldwide.
+            The core team at NeelStack Solutions Private Limited managing, designing, and operating ToolVines to provide browser-local productivity utilities for users worldwide.
           </p>
         </section>
 

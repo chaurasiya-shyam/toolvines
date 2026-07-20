@@ -1,15 +1,13 @@
 import dynamic from 'next/dynamic';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
-const TextSummarizer = dynamic(() => import('@/components/tools/ai/TextSummarizer'));
-const ParagraphRewriter = dynamic(() => import('@/components/tools/ai/ParagraphRewriter'));
-const CommitMessageGenerator = dynamic(() => import('@/components/tools/ai/CommitMessageGenerator'));
 const AiProductivityEngine = dynamic(() => import('@/components/tools/ai/AiProductivityEngine'));
 
 export const aiToolRenderers: ToolRendererMap = {
-  'ai-text-summarizer': ({ tool }) => <TextSummarizer tool={tool} />,
-  'ai-paragraph-rewriter': ({ tool }) => <ParagraphRewriter tool={tool} />,
-  'commit-message-generator': (props) => <CommitMessageGenerator {...props} />,
+  'ai-text-summarizer': (props) => <AiProductivityEngine {...props} />,
+  'ai-paragraph-rewriter': (props) => <AiProductivityEngine {...props} />,
+  'commit-message-generator': (props) => <AiProductivityEngine {...props} />,
+
   'readme-generator': (props) => <AiProductivityEngine {...props} />,
   'user-story-generator': (props) => <AiProductivityEngine {...props} />,
   'sql-query-generator': (props) => <AiProductivityEngine {...props} />,
@@ -17,7 +15,6 @@ export const aiToolRenderers: ToolRendererMap = {
   'excel-formula-generator': (props) => <AiProductivityEngine {...props} />,
   'meta-description-generator': (props) => <AiProductivityEngine {...props} />,
   'blog-title-generator': (props) => <AiProductivityEngine {...props} />,
-  'email-generator': (props) => <AiProductivityEngine {...props} />,
   'meeting-notes-summarizer': (props) => <AiProductivityEngine {...props} />,
   'prompt-generator': (props) => <AiProductivityEngine {...props} />,
   'prompt-refiner': (props) => <AiProductivityEngine {...props} />,
@@ -29,3 +26,4 @@ export const aiToolRenderers: ToolRendererMap = {
   'ai-sop-generator': (props) => <AiProductivityEngine {...props} />,
   'ai-documentation-generator': (props) => <AiProductivityEngine {...props} />,
 };
+

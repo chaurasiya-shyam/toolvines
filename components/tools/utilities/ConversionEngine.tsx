@@ -2,10 +2,11 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeftRight } from 'lucide-react';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 
@@ -203,24 +204,47 @@ const getCountrySpecificDefaults = (tab: ConversionTab, country: string): { from
   }
 };
 
+function formatNum(n: number, precision: number): string {
+  if (!isFinite(n)) return '—';
+  // Use toPrecision for very large/small but toFixed for normal
+  if (Math.abs(n) > 0 && (Math.abs(n) >= 1e9 || Math.abs(n) < 1e-4)) {
+    return n.toExponential(precision);
+  }
+  return parseFloat(n.toFixed(precision)).toString();
+}
+
 export default function ConversionEngine({ tool }: ToolRendererProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [activeTab, setActiveTab] = useState<ConversionTab>(() => {
     if (!tool?.id) return 'length';
     const cleanId = tool.id.replace('-converter', '');
     return cleanId as ConversionTab;
   });
 
-  const [value, setValue] = useState<number>(1);
+  const [value, setValue] = useState<number>(() => {
+    const v = searchParams?.get('val');
+    return v ? parseFloat(v) || 1 : 1;
+  });
   
   const [fromUnit, setFromUnit] = useState<string>(() => {
+    const sp = searchParams?.get('from');
+    if (sp) return sp;
     const country = getCountry();
     return getCountrySpecificDefaults(activeTab, country).from;
   });
   
   const [toUnit, setToUnit] = useState<string>(() => {
+    const sp = searchParams?.get('to');
+    if (sp) return sp;
     const country = getCountry();
     return getCountrySpecificDefaults(activeTab, country).to;
   });
+
+  const [precision, setPrecision] = useState(4);
+  const [showAllUnits, setShowAllUnits] = useState(true);
+  const [shareCopied, setShareCopied] = useState(false);
 
   // Sync state with tool.id on soft navigation
   useEffect(() => {
@@ -232,6 +256,16 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
     setFromUnit(defaults.from);
     setToUnit(defaults.to);
   }, [tool?.id]);
+
+  // Update URL params when state changes (debounced)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('val', String(value));
+    url.searchParams.set('from', fromUnit);
+    url.searchParams.set('to', toUnit);
+    window.history.replaceState({}, '', url.toString());
+  }, [value, fromUnit, toUnit]);
 
   const handleTabChange = (tab: ConversionTab) => {
     setActiveTab(tab);
@@ -261,49 +295,96 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
     return 0;
   };
 
+  const convertValue = useCallback((val: number, from: string, to: string, tab: ConversionTab): number => {
+    if (isNaN(val)) return 0;
+    if (tab === 'currency') {
+      const fromRate = CURRENCY_CONVERSION[from] || 1;
+      const toRate = CURRENCY_CONVERSION[to] || 1;
+      const baseUSD = val / fromRate;
+      return baseUSD * toRate;
+    }
+    if (tab === 'fuel-economy') {
+      return calculateFuelEconomy(val, from, to);
+    }
+    const group = UNIT_GROUPS[tab as keyof typeof UNIT_GROUPS];
+    if (!group) return 0;
+    const fromUnit = group[from];
+    const toUnit = group[to];
+    if (!fromUnit || !toUnit) return 0;
+    const baseVal = val * fromUnit.factor;
+    return baseVal / toUnit.factor;
+  }, []);
+
   const conversionResult = useMemo(() => {
-    if (isNaN(value)) return 0;
+    return convertValue(value, fromUnit, toUnit, activeTab);
+  }, [activeTab, value, fromUnit, toUnit, convertValue]);
+
+  // All-units table: convert from `fromUnit` to every other unit
+  const allUnitsResults = useMemo(() => {
     if (activeTab === 'currency') {
-      const fromRate = CURRENCY_CONVERSION[fromUnit] || 1;
-      const toRate = CURRENCY_CONVERSION[toUnit] || 1;
-      const baseUSD = value / fromRate;
-      return parseFloat((baseUSD * toRate).toFixed(4));
+      return Object.entries(CURRENCY_RATES).map(([code, label]) => ({
+        key: code,
+        label,
+        result: convertValue(value, fromUnit, code, activeTab),
+        isTarget: code === toUnit,
+      }));
     }
     if (activeTab === 'fuel-economy') {
-      return calculateFuelEconomy(value, fromUnit, toUnit);
+      const units = [
+        { key: 'mpg', label: 'Miles / Gallon (US MPG)' },
+        { key: 'mpgp', label: 'Miles / Gallon (UK MPG)' },
+        { key: 'kml', label: 'Kilometers / Liter (km/L)' },
+        { key: 'l100k', label: 'Liters / 100km (L/100km)' },
+      ];
+      return units.map(u => ({
+        key: u.key,
+        label: u.label,
+        result: convertValue(value, fromUnit, u.key, activeTab),
+        isTarget: u.key === toUnit,
+      }));
     }
-
-    const group = UNIT_GROUPS[activeTab];
-    const from = group[fromUnit];
-    const to = group[toUnit];
-    if (!from || !to) return 0;
-
-    const baseVal = value * from.factor;
-    return parseFloat((baseVal / to.factor).toFixed(6));
-  }, [activeTab, value, fromUnit, toUnit]);
+    const group = UNIT_GROUPS[activeTab as keyof typeof UNIT_GROUPS];
+    if (!group) return [];
+    return Object.entries(group).map(([key, unit]) => ({
+      key,
+      label: unit.label,
+      result: convertValue(value, fromUnit, key, activeTab),
+      isTarget: key === toUnit,
+    }));
+  }, [activeTab, value, fromUnit, toUnit, convertValue]);
 
   const explanationText = useMemo(() => {
     if (activeTab === 'currency') {
-      return `💡 1 ${fromUnit} = ${(CURRENCY_CONVERSION[toUnit] / CURRENCY_CONVERSION[fromUnit]).toFixed(4)} ${toUnit}`;
+      return `1 ${fromUnit} = ${formatNum(CURRENCY_CONVERSION[toUnit] / CURRENCY_CONVERSION[fromUnit], 4)} ${toUnit}`;
     }
     if (activeTab === 'fuel-economy') {
-      return `💡 Calculated based on fuel efficiency formulas. Conversion includes MPG (US/UK), L/100km, and km/L.`;
+      return `Calculated based on fuel efficiency formulas. Conversion includes MPG (US/UK), L/100km, and km/L.`;
     }
-    const group = UNIT_GROUPS[activeTab];
+    const group = UNIT_GROUPS[activeTab as keyof typeof UNIT_GROUPS];
+    if (!group) return '';
     const from = group[fromUnit];
     const to = group[toUnit];
     if (!from || !to) return '';
-    return `💡 1 ${fromUnit} = ${(from.factor / to.factor).toFixed(6)} ${toUnit}`;
+    const factor = from.factor / to.factor;
+    return `1 ${fromUnit} = ${formatNum(factor, 6)} ${toUnit}`;
   }, [activeTab, fromUnit, toUnit]);
 
   const copyText = useMemo(() => {
-    return `${value} ${fromUnit} = ${conversionResult} ${toUnit}\n${explanationText}`;
-  }, [value, fromUnit, conversionResult, toUnit, explanationText]);
+    return `${value} ${fromUnit} = ${formatNum(conversionResult, precision)} ${toUnit}\n${explanationText}`;
+  }, [value, fromUnit, conversionResult, toUnit, precision, explanationText]);
 
   const handleSwap = () => {
     const temp = fromUnit;
     setFromUnit(toUnit);
     setToUnit(temp);
+  };
+
+  const handleShare = () => {
+    if (typeof window === 'undefined') return;
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    });
   };
 
   return (
@@ -438,30 +519,104 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                 </select>
               </div>
             </div>
+
+            {/* Precision slider */}
+            <div>
+              <label className="tv-label" htmlFor="precision-slider">
+                Decimal Precision: <span className="text-indigo-600 font-bold">{precision}</span>
+              </label>
+              <input
+                id="precision-slider"
+                type="range"
+                min={1}
+                max={8}
+                value={precision}
+                onChange={(e) => setPrecision(Number(e.target.value))}
+                className="w-full accent-indigo-600 cursor-pointer"
+              />
+            </div>
           </div>
         </div>
 
         {/* Right Output Panel */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 space-y-4">
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs">
             <div>
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
                 Converted Output
               </span>
               <span className="text-4xl font-black text-indigo-700 block mt-2 break-all">
-                {conversionResult} <span className="text-lg font-medium text-indigo-500">{toUnit}</span>
+                {formatNum(conversionResult, precision)} <span className="text-lg font-medium text-indigo-500">{toUnit}</span>
               </span>
             </div>
 
             <div className="border-t border-indigo-100 pt-4 mt-4 text-[11px] text-slate-500 font-sans leading-relaxed">
-              {explanationText}
+              💡 {explanationText}
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+            <div className="mt-4 flex items-center gap-2 border-t border-indigo-100/50 pt-4">
               <CopyBtn value={copyText} />
+              <button
+                type="button"
+                onClick={handleShare}
+                className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition-all hover:bg-indigo-600 hover:text-white"
+              >
+                {shareCopied ? '✓ Link Copied!' : '🔗 Share'}
+              </button>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* All Units at Once Table */}
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+          <h3 className="text-sm font-bold text-slate-800">
+            📊 All {activeTab.replace('-', ' ')} conversions for {value} {fromUnit}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setShowAllUnits(v => !v)}
+            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+          >
+            {showAllUnits ? 'Collapse ▲' : 'Expand ▼'}
+          </button>
+        </div>
+        {showAllUnits && (
+          <div className="divide-y divide-slate-50">
+            {allUnitsResults.map((row) => (
+              <div
+                key={row.key}
+                className={`flex items-center justify-between px-5 py-3 transition-colors ${
+                  row.isTarget
+                    ? 'bg-indigo-50 border-l-4 border-l-indigo-500'
+                    : 'hover:bg-slate-50'
+                } ${row.key === fromUnit ? 'opacity-50' : ''}`}
+              >
+                <span className={`text-sm ${row.isTarget ? 'font-bold text-indigo-700' : 'text-slate-600'}`}>
+                  {row.label}
+                </span>
+                <div className="flex items-center gap-3">
+                  <span className={`font-mono text-sm font-semibold ${row.isTarget ? 'text-indigo-700' : 'text-slate-700'}`}>
+                    {formatNum(row.result, precision)}
+                  </span>
+                  <button
+                    type="button"
+                    title="Set as target unit"
+                    onClick={() => setToUnit(row.key)}
+                    className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
+                      row.isTarget
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-100 text-slate-500 hover:bg-indigo-100 hover:text-indigo-600'
+                    }`}
+                  >
+                    {row.isTarget ? '✓ Selected' : 'Select'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
