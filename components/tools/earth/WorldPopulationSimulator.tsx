@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2, WifiOff, AlertTriangle, 
-  HeartPulse, Zap, Droplet, Utensils, Coins, Globe, ShieldAlert, Sparkles, Flame, Play, HelpCircle
+  HeartPulse, Zap, Droplet, Utensils, Coins, Globe, ShieldAlert, Sparkles, Flame, Play, HelpCircle, Download
 } from 'lucide-react';
 import {
   readCache, writeCache, readExpiredCache,
@@ -133,12 +133,25 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
   // Unified Live Metrics state object updated on high-frequency interval
   const [liveMetrics, setLiveMetrics] = useState<Record<string, number>>({});
 
+  // Simulation Controls Modifiers
+  const [fertilityMod, setFertilityMod]   = useState<number>(1.0);
+  const [longevityMod, setLongevityMod]   = useState<number>(1.0);
+  const [resourceMod, setResourceMod]     = useState<number>(1.0);
+  const [hoveredPoint, setHoveredPoint]   = useState<{ year: number; pop: number; x: number; y: number } | null>(null);
+
   // Local Country Ticker State
   const [countryPopulation, setCountryPopulation] = useState<number>(1441719800);
   const [countryBirthsToday, setCountryBirthsToday] = useState<number>(0);
   const [countryDeathsToday, setCountryDeathsToday] = useState<number>(0);
   const [countryBirthsSinceLoad, setCountryBirthsSinceLoad] = useState<number>(0);
   const [countryDeathsSinceLoad, setCountryDeathsSinceLoad] = useState<number>(0);
+
+  const getExhaustionClass = (days: number | undefined) => {
+    if (days === undefined) return 'text-slate-200';
+    if (days < 1825) return 'text-red-400 animate-pulse font-black'; // Critical (<5 years)
+    if (days < 5475) return 'text-amber-400 font-bold'; // Warning (<15 years)
+    return 'text-emerald-450';
+  };
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -354,19 +367,129 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     return countries[selectedCountryName] || FALLBACK_COUNTRIES.India;
   }, [selectedCountryName, countries]);
 
-  // Support incoming programmatic SEO configurations
+  // Sync URL search params to load and cache scenarios
   useEffect(() => {
-    if (workflowConfig && workflowConfig.selectedCountry) {
-      const countryMatch = Object.keys(countries).find(
-        (c) => c.toLowerCase() === workflowConfig.selectedCountry.toLowerCase()
-      );
-      if (countryMatch) {
-        setTimeout(() => {
-          setSelectedCountryName(countryMatch);
-        }, 0);
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const countryParam = params.get('country');
+    const fertilityParam = params.get('fertility');
+    const longevityParam = params.get('longevity');
+    const resourceParam = params.get('resource');
+
+    setTimeout(() => {
+      if (countryParam) {
+        const match = Object.keys(countries).find(c => c.toLowerCase() === countryParam.toLowerCase());
+        if (match) setSelectedCountryName(match);
       }
-    }
-  }, [workflowConfig, countries]);
+      if (fertilityParam) setFertilityMod(parseFloat(fertilityParam));
+      if (longevityParam) setLongevityMod(parseFloat(longevityParam));
+      if (resourceParam) setResourceMod(parseFloat(resourceParam));
+    }, 0);
+  }, [countries]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    params.set('country', selectedCountryName);
+    params.set('fertility', fertilityMod.toFixed(2));
+    params.set('longevity', longevityMod.toFixed(2));
+    params.set('resource', resourceMod.toFixed(2));
+    window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+  }, [selectedCountryName, fertilityMod, longevityMod, resourceMod]);
+
+  // Export census simulation card
+  const handleExportCard = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 420;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Dark grid background
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(0, 0, 600, 420);
+
+    // Glow effects
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+    ctx.beginPath();
+    ctx.arc(300, 210, 200, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Borders
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(15, 15, 570, 390);
+
+    // Title
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText('🌍 WORLD POPULATION SIMULATOR', 40, 50);
+
+    // Subtitle
+    ctx.fillStyle = '#64748b';
+    ctx.font = '9px monospace';
+    ctx.fillText('LAUNCH READINESS CENSUS REPORT & SIMULATION SCENARIO', 40, 68);
+
+    // Global Stats Box
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(40, 95, 240, 100);
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.15)';
+    ctx.strokeRect(40, 95, 240, 100);
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('SIMULATION SCENARIO CONFIG', 55, 118);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '9px monospace';
+    ctx.fillText(`• Birth Rate Mod:   ${fertilityMod.toFixed(2)}x`, 55, 140);
+    ctx.fillText(`• Lifespan Scale:   ${longevityMod.toFixed(2)}x`, 55, 158);
+    ctx.fillText(`• Resource Drain:   ${resourceMod.toFixed(2)}x`, 55, 176);
+
+    // Global Tickers Box
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(320, 95, 240, 100);
+    ctx.strokeRect(320, 95, 240, 100);
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('GLOBAL METRICS INSTANT', 335, 118);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '9.5px monospace';
+    ctx.fillText(`• World Pop:   ${(liveMetrics['global_pop'] || 8266178000).toLocaleString()}`, 335, 140);
+    ctx.fillText(`• Net growth:  +${(liveMetrics['growth_today'] || 0).toLocaleString()}/day`, 335, 158);
+    ctx.fillText(`• Oil Left:    ${liveMetrics['oil_days'] || 0} days`, 335, 176);
+
+    // Country Stats Box
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(40, 220, 520, 130);
+    ctx.strokeRect(40, 220, 520, 130);
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`📍 ${activeCountry.name.toUpperCase()} DEMOGRAPHICS (${activeCountry.cca3})`, 55, 245);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '9.5px monospace';
+    ctx.fillText(`• Current Census: ${countryPopulation.toLocaleString()}`, 55, 275);
+    ctx.fillText(`• Density:        ${activeCountry.density} people/km²`, 55, 292);
+    ctx.fillText(`• Life Expectancy: ${(activeCountry.lifeExpectancy * longevityMod).toFixed(1)} years`, 55, 309);
+    ctx.fillText(`• Birth Rate:      ${(activeCountry.birthRate * fertilityMod).toFixed(1)} / 1,000`, 55, 326);
+
+    ctx.fillStyle = '#10b981';
+    ctx.fillText(`Peak Projection (2100): ${derivedProjection ? Math.max(...derivedProjection.map(d => d.pop)) : 0}M`, 330, 275);
+
+    // Footer
+    ctx.fillStyle = '#475569';
+    ctx.font = '8px monospace';
+    ctx.fillText('Generated via ToolVines World Population Simulator', 40, 385);
+
+    const link = document.createElement('a');
+    link.download = `pop-sim-${activeCountry.name.toLowerCase()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
 
   // Handle country select
   const handleSelectCountry = (name: string) => {
@@ -377,6 +500,37 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     if (target && target.birthRate === 17.0 && target.deathRate === 8.0 && target.cca2 !== 'IN' && target.cca2 !== 'US' && target.cca2 !== 'CN' && target.cca2 !== 'ID') {
       loadWorldBankIndicators(name, target);
     }
+  };
+
+  // SVG Projection Chart interactive hover calculations
+  const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const mouseX = ((e.clientX - rect.left) / rect.width) * 350; // map to viewBox 350 width
+
+    if (!derivedProjection || derivedProjection.length === 0) return;
+
+    const maxVal = Math.max(...derivedProjection.map((d) => d.pop));
+    const minVal = Math.min(...derivedProjection.map((d) => d.pop));
+    const range = maxVal - minVal || 1;
+
+    const stepW = 350 / (derivedProjection.length - 1);
+    const idx = Math.max(0, Math.min(derivedProjection.length - 1, Math.round(mouseX / stepW)));
+    const pt = derivedProjection[idx];
+
+    const x = idx * stepW;
+    const y = 90 - ((pt.pop - minVal) / range) * 80;
+
+    setHoveredPoint({
+      year: pt.year,
+      pop: pt.pop,
+      x,
+      y
+    });
+  };
+
+  const handleSvgMouseLeave = () => {
+    setHoveredPoint(null);
   };
 
   // High Frequency Live Tickers Updates loop
@@ -394,31 +548,34 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       const elapsedToday = nowMs - startOfDay;
       const elapsedSinceLoad = nowMs - startTime;
 
-      // Rate calibrations matching UN WPP / Worldometer indices
       const stats: Record<string, number> = {};
 
-      // 1. POPULATION
-      stats['global_pop'] = Math.floor(8266178000 + (nowMs - baseTime) * (2.247 / 1000));
-      stats['births_year'] = Math.floor(elapsedYear * (4.246 / 1000));
-      stats['births_today'] = Math.floor(elapsedToday * (4.246 / 1000));
-      stats['deaths_year'] = Math.floor(elapsedYear * (1.998 / 1000));
-      stats['deaths_today'] = Math.floor(elapsedToday * (1.998 / 1000));
+      // 1. POPULATION (Scales dynamically with modifiers)
+      const globalBirthsPerMs = (4.246 * fertilityMod) / 1000;
+      const globalDeathsPerMs = (1.998 / longevityMod) / 1000;
+      const netGrowthPerMs = globalBirthsPerMs - globalDeathsPerMs;
+
+      stats['global_pop'] = Math.floor(8266178000 + (nowMs - baseTime) * netGrowthPerMs);
+      stats['births_year'] = Math.floor(elapsedYear * globalBirthsPerMs);
+      stats['births_today'] = Math.floor(elapsedToday * globalBirthsPerMs);
+      stats['deaths_year'] = Math.floor(elapsedYear * globalDeathsPerMs);
+      stats['deaths_today'] = Math.floor(elapsedToday * globalDeathsPerMs);
       stats['growth_year'] = stats['births_year'] - stats['deaths_year'];
       stats['growth_today'] = stats['births_today'] - stats['deaths_today'];
 
       // 2. GOV & ECON
-      stats['health_exp'] = Math.floor(elapsedToday * 13812.7);
+      stats['health_exp'] = Math.floor(elapsedToday * 13812.7 * longevityMod);
       stats['edu_exp'] = Math.floor(elapsedToday * 9054.4);
       stats['mil_exp'] = Math.floor(elapsedToday * 3639.2);
-      stats['cars_year'] = Math.floor(elapsedYear * 0.00282);
+      stats['cars_year'] = Math.floor(elapsedYear * 0.00282 * resourceMod);
       stats['bicycles_year'] = Math.floor(elapsedYear * 0.00511);
       stats['computers_year'] = Math.floor(elapsedYear * 0.00698);
 
       // 3. SOCIETY & MEDIA
       stats['books_year'] = Math.floor(elapsedYear * 0.000091);
       stats['news_today'] = Math.floor(elapsedToday * 0.241);
-      stats['tvs_today'] = Math.floor(elapsedToday * 0.00036);
-      stats['phones_today'] = Math.floor(elapsedToday * 0.00446);
+      stats['tvs_today'] = Math.floor(elapsedToday * 0.00036 * resourceMod);
+      stats['phones_today'] = Math.floor(elapsedToday * 0.00446 * resourceMod);
       stats['games_today'] = Math.floor(elapsedToday * 185.3);
       stats['internet_users'] = Math.floor(6700000000 + (nowMs - baseTime) * 0.0000085);
       stats['emails_today'] = Math.floor(elapsedToday * 177300);
@@ -427,57 +584,57 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       stats['searches_today'] = Math.floor(elapsedToday * 7291.6);
 
       // 4. ENVIRONMENT
-      stats['forest_loss'] = Math.floor(elapsedYear * 0.000164);
-      stats['soil_loss'] = Math.floor(elapsedYear * 0.000221);
-      stats['co2_emissions'] = Math.floor(elapsedYear * 1268.4);
-      stats['desertification'] = Math.floor(elapsedYear * 0.000378);
-      stats['toxic_release'] = Math.floor(elapsedYear * 0.309);
+      stats['forest_loss'] = Math.floor(elapsedYear * 0.000164 * resourceMod);
+      stats['soil_loss'] = Math.floor(elapsedYear * 0.000221 * resourceMod);
+      stats['co2_emissions'] = Math.floor(elapsedYear * 1268.4 * resourceMod);
+      stats['desertification'] = Math.floor(elapsedYear * 0.000378 * resourceMod);
+      stats['toxic_release'] = Math.floor(elapsedYear * 0.309 * resourceMod);
 
       // 5. FOOD
       stats['undernourished'] = Math.floor(898403759 + (nowMs - baseTime) * 0.000028);
       stats['overweight'] = Math.floor(1797342265 + (nowMs - baseTime) * 0.000057);
       stats['obese'] = Math.floor(917025574 + (nowMs - baseTime) * 0.000032);
-      stats['hunger_deaths'] = Math.floor(elapsedToday * 0.0163);
+      stats['hunger_deaths'] = Math.floor(elapsedToday * 0.0163 / longevityMod);
       stats['obesity_spending'] = Math.floor(elapsedToday * 385.9);
       stats['weightloss_spending'] = Math.floor(elapsedToday * 101.2);
 
       // 6. WATER
-      stats['water_used'] = Math.floor(elapsedYear * 151.2);
-      stats['water_deaths'] = Math.floor(elapsedYear * 0.0264);
+      stats['water_used'] = Math.floor(elapsedYear * 151.2 * resourceMod);
+      stats['water_deaths'] = Math.floor(elapsedYear * 0.0264 / longevityMod);
       stats['no_water'] = Math.floor(744720731 - (nowMs - baseTime) * 0.000014);
 
-      // 7. ENERGY
-      stats['energy_today'] = Math.floor(elapsedToday * 249.8);
-      stats['energy_nonrenewable'] = Math.floor(elapsedToday * 212.4);
+      // 7. ENERGY (Reactive resources exhaustion)
+      stats['energy_today'] = Math.floor(elapsedToday * 249.8 * resourceMod);
+      stats['energy_nonrenewable'] = Math.floor(elapsedToday * 212.4 * resourceMod);
       stats['energy_renewable'] = Math.floor(elapsedToday * 37.4);
       stats['solar_today'] = Math.floor(elapsedToday * 1565700);
-      stats['oil_pumped'] = Math.floor(elapsedToday * 51.2);
+      stats['oil_pumped'] = Math.floor(elapsedToday * 51.2 * resourceMod);
       
-      const totalOilLeft = 1294225705095 - (nowMs - baseTime) * 0.0051;
-      stats['oil_left'] = Math.floor(totalOilLeft);
-      stats['oil_days'] = Math.round(totalOilLeft / (51.2 * 1000 * 3600 * 24));
+      const totalOilLeft = 1294225705095 - (nowMs - baseTime) * 0.0051 * resourceMod;
+      stats['oil_left'] = Math.max(0, Math.floor(totalOilLeft));
+      stats['oil_days'] = Math.max(0, Math.round(totalOilLeft / (51.2 * 1000 * 3600 * 24 * resourceMod)));
       
-      const totalGasLeft = 1053399189406 - (nowMs - baseTime) * 0.0022;
-      stats['gas_left'] = Math.floor(totalGasLeft);
-      stats['gas_days'] = Math.round(totalGasLeft / (22.0 * 1000 * 3600 * 24));
+      const totalGasLeft = 1053399189406 - (nowMs - baseTime) * 0.0022 * resourceMod;
+      stats['gas_left'] = Math.max(0, Math.floor(totalGasLeft));
+      stats['gas_days'] = Math.max(0, Math.round(totalGasLeft / (22.0 * 1000 * 3600 * 24 * resourceMod)));
       
-      const totalCoalLeft = 4251664216548 - (nowMs - baseTime) * 0.0011;
-      stats['coal_left'] = Math.floor(totalCoalLeft);
-      stats['coal_days'] = Math.round(totalCoalLeft / (11.0 * 1000 * 3600 * 24));
+      const totalCoalLeft = 4251664216548 - (nowMs - baseTime) * 0.0011 * resourceMod;
+      stats['coal_left'] = Math.max(0, Math.floor(totalCoalLeft));
+      stats['coal_days'] = Math.max(0, Math.round(totalCoalLeft / (11.0 * 1000 * 3600 * 24 * resourceMod)));
 
       // 8. HEALTH
-      stats['communicable_deaths'] = Math.floor(elapsedYear * 0.407);
-      stats['flu_deaths'] = Math.floor(elapsedYear * 0.0163);
-      stats['child5_deaths'] = Math.floor(elapsedYear * 0.238);
+      stats['communicable_deaths'] = Math.floor(elapsedYear * 0.407 / longevityMod);
+      stats['flu_deaths'] = Math.floor(elapsedYear * 0.0163 / longevityMod);
+      stats['child5_deaths'] = Math.floor(elapsedYear * 0.238 / longevityMod);
       stats['abortions'] = Math.floor(elapsedYear * 1.43);
-      stats['mother_deaths'] = Math.floor(elapsedYear * 0.0097);
+      stats['mother_deaths'] = Math.floor(elapsedYear * 0.0097 / longevityMod);
       stats['hiv_infected'] = Math.floor(47435162 + (nowMs - baseTime) * 0.00012);
-      stats['hiv_deaths'] = Math.floor(elapsedYear * 0.053);
-      stats['cancer_deaths'] = Math.floor(elapsedYear * 0.258);
-      stats['malaria_deaths'] = Math.floor(elapsedYear * 0.012);
+      stats['hiv_deaths'] = Math.floor(elapsedYear * 0.053 / longevityMod);
+      stats['cancer_deaths'] = Math.floor(elapsedYear * 0.258 / longevityMod);
+      stats['malaria_deaths'] = Math.floor(elapsedYear * 0.012 / longevityMod);
       stats['cigarettes_today'] = Math.floor(elapsedToday * 8100);
-      stats['smoking_deaths'] = Math.floor(elapsedYear * 0.158);
-      stats['alcohol_deaths'] = Math.floor(elapsedYear * 0.079);
+      stats['smoking_deaths'] = Math.floor(elapsedYear * 0.158 / longevityMod);
+      stats['alcohol_deaths'] = Math.floor(elapsedYear * 0.079 / longevityMod);
       stats['suicides'] = Math.floor(elapsedYear * 0.033);
       stats['drugs_spending'] = Math.floor(elapsedYear * 12.6);
       stats['road_deaths'] = Math.floor(elapsedYear * 0.042);
@@ -486,8 +643,8 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
       // Local country statistics
       const countryPopRaw = activeCountry.population;
-      const cBirthRate = activeCountry.birthRate;
-      const cDeathRate = activeCountry.deathRate;
+      const cBirthRate = activeCountry.birthRate * fertilityMod;
+      const cDeathRate = activeCountry.deathRate / longevityMod;
 
       const countryBirthRatePerMs = ((countryPopRaw * cBirthRate) / 1000) / (365 * 24 * 3600 * 1000);
       const countryDeathRatePerMs = ((countryPopRaw * cDeathRate) / 1000) / (365 * 24 * 3600 * 1000);
@@ -504,23 +661,30 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     const timer = setInterval(calculateLiveStats, 80);
 
     return () => clearInterval(timer);
-  }, [activeCountry]);
+  }, [activeCountry, fertilityMod, longevityMod, resourceMod]);
+
+  // Derived projection computed reactively on state changes
+  const derivedProjection = computeProjection(
+    activeCountry.population,
+    activeCountry.birthRate * fertilityMod,
+    activeCountry.deathRate / longevityMod
+  );
 
   // Projection SVG Points
-  const projectionPoints = useMemo(() => {
-    if (!activeCountry.projection || activeCountry.projection.length === 0) return '';
-    const maxVal = Math.max(...activeCountry.projection.map((d) => d.pop));
-    const minVal = Math.min(...activeCountry.projection.map((d) => d.pop));
+  const projectionPoints = (() => {
+    if (!derivedProjection || derivedProjection.length === 0) return '';
+    const maxVal = Math.max(...derivedProjection.map((d) => d.pop));
+    const minVal = Math.min(...derivedProjection.map((d) => d.pop));
     const range = maxVal - minVal || 1;
 
-    return activeCountry.projection
+    return derivedProjection
       .map((d, i) => {
-        const x = (i / (activeCountry.projection.length - 1)) * 350;
+        const x = (i / (derivedProjection.length - 1)) * 350;
         const y = 90 - ((d.pop - minVal) / range) * 80;
         return `${x},${y}`;
       })
       .join(' ');
-  }, [activeCountry]);
+  })();
 
   // Top 10 populous list
   const top10Populous = useMemo(() => {
@@ -544,7 +708,17 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       <div className="relative z-10 p-4 sm:p-8 space-y-6">
         
         {/* Main Live Ticker Header */}
-        <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md text-center space-y-4">
+        <div className="bg-slate-900/60 border border-slate-850 p-6 rounded-xl backdrop-blur-md text-center space-y-4 relative overflow-hidden">
+          {/* Export Scenario Button */}
+          <button
+            onClick={handleExportCard}
+            className="absolute top-4 right-4 bg-slate-950 hover:bg-emerald-950/20 border border-slate-800 hover:border-emerald-500/50 text-slate-400 hover:text-emerald-400 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-[10px] font-mono"
+            title="Export Demographic Scenario Card"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Export Scenario</span>
+          </button>
+
           <div className="space-y-1">
             <span className="text-xs font-mono text-slate-500 uppercase tracking-widest block flex items-center justify-center gap-1.5">
               <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '10s' }} />
@@ -891,7 +1065,9 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Days to end of oil:</span>
-                      <span className="text-rose-400 font-bold">{liveMetrics['oil_days']?.toLocaleString() ?? ''} days</span>
+                      <span className={`font-bold ${getExhaustionClass(liveMetrics['oil_days'])}`}>
+                        {liveMetrics['oil_days']?.toLocaleString() ?? ''} days
+                      </span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Natural Gas left (boe):</span>
@@ -899,7 +1075,9 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Days to end of gas:</span>
-                      <span className="text-rose-400 font-bold">{liveMetrics['gas_days']?.toLocaleString() ?? ''} days</span>
+                      <span className={`font-bold ${getExhaustionClass(liveMetrics['gas_days'])}`}>
+                        {liveMetrics['gas_days']?.toLocaleString() ?? ''} days
+                      </span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Coal left (boe):</span>
@@ -907,7 +1085,9 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Days to end of coal:</span>
-                      <span className="text-rose-400 font-bold">{liveMetrics['coal_days']?.toLocaleString() ?? ''} days</span>
+                      <span className={`font-bold ${getExhaustionClass(liveMetrics['coal_days'])}`}>
+                        {liveMetrics['coal_days']?.toLocaleString() ?? ''} days
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1079,6 +1259,69 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     <span className="text-slate-200 font-bold">{activeCountry.medianAge} yrs</span>
                   </div>
                 </div>
+
+                {/* Simulation Control Room */}
+                <div className="bg-slate-950/80 p-4 rounded-xl border border-slate-900 space-y-4">
+                  <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1.5 border-b border-slate-900 pb-2">
+                    <Zap className="w-3.5 h-3.5 text-emerald-500" />
+                    Simulation Controls
+                  </h4>
+
+                  {/* Fertility Slider */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-mono">
+                      <span className="text-slate-500 uppercase">Birth Rate Mod</span>
+                      <span className="text-emerald-400 font-bold">{fertilityMod.toFixed(2)}x</span>
+                    </div>
+                    <input
+                      type="range" min="0.5" max="2.5" step="0.05"
+                      value={fertilityMod}
+                      onChange={(e) => setFertilityMod(parseFloat(e.target.value))}
+                      className="w-full accent-emerald-500 cursor-pointer h-1 bg-slate-900 rounded outline-none"
+                    />
+                  </div>
+
+                  {/* Longevity Slider */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-mono">
+                      <span className="text-slate-500 uppercase">Lifespan Scale</span>
+                      <span className="text-emerald-400 font-bold">{longevityMod.toFixed(2)}x</span>
+                    </div>
+                    <input
+                      type="range" min="0.8" max="1.5" step="0.01"
+                      value={longevityMod}
+                      onChange={(e) => setLongevityMod(parseFloat(e.target.value))}
+                      className="w-full accent-emerald-500 cursor-pointer h-1 bg-slate-900 rounded outline-none"
+                    />
+                  </div>
+
+                  {/* Resource Consumption Slider */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-mono">
+                      <span className="text-slate-500 uppercase">Resource Drain</span>
+                      <span className="text-emerald-400 font-bold">{resourceMod.toFixed(2)}x</span>
+                    </div>
+                    <input
+                      type="range" min="0.1" max="3.0" step="0.05"
+                      value={resourceMod}
+                      onChange={(e) => setResourceMod(parseFloat(e.target.value))}
+                      className="w-full accent-emerald-500 cursor-pointer h-1 bg-slate-900 rounded outline-none"
+                    />
+                  </div>
+
+                  {/* Reset Buttons */}
+                  <button
+                    onClick={() => {
+                      setFertilityMod(1.0);
+                      setLongevityMod(1.0);
+                      setResourceMod(1.0);
+                    }}
+                    className="w-full text-center py-1.5 rounded bg-slate-900 hover:bg-slate-850 border border-slate-800 text-[9px] font-mono text-slate-400 hover:text-slate-200 transition cursor-pointer"
+                  >
+                    Reset Parameters
+                  </button>
+                </div>
+
               </div>
 
               {/* Information disclaimer */}
@@ -1177,6 +1420,20 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   {/* Render Glowing Pins for Available Countries */}
                   {Object.entries(MAP_COORDINATES).map(([name, coords]) => {
                     const isSelected = selectedCountryName === name;
+                    const localCountryObj = countries[name];
+                    const density = localCountryObj?.density || 0;
+
+                    // Compute dynamic density color mapping
+                    const densityColor = density < 50 
+                      ? '#10b981' // Green
+                      : density < 200 
+                        ? '#eab308' // Amber
+                        : density < 500 
+                          ? '#f97316' // Orange
+                          : '#ef4444'; // Red
+
+                    const glowClass = density >= 500 ? 'animate-pulse' : '';
+
                     return (
                       <g
                         key={name}
@@ -1188,44 +1445,57 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                           cx={coords.x}
                           cy={coords.y}
                           r={isSelected ? 10 : 6}
-                          className={`fill-emerald-500/25 transition-all duration-300 ${
-                            isSelected ? 'animate-pulse' : 'group-hover:scale-150 group-hover:fill-emerald-500/20'
-                          }`}
+                          fill={densityColor}
+                          fillOpacity={0.22}
+                          className={`transition-all duration-300 ${
+                            isSelected ? 'animate-pulse' : 'group-hover:scale-150'
+                          } ${glowClass}`}
                         />
                         {/* Inner Pin Dot */}
                         <circle
                           cx={coords.x}
                           cy={coords.y}
                           r={isSelected ? 5.5 : 3.5}
-                          fill={isSelected ? "#10b981" : "#64748b"}
-                          stroke={isSelected ? "#ffffff" : "#475569"}
-                          strokeWidth={isSelected ? 1.5 : 0.5}
-                          className="transition-all duration-200 group-hover:fill-emerald-450 group-hover:stroke-white"
+                          fill={isSelected ? '#ffffff' : densityColor}
+                          stroke={isSelected ? densityColor : '#475569'}
+                          strokeWidth={isSelected ? 2.2 : 0.6}
+                          className="transition-all duration-200 group-hover:stroke-white"
                         />
                         {/* Interactive HUD Label Overlay */}
                         <g className="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200">
                           {/* Tooltip background */}
                           <rect
-                            x={coords.x - 55}
-                            y={coords.y - 30}
-                            width="110"
-                            height="20"
+                            x={coords.x - 70}
+                            y={coords.y - 38}
+                            width="140"
+                            height="28"
                             rx="5"
                             fill="#020617"
-                            stroke="#10b981"
-                            strokeWidth="1"
+                            stroke={densityColor}
+                            strokeWidth="1.2"
                           />
-                          {/* Tooltip Text */}
+                          {/* Tooltip Text (Country + Flag) */}
                           <text
                             x={coords.x}
-                            y={coords.y - 17}
+                            y={coords.y - 25}
                             fill="#f8fafc"
                             fontSize="8"
                             fontFamily="monospace"
                             fontWeight="bold"
                             textAnchor="middle"
                           >
-                            {name}
+                            {localCountryObj?.flag} {name}
+                          </text>
+                          {/* Tooltip Text (Density) */}
+                          <text
+                            x={coords.x}
+                            y={coords.y - 14}
+                            fill={densityColor}
+                            fontSize="7"
+                            fontFamily="monospace"
+                            textAnchor="middle"
+                          >
+                            Density: {density.toLocaleString()}/km²
                           </text>
                         </g>
                       </g>
@@ -1239,26 +1509,97 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                 <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
                   <span className="flex items-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                    Growth Projection curve (2026 - 2100)
+                    Growth Projection Curve (2026 - 2100)
                   </span>
                   <span className="text-emerald-400 font-bold">
-                    PEAK: {activeCountry.projection ? Math.max(...activeCountry.projection.map((d) => d.pop)) : 0}M
+                    PEAK: {derivedProjection ? Math.max(...derivedProjection.map((d) => d.pop)) : 0}M
                   </span>
                 </div>
 
                 <div className="h-28 w-full bg-slate-950 rounded-lg overflow-hidden border border-slate-900 relative">
-                  <svg className="w-full h-full animate-[pulse_5s_infinite]" viewBox="0 0 350 100" preserveAspectRatio="none">
-                    <line x1="0" y1="25" x2="350" y2="25" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                  <svg 
+                    className="w-full h-full cursor-crosshair" 
+                    viewBox="0 0 350 100" 
+                    preserveAspectRatio="none"
+                    onMouseMove={handleSvgMouseMove}
+                    onMouseLeave={handleSvgMouseLeave}
+                  >
+                    {/* Horizontal Grid lines */}
+                    <line x1="0" y1="20" x2="350" y2="20" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
                     <line x1="0" y1="50" x2="350" y2="50" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
-                    <line x1="0" y1="75" x2="350" y2="75" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+                    <line x1="0" y1="80" x2="350" y2="80" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
 
+                    {/* Vertical Milestone Guides */}
+                    <line x1="0" y1="0" x2="0" y2="90" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 2" />
+                    <line x1="87.5" y1="0" x2="87.5" y2="90" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 2" />
+                    <line x1="175" y1="0" x2="175" y2="90" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 2" />
+                    <line x1="262.5" y1="0" x2="262.5" y2="90" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 2" />
+                    <line x1="350" y1="0" x2="350" y2="90" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 2" />
+
+                    {/* Axis Labels (Years) */}
+                    <text x="5" y="97" fill="#475569" fontSize="6.5" fontFamily="monospace">2026</text>
+                    <text x="87.5" y="97" fill="#475569" fontSize="6.5" fontFamily="monospace" textAnchor="middle">2040</text>
+                    <text x="175" y="97" fill="#475569" fontSize="6.5" fontFamily="monospace" textAnchor="middle">2060</text>
+                    <text x="262.5" y="97" fill="#475569" fontSize="6.5" fontFamily="monospace" textAnchor="middle">2080</text>
+                    <text x="345" y="97" fill="#475569" fontSize="6.5" fontFamily="monospace" textAnchor="end">2100</text>
+
+                    {/* Main Line path */}
                     {projectionPoints && (
                       <polyline
                         fill="none"
                         stroke="#10b981"
-                        strokeWidth="2"
+                        strokeWidth="2.2"
                         points={projectionPoints}
                       />
+                    )}
+
+                    {/* Interactive Hover Guides & Tooltips */}
+                    {hoveredPoint && (
+                      <g>
+                        {/* Hover vertical hairline */}
+                        <line 
+                          x1={hoveredPoint.x} 
+                          y1={0} 
+                          x2={hoveredPoint.x} 
+                          y2={90} 
+                          stroke="#eab308" 
+                          strokeWidth="0.8" 
+                          strokeDasharray="2 2" 
+                        />
+                        {/* Glowing node point */}
+                        <circle 
+                          cx={hoveredPoint.x} 
+                          cy={hoveredPoint.y} 
+                          r="3.5" 
+                          fill="#10b981" 
+                          stroke="#ffffff" 
+                          strokeWidth="1.2" 
+                        />
+                        {/* Tooltip Card */}
+                        <g>
+                          <rect
+                            x={Math.max(3, Math.min(350 - 64, hoveredPoint.x - 32))}
+                            y={Math.max(3, hoveredPoint.y - 20)}
+                            width="64"
+                            height="13"
+                            rx="3"
+                            fill="#020617"
+                            stroke="#10b981"
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={Math.max(3, Math.min(350 - 64, hoveredPoint.x - 32)) + 32}
+                            y={Math.max(3, hoveredPoint.y - 20) + 9}
+                            fill="#ffffff"
+                            fontSize="6"
+                            fontFamily="monospace"
+                            fontWeight="bold"
+                            textAnchor="middle"
+                          >
+                            {hoveredPoint.year}: {hoveredPoint.pop}M
+                          </text>
+                        </g>
+                      </g>
                     )}
                   </svg>
                 </div>
