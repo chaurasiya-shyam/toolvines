@@ -34,14 +34,14 @@ export default function Home() {
   const coreCategories = categories.filter((c) => c.isCore !== false);
 
   const popularToolIds = [
-    'age-calculator',
-    'birthday-universe-explorer',
     'pdf-merger',
     'pdf-compressor',
     'image-compressor',
     'image-resizer',
     'image-cropper',
     'pdf-splitter',
+    'age-calculator',
+    'birthday-universe-explorer',
   ];
 
   const popularTools = popularToolIds

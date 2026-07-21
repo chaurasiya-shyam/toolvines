@@ -670,6 +670,9 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
     activeCountry.deathRate / longevityMod
   );
 
+  const maxProjectionPop = derivedProjection && derivedProjection.length > 0 ? Math.max(...derivedProjection.map(d => d.pop)) : 0;
+  const minProjectionPop = derivedProjection && derivedProjection.length > 0 ? Math.min(...derivedProjection.map(d => d.pop)) : 0;
+
   // Projection SVG Points
   const projectionPoints = (() => {
     if (!derivedProjection || derivedProjection.length === 0) return '';
@@ -1267,6 +1270,50 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     Simulation Controls
                   </h4>
 
+                  {/* Scenario Presets */}
+                  <div className="grid grid-cols-2 gap-1.5 pb-2 border-b border-slate-900">
+                    <button
+                      onClick={() => {
+                        setFertilityMod(0.5);
+                        setLongevityMod(1.0);
+                        setResourceMod(0.7);
+                      }}
+                      className="px-2 py-1 bg-slate-900 hover:bg-red-950/20 border border-slate-850 hover:border-red-900/50 rounded text-[9px] font-mono text-slate-400 hover:text-red-400 transition cursor-pointer text-center"
+                    >
+                      Crisis (0.5x Birth)
+                    </button>
+                    <button
+                      onClick={() => {
+                        setFertilityMod(1.2);
+                        setLongevityMod(1.4);
+                        setResourceMod(0.4);
+                      }}
+                      className="px-2 py-1 bg-slate-900 hover:bg-emerald-950/20 border border-slate-850 hover:border-emerald-900/50 rounded text-[9px] font-mono text-slate-400 hover:text-emerald-400 transition cursor-pointer text-center"
+                    >
+                      Utopia (1.4x Life)
+                    </button>
+                    <button
+                      onClick={() => {
+                        setFertilityMod(1.0);
+                        setLongevityMod(0.85);
+                        setResourceMod(2.5);
+                      }}
+                      className="px-2 py-1 bg-slate-900 hover:bg-amber-950/20 border border-slate-850 hover:border-amber-900/50 rounded text-[9px] font-mono text-slate-400 hover:text-amber-400 transition cursor-pointer text-center"
+                    >
+                      Drain (2.5x Drain)
+                    </button>
+                    <button
+                      onClick={() => {
+                        setFertilityMod(1.8);
+                        setLongevityMod(1.1);
+                        setResourceMod(1.2);
+                      }}
+                      className="px-2 py-1 bg-slate-900 hover:bg-teal-950/20 border border-slate-850 hover:border-teal-900/50 rounded text-[9px] font-mono text-slate-400 hover:text-teal-400 transition cursor-pointer text-center"
+                    >
+                      Boom (1.8x Birth)
+                    </button>
+                  </div>
+
                   {/* Fertility Slider */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] font-mono">
@@ -1440,6 +1487,18 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                         className="cursor-pointer group"
                         onClick={() => handleSelectCountry(name)}
                       >
+                        {/* Ripple Wave Circle */}
+                        <circle
+                          cx={coords.x}
+                          cy={coords.y}
+                          r={isSelected ? 14 : 9}
+                          fill="none"
+                          stroke={densityColor}
+                          strokeWidth="0.8"
+                          strokeOpacity="0.45"
+                          className="animate-ping"
+                          style={{ animationDuration: '3s' }}
+                        />
                         {/* Outer Glow Pulse */}
                         <circle
                           cx={coords.x}
@@ -1528,6 +1587,14 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     <line x1="0" y1="20" x2="350" y2="20" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
                     <line x1="0" y1="50" x2="350" y2="50" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
                     <line x1="0" y1="80" x2="350" y2="80" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3 3" />
+
+                    {/* Y-Axis Labels */}
+                    <g>
+                      <rect x="2" y="10" width="38" height="8" rx="1.5" fill="#020617" opacity="0.85" />
+                      <text x="4" y="16.5" fill="#64748b" fontSize="5.2" fontFamily="monospace">MAX:{maxProjectionPop}M</text>
+                      <rect x="2" y="74" width="38" height="8" rx="1.5" fill="#020617" opacity="0.85" />
+                      <text x="4" y="80.5" fill="#64748b" fontSize="5.2" fontFamily="monospace">MIN:{minProjectionPop}M</text>
+                    </g>
 
                     {/* Vertical Milestone Guides */}
                     <line x1="0" y1="0" x2="0" y2="90" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 2" />
