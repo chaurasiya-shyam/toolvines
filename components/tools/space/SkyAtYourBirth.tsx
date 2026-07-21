@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Globe3D from '@/components/tools/shared/Globe3D';
 import * as THREE from 'three';
 import { Calendar, Compass, Eye, EyeOff, MapPin, Download, Star, BookOpen, ChevronDown } from 'lucide-react';
@@ -189,7 +189,7 @@ function CelestialSphereScene({
 }
 
 export default function SkyAtYourBirth() {
-  const [birthDate, setBirthDate] = useState<string>('1995-06-15');
+  const [birthDate, setBirthDate] = useState<string>('2026-07-21'); // Base dynamic fallback
   const [birthTime, setBirthTime] = useState<string>('21:00');
   const [selectedCityIdx, setSelectedCityIdx] = useState<number>(3); // Default Delhi
   const [customLat, setCustomLat] = useState<number>(28.6139);
@@ -200,6 +200,13 @@ export default function SkyAtYourBirth() {
   const [isExporting, setIsExporting] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setBirthDate(new Date().toISOString().split('T')[0]);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   const city = useMemo(() => {
     const base = CITIES[selectedCityIdx];
     if (base.name.includes('Custom')) {
@@ -208,19 +215,20 @@ export default function SkyAtYourBirth() {
     return base;
   }, [selectedCityIdx, customLat, customLon]);
 
-  // Calculate local sidereal time rotation angle
+  // Calculate local sidereal time rotation angle safely
   const siderealRotation = useMemo(() => {
+    if (!birthDate) return 0;
+    const date = new Date(birthDate);
+    if (isNaN(date.getTime())) return 0;
+
+    const startOfYear = new Date(date.getFullYear(), 0, 1);
+    const diffDays = Math.floor((date.getTime() - startOfYear.getTime()) / (86400000));
+    
     const timeParts = birthTime.split(':');
     const hours = parseInt(timeParts[0] || '12', 10);
     const minutes = parseInt(timeParts[1] || '0', 10);
     const decimalHours = hours + minutes / 60;
 
-    // Approximate Sidereal Time calculation
-    // Shift is based on day of year (approx 3.94 minutes per day from Vernal Equinox)
-    const date = new Date(birthDate);
-    const startOfYear = new Date(date.getFullYear(), 0, 1);
-    const diffDays = Math.floor((date.getTime() - startOfYear.getTime()) / (86400000));
-    
     const lst = (100 + diffDays * 0.9856 + decimalHours * 15 + city.lon) % 360;
     return lst;
   }, [birthDate, birthTime, city]);

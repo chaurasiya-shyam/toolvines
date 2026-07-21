@@ -601,7 +601,9 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
   const [timelineDuration, setTimelineDuration] = useState(30); // scale in seconds
   const [zoomLevel, setZoomLevel] = useState(10); // pixels per second scale
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isDraggingPlayhead, setIsDraggingPlayhead] = useState(false);
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
+  const wasPlayingBeforeScrubRef = useRef(false);
   
   // Tracks layout config
   const [tracks, setTracks] = useState<TrackConfig[]>([
@@ -1410,7 +1412,45 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     // Calculate second from pixels (width = timelineDuration * zoomLevel, accounting for w-32 header [128px] + 8px start offset = 136px)
     const nextSec = Math.max(0, Math.min(timelineDuration, (scrollX - 136) / zoomLevel));
     setCurrentTime(nextSec);
+    currentTimeRef.current = nextSec;
   };
+
+  // Drag-to-scrub on track row bodies — supports both click and hold-drag
+  const handleTrackAreaMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!timelineContainerRef.current) return;
+    e.preventDefault();
+
+    const computeSec = (clientX: number) => {
+      if (!timelineContainerRef.current) return 0;
+      const rect = timelineContainerRef.current.getBoundingClientRect();
+      const scrollLeft = timelineContainerRef.current.scrollLeft;
+      const scrollX = clientX - rect.left + scrollLeft;
+      return Math.max(0, Math.min(timelineDuration, (scrollX - 136) / zoomLevel));
+    };
+
+    wasPlayingBeforeScrubRef.current = isPlaying;
+    setIsPlaying(false);
+    setIsDraggingPlayhead(true);
+
+    const t = computeSec(e.clientX);
+    setCurrentTime(t);
+    currentTimeRef.current = t;
+
+    const onMove = (mv: MouseEvent) => {
+      const s = computeSec(mv.clientX);
+      setCurrentTime(s);
+      currentTimeRef.current = s;
+    };
+    const onUp = () => {
+      setIsDraggingPlayhead(false);
+      if (wasPlayingBeforeScrubRef.current) setIsPlaying(true);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+
 
   // Add standard asset from sample library to timeline
   const addAssetToTimeline = (asset: { type: string; name: string; src: string; duration: number; waveformData?: number[]; thumbnails?: string[] }) => {
@@ -2315,6 +2355,31 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             ))}
           </div>
 
+          {/* Empty state onboarding overlay */}
+          {clips.length === 0 && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-900/95 rounded-2xl p-4 text-center">
+              <div className="h-12 w-12 rounded-2xl bg-indigo-950/60 border border-indigo-800/60 flex items-center justify-center mb-1">
+                <Film className="h-6 w-6 text-indigo-400" />
+              </div>
+              <p className="text-xs font-black text-slate-200">Start Your Project</p>
+              <p className="text-[10px] text-slate-500 leading-relaxed">Upload a video, use sample clips, or record your screen to begin editing.</p>
+              <div className="flex flex-col gap-1.5 w-full mt-1">
+                <button
+                  onClick={() => setMobileActiveTab('library')}
+                  className="w-full py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Video className="h-3.5 w-3.5" /> Upload / Browse Media
+                </button>
+                <button
+                  onClick={() => { SAMPLE_LIBRARY.filter(a => a.type === 'video').forEach(a => addAssetToTimeline(a as UserAssetItem)); setStatus({ type: 'success', message: 'Sample clips added to timeline.' }); }}
+                  className="w-full py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Use Sample Clips
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="shadow-lg border border-slate-800 bg-slate-950 rounded-lg overflow-hidden flex items-center justify-center max-w-full max-h-[90%]">
             <canvas
               ref={previewCanvasRef}
@@ -2409,11 +2474,50 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                       </div>
                     </div>
 
-                    {/* Timeline Tracker Playhead Line */}
+                    {/* Timeline Tracker Draggable Playhead */}
                     <div 
-                      className="absolute top-0 bottom-0 w-[1.5px] bg-rose-500 z-30 pointer-events-none"
-                      style={{ left: `${currentTime * zoomLevel + 64}px` }}
-                    />
+                      className="absolute top-0 bottom-0 z-30 cursor-ew-resize group/mph"
+                      style={{ left: `${currentTime * zoomLevel + 64}px`, width: '16px', transform: 'translateX(-8px)' }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        wasPlayingBeforeScrubRef.current = isPlaying;
+                        setIsPlaying(false);
+                        setIsDraggingPlayhead(true);
+
+                        const mobileContainer = e.currentTarget.closest('.overflow-x-auto') as HTMLDivElement | null;
+                        const scrubM = (clientX: number) => {
+                          if (!mobileContainer) return;
+                          const rect = mobileContainer.getBoundingClientRect();
+                          const scrollLeft = mobileContainer.scrollLeft;
+                          const scrollX = clientX - rect.left + scrollLeft;
+                          const nextSec = Math.max(0, Math.min(timelineDuration, (scrollX - 64) / zoomLevel));
+                          setCurrentTime(nextSec);
+                          currentTimeRef.current = nextSec;
+                        };
+                        scrubM(e.clientX);
+                        const onMove = (mv: MouseEvent) => scrubM(mv.clientX);
+                        const onUp = () => {
+                          setIsDraggingPlayhead(false);
+                          if (wasPlayingBeforeScrubRef.current) setIsPlaying(true);
+                          window.removeEventListener('mousemove', onMove);
+                          window.removeEventListener('mouseup', onUp);
+                        };
+                        window.addEventListener('mousemove', onMove);
+                        window.addEventListener('mouseup', onUp);
+                      }}
+                    >
+                      {/* Line */}
+                      <div className="absolute inset-y-0 left-[7px] w-[1.5px] bg-rose-500" />
+                      {/* Dot handle */}
+                      <div className="absolute -top-0.5 left-[3px] w-3 h-3 bg-rose-500 rounded-full border-2 border-white shadow-md group-hover/mph:scale-125 transition-transform" />
+                      {/* Scrub tooltip */}
+                      {isDraggingPlayhead && (
+                        <div className="absolute -top-6 -left-4 bg-slate-900 border border-rose-500/60 text-rose-400 text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md whitespace-nowrap shadow-lg select-none">
+                          {formatTime(currentTime)}
+                        </div>
+                      )}
+                    </div>
 
                     {/* Tracks Rows */}
                     <div className="flex flex-col divide-y divide-slate-800/40">
@@ -2425,8 +2529,8 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                               {track.name.split(' ')[0]}
                             </div>
                             <div 
-                              onClick={handleTimelineScrub}
-                              className="flex-1 relative h-6 bg-slate-950/40 rounded overflow-hidden"
+                              onMouseDown={handleTrackAreaMouseDown}
+                              className="flex-1 relative h-6 bg-slate-950/40 rounded overflow-hidden cursor-col-resize"
                             >
                               {trackClips.map((clip) => {
                                 const isSelected = clip.id === selectedClipId;
@@ -3627,6 +3731,12 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                   <p className="text-slate-500">Configure file formats and rendering details.</p>
                 </div>
 
+                {/* Browser codec notice */}
+                <div className="flex items-start gap-2 p-2.5 bg-amber-950/30 border border-amber-900/50 rounded-xl text-[10px] leading-relaxed">
+                  <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
+                  <span className="text-amber-300/80"><strong className="text-amber-400">Browser Export Note:</strong> Output uses the native MediaRecorder API (WebM/VP8-VP9). MP4, MOV, MKV containers are renamed — use an online converter for strict H.264/AAC delivery.</span>
+                </div>
+
                 <div className="space-y-3">
                   <div className="flex flex-col gap-1">
                     <label className="text-slate-500 font-medium">Export Format</label>
@@ -4073,12 +4183,48 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
           >
             <div className="relative flex flex-col" style={{ width: `${timelineDuration * zoomLevel + 136}px`, minWidth: '760px' }}>
               
-              {/* Playback red head position line stretching across ruler and tracks */}
+              {/* Draggable playhead line + handle */}
               <div 
-                className="absolute top-0 bottom-0 w-[2px] bg-rose-500 z-30 pointer-events-none"
+                className={`absolute top-0 bottom-0 w-[2px] bg-rose-500 z-30 group/ph ${isDraggingPlayhead ? 'cursor-ew-resize' : 'cursor-ew-resize hover:w-[3px] hover:bg-rose-400 transition-all'}`}
                 style={{ left: `${currentTime * zoomLevel + 136}px` }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  wasPlayingBeforeScrubRef.current = isPlaying;
+                  setIsPlaying(false);
+                  setIsDraggingPlayhead(true);
+
+                  const scrub = (clientX: number) => {
+                    if (!timelineContainerRef.current) return;
+                    const rect = timelineContainerRef.current.getBoundingClientRect();
+                    const scrollLeft = timelineContainerRef.current.scrollLeft;
+                    const scrollX = clientX - rect.left + scrollLeft;
+                    const nextSec = Math.max(0, Math.min(timelineDuration, (scrollX - 136) / zoomLevel));
+                    setCurrentTime(nextSec);
+                    currentTimeRef.current = nextSec;
+                  };
+
+                  scrub(e.clientX);
+
+                  const onMove = (mv: MouseEvent) => scrub(mv.clientX);
+                  const onUp = () => {
+                    setIsDraggingPlayhead(false);
+                    if (wasPlayingBeforeScrubRef.current) setIsPlaying(true);
+                    window.removeEventListener('mousemove', onMove);
+                    window.removeEventListener('mouseup', onUp);
+                  };
+                  window.addEventListener('mousemove', onMove);
+                  window.addEventListener('mouseup', onUp);
+                }}
               >
-                <div className="w-3 h-3 bg-rose-500 absolute -top-1 -left-[5px] rounded-full border border-white shadow-md" />
+                {/* Playhead drag handle */}
+                <div className="w-4 h-4 bg-rose-500 absolute -top-0.5 -left-[7px] rounded-full border-2 border-white shadow-lg group-hover/ph:scale-125 transition-transform" />
+                {/* Time tooltip during drag */}
+                {isDraggingPlayhead && (
+                  <div className="absolute -top-7 -left-8 bg-slate-900 border border-rose-500/60 text-rose-400 text-[10px] font-bold font-mono px-2 py-0.5 rounded-lg whitespace-nowrap shadow-lg select-none">
+                    {formatTime(currentTime)}
+                  </div>
+                )}
               </div>
 
               {/* Snapping alignment guide line */}
@@ -4172,8 +4318,8 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
                       {/* Tracks working clips body block */}
                       <div 
-                        onClick={handleTimelineScrub}
-                        className={`flex-1 relative h-9 cursor-text p-0.5 overflow-hidden ${isFullscreen ? 'bg-slate-950/20' : 'bg-slate-50/20'}`}
+                        onMouseDown={handleTrackAreaMouseDown}
+                        className={`flex-1 relative h-9 cursor-col-resize p-0.5 overflow-hidden ${isFullscreen ? 'bg-slate-950/20' : 'bg-slate-50/20'}`}
                         style={{ backgroundImage: isFullscreen ? 'linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px)' : 'linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px)', backgroundSize: `${zoomLevel}px 100%` }}
                       >
                         {trackClips.map((clip) => {

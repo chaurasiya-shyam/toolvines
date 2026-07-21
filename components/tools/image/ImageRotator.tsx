@@ -31,6 +31,8 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
   const [useCustomAngle, setUseCustomAngle] = useState<boolean>(false);
   const [flipH, setFlipH] = useState<boolean>(false);
   const [flipV, setFlipV] = useState<boolean>(false);
+  const [outputFormat, setOutputFormat] = useState<string>('original');
+  const [outputQuality, setOutputQuality] = useState<number>(0.92);
 
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
@@ -186,7 +188,8 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
         ctx.drawImage(img, -item.width / 2, -item.height / 2, item.width, item.height);
         ctx.restore();
 
-        canvas.toBlob((blob) => resolve(blob), item.file.type || 'image/png');
+        const mime = outputFormat === 'original' ? (item.file.type || 'image/png') : outputFormat;
+        canvas.toBlob((blob) => resolve(blob), mime, outputQuality);
       };
       img.src = item.src;
     });
@@ -199,12 +202,19 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
     const startMs = Date.now();
 
     try {
-      if (images.length > 1 && typeof (window as any).JSZip !== 'undefined') {
-        const JSZip = (window as any).JSZip;
+      if (images.length > 1) {
+        const JSZip = (await import('jszip')).default;
         const zip = new JSZip();
         for (const item of images) {
           const blob = await generateRotatedBlob(item);
-          if (blob) { zip.file(`rotated_${item.file.name}`, blob); successCount++; }
+          if (blob) {
+            const ext = outputFormat === 'original'
+              ? (item.file.name.split('.').pop() || 'png')
+              : outputFormat.split('/')[1];
+            const nameWithoutExt = item.file.name.substring(0, item.file.name.lastIndexOf('.')) || item.file.name;
+            zip.file(`rotated_${nameWithoutExt}.${ext}`, blob);
+            successCount++;
+          }
         }
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         const zipName = `rotated_images_${Date.now()}.zip`;
@@ -214,14 +224,19 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
         for (const item of images) {
           const blob = await generateRotatedBlob(item);
           if (blob) {
-            const outName = `rotated_${item.file.name}`;
-            exportOutputFile({ blob, filename: outName, mimeType: item.file.type });
+            const ext = outputFormat === 'original'
+              ? (item.file.name.split('.').pop() || 'png')
+              : outputFormat.split('/')[1];
+            const nameWithoutExt = item.file.name.substring(0, item.file.name.lastIndexOf('.')) || item.file.name;
+            const outName = `rotated_${nameWithoutExt}.${ext}`;
+            exportOutputFile({ blob, filename: outName, mimeType: blob.type });
             trackDownload(tool.id, outName, blob.size, Date.now() - startMs);
             successCount++;
           }
         }
       }
       trackSuccess(tool.id, Date.now() - startMs);
+      success(`Exported ${successCount} rotated image${successCount > 1 ? 's' : ''}.`);
     } catch (err: any) {
       trackError(tool.id, err.message || 'Rotation export failure');
       toastError(err.message || 'Failed to export rotated images.');
@@ -229,6 +244,7 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
       setIsProcessing(false);
     }
   };
+
 
   const activeImage = images[selectedIdx];
   const currentRotation = activeImage?.rotation ?? 0;
@@ -359,6 +375,49 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
                 </div>
               </div>
 
+              {/* ── Export Preferences ── */}
+              <div className="border-t border-slate-100 pt-3 space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                  Export Preferences
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="rotator-output-format" className="text-[11px] font-bold text-slate-600 block">
+                      Format
+                    </label>
+                    <select
+                      id="rotator-output-format"
+                      value={outputFormat}
+                      onChange={(e) => setOutputFormat(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5"
+                    >
+                      <option value="original">Same as Input</option>
+                      <option value="image/png">PNG</option>
+                      <option value="image/jpeg">JPEG</option>
+                      <option value="image/webp">WEBP</option>
+                    </select>
+                  </div>
+                  {(outputFormat === 'image/jpeg' || outputFormat === 'image/webp') && (
+                    <div>
+                      <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                        <label htmlFor="rotator-quality-slider">Quality</label>
+                        <span className="font-mono">{Math.round(outputQuality * 100)}%</span>
+                      </div>
+                      <input
+                        id="rotator-quality-slider"
+                        type="range"
+                        min="0.4"
+                        max="1.0"
+                        step="0.05"
+                        value={outputQuality}
+                        onChange={(e) => setOutputQuality(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer mt-1"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* ── Apply to All (batch) ── */}
               {images.length > 1 && (
                 <button
@@ -369,6 +428,7 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
                   Apply Settings to All {images.length} Images
                 </button>
               )}
+
 
               {/* ── Primary Action ── */}
               <div className="border-t border-slate-100 pt-4">

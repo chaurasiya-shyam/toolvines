@@ -35,6 +35,8 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
   const [replaceColor, setReplaceColor] = useState<string>('#4f46e5');
   const [customBgSrc, setCustomBgSrc] = useState<string>('');
   const [customBgFile, setCustomBgFile] = useState<File | null>(null);
+  const [outputFormat, setOutputFormat] = useState<string>('image/png');
+
 
   // Eyedropper mode
   const [eyedropperActive, setEyedropperActive] = useState<boolean>(false);
@@ -137,6 +139,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
         // Target color to isolate
         const [targetR, targetG, targetB] = hexToRgb(chromaColor);
         const tolerance = similarity * 2.5; // Scale tolerance coordinate
+        const featherWidth = feather * 6;
 
         // Iterate pixel indices
         for (let i = 0; i < data.length; i += 4) {
@@ -154,26 +157,15 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
           if (dist < tolerance) {
             // Apply transparency mapping
             data[i + 3] = 0; // Alpha
+          } else if (featherWidth > 0 && dist < tolerance + featherWidth) {
+            // Smooth edge alpha transition
+            const alphaFactor = (dist - tolerance) / featherWidth;
+            data[i + 3] = Math.round(data[i + 3] * alphaFactor);
           }
         }
 
         // Put modified transparent buffer back
         ctx.putImageData(imgData, 0, 0);
-
-        // Apply feathering filter if requested
-        if (feather > 0 && ctx.filter !== undefined) {
-          const tempCanvas = document.createElement('canvas');
-          tempCanvas.width = w;
-          tempCanvas.height = h;
-          const tempCtx = tempCanvas.getContext('2d');
-          if (tempCtx) {
-            tempCtx.drawImage(canvas, 0, 0);
-            ctx.clearRect(0, 0, w, h);
-            ctx.filter = `blur(${feather}px)`;
-            ctx.drawImage(tempCanvas, 0, 0);
-            ctx.filter = 'none';
-          }
-        }
 
         // Create output canvas to support replacements
         const outCanvas = document.createElement('canvas');
@@ -210,11 +202,12 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
 
         outCanvas.toBlob((blob) => {
           resolve(blob);
-        }, 'image/png'); // PNG format to keep transparency if requested
+        }, outputFormat);
       };
       img.src = imageSrc;
     });
-  }, [imageSrc, chromaColor, similarity, feather, bgType, replaceColor, customBgSrc]);
+  }, [imageSrc, chromaColor, similarity, feather, bgType, replaceColor, customBgSrc, outputFormat]);
+
 
   // Update live preview
   useEffect(() => {
@@ -283,11 +276,14 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
       const blob = await processImageBackground();
       if (!blob) throw new Error('Background removal failed.');
 
-      const outputName = `bg_removed_${imageFile.name.split('.')[0]}.png`;
+      const ext = outputFormat.split('/')[1] || 'png';
+      const baseName = imageFile.name.substring(0, imageFile.name.lastIndexOf('.')) || imageFile.name;
+      const outputName = `bg_removed_${baseName}.${ext}`;
+
       exportOutputFile({
         blob,
         filename: outputName,
-        mimeType: 'image/png',
+        mimeType: blob.type,
       });
 
       trackDownload(tool.id, outputName, blob.size, Date.now() - startMs);
@@ -300,6 +296,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
       setIsProcessing(false);
     }
   };
+
 
   return (
     <div className="space-y-6 pb-20 md:pb-0">
@@ -374,10 +371,11 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
               <div className="space-y-3 pt-2">
                 <div>
                   <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>Color Similarity Threshold</span>
+                    <label htmlFor="similarity-slider">Color Similarity Threshold</label>
                     <span className="font-mono">{similarity}%</span>
                   </div>
                   <input
+                    id="similarity-slider"
                     type="range"
                     min="5"
                     max="90"
@@ -389,10 +387,11 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
 
                 <div>
                   <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>Edge Feather Refinement</span>
+                    <label htmlFor="feather-slider">Edge Feather Refinement</label>
                     <span className="font-mono">{feather}px</span>
                   </div>
                   <input
+                    id="feather-slider"
                     type="range"
                     min="0"
                     max="8"
@@ -489,6 +488,24 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                   </div>
                 )}
               </div>
+
+              {/* Export Format Preference */}
+              <div className="border-t border-slate-100 pt-3 space-y-2">
+                <label htmlFor="remover-format-select" className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  Export Format
+                </label>
+                <select
+                  id="remover-format-select"
+                  value={outputFormat}
+                  onChange={(e) => setOutputFormat(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
+                >
+                  <option value="image/png">PNG (Preserves Transparency)</option>
+                  <option value="image/webp">WEBP (Lossless Transparency)</option>
+                  <option value="image/jpeg">JPEG (Solid Background)</option>
+                </select>
+              </div>
+
 
               {/* Action trigger button */}
               <div className="border-t border-slate-100 pt-4">

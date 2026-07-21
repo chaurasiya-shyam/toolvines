@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Download, FileJson, FileSpreadsheet, MapPin, Trash2, Camera } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
@@ -17,6 +18,10 @@ interface ExifData {
   exposureTime?: string;
   fNumber?: number;
   focalLength?: number;
+  lensModel?: string;
+  flash?: string;
+  whiteBalance?: string;
+  meteringMode?: string;
   width?: number;
   height?: number;
   latitude?: number;
@@ -98,23 +103,45 @@ function parseExifIfd(view: DataView, tiffStart: number): ExifData {
       for (let i = 0; i < subEntries; i++) {
         const base = exifSubIfdOffset + 2 + i * 12;
         const tag = readUint16(view, base, le);
+        const count = readUint32(view, base + 4, le);
         const valueOffset = base + 8;
         try {
           switch (tag) {
             case 0x8827: // ISO
               result.isoSpeed = readUint16(view, valueOffset, le);
               break;
-            case 0x829a: // ExposureTime
-              const expNum = readUint32(view, tiffStart + readUint32(view, valueOffset, le), le);
-              const expDen = readUint32(view, tiffStart + readUint32(view, valueOffset, le) + 4, le);
-              result.exposureTime = expDen !== 0 ? `${expNum}/${expDen}s` : '';
+            case 0x829a: { // ExposureTime
+              const ptr = tiffStart + readUint32(view, valueOffset, le);
+              const expNum = readUint32(view, ptr, le);
+              const expDen = readUint32(view, ptr + 4, le);
+              result.exposureTime = expDen !== 0 ? (expNum === 1 ? `1/${expDen}s` : `${(expNum / expDen).toFixed(3)}s`) : '';
               break;
+            }
             case 0x829d: // FNumber
               result.fNumber = parseFloat(readRational(view, tiffStart + readUint32(view, valueOffset, le), le).toFixed(1));
               break;
             case 0x920a: // FocalLength
               result.focalLength = Math.round(readRational(view, tiffStart + readUint32(view, valueOffset, le), le));
               break;
+            case 0xa434: // LensModel
+              result.lensModel = readAscii(view, tiffStart + readUint32(view, valueOffset, le), count);
+              break;
+            case 0x9209: { // Flash
+              const flashVal = readUint16(view, valueOffset, le);
+              result.flash = (flashVal & 1) ? 'Fired' : 'Did not fire';
+              break;
+            }
+            case 0xa403: { // WhiteBalance
+              const wbVal = readUint16(view, valueOffset, le);
+              result.whiteBalance = wbVal === 1 ? 'Manual' : 'Auto';
+              break;
+            }
+            case 0x9207: { // MeteringMode
+              const mmMap: Record<number, string> = { 1: 'Average', 2: 'Center-Weighted', 3: 'Spot', 5: 'Pattern', 6: 'Partial' };
+              const mmVal = readUint16(view, valueOffset, le);
+              result.meteringMode = mmMap[mmVal] || `Mode ${mmVal}`;
+              break;
+            }
           }
         } catch {}
       }
@@ -263,11 +290,15 @@ export default function ExifViewer({ tool }: ToolRendererProps) {
       ['File Size', `${(imageFile.size / 1024).toFixed(1)} KB`],
       ['Camera Make', exifData.make || 'N/A'],
       ['Camera Model', exifData.model || 'N/A'],
+      ['Lens Model', exifData.lensModel || 'N/A'],
       ['Date Captured', exifData.dateTime || 'N/A'],
       ['ISO speed', exifData.isoSpeed ? String(exifData.isoSpeed) : 'N/A'],
       ['Exposure Time', exifData.exposureTime || 'N/A'],
       ['F-Number', exifData.fNumber ? `f/${exifData.fNumber}` : 'N/A'],
       ['Focal Length', exifData.focalLength ? `${exifData.focalLength}mm` : 'N/A'],
+      ['Flash', exifData.flash || 'N/A'],
+      ['White Balance', exifData.whiteBalance || 'N/A'],
+      ['Metering Mode', exifData.meteringMode || 'N/A'],
       ['Dimensions', exifData.width ? `${exifData.width} × ${exifData.height} px` : 'N/A'],
       ['GPS String', exifData.gpsString || 'N/A'],
     ];
@@ -301,10 +332,10 @@ export default function ExifViewer({ tool }: ToolRendererProps) {
 
           {!imageSrc ? (
             <DropZone
-              accept="image/jpeg"
+              accept="image/jpeg,image/jpg,image/tiff"
               onFilesSelected={handleFilesSelected}
-              label="Upload JPEG Photo"
-              sublabel="EXIF tag segments are primarily stored in JPEG (JPG) formats"
+              label="Upload Photo (JPG / JPEG / TIFF)"
+              sublabel="EXIF metadata tags are embedded in camera photo files"
             />
           ) : (
             <div className="space-y-4">
@@ -367,16 +398,23 @@ export default function ExifViewer({ tool }: ToolRendererProps) {
                   {[
                     ['Camera Make', exifData.make],
                     ['Camera Model', exifData.model],
+                    ['Lens Model', exifData.lensModel],
                     ['Capture Date/Time', exifData.dateTime],
-                    ['ISO Configuration', exifData.isoSpeed ? `ISO ${exifData.isoSpeed}` : undefined],
+                    ['ISO Speed', exifData.isoSpeed ? `ISO ${exifData.isoSpeed}` : undefined],
                     ['Aperture Ratio', exifData.fNumber ? `f/${exifData.fNumber}` : undefined],
                     ['Shutter Speed', exifData.exposureTime],
                     ['Focal Length', exifData.focalLength ? `${exifData.focalLength}mm` : undefined],
+                    ['Flash', exifData.flash],
+                    ['White Balance', exifData.whiteBalance],
+                    ['Metering Mode', exifData.meteringMode],
                     ['Image Resolution', exifData.width ? `${exifData.width} × ${exifData.height} px` : undefined],
                   ].map(([label, val]) => (
-                    <div key={label} className="bg-white border border-slate-200/60 p-3 rounded-xl flex flex-col justify-center">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{label}</span>
-                      <span className="text-xs font-bold text-slate-800 mt-0.5">{val || 'Not Recorded'}</span>
+                    <div key={label} className="bg-white border border-slate-200/60 p-3 rounded-xl flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{label}</span>
+                        <span className="text-xs font-bold text-slate-800 mt-0.5 block">{val || 'Not Recorded'}</span>
+                      </div>
+                      {val && <CopyBtn value={val} />}
                     </div>
                   ))}
                 </div>
@@ -384,12 +422,15 @@ export default function ExifViewer({ tool }: ToolRendererProps) {
                 {/* GPS map coordinate link */}
                 {exifData.gpsString && exifData.latitude && exifData.longitude && (
                   <div className="bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl space-y-3">
-                    <div className="flex items-start gap-2.5">
-                      <MapPin className="h-5 w-5 text-indigo-600 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="text-xs font-bold text-indigo-950">Geotag Coordinates Detected</p>
-                        <p className="text-[10px] font-mono text-indigo-800 mt-0.5">{exifData.gpsString}</p>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="h-5 w-5 text-indigo-600 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-indigo-950">Geotag Coordinates Detected</p>
+                          <p className="text-[10px] font-mono text-indigo-800 mt-0.5">{exifData.gpsString}</p>
+                        </div>
                       </div>
+                      <CopyBtn value={exifData.gpsString} />
                     </div>
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${exifData.latitude},${exifData.longitude}`}

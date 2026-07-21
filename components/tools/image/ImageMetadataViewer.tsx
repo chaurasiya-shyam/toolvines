@@ -15,8 +15,17 @@ interface ImageMeta {
   type: string;
   width: number;
   height: number;
-  depth: number;
+  aspectRatio: string;
+  hasAlpha: boolean;
+  colorSpace: string;
   megapixels: number;
+  printSize300Dpi: string;
+  lastModified: string;
+}
+
+// Greatest Common Divisor helper for simplified aspect ratio
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b);
 }
 
 export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
@@ -41,14 +50,45 @@ export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
 
       const img = new Image();
       img.onload = () => {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        const divisor = gcd(w, h);
+        const aspectStr = `${w / divisor}:${h / divisor} (${(w / h).toFixed(2)})`;
+
+        // Canvas check for alpha transparency
+        let hasAlpha = false;
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.min(100, w);
+          canvas.height = Math.min(100, h);
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let i = 3; i < data.length; i += 4) {
+              if (data[i] < 255) {
+                hasAlpha = true;
+                break;
+              }
+            }
+          }
+        } catch {}
+
+        const printW = (w / 300).toFixed(2);
+        const printH = (h / 300).toFixed(2);
+
         const meta: ImageMeta = {
           name: file.name,
           size: file.size,
           type: file.type || 'image/unknown',
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-          depth: 8, // Standard color bit depth per channel
-          megapixels: parseFloat(((img.naturalWidth * img.naturalHeight) / 1000000).toFixed(2)),
+          width: w,
+          height: h,
+          aspectRatio: aspectStr,
+          hasAlpha,
+          colorSpace: hasAlpha ? '32-bit RGBA (sRGB)' : '24-bit RGB (sRGB)',
+          megapixels: parseFloat(((w * h) / 1000000).toFixed(2)),
+          printSize300Dpi: `${printW} × ${printH} in (${(Number(printW) * 2.54).toFixed(1)} × ${(Number(printH) * 2.54).toFixed(1)} cm)`,
+          lastModified: file.lastModified ? new Date(file.lastModified).toLocaleString() : 'N/A',
         };
         setImageMeta(meta);
         setLoading(false);
@@ -72,7 +112,18 @@ export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
 
   const copyMetadataText = () => {
     if (!imageMeta) return;
-    const text = `File: ${imageMeta.name}\nSize: ${formatBytes(imageMeta.size)}\nType: ${imageMeta.type}\nDimensions: ${imageMeta.width}x${imageMeta.height} px\nMegapixels: ${imageMeta.megapixels} MP`;
+    const text = [
+      `File Name: ${imageMeta.name}`,
+      `File Size: ${formatBytes(imageMeta.size)}`,
+      `MIME Type: ${imageMeta.type}`,
+      `Dimensions: ${imageMeta.width} x ${imageMeta.height} px`,
+      `Aspect Ratio: ${imageMeta.aspectRatio}`,
+      `Color Model: ${imageMeta.colorSpace}`,
+      `Alpha Channel: ${imageMeta.hasAlpha ? 'Yes' : 'No'}`,
+      `Resolution: ${imageMeta.megapixels} MP`,
+      `Print Size (300 DPI): ${imageMeta.printSize300Dpi}`,
+      `Last Modified: ${imageMeta.lastModified}`,
+    ].join('\n');
     navigator.clipboard.writeText(text);
     success('Metadata copied to clipboard.');
   };
@@ -94,7 +145,12 @@ export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
       ['MIME Type', imageMeta.type],
       ['Width', `${imageMeta.width} px`],
       ['Height', `${imageMeta.height} px`],
+      ['Aspect Ratio', imageMeta.aspectRatio],
+      ['Color Model', imageMeta.colorSpace],
+      ['Alpha Transparency', imageMeta.hasAlpha ? 'Yes' : 'No'],
       ['Megapixels', `${imageMeta.megapixels} MP`],
+      ['Print Size at 300 DPI', imageMeta.printSize300Dpi],
+      ['Last Modified', imageMeta.lastModified],
     ];
     const csvContent = rows.map((r) => r.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -196,8 +252,12 @@ export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
                   <div className="flex justify-between py-2.5"><span className="text-slate-400">File Size</span><span className="font-semibold">{formatBytes(imageMeta.size)}</span></div>
                   <div className="flex justify-between py-2.5"><span className="text-slate-400">MIME Type</span><span className="font-semibold">{imageMeta.type}</span></div>
                   <div className="flex justify-between py-2.5"><span className="text-slate-400">Dimensions</span><span className="font-semibold">{imageMeta.width} × {imageMeta.height} px</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Channel Depth</span><span className="font-semibold">{imageMeta.depth}-bit RGB</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Aspect Ratio</span><span className="font-semibold">{imageMeta.aspectRatio}</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Color Model</span><span className="font-semibold">{imageMeta.colorSpace}</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Alpha Channel</span><span className="font-semibold">{imageMeta.hasAlpha ? 'Present (Transparent)' : 'None (Opaque)'}</span></div>
                   <div className="flex justify-between py-2.5"><span className="text-slate-400">Resolution</span><span className="font-semibold">{imageMeta.megapixels} Megapixels</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Print @ 300 DPI</span><span className="font-semibold">{imageMeta.printSize300Dpi}</span></div>
+                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Last Modified</span><span className="font-semibold">{imageMeta.lastModified}</span></div>
                 </div>
               </div>
             )}
@@ -207,3 +267,4 @@ export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
     </div>
   );
 }
+

@@ -393,7 +393,7 @@ global.fetch = vi.fn().mockImplementation((input: RequestInfo | URL, init?: Requ
     }));
   }
 
-  if (url.includes('api.nasa.gov')) {
+  if (url.includes('api.nasa.gov') || url.includes('/api/space-apod')) {
     return Promise.resolve(createMockResponse(JSON.stringify({
       title: 'Mock Astronomy Picture of the Day',
       url: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=800&auto=format&fit=crop&q=80',

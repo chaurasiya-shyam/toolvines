@@ -204,10 +204,15 @@ export function buildBiodataElements(theme: ThemeConfig): CanvasElement[] {
       { label: 'Family Type / परिवार का प्रकार', bindKey: 'familyType' },
       { label: 'Native Place / मूल निवास स्थान', bindKey: 'nativePlace' }
     ], isRelationGrid: true },
+    { id: 'sec_aboutme', title: 'ABOUT ME / मेरे बारे में', y: 840, fields: [
+      { label: 'Personal Note / व्यक्तिगत परिचय', bindKey: 'aboutMe' }
+    ]},
     { id: 'sec_contact', title: 'CONTACT DETAILS / संपर्क सूत्र', y: 920, fields: [
       { label: 'Contact Number / मोबाइल', bindKey: 'phone' },
       { label: 'Email Address / ईमेल', bindKey: 'email' },
-      { label: 'Residential Address / पता', bindKey: 'address' }
+      { label: 'Residential Address / पता', bindKey: 'address' },
+      { label: 'WhatsApp / व्हाट्सएप', bindKey: 'whatsapp' },
+      { label: 'Instagram / सोशल मीडिया', bindKey: 'instagram' }
     ]}
   ];
 
@@ -355,20 +360,21 @@ export function getAdjustedBiodataElements(
     { id: 'sec_astro', fields: ['rashi', 'gothra', 'nakshatra', 'manglik', 'gan', 'nadi'] },
     { id: 'sec_education', fields: ['education', 'occupation', 'income'] },
     { id: 'sec_family', fields: ['relation1_name', 'relation2_name', 'relation3_name', 'familyType', 'nativePlace'], isRelationGrid: true },
-    { id: 'sec_contact', fields: ['phone', 'email', 'address'] }
+    { id: 'sec_aboutme', fields: ['aboutMe'] },
+    { id: 'sec_contact', fields: ['phone', 'email', 'address', 'whatsapp', 'instagram'] }
   ];
 
   const newYCoords: Record<string, number> = {};
-  const visibleSections: boolean[] = [true, false, false, false, false];
+  const visibleSections: boolean[] = [true, false, false, false, false, false];
 
-  for (let sIdx = 1; sIdx < 5; sIdx++) {
+  for (let sIdx = 1; sIdx < 6; sIdx++) {
     const sec = sections[sIdx];
     visibleSections[sIdx] = sec.fields.some(f => isFieldVisible(f));
   }
 
   let currentY = 175;
 
-  for (let sIdx = 0; sIdx < 5; sIdx++) {
+  for (let sIdx = 0; sIdx < 6; sIdx++) {
     const sec = sections[sIdx];
     if (!visibleSections[sIdx]) {
       const headerEl = adjusted.find(el => el.id === `sec-header-${sec.id}`);

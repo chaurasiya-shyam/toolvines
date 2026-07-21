@@ -144,7 +144,8 @@ export function buildResumeElements(theme: typeof RESUME_THEMES[number]): Canvas
       { title: 'PROFESSIONAL SUMMARY', y: 155, height: 80, bindKey: 'summary.text', text: 'Highly motivated and experienced Software Engineer with 8+ years of expertise in full-stack web applications design, development, and cloud solutions architectures. Proven track record of leading development teams to deliver secure, resilient, and performant digital products.' },
       { title: 'PROFESSIONAL EXPERIENCE', y: 255, height: 420, bindKey: 'experience.details', text: 'Lead Software Architect | Global Tech Solutions Inc. | 2021 - Present\n• Directed the architectural design of a core microservices infrastructure handling 20M+ requests daily, improving response times by 35%.\n• Mentored 8 junior developers and introduced automated testing frameworks, cutting build pipeline failures by 50%.\n\nSoftware Engineer | Innovate Corp | 2018 - 2021\n• Architected and shipped a client-side offline visual engine, boosting engagement metrics by 25% across key user segments.\n• Optimized database query paths and indexes, cutting server latency costs by 15%.' },
       { title: 'CORE PROJECTS', y: 695, height: 180, bindKey: 'projects.details', text: 'ToolVines Studio - Unified Drawing Workspace (2026)\nDesigned and deployed a state-of-the-art interactive editor mapping Konva elements and drag transforms, rendering layouts watermark-free.\n\nATS Intelligence Checker (2025)\nBuilt an AI-assisted keyword extraction and match scoring system analyzing cover letters and resume formats against target descriptions.' },
-      { title: 'EDUCATION & SKILLS', y: 895, height: 140, bindKey: 'education_skills.details', text: 'Education:\nMaster of Science in Computer Science | Stanford University (2016 - 2018)\nBachelor of Science in Engineering | UC Berkeley (2012 - 2016)\n\nSkills:\nLanguages: JavaScript, TypeScript, Go, Python, SQL, HTML/CSS\nFrameworks & Libraries: React, Node.js, Next.js, Konva, TailwindCSS, Express\nCloud & Operations: AWS (S3, EC2, Lambda), Docker, CI/CD Pipelines, Git' }
+      { title: 'EDUCATION & SKILLS', y: 895, height: 140, bindKey: 'education_skills.details', text: 'Education:\nMaster of Science in Computer Science | Stanford University (2016 - 2018)\nBachelor of Science in Engineering | UC Berkeley (2012 - 2016)\n\nSkills:\nLanguages: JavaScript, TypeScript, Go, Python, SQL, HTML/CSS\nFrameworks & Libraries: React, Node.js, Next.js, Konva, TailwindCSS, Express\nCloud & Operations: AWS (S3, EC2, Lambda), Docker, CI/CD Pipelines, Git' },
+      { title: 'CERTIFICATIONS & AWARDS', y: 1045, height: 100, bindKey: 'certifications', text: '• AWS Certified Solutions Architect (2023)\n• Google Cloud Professional Cloud Architect (2022)\n• Certified ScrumMaster (CSM) — Scrum Alliance (2021)' }
     ];
 
     sections.forEach((sec, idx) => {
@@ -446,7 +447,8 @@ export function buildResumeElements(theme: typeof RESUME_THEMES[number]): Canvas
     const mainSections = [
       { title: 'PROFESSIONAL SUMMARY', y: 155, height: 95, bindKey: 'summary.text', text: 'Highly motivated and experienced Software Engineer with 8+ years of expertise in full-stack web applications design, development, and cloud solutions architectures. Proven track record of leading development teams to deliver secure, resilient, and performant digital products.' },
       { title: 'WORK EXPERIENCE', y: 270, height: 420, bindKey: 'experience.details', text: 'Lead Software Architect | Global Tech Solutions Inc. | 2021 - Present\n• Directed the architectural design of a core microservices infrastructure handling 20M+ requests daily, improving response times by 35%.\n• Mentored 8 junior developers and introduced automated testing frameworks, cutting build pipeline failures by 50%.\n\nSoftware Engineer | Innovate Corp | 2018 - 2021\n• Architected and shipped a client-side offline visual engine, boosting engagement metrics by 25% across key user segments.\n• Optimized database query paths and indexes, cutting server latency costs by 15%.' },
-      { title: 'FEATURED PROJECTS', y: 710, height: 320, bindKey: 'projects.details', text: 'ToolVines Studio - Reusable Editor Engine (2026)\nDesigned and deployed a state-of-the-art interactive editor mapping Konva elements, enabling zoom, pan, distribution, and layering overlays.\n\nATS Intelligence Checker (2025)\nBuilt an AI-assisted keyword extraction and match scoring system analyzing cover letters and resume formats against target descriptions.' }
+      { title: 'FEATURED PROJECTS', y: 710, height: 200, bindKey: 'projects.details', text: 'ToolVines Studio - Reusable Editor Engine (2026)\nDesigned and deployed a state-of-the-art interactive editor mapping Konva elements, enabling zoom, pan, distribution, and layering overlays.\n\nATS Intelligence Checker (2025)\nBuilt an AI-assisted keyword extraction and match scoring system analyzing cover letters and resume formats against target descriptions.' },
+      { title: 'CERTIFICATIONS & AWARDS', y: 935, height: 100, bindKey: 'certifications', text: '• AWS Certified Solutions Architect (2023)\n• Google Cloud Professional Cloud Architect (2022)' }
     ];
 
     mainSections.forEach((sec, idx) => {
@@ -590,7 +592,8 @@ export function getAdjustedResumeElements(
     const mainSecs = [
       { idx: 0, bindKey: 'resume.summary.text', titleId: 'main-sec-title-0', lineId: 'main-sec-line-0', valId: 'main-sec-val-summary.text' },
       { idx: 1, bindKey: 'resume.experience.details', titleId: 'main-sec-title-1', lineId: 'main-sec-line-1', valId: 'main-sec-val-experience.details' },
-      { idx: 2, bindKey: 'resume.projects.details', titleId: 'main-sec-title-2', lineId: 'main-sec-line-2', valId: 'main-sec-val-projects.details' }
+      { idx: 2, bindKey: 'resume.projects.details', titleId: 'main-sec-title-2', lineId: 'main-sec-line-2', valId: 'main-sec-val-projects.details' },
+      { idx: 3, bindKey: 'resume.certifications', titleId: 'main-sec-title-3', lineId: 'main-sec-line-3', valId: 'main-sec-val-certifications' }
     ];
 
     let currentMainY = 155;
@@ -633,7 +636,8 @@ export function getAdjustedResumeElements(
       { idx: 0, bindKey: 'resume.summary.text', titleId: 'sec-title-0', lineId: 'sec-line-0', valId: 'sec-val-summary.text' },
       { idx: 1, bindKey: 'resume.experience.details', titleId: 'sec-title-1', lineId: 'sec-line-1', valId: 'sec-val-experience.details' },
       { idx: 2, bindKey: 'resume.projects.details', titleId: 'sec-title-2', lineId: 'sec-line-2', valId: 'sec-val-projects.details' },
-      { idx: 3, bindKey: 'resume.education_skills.details', titleId: 'sec-title-3', lineId: 'sec-line-3', valId: 'sec-val-education_skills.details' }
+      { idx: 3, bindKey: 'resume.education_skills.details', titleId: 'sec-title-3', lineId: 'sec-line-3', valId: 'sec-val-education_skills.details' },
+      { idx: 4, bindKey: 'resume.certifications', titleId: 'sec-title-4', lineId: 'sec-line-4', valId: 'sec-val-certifications' }
     ];
 
     let currentY = 155;

@@ -113,14 +113,13 @@ const FALLBACK_SPACE_PHOTOS = [
 
 export default function BirthdayUniverseExplorer() {
   const [toolState, updateToolState] = useToolState('birthday-universe', {
-    date: '1995-06-15',
+    date: '2026-07-21', // Base dynamic/fallback date
     time: '12:00',
     name: 'Explorer',
     msg: 'Wishing you a cosmic journey through the stars!',
   });
 
   const birthDate = toolState.date;
-  const setBirthDate = (date: string) => updateToolState({ date });
 
   const birthTime = toolState.time;
   const setBirthTime = (time: string) => updateToolState({ time });
@@ -140,21 +139,55 @@ export default function BirthdayUniverseExplorer() {
   const [apodError, setApodError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'orbit' | 'apod'>('orbit');
 
-  // Compute standard dates
+  const setBirthDate = (date: string) => {
+    updateToolState({ date });
+    if (!date) {
+      setApodData(null);
+      setApodError(null);
+    }
+  };
+
+  // Initialize date to actual client today's date dynamically on mount if not in URL parameters
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const today = new Date().toISOString().split('T')[0];
+      if (!window.location.search.includes('date=')) {
+        updateToolState({ date: today });
+      }
+    }
+  }, []);
+
+  // Compute standard dates safely (handles empty or invalid dates)
   const birthDateTime = useMemo(() => {
+    if (!birthDate) return null;
     try {
-      return new Date(`${birthDate}T${birthTime || '12:00'}`);
+      const d = new Date(`${birthDate}T${birthTime || '12:00'}`);
+      if (!isNaN(d.getTime())) return d;
+      const fallback = new Date(birthDate);
+      if (!isNaN(fallback.getTime())) return fallback;
+      return null;
     } catch {
-      return new Date(birthDate);
+      return null;
     }
   }, [birthDate, birthTime]);
 
   const now = new Date();
   
-  // Computations
+  // Computations safely handling empty/invalid dates
   const stats = useMemo(() => {
+    if (!birthDateTime) {
+      return {
+        daysLived: 0,
+        heartbeats: 0,
+        moonPhase: 0,
+        moonName: 'New Moon',
+        planetaryAges: PLANETS.map(p => ({ name: p.name, age: 0, color: p.color })),
+        birthDaysSinceEpoch: 0
+      };
+    }
+
     const timeDiff = now.getTime() - birthDateTime.getTime();
-    if (timeDiff <= 0) {
+    if (isNaN(timeDiff) || timeDiff <= 0) {
       return {
         daysLived: 0,
         heartbeats: 0,
@@ -235,8 +268,7 @@ export default function BirthdayUniverseExplorer() {
           targetDateStr = `1996-${month}-${day}`;
         }
         
-        const apiKey = process.env.NEXT_PUBLIC_NASA_API_KEY || 'DEMO_KEY';
-        const url = `https://api.nasa.gov/planetary/apod?api_key=${apiKey}&date=${targetDateStr}`;
+        const url = `/api/space-apod?date=${targetDateStr}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP error ${res.status}`);
         const data = await res.json();

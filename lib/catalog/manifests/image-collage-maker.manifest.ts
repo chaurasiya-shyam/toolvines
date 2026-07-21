@@ -27,6 +27,24 @@ export const imageCollageMakerManifest: ToolManifest = {
       description: 'Square collage for 9 images.',
       suggestion: { notes: 'grid:3x3 spacing:8 format:jpg' },
     },
+    {
+      id: 'grid-3x2',
+      label: '3x2 Landscape',
+      description: 'Landscape collage with 6 images for social posts.',
+      suggestion: { notes: 'grid:3x2 spacing:10 format:jpg' },
+    },
+    {
+      id: 'grid-4x4',
+      label: '4x4 Photo Wall',
+      description: 'Large 16-image photo wall grid.',
+      suggestion: { notes: 'grid:4x4 spacing:6 format:jpg' },
+    },
+    {
+      id: 'tiled-no-gap',
+      label: 'No-Gap Tile',
+      description: '3x3 collage with zero gap for a seamless tile effect.',
+      suggestion: { notes: 'grid:3x3 spacing:0 format:png background:black' },
+    },
   ],
   schema: {
     applicationCategory: 'MultimediaApplication',

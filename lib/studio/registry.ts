@@ -82,48 +82,60 @@ const BIODATA_FORM_SCHEMA = [
     fields: [
       { id: 'phone', label: 'Phone / मोबाइल नंबर', type: 'text', bindKey: 'personal.phone', placeholder: 'e.g. +91 98765 43210' },
       { id: 'email', label: 'Email Address / ईमेल आईडी', type: 'text', bindKey: 'personal.email', placeholder: 'e.g. email@example.com' },
-      { id: 'address', label: 'Residential Address / रहने का पता', type: 'textarea', bindKey: 'personal.address', placeholder: 'e.g. Street Address, Area, City, State' }
+      { id: 'address', label: 'Residential Address / रहने का पता', type: 'textarea', bindKey: 'personal.address', placeholder: 'e.g. Street Address, Area, City, State' },
+      { id: 'whatsapp', label: 'WhatsApp Number / व्हाट्सएप', type: 'text', bindKey: 'personal.whatsapp', placeholder: 'e.g. +91 98765 43210' },
+      { id: 'instagram', label: 'Instagram / सोशल मीडिया', type: 'text', bindKey: 'personal.instagram', placeholder: 'e.g. @username' }
+    ]
+  },
+  {
+    id: 'aboutme',
+    title: 'About Me / मेरे बारे में',
+    fields: [
+      { id: 'aboutMe', label: 'Personal Note / व्यक्तिगत परिचय', type: 'textarea', bindKey: 'personal.aboutMe', placeholder: 'e.g. I am a warm, family-oriented person who values traditions while embracing modern outlook...' }
     ]
   }
 ] as any[];
 
 const BIODATA_DEFAULT_DATA = {
-  'personal.name': '',
-  'personal.dob': '',
-  'personal.tob': '',
-  'personal.pob': '',
-  'personal.height': '',
-  'personal.complexion': '',
-  'personal.rashi': '',
-  'personal.gothra': '',
-  'personal.nakshatra': '',
+  'personal.name': 'Priya Sharma',
+  'personal.dob': '12 March 1998',
+  'personal.tob': '08:45 AM',
+  'personal.pob': 'Jaipur, Rajasthan',
+  'personal.height': "5'5\" (165 cm)",
+  'personal.complexion': 'Fair',
+  'personal.rashi': 'Mithun (Gemini)',
+  'personal.gothra': 'Kashyap',
+  'personal.nakshatra': 'Ardra',
   'personal.manglik': 'No / नहीं',
-  'personal.gan': '',
-  'personal.nadi': '',
+  'personal.gan': 'Dev Gan',
+  'personal.nadi': 'Madhya Nadi',
   'religious.header': '|| श्री गणेशाय नमः ||',
-  'personal.education': '',
-  'personal.occupation': '',
-  'personal.income': '',
+  'personal.education': 'B.Tech in Computer Science, NIT Jaipur',
+  'personal.occupation': 'Software Engineer, Infosys',
+  'personal.income': '₹8 LPA',
   'personal.relation1_role': 'Father / पिता',
-  'personal.relation1_name': '',
-  'personal.relation1_occ': '',
+  'personal.relation1_name': 'Rajesh Sharma',
+  'personal.relation1_occ': 'Govt. Officer (Retired)',
   'personal.relation2_role': 'Mother / माता',
-  'personal.relation2_name': '',
-  'personal.relation2_occ': '',
+  'personal.relation2_name': 'Sunita Sharma',
+  'personal.relation2_occ': 'Homemaker',
   'personal.relation3_role': 'Brother / भाई',
-  'personal.relation3_name': '',
-  'personal.relation3_occ': '',
+  'personal.relation3_name': 'Amit Sharma',
+  'personal.relation3_occ': 'MBA, Private Sector',
   'personal.relation4_role': 'Sister / बहन',
   'personal.relation4_name': '',
   'personal.relation4_occ': '',
-  'personal.relation5_role': 'Uncle / चाचा/मामा',
+  'personal.relation5_role': '',
   'personal.relation5_name': '',
   'personal.relation5_occ': '',
-  'personal.familyType': '',
-  'personal.nativePlace': '',
-  'personal.phone': '',
-  'personal.email': '',
-  'personal.address': '',
+  'personal.familyType': 'Joint Family / संयुक्त परिवार',
+  'personal.nativePlace': 'Jaipur, Rajasthan',
+  'personal.phone': '+91 98765 43210',
+  'personal.email': 'priya.sharma@email.com',
+  'personal.address': '12, Shanti Nagar, Malviya Nagar, Jaipur - 302017',
+  'personal.whatsapp': '+91 98765 43210',
+  'personal.instagram': '@priya_sharma',
+  'personal.aboutMe': 'I am a warm, family-oriented person who values traditions while embracing a modern outlook. I enjoy reading, cooking, and traveling. I am looking for a life partner who is caring, respectful, and values family bonds.',
   'photoUrl': '',
   'photoUrl2': '',
   'photoUrl3': ''
@@ -161,6 +173,13 @@ const RESUME_FORM_SCHEMA = [
     ]
   },
   {
+    id: 'certifications',
+    title: 'Certifications & Awards',
+    fields: [
+      { id: 'certs', label: 'Certifications & Awards', type: 'textarea', bindKey: 'resume.certifications', placeholder: 'e.g. AWS Certified Solutions Architect (2023)\nGoogle Cloud Professional (2022)\nEmployee of the Year — Innovate Corp (2021)' }
+    ]
+  },
+  {
     id: 'sidebar',
     title: 'Sidebar Sections (Two Column layout)',
     fields: [
@@ -173,16 +192,17 @@ const RESUME_FORM_SCHEMA = [
 ] as any[];
 
 const RESUME_DEFAULT_DATA = {
-  'personal.name': '',
-  'personal.title': '',
-  'personal.contactLine': '',
-  'resume.summary.text': '',
-  'resume.experience.details': '',
-  'resume.projects.details': '',
-  'resume.sidebar_contact': '',
-  'resume.sidebar_skills': '',
-  'resume.sidebar_education': '',
-  'resume.sidebar_languages': ''
+  'personal.name': 'Alex Johnson',
+  'personal.title': 'Senior Full-Stack Engineer',
+  'personal.contactLine': 'alex.johnson@email.com  |  +1 (555) 123-4567  |  San Francisco, CA  |  linkedin.com/in/alexjohnson',
+  'resume.summary.text': 'Highly motivated Senior Full-Stack Engineer with 7+ years of experience building scalable web applications, cloud-native services, and developer tools. Proven track record of delivering performant, secure products and leading cross-functional engineering teams.',
+  'resume.experience.details': 'Senior Software Engineer | TechCorp Inc. | 2021 - Present\n• Architected a microservices platform handling 15M+ API calls/day, reducing latency by 40%.\n• Led a team of 6 engineers in delivering a real-time analytics dashboard adopted by 200+ enterprise clients.\n\nSoftware Engineer | StartupXYZ | 2018 - 2021\n• Built a responsive React + Node.js SaaS application from the ground up, onboarding 10,000+ users in year one.\n• Reduced CI/CD pipeline failures by 60% by implementing automated testing frameworks.',
+  'resume.projects.details': 'Open Source CLI Tool — GitHub (2023)\nBuilt a developer productivity CLI with 2,000+ GitHub stars for automating boilerplate generation.\n\nReal-Time Collaboration Editor (2022)\nDesigned a WebSocket-based collaborative editor with conflict resolution using operational transforms.',
+  'resume.sidebar_contact': '✉ alex.johnson@email.com\n☎ +1 (555) 123-4567\n📍 San Francisco, CA\n🔗 linkedin.com/in/alexjohnson\n🖥 github.com/alexjohnson',
+  'resume.sidebar_skills': '• JavaScript / TypeScript\n• React / Next.js\n• Node.js / Express\n• Python\n• AWS (EC2, S3, Lambda)\n• Docker & Kubernetes\n• PostgreSQL / MongoDB\n• CI/CD Pipelines\n• Git & GitHub',
+  'resume.sidebar_education': 'Stanford University\nMS in Computer Science\n(2016 - 2018)\n\nUC Berkeley\nBS in Software Engineering\n(2012 - 2016)',
+  'resume.sidebar_languages': '• English (Native)\n• Spanish (Conversational)',
+  'resume.certifications': ''
 };
 
 export const studioRegistry: Record<string, ToolStudioConfig> = {

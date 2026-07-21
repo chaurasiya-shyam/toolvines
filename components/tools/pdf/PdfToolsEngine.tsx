@@ -1898,6 +1898,9 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
           producer: doc.getProducer() || 'None',
           creationDate: doc.getCreationDate()?.toLocaleString() || 'None',
           modificationDate: doc.getModificationDate()?.toLocaleString() || 'None',
+          pageCount: doc.getPageCount(),
+          fileSize: formatBytes(arrayBuffer.byteLength),
+          isEncrypted: isEncryptedSync(new Uint8Array(arrayBuffer)),
         });
         setStatus(successStatus('Metadata successfully extracted.'));
         setRunning(false);
@@ -2896,22 +2899,45 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
                   />
                 </div>
               ) : activeTab === 'pdf-metadata-viewer' && (pdfMetadata || pdfFile) ? (
-                <div className="space-y-2 text-xs font-mono bg-white p-4 border border-slate-200 rounded-xl leading-relaxed">
+                <div className="space-y-2 bg-white border border-slate-200 rounded-xl overflow-hidden">
                   {pdfMetadata ? (
                     <>
-                      <p className="border-b pb-1 font-bold text-slate-700">Document Meta Specs</p>
-                      <p><span className="text-slate-400">File:</span> {pdfFile?.name}</p>
-                      <p><span className="text-slate-400">Total Pages:</span> {pdfPagesCount}</p>
-                      <p><span className="text-slate-400">Title:</span> {pdfMetadata.title}</p>
-                      <p><span className="text-slate-400">Author:</span> {pdfMetadata.author}</p>
-                      <p><span className="text-slate-400">Subject:</span> {pdfMetadata.subject}</p>
-                      <p><span className="text-slate-400">Creator:</span> {pdfMetadata.creator}</p>
-                      <p><span className="text-slate-400">Producer:</span> {pdfMetadata.producer}</p>
-                      <p><span className="text-slate-400">Created:</span> {pdfMetadata.creationDate}</p>
-                      <p><span className="text-slate-400">Modified:</span> {pdfMetadata.modificationDate}</p>
+                      <div className="border-b border-slate-100 px-4 py-2.5 flex items-center justify-between">
+                        <p className="text-xs font-black text-slate-700 tracking-wide">Document Metadata</p>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          pdfMetadata.isEncrypted ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+                        }`}>
+                          {pdfMetadata.isEncrypted ? '🔒 Encrypted' : '🔓 Not Encrypted'}
+                        </span>
+                      </div>
+                      {([
+                        { label: 'File Name', value: pdfFile?.name ?? 'Unknown' },
+                        { label: 'File Size', value: pdfMetadata.fileSize },
+                        { label: 'Total Pages', value: String(pdfMetadata.pageCount) },
+                        { label: 'Title', value: pdfMetadata.title },
+                        { label: 'Author', value: pdfMetadata.author },
+                        { label: 'Subject', value: pdfMetadata.subject },
+                        { label: 'Creator', value: pdfMetadata.creator },
+                        { label: 'Producer', value: pdfMetadata.producer },
+                        { label: 'Created', value: pdfMetadata.creationDate },
+                        { label: 'Modified', value: pdfMetadata.modificationDate },
+                      ] as { label: string; value: string }[]).map(({ label, value }) => (
+                        <div key={label} className="flex items-center justify-between gap-2 px-4 py-2 odd:bg-slate-50/60 group">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest w-28 shrink-0">{label}</span>
+                          <span className="text-xs font-mono text-slate-700 flex-1 truncate" title={value}>{value}</span>
+                          <button
+                            type="button"
+                            aria-label={`Copy ${label}`}
+                            onClick={() => navigator.clipboard.writeText(value)}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded"
+                          >
+                            <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                          </button>
+                        </div>
+                      ))}
                     </>
                   ) : (
-                    <p className="text-slate-400">Click &quot;Inspect PDF Metadata&quot; to begin parsing headers.</p>
+                    <p className="text-slate-400 text-xs px-4 py-3">Click &quot;Inspect PDF Metadata&quot; to begin parsing headers.</p>
                   )}
                 </div>
               ) : activeTab === 'pdf-ocr-tool' && (ocrText || pdfFile) ? (

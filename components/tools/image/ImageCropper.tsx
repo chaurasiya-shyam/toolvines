@@ -45,6 +45,10 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
   const [rotation, setRotation] = useState<number>(0);
   const [flipH, setFlipH] = useState<boolean>(false);
   const [flipV, setFlipV] = useState<boolean>(false);
+  const [outputFormat, setOutputFormat] = useState<string>('original');
+  const [outputQuality, setOutputQuality] = useState<number>(0.92);
+  const [overrideW, setOverrideW] = useState<number>(0);
+  const [overrideH, setOverrideH] = useState<number>(0);
 
   // UX states
   const [compareMode, setCompareMode] = useState<boolean>(false);
@@ -259,8 +263,13 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
         const hPx = (cropBox.h / 100) * naturalHeight;
 
         // Establish output boundaries based on crop box dimensions and zoom
-        const outW = Math.round(wPx * zoom);
-        const outH = Math.round(hPx * zoom);
+        let outW = Math.round(wPx * zoom);
+        let outH = Math.round(hPx * zoom);
+
+        if (overrideW > 0 && overrideH > 0) {
+          outW = overrideW;
+          outH = overrideH;
+        }
 
         if (outW <= 0 || outH <= 0) {
           resolve(null);
@@ -299,9 +308,10 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
 
         ctx.restore();
 
+        const mime = outputFormat === 'original' ? (imageFile?.type || 'image/png') : outputFormat;
         canvas.toBlob((blob) => {
           resolve(blob);
-        }, imageFile?.type || 'image/png');
+        }, mime, outputQuality);
       };
 
       // Use mounted DOM image if available and complete, to avoid re-decoding base64
@@ -315,7 +325,7 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
         img.src = imageSrc;
       }
     });
-  }, [imageSrc, cropBox, naturalWidth, naturalHeight, zoom, rotation, flipH, flipV, imageFile]);
+  }, [imageSrc, cropBox, naturalWidth, naturalHeight, zoom, rotation, flipH, flipV, imageFile, outputFormat, outputQuality, overrideW, overrideH]);
 
   // Update live preview when transformations or selections adjust
   useEffect(() => {
@@ -616,16 +626,47 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
               {/* Transformations */}
               <div className="border-t border-slate-100 pt-3 space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
-                  Transformations
+                  Transformations & Dimensions
                 </label>
+
+                {/* Manual Dimension Override */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="override-w-input" className="text-[11px] font-bold text-slate-600 block">
+                      Custom Width (px)
+                    </label>
+                    <input
+                      id="override-w-input"
+                      type="number"
+                      placeholder="Auto"
+                      value={overrideW || ''}
+                      onChange={(e) => setOverrideW(Math.max(0, Number(e.target.value)))}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-mono font-bold text-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="override-h-input" className="text-[11px] font-bold text-slate-600 block">
+                      Custom Height (px)
+                    </label>
+                    <input
+                      id="override-h-input"
+                      type="number"
+                      placeholder="Auto"
+                      value={overrideH || ''}
+                      onChange={(e) => setOverrideH(Math.max(0, Number(e.target.value)))}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-mono font-bold text-slate-800"
+                    />
+                  </div>
+                </div>
 
                 {/* Rotation angle */}
                 <div>
                   <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>Rotate Angle</span>
+                    <label htmlFor="rotation-slider">Rotate Angle</label>
                     <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{rotation}°</span>
                   </div>
                   <input
+                    id="rotation-slider"
                     type="range"
                     min="-180"
                     max="180"
@@ -638,10 +679,11 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
                 {/* Zoom factor */}
                 <div>
                   <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>Output Zoom</span>
+                    <label htmlFor="zoom-slider">Output Zoom</label>
                     <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{zoom.toFixed(1)}x</span>
                   </div>
                   <input
+                    id="zoom-slider"
                     type="range"
                     min="1.0"
                     max="4.0"
@@ -679,6 +721,49 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
                 </div>
               </div>
 
+              {/* Output Format & Quality */}
+              <div className="border-t border-slate-100 pt-3 space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                  Export Preferences
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="output-format-select" className="text-[11px] font-bold text-slate-600 block">
+                      Format
+                    </label>
+                    <select
+                      id="output-format-select"
+                      value={outputFormat}
+                      onChange={(e) => setOutputFormat(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5"
+                    >
+                      <option value="original">Same as Input</option>
+                      <option value="image/png">PNG</option>
+                      <option value="image/jpeg">JPEG</option>
+                      <option value="image/webp">WEBP</option>
+                    </select>
+                  </div>
+                  {(outputFormat === 'image/jpeg' || outputFormat === 'image/webp') && (
+                    <div>
+                      <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                        <label htmlFor="quality-slider">Quality</label>
+                        <span className="font-mono">{Math.round(outputQuality * 100)}%</span>
+                      </div>
+                      <input
+                        id="quality-slider"
+                        type="range"
+                        min="0.4"
+                        max="1.0"
+                        step="0.05"
+                        value={outputQuality}
+                        onChange={(e) => setOutputQuality(Number(e.target.value))}
+                        className="w-full accent-indigo-600 cursor-pointer mt-1"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* Reset Control */}
               <button
                 type="button"
@@ -688,6 +773,7 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
                 <RotateCcw className="h-4 w-4" /> Reset Changes
               </button>
             </div>
+
 
             {/* Action Buttons */}
             <StickyActionBar>

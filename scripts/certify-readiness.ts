@@ -10,8 +10,21 @@ import { buildSoftwareApplicationSchema } from '../lib/seo/schema';
 import { getToolManifest } from '../lib/catalog/manifests/registry';
 import { registeredToolManifestIds } from '../lib/catalog/manifests/registry';
 
-// Define the output path for the launch readiness report
-const REPORT_PATH = 'C:\\Users\\ShyamChourasia\\.gemini\\antigravity-ide\\brain\\9523f10f-ee96-4c51-92d9-7568d175de4d\\launch_readiness_report.md';
+// Define the output path for the launch readiness report dynamically
+const getReportPath = (): string => {
+  const possiblePaths = [
+    'C:\\Users\\chaur\\.gemini\\antigravity-ide\\brain\\d7a70cec-3d2f-4ad6-8746-db6036dabfd6',
+    path.resolve(process.cwd(), '.gemini'),
+    process.cwd()
+  ];
+  for (const dir of possiblePaths) {
+    if (existsSync(dir)) {
+      return path.join(dir, 'launch_readiness_report.md');
+    }
+  }
+  return path.join(process.cwd(), 'launch_readiness_report.md');
+};
+const REPORT_PATH = getReportPath();
 
 const VALID_FAMILIES = new Set(['image', 'pdf', 'document', 'ai', 'calculator', 'utility', 'developer']);
 
@@ -174,9 +187,7 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     else if (toolId === 'regex-tester') fileName = 'RegexTester.tsx';
     else fileName = 'TextUtilitiesEngine.tsx';
   } else if (family === 'ai') {
-    if (toolId === 'ai-text-summarizer') fileName = 'TextSummarizer.tsx';
-    else if (toolId === 'ai-paragraph-rewriter') fileName = 'ParagraphRewriter.tsx';
-    else fileName = 'AiProductivityEngine.tsx';
+    fileName = 'AiProductivityEngine.tsx';
   } else if (family === 'utility') {
     if (toolId === 'temperature-converter') fileName = 'TemperatureConverter.tsx';
     else if (toolId === 'world-clock') fileName = 'WorldClock.tsx';
@@ -596,6 +607,24 @@ function certifyReadiness() {
   console.log(`- Ready: ${launchReadyCount} / ${totalTools}`);
   console.log(`- Warning: ${launchAfterFixesCount} / ${totalTools}`);
   console.log(`- Blocked: ${doNotLaunchCount} / ${totalTools}`);
+
+  if (launchAfterFixesCount > 0) {
+    console.warn(`\n⚠ Tools with Warnings (${launchAfterFixesCount}):`);
+    for (const scorecard of scorecards) {
+      if (scorecard.status === '⚠ Launch After Fixes') {
+        console.warn(`  - [${scorecard.toolId}] ${scorecard.name} (Avg: ${scorecard.average}%): ${scorecard.details.join('; ')}`);
+      }
+    }
+  }
+
+  if (doNotLaunchCount > 0) {
+    console.error(`\n❌ Blocked Tools (${doNotLaunchCount}):`);
+    for (const scorecard of scorecards) {
+      if (scorecard.status === '❌ Do Not Launch') {
+        console.error(`  - [${scorecard.toolId}] ${scorecard.name}: ${scorecard.details.join('; ')}`);
+      }
+    }
+  }
   
   if (doNotLaunchCount > 0) {
     console.error(`\nBlocker check failed: ${doNotLaunchCount} tools are blocked from release.`);

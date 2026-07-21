@@ -9,9 +9,9 @@ export const universalImageConverterManifest: ToolManifest = {
       'Describe input and target formats, quality, and batch constraints to prefill Universal Image Converter settings.',
     placeholder: 'Example: convert mixed jpg png webp files to avif quality 80',
     hints: [
-      'convert jpg to png batch',
-      'convert png to webp quality 85',
-      'convert mixed files to avif quality 78',
+      'convert jpg to png batch lossless',
+      'convert png to webp quality 85 for faster web loading',
+      'convert mixed files to avif quality 78 for smallest file size',
     ],
     ctaLabel: 'Apply Setup',
   },
@@ -19,7 +19,7 @@ export const universalImageConverterManifest: ToolManifest = {
     {
       id: 'all-to-png',
       label: 'All to PNG',
-      description: 'Convert mixed uploaded formats to PNG outputs.',
+      description: 'Convert mixed uploaded formats to lossless PNG outputs.',
       suggestion: { format: 'png' },
     },
     {
@@ -33,6 +33,12 @@ export const universalImageConverterManifest: ToolManifest = {
       label: 'All to WEBP (Balanced)',
       description: 'Convert to WEBP with balanced quality and size.',
       suggestion: { format: 'webp', quality: 84 },
+    },
+    {
+      id: 'all-to-avif-compact',
+      label: 'All to AVIF (Compact)',
+      description: 'Convert to next-gen AVIF format for maximum compression.',
+      suggestion: { universalFormat: 'avif', quality: 78 },
     },
   ],
   schema: {
