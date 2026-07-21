@@ -5,8 +5,10 @@ import { Copy, Trash2, Palette, Sliders, Check } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { useToast } from '@/lib/hooks/useToast';
+import { exportOutputFile } from '@/lib/tool-utils';
 import { trackUpload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+
 
 interface ExtractedColor {
   hex: string;
@@ -74,6 +76,22 @@ function rgbToHex(r: number, g: number, b: number): string {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
+// Convert HEX to full ExtractedColor object
+function hexToColorObj(hex: string, pct: number = 0): ExtractedColor {
+  const clean = hex.replace('#', '');
+  const num = parseInt(clean, 16);
+  const r = isNaN(num) ? 0 : (num >> 16) & 255;
+  const g = isNaN(num) ? 0 : (num >> 8) & 255;
+  const b = isNaN(num) ? 0 : num & 255;
+  return {
+    hex,
+    rgb: `rgb(${r}, ${g}, ${b})`,
+    hsl: rgbToHsl(r, g, b),
+    cmyk: rgbToCmyk(r, g, b),
+    pct,
+  };
+}
+
 export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
@@ -108,6 +126,50 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
     setSelectedColor(null);
     info('Workspace cleared.');
   };
+
+  // Export Palette as PNG Swatch Image
+  const handleExportPngSwatch = () => {
+    if (extractedColors.length === 0) return;
+    const swatchW = 120;
+    const swatchH = 160;
+    const canvas = document.createElement('canvas');
+    canvas.width = swatchW * extractedColors.length;
+    canvas.height = swatchH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    extractedColors.forEach((color, i) => {
+      // Swatch color block
+      ctx.fillStyle = color.hex;
+      ctx.fillRect(i * swatchW, 0, swatchW, 120);
+
+      // Label background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(i * swatchW, 120, swatchW, 40);
+
+      // Text hex label
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(color.hex, i * swatchW + swatchW / 2, 144);
+    });
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const baseName = imageFile ? imageFile.name.split('.')[0] : 'palette';
+      exportOutputFile({
+        blob,
+        filename: `${baseName}_palette_swatch.png`,
+        mimeType: 'image/png',
+      });
+      success('Palette PNG swatch downloaded.');
+    }, 'image/png');
+  };
+
+  const cssVariablesText = useMemo(() => {
+    if (extractedColors.length === 0) return '';
+    return `:root {\n` + extractedColors.map((c, i) => `  --color-${i + 1}: ${c.hex};`).join('\n') + `\n}`;
+  }, [extractedColors]);
 
   // Extract palette
   const extractPalette = useCallback(() => {
@@ -386,13 +448,31 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
                 </div>
                 <input
                   type="range"
-                  min="4"
-                  max="10"
+                  min="2"
+                  max="12"
                   value={paletteCount}
                   onChange={(e) => setPaletteCount(Number(e.target.value))}
                   className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
                 />
               </div>
+
+              {extractedColors.length > 0 && (
+                <div className="border-t border-slate-100 pt-3 space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                    Export Options
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportPngSwatch}
+                      className="rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                    >
+                      Export PNG Swatch
+                    </button>
+                    <CopyBtn value={cssVariablesText} />
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -445,7 +525,9 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
                         className="h-16 w-16 rounded-full shadow border border-slate-200/50"
                       />
                       <span className="text-sm font-black text-slate-800 mt-2">{selectedColor.hex}</span>
-                      <span className="text-[10px] font-bold text-slate-400 mt-0.5">{selectedColor.pct}% of Image</span>
+                      {selectedColor.pct > 0 && (
+                        <span className="text-[10px] font-bold text-slate-400 mt-0.5">{selectedColor.pct}% of Image</span>
+                      )}
                     </div>
 
                     <div className="md:col-span-8 space-y-2">
@@ -481,15 +563,7 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
                             {scheme.colors.map((c: string, i: number) => (
                               <div
                                 key={i}
-                                onClick={() =>
-                                  setSelectedColor({
-                                    hex: c,
-                                    rgb: '',
-                                    hsl: '',
-                                    cmyk: '',
-                                    pct: 0,
-                                  })
-                                }
+                                onClick={() => setSelectedColor(hexToColorObj(c))}
                                 style={{ backgroundColor: c }}
                                 className="h-10 flex-1 rounded-lg border border-slate-200/40 cursor-pointer transition hover:scale-105"
                                 title={c}
@@ -509,3 +583,4 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
     </div>
   );
 }
+

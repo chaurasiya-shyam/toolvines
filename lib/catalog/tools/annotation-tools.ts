@@ -62,6 +62,30 @@ export const annotationTools: Tool[] = [
         question: 'Does the tool support shape resizing, rotating, and locked layers?',
         answer: 'Yes. All active shapes feature standard resize and rotate anchors on the canvas. You can toggle layer visibility and lock attributes to prevent accidental modifications.',
       },
+      {
+        question: 'Which shapes are supported for annotation drawing?',
+        answer: 'You can use rectangles, circles, triangles, lines, points, custom freehand loops, and arrow shapes to annotate your images or documents.',
+      },
+      {
+        question: 'Is there support for aspect-ratio locking when resizing?',
+        answer: 'Yes. Holding down the Shift key while dragging any of the transformer anchors locks the aspect ratio of the bounding boxes.',
+      },
+      {
+        question: 'How can I precisely position selected annotations?',
+        answer: 'You can select any annotation and use the Arrow keys on your keyboard to nudge it by 1 pixel, or hold Shift + Arrow keys to nudge it by 10 pixels for precise placement.',
+      },
+      {
+        question: 'Can I add custom metadata fields to shapes?',
+        answer: 'Yes. Under the Props tab in the right-hand panel, you can add custom key-value metadata fields (such as occlusions, tags, or notes) that will be bundled into exported JSON formats.',
+      },
+      {
+        question: 'What is the purpose of the Focus Mode?',
+        answer: 'Focus Mode expands the workspace into a clean, fullscreen interface to maximize screen real estate and remove distraction during large annotation tasks.',
+      },
+      {
+        question: 'Is my progress saved automatically?',
+        answer: 'Yes. The workspace automatically saves your shapes, categories, and settings locally every 800 milliseconds, allowing you to resume your session if the browser refreshes.',
+      },
     ],
   },
 ];

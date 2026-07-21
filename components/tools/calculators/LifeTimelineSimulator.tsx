@@ -32,7 +32,7 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
   const [isMounted, setIsMounted] = useState(false);
 
   // User input states
-  const [dobString, setDobString] = useState('1998-05-15');
+  const [dobString, setDobString] = useState('2026-07-21'); // Base dynamic fallback
   const [gender, setGender] = useState<'male' | 'female' | 'other'>('female');
   const [countryCode, setCountryCode] = useState('IN');
 
@@ -198,6 +198,7 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      setDobString(new Date().toISOString().split('T')[0]);
       setIsMounted(true);
       trackToolView('life-timeline-simulator', 'Life Timeline Simulator');
     }, 0);

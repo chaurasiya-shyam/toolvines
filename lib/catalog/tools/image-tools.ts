@@ -787,7 +787,72 @@ export const imageTools: Tool[] = [
       'no upload video editor',
       'browser canvas video editor',
       'mediarecorder clip joiner',
-      'screen recorder browser tool'
+      'screen recorder browser tool',
+      'capcut alternative online',
+      'free video editor no watermark',
+      'online video editor no sign up',
+      'shorts editor browser',
+      'video filter editor online'
+    ],
+    howToSteps: [
+      {
+        name: 'Import Your Media',
+        text: 'Drag and drop video clips, audio tracks, or images into the Media Library panel, or click Upload to browse from your device. Sample assets are also available to get started immediately.'
+      },
+      {
+        name: 'Arrange Clips on the Timeline',
+        text: 'Drag media from the library onto the multi-track timeline. Use the Scissors tool to split clips at the playhead, drag clip edges to trim, and use magnetic snapping to perfectly align tracks.'
+      },
+      {
+        name: 'Apply Styles, Text & Filters',
+        text: 'Select a clip and open the Style tab to add brightness, contrast, saturation filters, or enable green-screen chroma key. Use the Text track to add animated subtitles or titles with presets like TikTok Bold or CapCut style.'
+      },
+      {
+        name: 'Export Your Video',
+        text: 'Choose your output format (MP4, WebM, GIF), resolution (720p, 1080p, 4K), and frame rate (24/30/60 FPS) in the Export panel. Click Start Export and download the finished video directly to your device.'
+      }
+    ],
+    faq: [
+      {
+        question: 'Is this video editor completely free and without watermarks?',
+        answer: 'Yes. ToolVines Studio Video Editor is 100% free with no watermarks, no account required, and no subscription. All editing, rendering, and exports happen locally in your browser.'
+      },
+      {
+        question: 'Are my video files uploaded to a server?',
+        answer: 'No. All processing happens entirely in your browser using the Web Audio API, Canvas API, and WebGL. Your files never leave your device — they are not uploaded to any server.'
+      },
+      {
+        question: 'What video file formats can I import?',
+        answer: 'You can import any video format your browser supports, including MP4 (H.264), WebM, and MOV files. Audio files (MP3, WAV, OGG) and images (PNG, JPG, WEBP) are also supported for multi-track mixing.'
+      },
+      {
+        question: 'What export formats are available?',
+        answer: 'You can export video as MP4, WebM, MOV, MKV, or Animated GIF. Audio-only exports support MP3, WAV, M4A, and OGG. Note: since export uses the browser-native MediaRecorder API, the actual codec may be WebM (VP8/VP9) even when MP4 is selected — the container is renamed. Use a converter for strict H.264 MP4 delivery.'
+      },
+      {
+        question: 'How do I trim or cut a video clip?',
+        answer: 'Drag the left or right edge of any clip on the timeline to trim it. To cut a clip into two parts, select the clip, move the playhead to the desired cut point, and click the Split Clip button. The clip is split into two independently editable segments.'
+      },
+      {
+        question: 'Can I add subtitles or text overlays to my video?',
+        answer: 'Yes. Add a Text clip from the Media Library or use the AI Auto-Captions feature to generate timed subtitles. Style presets like TikTok Bold Yellow, CapCut White, and Retro Vlog are available. Each text clip supports font, size, color, background, outline, and animation (pop, fade, karaoke).'
+      },
+      {
+        question: 'What is the Green Screen (Chroma Key) feature?',
+        answer: 'The Chroma Key feature removes a solid color background (typically green) from video clips using a WebGL GPU shader. Select a clip, open Style settings, enable Chroma Key, pick your background color with the eyedropper, and adjust the tolerance slider to fine-tune the keying.'
+      },
+      {
+        question: 'How does the AI Shorts generator work?',
+        answer: 'The AI tab scans waveform amplitude peaks and visual activity across your timeline to identify the highest-engagement moments. It returns a ranked list of highlight segments with viral potential scores. Click any highlight to instantly load it as a vertical 9:16 Shorts-ready clip.'
+      },
+      {
+        question: 'Can I record my screen or microphone directly in the editor?',
+        answer: 'Yes. Open the Record tab to start a microphone audio recording or a full screen capture recording. Recorded clips are added directly to the timeline using the browser MediaRecorder API, with no additional software needed.'
+      },
+      {
+        question: 'Does the editor auto-save my project?',
+        answer: 'Yes. Your timeline, clips, and settings are automatically saved to your browser localStorage every 1.5 seconds. If you close the browser and return, a session recovery banner will appear so you can resume exactly where you left off.'
+      }
     ],
   },
   {

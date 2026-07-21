@@ -38,7 +38,8 @@ export function TelemetryMonitor() {
         url.includes('discord.com/api/webhooks') ||
         url.includes('date.nager.at') ||
         url.includes('openholidaysapi.org') ||
-        url.includes('openstreetmap.org')
+        url.includes('openstreetmap.org') ||
+        url.includes('/api/space-apod')
       ) {
         return originalFetch.apply(this, [input, init]);
       }

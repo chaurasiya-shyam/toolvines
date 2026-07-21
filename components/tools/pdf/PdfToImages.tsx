@@ -21,7 +21,7 @@ interface ConvertedPage {
   height: number;
 }
 
-type OutputFormat = 'png' | 'jpg';
+type OutputFormat = 'png' | 'jpg' | 'webp';
 
 declare global {
   interface PdfJsPageLike {
@@ -117,6 +117,11 @@ function parseRanges(input: string, maxPages: number): number[] | null {
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement, format: OutputFormat, quality: number): Promise<Blob> {
+  const mimeMap: Record<OutputFormat, string> = {
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    webp: 'image/webp',
+  };
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -126,7 +131,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, format: OutputFormat, quality: 
         }
         resolve(blob);
       },
-      format === 'png' ? 'image/png' : 'image/jpeg',
+      mimeMap[format],
       format === 'png' ? undefined : quality / 100,
     );
   });
@@ -329,7 +334,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           }
           await page.render({ canvasContext: context as any, viewport }).promise;
           blob = await offscreen.convertToBlob({
-            type: outputFormat === 'png' ? 'image/png' : 'image/jpeg',
+            type: outputFormat === 'png' ? 'image/png' : outputFormat === 'webp' ? 'image/webp' : 'image/jpeg',
             quality: outputFormat === 'png' ? undefined : quality / 100
           });
         } else {
@@ -346,7 +351,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           canvas.height = 0;
         }
 
-        const ext = outputFormat === 'png' ? 'png' : 'jpg';
+        const ext = outputFormat === 'png' ? 'png' : outputFormat === 'webp' ? 'webp' : 'jpg';
         const pageFilename = `${file.name.replace(/\.[^.]+$/, '')}-page-${pageNumber}.${ext}`;
         const dataUrl = URL.createObjectURL(blob);
         nextPages.push({
@@ -637,7 +642,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Output Format</label>
                     <div className="flex gap-2">
-                      {(['png', 'jpg'] as const).map((fmt) => (
+                      {(['png', 'jpg', 'webp'] as const).map((fmt) => (
                         <button
                           key={fmt}
                           type="button"
@@ -667,11 +672,11 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     <p className="text-[9px] text-slate-400 mt-1">Specify ranges or individual pages. Total pages: {pageCount}.</p>
                   </div>
 
-                  {/* JPG quality (only visible if outputFormat is JPG) */}
-                  {outputFormat === 'jpg' && (
+                  {/* Quality slider — visible for JPG and WebP */}
+                  {(outputFormat === 'jpg' || outputFormat === 'webp') && (
                     <div className="space-y-2 pt-1">
                       <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">JPG Quality</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{outputFormat.toUpperCase()} Quality</span>
                         <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                       </div>
                       <input
@@ -682,6 +687,10 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                         onChange={(e) => setQuality(Number(e.target.value))}
                         className="w-full accent-indigo-600 cursor-pointer"
                       />
+                      <div className="flex justify-between text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <span>Smaller Size</span>
+                        <span>Best Quality</span>
+                      </div>
                     </div>
                   )}
                 </div>

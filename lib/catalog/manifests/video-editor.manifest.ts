@@ -39,6 +39,6 @@ export const videoEditorManifest: ToolManifest = {
     operatingSystem: 'Any',
     price: '0',
     priceCurrency: 'USD',
-    faqCount: 5,
+    faqCount: 10,
   },
 };

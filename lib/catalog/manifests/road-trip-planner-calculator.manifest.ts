@@ -9,6 +9,6 @@ export const roadTripPlannerCalculatorManifest: ToolManifest = {
     operatingSystem: 'Any',
     price: '0',
     priceCurrency: 'USD',
-    faqCount: 4,
+    faqCount: 5,
   },
 };

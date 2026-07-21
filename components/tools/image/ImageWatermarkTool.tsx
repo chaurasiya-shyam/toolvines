@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { Download, Type, Image as ImageIcon, Sliders, Trash2, LayoutGrid } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { StickyActionBar } from '@/components/tools/shared/StickyActionBar';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
@@ -48,6 +49,9 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
   const [opacity, setOpacity] = useState<number>(0.5);
   const [rotation, setRotation] = useState<number>(0);
   const [position, setPosition] = useState<string>('bottomRight');
+  const [outputFormat, setOutputFormat] = useState<string>('original');
+  const [outputQuality, setOutputQuality] = useState<number>(0.92);
+
 
   // Offset adjustment
   const [offsetX, setOffsetX] = useState<number>(20);
@@ -406,13 +410,14 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
 
         ctx.restore();
 
+        const mime = outputFormat === 'original' ? (imageFile?.type || 'image/png') : outputFormat;
         canvas.toBlob((blob) => {
           resolve(blob);
-        }, imageFile?.type || 'image/png');
+        }, mime, outputQuality);
       };
       img.src = imageSrc;
     });
-  }, [imageSrc, watermarkType, watermarkText, fontFamily, fontSize, color, opacity, rotation, position, offsetX, offsetY, logoSrc, logoScale, imageFile]);
+  }, [imageSrc, watermarkType, watermarkText, fontFamily, fontSize, color, opacity, rotation, position, offsetX, offsetY, logoSrc, logoScale, imageFile, outputFormat, outputQuality]);
 
   // Update live preview
   useEffect(() => {
@@ -445,11 +450,16 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
       const blob = await generateWatermarkedBlob();
       if (!blob) throw new Error('Watermark generation failed.');
 
-      const outputName = `watermarked_${imageFile.name}`;
+      const ext = outputFormat === 'original'
+        ? (imageFile.name.split('.').pop() || 'png')
+        : outputFormat.split('/')[1];
+      const baseName = imageFile.name.substring(0, imageFile.name.lastIndexOf('.')) || imageFile.name;
+      const outputName = `watermarked_${baseName}.${ext}`;
+
       exportOutputFile({
         blob,
         filename: outputName,
-        mimeType: imageFile.type,
+        mimeType: blob.type,
       });
 
       trackDownload(tool.id, outputName, blob.size, Date.now() - startMs);
@@ -462,6 +472,7 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
       setIsProcessing(false);
     }
   };
+
 
   return (
     <div className="space-y-6">
@@ -660,13 +671,14 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                 {/* Custom watermark rotation */}
                 <div>
                   <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <span>Watermark Rotation</span>
+                    <label htmlFor="wm-rotation-slider">Watermark Rotation</label>
                     <span className="font-mono">{rotation}°</span>
                   </div>
                   <input
+                    id="wm-rotation-slider"
                     type="range"
-                    min="-90"
-                    max="90"
+                    min="-180"
+                    max="180"
                     value={rotation}
                     onChange={(e) => setRotation(Number(e.target.value))}
                     className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
@@ -723,19 +735,65 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
                     ))}
                   </div>
                 </div>
+
+                {/* Export Format Preferences */}
+                <div className="border-t border-slate-100 pt-3 space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                    Export Preferences
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label htmlFor="wm-output-format-select" className="text-[11px] font-bold text-slate-600 block">
+                        Format
+                      </label>
+                      <select
+                        id="wm-output-format-select"
+                        value={outputFormat}
+                        onChange={(e) => setOutputFormat(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5"
+                      >
+                        <option value="original">Same as Input</option>
+                        <option value="image/png">PNG</option>
+                        <option value="image/jpeg">JPEG</option>
+                        <option value="image/webp">WEBP</option>
+                      </select>
+                    </div>
+                    {(outputFormat === 'image/jpeg' || outputFormat === 'image/webp') && (
+                      <div>
+                        <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                          <label htmlFor="wm-quality-slider">Quality</label>
+                          <span className="font-mono">{Math.round(outputQuality * 100)}%</span>
+                        </div>
+                        <input
+                          id="wm-quality-slider"
+                          type="range"
+                          min="0.4"
+                          max="1.0"
+                          step="0.05"
+                          value={outputQuality}
+                          onChange={(e) => setOutputQuality(Number(e.target.value))}
+                          className="w-full accent-indigo-600 cursor-pointer mt-1"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Action buttons */}
               <div className="border-t border-slate-100 pt-4">
-                <ActionBtn
-                  onClick={handleExportWatermark}
-                  disabled={isProcessing}
-                  className="w-full py-3 text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-100"
-                >
-                  <Download className="h-4 w-4" />
-                  {isProcessing ? 'Generating...' : 'Apply & Export'}
-                </ActionBtn>
+                <StickyActionBar>
+                  <ActionBtn
+                    onClick={handleExportWatermark}
+                    disabled={isProcessing}
+                    className="w-full py-3 text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-100"
+                  >
+                    <Download className="h-4 w-4" />
+                    {isProcessing ? 'Generating...' : 'Apply & Export'}
+                  </ActionBtn>
+                </StickyActionBar>
               </div>
+
             </div>
           )}
         </div>

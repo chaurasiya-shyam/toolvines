@@ -34,7 +34,7 @@ export default function TeamPage() {
       {
         '@type': 'Person',
         'name': 'Neelam Chaurasiya',
-        'jobTitle': 'Co-Founder',
+        'jobTitle': 'Business Analyst',
         'worksFor': {
           '@type': 'Organization',
           'name': 'NeelStack Solutions Private Limited'
@@ -44,7 +44,7 @@ export default function TeamPage() {
       {
         '@type': 'Person',
         'name': 'Shyam Chaurasiya',
-        'jobTitle': 'Founder & Engineering Lead',
+        'jobTitle': 'Engineering Lead',
         'worksFor': {
           '@type': 'Organization',
           'name': 'NeelStack Solutions Private Limited'
@@ -104,7 +104,7 @@ export default function TeamPage() {
             <div className="space-y-3 text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Neelam Chaurasiya</h2>
-                <p className="text-sm text-indigo-650 font-bold mt-0.5">Co-Founder</p>
+                <p className="text-sm text-indigo-650 font-bold mt-0.5">Business Analyst</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                 Focused on operations, business strategy and company growth.
@@ -127,7 +127,7 @@ export default function TeamPage() {
             <div className="space-y-3 text-left">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Shyam Chaurasiya</h2>
-                <p className="text-sm text-indigo-650 font-bold mt-0.5">Founder & Engineering Lead</p>
+                <p className="text-sm text-indigo-650 font-bold mt-0.5">Engineering Lead</p>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                 Responsible for product architecture, software engineering and technology strategy.

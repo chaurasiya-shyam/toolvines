@@ -141,6 +141,8 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
     title: string;
     message: string;
     onConfirm: () => void;
+    confirmText?: string;
+    confirmBtnBg?: string;
   } | null>(null);
 
   // Cap activePage to pageCount limits
@@ -636,6 +638,25 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
     }));
   };
 
+  const handleClearAll = () => {
+    if (!config) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Reset All Data',
+      message: 'Are you sure you want to clear all fields and reset to template defaults? This will erase your current progress.',
+      confirmText: 'Reset Defaults',
+      confirmBtnBg: 'bg-red-650 hover:bg-red-550',
+      onConfirm: () => {
+        setFormData({ ...config.defaultData });
+        if (selectedTemplate) {
+          setElements(selectedTemplate.elements);
+          pushState(selectedTemplate.elements);
+        }
+        success('All fields and elements have been reset.');
+      }
+    });
+  };
+
   const handleTranslateField = async (bindKey: string, currentValue: string) => {
     if (!currentValue) return;
     setTranslatingKeys(prev => ({ ...prev, [bindKey]: true }));
@@ -894,79 +915,7 @@ Text: "${currentValue}"`;
     }
   };
 
-  const atsAnalysis = useMemo(() => {
-    if (toolId !== 'resume-builder') return null;
 
-    const resumeText = Object.values(formData)
-      .map(v => String(v || ''))
-      .join(' ')
-      .toLowerCase();
-
-    const stopWords = new Set([
-      'the', 'is', 'and', 'to', 'in', 'of', 'for', 'with', 'a', 'an', 'on', 'at', 'by', 'from',
-      'this', 'that', 'it', 'your', 'our', 'us', 'we', 'they', 'them', 'are', 'be', 'as', 'or',
-      'about', 'how', 'which', 'who', 'whose', 'whom', 'can', 'will', 'would', 'should', 'could',
-      'has', 'have', 'had', 'do', 'does', 'did', 'but', 'not', 'so', 'then', 'than', 'into'
-    ]);
-
-    const jdWords = atsJobDescription
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .split(/\s+/)
-      .filter(w => w.length > 2 && !stopWords.has(w));
-
-    const keywordFreq: Record<string, number> = {};
-    jdWords.forEach(w => {
-      keywordFreq[w] = (keywordFreq[w] || 0) + 1;
-    });
-
-    const sortedKeywords = Object.entries(keywordFreq)
-      .sort((a, b) => b[1] - a[1])
-      .map(entry => entry[0])
-      .slice(0, 15);
-
-    const matched: string[] = [];
-    const missing: string[] = [];
-
-    sortedKeywords.forEach(kw => {
-      const regex = new RegExp(`\\b${kw}\\b`, 'i');
-      if (regex.test(resumeText)) {
-        matched.push(kw);
-      } else {
-        missing.push(kw);
-      }
-    });
-
-    const checks = {
-      summary: (formData['resume.summary.text'] || '').trim().length > 30,
-      experience: (formData['resume.experience.details'] || '').trim().length > 50,
-      skills: (formData['resume.sidebar_skills'] || '').trim().length > 15,
-      education: (formData['resume.sidebar_education'] || '').trim().length > 15,
-    };
-
-    let baseScore = 20;
-    if (checks.summary) baseScore += 10;
-    if (checks.experience) baseScore += 20;
-    if (checks.skills) baseScore += 10;
-    if (checks.education) baseScore += 10;
-
-    let matchScore = 0;
-    if (sortedKeywords.length > 0) {
-      matchScore = Math.round((matched.length / sortedKeywords.length) * 30);
-    } else {
-      matchScore = 15;
-    }
-
-    const totalScore = Math.min(100, baseScore + matchScore);
-
-    return {
-      score: totalScore,
-      matched,
-      missing,
-      checks,
-      keywordsCount: sortedKeywords.length
-    };
-  }, [formData, atsJobDescription, toolId]);
 
   const categories = useMemo(() => {
     if (!config) return ['All'];
@@ -982,6 +931,15 @@ Text: "${currentValue}"`;
     if (templateCategory === 'All') return config.templates;
     return config.templates.filter(t => t.category === templateCategory);
   }, [config, templateCategory]);
+
+  const visibleFormSchema = useMemo(() => {
+    if (toolId !== 'resume-builder' || !selectedTemplate) return formSchema;
+    const isTwoColumn = selectedTemplate.category === 'Developer' || selectedTemplate.category === 'Creative';
+    if (!isTwoColumn) {
+      return formSchema.filter(sec => sec.id !== 'sidebar');
+    }
+    return formSchema;
+  }, [formSchema, toolId, selectedTemplate]);
 
   const estimateTextHeight = (text: string, width: number, fontSize: number, lineHeight: number = 1.4): number => {
     if (!text) return 0;
@@ -2310,8 +2268,19 @@ ${text}`;
                       </div>
                     )}
                     
+                    <div className="flex justify-between items-center bg-slate-900/60 border border-slate-850 rounded-2xl p-3 shadow-inner">
+                      <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Reset Content</span>
+                      <button
+                        type="button"
+                        onClick={handleClearAll}
+                        className="py-1.5 px-3 bg-red-950/20 hover:bg-red-950/40 border border-red-900/30 text-red-400 rounded-xl text-[10px] font-bold transition hover:border-red-900/60 cursor-pointer"
+                      >
+                        Reset / Clear All
+                      </button>
+                    </div>
+
                     <FormBuilder
-                      formSchema={formSchema}
+                      formSchema={visibleFormSchema}
                       formData={formData}
                       onChange={handleFormChange}
                       lang={lang}
@@ -3159,9 +3128,9 @@ ${text}`;
                   confirmDialog.onConfirm();
                   setConfirmDialog(null);
                 }}
-                className="px-4 py-2 bg-red-650 hover:bg-red-550 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                className={`px-4 py-2 text-white rounded-xl text-xs font-bold transition cursor-pointer ${confirmDialog.confirmBtnBg || 'bg-red-650 hover:bg-red-550'}`}
               >
-                Confirm Delete
+                {confirmDialog.confirmText || 'Confirm'}
               </button>
             </div>
           </div>
