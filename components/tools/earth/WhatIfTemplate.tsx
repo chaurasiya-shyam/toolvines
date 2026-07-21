@@ -39,6 +39,7 @@ interface CityData {
   country: string;
   flag: string;
   lat: number;
+  lon: number;
 }
 
 // ─── Seeded star positions (stable across renders) ───────────────────────────
@@ -119,31 +120,32 @@ const SPIN_PHASE_TIMELINE: PhaseItem[] = [
 // ─── City Impact Data ─────────────────────────────────────────────────────────
 
 const MAJOR_CITIES: CityData[] = [
-  { name: 'Singapore',   country: 'Singapore',   flag: '🇸🇬', lat: 1.3 },
-  { name: 'Nairobi',     country: 'Kenya',        flag: '🇰🇪', lat: -1.3 },
-  { name: 'Lagos',       country: 'Nigeria',      flag: '🇳🇬', lat: 6.5 },
-  { name: 'Mexico City', country: 'Mexico',       flag: '🇲🇽', lat: 19.4 },
-  { name: 'Mumbai',      country: 'India',        flag: '🇮🇳', lat: 19.1 },
-  { name: 'Dhaka',       country: 'Bangladesh',   flag: '🇧🇩', lat: 23.8 },
-  { name: 'Dubai',       country: 'UAE',          flag: '🇦🇪', lat: 25.2 },
-  { name: 'Karachi',     country: 'Pakistan',     flag: '🇵🇰', lat: 24.9 },
-  { name: 'Delhi',       country: 'India',        flag: '🇮🇳', lat: 28.7 },
-  { name: 'Cairo',       country: 'Egypt',        flag: '🇪🇬', lat: 30.1 },
-  { name: 'Shanghai',    country: 'China',        flag: '🇨🇳', lat: 31.2 },
-  { name: 'Los Angeles', country: 'USA',          flag: '🇺🇸', lat: 34.1 },
-  { name: 'Tokyo',       country: 'Japan',        flag: '🇯🇵', lat: 35.7 },
-  { name: 'Beijing',     country: 'China',        flag: '🇨🇳', lat: 39.9 },
-  { name: 'New York',    country: 'USA',          flag: '🇺🇸', lat: 40.7 },
-  { name: 'Rome',        country: 'Italy',        flag: '🇮🇹', lat: 41.9 },
-  { name: 'São Paulo',   country: 'Brazil',       flag: '🇧🇷', lat: -23.5 },
-  { name: 'Sydney',      country: 'Australia',    flag: '🇦🇺', lat: -33.9 },
-  { name: 'Paris',       country: 'France',       flag: '🇫🇷', lat: 48.9 },
-  { name: 'London',      country: 'UK',           flag: '🇬🇧', lat: 51.5 },
-  { name: 'Berlin',      country: 'Germany',      flag: '🇩🇪', lat: 52.5 },
-  { name: 'Moscow',      country: 'Russia',       flag: '🇷🇺', lat: 55.8 },
-  { name: 'Stockholm',   country: 'Sweden',       flag: '🇸🇪', lat: 59.3 },
-  { name: 'Anchorage',   country: 'USA',          flag: '🇺🇸', lat: 61.2 },
-  { name: 'Reykjavik',   country: 'Iceland',      flag: '🇮🇸', lat: 64.1 },
+  { name: 'Singapore',   country: 'Singapore',   flag: '🇸🇬', lat: 1.3,   lon: 103.8 },
+  { name: 'Nairobi',     country: 'Kenya',        flag: '🇰🇪', lat: -1.3,  lon: 36.8 },
+  { name: 'Lagos',       country: 'Nigeria',      flag: '🇳🇬', lat: 6.5,   lon: 3.4 },
+  { name: 'Mexico City', country: 'Mexico',       flag: '🇲🇽', lat: 19.4,  lon: -99.1 },
+  { name: 'Mumbai',      country: 'India',        flag: '🇮🇳', lat: 19.1,  lon: 72.8 },
+  { name: 'Dhaka',       country: 'Bangladesh',   flag: '🇧🇩', lat: 23.8,  lon: 90.4 },
+  { name: 'Dubai',       country: 'UAE',          flag: '🇦🇪', lat: 25.2,  lon: 55.3 },
+  { name: 'Karachi',     country: 'Pakistan',     flag: '🇵🇰', lat: 24.9,  lon: 67.0 },
+  { name: 'Delhi',       country: 'India',        flag: '🇮🇳', lat: 28.7,  lon: 77.2 },
+  { name: 'Cairo',       country: 'Egypt',        flag: '🇪🇬', lat: 30.1,  lon: 31.2 },
+  { name: 'Shanghai',    country: 'China',        flag: '🇨🇳', lat: 31.2,  lon: 121.5 },
+  { name: 'Los Angeles', country: 'USA',          flag: '🇺🇸', lat: 34.1,  lon: -118.2 },
+  { name: 'Tokyo',       country: 'Japan',        flag: '🇯🇵', lat: 35.7,  lon: 139.7 },
+  { name: 'Beijing',     country: 'China',        flag: '🇨🇳', lat: 39.9,  lon: 116.4 },
+  { name: 'New York',    country: 'USA',          flag: '🇺🇸', lat: 40.7,  lon: -74.0 },
+  { name: 'Rome',        country: 'Italy',        flag: '🇮🇹', lat: 41.9,  lon: 12.5 },
+  { name: 'São Paulo',   country: 'Brazil',       flag: '🇧🇷', lat: -23.5, lon: -46.6 },
+  { name: 'Sydney',      country: 'Australia',    flag: '🇦🇺', lat: -33.9, lon: 151.2 },
+  { name: 'Paris',       country: 'France',       flag: '🇫🇷', lat: 48.9,  lon: 2.3 },
+  { name: 'London',      country: 'UK',           flag: '🇬🇧', lat: 51.5,  lon: -0.1 },
+  { name: 'Berlin',      country: 'Germany',      flag: '🇩🇪', lat: 52.5,  lon: 13.4 },
+  { name: 'Moscow',      country: 'Russia',       flag: '🇷🇺', lat: 55.8,  lon: 37.6 },
+  { name: 'Stockholm',   country: 'Sweden',       flag: '🇸🇪', lat: 59.3,  lon: 18.1 },
+  { name: 'Anchorage',   country: 'USA',          flag: '🇺🇸', lat: 61.2,  lon: -149.9 },
+  { name: 'Reykjavik',   country: 'Iceland',      flag: '🇮🇸', lat: 64.1,  lon: -21.9 },
+  { name: 'Cape Town',   country: 'South Africa', flag: '🇿🇦', lat: -33.9, lon: 18.4 },
 ];
 
 // ─── Impact Helper Functions ──────────────────────────────────────────────────
@@ -328,18 +330,102 @@ const SCENARIOS: Record<string, ScenarioConfig> = {
   },
 };
 
-// ─── Animated Earth Canvas (Stopped Spinning) ────────────────────────────────
-
-function StoppedSpinningCanvas({ sliderVal }: { sliderVal: number }) {
+function StoppedSpinningCanvas({ sliderVal, selectedCity }: { sliderVal: number; selectedCity: CityData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
   const frameRef = useRef<number>(0);
+  const mapCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const getMapTexture = () => {
+    if (mapCanvasRef.current) return mapCanvasRef.current;
+    const canvas = document.createElement('canvas');
+    canvas.width = 360;
+    canvas.height = 180;
+    const mctx = canvas.getContext('2d');
+    if (!mctx) return canvas;
+
+    // Ocean background
+    mctx.fillStyle = '#102240';
+    mctx.fillRect(0, 0, 360, 180);
+
+    // Fine grid coordinates
+    mctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    mctx.lineWidth = 0.5;
+    for (let x = 0; x < 360; x += 15) {
+      mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, 180); mctx.stroke();
+    }
+    for (let y = 0; y < 180; y += 15) {
+      mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(360, y); mctx.stroke();
+    }
+
+    // Continents
+    mctx.fillStyle = '#1e3f20';
+
+    const drawPoly = (pts: number[][]) => {
+      mctx.beginPath();
+      pts.forEach(([lon, lat], idx) => {
+        const px = lon + 180;
+        const py = 90 - lat;
+        if (idx === 0) mctx.moveTo(px, py);
+        else mctx.lineTo(px, py);
+      });
+      mctx.closePath();
+      mctx.fill();
+    };
+
+    // North America
+    drawPoly([
+      [-168, 65], [-150, 70], [-120, 70], [-80, 75], [-60, 60], [-50, 50],
+      [-70, 45], [-75, 30], [-80, 25], [-82, 9], [-95, 16], [-105, 20],
+      [-115, 30], [-125, 48], [-140, 60]
+    ]);
+
+    // South America
+    drawPoly([
+      [-80, 8], [-72, 10], [-50, -5], [-38, -6], [-42, -22], [-60, -40],
+      [-70, -55], [-75, -50], [-73, -40], [-80, -18], [-81, -5]
+    ]);
+
+    // Africa
+    drawPoly([
+      [-17, 32], [-5, 36], [10, 37], [30, 31], [33, 28], [51, 11],
+      [46, -5], [38, -20], [20, -34], [15, -30], [8, 5], [-12, 10]
+    ]);
+
+    // Eurasia
+    drawPoly([
+      [-10, 36], [0, 45], [-5, 50], [5, 60], [10, 65], [25, 71],
+      [40, 68], [60, 73], [90, 76], [120, 77], [160, 75], [180, 65],
+      [170, 50], [140, 50], [130, 35], [115, 20], [105, 15], [90, 22],
+      [75, 8], [70, 20], [60, 25], [45, 12], [35, 30], [25, 36]
+    ]);
+
+    // Australia
+    drawPoly([
+      [113, -22], [130, -12], [143, -10], [151, -33], [138, -38], [115, -34]
+    ]);
+
+    // Antarctica
+    drawPoly([
+      [-180, -75], [-120, -78], [-60, -76], [0, -75], [60, -77], [120, -79], [180, -75]
+    ]);
+
+    mapCanvasRef.current = canvas;
+    return canvas;
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const logicalW = 520;
+    const logicalH = 410;
+    canvas.width = logicalW * dpr;
+    canvas.height = logicalH * dpr;
+    ctx.scale(dpr, dpr);
 
     const stopFraction = Math.max(0, (365 - sliderVal) / 365);
     const windIntensity = stopFraction;
@@ -349,8 +435,8 @@ function StoppedSpinningCanvas({ sliderVal }: { sliderVal: number }) {
     const draw = () => {
       frameRef.current++;
       const t = frameRef.current * 0.016;
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = 520;
+      const H = 410;
       ctx.clearRect(0, 0, W, H);
 
       // ── Space background
@@ -379,13 +465,31 @@ function StoppedSpinningCanvas({ sliderVal }: { sliderVal: number }) {
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.clip();
 
-      // Base land (green)
-      const baseGrad = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.22, R * 0.04, cx, cy, R);
-      baseGrad.addColorStop(0, '#2d5a1b');
-      baseGrad.addColorStop(0.55, '#1e3d10');
-      baseGrad.addColorStop(1, '#0f200a');
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      // Render Earth Globe continents map projected in 3D perspective
+      const texture = getMapTexture();
+      // Rotation stops or slows down based on sliderVal
+      const rotationMultiplier = sliderVal > 0 ? sliderVal / 365 : 0;
+      const rot = (t * 0.3 * rotationMultiplier) % (2 * Math.PI);
+
+      const slices = 120;
+      for (let i = 0; i < slices; i++) {
+        const mapX = (i / slices) * 360;
+        const mapLon = (i / slices) * 2 * Math.PI;
+        // Project rotating coordinates
+        const sphereLon = mapLon + rot;
+        const cosLon = Math.cos(sphereLon);
+
+        if (cosLon > 0) {
+          const sx = cx + R * Math.sin(sphereLon);
+          // Perspective compression width (slightly padded to eliminate gaps)
+          const sw = (2.06 * R / slices) * cosLon;
+          ctx.drawImage(
+            texture,
+            mapX, 0, 360 / slices, 180,
+            sx - sw / 2, cy - R, sw, R * 2
+          );
+        }
+      }
 
       // Polar ocean caps (growing)
       if (polarFraction > 0.02) {
@@ -488,32 +592,195 @@ function StoppedSpinningCanvas({ sliderVal }: { sliderVal: number }) {
         }
       }
 
-      // Labels
-      ctx.textAlign = 'center';
+      // Render Solar Radiation Storm particles hitting from the sun side (right)
+      if (stopFraction > 0.05) {
+        const stormIntensity = stopFraction;
+        const numRays = 7;
+        for (let i = 0; i < numRays; i++) {
+          const rayY = cy - 90 + i * 30 + Math.sin(t * 3.5 + i) * 8;
+          const startX = W + 50;
+          const targetX = cx + R * 0.95;
+
+          ctx.strokeStyle = `rgba(244, 63, 94, ${0.1 * stormIntensity})`;
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(startX, rayY);
+          ctx.bezierCurveTo(
+            startX - 80, rayY + Math.sin(t + i) * 15,
+            targetX + 85, rayY - Math.cos(t - i) * 15,
+            targetX, rayY
+          );
+          ctx.stroke();
+
+          // Particle streamer
+          const particleP = (t * 0.7 + i * 0.22) % 1;
+          const px = startX - (startX - targetX) * particleP;
+          const py = rayY + Math.sin(t * 4.5 + i + px * 0.04) * 5;
+
+          ctx.fillStyle = `rgba(251, 146, 60, ${0.45 * stormIntensity})`;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Equator Heat Shimmer (+105°C)
+      if (stopFraction > 0.4) {
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.28)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 2; i++) {
+          ctx.beginPath();
+          for (let x = cx - R; x <= cx + R; x += 6) {
+            const y = cy + Math.sin(x * 0.08 + t * 7 + i * Math.PI) * 1.5;
+            if (x === cx - R) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      const prominentCities = ['Delhi', 'New York', 'Beijing', 'Moscow', 'Berlin', 'Cape Town', 'Sydney', 'London', 'São Paulo', 'Tokyo'];
+
+      MAJOR_CITIES.forEach((c) => {
+        const isSel = c.name === selectedCity.name;
+        const isProminent = prominentCities.includes(c.name);
+        const latRad = (c.lat * Math.PI) / 185; // slight correction for map projection
+        const lonRad = (c.lon * Math.PI) / 180 + rot;
+        const z = Math.cos(latRad) * Math.cos(lonRad);
+
+        if (z > 0) {
+          const bx = cx + R * Math.cos(latRad) * Math.sin(lonRad);
+          const by = cy - R * Math.sin(latRad);
+
+          if (isSel) {
+            const p = 1 + 0.35 * Math.sin(t * 8);
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(bx, by, 5 * p, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(bx, by, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Floating indicator label
+            ctx.save();
+            ctx.font = 'bold 7.5px monospace';
+            const statusLabel = `📍 ${c.name} (${getWindSpeedAtLat(c.lat, sliderVal)} km/h)`;
+            const textW = ctx.measureText(statusLabel).width;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+              ctx.roundRect(bx + 8, by - 6, textW + 6, 12, 3);
+            } else {
+              ctx.rect(bx + 8, by - 6, textW + 6, 12);
+            }
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fca5a5';
+            ctx.fillText(statusLabel, bx + 11, by + 2.5);
+            ctx.restore();
+          } else if (isProminent) {
+            // Prominent country marker: small sky-blue dot + simple country/city label
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.font = 'bold 7.5px sans-serif';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            ctx.shadowBlur = 3;
+            // Draw flag and city/country name
+            ctx.fillText(`${c.flag} ${c.name}`, bx + 5, by + 2.5);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.arc(bx, by, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      // HUD Labeled Capsules
+      const drawHUDLabel = (
+        labelText: string,
+        lx: number,
+        ly: number,
+        theme: 'blue' | 'gold' | 'red' | 'gray',
+        pulseVal: number = 0
+      ) => {
+        ctx.save();
+        
+        // Floating float wave offset
+        const floatOffset = Math.sin(t * 2.2 + ly * 0.05) * 2.5;
+        const finalY = ly + floatOffset;
+
+        ctx.font = 'bold 8.5px monospace';
+        const textWidth = ctx.measureText(labelText).width;
+        const padX = 7;
+        const padY = 3.5;
+        const w = textWidth + padX * 2;
+        const h = 16;
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 1.5;
+
+        const colorMap = {
+          blue: { bg: 'rgba(8, 14, 30, 0.88)', border: 'rgba(56, 189, 248, 0.45)', text: '#38bdf8' },
+          gold: { bg: 'rgba(12, 10, 8, 0.88)',  border: 'rgba(234, 179, 8, 0.45)',  text: '#eab308' },
+          red:  { bg: 'rgba(20, 8, 8, 0.92)',   border: `rgba(239, 68, 68, ${0.4 + pulseVal * 0.4})`, text: '#ef4444' },
+          gray: { bg: 'rgba(8, 14, 30, 0.82)',  border: 'rgba(148, 163, 184, 0.25)', text: '#94a3b8' }
+        }[theme];
+
+        ctx.fillStyle = colorMap.bg;
+        ctx.strokeStyle = colorMap.border;
+        ctx.lineWidth = 1.1;
+
+        ctx.beginPath();
+        const rx = lx - w / 2;
+        const ry = finalY - h / 2;
+        if (ctx.roundRect) {
+          ctx.roundRect(rx, ry, w, h, 5);
+        } else {
+          ctx.rect(rx, ry, w, h);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = colorMap.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, lx, finalY);
+
+        ctx.restore();
+      };
+
       if (polarFraction > 0.14) {
-        ctx.fillStyle = `rgba(120,185,255,${Math.min(0.9, polarFraction)})`;
-        ctx.font = `bold ${8 + polarFraction * 2}px monospace`;
-        ctx.fillText('POLAR OCEAN', cx, cy - R * 0.68);
-        ctx.fillText('POLAR OCEAN', cx, cy + R * 0.73);
+        drawHUDLabel('🌊 POLAR OCEAN', cx, cy - R * 0.68, 'blue');
+        drawHUDLabel('🌊 POLAR OCEAN', cx, cy + R * 0.68, 'blue');
       }
       if (equatorDry > 0.1) {
-        ctx.fillStyle = 'rgba(225,160,55,0.95)';
-        ctx.font = 'bold 9px monospace';
-        ctx.fillText('EQUATORIAL SUPERCONTINENT', cx, cy + 4);
+        drawHUDLabel('🏜️ EQUATORIAL SUPERCONTINENT', cx, cy, 'gold');
       }
       if (sliderVal === 0) {
         const pulse = 0.72 + 0.28 * Math.sin(t * 3.5);
-        ctx.fillStyle = `rgba(255,70,40,${pulse})`;
-        ctx.font = 'bold 10px monospace';
-        ctx.fillText('⚠  1,670 KM/H WINDSTORM ACTIVE', cx, cy - R - 18);
+        drawHUDLabel('⚠  1,670 KM/H WINDSTORM ACTIVE', cx, cy - R - 20, 'red', pulse);
       }
-      // Day/Night label
       if (stopFraction > 0.3) {
-        ctx.fillStyle = 'rgba(250,220,120,0.65)';
-        ctx.font = '8px monospace';
-        ctx.fillText('☀️ DAY (6 months)', cx + R * 0.42, cy);
-        ctx.fillStyle = 'rgba(140,160,255,0.65)';
-        ctx.fillText('🌑 NIGHT (6 months)', cx - R * 0.42, cy);
+        // Offset DAY and NIGHT vertically to completely avoid central EQUATORIAL SUPERCONTINENT
+        drawHUDLabel('☀️ DAY (6 months)', cx + R * 0.55, cy - R * 0.28, 'gold');
+        drawHUDLabel('🌑 NIGHT (6 months)', cx - R * 0.55, cy - R * 0.28, 'blue');
       }
 
       rafRef.current = requestAnimationFrame(draw);
@@ -590,8 +857,13 @@ function PhaseTimeline({ sliderVal }: { sliderVal: number }) {
 
 // ─── Personal Impact Panel ────────────────────────────────────────────────────
 
-function PersonalImpactPanel({ sliderVal }: { sliderVal: number }) {
-  const [city, setCity] = useState<CityData>(MAJOR_CITIES[14]); // New York
+interface PersonalImpactPanelProps {
+  sliderVal: number;
+  city: CityData;
+  setCity: (c: CityData) => void;
+}
+
+function PersonalImpactPanel({ sliderVal, city, setCity }: PersonalImpactPanelProps) {
 
   const wind = getWindSpeedAtLat(city.lat, sliderVal);
   const zone = getZoneInfo(city.lat, sliderVal);
@@ -700,6 +972,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
   const [isGenerating, setIsGenerating]     = useState<boolean>(false);
   const [selectedDinoEra, setSelectedDinoEra] = useState<string>('cretaceous');
   const [activeTab, setActiveTab]           = useState<'visual' | 'timeline' | 'location'>('visual');
+  const [selectedCity, setSelectedCity] = useState<CityData>(MAJOR_CITIES[14]); // New York
   const [audioEnabled, setAudioEnabled]     = useState<boolean>(false);
   const canvasRef  = useRef<HTMLCanvasElement>(null);
   const audioSrcRef = useRef<AudioBufferSourceNode | null>(null);
@@ -1055,11 +1328,11 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
                 <>
                   {activeTab === 'visual' && (
                     <div className="flex-1 w-full h-full min-h-0 flex items-center justify-center">
-                      <StoppedSpinningCanvas sliderVal={sliderVal} />
+                      <StoppedSpinningCanvas sliderVal={sliderVal} selectedCity={selectedCity} />
                     </div>
                   )}
                   {activeTab === 'timeline' && <PhaseTimeline sliderVal={sliderVal} />}
-                  {activeTab === 'location' && <PersonalImpactPanel sliderVal={sliderVal} />}
+                  {activeTab === 'location' && <PersonalImpactPanel sliderVal={sliderVal} city={selectedCity} setCity={setSelectedCity} />}
                 </>
               )}
 
