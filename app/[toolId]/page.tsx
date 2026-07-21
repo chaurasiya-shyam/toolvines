@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
       title: toolAlias.title,
       description: toolAlias.description,
       routePath: `/${toolId}`,
-      canonicalPath: `/${toolAlias.slug}`,
+      canonicalPath: `/tools/${toolAlias.canonicalToolId}`,
     });
   }
 
@@ -119,7 +119,35 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
       }
     }
 
-    permanentRedirect(`/tools/universal-image-converter?${query.toString()}`);
+    const aliasTool = getToolById('universal-image-converter');
+    if (!aliasTool) {
+      notFound();
+    }
+
+    const initialWorkflowConfig = getWorkflowConfigFromSearchParams(
+      aliasTool,
+      Object.fromEntries(query.entries())
+    );
+
+    const sourceLabel = alias.sourceToken.toUpperCase();
+    const targetLabel = alias.targetToken.toUpperCase();
+
+    return (
+      <ToolPageView
+        tool={aliasTool}
+        initialWorkflowConfig={initialWorkflowConfig}
+        titleOverride={`Convert ${sourceLabel} to ${targetLabel} Online`}
+        descriptionOverride={`Open Universal Image Converter with ${sourceLabel} to ${targetLabel} conversion preselected and process files in batch.`}
+        routePathOverride={`/${toolId}`}
+        breadcrumbsOverride={[
+          { label: 'Home', href: '/' },
+          { label: 'Categories', href: '/categories' },
+          { label: aliasTool.category, href: `/categories/${aliasTool.categoryId}` },
+          { label: aliasTool.name, href: `/tools/${aliasTool.id}` },
+          { label: `Convert ${sourceLabel} to ${targetLabel}` },
+        ]}
+      />
+    );
   }
 
   const toolAlias = getToolIntentAlias(toolId);

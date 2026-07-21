@@ -462,10 +462,10 @@ export default function LandAreaCalculator() {
           className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
               <Compass className="h-5 w-5 text-indigo-600" />
               {shape === 'irregular' ? 'Triangulation (Quadrilateral)' : shape === 'coordinate' ? 'GPS Corner Coordinates' : `Dimensions (${dimUnit === 'ft' ? 'Feet' : 'Meters'})`}
-            </h3>
+            </h2>
 
             {/* Controls row */}
             <div className="flex items-center gap-2">

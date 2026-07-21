@@ -164,6 +164,81 @@ export const pdfTools: Tool[] = [
     ],
   },
   {
+    id: 'pdf-password-remover',
+    name: 'PDF Password Remover',
+    description: 'Remove password protection and restrictions from PDF files in your browser.',
+    fullDescription:
+      'PDF Password Remover unlocks password-protected PDF documents directly in your browser. Enter the PDF user password to decrypt and download an unrestricted copy. Also removes owner-level restrictions such as printing, copying, and editing bans. All processing is done locally — your PDF file is never sent to any server.',
+    categoryId: 'pdf-tools',
+    category: 'PDF Tools',
+    family: 'pdf',
+    icon: '🔓',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'pdf password remover',
+      'remove pdf password',
+      'unlock pdf',
+      'pdf unlocker',
+      'pdf password remover free',
+      'unlock password protected pdf',
+      'remove password from pdf',
+      'unlock pdf online free',
+      'pdf password remover without adobe',
+      'remove pdf restrictions',
+      'unlock pdf without software',
+      'pdf decrypter online',
+      'remove pdf protection',
+      'unlock pdf free no watermark',
+    ],
+    faq: [
+      {
+        question: 'Does PDF Password Remover upload my PDF to a server?',
+        answer:
+          'No. All PDF decryption and restriction removal happens entirely inside your browser using PDF.js and WebAssembly. Your PDF file never leaves your device, ensuring complete privacy for sensitive documents.',
+      },
+      {
+        question: 'What types of PDF passwords can this tool remove?',
+        answer:
+          'The tool can remove user passwords (open passwords) when you supply the correct password, and owner-level restrictions (printing, editing, copying bans) which are often removable without a password. It cannot bypass strong encryption without the original password.',
+      },
+      {
+        question: 'Is PDF Password Remover free to use?',
+        answer:
+          'Yes, completely free. There are no file size limits, no daily usage caps, no watermarks, and no registration required. Unlock as many PDFs as you need.',
+      },
+      {
+        question: 'Can I use PDF Password Remover on my phone?',
+        answer:
+          'Yes. The tool works on Android and iOS browsers. Upload your PDF, enter the password if required, and download the unlocked file directly on your mobile device.',
+      },
+      {
+        question: 'What should I do after removing the password?',
+        answer:
+          'After removing the password, you can open, print, copy text from, or edit the PDF using any PDF viewer. You can also use ToolVines tools to further compress, merge, or split the unlocked PDF.',
+      },
+    ],
+    howToSteps: [
+      {
+        name: 'Upload your password-protected PDF',
+        text: 'Click the upload area or drag and drop your PDF file. The file is loaded locally in your browser — it is never sent to any server.',
+      },
+      {
+        name: 'Enter the PDF password (if required)',
+        text: 'If your PDF has a user password (open password), enter it in the password field. Owner-level restrictions can often be removed without a password.',
+      },
+      {
+        name: 'Remove password and restrictions',
+        text: 'Click "Unlock PDF". The tool decrypts the file and removes printing, editing, and copying restrictions using client-side PDF processing.',
+      },
+      {
+        name: 'Download your unlocked PDF',
+        text: 'Click "Download Unlocked PDF" to save the unrestricted copy to your device. The file can now be opened, printed, and edited freely.',
+      },
+    ],
+  },
+  {
     id: 'pdf-rotator',
     name: 'PDF Page Rotator',
     description: 'Rotate individual or all pages inside a PDF file and export.',
@@ -209,7 +284,7 @@ export const pdfTools: Tool[] = [
   },
   {
     id: 'pdf-unlocker',
-    name: 'PDF Password Remover',
+    name: 'PDF Unlocker',
     description: 'Remove passwords and permissions security from unlocked PDF files.',
     fullDescription: 'PDF Password Remover unlocks PDF files by verifying client keys, removing restrictions, and exporting open PDF documents.',
     categoryId: 'pdf-tools',

@@ -223,6 +223,7 @@ import { pdfMetadataViewerManifest } from '@/lib/catalog/manifests/pdf-metadata-
 import { pdfOcrToolManifest } from '@/lib/catalog/manifests/pdf-ocr-tool.manifest';
 import { pdfSignatureVerifierManifest } from '@/lib/catalog/manifests/pdf-signature-verifier.manifest';
 import { pdfSignerManifest } from '@/lib/catalog/manifests/pdf-signer.manifest';
+import { pdfPasswordRemoverManifest } from '@/lib/catalog/manifests/pdf-password-remover.manifest';
 import { commitMessageGeneratorManifest } from '@/lib/catalog/manifests/commit-message-generator.manifest';
 import { readmeGeneratorManifest } from '@/lib/catalog/manifests/readme-generator.manifest';
 import { userStoryGeneratorManifest } from '@/lib/catalog/manifests/user-story-generator.manifest';
@@ -297,6 +298,8 @@ import { hashtagGeneratorManifest } from '@/lib/catalog/manifests/hashtag-genera
 import { thumbnailAspectRatioCalculatorManifest } from '@/lib/catalog/manifests/thumbnail-aspect-ratio-calculator.manifest';
 import { influencerRateCalculatorManifest } from '@/lib/catalog/manifests/influencer-rate-calculator.manifest';
 import { cpmCalculatorManifest } from '@/lib/catalog/manifests/cpm-calculator.manifest';
+import { ctrCalculatorManifest } from '@/lib/catalog/manifests/ctr-calculator.manifest';
+import { roasCalculatorManifest } from '@/lib/catalog/manifests/roas-calculator.manifest';
 import { burnRateCalculatorManifest } from '@/lib/catalog/manifests/burn-rate-calculator.manifest';
 import { profitForecastCalculatorManifest } from '@/lib/catalog/manifests/profit-forecast-calculator.manifest';
 import { invoiceGeneratorManifest } from '@/lib/catalog/manifests/invoice-generator.manifest';
@@ -569,6 +572,7 @@ const manifests: ToolManifest[] = [
   pdfRotatorManifest,
   pdfPageRemoverManifest,
   pdfUnlockerManifest,
+  pdfPasswordRemoverManifest,
   pdfProtectorManifest,
   pdfWatermarkToolManifest,
   pdfPageNumberingManifest,
@@ -650,6 +654,8 @@ const manifests: ToolManifest[] = [
   thumbnailAspectRatioCalculatorManifest,
   influencerRateCalculatorManifest,
   cpmCalculatorManifest,
+  ctrCalculatorManifest,
+  roasCalculatorManifest,
   burnRateCalculatorManifest,
   profitForecastCalculatorManifest,
   invoiceGeneratorManifest,

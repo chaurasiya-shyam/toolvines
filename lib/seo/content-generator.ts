@@ -121,3 +121,140 @@ export function generateToolContent(tool: Tool): GeneratedToolContent {
     faqs
   };
 }
+
+// ─── Intent-specific content generation ─────────────────────────────────────
+// Used by `/compress-image-to/[target]` and similar size-targeted routes to
+// produce genuinely unique, helpful content per page rather than generic copy.
+
+export interface IntentContentContext {
+  /** Target file size in kilobytes (e.g. 30 for "compress to 30KB"). */
+  targetKb: number;
+  /** Image format being targeted. Defaults to 'jpeg' when unspecified. */
+  format?: 'jpeg' | 'png' | 'webp';
+}
+
+export interface GeneratedIntentContent {
+  introduction: string;
+  useCases: string[];
+  howToUse: ToolHowToStep[];
+  faqs: FaqItem[];
+}
+
+/**
+ * Generates size-aware, intent-specific content for image compression landing pages.
+ * Each page gets a unique introduction, use-case list, how-to steps, and FAQ set
+ * that directly addresses the user's search intent for the specific KB target.
+ */
+export function generateIntentContent(context: IntentContentContext): GeneratedIntentContent {
+  const { targetKb } = context;
+  const sizeLabel = `${targetKb}KB`;
+
+  const isGovSize = targetKb <= 50;
+
+  // ── 1. Size-specific introduction ────────────────────────────────────────
+  const govContext = isGovSize
+    ? `A ${sizeLabel} image is one of the most commonly required file sizes across Indian government portals — including SSC, UPSC, state board exams, college admissions, passport applications, and visa forms. Most portals enforce strict upload limits to reduce server costs, ensure fast page loads, and maintain consistency across submissions. When your file exceeds the ${sizeLabel} limit, the portal typically shows an error and blocks form submission entirely.`
+    : `A ${sizeLabel} image file size is often required for email attachments, web page optimisation, social media uploads, and enterprise document management systems. Keeping images under ${sizeLabel} ensures fast page loads, lower bandwidth usage, and broad compatibility with upload portals that enforce file size restrictions.`;
+
+  const introduction =
+    `${govContext}\n\n` +
+    `ToolVines Image Compressor reduces your image to under ${sizeLabel} directly inside your web browser. There are no files sent to any server — everything happens locally, which means your passport photo, signature, or personal documents remain completely private. The compressor uses industry-standard browser APIs to intelligently lower JPEG quality, optimise PNG palettes, and strip unnecessary metadata, achieving smaller file sizes while preserving the maximum possible visual clarity.\n\n` +
+    `Unlike downloadable software that requires installation and technical knowledge, ToolVines works on any device with a browser — including Android phones, iPhones, Windows PCs, and Macs. There is no account to create, no subscription to pay for, and no watermark added to your output. Simply upload your image, set ${sizeLabel} as your target (or use the prefilled setting on this page), and download the result instantly.`;
+
+  // ── 2. Size-specific use cases ────────────────────────────────────────────
+  const useCases: string[] = isGovSize
+    ? [
+        `**Government Exam Registrations**: SSC CGL, CHSL, MTS, RRB NTPC, UPSC Civil Services, and most state board exams require passport photos and signature images under ${sizeLabel}. This tool pre-fills the ${sizeLabel} target for you.`,
+        `**College & University Applications**: National entrance exams (JEE, NEET, CUET) and private university portals often specify a maximum photo size of ${sizeLabel} for the application form. Reduce your photo instantly without quality loss.`,
+        `**Visa & Passport Applications**: Many embassies and passport offices specify a maximum digital photo size. Compress your photo to ${sizeLabel} to comply with online portal requirements before uploading.`,
+        `**Banking & KYC Portals**: Online bank account openings, trading account registrations, and KYC document uploads frequently enforce a ${sizeLabel} photo limit for ID and address proof images.`,
+        `**Job Application Portals**: Company and PSU recruitment portals often reject photos larger than ${sizeLabel}. Compress your photo here before applying to avoid form errors.`,
+      ]
+    : [
+        `**Email Attachments**: Keeping images under ${sizeLabel} ensures they attach cleanly to emails without being flagged by server attachment limits or auto-resized by the email client.`,
+        `**Web & Blog Images**: Optimising images to under ${sizeLabel} significantly improves page load times, Core Web Vitals scores, and overall SEO ranking on image-heavy pages.`,
+        `**Social Media Profiles & Posts**: Platforms like LinkedIn, Twitter, and Facebook perform their own resampling on large images. Pre-compressing to ${sizeLabel} gives you more control over the final visual quality.`,
+        `**Document Management Systems**: Enterprise DMS and intranet portals often enforce image size limits to manage storage. Compress documentation screenshots and photos to ${sizeLabel} before uploading.`,
+        `**Mobile App Assets**: App icons, splash screens, and in-app images should be tightly optimised. Keeping them under ${sizeLabel} reduces APK/IPA size and improves runtime performance.`,
+      ];
+
+  // ── 3. Size-specific how-to steps ────────────────────────────────────────
+  const howToUse: ToolHowToStep[] = [
+    {
+      name: `Upload your image`,
+      text: `Click the upload area or drag and drop your image file. Supports JPG, JPEG, PNG, and WebP formats. Your file is loaded locally — it never leaves your device.`,
+    },
+    {
+      name: `Confirm the ${sizeLabel} target`,
+      text: `The target size is pre-filled to ${sizeLabel} on this page. You can adjust it using the slider if your specific portal requires a slightly different limit. The tool will automatically compress to stay under the limit.`,
+    },
+    {
+      name: `Preview the compressed result`,
+      text: `ToolVines shows a live side-by-side comparison of the original and compressed image. Check the file size and visual quality before downloading. If quality is too low, try increasing the target slightly.`,
+    },
+    {
+      name: `Download your compressed image`,
+      text: `Click "Download" to save the compressed image to your device. The file will be under ${sizeLabel} and ready to upload to any exam portal, admission form, or visa application.`,
+    },
+  ];
+
+  // ── 4. Size-specific FAQs ─────────────────────────────────────────────────
+  const faqs: FaqItem[] = [
+    {
+      question: `How do I compress an image to exactly ${sizeLabel}?`,
+      answer: `Upload your image to ToolVines Image Compressor. The ${sizeLabel} target is already pre-filled on this page. The tool iteratively adjusts JPEG quality or PNG compression to bring the file size under ${sizeLabel} while maintaining the best possible visual quality. Click Download when satisfied.`,
+    },
+    ...(isGovSize
+      ? [
+          {
+            question: `Why do government exam portals require images under ${sizeLabel}?`,
+            answer: `Government exam portals enforce strict file size limits (like ${sizeLabel}) primarily to reduce server storage costs, ensure fast upload speeds on slow rural internet connections, and maintain consistency across millions of applications. Portals like SSC, UPSC, and state board systems handle crores of applications and cannot store large files for each candidate.`,
+          },
+          {
+            question: `Will my passport photo look blurry after compressing to ${sizeLabel}?`,
+            answer: `In most cases, a passport-size photo compressed to ${sizeLabel} retains sufficient quality for government portal requirements. The compressor uses smart quality reduction — your face should remain clearly visible and recognisable. If quality is unacceptable, ensure your original photo has good lighting and high resolution before compressing.`,
+          },
+          {
+            question: `Can I compress my signature image to ${sizeLabel} as well?`,
+            answer: `Yes. The Image Compressor works for signatures just like photos. Upload your scanned signature image and set the target to ${sizeLabel}. Signature files are typically small and compress easily. For SSC portals, a white-background signature scanned at 200DPI usually compresses to ${sizeLabel} with no visible quality loss.`,
+          },
+        ]
+      : [
+          {
+            question: `Will compressing to ${sizeLabel} visibly reduce image quality?`,
+            answer: `For most photography and document images, compressing to ${sizeLabel} results in minimal perceptible quality loss when viewed at normal screen sizes. The compressor uses adaptive quality algorithms to find the optimal balance. If you need higher quality, try a slightly higher target (like ${targetKb + 25}KB or ${targetKb + 50}KB).`,
+          },
+        ]),
+    {
+      question: `Is ToolVines Image Compressor free to use?`,
+      answer: `Yes, completely free. There are no account signups, no subscription fees, no daily limits, and no watermarks added to your compressed images. You can compress as many images as you need.`,
+    },
+    {
+      question: `Does ToolVines upload my image to a server?`,
+      answer: `No. All image compression happens entirely inside your browser using WebAssembly and Canvas APIs. Your image is never sent to any server. This means your passport photos, signature scans, and personal documents remain 100% private on your own device.`,
+    },
+    {
+      question: `What image formats does the compressor support?`,
+      answer: `The compressor accepts JPG, JPEG, PNG, and WebP images as input. You can choose to download the compressed result as JPEG, PNG, or WebP. For government portals that require JPEG, select the JPEG output format before downloading.`,
+    },
+    {
+      question: `Can I use this on my mobile phone?`,
+      answer: `Yes. ToolVines is fully optimised for mobile browsers on Android and iOS. You can compress your exam photo directly on your phone without installing any app.`,
+    },
+    {
+      question: `What is the difference between compressing and resizing an image to ${sizeLabel}?`,
+      answer: `Compressing reduces file size by lowering the image quality or optimising the encoding, while keeping the pixel dimensions the same. Resizing changes the pixel width and height. For most exam portals, compression is the right approach — the portal specifies a file size limit, not a pixel dimension limit (though some specify both).`,
+    },
+    {
+      question: `How many images can I compress at once?`,
+      answer: `Currently the compressor processes one image at a time. After downloading, you can immediately upload another image. Batch compression support is on the ToolVines roadmap.`,
+    },
+  ];
+
+  return {
+    introduction,
+    useCases,
+    howToUse,
+    faqs,
+  };
+}

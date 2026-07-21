@@ -1252,9 +1252,10 @@ export const utilityTools: Tool[] = [
   },
   {
     id: 'fuel-economy-converter',
-    name: 'Fuel Economy Converter',
-    description: 'Convert fuel efficiency units instantly including MPG, L/100km, and km/L.',
-    fullDescription: 'Fuel Economy Converter converts vehicle efficiency measurements like miles per gallon (US and Imperial), liters per 100 kilometers, and kilometers per liter.',
+    name: 'Fuel Efficiency Converter',
+    description: 'Convert fuel efficiency units: MPG ↔ L/100km ↔ km/L. Supports US MPG, Imperial MPG, and metric units.',
+    fullDescription:
+      'Fuel Efficiency Converter converts between all major vehicle fuel economy units — US Miles Per Gallon (MPG), Imperial MPG, Litres per 100 Kilometres (L/100km), and Kilometres per Litre (km/L). Enter a value in any unit and see instant conversions across all four. Useful for comparing fuel efficiency ratings between American, European, and Asian vehicles.',
     categoryId: 'utilities',
     category: 'Utilities',
     family: 'utility',
@@ -1262,7 +1263,59 @@ export const utilityTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
-    keywords: ['fuel economy converter', 'mpg to l/100km', 'fuel efficiency', 'km/l converter'],
+    keywords: [
+      'fuel efficiency converter',
+      'fuel economy converter',
+      'mpg to l/100km',
+      'l/100km to mpg',
+      'km/l to mpg',
+      'mpg to km/l',
+      'fuel efficiency unit converter',
+      'fuel economy unit converter',
+      'miles per gallon to litres per 100km',
+      'convert mpg to metric',
+      'us mpg to imperial mpg',
+      'fuel consumption converter',
+      'car fuel efficiency calculator',
+      'vehicle fuel economy units',
+      'fuel efficiency calculator online free',
+    ],
+    faq: [
+      {
+        question: 'How do I convert MPG to L/100km?',
+        answer:
+          'To convert US MPG to L/100km, divide 235.215 by the MPG value. For example, 30 MPG = 235.215 ÷ 30 = 7.84 L/100km. The converter on this page does this calculation automatically.',
+      },
+      {
+        question: 'What is the difference between US MPG and Imperial MPG?',
+        answer:
+          'US MPG uses the US gallon (3.785 litres) while Imperial MPG uses the UK gallon (4.546 litres). This means Imperial MPG values are about 20% higher than US MPG for the same car. A car rated at 30 US MPG would be approximately 36 Imperial MPG.',
+      },
+      {
+        question: 'How do I convert L/100km to km/L?',
+        answer:
+          'To convert L/100km to km/L, divide 100 by the L/100km value. For example, 8 L/100km = 100 ÷ 8 = 12.5 km/L. Lower L/100km values indicate better fuel efficiency.',
+      },
+      {
+        question: 'Is this fuel efficiency converter free?',
+        answer:
+          'Yes, completely free. No registration, no ads interrupting your workflow, and no watermarks. All conversions happen instantly in your browser.',
+      },
+    ],
+    howToSteps: [
+      {
+        name: 'Enter a fuel efficiency value',
+        text: 'Type your fuel efficiency value (e.g., 30 MPG or 8.5 L/100km) in the input field of your chosen unit.',
+      },
+      {
+        name: 'View all converted values',
+        text: 'The converter instantly shows equivalent values in all other units: US MPG, Imperial MPG, L/100km, and km/L.',
+      },
+      {
+        name: 'Compare with vehicle benchmarks',
+        text: 'Use the unit comparison table to see how your vehicle compares to common fuel efficiency ratings across regions.',
+      },
+    ],
   },
   {
     id: 'data-storage-converter',

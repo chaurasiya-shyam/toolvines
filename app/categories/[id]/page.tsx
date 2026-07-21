@@ -70,7 +70,27 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         };
       })
       .filter((item): item is { href: string; title: string; description: string } => item !== null)
+    : id === 'land-measurement-tools'
+    ? [
+        {
+          href: '/kanal-marla-calculator',
+          title: 'Kanal Marla Calculator',
+          description: 'Convert Kanal and Marla to square feet and yards.',
+        },
+        {
+          href: '/kanal-to-marla',
+          title: 'Kanal to Marla Converter',
+          description: 'Convert Kanal area measurements to Marla.',
+        },
+        {
+          href: '/marla-to-kanal',
+          title: 'Marla to Kanal Converter',
+          description: 'Convert Marla area measurements to Kanal.',
+        },
+      ]
     : [];
+  const quickRoutesTitle = id === 'image-tools' ? 'Popular Conversion Routes' : id === 'land-measurement-tools' ? 'Land Unit Conversion Tools' : '';
+  const quickRoutesSubtitle = id === 'image-tools' ? 'These URLs open the same Universal Image Converter with format preselected.' : id === 'land-measurement-tools' ? 'Quick regional land conversion calculators and estimators.' : '';
   const breadcrumbs = category ? buildCategoryBreadcrumbs(category) : [];
 
   const breadcrumbSchema = category ? buildBreadcrumbSchema(breadcrumbs) : null;
@@ -80,6 +100,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         name: category.name,
         description: generated?.seoDescription ?? category.description,
         path: `/categories/${category.id}`,
+        tools: categoryTools,
       })
     : null;
 
@@ -120,11 +141,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
         <CategoryFeaturedToolsSection tools={featuredTools} />
 
-        <CategoryQuickRoutesSection
-          title="Popular Conversion Routes"
-          subtitle="These URLs open the same Universal Image Converter with format preselected."
-          items={popularImageRoutes}
-        />
+        {popularImageRoutes.length > 0 && (
+          <CategoryQuickRoutesSection
+            title={quickRoutesTitle}
+            subtitle={quickRoutesSubtitle}
+            items={popularImageRoutes}
+          />
+        )}
 
         <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} />
 

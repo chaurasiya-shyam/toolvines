@@ -17,7 +17,7 @@ type EcommerceCreatorTab =
   | 'youtube-tag-generator' | 'youtube-title-generator' | 'instagram-engagement-calculator'
   | 'tiktok-engagement-calculator' | 'hashtag-generator' | 'thumbnail-aspect-ratio-calculator'
   | 'influencer-rate-calculator' | 'cpm-calculator' | 'burn-rate-calculator' | 'profit-forecast-calculator'
-  | 'invoice-generator' | 'quote-generator';
+  | 'invoice-generator' | 'quote-generator' | 'ctr-calculator' | 'roas-calculator';
 
 export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps) {
   const [prevToolId, setPrevToolId] = useState(tool?.id);
@@ -159,6 +159,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [variableCost, setVariableCost] = useState<number>(20);
   const [investmentAmt, setInvestmentAmt] = useState<number>(1000);
   const [returnAmt, setReturnAmt] = useState<number>(1500);
+  const [adRevenue, setAdRevenue] = useState<number>(5000);
+  const [adSpend, setAdSpend] = useState<number>(1000);
 
   // 3. Creator Metrics
   const [followersCount, setFollowersCount] = useState<number>(50000);
@@ -167,6 +169,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [sharesCount, setSharesCount] = useState<number>(50);
   const [cpmBudget, setCpmBudget] = useState<number>(500);
   const [impressionsCount, setImpressionsCount] = useState<number>(100000);
+  const [clicksCount, setClicksCount] = useState<number>(2000);
 
   // 4. Video & Content Details
   const [ytUrl, setYtUrl] = useState<string>('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
@@ -380,6 +383,26 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           campaignBudgetAllocated: cpmBudget,
         };
       }
+      case 'ctr-calculator': {
+        // CTR = (Clicks / Impressions) * 100
+        const ctr = impressionsCount > 0 ? (clicksCount / impressionsCount) * 100 : 0;
+        return {
+          totalClicksRecorded: clicksCount,
+          totalImpressionsServed: impressionsCount,
+          calculatedCtrPct: parseFloat(ctr.toFixed(2)),
+        };
+      }
+      case 'roas-calculator': {
+        // ROAS = Revenue / Spend
+        const roas = adSpend > 0 ? (adRevenue / adSpend) : 0;
+        const roasPercentage = roas * 100;
+        return {
+          totalAdSpend: adSpend,
+          totalRevenueGenerated: adRevenue,
+          calculatedRoasMultiplier: `${roas.toFixed(2)}x`,
+          roasPercentagePct: parseFloat(roasPercentage.toFixed(2)),
+        };
+      }
       case 'burn-rate-calculator': {
         // Monthly Burn = (Starting Cash - Ending Cash) / Months
         const totalSpent = startingCash - endingCash;
@@ -487,6 +510,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     'thumbnail-aspect-ratio-calculator',
     'influencer-rate-calculator',
     'cpm-calculator',
+    'ctr-calculator',
+    'roas-calculator',
   ], []);
 
   const BUSINESS_TABS = useMemo(() => [
@@ -509,6 +534,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           ['thumbnail-aspect-ratio-calculator', '📐 Aspect Ratio'],
           ['influencer-rate-calculator', '⭐ Influencer Rates'],
           ['cpm-calculator', '📊 CPM Calculator'],
+          ['ctr-calculator', '📈 CTR Calculator'],
+          ['roas-calculator', '💸 ROAS Calculator'],
         ] as const,
         hubTitle: 'Social Media & Creator AI Hub',
         gridClass: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl',
@@ -975,6 +1002,82 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     step="5000"
                     value={impressionsCount}
                     onChange={(e) => setImpressionsCount(Number(e.target.value))}
+                    className="w-full accent-indigo-600"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Click-Through Rate (CTR) */}
+            {activeTab === 'ctr-calculator' && (
+              <>
+                <div>
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <label htmlFor="ctr-clicks-input">Total Clicks</label>
+                    <span>{clicksCount.toLocaleString()}</span>
+                  </div>
+                  <input
+                    id="ctr-clicks-input"
+                    type="range"
+                    min="1"
+                    max="250000"
+                    step="100"
+                    value={clicksCount}
+                    onChange={(e) => setClicksCount(Number(e.target.value))}
+                    className="w-full accent-indigo-600"
+                  />
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <label htmlFor="ctr-impressions-input">Total Impressions</label>
+                    <span>{impressionsCount.toLocaleString()}</span>
+                  </div>
+                  <input
+                    id="ctr-impressions-input"
+                    type="range"
+                    min="100"
+                    max="5000000"
+                    step="1000"
+                    value={impressionsCount}
+                    onChange={(e) => setImpressionsCount(Number(e.target.value))}
+                    className="w-full accent-indigo-600"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* ROAS Calculator */}
+            {activeTab === 'roas-calculator' && (
+              <>
+                <div>
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <label htmlFor="roas-revenue-input">Total Revenue ({currencySymbol})</label>
+                    <span>{currencySymbol}{adRevenue.toLocaleString()}</span>
+                  </div>
+                  <input
+                    id="roas-revenue-input"
+                    type="range"
+                    min="10"
+                    max="100000"
+                    step="100"
+                    value={adRevenue}
+                    onChange={(e) => setAdRevenue(Number(e.target.value))}
+                    className="w-full accent-indigo-600"
+                  />
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <label htmlFor="roas-spend-input">Total Ad Spend ({currencySymbol})</label>
+                    <span>{currencySymbol}{adSpend.toLocaleString()}</span>
+                  </div>
+                  <input
+                    id="roas-spend-input"
+                    type="range"
+                    min="5"
+                    max="50000"
+                    step="50"
+                    value={adSpend}
+                    onChange={(e) => setAdSpend(Number(e.target.value))}
                     className="w-full accent-indigo-600"
                   />
                 </div>

@@ -19,6 +19,7 @@ export const pdfToolRenderers: ToolRendererMap = {
   'pdf-rotator': (props) => <PdfToolsEngine {...props} />,
   'pdf-page-remover': (props) => <PdfToolsEngine {...props} />,
   'pdf-unlocker': (props) => <PdfToolsEngine {...props} />,
+  'pdf-password-remover': (props) => <PdfToolsEngine {...props} tool={{ ...props.tool, id: 'pdf-unlocker' }} />,
   'pdf-protector': (props) => <PdfToolsEngine {...props} />,
   'pdf-watermark-tool': (props) => <PdfToolsEngine {...props} />,
   'pdf-page-numbering': (props) => <PdfToolsEngine {...props} />,

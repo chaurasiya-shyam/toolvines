@@ -46,7 +46,7 @@ describe('SEO & Integration Verification', () => {
       expect(meta.openGraph?.title).toBe('Title');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       expect((meta.openGraph?.images as any)?.[0]).toEqual({
-        url: '/og-image.png',
+        url: 'https://toolvines.com/api/og?title=Title',
         width: 1200,
         height: 630,
         alt: 'Alt',

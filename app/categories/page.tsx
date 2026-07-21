@@ -5,7 +5,7 @@ import { buildListingMetadata } from '@/lib/seo/metadata';
 import { getCategoryLink } from '@/lib/site-url';
 
 export const metadata: Metadata = buildListingMetadata({
-  title: 'Browse Tool Categories',
+  title: 'Browse Free Online Tool Categories | ToolVines',
   description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, developer, and utility tools.',
   canonicalPath: '/categories',
   ogAlt: 'Browse ToolVines categories',
