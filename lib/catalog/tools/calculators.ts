@@ -4759,8 +4759,8 @@ export const calculatorTools: Tool[] = [
     "name": "Instagram Engagement Estimator",
     "description": "Calculate Instagram engagement rate based on followers, likes, and comments.",
     "fullDescription": "Instagram Engagement Estimator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model calculate instagram engagement rate based on followers, likes, and comments in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "social-media-tools",
+    "category": "Social Media Tools",
     "family": "calculator",
     "icon": "📸",
     "rating": 4.8,
@@ -4825,8 +4825,8 @@ export const calculatorTools: Tool[] = [
     "name": "TikTok Engagement Estimator",
     "description": "Calculate TikTok engagement rate based on followers, likes, and shares.",
     "fullDescription": "TikTok Engagement Estimator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model calculate tiktok engagement rate based on followers, likes, and shares in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "social-media-tools",
+    "category": "Social Media Tools",
     "family": "calculator",
     "icon": "🎵",
     "rating": 4.8,
@@ -4891,8 +4891,8 @@ export const calculatorTools: Tool[] = [
     "name": "Creator Hashtag Generator",
     "description": "Generate sets of matching hashtags based on keywords and categories.",
     "fullDescription": "Creator Hashtag Generator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model generate sets of matching hashtags based on keywords and categories in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "social-media-tools",
+    "category": "Social Media Tools",
     "family": "calculator",
     "icon": "#",
     "rating": 4.8,
@@ -4957,8 +4957,8 @@ export const calculatorTools: Tool[] = [
     "name": "Thumbnail Aspect Ratio Calculator",
     "description": "Calculate dimensions for thumbnails matching standard aspect ratios.",
     "fullDescription": "Thumbnail Aspect Ratio Calculator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model calculate dimensions for thumbnails matching standard aspect ratios in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "social-media-tools",
+    "category": "Social Media Tools",
     "family": "calculator",
     "icon": "📐",
     "rating": 4.8,
@@ -5023,8 +5023,8 @@ export const calculatorTools: Tool[] = [
     "name": "Influencer Campaign Rate Estimator",
     "description": "Estimate post values and campaign rates matching engagement scores.",
     "fullDescription": "Influencer Campaign Rate Estimator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model estimate post values and campaign rates matching engagement scores in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "marketing-tools",
+    "category": "Marketing Tools",
     "family": "calculator",
     "icon": "💸",
     "rating": 4.8,
@@ -5089,8 +5089,8 @@ export const calculatorTools: Tool[] = [
     "name": "Marketing CPM Cost Calculator",
     "description": "Calculate campaign CPM, total advertising cost, and impressions targets.",
     "fullDescription": "Marketing CPM Cost Calculator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model calculate campaign cpm, total advertising cost, and impressions targets in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "marketing-tools",
+    "category": "Marketing Tools",
     "family": "calculator",
     "icon": "📊",
     "rating": 4.8,
@@ -5147,6 +5147,110 @@ export const calculatorTools: Tool[] = [
       {
         "name": "Export or Reset Form Data",
         "text": "Download or copy the calculations if needed, or click Reset to start a new query."
+      }
+    ]
+  },
+  {
+    "id": "ctr-calculator",
+    "name": "Click-Through Rate (CTR) Calculator",
+    "description": "Calculate Click-Through Rate (CTR) based on clicks and impressions.",
+    "fullDescription": "Click-Through Rate (CTR) Calculator is a free online tool that computes CTR from clicks and impressions. Analyze your marketing performance, organic search CTR, and paid ad campaign rates instantly.",
+    "categoryId": "marketing-tools",
+    "category": "Marketing Tools",
+    "family": "calculator",
+    "icon": "📈",
+    "rating": 4.8,
+    "reviews": 85,
+    "available": true,
+    "keywords": [
+      "ctr calculator",
+      "click through rate calculator",
+      "calculate ctr",
+      "clicks and impressions ratio",
+      "free click through rate calculator",
+      "online ctr calculator",
+      "ad campaign ctr",
+      "ctr-calculator online"
+    ],
+    "subdomainSlug": "ctr-calculator",
+    "faq": [
+      {
+        "question": "What is Click-Through Rate (CTR)?",
+        "answer": "CTR is the percentage of people who click on an ad or search result after seeing it. It is computed as (Clicks ÷ Impressions) × 100."
+      },
+      {
+        "question": "What is a good CTR?",
+        "answer": "A good CTR varies by channel. In search advertising, 3%–5% is average, while organic search results can exceed 10%–30% for top rankings. Display ads typically have lower CTRs under 1%."
+      },
+      {
+        "question": "Does this tool upload my campaign data?",
+        "answer": "No. The Click-Through Rate (CTR) Calculator runs entirely locally in your browser. Your clicks, impressions, and results are never stored or sent to any server."
+      }
+    ],
+    "howToSteps": [
+      {
+        "name": "Enter clicks count",
+        "text": "Provide the number of clicks your ad or listing received."
+      },
+      {
+        "name": "Enter impressions count",
+        "text": "Input the total number of impressions (times the ad was viewed)."
+      },
+      {
+        "name": "View calculated CTR",
+        "text": "The tool instantly displays the CTR as a percentage."
+      }
+    ]
+  },
+  {
+    "id": "roas-calculator",
+    "name": "Return on Ad Spend (ROAS) Calculator",
+    "description": "Calculate Return on Ad Spend (ROAS) for marketing campaigns.",
+    "fullDescription": "Return on Ad Spend (ROAS) Calculator is a free online marketing tool that computes ROAS based on campaign revenue and ad spend. Estimate your ad profit ratios, track paid search returns, and analyze social advertising campaigns instantly.",
+    "categoryId": "marketing-tools",
+    "category": "Marketing Tools",
+    "family": "calculator",
+    "icon": "💸",
+    "rating": 4.8,
+    "reviews": 92,
+    "available": true,
+    "keywords": [
+      "roas calculator",
+      "return on ad spend calculator",
+      "calculate roas",
+      "revenue spend ratio",
+      "free return on ad spend calculator",
+      "online roas calculator",
+      "ad campaign roas",
+      "roas-calculator online"
+    ],
+    "subdomainSlug": "roas-calculator",
+    "faq": [
+      {
+        "question": "What is Return on Ad Spend (ROAS)?",
+        "answer": "ROAS measures the amount of revenue your business earns for each dollar it spends on advertising. It is computed as (Revenue ÷ Ad Spend)."
+      },
+      {
+        "question": "What is a good ROAS?",
+        "answer": "A good ROAS varies, but a standard target is 4:1 ($4 revenue for every $1 spend). High-margin businesses might be profitable at a 2:1 ratio, while low-margin businesses may need 5:1 or higher."
+      },
+      {
+        "question": "Is my campaign data uploaded?",
+        "answer": "No. The Return on Ad Spend (ROAS) Calculator processes all calculations locally in your browser. Your financial numbers are never uploaded to any server."
+      }
+    ],
+    "howToSteps": [
+      {
+        "name": "Enter revenue generated",
+        "text": "Provide the total sales or conversions revenue generated by the ad campaign."
+      },
+      {
+        "name": "Enter ad budget spend",
+        "text": "Input the total amount spent on the ads."
+      },
+      {
+        "name": "View calculated ROAS",
+        "text": "The tool instantly displays the ROAS multiplier and percentage."
       }
     ]
   },

@@ -4,7 +4,7 @@ import { ToolsPageClient } from '@/components/tools-page-client';
 import { buildListingMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = buildListingMetadata({
-  title: 'All Tools',
+  title: 'All Free Online Tools Directory | ToolVines',
   description: 'Search and discover all ToolVines tools across image, PDF, document, AI, calculators, developer tools, and utilities.',
   canonicalPath: '/tools',
   ogAlt: 'All ToolVines tools',

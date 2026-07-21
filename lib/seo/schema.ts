@@ -37,6 +37,15 @@ export function buildSoftwareApplicationSchema(
     },
     url: urlOverride ? getAbsoluteUrl(urlOverride) : getAbsoluteUrl(`/tools/${tool.id}`),
     description: tool.description,
+    ...(tool.reviews && tool.reviews > 0 && tool.rating
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: tool.rating,
+            reviewCount: tool.reviews,
+          },
+        }
+      : {}),
   };
 }
 
@@ -94,12 +103,27 @@ export function buildHowToSchema(tool: Tool, howToSteps: ToolHowToStep[]) {
   };
 }
 
-export function buildCollectionPageSchema(input: { name: string; description: string; path: string }) {
+export function buildCollectionPageSchema(input: { name: string; description: string; path: string; tools?: Tool[] }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: input.name,
     description: input.description,
     url: getAbsoluteUrl(input.path),
+    ...(input.tools && input.tools.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: input.tools.length,
+            itemListElement: input.tools.map((tool, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              url: getAbsoluteUrl(`/tools/${tool.id}`),
+              name: tool.name,
+              description: tool.description,
+            })),
+          },
+        }
+      : {}),
   };
 }

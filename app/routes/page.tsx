@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Route Directory',
   description: 'Directory of popular tool URLs and intent pages for quick access.',
   robots: {
-    index: false,
+    index: true,
     follow: true,
   },
   alternates: {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/og-image.png',
+        url: '/api/og?title=Route%20Directory',
         width: 1200,
         height: 630,
         alt: 'ToolVines route directory',
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Route Directory',
     description: 'Directory of popular tool URLs and intent pages for quick access.',
-    images: ['/og-image.png'],
+    images: ['/api/og?title=Route%20Directory'],
   },
 };
 

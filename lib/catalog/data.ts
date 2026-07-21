@@ -145,6 +145,22 @@ export const categories: Category[] = [
     isCore: false,
     type: 'fun-fact',
   },
+  {
+    id: 'marketing-tools',
+    name: 'Marketing Tools',
+    icon: '📈',
+    description: 'Calculate campaign CPM, click-through rates, ROI metrics, and ad budgets online.',
+    isCore: true,
+    type: 'core',
+  },
+  {
+    id: 'social-media-tools',
+    name: 'Social Media Tools',
+    icon: '📱',
+    description: 'Optimize photos for Instagram, WhatsApp, and crop visual presets for social sharing.',
+    isCore: true,
+    type: 'core',
+  },
 ];
 
 export const tools: Tool[] = [
@@ -161,7 +177,16 @@ export const tools: Tool[] = [
   ...explainersTools,
   ...earthSimulationTools,
   ...annotationTools,
-];
+].map((tool) => {
+  if (tool.fullDescription?.includes('is an advanced, free online tool')) {
+    const lowerDesc = tool.description.charAt(0).toLowerCase() + tool.description.slice(1);
+    return {
+      ...tool,
+      fullDescription: `${tool.name} is a secure, free browser-based calculator to ${lowerDesc} instantly. Key in your numeric inputs and get real-time results computed entirely on your device with zero server uploads.`,
+    };
+  }
+  return tool;
+});
 
 export const faqs: FaqItem[] = [
   {

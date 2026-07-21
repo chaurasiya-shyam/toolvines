@@ -314,6 +314,11 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
         reject(new Error('No source image loaded'));
         return;
       }
+      
+      const editorW = Math.min(500, canvasWidth - 20);
+      const editorH = editorW / (activePreset.width / activePreset.height);
+      const finalPanX = (panX / editorW) * targetW;
+      const finalPanY = (panY / editorH) * targetH;
       const canvas = document.createElement('canvas');
       canvas.width = targetW;
       canvas.height = targetH;
@@ -450,8 +455,8 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
       }
 
       // Apply manual pan offsets
-      xOffset += panX * (clipW / targetW);
-      yOffset += panY * (clipH / targetH);
+      xOffset += finalPanX * (clipW / targetW);
+      yOffset += finalPanY * (clipH / targetH);
 
       // Translate context to apply flips, rotation and draws
       ctx.translate(xOffset + drawW / 2, yOffset + drawH / 2);
@@ -602,37 +607,117 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
       yOffset += (targetCenterY - focalYCanvas);
     }
 
-    // Apply pan * fitScale
-    xOffset += panX * fitScale;
-    yOffset += panY * fitScale;
-
+    // Apply pan directly in screen coordinates
+    xOffset += panX;
+    yOffset += panY;
+ 
     ctx.translate(xOffset + drawW / 2, yOffset + drawH / 2);
     ctx.rotate((rotation * Math.PI) / 180);
     ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
     ctx.drawImage(srcImage, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
-
+ 
     // 4. Safe Zone overlay lines
     if (showSafeZone) {
       ctx.save();
       ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)'; // red line
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 4]);
-
+ 
       // YouTube safe center lines (YouTube safe width 1546 of 2560 = 60.3%)
       if (activePreset.id === 'yt-banner') {
-        const safeW = editorW * 0.603;
-        const safeH = editorH * 0.293; // 423 of 1440
-        ctx.strokeRect((editorW - safeW) / 2, (editorH - safeH) / 2, safeW, safeH);
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.15)';
-        ctx.fillRect((editorW - safeW) / 2, (editorH - safeH) / 2, safeW, safeH);
+        // 1. Mobile Safe Area Box (1546x423)
+        const safeW = editorW * 0.6038;
+        const safeH = editorH * 0.29375;
+        const x = (editorW - safeW) / 2;
+        const y = (editorH - safeH) / 2;
+        ctx.strokeRect(x, y, safeW, safeH);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+        ctx.fillRect(x, y, safeW, safeH);
+ 
+        // 2. Desktop Visible Strip (2560x423)
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.7)'; // blue line
+        ctx.strokeRect(0, y, editorW, safeH);
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.05)';
+        ctx.fillRect(0, y, editorW, safeH);
+ 
+        // 3. Text Labels
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 3;
+        ctx.fillText('Mobile Safe Area (1546x423)', x + 6, y + 14);
+         
+        ctx.fillStyle = '#93c5fd';
+        ctx.fillText('Desktop Visible Area (2560x423)', 6, y - 4);
       }
-
-      // Circular masks for profile pictures
-      if (activePreset.id.includes('profile')) {
+ 
+      // TikTok & Reels vertical safe zones
+      else if (activePreset.id === 'tt-video' || activePreset.id === 'ig-story' || activePreset.id === 'fb-story' || activePreset.id === 'wa-status') {
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)'; // rose red
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.06)';
+         
+        // Bottom block zone (captions, username, music name) - bottom 22%
+        const botH = editorH * 0.22;
+        ctx.strokeRect(0, editorH - botH, editorW, botH);
+        ctx.fillRect(0, editorH - botH, editorW, botH);
+ 
+        // Right block zone (likes, comments, share buttons) - right 16%
+        const rightW = editorW * 0.16;
+        const rightH = editorH * 0.55;
+        const rightY = editorH * 0.25;
+        ctx.strokeRect(editorW - rightW, rightY, rightW, rightH);
+        ctx.fillRect(editorW - rightW, rightY, rightW, rightH);
+ 
+        // Top headers zone - top 10%
+        const topH = editorH * 0.10;
+        ctx.strokeRect(0, 0, editorW, topH);
+        ctx.fillRect(0, 0, editorW, topH);
+ 
+        // Text labels
+        ctx.fillStyle = '#fecdd3';
+        ctx.font = 'bold 8px Inter, sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 3;
+        ctx.fillText('UI Block Zone (Bottom Content)', 6, editorH - 6);
+        ctx.fillText('UI Icons', editorW - rightW + 4, rightY + 12);
+        ctx.fillText('Top Header Zone', 6, 8);
+      }
+ 
+      // Facebook Cover Safe Zones (Mobile Safe Box centered in Desktop Banner)
+      else if (activePreset.id === 'fb-cover') {
+        const safeW = editorW * (640 / 820);
+        const x = (editorW - safeW) / 2;
+        ctx.strokeRect(x, 0, safeW, editorH);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
+        ctx.fillRect(x, 0, safeW, editorH);
+ 
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 8px Inter, sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 3;
+        ctx.fillText('Mobile Safe Zone (640x312)', x + 6, 12);
+      }
+ 
+      // Circular masks for profile pictures & icons
+      else if (activePreset.id.includes('profile') || activePreset.id.includes('logo')) {
+        const r = Math.min(editorW, editorH) / 2;
         ctx.beginPath();
-        ctx.arc(editorW / 2, editorH / 2, Math.min(editorW, editorH) / 2, 0, Math.PI * 2);
+        ctx.arc(editorW / 2, editorH / 2, r, 0, Math.PI * 2);
         ctx.stroke();
+ 
+        // Shading outside the circle mask
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)'; // dark blue-slate mask
+        ctx.beginPath();
+        ctx.rect(0, 0, editorW, editorH);
+        ctx.arc(editorW / 2, editorH / 2, r, 0, Math.PI * 2, true); // counter-clockwise to subtract
+        ctx.fill();
+ 
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 3;
+        ctx.fillText('Avatar Circular Mask', 6, 12);
       }
       ctx.restore();
     }

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Calendar, User, Clock, ShieldCheck, Heart } from 'lucide-react';
+import { ArrowLeft, Calendar, User, Clock, ShieldCheck, Heart, Sparkles } from 'lucide-react';
 import { getSiteUrl } from '@/lib/site-url';
 import { blogPosts, getPostBySlug } from '@/lib/blog-posts';
+import { getRelevantToolsForPost } from '@/lib/catalog/helpers';
+import type { Tool } from '@/lib/catalog/types';
 
 const SITE_URL = getSiteUrl();
 
@@ -51,6 +53,8 @@ export default async function BlogPostPage({ params }: Props) {
     notFound();
   }
 
+  const relevantTools = getRelevantToolsForPost(post);
+
   return (
     <main className="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/10 py-12 sm:py-16">
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
@@ -95,6 +99,35 @@ export default async function BlogPostPage({ params }: Props) {
             className="space-y-4"
           />
         </article>
+
+        {/* Dynamic Contextual Tools Strip */}
+        {relevantTools.length > 0 && (
+          <section className="rounded-3xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/20 to-white dark:from-indigo-950/10 dark:to-slate-900 p-6 space-y-4 shadow-xs">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <h3 className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">
+                Recommended Interactive Tools
+              </h3>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {relevantTools.map((tool: Tool) => (
+                <Link
+                  key={tool.id}
+                  href={`/tools/${tool.id}`}
+                  className="group block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-2xs transition"
+                >
+                  <span className="text-2xl mb-1.5 block">{tool.icon}</span>
+                  <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-450 transition">
+                    {tool.name}
+                  </h4>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-2">
+                    {tool.description}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Author Card & Legitimacy Guarantee */}
         <section className="grid gap-6 sm:grid-cols-2">

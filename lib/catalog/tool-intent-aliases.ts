@@ -163,6 +163,150 @@ const staticAliases: ToolIntentAlias[] = [
     title: 'PDF Page Picker - Extract Pages Online',
     description: 'Choose and extract specific pages or ranges from a PDF document to save as a new file.',
   },
+  // ── Fuel Economy / Efficiency Converter ───────────────────────────────────
+  // Google is already testing ToolVines for "fuel efficiency unit onuconvert" (28 impressions).
+  // These aliases target the real search queries around that intent.
+  {
+    slug: 'fuel-efficiency-converter',
+    canonicalToolId: 'fuel-economy-converter',
+    title: 'Fuel Efficiency Converter Online Free | ToolVines',
+    description: 'Convert fuel efficiency units instantly: MPG to L/100km, km/L to MPG, imperial MPG to metric. Free online fuel economy converter with unit comparison table.',
+  },
+  {
+    slug: 'mpg-to-km-per-litre',
+    canonicalToolId: 'fuel-economy-converter',
+    title: 'MPG to km/L Converter Online Free',
+    description: 'Convert miles per gallon (US or Imperial MPG) to kilometers per litre (km/L). Instant fuel efficiency conversion with formula explanation.',
+    query: { from: 'mpg-us', to: 'km-per-litre' },
+  },
+  {
+    slug: 'l-100km-to-mpg',
+    canonicalToolId: 'fuel-economy-converter',
+    title: 'L/100km to MPG Converter Online Free',
+    description: 'Convert liters per 100 kilometers (L/100km) to miles per gallon (US MPG or Imperial MPG). Instant fuel economy conversion with vehicle examples.',
+    query: { from: 'l-per-100km', to: 'mpg-us' },
+  },
+  {
+    slug: 'mpg-to-l-100km',
+    canonicalToolId: 'fuel-economy-converter',
+    title: 'MPG to L/100km Converter Online Free',
+    description: 'Convert miles per gallon to liters per 100 kilometers. Used by drivers switching between US and European fuel economy standards.',
+    query: { from: 'mpg-us', to: 'l-per-100km' },
+  },
+  {
+    slug: 'km-per-litre-to-mpg',
+    canonicalToolId: 'fuel-economy-converter',
+    title: 'km/L to MPG Converter Online Free',
+    description: 'Convert kilometers per litre to miles per gallon (US or UK). Used across Asia and India for vehicle fuel economy comparison.',
+    query: { from: 'km-per-litre', to: 'mpg-us' },
+  },
+  {
+    slug: 'fuel-economy-unit-converter',
+    canonicalToolId: 'fuel-economy-converter',
+    title: 'Fuel Economy Unit Converter - MPG, L/100km, km/L',
+    description: 'Convert between all major fuel economy units: US MPG, Imperial MPG, L/100km, and km/L. Free online fuel efficiency converter with formula table.',
+  },
+  // ── PDF Password Remover / Unlock PDF ─────────────────────────────────────
+  // Google Search Console showed impressions for "pdf password remover" — a high-intent query.
+  {
+    slug: 'unlock-pdf',
+    canonicalToolId: 'pdf-password-remover',
+    title: 'Unlock PDF Online Free - Remove PDF Password',
+    description: 'Remove password protection from PDF files online. Unlock user-password protected PDFs securely in your browser — no file uploads, 100% private.',
+  },
+  {
+    slug: 'remove-pdf-password',
+    canonicalToolId: 'pdf-password-remover',
+    title: 'Remove PDF Password Online Free',
+    description: 'Remove password from a PDF file without Adobe Acrobat. Free, private, and instant — works entirely in your browser with no server uploads.',
+  },
+  {
+    slug: 'pdf-unlocker',
+    canonicalToolId: 'pdf-password-remover',
+    title: 'PDF Unlocker - Unlock Password Protected PDF Online',
+    description: 'Unlock password-protected PDFs instantly. Enter the PDF password and download an unrestricted copy. Browser-only processing, zero file uploads.',
+  },
+  {
+    slug: 'pdf-password-remover-free',
+    canonicalToolId: 'pdf-password-remover',
+    title: 'PDF Password Remover Free Online Without Adobe',
+    description: 'Remove PDF password protection free online without Acrobat. Enter your password and unlock your PDF for printing, editing, and sharing.',
+  },
+  {
+    slug: 'unlock-pdf-without-password',
+    canonicalToolId: 'pdf-password-remover',
+    title: 'Unlock PDF Without Password - Remove Restrictions Online',
+    description: 'Remove owner-level PDF restrictions (printing, copying, editing) without a password. Free online PDF permission remover.',
+  },
+  // ── AI Tools Aliases ──────────────────────────────────────────────────────
+  {
+    slug: 'paragraph-rewriter',
+    canonicalToolId: 'ai-paragraph-rewriter',
+    title: 'AI Paragraph Rewriter Online Free',
+    description: 'Rewrite paragraphs and sentences online. Choose between professional, formal, casual, or concise tones instantly.',
+  },
+  {
+    slug: 'sop-generator',
+    canonicalToolId: 'ai-sop-generator',
+    title: 'AI SOP Generator - Standard Operating Procedure Creator',
+    description: 'Create standard operating procedures (SOP) templates with AI. Outline business processes, roles, steps, and compliance rules.',
+  },
+  {
+    slug: 'meta-description-generator',
+    canonicalToolId: 'meta-description-generator',
+    title: 'AI Meta Description Generator - SEO Meta Tag Writer',
+    description: 'Generate SEO-optimized meta description tags conforming to length guidelines. Improve CTR for blog posts and websites.',
+  },
+  {
+    slug: 'email-writer',
+    canonicalToolId: 'ai-email-writer',
+    title: 'AI Smart Email Writer - Draft Emails Online',
+    description: 'Draft professional, formal, or casual emails with AI. Save time on customer outreach and business communications.',
+  },
+  // ── Marketing Calculators ──────────────────────────────────────────────────
+  {
+    slug: 'cpm-calculator',
+    canonicalToolId: 'cpm-calculator',
+    title: 'CPM Calculator - Marketing Cost Per Thousand Impressions',
+    description: 'Calculate campaign CPM, total advertising cost, or impressions count. Estimate ad spend budgets for Facebook, Google, and YouTube ads.',
+  },
+  {
+    slug: 'ctr-calculator',
+    canonicalToolId: 'ctr-calculator',
+    title: 'CTR Calculator - Click-Through Rate Online',
+    description: 'Calculate Click-Through Rate (CTR) from clicks and impressions. Free, client-side calculator for SEO and ad campaign optimization.',
+  },
+  {
+    slug: 'roas-calculator',
+    canonicalToolId: 'roas-calculator',
+    title: 'ROAS Calculator - Return on Ad Spend Online',
+    description: 'Calculate Return on Ad Spend (ROAS) instantly. Track campaign revenues and ad expenses to measure ad performance.',
+  },
+  // ── Social Media Resizers ──────────────────────────────────────────────────
+  {
+    slug: 'instagram-image-resizer',
+    canonicalToolId: 'instagram-resizer',
+    title: 'Instagram Image Resizer - Crop & Resize Photos Online',
+    description: 'Crop and resize images to standard Instagram dimensions for posts, stories, reels, and profile pictures with 1:1, 4:5, and 16:9 aspect ratios.',
+  },
+  {
+    slug: 'instagram-post-resizer',
+    canonicalToolId: 'instagram-resizer',
+    title: 'Instagram Post Resizer - Resize Photo for IG Post online',
+    description: 'Resize and crop photos for Instagram posts to fit square 1:1, portrait 4:5, or landscape 1.91:1 layouts instantly.',
+  },
+  {
+    slug: 'instagram-story-resizer',
+    canonicalToolId: 'instagram-resizer',
+    title: 'Instagram Story Resizer - Crop Photo to 9:16',
+    description: 'Crop and resize photos to the perfect Instagram Story dimensions (1080x1920 pixels). Fast, browser-based, and zero watermark.',
+  },
+  {
+    slug: 'whatsapp-image-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'WhatsApp Image Resizer - Resize Photo for WhatsApp DP & Wallpaper',
+    description: 'Resize photos for WhatsApp DP, profile picture, wallpaper, and status updates to match 500x500, 800x800, or 1080x1920 sizes.',
+  },
 ];
 
 function generateLandAliases(): ToolIntentAlias[] {
@@ -242,6 +386,7 @@ function generateLandAliases(): ToolIntentAlias[] {
     ['kanal', 'acre', 'Kanal', 'Acre'],
     ['kanal', 'square-feet', 'Kanal', 'Square Feet'],
     ['kanal', 'marla', 'Kanal', 'Marla'],
+    ['marla', 'kanal', 'Marla', 'Kanal'],
     ['marla', 'square-feet', 'Marla', 'Square Feet'],
     ['marla', 'acre', 'Marla', 'Acre'],
 
@@ -694,12 +839,207 @@ function generateCountryAliases(): ToolIntentAlias[] {
   return list;
 }
 
+/**
+ * Generates format-specific image compression intent pages.
+ * e.g. compress-jpg-to-30kb, compress-jpeg-to-30kb, compress-png-to-50kb
+ * Google already surfaces ToolVines for these queries — these pages convert impressions → clicks.
+ */
+function generateImageCompressionAliases(): ToolIntentAlias[] {
+  const list: ToolIntentAlias[] = [];
+
+  const sizes = [10, 20, 30, 50, 100, 150, 200, 300];
+  const formats: { slug: string; label: string; format: 'jpeg' | 'png' | 'webp' }[] = [
+    { slug: 'jpg', label: 'JPG', format: 'jpeg' },
+    { slug: 'jpeg', label: 'JPEG', format: 'jpeg' },
+    { slug: 'png', label: 'PNG', format: 'png' },
+  ];
+
+  for (const { slug: fSlug, label: fLabel, format } of formats) {
+    for (const kb of sizes) {
+      const sizeLabel = `${kb}KB`;
+      list.push({
+        slug: `compress-${fSlug}-to-${kb}kb`,
+        canonicalToolId: 'image-compressor',
+        title: `Compress ${fLabel} to ${sizeLabel} Online Free | ToolVines`,
+        description: `Reduce ${fLabel} file size to under ${sizeLabel} without losing quality. Free online ${fLabel} compressor — no upload, 100% private, instant download.`,
+        query: { maxKb: String(kb), format },
+      });
+    }
+  }
+
+  return list;
+}
+
+/**
+ * Generates use-case-specific image compression intent pages.
+ * Targets high-intent searches like "passport photo to 30kb", "signature to 30kb", etc.
+ * These dominate government exam and application form search queries.
+ */
+function generateUseCaseCompressionAliases(): ToolIntentAlias[] {
+  return [
+    // ── Passport photo size targets ────────────────────────────────────────────
+    {
+      slug: 'passport-photo-to-20kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Passport Photo to 20KB Online Free',
+      description: 'Reduce passport photo size to under 20KB for government portals and exam applications. Free, private, instant — no upload required.',
+      query: { maxKb: '20', format: 'jpeg' },
+    },
+    {
+      slug: 'passport-photo-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Passport Photo to 30KB Online Free',
+      description: 'Compress your passport photo to under 30KB for SSC, UPSC, state board, or visa applications. Works entirely in your browser.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'passport-photo-to-50kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Passport Photo to 50KB Online Free',
+      description: 'Resize and compress your passport photo to meet the 50KB file size limit required by many online portals and college admission forms.',
+      query: { maxKb: '50', format: 'jpeg' },
+    },
+    {
+      slug: 'passport-photo-to-100kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Passport Photo to 100KB Online Free',
+      description: 'Reduce passport photo size to under 100KB for university, visa, or job application portals. 100% browser-based, no file upload.',
+      query: { maxKb: '100', format: 'jpeg' },
+    },
+    // ── Signature size targets ─────────────────────────────────────────────────
+    {
+      slug: 'signature-to-20kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Signature to 20KB Online Free',
+      description: 'Compress your digital signature image to under 20KB for SSC CGL, CHSL, RRB, and other government exam forms.',
+      query: { maxKb: '20', format: 'jpeg' },
+    },
+    {
+      slug: 'signature-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Signature to 30KB Online Free',
+      description: 'Reduce signature image size to under 30KB for government portals, exam registrations, and bank account applications.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'signature-to-50kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Signature to 50KB Online Free',
+      description: 'Compress your signature image to fit the 50KB upload limit — no software needed, works instantly in any browser.',
+      query: { maxKb: '50', format: 'jpeg' },
+    },
+    // ── Generic photo / image intent targets ──────────────────────────────────
+    {
+      slug: 'photo-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Photo to 30KB Converter Online Free',
+      description: 'Instantly convert any photo to under 30KB. Perfect for government forms, college admissions, and job applications that require small images.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'photo-to-50kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Photo to 50KB Converter Online Free',
+      description: 'Convert any photo to under 50KB online. Works on mobile and desktop — private, fast, and free with no account required.',
+      query: { maxKb: '50', format: 'jpeg' },
+    },
+    {
+      slug: 'image-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Image to 30KB Online Converter Free',
+      description: 'Compress any image to under 30KB — the most common limit for government exam portals, visa applications, and admission forms.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'image-to-50kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Image to 50KB Online Converter Free',
+      description: 'Reduce image size to under 50KB online with ToolVines. No registration, no server uploads — completely private browser processing.',
+      query: { maxKb: '50', format: 'jpeg' },
+    },
+    {
+      slug: 'image-to-100kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Image to 100KB Online Converter Free',
+      description: 'Compress images to under 100KB online without losing quality. Download instantly — no file size limits, no watermarks.',
+      query: { maxKb: '100', format: 'jpeg' },
+    },
+    {
+      slug: 'image-size-reducer-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Image Size Reducer to 30KB Online Free',
+      description: 'Use ToolVines Image Size Reducer to shrink any photo to 30KB or less. Ideal for SSC, UPSC, and other Indian government exam photo requirements.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'resize-image-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Resize Image to 30KB Online Free Without Quality Loss',
+      description: 'Resize and compress any image to under 30KB without visible quality degradation. Perfect for passport photos and online form uploads.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'resize-image-to-50kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Resize Image to 50KB Online Free Without Quality Loss',
+      description: 'Reduce image file size to 50KB or less while preserving clarity. Use for government applications, job portals, and college admissions.',
+      query: { maxKb: '50', format: 'jpeg' },
+    },
+    // ── Photo compressor intent ────────────────────────────────────────────────
+    {
+      slug: 'compress-photo-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Photo to 30KB Online Without Quality Loss',
+      description: 'Compress any photo to under 30KB instantly. Supports JPG, JPEG, PNG, and WebP. No account, no upload — 100% private in-browser compression.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'compress-photo-to-50kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Photo to 50KB Online Without Quality Loss',
+      description: 'Shrink photos to under 50KB for government exam portals, visa forms, and job applications. Free and private — nothing leaves your browser.',
+      query: { maxKb: '50', format: 'jpeg' },
+    },
+    {
+      slug: 'compress-photo-to-100kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Photo to 100KB Online Free',
+      description: 'Easily compress any photo to under 100KB. Works on mobile, tablet, and desktop. Instant download, no watermark, no server uploads.',
+      query: { maxKb: '100', format: 'jpeg' },
+    },
+    {
+      slug: 'compress-photo-to-200kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Photo to 200KB Online Free',
+      description: 'Reduce photo file size to under 200KB. Ideal for email attachments, web uploads, and document portals that require smaller images.',
+      query: { maxKb: '200', format: 'jpeg' },
+    },
+    // ── Aadhaar / Government ID photo targets ─────────────────────────────────
+    {
+      slug: 'compress-aadhaar-photo-to-30kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Aadhaar Photo to 30KB Online Free',
+      description: 'Compress your Aadhaar card photo to under 30KB for UIDAI and other government portal uploads. Safe, fast, and private.',
+      query: { maxKb: '30', format: 'jpeg' },
+    },
+    {
+      slug: 'compress-aadhaar-photo-to-20kb',
+      canonicalToolId: 'image-compressor',
+      title: 'Compress Aadhaar Photo to 20KB Online Free',
+      description: 'Reduce Aadhaar card image size to under 20KB for online application portals. No registration needed — works entirely in your browser.',
+      query: { maxKb: '20', format: 'jpeg' },
+    },
+  ];
+}
+
 export const toolIntentAliases: ToolIntentAlias[] = [
   ...staticAliases,
   ...generateLandAliases(),
   ...generateFinanceAliases(),
   ...generateRequiredSeoAliases(),
   ...generateCountryAliases(),
+  ...generateImageCompressionAliases(),
+  ...generateUseCaseCompressionAliases(),
 ];
 
 const aliasMap = new Map(toolIntentAliases.map((alias) => [alias.slug, alias]));

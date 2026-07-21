@@ -293,9 +293,9 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Designer Side Panel */}
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
             QR Content & Designing
-          </h3>
+          </h2>
 
           {/* Type selectors */}
           <div

@@ -257,3 +257,43 @@ export function getStrategicCrossLinks(toolId: string): Tool[] {
     .map((id) => tools.find((t) => t.id === id))
     .filter((t): t is Tool => t !== undefined && isToolAvailable(t));
 }
+
+import type { BlogPost } from '@/lib/blog-posts';
+
+export function getRelevantToolsForPost(post: BlogPost, limit = 4): Tool[] {
+  const text = `${post.title} ${post.excerpt} ${post.category} ${post.content}`.toLowerCase();
+  
+  const scored = tools.map((tool) => {
+    let score = 0;
+    
+    // Check keyword list
+    for (const keyword of tool.keywords) {
+      if (text.includes(keyword.toLowerCase())) {
+        score += 3;
+      }
+    }
+    
+    // Check name
+    if (text.includes(tool.name.toLowerCase())) {
+      score += 10;
+    }
+    
+    // Check description
+    if (text.includes(tool.description.toLowerCase())) {
+      score += 5;
+    }
+    
+    // Category match boost
+    if (text.includes(tool.category.toLowerCase())) {
+      score += 2;
+    }
+    
+    return { tool, score };
+  });
+
+  return scored
+    .filter((item) => item.score > 0 && isToolAvailable(item.tool))
+    .sort((a, b) => b.score - a.score)
+    .map((item) => item.tool)
+    .slice(0, limit);
+}

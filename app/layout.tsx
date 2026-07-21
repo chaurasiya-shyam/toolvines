@@ -242,9 +242,9 @@ export default function RootLayout({
                 <HideOnEmbed>
                   <Navbar />
                 </HideOnEmbed>
-                <main id="main-content" tabIndex={-1} className="outline-none">
+                <div id="main-content" tabIndex={-1} className="outline-none">
                   {children}
-                </main>
+                </div>
                 <HideOnEmbed>
                   <Footer />
                   <FeedbackWidget />

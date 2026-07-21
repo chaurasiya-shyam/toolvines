@@ -43,6 +43,10 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: 'CCBot',        // Common Crawl — used by many training pipelines
         disallow: '/',
       },
+      {
+        userAgent: 'ByteSpider',   // ByteDance / TikTok training scraper
+        disallow: '/',
+      },
     ],
     host: baseUrl.replace(/^https?:\/\//, ''),
     sitemap: `${baseUrl}/sitemap.xml`,

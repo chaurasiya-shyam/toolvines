@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
 import { getSiteUrl } from '@/lib/site-url';
-import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes } from '@/lib/seo-routes';
+import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
 import type { ToolFamily } from '@/lib/catalog/types';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
@@ -40,6 +40,7 @@ export function buildToolFamilySitemap(
     })
     .map((tool) => ({
       url: tool.subdomainSlug ? getSubdomainSitemapUrl(tool.subdomainSlug, base) : `${base}/tools/${tool.id}`,
+      lastModified: new Date(),
       changeFrequency,
       priority: tool.featured ? Math.min(priority + 0.1, 1.0) : priority,
     }));
@@ -49,6 +50,7 @@ export function buildCategorySitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return categories.map((cat) => ({
     url: cat.subdomain ? getSubdomainSitemapUrl(cat.subdomain, base) : `${base}/categories/${cat.id}`,
+    lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   }));
@@ -58,9 +60,62 @@ export function buildIntentPageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return getPopularIntentRoutes().map((path) => ({
     url: `${base}${path}`,
+    lastModified: new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
+}
+
+/**
+ * Generates high-priority sitemap entries for the /compress-image-to/[target] route family.
+ * These are the primary SEO landing pages and deserve slightly higher priority than generic aliases.
+ */
+export function buildCompressImageSitemap(): SitemapEntry[] {
+  const base = getSiteUrl();
+  return (compressImageTargetKbs as readonly number[]).map((kb) => ({
+    url: `${base}/compress-image-to/${kb}kb`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.75,
+  }));
+}
+
+export function buildResizeImageSitemap(): SitemapEntry[] {
+  const base = getSiteUrl();
+  return (compressImageTargetKbs as readonly number[]).map((kb) => ({
+    url: `${base}/resize-image-to/${kb}kb`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.75,
+  }));
+}
+
+export function buildFormatSpecificSitemaps(): SitemapEntry[] {
+  const base = getSiteUrl();
+  const entries: SitemapEntry[] = [];
+  
+  (compressImageTargetKbs as readonly number[]).forEach((kb) => {
+    entries.push({
+      url: `${base}/compress-jpg-to/${kb}kb`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.70,
+    });
+    entries.push({
+      url: `${base}/compress-png-to/${kb}kb`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.70,
+    });
+    entries.push({
+      url: `${base}/compress-webp-to/${kb}kb`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.70,
+    });
+  });
+
+  return entries;
 }
 
 export function sitemapResponse(entries: SitemapEntry[]): Response {

@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { ShieldCheck, Lock, ExternalLink, BookOpen, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Lock, ExternalLink, BookOpen, ArrowRight, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
+import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
 import { blogPosts } from '@/lib/blog-posts';
 import type { Tool } from '@/lib/catalog';
 import { faqs, getToolLinkingSections, getToolManifest } from '@/lib/catalog';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buildBreadcrumbSchema, buildToolBreadcrumbs } from '@/lib/breadcrumbs';
-import { buildFaqSchema, buildHowToSchema, buildSoftwareApplicationSchema } from '@/lib/seo/schema';
+import { buildFaqSchema, buildHowToSchema, buildSoftwareApplicationSchema, buildWebApplicationSchema } from '@/lib/seo/schema';
 import { ToolPageInteractive } from '@/components/tool-page-interactive';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
@@ -19,8 +20,9 @@ import {
   ToolUseCasesSection,
 } from '@/components/tool-page-sections';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
-import { generateToolContent } from '@/lib/seo/content-generator';
+import { generateToolContent, generateIntentContent } from '@/lib/seo/content-generator';
 import { CategoryComparisonSection } from '@/components/category-page-sections';
+import { compressImageTargetKbs } from '@/lib/seo-routes';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
@@ -131,6 +133,99 @@ function RelevantTutorials({ tool }: { tool: Tool }) {
   );
 }
 
+/**
+ * "Other Sizes" internal linking strip — shown on size-targeted compression pages.
+ * Links between /compress-image-to/10kb, /20kb, /30kb … /500kb.
+ * Creates a natural topic cluster, distributing authority across the family.
+ */
+function OtherSizesNav({ currentKb }: { currentKb: number }) {
+  // Show a curated subset of sizes around the current one, plus key anchors
+  const prioritySizes = [10, 20, 30, 50, 100, 200, 300, 500];
+  const allSizes = Array.from(compressImageTargetKbs);
+  const nearby = allSizes
+    .filter((s) => Math.abs(s - currentKb) <= 150 && s !== currentKb)
+    .slice(0, 4);
+  const display = Array.from(new Set([...nearby, ...prioritySizes]))
+    .filter((s) => s !== currentKb)
+    .sort((a, b) => a - b)
+    .slice(0, 8);
+
+  if (display.length === 0) return null;
+
+  const prevSize = allSizes.filter((s) => s < currentKb).slice(-1)[0];
+  const nextSize = allSizes.find((s) => s > currentKb);
+
+  return (
+    <div className="rounded-2xl border border-indigo-100 dark:border-indigo-950/60 bg-gradient-to-br from-indigo-50/40 to-white dark:from-indigo-950/20 dark:to-slate-900 p-5">
+      <p className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-3">
+        Compress to Other Sizes
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {prevSize && (
+          <Link
+            href={`/compress-image-to/${prevSize}kb`}
+            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition"
+          >
+            <ChevronLeft className="h-3 w-3" />
+            {prevSize}KB
+          </Link>
+        )}
+        {display.map((size) => (
+          <Link
+            key={size}
+            href={`/compress-image-to/${size}kb`}
+            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:border-indigo-700 dark:hover:text-indigo-300 transition"
+          >
+            {size}KB
+          </Link>
+        ))}
+        {nextSize && (
+          <Link
+            href={`/compress-image-to/${nextSize}kb`}
+            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition"
+          >
+            {nextSize}KB
+            <ChevronRight className="h-3 w-3" />
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AlternateVariationsNav({ toolId, toolName }: { toolId: string; toolName: string }) {
+  const aliases = toolIntentAliases
+    .filter((alias) => alias.canonicalToolId === toolId)
+    .slice(0, 12);
+
+  if (aliases.length === 0) return null;
+
+  return (
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+      <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+        <Link2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+        <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">Popular Variations &amp; Search Intents</h3>
+      </div>
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {aliases.map((alias) => (
+          <Link
+            key={alias.slug}
+            href={`/${alias.slug}`}
+            className="group flex flex-col rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-indigo-50/20 hover:border-indigo-100 dark:hover:bg-slate-800 p-3 transition"
+          >
+            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition">
+              {alias.title}
+            </span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
+              {alias.description}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function detectIntentRoute(toolId: string, config?: ToolAssistantSuggestion | null) {
   if (toolId === 'temperature-converter') {
     return {
@@ -221,6 +316,7 @@ export function ToolPageView({
   descriptionOverride,
   routePathOverride,
   breadcrumbsOverride,
+  intentKb,
 }: {
   tool: Tool;
   initialWorkflowConfig?: ToolAssistantSuggestion | null;
@@ -228,13 +324,29 @@ export function ToolPageView({
   descriptionOverride?: string;
   routePathOverride?: string;
   breadcrumbsOverride?: BreadcrumbItem[];
+  /** When set, activates size-aware content generation and the OtherSizes navigation. */
+  intentKb?: number;
 }) {
   const linkingSections = getToolLinkingSections(tool);
   const manifest = getToolManifest(tool.id);
   const toolPresets = manifest.presets ?? [];
   const assistantConfig = manifest.assistant ?? null;
-  
+
+  // Size-specific pages (compress-image-to/Nkb) get rich intent content;
+  // all other pages fall back to the generic tool content generator.
+  const intentContent = intentKb != null
+    ? generateIntentContent({ targetKb: intentKb })
+    : null;
   const generatedContent = generateToolContent(tool);
+  const activeContent = intentContent
+    ? {
+        introduction: intentContent.introduction,
+        features: generatedContent.features,
+        useCases: intentContent.useCases,
+        howToUse: intentContent.howToUse,
+        faqs: intentContent.faqs,
+      }
+    : generatedContent;
 
   const detected = detectIntentRoute(tool.id, initialWorkflowConfig);
   const activeTitle = titleOverride ?? detected?.title ?? tool.name;
@@ -249,7 +361,7 @@ export function ToolPageView({
       ]
     : buildToolBreadcrumbs(tool));
 
-  const faqSchema = buildFaqSchema(generatedContent.faqs);
+  const faqSchema = buildFaqSchema(activeContent.faqs);
   const breadcrumbSchema = buildBreadcrumbSchema(activeBreadcrumbs, activeRoutePath);
   const softwareApplicationSchema = buildSoftwareApplicationSchema(
     tool,
@@ -257,7 +369,12 @@ export function ToolPageView({
     activeRoutePath,
     activeTitle
   );
-  const howToSchema = buildHowToSchema(tool, generatedContent.howToUse);
+  const webApplicationSchema = buildWebApplicationSchema(
+    tool,
+    manifest,
+    activeRoutePath
+  );
+  const howToSchema = buildHowToSchema(tool, activeContent.howToUse);
 
   const isDesignStudio = tool.categoryId === 'design-studio';
   const tutorials = getRelevantTutorials(tool);
@@ -268,6 +385,7 @@ export function ToolPageView({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationSchema) }} />
       {howToSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} /> : null}
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -290,11 +408,13 @@ export function ToolPageView({
             </ErrorBoundary>
 
             <div className="space-y-6 sm:space-y-8 pt-4">
-              <ToolIntroductionSection introduction={generatedContent.introduction} />
-              <ToolFeaturesSection features={generatedContent.features} />
-              <ToolUseCasesSection useCases={generatedContent.useCases} />
-              <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
-              <ToolFaqSection faqs={generatedContent.faqs} />
+              <ToolIntroductionSection introduction={activeContent.introduction} />
+              <ToolFeaturesSection features={activeContent.features} />
+              {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
+              <ToolUseCasesSection useCases={activeContent.useCases} />
+              <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
+              <ToolFaqSection faqs={activeContent.faqs} />
+              <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
               <CategoryComparisonSection categoryId={tool.categoryId} />
               {[
                 { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
@@ -324,12 +444,14 @@ export function ToolPageView({
               />
             </ErrorBoundary>
 
-            <ToolIntroductionSection introduction={generatedContent.introduction} />
-            <ToolFeaturesSection features={generatedContent.features} />
-            <ToolUseCasesSection useCases={generatedContent.useCases} />
-            <ToolHowToSection toolName={tool.name} howToSteps={generatedContent.howToUse} />
-            <ToolFaqSection faqs={generatedContent.faqs} />
-            <CategoryComparisonSection categoryId={tool.categoryId} />
+            <ToolIntroductionSection introduction={activeContent.introduction} />
+            <ToolFeaturesSection features={activeContent.features} />
+            {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
+             <ToolUseCasesSection useCases={activeContent.useCases} />
+             <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
+             <ToolFaqSection faqs={activeContent.faqs} />
+             <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
+             <CategoryComparisonSection categoryId={tool.categoryId} />
             {[
               { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
               { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
