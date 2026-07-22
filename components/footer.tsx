@@ -149,6 +149,24 @@ export function Footer() {
                 <Twitter className="h-5 w-5" />
               </a>
             </div>
+            
+            <div className="mt-5">
+              <a 
+                href="https://postyourstartup.co/startup/toolvines?ref=badge" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="inline-block opacity-80 hover:opacity-100 transition-opacity"
+              >
+                <Image 
+                  src="https://postyourstartup.co/api/badge/toolvines?theme=neutral" 
+                  alt="Featured on PostYourStartup" 
+                  width={212} 
+                  height={55}
+                  unoptimized
+                  className="rounded-lg border border-slate-200 dark:border-slate-800"
+                />
+              </a>
+            </div>
           </div>
 
           {/* Column 2: Product */}
