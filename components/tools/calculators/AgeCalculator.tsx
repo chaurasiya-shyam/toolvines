@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
 import {
@@ -110,7 +111,12 @@ const WEEKDAY_RHYMES: Record<string, string> = {
 
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
+const AVG_LIFE_EXPECTANCY_YEARS = 73; // Global average per WHO
+
 export default function AgeCalculator({ tool }: ToolRendererProps) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
   const todayStr = useMemo(() => {
     const d = new Date();
     const y = d.getFullYear();
@@ -119,15 +125,14 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
     return `${y}-${m}-${day}`;
   }, []);
 
-  const [dob, setDob] = useState('');
+  const [dob, setDob] = useState(() => searchParams.get('dob') || '');
   const [dobError, setDobError] = useState('');
-  const [birthTime, setBirthTime] = useState('00:00');
+  const [birthTime, setBirthTime] = useState(() => searchParams.get('t') || '00:00');
   const [targetDate, setTargetDate] = useState(() => {
+    const fromUrl = searchParams.get('on');
+    if (fromUrl) return fromUrl;
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
   const [targetDateError, setTargetDateError] = useState('');
   const [expandedSections, setExpandedSections] = useState({
@@ -165,6 +170,17 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
     };
   }, [isTargetToday]);
 
+  // Sync URL params when inputs change (debounced)
+  useEffect(() => {
+    if (!dob) return;
+    const params = new URLSearchParams();
+    params.set('dob', dob);
+    if (birthTime && birthTime !== '00:00') params.set('t', birthTime);
+    if (targetDate && targetDate !== todayStr) params.set('on', targetDate);
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    router.replace(newUrl, { scroll: false });
+  }, [dob, birthTime, targetDate]);
+
   const dobDate = useMemo(() => {
     if (!dob) return null;
     const [y, m, d] = dob.split('-').map(Number);
@@ -192,19 +208,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
   }, [dobError, targetDateError, dobDate, targetDateObj]);
 
   const stats = useMemo(() => {
-    console.log('STATS CALCULATION id=dob:', {
-      dob,
-      targetDate,
-      dobDate: dobDate?.toISOString(),
-      targetDateObj: targetDateObj?.toISOString(),
-      currentTime: currentTime?.toISOString(),
-    });
     if (!dobDate || !targetDateObj || dobDate > targetDateObj) {
-      console.log('STATS RETURNED NULL because:', {
-        noDobDate: !dobDate,
-        noTargetDateObj: !targetDateObj,
-        invalidOrder: dobDate && targetDateObj && dobDate > targetDateObj
-      });
       return null;
     }
 
@@ -506,6 +510,63 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
               
               <div className="mt-4 text-center text-xs text-slate-500">
                 Calculated for <span className="font-semibold text-slate-700">{targetDateObj?.toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+              </div>
+
+              {/* Life Progress Bar */}
+              {(() => {
+                const lifePct = Math.min(100, (stats.years / AVG_LIFE_EXPECTANCY_YEARS) * 100);
+                const remaining = Math.max(0, AVG_LIFE_EXPECTANCY_YEARS - stats.years);
+                const barColor =
+                  lifePct < 33 ? 'from-emerald-400 to-teal-500' :
+                  lifePct < 66 ? 'from-indigo-400 to-violet-500' :
+                  'from-amber-400 to-orange-500';
+                return (
+                  <div className="mt-5 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-slate-600 flex items-center gap-1.5">
+                        <Hourglass className="h-3.5 w-3.5 text-indigo-500" />
+                        Life Progress
+                      </span>
+                      <span className="text-slate-700">{lifePct.toFixed(1)}% of avg. lifespan lived</span>
+                    </div>
+                    <div className="h-3 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r ${barColor} transition-all duration-700`}
+                        style={{ width: `${lifePct}%` }}
+                      />
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                      <div className="rounded-lg bg-white border border-slate-100 p-2">
+                        <div className="font-black text-slate-800">{stats.years}</div>
+                        <div className="text-slate-500">Years Lived</div>
+                      </div>
+                      <div className="rounded-lg bg-white border border-slate-100 p-2">
+                        <div className="font-black text-slate-800">{remaining}</div>
+                        <div className="text-slate-500">Yrs to avg. {AVG_LIFE_EXPECTANCY_YEARS}</div>
+                      </div>
+                      <div className="rounded-lg bg-white border border-slate-100 p-2">
+                        <div className="font-black text-slate-800">{(100 - lifePct).toFixed(1)}%</div>
+                        <div className="text-slate-500">Remaining</div>
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-slate-400 text-center">Based on global avg. life expectancy of {AVG_LIFE_EXPECTANCY_YEARS} yrs (WHO)</p>
+                  </div>
+                );
+              })()}
+
+              {/* Share URL button */}
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href).catch(() => {});
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                  title="Copy shareable link with your DOB pre-filled"
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  Copy shareable link
+                </button>
               </div>
             </div>
 

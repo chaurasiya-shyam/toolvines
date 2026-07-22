@@ -9,7 +9,8 @@ import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
 import { useToast } from '@/lib/hooks/useToast';
-import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy, Download, Eye, Code2, History, RotateCcw } from 'lucide-react';
+import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy, Download, Eye, Code2, History, RotateCcw, MessageSquare } from 'lucide-react';
+import AiChatThread from '@/components/tools/ai/AiChatThread';
 
 type AiTab =
   | 'readme-generator' | 'user-story-generator' | 'sql-query-generator'
@@ -274,6 +275,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const router = useRouter();
   
   const [prevToolId, setPrevToolId] = useState(tool?.id);
+  const [showChat, setShowChat] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<AiTab>(() => {
     if (!tool?.id) return 'readme-generator';
     return tool.id as AiTab;
@@ -387,6 +389,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     setSopDept('Engineering');
     setSopCompliance('None');
     setJdSalary('');
+    setShowChat(false);
   }
 
   const settings = useAiSettings();
@@ -1358,7 +1361,37 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-violet-50/60 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
+          <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 no-print shadow-xs border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setShowChat(false)}
+              className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all flex items-center justify-center gap-1.5 ${
+                !showChat ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Draft Output
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowChat(true)}
+              className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all flex items-center justify-center gap-1.5 ${
+                showChat ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              Interactive Chat
+            </button>
+          </div>
+
+          {showChat ? (
+            <AiChatThread
+              systemPrompt={systemPrompts[activeTab] || 'You are a helpful assistant.'}
+              toolName={activeTab}
+              placeholder={`Ask follow-up questions or requests regarding your draft...`}
+            />
+          ) : (
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-violet-50/60 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
             <div>
               {/* Output panel header */}
               <div className="flex items-center justify-between mb-3">
@@ -1592,6 +1625,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
       {generatedOutput && !isGenerating && !error && (
