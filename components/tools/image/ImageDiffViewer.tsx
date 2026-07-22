@@ -7,7 +7,7 @@ import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { Image, Columns, Move, Layers, Activity, AlertCircle, RefreshCw } from 'lucide-react';
+import { Image as ImageIcon, Columns, Move, Layers, Activity, AlertCircle, RefreshCw } from 'lucide-react';
 import type { ToolResultSummary } from '@/lib/tool-types';
 
 type CompareMode = 'side-by-side' | 'split-slider' | 'overlay' | 'difference';
@@ -197,7 +197,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
       <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <Image className="h-5 w-5 text-indigo-505" /> Image Diff Comparison Studio
+            <ImageIcon className="h-5 w-5 text-indigo-505" /> Image Diff Comparison Studio
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Compare two images using side-by-side panels, sliding split screen overlays, or pixel level diff algorithms.

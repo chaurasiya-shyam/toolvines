@@ -70,6 +70,9 @@ import { yoloToLabelmeManifest } from '@/lib/catalog/manifests/yolo-to-labelme.m
 import { yoloValidatorManifest } from '@/lib/catalog/manifests/yolo-validator.manifest';
 import { demoMinifierManifest } from '@/lib/catalog/manifests/demo-minifier.manifest';
 import { demoFormatterManifest } from '@/lib/catalog/manifests/demo-formatter.manifest';
+import { imageDiffViewerManifest } from '@/lib/catalog/manifests/image-diff-viewer.manifest';
+import { aesEncryptionDecryptionManifest } from '@/lib/catalog/manifests/aes-encryption-decryption.manifest';
+import { hmacGeneratorManifest } from '@/lib/catalog/manifests/hmac-generator.manifest';
 import { worldClockManifest } from '@/lib/catalog/manifests/world-clock.manifest';
 import { meetingTimezoneCoordinatorManifest } from '@/lib/catalog/manifests/meeting-timezone-coordinator.manifest';
 import { unixTimestampConverterManifest } from '@/lib/catalog/manifests/unix-timestamp-converter.manifest';
@@ -697,6 +700,9 @@ const manifests: ToolManifest[] = [
   resumeBuilderManifest,
   screenshotMockupSuiteManifest,
   wordDocumentViewerManifest,
+  imageDiffViewerManifest,
+  aesEncryptionDecryptionManifest,
+  hmacGeneratorManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 
