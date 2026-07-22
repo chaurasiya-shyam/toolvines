@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
@@ -14,6 +14,7 @@ type PropTab =
   | 'steel-weight-calculator' | 'excavation-calculator' | 'plaster-calculator' | 'aggregate-calculator';
 
 export default function PropertyConstructionCalculators({ tool }: ToolRendererProps) {
+  const searchParams = useSearchParams();
   const [prevToolId, setPrevToolId] = useState(tool?.id);
   const [activeTab, setActiveTab] = useState<PropTab>(() => {
     if (!tool?.id) return 'home-loan-emi-calculator';
@@ -37,11 +38,40 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
   }, []);
 
   // Financial inputs
-  const [price, setPrice] = useState<number>(300000);
-  const [downPaymentPct, setDownPaymentPct] = useState<number>(20);
-  const [interestRate, setInterestRate] = useState<number>(6.5);
-  const [loanTerm, setLoanTerm] = useState<number>(30); // years
-  const [monthlyRent, setMonthlyRent] = useState<number>(1500);
+  const [price, setPrice] = useState<number>(() => {
+    const p = searchParams.get('p');
+    return p ? parseInt(p, 10) : 300000;
+  });
+  const [downPaymentPct, setDownPaymentPct] = useState<number>(() => {
+    const dp = searchParams.get('dp');
+    return dp ? parseInt(dp, 10) : 20;
+  });
+  const [interestRate, setInterestRate] = useState<number>(() => {
+    const ir = searchParams.get('ir');
+    return ir ? parseFloat(ir) : 6.5;
+  });
+  const [loanTerm, setLoanTerm] = useState<number>(() => {
+    const lt = searchParams.get('lt');
+    return lt ? parseInt(lt, 10) : 30;
+  });
+  const [monthlyRent, setMonthlyRent] = useState<number>(() => {
+    const mr = searchParams.get('mr');
+    return mr ? parseInt(mr, 10) : 1500;
+  });
+
+  // Sync inputs to URL
+  useEffect(() => {
+    const params = new URLSearchParams();
+    params.set('p', String(price));
+    params.set('dp', String(downPaymentPct));
+    params.set('ir', String(interestRate));
+    params.set('lt', String(loanTerm));
+    if (activeTab === 'rent-vs-buy-calculator') {
+      params.set('mr', String(monthlyRent));
+    }
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    router.replace(newUrl, { scroll: false });
+  }, [price, downPaymentPct, interestRate, loanTerm, monthlyRent, activeTab]);
 
   // Construction inputs
   const [length, setLength] = useState<number>(10); // ft or meters
@@ -281,6 +311,54 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                   </div>
                 ))}
               </div>
+
+              {/* Visualization Chart for Financial/EMI tabs */}
+              {['home-loan-emi-calculator', 'mortgage-calculator'].includes(activeTab) && calculationResults.emi && (
+                <div className="mt-6 rounded-xl bg-white border border-indigo-100 p-4 space-y-3">
+                  <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                    <span>Payment Split</span>
+                    <span>Principal vs Interest</span>
+                  </div>
+                  {(() => {
+                    const P = price * (1 - downPaymentPct / 100);
+                    const totalPay = calculationResults.total;
+                    const interestPay = calculationResults.interest;
+                    if (!totalPay) return null;
+                    const principalPct = (P / totalPay) * 100;
+                    const interestPct = (interestPay / totalPay) * 100;
+                    return (
+                      <div className="space-y-2">
+                        <div className="h-4 w-full rounded-lg bg-slate-100 overflow-hidden flex font-sans text-[9px] font-bold text-white">
+                          <div
+                            className="bg-indigo-500 h-full flex items-center justify-center transition-all duration-500"
+                            style={{ width: `${principalPct}%` }}
+                            title={`Principal: ${principalPct.toFixed(1)}%`}
+                          >
+                            {principalPct > 15 ? 'Principal' : ''}
+                          </div>
+                          <div
+                            className="bg-orange-500 h-full flex items-center justify-center transition-all duration-500"
+                            style={{ width: `${interestPct}%` }}
+                            title={`Interest: ${interestPct.toFixed(1)}%`}
+                          >
+                            {interestPct > 15 ? 'Interest' : ''}
+                          </div>
+                        </div>
+                        <div className="flex justify-between text-[10px] text-slate-500">
+                          <span className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                            Principal: {principalPct.toFixed(0)}%
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-orange-500" />
+                            Interest: {interestPct.toFixed(0)}%
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </div>
 
             <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">

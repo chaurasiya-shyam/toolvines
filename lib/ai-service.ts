@@ -9,6 +9,9 @@ export interface OpenAiCompletionParams {
   apiKey?: string; // Optional client-provided OpenAI key (for direct OpenAI requests)
   systemPrompt: string;
   userPrompt: string;
+  /** Optional multi-turn message history for conversation thread mode.
+   *  When provided, replaces the single userPrompt. Format: {role: 'user'|'assistant', content: string}[] */
+  messages?: { role: 'user' | 'assistant'; content: string }[];
   tone?: string;
   model?: string;
   temperature?: number;
@@ -26,10 +29,20 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
 
     // If a client API key is provided, execute direct browser-to-OpenAI request
     if (apiKey) {
-      const messages = [
+      // Build messages array: support multi-turn threads or single turn
+      const chatMessages: { role: string; content: string }[] = [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt + (tone ? `\n\nDesired output tone: ${tone}` : '') },
       ];
+      if (params.messages && params.messages.length > 0) {
+        chatMessages.push(...params.messages);
+        if (tone) {
+          // Append tone hint to the last user message
+          const last = chatMessages[chatMessages.length - 1];
+          if (last.role === 'user') last.content += `\n\nDesired output tone: ${tone}`;
+        }
+      } else {
+        chatMessages.push({ role: 'user', content: userPrompt + (tone ? `\n\nDesired output tone: ${tone}` : '') });
+      }
 
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -39,7 +52,7 @@ export async function callOpenAi(params: OpenAiCompletionParams): Promise<string
         },
         body: JSON.stringify({
           model,
-          messages,
+          messages: chatMessages,
           temperature,
         }),
       });

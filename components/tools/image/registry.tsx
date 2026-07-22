@@ -19,6 +19,7 @@ const QrCodeScanner = dynamic(() => import('./QrCodeScanner'));
 const BarcodeGenerator = dynamic(() => import('./BarcodeGenerator'));
 const VideoEditor = dynamic(() => import('./VideoEditor'));
 const ScreenshotMockupSuite = dynamic(() => import('@/components/tools/image/ScreenshotMockupSuite'));
+const ImageDiffViewer = dynamic(() => import('@/components/tools/image/ImageDiffViewer'));
 
 export const imageToolRenderers: ToolRendererMap = {
   'image-resizer': ({ tool, workflowConfig, onResultChange }) => (
@@ -82,4 +83,5 @@ export const imageToolRenderers: ToolRendererMap = {
   'qr-code-generator': (props) => <QrCodeGenerator {...props} />,
   'qr-code-scanner': (props) => <QrCodeScanner {...props} />,
   'barcode-generator': (props) => <BarcodeGenerator {...props} />,
+  'image-diff-viewer': (props) => <ImageDiffViewer {...props} />,
 };

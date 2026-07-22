@@ -6,11 +6,13 @@ import { useMemo, useState, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { Download, X, Plus, Trash2 } from 'lucide-react';
+import ToolChainPipeline from '@/components/tools/developer/ToolChainPipeline';
 
 type DevTab =
   | 'html-formatter' | 'css-formatter' | 'js-formatter' | 'sql-formatter' | 'xml-formatter'
   | 'xml-validator' | 'yaml-validator' | 'csv-viewer' | 'csv-formatter' | 'curl-generator'
-  | 'api-request-builder' | 'http-header-parser' | 'user-agent-parser' | 'color-picker' | 'color-contrast-checker';
+  | 'api-request-builder' | 'http-header-parser' | 'user-agent-parser' | 'color-picker' | 'color-contrast-checker'
+  | 'pipeline';
 
 interface Header { key: string; value: string }
 
@@ -358,6 +360,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
     'user-agent-parser': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     'color-picker': '',
     'color-contrast-checker': '',
+    'pipeline': '',
   };
 
   const [inputText, setInputText] = useState<string>(defaultExamples[initialTab] || '');
@@ -542,6 +545,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
           ['user-agent-parser', '💻 User-Agent'],
           ['color-picker', '🎨 Color Picker'],
           ['color-contrast-checker', '🌓 Contrast'],
+          ['pipeline', '🔗 Pipeline Mode'],
         ] as const).map(([tab, label]) => (
           <button
             key={tab}
@@ -557,12 +561,15 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Input Panel */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-            Configuration Panel
-          </h3>
+      {activeTab === 'pipeline' ? (
+        <ToolChainPipeline />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left Input Panel */}
+          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
+              Configuration Panel
+            </h3>
 
           <div className="space-y-4">
             {/* Formatters: indent + mode */}
@@ -812,6 +819,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

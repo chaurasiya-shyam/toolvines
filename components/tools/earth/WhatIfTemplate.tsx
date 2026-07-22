@@ -607,11 +607,15 @@ function StoppedSpinningCanvas({ sliderVal, selectedCity }: { sliderVal: number;
           ctx.lineWidth = 1.0;
           ctx.beginPath();
           ctx.moveTo(startX, rayY);
-          ctx.bezierCurveTo(
-            startX - 80, rayY + Math.sin(t + i) * 15,
-            targetX + 85, rayY - Math.cos(t - i) * 15,
-            targetX, rayY
-          );
+          if (ctx.bezierCurveTo) {
+            ctx.bezierCurveTo(
+              startX - 80, rayY + Math.sin(t + i) * 15,
+              targetX + 85, rayY - Math.cos(t - i) * 15,
+              targetX, rayY
+            );
+          } else {
+            ctx.lineTo(targetX, rayY);
+          }
           ctx.stroke();
 
           // Particle streamer

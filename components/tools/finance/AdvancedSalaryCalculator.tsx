@@ -520,6 +520,64 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
               </div>
             </div>
 
+              {/* Salary Split Donut Chart */}
+              {(() => {
+                const takeHome = breakdown.inHandAnnual;
+                const epf = breakdown.employeePF;
+                const tax = breakdown.incomeTax;
+                const profTaxAmt = breakdown.profTax;
+                const gross = breakdown.grossSalary;
+                if (gross <= 0) return null;
+                const segments = [
+                  { label: 'Take-Home', value: takeHome, color: '#6366f1' },
+                  { label: 'Income Tax', value: tax, color: '#f97316' },
+                  { label: 'PF (Employee)', value: epf, color: '#10b981' },
+                  { label: 'Prof. Tax', value: profTaxAmt, color: '#94a3b8' },
+                ].filter(s => s.value > 0);
+                const total = segments.reduce((s, x) => s + x.value, 0);
+                const R = 60; const cx = 80; const cy = 80; const stroke = 28;
+                let cumPct = 0;
+                const polarToXY = (pct: number, r: number) => {
+                  const angle = (pct * 360 - 90) * (Math.PI / 180);
+                  return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+                };
+                return (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">Salary Split</h4>
+                    <div className="flex flex-col sm:flex-row items-center gap-6">
+                      <svg viewBox="0 0 160 160" className="w-36 h-36 shrink-0" role="img" aria-label="Salary split chart">
+                        {segments.map((seg, i) => {
+                          const pct = seg.value / total;
+                          const startPct = cumPct;
+                          cumPct += pct;
+                          const s = polarToXY(startPct, R);
+                          const e = polarToXY(cumPct - 0.001, R);
+                          const large = pct > 0.5 ? 1 : 0;
+                          const path = `M ${cx} ${cy} L ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)} Z`;
+                          return <path key={i} d={path} fill={seg.color} opacity="0.88" />;
+                        })}
+                        <circle cx={cx} cy={cy} r={R - stroke} fill="white" />
+                        <text x={cx} y={cy - 5} textAnchor="middle" fontSize="9" fill="#64748b" fontWeight="700">Take-Home</text>
+                        <text x={cx} y={cy + 9} textAnchor="middle" fontSize="10" fill="#6366f1" fontWeight="900">
+                          {((takeHome / total) * 100).toFixed(0)}%
+                        </text>
+                      </svg>
+                      <div className="flex flex-col gap-2 text-[11px] w-full">
+                        {segments.map((seg, i) => (
+                          <div key={i} className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
+                              <span className="text-slate-600">{seg.label}</span>
+                            </div>
+                            <span className="font-bold text-slate-800">{fmtK(seg.value)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
             {/* EPF + Gratuity note */}
             {(!epfOptOut || includeGratuity) && (
               <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-[11px] text-emerald-700">

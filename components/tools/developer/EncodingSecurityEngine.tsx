@@ -6,10 +6,12 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { Download, Trash2, Plus, CheckCircle, AlertCircle, Upload, ShieldAlert, FileText, X, Loader2, RefreshCw, Eye, EyeOff } from 'lucide-react';
+import { encryptAES, decryptAES } from '@/lib/aes';
 
 type SecurityTab =
   | 'base64-encoder-decoder' | 'hash-generator' | 'sha256-generator' | 'md5-generator' | 'uuid-generator'
-  | 'password-generator' | 'password-strength-checker' | 'jwt-decoder' | 'jwt-generator' | 'url-parser';
+  | 'password-generator' | 'password-strength-checker' | 'jwt-decoder' | 'jwt-generator' | 'url-parser'
+  | 'aes-encryption-decryption' | 'hmac-generator';
 
 // Synchronous SHA-256 implementation in pure JS
 function sha256(ascii: string): string {
@@ -229,6 +231,50 @@ function normalizeBase64(s: string): string {
   return s.replace(/-/g, '+').replace(/_/g, '/').replace(/={0,2}$/, (m) => m || '='.repeat((4 - (s.length % 4)) % 4));
 }
 
+function strToBytes(str: string): Uint8Array {
+  const bytes = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) {
+    bytes[i] = str.charCodeAt(i) & 0xff;
+  }
+  return bytes;
+}
+
+function bytesToStr(bytes: Uint8Array): string {
+  let str = '';
+  for (let i = 0; i < bytes.length; i++) {
+    str += String.fromCharCode(bytes[i]);
+  }
+  return str;
+}
+
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+  }
+  return bytes;
+}
+
+function hmac(hashFn: (input: string) => string, blockSize: number, key: string, message: string): string {
+  let keyBytes = strToBytes(key);
+  if (keyBytes.length > blockSize) {
+    const hashedHex = hashFn(key);
+    keyBytes = hexToBytes(hashedHex);
+  }
+  const paddedKey = new Uint8Array(blockSize);
+  paddedKey.set(keyBytes);
+  const ipad = new Uint8Array(blockSize);
+  const opad = new Uint8Array(blockSize);
+  for (let i = 0; i < blockSize; i++) {
+    ipad[i] = paddedKey[i] ^ 0x36;
+    opad[i] = paddedKey[i] ^ 0x5c;
+  }
+  const innerInput = bytesToStr(ipad) + message;
+  const innerHashHex = hashFn(innerInput);
+  const outerInput = bytesToStr(opad) + bytesToStr(hexToBytes(innerHashHex));
+  return hashFn(outerInput);
+}
+
 export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<SecurityTab>(() => {
     if (!tool?.id) return 'base64-encoder-decoder';
@@ -245,6 +291,17 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   // Password reveal toggle
   const [showPassword, setShowPassword] = useState(false);
 
+  // AES States
+  const [aesMode, setAesMode] = useState<'encrypt' | 'decrypt'>('encrypt');
+  const [aesKey, setAesKey] = useState('secretkey1234567'); // 16 bytes default key
+  const [aesIv, setAesIv] = useState('initialvector123'); // 16 bytes default IV
+  const [aesBits, setAesBits] = useState<128 | 192 | 256>(128);
+  const [aesBlockMode, setAesBlockMode] = useState<'CBC' | 'ECB'>('CBC');
+
+  // HMAC States
+  const [hmacKey, setHmacKey] = useState('secret-sign-key');
+  const [hmacAlgo, setHmacAlgo] = useState<'md5' | 'sha256'>('sha256');
+
   const defaultExamples = useMemo(() => ({
     'base64-encoder-decoder': 'Hello World!',
     'hash-generator': 'Hello World!',
@@ -256,6 +313,8 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     'jwt-decoder': 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWV9.TJVA95OrM7E2cBab30RMHrHDcEfxjoXYZ',
     'jwt-generator': '',
     'url-parser': 'https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash',
+    'aes-encryption-decryption': 'This is a secret message to encrypt with AES.',
+    'hmac-generator': 'Message payload for HMAC signing.',
   }), []);
 
   const [inputText, setInputText] = useState<string>(() => {
@@ -606,6 +665,61 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     } catch {}
   };
 
+  const aesOutput = useMemo(() => {
+    if (!inputText.trim()) return '';
+    try {
+      const keyEncoder = new TextEncoder();
+      const rawKeyBytes = keyEncoder.encode(aesKey);
+      
+      const targetBytes = aesBits / 8;
+      const keyBytes = new Uint8Array(targetBytes);
+      keyBytes.set(rawKeyBytes.subarray(0, targetBytes));
+      if (rawKeyBytes.length < targetBytes) {
+        keyBytes.set(rawKeyBytes);
+      }
+
+      let ivBytes: Uint8Array | null = null;
+      if (aesBlockMode === 'CBC') {
+        const rawIvBytes = keyEncoder.encode(aesIv);
+        ivBytes = new Uint8Array(16);
+        ivBytes.set(rawIvBytes.subarray(0, 16));
+        if (rawIvBytes.length < 16) {
+          ivBytes.set(rawIvBytes);
+        }
+      }
+
+      if (aesMode === 'encrypt') {
+        const dataBytes = keyEncoder.encode(inputText);
+        const encrypted = encryptAES(dataBytes, keyBytes, ivBytes, aesBlockMode);
+        let bin = '';
+        for (let i = 0; i < encrypted.length; i++) {
+          bin += String.fromCharCode(encrypted[i]);
+        }
+        return btoa(bin);
+      } else {
+        const bin = atob(inputText.trim());
+        const dataBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          dataBytes[i] = bin.charCodeAt(i);
+        }
+        const decrypted = decryptAES(dataBytes, keyBytes, ivBytes, aesBlockMode);
+        return new TextDecoder().decode(decrypted);
+      }
+    } catch (e) {
+      return `AES operation failed: ${e instanceof Error ? e.message : 'Invalid input or key/IV format.'}`;
+    }
+  }, [inputText, aesMode, aesKey, aesIv, aesBits, aesBlockMode]);
+
+  const hmacOutput = useMemo(() => {
+    if (!inputText.trim()) return '';
+    try {
+      const hashFn = hmacAlgo === 'md5' ? md5 : sha256;
+      return hmac(hashFn, 64, hmacKey, inputText);
+    } catch (e) {
+      return 'HMAC calculation failed. Check key format.';
+    }
+  }, [inputText, hmacKey, hmacAlgo]);
+
   const outputText = useMemo(() => {
     switch (activeTab) {
       case 'base64-encoder-decoder':
@@ -628,15 +742,19 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
         return jwtGeneratedOutput;
       case 'url-parser':
         return parsedUrlOutput;
+      case 'aes-encryption-decryption':
+        return aesOutput;
+      case 'hmac-generator':
+        return hmacOutput;
       default:
         return '';
     }
-  }, [activeTab, inputText, base64Output, uuidOutput, passwordOutput, passwordStrength, jwtDecodeResult, jwtGeneratedOutput, parsedUrlOutput]);
+  }, [activeTab, inputText, base64Output, uuidOutput, passwordOutput, passwordStrength, jwtDecodeResult, jwtGeneratedOutput, parsedUrlOutput, aesOutput, hmacOutput]);
 
   return (
     <div className="space-y-6">
       {/* Category selector tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
         {(
           [
             ['base64-encoder-decoder', '🔒 Base64'],
@@ -649,6 +767,8 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
             ['jwt-decoder', '🩺 JWT Decode'],
             ['jwt-generator', '🏷️ JWT Gen'],
             ['url-parser', '🕵️ URL Parse'],
+            ['aes-encryption-decryption', '🔑 AES Crypt'],
+            ['hmac-generator', '🖊️ HMAC Sign'],
           ] as const
         ).map(([tab, label]) => (
           <button
@@ -787,6 +907,104 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   <option value="encode">Text ➔ Base64</option>
                   <option value="decode">Base64 ➔ Text</option>
                 </select>
+              </div>
+            )}
+
+            {/* AES controls */}
+            {activeTab === 'aes-encryption-decryption' && (
+              <div className="space-y-4">
+                <div>
+                  <label className="tv-label" htmlFor="aes-direction-select">AES Operation</label>
+                  <select
+                    id="aes-direction-select"
+                    value={aesMode}
+                    onChange={(e) => setAesMode(e.target.value as any)}
+                    className="tv-input"
+                  >
+                    <option value="encrypt">Plaintext ➔ Encrypt (Base64)</option>
+                    <option value="decrypt">Base64 Ciphertext ➔ Decrypt</option>
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="tv-label" htmlFor="aes-bits-select">Key Size</label>
+                    <select
+                      id="aes-bits-select"
+                      value={aesBits}
+                      onChange={(e) => setAesBits(Number(e.target.value) as any)}
+                      className="tv-input"
+                    >
+                      <option value={128}>128-bit (AES-128)</option>
+                      <option value={192}>192-bit (AES-192)</option>
+                      <option value={256}>256-bit (AES-256)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="aes-block-mode-select">Block Mode</label>
+                    <select
+                      id="aes-block-mode-select"
+                      value={aesBlockMode}
+                      onChange={(e) => setAesBlockMode(e.target.value as any)}
+                      className="tv-input"
+                    >
+                      <option value="CBC">CBC (Cipher Block Chaining)</option>
+                      <option value="ECB">ECB (Electronic Codebook)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="aes-key-input">Secret Key (Passphrase)</label>
+                  <input
+                    id="aes-key-input"
+                    type="text"
+                    value={aesKey}
+                    onChange={(e) => setAesKey(e.target.value)}
+                    className="tv-input font-mono"
+                    placeholder="Enter secret key string"
+                  />
+                </div>
+                {aesBlockMode === 'CBC' && (
+                  <div>
+                    <label className="tv-label" htmlFor="aes-iv-input">Initialization Vector (IV)</label>
+                    <input
+                      id="aes-iv-input"
+                      type="text"
+                      value={aesIv}
+                      onChange={(e) => setAesIv(e.target.value)}
+                      className="tv-input font-mono"
+                      placeholder="16-character IV"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* HMAC controls */}
+            {activeTab === 'hmac-generator' && (
+              <div className="space-y-4">
+                <div>
+                  <label className="tv-label" htmlFor="hmac-algo-select">Hashing Algorithm</label>
+                  <select
+                    id="hmac-algo-select"
+                    value={hmacAlgo}
+                    onChange={(e) => setHmacAlgo(e.target.value as any)}
+                    className="tv-input"
+                  >
+                    <option value="sha256">SHA-256</option>
+                    <option value="md5">MD5</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="hmac-key-input">Secret Signing Key</label>
+                  <input
+                    id="hmac-key-input"
+                    type="text"
+                    value={hmacKey}
+                    onChange={(e) => setHmacKey(e.target.value)}
+                    className="tv-input font-mono"
+                    placeholder="Enter secret key string"
+                  />
+                </div>
               </div>
             )}
 

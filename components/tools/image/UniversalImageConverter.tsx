@@ -179,6 +179,68 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+function encodeTiff(width: number, height: number, rgba: Uint8ClampedArray): ArrayBuffer {
+  const pixelCount = width * height;
+  const pixelBytes = pixelCount * 4;
+  
+  const headerSize = 8;
+  const numDirectoryEntries = 11;
+  const ifdSize = 2 + numDirectoryEntries * 12 + 4;
+  const bitsPerSampleOffset = headerSize + ifdSize; // 8 + 2 + 132 + 4 = 146
+  const extraDataSize = 8; // 4 * 2 bytes for [8,8,8,8]
+  const pixelDataOffset = bitsPerSampleOffset + extraDataSize; // 146 + 8 = 154
+
+  const totalSize = pixelDataOffset + pixelBytes;
+  const buffer = new ArrayBuffer(totalSize);
+  const view = new DataView(buffer);
+
+  // 1. Header
+  view.setUint8(0, 0x49); // 'I'
+  view.setUint8(1, 0x49); // 'I' (Little Endian)
+  view.setUint16(2, 42, true); // Magic 42
+  view.setUint32(4, 8, true); // IFD offset = 8
+
+  // 2. IFD Directory Entries
+  let offset = 8;
+  view.setUint16(offset, numDirectoryEntries, true);
+  offset += 2;
+
+  function writeEntry(tag: number, type: number, count: number, valOrOffset: number) {
+    view.setUint16(offset, tag, true);
+    view.setUint16(offset + 2, type, true);
+    view.setUint32(offset + 4, count, true);
+    view.setUint32(offset + 8, valOrOffset, true);
+    offset += 12;
+  }
+
+  writeEntry(256, 4, 1, width); // ImageWidth
+  writeEntry(257, 4, 1, height); // ImageLength
+  writeEntry(258, 3, 4, bitsPerSampleOffset); // BitsPerSample [8,8,8,8]
+  writeEntry(259, 3, 1, 1); // Compression (None)
+  writeEntry(262, 3, 1, 2); // PhotometricInterpretation (RGB)
+  writeEntry(273, 4, 1, pixelDataOffset); // StripOffsets
+  writeEntry(274, 3, 1, 1); // Orientation (Top-Left)
+  writeEntry(277, 3, 1, 4); // SamplesPerPixel
+  writeEntry(278, 4, 1, height); // RowsPerStrip
+  writeEntry(279, 4, 1, pixelBytes); // StripByteCounts
+  writeEntry(338, 3, 1, 1); // ExtraSamples (Associated Alpha)
+
+  view.setUint32(offset, 0, true); // Next IFD (0)
+  offset += 4;
+
+  // 3. BitsPerSample values
+  view.setUint16(bitsPerSampleOffset, 8, true);
+  view.setUint16(bitsPerSampleOffset + 2, 8, true);
+  view.setUint16(bitsPerSampleOffset + 4, 8, true);
+  view.setUint16(bitsPerSampleOffset + 6, 8, true);
+
+  // 4. Pixel Data
+  const pixelView = new Uint8Array(buffer, pixelDataOffset, pixelBytes);
+  pixelView.set(rgba);
+
+  return buffer;
+}
+
 export default function UniversalImageConverter({ tool, workflowConfig, onResultChange }: Props) {
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
@@ -347,8 +409,17 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     }
 
     if (!outputBlob) {
-      const preferredQuality = usesLossyQuality ? quality / 100 : undefined;
-      outputBlob = await canvasToBlob(canvas, preferredMime, preferredQuality);
+      if (targetFormat === 'tiff') {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const tiffBuf = encodeTiff(canvas.width, canvas.height, imgData.data);
+          outputBlob = new Blob([tiffBuf], { type: 'image/tiff' });
+        }
+      } else {
+        const preferredQuality = usesLossyQuality ? quality / 100 : undefined;
+        outputBlob = await canvasToBlob(canvas, preferredMime, preferredQuality);
+      }
     }
 
     if (!outputBlob) {

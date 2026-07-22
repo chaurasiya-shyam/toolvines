@@ -1,7 +1,7 @@
 'use client';
 
-import { CheckCircle2, ChevronDown, Download, FileImage, RefreshCcw, Settings2, Sparkles, Zap } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, ChevronDown, Download, FileImage, RefreshCcw, Settings2, Sparkles, Zap, SplitSquareHorizontal } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
@@ -43,6 +43,13 @@ const SIZE_PRESETS = [
   { label: '200 KB', value: '200' },
   { label: '500 KB', value: '500' },
 ] as const;
+
+const QUALITY_PRESETS: { label: string; desc: string; quality: number; targetKb: string | null }[] = [
+  { label: '🌐 Web', desc: 'Best for websites & social (≤150 KB)', quality: 72, targetKb: '150' },
+  { label: '📧 Email', desc: 'Fast attachments (≤80 KB)', quality: 60, targetKb: '80' },
+  { label: '📦 Max', desc: 'Smallest possible size', quality: 30, targetKb: '50' },
+  { label: '🖼️ HQ Print', desc: 'High quality, minimal compression', quality: 92, targetKb: null },
+];
 
 const DPI_OPTIONS: { label: string; desc: string; value: DpiMode; maxPx: number | null }[] = [
   { label: 'Original', desc: 'Keep full resolution', value: 'original', maxPx: null },
@@ -138,6 +145,10 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const [showDimensions, setShowDimensions] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
   const [lastNote, setLastNote] = useState('');
+  const [splitPos, setSplitPos] = useState(50);
+  const [containerWidth, setContainerWidth] = useState(500);
+  const splitContainerRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
 
   useEffect(() => {
     if (!workflowConfig) return;
@@ -391,6 +402,68 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
           {/* Before / After preview */}
           {activeItem && (
             <>
+              {/* Split-screen drag comparison — shown when outputDataUrl exists */}
+              {activeItem.outputDataUrl && (
+                <div className="rounded-2xl border border-indigo-100 bg-white shadow-sm overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5">
+                      <SplitSquareHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                      Drag to Compare
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-400">{splitPos.toFixed(0)}% original</span>
+                  </div>
+                  <div
+                    ref={splitContainerRef}
+                    className="relative select-none overflow-hidden cursor-col-resize"
+                    style={{ aspectRatio: `${activeItem.width} / ${activeItem.height}`, maxHeight: '340px' }}
+                    onPointerDown={(e) => {
+                      isDragging.current = true;
+                      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                      setContainerWidth(e.currentTarget.getBoundingClientRect().width);
+                    }}
+                    onPointerUp={() => { isDragging.current = false; }}
+                    onPointerMove={(e) => {
+                      if (!isDragging.current || !splitContainerRef.current) return;
+                      const rect = splitContainerRef.current.getBoundingClientRect();
+                      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                      setSplitPos(pct);
+                      setContainerWidth(rect.width);
+                    }}
+                  >
+                    {/* Compressed (full background) */}
+                    <img
+                      src={activeItem.outputDataUrl}
+                      alt="Compressed"
+                      className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                    />
+                    {/* Original clipped to left side */}
+                    <div
+                      className="absolute inset-0 overflow-hidden pointer-events-none"
+                      style={{ width: `${splitPos}%` }}
+                    >
+                      <img
+                        src={activeItem.src}
+                        alt="Original"
+                        className="h-full w-full object-contain"
+                        style={{ width: `${containerWidth}px`, maxWidth: 'none' }}
+                      />
+                    </div>
+                    {/* Drag handle */}
+                    <div
+                      className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg"
+                      style={{ left: `${splitPos}%` }}
+                    >
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-8 w-8 rounded-full bg-white border-2 border-indigo-400 shadow-lg flex items-center justify-center">
+                        <SplitSquareHorizontal className="h-4 w-4 text-indigo-500" />
+                      </div>
+                    </div>
+                    {/* Labels */}
+                    <div className="absolute bottom-2 left-2 text-[10px] font-black text-white bg-black/40 rounded px-1.5 py-0.5 pointer-events-none">Original</div>
+                    <div className="absolute bottom-2 right-2 text-[10px] font-black text-white bg-emerald-700/70 rounded px-1.5 py-0.5 pointer-events-none">Compressed</div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 {/* BEFORE */}
                 <div className="group min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
@@ -594,6 +667,33 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               PNG is lossless — quality slider has no effect. Use Target Size to scale dimensions, or switch to WebP/JPG for lossy compression.
             </p>
           )}
+          </div>
+
+          {/* ── Quick Presets ── */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">Quick Presets</label>
+            <div className="grid grid-cols-2 gap-2">
+              {QUALITY_PRESETS.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  title={p.desc}
+                  onClick={() => {
+                    if (p.targetKb) {
+                      setUseTargetSize(true);
+                      setTargetKb(p.targetKb);
+                    } else {
+                      setUseTargetSize(false);
+                      setQuality(p.quality);
+                    }
+                    if (status?.type === 'error') setStatus(null);
+                  }}
+                  className="rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 py-2 px-3 text-xs font-bold text-slate-700 transition-all text-left leading-snug"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* ── Compression Mode ── */}

@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw } from 'lucide-react';
+import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw, Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
@@ -91,7 +91,10 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   const [encryptedFiles, setEncryptedFiles] = useState<Set<string>>(new Set());
   const [unlockedFiles, setUnlockedFiles] = useState<Set<string>>(new Set());
   const [passwordErrors, setPasswordErrors] = useState<Set<string>>(new Set());
+  const [mergeProgress, setMergeProgress] = useState<number | null>(null);
   const { loadPdfLib, loading, error } = usePdfLib();
+
+  const LARGE_FILE_WARN_BYTES = 80 * 1024 * 1024; // 80 MB
 
   // Handle escape key to close preview modal
   useEffect(() => {
@@ -313,16 +316,22 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
       return;
     }
 
+    const isLargeFile = totalInputBytes > LARGE_FILE_WARN_BYTES;
+    if (isLargeFile) {
+      setStatus(successStatus(`Large file detected (${Math.round(totalInputBytes / (1024 * 1024))}MB). Processing may take 15–60 seconds depending on your device. Please wait...`));
+    }
+
     try {
-      setStatus(null);
       setMergedBlob(null);
+      setMergeProgress(0);
       const pdfLib = await loadPdfLib();
       const merged = await pdfLib.PDFDocument.create();
 
-      // Cache of loaded documents to avoid reading the same file multiple times
       const docCache = new Map<File, any>();
+      const total = activePages.length;
 
-      for (const p of activePages) {
+      for (let i = 0; i < activePages.length; i++) {
+        const p = activePages[i];
         let doc = docCache.get(p.file);
         if (!doc) {
           const buffer = await p.file.arrayBuffer();
@@ -334,9 +343,20 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
         const [copiedPage] = await merged.copyPages(doc, [p.pageIndex]);
         merged.addPage(copiedPage);
+
+        // Update live progress every page
+        setMergeProgress(Math.round(((i + 1) / total) * 90));
+
+        // Yield to event loop every 10 pages to keep UI thread breathing
+        if (i > 0 && i % 10 === 0) {
+          await new Promise<void>((res) => setTimeout(res, 0));
+        }
       }
 
+      setMergeProgress(95);
       const bytes = await merged.save();
+      setMergeProgress(100);
+
       const safeName = sanitizeDownloadFilename(outputName, 'merged-document.pdf');
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
       setMergedBlob(blob);
@@ -344,6 +364,8 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Merge failed.';
       setStatus(errorStatus(message));
+    } finally {
+      setMergeProgress(null);
     }
   }
 
@@ -479,6 +501,25 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               {mergedBlob ? 'Re-merge PDFs' : 'Merge PDFs'}
             </ActionBtn>
           </div>
+
+          {/* Live merge progress bar */}
+          {mergeProgress !== null && (
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                <span className="flex items-center gap-2">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+                  Merging pages...
+                </span>
+                <span className="text-indigo-600 font-bold">{mergeProgress}%</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-300"
+                  style={{ width: `${mergeProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           {status ? <div className="mt-4"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
