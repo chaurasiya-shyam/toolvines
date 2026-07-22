@@ -884,5 +884,41 @@ export const imageTools: Tool[] = [
       'online screenshot beautifier free',
     ],
   },
+  {
+    id: 'image-diff-viewer',
+    name: 'Interactive Image Diff Viewer',
+    description: 'Compare two images side-by-side, split-slider, overlay, or pixel difference to detect changes.',
+    fullDescription: 'Interactive Image Diff Viewer is an advanced web comparison utility. Upload two images to inspect visual changes, overlay with custom opacity, drag curtain dividers, or highlight pixel-level differences with percentage matching scores.',
+    categoryId: 'image-tools',
+    category: 'Image Tools',
+    family: 'image',
+    icon: '🌓',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'image diff tool',
+      'compare images online',
+      'image difference viewer',
+      'pixel comparison tool',
+      'split screen image slider',
+      'before after image compare',
+      'image overlay compare',
+    ],
+    howToSteps: [
+      {
+        name: 'Upload Your Base Image',
+        text: 'Drag and drop your original base image (Image A) into the left upload zone, or click to choose from your device.'
+      },
+      {
+        name: 'Upload Your Compare Image',
+        text: 'Drag and drop your modified compare image (Image B) into the right upload zone.'
+      },
+      {
+        name: 'Choose Your Comparison Mode',
+        text: 'Select your preferred visual mode: Side-by-Side scrolling, dragging the Split Slider curtain, fading Opacity Overlay, or running the Pixel Difference delta scan.'
+      }
+    ],
+  },
 ];
 
