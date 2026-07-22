@@ -32,6 +32,11 @@ export function buildPageMetadata({ title, description, canonicalPath, ogAlt, op
     robots,
     alternates: {
       canonical: canonicalPath,
+      languages: {
+        'en-US': canonicalPath,
+        'en-IN': canonicalPath,
+        'x-default': canonicalPath,
+      },
     },
     openGraph: {
       title,
@@ -106,11 +111,11 @@ export function buildListingMetadata(input: { title: string; description: string
   return buildPageMetadata(input);
 }
 
-export function buildIntentRouteMetadata(input: { title: string; description: string; routePath: string; canonicalPath: string; keywords?: string[] }): Metadata {
+export function buildIntentRouteMetadata(input: { title: string; description: string; routePath: string; canonicalPath?: string; keywords?: string[] }): Metadata {
   return buildPageMetadata({
     title: input.title,
     description: input.description,
-    canonicalPath: input.canonicalPath,
+    canonicalPath: input.canonicalPath ?? input.routePath,
     openGraphPath: input.routePath,
     ogAlt: `${input.title} | ${SITE_NAME}`,
     keywords: input.keywords,

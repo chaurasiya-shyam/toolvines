@@ -1186,7 +1186,7 @@ function formatRanges(selected: Set<number>): string {
   return parts.join(', ');
 }
 
-export default function PdfToolsEngine({ tool }: ToolRendererProps) {
+export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<PdfTab>(() => {
     if (!tool?.id) return 'pdf-compressor';
     return tool.id as PdfTab;
@@ -1355,6 +1355,79 @@ export default function PdfToolsEngine({ tool }: ToolRendererProps) {
       return () => clearTimeout(timer);
     }
   }, [activeTab, signatureType]);
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const {
+      compressLevel: cL,
+      quality: q,
+      pageRange: pR,
+      password: pwd,
+      watermarkText: wT,
+      watermarkColor: wC,
+      watermarkSize: wS,
+      watermarkOpacity: wO,
+      watermarkPosition: wP,
+      pageNumberFormat: pNF,
+      signatureText: sT,
+    } = workflowConfig;
+
+    const timer = setTimeout(() => {
+      // 1. pdf-compressor
+      if (activeTab === 'pdf-compressor') {
+        if (cL) setCompressLevel(cL);
+        if (q) setCompressQuality(q);
+      }
+
+      // 2. pdf-splitter or pdf-page-remover
+      if (activeTab === 'pdf-splitter' || activeTab === 'pdf-page-remover') {
+        if (pR) {
+          setPageRange(pR);
+          const parsed = parseRanges(pR, pdfPagesCount);
+          if (parsed !== null) {
+            if (activeTab === 'pdf-splitter') {
+              setSelectedPages(new Set(parsed));
+            } else {
+              setDeletedPages(new Set(parsed));
+            }
+          }
+        }
+      }
+
+      // 3. pdf-unlocker or pdf-protector
+      if (activeTab === 'pdf-unlocker' || activeTab === 'pdf-protector') {
+        if (pwd) setPdfPassword(pwd);
+      }
+
+      // 4. pdf-watermark-tool
+      if (activeTab === 'pdf-watermark-tool') {
+        if (wT) setWatermarkText(wT);
+        if (wS) setWatermarkSize(wS);
+        if (wC) setWatermarkColor(wC);
+        if (wO) {
+          setWatermarkOpacity(wO);
+          setWatermarkImageOpacity(wO);
+        }
+        if (wP) setWatermarkPosition(wP);
+      }
+
+      // 5. pdf-page-numbering
+      if (activeTab === 'pdf-page-numbering') {
+        if (pNF) setPageNumberFormat(pNF);
+      }
+
+      // 6. pdf-signer
+      if (activeTab === 'pdf-signer') {
+        if (sT) {
+          setSignatureText(sT);
+          setSignatureType('type');
+        }
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [workflowConfig, activeTab, pdfPagesCount]);
 
   const { loadPdfLib, loading: pdfLibLoading, error: pdfLibError } = usePdfLib();
   const [running, setRunning] = useState(false);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, FlipHorizontal, FlipVertical, RotateCcw, RotateCw, Trash2, LayoutGrid } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -19,7 +19,7 @@ interface ImageFileItem {
   flipV: boolean;
 }
 
-export default function ImageRotator({ tool }: ToolRendererProps) {
+export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
   const [images, setImages] = useState<ImageFileItem[]>([]);
@@ -106,6 +106,26 @@ export default function ImageRotator({ tool }: ToolRendererProps) {
       prev.map((item, i) => (i === selectedIdx ? { ...item, rotation: deg } : item))
     );
   };
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const { rotation: rot } = workflowConfig;
+    const timer = setTimeout(() => {
+      if (rot !== undefined) {
+        if ([0, 90, 180, 270].includes(rot)) {
+          applyPreset(rot);
+        } else {
+          setUseCustomAngle(true);
+          setCustomAngle(rot);
+          setImages((prev) =>
+            prev.map((item, i) => (i === selectedIdx ? { ...item, rotation: rot } : item))
+          );
+        }
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [workflowConfig, selectedIdx]);
 
   /** Rotate the selected image by +90° (relative to current) */
   const rotateCW = () => {

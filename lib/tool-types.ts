@@ -21,7 +21,7 @@ export type ToolAssistantSuggestion = {
   width?: number;
   height?: number;
   maxKb?: number;
-  format?: 'jpeg' | 'png' | 'webp';
+  format?: 'jpeg' | 'png' | 'webp' | 'mp4' | 'webm' | 'gif' | 'mov' | 'mkv' | 'mp3' | 'wav' | 'm4a' | 'ogg';
   universalFormat?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'tiff';
   quality?: number;
   notes?: string;
@@ -29,6 +29,27 @@ export type ToolAssistantSuggestion = {
   to?: string;
   from?: string;
   isFallback?: boolean;
+
+  // PDF & general properties
+  compressLevel?: 'low' | 'medium' | 'high' | 'custom';
+  pageRange?: string;
+  rotation?: number;
+  password?: string;
+  watermarkText?: string;
+  watermarkColor?: string;
+  watermarkSize?: number;
+  watermarkOpacity?: number;
+  watermarkPosition?: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'center';
+  pageNumberFormat?: string;
+  signatureText?: string;
+  ocrLanguage?: string;
+
+  // Image editing specifics
+  aspectRatio?: string;
+
+  // Metadata/Palette search queries
+  searchQuery?: string;
+  colorCount?: number;
 };
 
 export type ToolPreset = {

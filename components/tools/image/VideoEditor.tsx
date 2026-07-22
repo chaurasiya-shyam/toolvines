@@ -730,26 +730,36 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
   // ─── Apply Workflow Config (Presets / AI Suggestions) ──────────────────────
   useEffect(() => {
-    if (!workflowConfig || !workflowConfig.notes) return;
+    if (!workflowConfig) return;
 
-    const notes = workflowConfig.notes.toLowerCase();
+    const notes = workflowConfig.notes?.toLowerCase() || '';
+    const aspect = workflowConfig.aspectRatio;
+    const format = workflowConfig.format;
     
     // 1. Aspect Ratio Presets
-    if (notes.includes('aspect:9:16') || notes.includes('9:16') || notes.includes('vertical') || notes.includes('shorts')) {
+    if (aspect === '9:16' || notes.includes('aspect:9:16') || notes.includes('9:16') || notes.includes('vertical') || notes.includes('shorts')) {
       setSelectedRatio('9:16');
-    } else if (notes.includes('aspect:16:9') || notes.includes('16:9') || notes.includes('horizontal') || notes.includes('landscape') || notes.includes('widescreen')) {
+    } else if (aspect === '16:9' || notes.includes('aspect:16:9') || notes.includes('16:9') || notes.includes('horizontal') || notes.includes('landscape') || notes.includes('widescreen')) {
       setSelectedRatio('16:9');
-    } else if (notes.includes('aspect:1:1') || notes.includes('1:1') || notes.includes('square')) {
+    } else if (aspect === '1:1' || notes.includes('aspect:1:1') || notes.includes('1:1') || notes.includes('square')) {
       setSelectedRatio('1:1');
+    } else if (aspect === '4:5' || notes.includes('aspect:4:5') || notes.includes('4:5')) {
+      setSelectedRatio('4:5');
+    } else if (aspect === '21:9' || notes.includes('aspect:21:9') || notes.includes('21:9')) {
+      setSelectedRatio('21:9');
     }
 
     // 2. Export Format Presets
-    if (notes.includes('format:mp4') || notes.includes('mp4')) {
+    if (format === 'mp4' || notes.includes('format:mp4') || notes.includes('mp4')) {
       setExportFormat('mp4');
-    } else if (notes.includes('format:webm') || notes.includes('webm')) {
+    } else if (format === 'webm' || notes.includes('format:webm') || notes.includes('webm')) {
       setExportFormat('webm');
-    } else if (notes.includes('format:gif') || notes.includes('gif')) {
+    } else if (format === 'gif' || notes.includes('format:gif') || notes.includes('gif')) {
       setExportFormat('gif');
+    } else if (format === 'mov' || notes.includes('format:mov') || notes.includes('mov')) {
+      setExportFormat('mov');
+    } else if (format === 'mkv' || notes.includes('format:mkv') || notes.includes('mkv')) {
+      setExportFormat('mkv');
     }
 
     // 3. Highlight/Subtitle Presets

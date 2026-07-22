@@ -82,9 +82,21 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
   }
 }
 
+function isLocalDev(): boolean {
+  if (typeof window !== 'undefined') {
+    return window.location.host.includes('localhost') || window.location.host.includes('127.0.0.1');
+  }
+  const siteUrl = getSiteUrl();
+  return siteUrl.includes('localhost') || siteUrl.includes('127.0.0.1');
+}
+
 export function getCategoryLink(categoryId: string, isClient = false): string {
   const category = categories.find((c) => c.id === categoryId);
   if (!category) return `/categories/${categoryId}`;
+
+  if (isLocalDev()) {
+    return `/categories/${categoryId}`;
+  }
 
   if (category.subdomain) {
     return getAbsoluteUrl('/', category.subdomain, isClient);
@@ -95,6 +107,10 @@ export function getCategoryLink(categoryId: string, isClient = false): string {
 export function getToolLink(toolId: string, isClient = false): string {
   const tool = tools.find((t) => t.id === toolId);
   if (!tool) return `/tools/${toolId}`;
+
+  if (isLocalDev()) {
+    return `/tools/${toolId}`;
+  }
 
   if (tool.subdomainSlug) {
     return getAbsoluteUrl('/', tool.subdomainSlug, isClient);

@@ -213,7 +213,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
   const quality = toolState.quality;
   const setQuality = (quality: number) => updateToolState({ quality });
-  const [useTargetSize, setUseTargetSize] = useState(false);
+  const [useTargetSize, setUseTargetSize] = useState(true);
   const [targetKb, setTargetKb] = useState('100');
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);

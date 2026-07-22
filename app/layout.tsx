@@ -131,11 +131,10 @@ export const metadata: Metadata = {
   verification: {
     google: GOOGLE_SITE_VERIFICATION || undefined,
     yandex: YANDEX_VERIFICATION || undefined,
-    other: BING_VERIFICATION
-      ? {
-        'msvalidate.01': BING_VERIFICATION,
-      }
-      : undefined,
+    other: {
+      'launchzone-verification': '04ade8ffad9a3b1203c8c32dacfcdeba',
+      ...(BING_VERIFICATION ? { 'msvalidate.01': BING_VERIFICATION } : {}),
+    },
   },
 }
 
