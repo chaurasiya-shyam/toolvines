@@ -89,6 +89,20 @@ export function HomepageSearch() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
+  // Synchronize browser-restored input values (e.g. from back navigation bfcache)
+  useEffect(() => {
+    const syncValue = () => {
+      if (inputRef.current) {
+        setQuery(inputRef.current.value);
+      }
+    };
+    // Sync on mount
+    syncValue();
+    // Also sync on window pageshow event (handles BF Cache restoration)
+    window.addEventListener('pageshow', syncValue);
+    return () => window.removeEventListener('pageshow', syncValue);
+  }, []);
+
   // Filter accessible tools
   const accessibleTools = useMemo(() => {
     return tools.filter((t) => isToolAccessible(t) && t.categoryId !== 'ai-tools');
@@ -227,20 +241,34 @@ export function HomepageSearch() {
   const safeNavigate = useCallback((url: string) => {
     if (typeof window !== 'undefined') {
       try {
-        if (url.startsWith('http://') || url.startsWith('https://')) {
-          const targetUrl = new URL(url);
-          if (targetUrl.host === window.location.host) {
-            router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
-          } else {
-            window.location.href = url;
-          }
+        const fullUrl = url.startsWith('/') ? new URL(url, window.location.origin).href : url;
+        const targetUrl = new URL(fullUrl);
+        
+        // If host is different (e.g. subdomain mismatch), ALWAYS use native window.location.href
+        if (targetUrl.host !== window.location.host) {
+          window.location.href = targetUrl.href;
           return;
         }
-      } catch {
-        // ignore
+
+        // Also check if pathname corresponds to a tool that has a subdomainSlug
+        const toolMatch = targetUrl.pathname.match(/^\/tools\/([^/]+)/);
+        if (toolMatch && toolMatch[1]) {
+          const tool = tools.find((t) => t.id === toolMatch[1]);
+          if (tool && tool.subdomainSlug) {
+            // This tool has a dedicated subdomain — perform native navigation to avoid 301 SPA router crash
+            const subdomainUrl = getToolLink(tool.id, true);
+            window.location.href = subdomainUrl;
+            return;
+          }
+        }
+
+        router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
+        return;
+      } catch (e) {
+        console.error('[safeNavigate] Navigation error:', e);
       }
     }
-    router.push(url);
+    window.location.href = url;
   }, [router]);
 
   // Handle select/navigate
@@ -320,6 +348,8 @@ export function HomepageSearch() {
           ref={inputRef}
           type="text"
           role="combobox"
+          autoComplete="off"
+          autoCapitalize="off"
           aria-expanded={isOpen}
           aria-autocomplete="list"
           aria-controls="home-search-results"
@@ -331,7 +361,12 @@ export function HomepageSearch() {
             setIsOpen(true);
             setActiveIndex(-1);
           }}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => {
+            setIsOpen(true);
+            if (inputRef.current && inputRef.current.value !== query) {
+              setQuery(inputRef.current.value);
+            }
+          }}
           onKeyDown={handleKeyDown}
           className="w-full h-13.5 pl-13.5 pr-22 bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none rounded-2xl"
         />

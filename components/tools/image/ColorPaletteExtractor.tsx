@@ -92,7 +92,7 @@ function hexToColorObj(hex: string, pct: number = 0): ExtractedColor {
   };
 }
 
-export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
+export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -299,6 +299,18 @@ export default function ColorPaletteExtractor({ tool }: ToolRendererProps) {
     };
     img.src = imageSrc;
   }, [imageSrc, paletteCount, tool.id, success, toastError]);
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const { colorCount } = workflowConfig;
+    const timer = setTimeout(() => {
+      if (colorCount) {
+        setPaletteCount(colorCount);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [workflowConfig]);
 
   useEffect(() => {
     if (imageSrc) {

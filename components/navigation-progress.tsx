@@ -84,14 +84,21 @@ export function NavigationProgressProvider({ children }: { children: React.React
       startNavigation();
     }
 
+    function handlePageShow() {
+      clearTimers();
+      setIsNavigating(false);
+    }
+
     document.addEventListener('click', handleDocumentClick);
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       document.removeEventListener('click', handleDocumentClick);
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('pageshow', handlePageShow);
     };
-  }, [startNavigation]);
+  }, [clearTimers, startNavigation]);
 
   useEffect(() => {
     if (!isNavigating) {
@@ -112,6 +119,8 @@ export function NavigationProgressProvider({ children }: { children: React.React
   }, [pathname, isNavigating]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsNavigating(false);
     return () => {
       clearTimers();
     };

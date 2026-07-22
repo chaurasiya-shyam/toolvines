@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, FileJson, FileSpreadsheet, MapPin, Trash2, Camera } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -227,13 +227,28 @@ async function parseExif(file: File): Promise<ExifData | null> {
   }
 }
 
-export default function ExifViewer({ tool }: ToolRendererProps) {
+export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageSrc, setImageSrc] = useState<string>('');
   const [exifData, setExifData] = useState<ExifData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const { searchQuery: query, notes } = workflowConfig;
+    const timer = setTimeout(() => {
+      if (query) {
+        setSearchQuery(query);
+      } else if (notes && notes.startsWith('focus:')) {
+        setSearchQuery(notes.replace('focus:', ''));
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [workflowConfig]);
 
   const handleFilesSelected = async (files: File[]) => {
     if (files.length === 0) return;
@@ -390,9 +405,18 @@ export default function ExifViewer({ tool }: ToolRendererProps) {
               </div>
             ) : (
               <div className="space-y-4 w-full">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
-                  Extracted Tag Records
-                </h4>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                    Extracted Tag Records
+                  </h4>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search tags (e.g. ISO, Model)..."
+                    className="text-xs border border-slate-200 px-3 py-1.5 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300 w-full sm:w-48 mt-1 sm:mt-0"
+                  />
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {[
@@ -408,7 +432,12 @@ export default function ExifViewer({ tool }: ToolRendererProps) {
                     ['White Balance', exifData.whiteBalance],
                     ['Metering Mode', exifData.meteringMode],
                     ['Image Resolution', exifData.width ? `${exifData.width} × ${exifData.height} px` : undefined],
-                  ].map(([label, val]) => (
+                  ].filter(([label, val]) => {
+                    if (!searchQuery) return true;
+                    if (!label) return false;
+                    const q = searchQuery.toLowerCase();
+                    return label.toLowerCase().includes(q) || (val && String(val).toLowerCase().includes(q));
+                  }).map(([label, val]) => (
                     <div key={label} className="bg-white border border-slate-200/60 p-3 rounded-xl flex items-center justify-between">
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{label}</span>

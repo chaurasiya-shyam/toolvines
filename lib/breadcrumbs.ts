@@ -32,11 +32,15 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[], canonicalUrl?: st
     itemListElement: items.map((item, index) => {
       let itemUrl = '';
       if (item.href) {
-        itemUrl = `${siteUrl}${item.href}`;
+        itemUrl = item.href.startsWith('http://') || item.href.startsWith('https://')
+          ? item.href
+          : `${siteUrl}${item.href}`;
       } else if (index === items.length - 1 && canonicalUrl) {
-        itemUrl = `${siteUrl}${canonicalUrl}`;
+        itemUrl = canonicalUrl.startsWith('http://') || canonicalUrl.startsWith('https://')
+          ? canonicalUrl
+          : `${siteUrl}${canonicalUrl}`;
       } else {
-        itemUrl = `${siteUrl}`;
+        itemUrl = siteUrl;
       }
 
       return {

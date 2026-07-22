@@ -86,20 +86,34 @@ export function Navbar() {
   const safeNavigate = useCallback((url: string) => {
     if (typeof window !== 'undefined') {
       try {
-        if (url.startsWith('http://') || url.startsWith('https://')) {
-          const targetUrl = new URL(url);
-          if (targetUrl.host === window.location.host) {
-            router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
-          } else {
-            window.location.href = url;
-          }
+        const fullUrl = url.startsWith('/') ? new URL(url, window.location.origin).href : url;
+        const targetUrl = new URL(fullUrl);
+        
+        // If host is different (e.g. subdomain mismatch), ALWAYS use native window.location.href
+        if (targetUrl.host !== window.location.host) {
+          window.location.href = targetUrl.href;
           return;
         }
-      } catch {
-        // ignore
+
+        // Also check if pathname corresponds to a tool that has a subdomainSlug
+        const toolMatch = targetUrl.pathname.match(/^\/tools\/([^/]+)/);
+        if (toolMatch && toolMatch[1]) {
+          const tool = tools.find((t) => t.id === toolMatch[1]);
+          if (tool && tool.subdomainSlug) {
+            // This tool has a dedicated subdomain — perform native navigation to avoid 301 SPA router crash
+            const subdomainUrl = getToolLink(tool.id, true);
+            window.location.href = subdomainUrl;
+            return;
+          }
+        }
+
+        router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
+        return;
+      } catch (e) {
+        console.error('[safeNavigate] Navigation error:', e);
       }
     }
-    router.push(url);
+    window.location.href = url;
   }, [router]);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -115,6 +129,16 @@ export function Navbar() {
 
   const navRef = useRef<HTMLElement | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
+
+  // Reset modals and overlays when returning via browser back button / BFCache
+  useEffect(() => {
+    function handlePageShow() {
+      setPaletteOpen(false);
+      setIsOpen(false);
+    }
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   // Sync recent searches from localStorage after mount (avoids SSR hydration mismatch)
   useEffect(() => {

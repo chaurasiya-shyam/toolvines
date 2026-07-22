@@ -26,7 +26,7 @@ const ASPECT_RATIO_PRESETS = [
   { label: 'A4 Page', value: 'A4', ratio: 1 / 1.414 },
 ];
 
-export default function ImageCropper({ tool }: ToolRendererProps) {
+export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -73,6 +73,23 @@ export default function ImageCropper({ tool }: ToolRendererProps) {
     window.addEventListener('resize', updateRenderedSize);
     return () => window.removeEventListener('resize', updateRenderedSize);
   }, [updateRenderedSize]);
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const { aspectRatio, width, height } = workflowConfig;
+    const timer = setTimeout(() => {
+      if (aspectRatio) {
+        const match = ASPECT_RATIO_PRESETS.find(p => p.value === aspectRatio);
+        if (match) {
+          setAspectPreset(match.value);
+        }
+      }
+      if (width) setOverrideW(width);
+      if (height) setOverrideH(height);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [workflowConfig]);
 
   // Sync rendered size when transformation state changes
   useEffect(() => {

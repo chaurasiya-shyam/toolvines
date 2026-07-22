@@ -48,7 +48,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [scale, setScale] = useState(100);
   const [quality, setQuality] = useState(80);
   const [outputFormat, setOutputFormat] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
-  const [useTargetSize, setUseTargetSize] = useState(false);
+  const [useTargetSize, setUseTargetSize] = useState(true);
   const [targetKb, setTargetKb] = useState('');
   const [sizeNote, setSizeNote] = useState('');
   const [locked, setLocked] = useState(true);
@@ -73,7 +73,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
         if (h) setHeightInput(String(h));
       }
       if (q) setQuality(clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 80));
-      if (fmt) setOutputFormat(fmt);
+      if (fmt && ['jpeg', 'png', 'webp'].includes(fmt)) setOutputFormat(fmt as 'jpeg' | 'png' | 'webp');
       if (maxKb) {
         setUseTargetSize(true);
         setTargetKb(String(maxKb));
@@ -83,7 +83,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
     }, 0);
     return () => clearTimeout(timer);
   }, [workflowConfig, file, origW, origH]);
-
+ 
   async function onFiles(files: File[]) {
     const next = files[0];
     if (!next) return;
@@ -98,8 +98,17 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       setWidthInput(String(nW)); setHeightInput(String(nH));
       setScale(Math.round((nW / img.width) * 100));
       setQuality(clampInteger(workflowConfig?.quality ?? 80, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, 80));
-      if (workflowConfig?.format) setOutputFormat(workflowConfig.format);
-      if (workflowConfig?.maxKb) { setUseTargetSize(true); setTargetKb(String(workflowConfig.maxKb)); } else { setUseTargetSize(false); }
+      if (workflowConfig?.format && ['jpeg', 'png', 'webp'].includes(workflowConfig.format)) {
+        setOutputFormat(workflowConfig.format as 'jpeg' | 'png' | 'webp');
+      }
+      if (workflowConfig) {
+        if (workflowConfig.maxKb) {
+          setUseTargetSize(true);
+          setTargetKb(String(workflowConfig.maxKb));
+        } else {
+          setUseTargetSize(false);
+        }
+      }
       setOutput(''); setOutputBlob(null);
     } catch (e) {
       setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read this image file.'));
@@ -158,9 +167,8 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       let best = await runQ(quality);
       let note = '';
 
-      if (useTargetSize) {
-        const parsed = Number(targetKb.trim());
-        if (!Number.isFinite(parsed) || parsed <= 0) { setStatus(errorStatus('Enter a valid target size.')); return; }
+      const parsed = useTargetSize ? Number(targetKb.trim()) : 0;
+      if (useTargetSize && Number.isFinite(parsed) && parsed > 0) {
         const targetBytes = Math.round(parsed * 1024);
         let found = false;
         for (let q = 95; q >= 5; q -= 2) {

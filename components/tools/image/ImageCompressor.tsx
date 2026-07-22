@@ -118,12 +118,16 @@ async function compressWithSearch(
   return { ...best, quality: 5, note: `Best effort — could not reach under ${toHuman(targetBytes)}.` };
 }
 
+function getValidImageFormat(fmt: any, fallback: OutputFormat): OutputFormat {
+  return (fmt && ['jpeg', 'png', 'webp'].includes(fmt)) ? (fmt as OutputFormat) : fallback;
+}
+
 export default function ImageCompressor({ tool, workflowConfig, onResultChange }: Props) {
   const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
 
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
-  const [format, setFormat] = useState<OutputFormat>(() => workflowConfig?.format ?? 'jpeg');
+  const [format, setFormat] = useState<OutputFormat>(() => getValidImageFormat(workflowConfig?.format, 'jpeg'));
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 72, 5, 100, 72));
   const [useTargetSize, setUseTargetSize] = useState(true);
   const [targetKb, setTargetKb] = useState('100');
@@ -144,7 +148,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
         setUseTargetSize(true);
       }
       if (q) setQuality(clampInteger(q, 5, 100, 72));
-      if (fmt) setFormat(fmt);
+      if (fmt && ['jpeg', 'png', 'webp'].includes(fmt)) setFormat(fmt as OutputFormat);
       if (width || height) {
         setShowDimensions(true);
         if (width) setMaxWInput(String(width));
@@ -180,7 +184,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       );
       setItems(loaded);
       setActiveId(loaded[0]?.id ?? '');
-      setFormat(workflowConfig?.format ?? (loaded[0]?.file.type === 'image/png' ? 'png' : 'jpeg'));
+      setFormat(getValidImageFormat(workflowConfig?.format, (loaded[0]?.file.type === 'image/png' ? 'png' : 'jpeg')));
       setLastNote('');
       onResultChange?.(null);
     } catch (e) {
@@ -218,7 +222,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
     const parsedKb = useTargetSize ? Number(targetKb.trim()) : 0;
     const targetBytes = useTargetSize && parsedKb > 0 ? Math.round(parsedKb * 1024) : undefined;
-    const fmt: OutputFormat = workflowConfig?.format ?? format;
+    const fmt: OutputFormat = getValidImageFormat(workflowConfig?.format, format);
     const q = workflowConfig?.quality ? clampInteger(workflowConfig.quality, 5, 100, quality) : quality;
 
     const r = await compressWithSearch(processImage, {
@@ -264,7 +268,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
   function dlOne(item: BatchItem) {
     if (!item.outputBlob) return;
-    const f: OutputFormat = workflowConfig?.format ?? format;
+    const f: OutputFormat = getValidImageFormat(workflowConfig?.format, format);
     triggerDownload(item.outputBlob, sanitizeDownloadFilename(`${item.file.name.replace(/\.[^.]+$/, '')}-compressed.${ext(f)}`, `compressed.${ext(f)}`));
   }
 
@@ -273,7 +277,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
     if (doneItems.length === 1) { dlOne(doneItems[0]); return; }
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
-    const f: OutputFormat = workflowConfig?.format ?? format;
+    const f: OutputFormat = getValidImageFormat(workflowConfig?.format, format);
     doneItems.forEach((item) => {
       if (item.outputBlob) zip.file(`${item.file.name.replace(/\.[^.]+$/, '')}-compressed.${ext(f)}`, item.outputBlob);
     });

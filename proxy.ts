@@ -41,15 +41,7 @@ const CATEGORY_SUBDOMAINS: Record<string, string> = {
   annotation:  '/categories/annotation-tools',
 };
 
-/** Tool subdomains → tool route paths */
-const TOOL_SUBDOMAINS: Record<string, string> = {
-  'image-resizer': 'image-resizer',
-  'pdf-merger': 'pdf-merger',
-  'qr-code-generator': 'qr-code-generator',
-  'biodata': 'biodata-maker',
-  'annotation-tool': 'annotation-viewer',
-  'video-editor': 'video-editor',
-};
+
 
 /** Domains that should pass through without subdomain processing */
 const ROOT_DOMAINS = new Set(['toolvines.com', 'www', 'localhost', 'dev']);
@@ -128,12 +120,13 @@ export function proxy(request: NextRequest) {
   const host = request.headers.get('host') ?? '';
   const subdomain = extractSubdomain(host);
 
-  // No subdomain or root domain — handle redirects if the path has a dedicated subdomain
+  // No subdomain or root domain — handle redirects if the path has a dedicated subdomain in production
   if (!subdomain) {
     const path = request.nextUrl.pathname;
+    const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
     
-    // Redirect /tools/[id] to [subdomainSlug].toolvines.com
-    if (path.startsWith('/tools/')) {
+    // Redirect /tools/[id] to [subdomainSlug].toolvines.com in production ONLY
+    if (!isLocal && path.startsWith('/tools/')) {
       const toolId = path.split('/')[2];
       if (toolId) {
         const tool = tools.find((t) => t.id === toolId);
@@ -144,8 +137,8 @@ export function proxy(request: NextRequest) {
       }
     }
     
-    // Redirect /categories/[id] to [subdomain].toolvines.com
-    if (path.startsWith('/categories/')) {
+    // Redirect /categories/[id] to [subdomain].toolvines.com in production ONLY
+    if (!isLocal && path.startsWith('/categories/')) {
       const categoryId = path.split('/')[2];
       if (categoryId) {
         const category = categories.find((c) => c.id === categoryId);
@@ -185,10 +178,10 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Famous tool subdomain → rewrite to /tools/[id]
-  const toolId = TOOL_SUBDOMAINS[subdomain];
-  if (toolId) {
-    const targetPath = `/tools/${toolId}`;
+  // Tool subdomain → rewrite to /tools/[id]
+  const matchedTool = tools.find((t) => t.subdomainSlug === subdomain);
+  if (matchedTool) {
+    const targetPath = `/tools/${matchedTool.id}`;
     if (incomingPath === targetPath) {
       return withCurrencyCookie(request, NextResponse.next());
     }

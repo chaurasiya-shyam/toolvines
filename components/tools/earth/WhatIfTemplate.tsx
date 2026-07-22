@@ -463,7 +463,9 @@ function StoppedSpinningCanvas({ sliderVal, selectedCity }: { sliderVal: number;
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.clip();
+      if (typeof ctx.clip === 'function') {
+        ctx.clip();
+      }
 
       // Render Earth Globe continents map projected in 3D perspective
       const texture = getMapTexture();

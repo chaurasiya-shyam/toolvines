@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Copy, Trash2, Info, FileJson, FileSpreadsheet } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
@@ -28,13 +28,28 @@ function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
 }
 
-export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
+export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageSrc, setImageSrc] = useState<string>('');
   const [imageMeta, setImageMeta] = useState<ImageMeta | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const { searchQuery: query, notes } = workflowConfig;
+    const timer = setTimeout(() => {
+      if (query) {
+        setSearchQuery(query);
+      } else if (notes && notes.startsWith('focus:')) {
+        setSearchQuery(notes.replace('focus:', ''));
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [workflowConfig]);
 
   const handleFilesSelected = (files: File[]) => {
     if (files.length === 0) return;
@@ -234,30 +249,50 @@ export default function ImageMetadataViewer({ tool }: ToolRendererProps) {
               </div>
             ) : (
               <div className="space-y-4 w-full">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    Properties Summary
-                  </h4>
-                  <button
-                    type="button"
-                    onClick={copyMetadataText}
-                    className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline"
-                  >
-                    <Copy className="h-3 w-3" /> Copy Summary
-                  </button>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                      Properties Summary
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={copyMetadataText}
+                      className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline"
+                    >
+                      <Copy className="h-3 w-3" /> Copy Summary
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search metadata..."
+                    className="text-xs border border-slate-200 px-3 py-1.5 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300 w-full sm:w-48"
+                  />
                 </div>
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-4 font-mono text-xs text-slate-700 divide-y divide-slate-100">
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">File Name</span><span className="font-semibold break-all text-right max-w-[240px]">{imageMeta.name}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">File Size</span><span className="font-semibold">{formatBytes(imageMeta.size)}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">MIME Type</span><span className="font-semibold">{imageMeta.type}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Dimensions</span><span className="font-semibold">{imageMeta.width} × {imageMeta.height} px</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Aspect Ratio</span><span className="font-semibold">{imageMeta.aspectRatio}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Color Model</span><span className="font-semibold">{imageMeta.colorSpace}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Alpha Channel</span><span className="font-semibold">{imageMeta.hasAlpha ? 'Present (Transparent)' : 'None (Opaque)'}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Resolution</span><span className="font-semibold">{imageMeta.megapixels} Megapixels</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Print @ 300 DPI</span><span className="font-semibold">{imageMeta.printSize300Dpi}</span></div>
-                  <div className="flex justify-between py-2.5"><span className="text-slate-400">Last Modified</span><span className="font-semibold">{imageMeta.lastModified}</span></div>
+                  {[
+                    ['File Name', imageMeta.name],
+                    ['File Size', formatBytes(imageMeta.size)],
+                    ['MIME Type', imageMeta.type],
+                    ['Dimensions', `${imageMeta.width} × ${imageMeta.height} px`],
+                    ['Aspect Ratio', imageMeta.aspectRatio],
+                    ['Color Model', imageMeta.colorSpace],
+                    ['Alpha Channel', imageMeta.hasAlpha ? 'Present (Transparent)' : 'None (Opaque)'],
+                    ['Resolution', `${imageMeta.megapixels} Megapixels`],
+                    ['Print @ 300 DPI', imageMeta.printSize300Dpi],
+                    ['Last Modified', imageMeta.lastModified],
+                  ].filter(([label, val]) => {
+                    if (!searchQuery) return true;
+                    const q = searchQuery.toLowerCase();
+                    return label.toLowerCase().includes(q) || (val && String(val).toLowerCase().includes(q));
+                  }).map(([label, val]) => (
+                    <div key={label} className="flex justify-between py-2.5">
+                      <span className="text-slate-400">{label}</span>
+                      <span className="font-semibold break-all text-right max-w-[240px]">{val}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

@@ -61,6 +61,8 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
         <aside className="min-w-0 space-y-5 lg:sticky lg:top-24" aria-label="Tool guidance and presets">
           {showAssistant && assistantConfig ? (
             <AIRequirementAssistant
+              toolId={tool.id}
+              toolFamily={tool.family}
               title={assistantConfig.title}
               badgeText={assistantConfig.badgeText}
               description={assistantConfig.description}

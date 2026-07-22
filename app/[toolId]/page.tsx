@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
       title: `Convert ${sourceLabel} to ${targetLabel} Online`,
       description: `Open Universal Image Converter with ${sourceLabel} to ${targetLabel} conversion preselected and process files in batch.`,
       routePath: `/${toolId}`,
-      canonicalPath: '/tools/universal-image-converter',
+      canonicalPath: `/${toolId}`,
     });
   }
 
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
       title: toolAlias.title,
       description: toolAlias.description,
       routePath: `/${toolId}`,
-      canonicalPath: `/tools/${toolAlias.canonicalToolId}`,
+      canonicalPath: `/${toolId}`,
     });
   }
 

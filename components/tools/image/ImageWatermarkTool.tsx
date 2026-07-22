@@ -32,7 +32,7 @@ const FONT_FAMILIES = [
   { label: 'Verdana', value: 'Verdana, sans-serif' },
 ];
 
-export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
+export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -88,6 +88,35 @@ export default function ImageWatermarkTool({ tool }: ToolRendererProps) {
     window.addEventListener('resize', updateRenderedSize);
     return () => window.removeEventListener('resize', updateRenderedSize);
   }, [updateRenderedSize]);
+
+  // Synchronize suggestions / presets from AI assistant
+  useEffect(() => {
+    if (!workflowConfig) return;
+    const {
+      watermarkText: wT,
+      watermarkColor: wC,
+      watermarkSize: wS,
+      watermarkOpacity: wO,
+      watermarkPosition: wP,
+      rotation: rot,
+    } = workflowConfig;
+
+    const timer = setTimeout(() => {
+      if (wT) setWatermarkText(wT);
+      if (wC) setColor(wC);
+      if (wS) setFontSize(wS);
+      if (wO !== undefined) setOpacity(wO / 100);
+      if (wP) {
+        if (wP === 'topLeft') setPosition('topLeft');
+        else if (wP === 'topRight') setPosition('topRight');
+        else if (wP === 'bottomLeft') setPosition('bottomLeft');
+        else if (wP === 'bottomRight') setPosition('bottomRight');
+        else if (wP === 'center') setPosition('center');
+      }
+      if (rot !== undefined) setRotation(rot);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [workflowConfig]);
 
   // Sync rendered size when transformations, size, or image source updates
   useEffect(() => {
