@@ -1,0 +1,17 @@
+{
+  "name": "ToolVines WebMCP & Client API Catalog",
+  "version": "1.0.0",
+  "description": "API Catalog for ToolVines web productivity tools.",
+  "endpoints": [
+    {
+      "path": "/all-tools.json",
+      "method": "GET",
+      "description": "Full JSON catalog of all accessible web tools."
+    },
+    {
+      "path": "/api/telemetry",
+      "method": "POST",
+      "description": "Telemetry error monitor logging endpoint."
+    }
+  ]
+}

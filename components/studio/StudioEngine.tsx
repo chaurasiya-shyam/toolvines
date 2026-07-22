@@ -18,6 +18,7 @@ import StepperWizard from './StepperWizard';
 import AtsScorePanel from './AtsScorePanel';
 import ResumeImportModal from './ResumeImportModal';
 import { callOpenAi } from '@/lib/ai-service';
+import { extractJsonFromAiResponse } from '@/lib/ai/json-extractor';
 import { getSymbolSvg } from './symbol-helper';
 
 // Dynamically import CanvasStage with ssr: false since Konva accesses window / document
@@ -1165,24 +1166,7 @@ ${text}`;
         tool: toolId
       });
 
-      // Robust JSON extraction helper
-      const extractJson = (str: string): any => {
-        try {
-          return JSON.parse(str.trim());
-        } catch (e) {
-          const match = str.match(/\{[\s\S]*\}/);
-          if (match) {
-            try {
-              return JSON.parse(match[0]);
-            } catch (inner) {
-              throw new Error('Could not parse extracted JSON block.');
-            }
-          }
-          throw e;
-        }
-      };
-      
-      const parsed = extractJson(aiResponse);
+      const parsed = extractJsonFromAiResponse(aiResponse);
 
       setFormData(prev => ({
         ...prev,

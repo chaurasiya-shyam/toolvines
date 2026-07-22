@@ -4,6 +4,7 @@ import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import { callOpenAi } from '@/lib/ai-service';
+import { extractJsonFromAiResponse } from '@/lib/ai/json-extractor';
 
 type Props = {
   toolId: string;
@@ -280,11 +281,7 @@ export function AIRequirementAssistant({
           tool: 'requirement-parser',
         });
 
-        let cleanJson = responseText.trim();
-        if (cleanJson.startsWith('```')) {
-          cleanJson = cleanJson.replace(/^```(json)?/, '').replace(/```$/, '').trim();
-        }
-        const data = JSON.parse(cleanJson);
+        const data = extractJsonFromAiResponse(responseText);
         suggestion = {
           ...processJson(data),
           isFallback: false,

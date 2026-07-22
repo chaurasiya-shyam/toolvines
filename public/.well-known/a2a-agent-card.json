@@ -1,0 +1,8 @@
+{
+  "name": "ToolVines A2A Agent",
+  "version": "1.0.0",
+  "protocol": "A2A",
+  "description": "Agent-to-Agent interface card for ToolVines web tools.",
+  "endpoint": "https://toolvines.com",
+  "authentication": "none"
+}

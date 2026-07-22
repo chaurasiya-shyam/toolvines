@@ -145,6 +145,7 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          { key: 'Link', value: '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp-server-card.json>; rel="mcp-server-card"' },
           {
             key: 'Content-Security-Policy',
             value: [
@@ -171,6 +172,7 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          { key: 'Link', value: '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp-server-card.json>; rel="mcp-server-card"' },
           {
             key: 'Content-Security-Policy',
             value: [

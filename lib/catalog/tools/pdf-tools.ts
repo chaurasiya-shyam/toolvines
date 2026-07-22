@@ -142,8 +142,8 @@ export const pdfTools: Tool[] = [
   },
   {
     id: 'pdf-splitter',
-    name: 'PDF Splitter Tool',
-    description: 'Split PDF files into individual pages or custom page ranges.',
+    name: 'PDF Splitter - Extract PDF Pages Online',
+    description: 'Split PDF files into individual pages or custom page ranges for free. Fast, private, browser-based PDF page extractor with no watermarks.',
     fullDescription: 'PDF Splitter Tool extracts specific chapters, ranges, or outputs pages from standard PDF documents into new PDF files.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',

@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "skills": [
+    {
+      "name": "pdf-merger",
+      "description": "Combine multiple PDF documents into a single file client-side.",
+      "url": "https://toolvines.com/tools/pdf-merger"
+    },
+    {
+      "name": "pdf-splitter",
+      "description": "Split PDF into individual pages or custom ranges.",
+      "url": "https://toolvines.com/tools/pdf-splitter"
+    },
+    {
+      "name": "image-compressor",
+      "description": "Compress JPG, PNG, and WebP images without quality loss.",
+      "url": "https://toolvines.com/tools/image-compressor"
+    },
+    {
+      "name": "json-formatter",
+      "description": "Format, validate, and beautify JSON structures.",
+      "url": "https://toolvines.com/tools/json-formatter"
+    },
+    {
+      "name": "age-calculator",
+      "description": "Calculate exact age and milestone countdowns.",
+      "url": "https://toolvines.com/tools/age-calculator"
+    }
+  ]
+}
