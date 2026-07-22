@@ -1,0 +1,9 @@
+{
+  "name": "ToolVines MCP Protocol Metadata",
+  "version": "1.0.0",
+  "mcpVersion": "2024-11-05",
+  "server": "https://toolvines.com",
+  "capabilities": {
+    "tools": true
+  }
+}

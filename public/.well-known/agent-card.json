@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/agent-card.json",
+  "name": "ToolVines Agent",
+  "version": "1.0.0",
+  "description": "Privacy-first web productivity platform providing fast, browser-based, client-side tools for images, PDFs, developer utilities, and calculations.",
+  "url": "https://toolvines.com",
+  "capabilities": {
+    "privacy": "100% Client-Side",
+    "auth": "None",
+    "markdownSupport": true
+  },
+  "skills": [
+    {
+      "id": "pdf-tools",
+      "name": "PDF Utilities",
+      "description": "Merge, split, compress, and convert PDF documents client-side."
+    },
+    {
+      "id": "image-tools",
+      "name": "Image Utilities",
+      "description": "Compress, resize, convert, crop, and edit images in browser."
+    },
+    {
+      "id": "developer-tools",
+      "name": "Developer Utilities",
+      "description": "JSON formatters, diff checkers, JWT decoders, Base64 encoders."
+    },
+    {
+      "id": "calculators",
+      "name": "Productivity Calculators",
+      "description": "Age, financial, health, and unit converter tools."
+    }
+  ]
+}

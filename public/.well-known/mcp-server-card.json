@@ -1,0 +1,11 @@
+{
+  "name": "ToolVines MCP Server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol Server card for ToolVines client-side tools platform.",
+  "capabilities": {
+    "tools": true,
+    "resources": true,
+    "prompts": true
+  },
+  "url": "https://toolvines.com"
+}

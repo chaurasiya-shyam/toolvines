@@ -123,6 +123,12 @@ export default function Home() {
                   { name: 'Case Converter', id: 'case-converter' },
                   { name: 'Base64 Decoder', id: 'base64-decoder' },
                   { name: 'JSON Formatter', id: 'json-formatter' },
+                  { name: 'Word Counter', id: 'word-counter-pro' },
+                  { name: 'QR Code Generator', id: 'qr-code-generator' },
+                  { name: 'PDF Splitter', id: 'pdf-splitter' },
+                  { name: 'GPA Calculator', id: 'gpa-calculator' },
+                  { name: 'Image Resizer', id: 'image-resizer' },
+                  { name: 'JWT Decoder', id: 'jwt-decoder' },
                 ].map((tag) => (
                   <Link
                     key={tag.name}
