@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Link2, Mail, MessageSquare, Copy } from 'lucide-react';
+import { Link2, Mail, MessageSquare, Copy, Download } from 'lucide-react';
 import { useToast } from '../../ui/use-toast';
 import { trackShare } from '@/lib/analytics';
 
@@ -78,6 +78,31 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
       toast({
         title: 'Clipboard Error',
         description: 'Failed to copy link to clipboard.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleDownloadCard = async () => {
+    try {
+      toast({
+        title: 'Preparing Download',
+        description: 'Generating your results preview card image...',
+      });
+      const response = await fetch(ogImageUrl);
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `${toolId}-results-preview.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      toast({
+        title: 'Download Error',
+        description: 'Failed to download your results card image.',
         variant: 'destructive',
       });
     }
@@ -163,16 +188,25 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
 
       {/* Card preview */}
       {ogImageUrl && (
-        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-2">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-            Social Preview Card
-          </span>
-          <div className="relative overflow-hidden rounded-xl border border-slate-100 bg-slate-50 aspect-[1.91/1] dark:border-slate-800 dark:bg-slate-950">
+        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+              Social Preview Card
+            </span>
+            <button
+              onClick={handleDownloadCard}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[10px] font-bold text-indigo-650 hover:bg-indigo-100 hover:text-indigo-700 transition dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
+            >
+              <Download className="h-3 w-3" />
+              <span>Download Image</span>
+            </button>
+          </div>
+          <div className="relative overflow-hidden rounded-xl border border-slate-100 bg-slate-50 aspect-[1.91/1] dark:border-slate-850 dark:bg-slate-950 group shadow-inner">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ogImageUrl}
               alt="Social sharing preview"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.01]"
               loading="lazy"
             />
           </div>

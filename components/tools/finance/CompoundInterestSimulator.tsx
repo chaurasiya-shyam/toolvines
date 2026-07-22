@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
@@ -9,6 +9,7 @@ import { useCurrency } from '@/lib/contexts/CurrencyContext';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
 import { trackCalculate, trackToolView } from '@/lib/analytics';
+import { useToast } from '@/lib/hooks/useToast';
 
 // Zod schema for input validation
 const inputSchema = z.object({
@@ -145,6 +146,27 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
     };
   }, [formValues, mode, adjustInflation, currencyCode, currencySymbol]);
 
+  const { success } = useToast();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const [simulationIndex, setSimulationIndex] = useState<number | null>(null);
+  const simulationTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Clean up timer on unmount
+  useEffect(() => {
+    return () => {
+      if (simulationTimerRef.current) {
+        clearInterval(simulationTimerRef.current);
+      }
+    };
+  }, []);
+
+  // progressive slice of chart data
+  const chartData = useMemo(() => {
+    if (!results) return [];
+    if (simulationIndex === null) return results.chartData;
+    return results.chartData.slice(0, simulationIndex + 1);
+  }, [results, simulationIndex]);
+
   // Track calculations submitted on manual submit button trigger (or input changes via callback)
   const handleFormSubmit = (data: FormInputs) => {
     trackCalculate('compound-interest-calculator', {
@@ -155,6 +177,37 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
       tenure: data.tenure,
       monthlyContribution: data.monthlyContribution,
     });
+
+    if (!results) return;
+
+    // Clear any existing animation timer
+    if (simulationTimerRef.current) {
+      clearInterval(simulationTimerRef.current);
+    }
+
+    // Scroll results into view
+    if (resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    let current = 0;
+    const totalPoints = results.chartData.length;
+    setSimulationIndex(0);
+
+    // Calculate step interval to complete total animation in ~1000ms
+    const intervalTime = Math.max(25, Math.min(80, Math.round(1000 / totalPoints)));
+
+    simulationTimerRef.current = setInterval(() => {
+      current += 1;
+      if (current >= totalPoints) {
+        if (simulationTimerRef.current) clearInterval(simulationTimerRef.current);
+        simulationTimerRef.current = null;
+        setSimulationIndex(null);
+        success('Simulation completed successfully!');
+      } else {
+        setSimulationIndex(current);
+      }
+    }, intervalTime);
   };
 
   const copyText = useMemo(() => {
@@ -341,14 +394,15 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
 
           <button
             type="submit"
-            className="tv-btn-primary w-full"
+            disabled={simulationIndex !== null}
+            className={`tv-btn-primary w-full ${simulationIndex !== null ? 'opacity-80 cursor-wait' : ''}`}
           >
-            🚀 Run Simulation
+            {simulationIndex !== null ? '⏳ Running Simulation...' : '🚀 Run Simulation'}
           </button>
         </div>
 
         {/* Right Outputs Card */}
-        <div className="lg:col-span-7 space-y-6">
+        <div ref={resultsRef} className="lg:col-span-7 space-y-6">
           {results && (
             <>
               <ResultsCard
@@ -391,7 +445,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
                       <div className="h-[250px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart
-                            data={results.chartData}
+                            data={chartData}
                             margin={{ top: 10, right: 5, left: 10, bottom: 0 }}
                           >
                             <defs>
