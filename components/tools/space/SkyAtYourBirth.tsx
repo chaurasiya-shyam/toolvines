@@ -190,7 +190,7 @@ function CelestialSphereScene({
 
 export default function SkyAtYourBirth() {
   const [birthDate, setBirthDate] = useState<string>('2026-07-21'); // Base dynamic fallback
-  const [birthTime, setBirthTime] = useState<string>('21:00');
+  const [birthTime, setBirthTime] = useState<string>('00:00');
   const [selectedCityIdx, setSelectedCityIdx] = useState<number>(3); // Default Delhi
   const [customLat, setCustomLat] = useState<number>(28.6139);
   const [customLon, setCustomLon] = useState<number>(77.2090);
@@ -225,7 +225,7 @@ export default function SkyAtYourBirth() {
     const diffDays = Math.floor((date.getTime() - startOfYear.getTime()) / (86400000));
     
     const timeParts = birthTime.split(':');
-    const hours = parseInt(timeParts[0] || '12', 10);
+    const hours = parseInt(timeParts[0] || '0', 10);
     const minutes = parseInt(timeParts[1] || '0', 10);
     const decimalHours = hours + minutes / 60;
 
@@ -337,7 +337,7 @@ export default function SkyAtYourBirth() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Time</label>
+                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Time (Optional)</label>
                   <input
                     type="time"
                     value={birthTime}

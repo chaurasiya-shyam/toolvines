@@ -114,7 +114,7 @@ const FALLBACK_SPACE_PHOTOS = [
 export default function BirthdayUniverseExplorer() {
   const [toolState, updateToolState] = useToolState('birthday-universe', {
     date: '2026-07-21', // Base dynamic/fallback date
-    time: '12:00',
+    time: '00:00',
     name: 'Explorer',
     msg: 'Wishing you a cosmic journey through the stars!',
   });
@@ -161,10 +161,10 @@ export default function BirthdayUniverseExplorer() {
   const birthDateTime = useMemo(() => {
     if (!birthDate) return null;
     try {
-      const d = new Date(`${birthDate}T${birthTime || '12:00'}`);
-      if (!isNaN(d.getTime())) return d;
-      const fallback = new Date(birthDate);
-      if (!isNaN(fallback.getTime())) return fallback;
+      const [y, m, d] = birthDate.split('-').map(Number);
+      const [h, min] = (birthTime || '00:00').split(':').map(Number);
+      const dt = new Date(y, m - 1, d, h || 0, min || 0, 0, 0);
+      if (!isNaN(dt.getTime())) return dt;
       return null;
     } catch {
       return null;

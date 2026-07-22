@@ -95,6 +95,7 @@ interface UserAssetItem {
   name: string;
   src: string;
   duration: number;
+  size?: number;
   originalSrc?: string;
   waveformData?: number[];
   thumbnails?: string[];
@@ -994,8 +995,9 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
               if (videoEl && videoEl.readyState >= 2) {
                 try {
                   let webglProcessed = false;
+                  const hasChromaKey = !!clip.chromaKeyEnabled;
                   
-                  if (typeof window !== 'undefined') {
+                  if (hasChromaKey && typeof window !== 'undefined') {
                     if (!glCanvasRef.current) {
                       glCanvasRef.current = document.createElement('canvas');
                     }
@@ -1026,7 +1028,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                       gl.uniform1f(uniforms.saturation, clip.saturation / 100);
                       gl.uniform1f(uniforms.grayscale, clip.grayscale / 100);
                       
-                      gl.uniform1i(uniforms.chromaKeyEnabled, clip.chromaKeyEnabled ? 1 : 0);
+                      gl.uniform1i(uniforms.chromaKeyEnabled, 1);
                       gl.uniform3f(uniforms.chromaColor, clip.chromaColorR || 0, clip.chromaColorG || 0.8, clip.chromaColorB || 0);
                       gl.uniform1f(uniforms.chromaTolerance, clip.chromaTolerance || 0.3);
                       
@@ -1035,10 +1037,17 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                       ctx.drawImage(glCanvas, -w / 2, -h / 2, w, h);
                       webglProcessed = true;
                     }
-                  }
-
-                  if (!webglProcessed) {
+                  } else {
+                    // Fast path: use native browser 2D canvas accelerated filter pipeline
+                    const hasFilters = clip.brightness !== 100 || clip.contrast !== 100 || clip.saturation !== 100 || 
+                                       clip.grayscale !== 0 || clip.sepia !== 0 || clip.blur !== 0 || clip.hueRotate !== 0;
+                    if (hasFilters) {
+                      ctx.filter = filtersStr;
+                    } else {
+                      ctx.filter = 'none';
+                    }
                     ctx.drawImage(videoEl, -w / 2, -h / 2, w, h);
+                    webglProcessed = true;
                   }
                 } catch (e) {
                   drawVideoFallback(ctx, clip.name, w, h, time);
@@ -1314,6 +1323,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             });
             videoEl.load();
             videoElementsRef.current.set(clip.id, videoEl);
+            document.getElementById('hidden-media-container')?.appendChild(videoEl);
           } else if (videoEl.src !== clip.src) {
             videoEl.src = clip.src;
             videoEl.load();
@@ -1325,6 +1335,7 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             audioEl = document.createElement('audio');
             audioEl.src = clip.src;
             audioElementsRef.current.set(clip.id, audioEl);
+            document.getElementById('hidden-media-container')?.appendChild(audioEl);
           } else if (audioEl.src !== clip.src) {
             audioEl.src = clip.src;
             audioEl.load();
@@ -1404,8 +1415,30 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
   // ─── Actions ────────────────────────────────────────────────────────────────
 
   const playPauseToggle = () => {
-    setIsPlaying(!isPlaying);
+    const nextPlaying = !isPlaying;
+    setIsPlaying(nextPlaying);
     setStatus(null);
+
+    if (nextPlaying) {
+      // Resume/activate audio context if defined
+      if (activeAudioContextRef.current && activeAudioContextRef.current.state === 'suspended') {
+        activeAudioContextRef.current.resume().catch(() => {});
+      }
+      
+      // Directly trigger play on currently active clips in the user gesture to satisfy browser autoplay restrictions
+      clips.forEach((clip) => {
+        const isMedia = clip.type === 'video' || clip.type === 'audio';
+        if (isMedia && currentTime >= clip.start && currentTime <= clip.start + clip.duration) {
+          const el = clip.type === 'video'
+            ? videoElementsRef.current.get(clip.id)
+            : audioElementsRef.current.get(clip.id);
+          if (el) {
+            el.muted = false;
+            el.play().catch((err) => console.warn('User gesture play blocked:', err));
+          }
+        }
+      });
+    }
   };
 
   const stopPlayback = () => {
@@ -1549,12 +1582,14 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     if (videoEl) {
       videoEl.pause();
       videoEl.src = '';
+      videoEl.remove();
       videoElementsRef.current.delete(selectedClipId);
     }
     const audioEl = audioElementsRef.current.get(selectedClipId);
     if (audioEl) {
       audioEl.pause();
       audioEl.src = '';
+      audioEl.remove();
       audioElementsRef.current.delete(selectedClipId);
     }
     imageElementsRef.current.delete(selectedClipId);
@@ -1688,11 +1723,19 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
         name: file.name,
         src: url,
         duration: type === 'audio' ? 25 : type === 'video' ? 12 : 5,
+        size: file.size,
         waveformData: undefined as number[] | undefined,
         thumbnails: undefined as string[] | undefined,
       };
 
       setUserAssets((prev) => [...prev, initialAsset]);
+
+      if (file.size > 100 * 1024 * 1024) {
+        setStatus({
+          type: 'info',
+          message: `Large file notice: "${file.name}" is ${(file.size / (1024 * 1024)).toFixed(0)}MB. Avoid heavy filters to prevent memory crashes.`,
+        });
+      }
 
       // Trigger background processing asynchronously without blocking UI loader state
       if (isAudio || isVideo) {
@@ -2280,6 +2323,25 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
       activeAudioContextRef.current = null;
       activeRecorderRef.current = null;
 
+      // Reset and recreate media elements to release Web Audio context routing locks
+      videoElementsRef.current.forEach((el) => {
+        try {
+          el.pause();
+          el.src = '';
+          el.remove();
+        } catch (e) {}
+      });
+      videoElementsRef.current.clear();
+
+      audioElementsRef.current.forEach((el) => {
+        try {
+          el.pause();
+          el.src = '';
+          el.remove();
+        } catch (e) {}
+      });
+      audioElementsRef.current.clear();
+
       setExportedUrl(url);
       setExportProgress(null);
       
@@ -2815,6 +2877,13 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
               <div className="space-y-3">
                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Export Project</span>
                 
+                {userAssets.some((asset) => asset.size && asset.size > 100 * 1024 * 1024) && (
+                  <div className="bg-red-950/35 border border-red-900/50 rounded-xl p-2.5 text-[9px] leading-relaxed text-red-305">
+                    <span className="font-bold text-red-450 block mb-0.5">⚠️ Large Assets Warning</span>
+                    Timelines containing assets &gt;100MB process entirely in mobile browser RAM. Keep project short and close other browser tabs to prevent crash failures.
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1">
                     <label className="text-slate-500 text-[9px]">Format</label>
@@ -3161,6 +3230,19 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                     <input type="file" accept="video/*,audio/*,image/*" multiple className="sr-only" onChange={handleFileUpload} />
                   </label>
                 </div>
+
+                {userAssets.some((asset) => asset.size && asset.size > 100 * 1024 * 1024) && (
+                  <div className="bg-amber-950/20 border border-amber-900/35 rounded-xl p-3 text-[10px] text-amber-300 space-y-1">
+                    <p className="font-bold flex items-center gap-1.5">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                      Large File Memory Warning
+                    </p>
+                    <p className="leading-relaxed">
+                      You have loaded media files &gt;100MB. Browser-based video editors process media entirely in local memory (RAM).
+                      To avoid tab crashes or freeze lag: close other browser tabs, keep timelines short, and limit memory intensive filter effects.
+                    </p>
+                  </div>
+                )}
 
                 <div className="space-y-3">
                   {/* Sample library pool */}
@@ -3746,6 +3828,13 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
                   <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
                   <span className="text-amber-300/80"><strong className="text-amber-400">Browser Export Note:</strong> Output uses the native MediaRecorder API (WebM/VP8-VP9). MP4, MOV, MKV containers are renamed — use an online converter for strict H.264/AAC delivery.</span>
                 </div>
+
+                {userAssets.some((asset) => asset.size && asset.size > 100 * 1024 * 1024) && (
+                  <div className="flex items-start gap-2 p-2.5 bg-red-950/35 border border-red-900/50 rounded-xl text-[10px] leading-relaxed">
+                    <AlertCircle className="h-3.5 w-3.5 text-red-500 shrink-0 mt-0.5" />
+                    <span className="text-red-300/90"><strong className="text-red-400">Memory Warning:</strong> Large assets (&gt;100MB) are currently loaded. Recording high-res video timelines in local memory requires significant system RAM. Close other browser tabs to prevent compilation crashes.</span>
+                  </div>
+                )}
 
                 <div className="space-y-3">
                   <div className="flex flex-col gap-1">
@@ -4956,6 +5045,8 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
             </div>
           </div>
         )}
+        {/* Hidden media elements container for browser audio routing and sync */}
+        <div id="hidden-media-container" className="hidden absolute opacity-0 pointer-events-none w-1 h-1 overflow-hidden" />
       </div>
     </div>
   );
