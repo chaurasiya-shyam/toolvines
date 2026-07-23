@@ -152,19 +152,19 @@ export function Footer() {
             
             <div className="mt-5">
               <a 
-                href="https://postyourstartup.co/startup/toolvines?ref=badge" 
+                href="https://www.producthunt.com/products/toolvines?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-toolvines" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="inline-block opacity-80 hover:opacity-100 transition-opacity"
+                className="inline-block opacity-90 hover:opacity-100 transition-opacity"
               >
                 <Image 
-                  src="https://postyourstartup.co/api/badge/toolvines?theme=neutral" 
-                  alt="Featured on PostYourStartup" 
-                  width={212} 
-                  height={55}
+                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1202896&theme=neutral&t=1784793339329" 
+                  alt="ToolVines - 340+ Free Online Tools — Privacy-First Tools- Image- PDF | Product Hunt" 
+                  width={250} 
+                  height={54}
                   style={{ width: 'auto', height: 'auto' }}
                   unoptimized
-                  className="rounded-lg border border-slate-200 dark:border-slate-800"
+                  className="rounded-lg"
                 />
               </a>
             </div>
