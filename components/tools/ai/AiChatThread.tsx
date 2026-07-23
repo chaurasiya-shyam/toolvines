@@ -154,7 +154,18 @@ function formatInlineBold(text: string) {
 }
 
 export default function AiChatThread({ systemPrompt, toolName, initialDraft, placeholder, onClose }: Props) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (initialDraft) {
+      return [
+        {
+          role: 'assistant',
+          content: `I've reviewed your generated draft for **${toolName.replace(/-/g, ' ').toUpperCase()}**.\n\nHow would you like to refine it? You can ask me to expand sections, change tone, adjust format, or fix specific details.`,
+          timestamp: 0
+        }
+      ];
+    }
+    return [];
+  });
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [streamingText, setStreamingText] = useState('');
@@ -165,19 +176,6 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
   const chatScrollContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { apiKey } = useAiSettings();
-
-  // Initial greeting seed
-  useEffect(() => {
-    if (initialDraft && messages.length === 0) {
-      setMessages([
-        {
-          role: 'assistant',
-          content: `I've reviewed your generated draft for **${toolName.replace(/-/g, ' ').toUpperCase()}**.\n\nHow would you like to refine it? You can ask me to expand sections, change tone, adjust format, or fix specific details.`,
-          timestamp: Date.now()
-        }
-      ]);
-    }
-  }, [initialDraft, toolName]);
 
   // Scroll detection to toggle "↓ Jump to Bottom" floating badge
   const handleScroll = () => {
@@ -232,7 +230,8 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
     const text = (textToSend || input).trim();
     if (!text || loading) return;
 
-    const userMsg: ChatMessage = { role: 'user', content: text, timestamp: Date.now() };
+    const now = typeof window !== 'undefined' ? window.performance.now() : 0;
+    const userMsg: ChatMessage = { role: 'user', content: text, timestamp: now };
     const nextMessages = [...messages, userMsg];
     setMessages(nextMessages);
     setInput('');
@@ -261,7 +260,8 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
 
       // Stream the response smoothly
       streamResponseText(reply, () => {
-        setMessages((prev) => [...prev, { role: 'assistant', content: reply, timestamp: Date.now() }]);
+        const now = typeof window !== 'undefined' ? window.performance.now() : 0;
+        setMessages((prev) => [...prev, { role: 'assistant', content: reply, timestamp: now }]);
         setStreamingText('');
       });
     } catch (e: any) {

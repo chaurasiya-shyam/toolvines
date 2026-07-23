@@ -317,12 +317,12 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [prevCategory, setPrevCategory] = useState(selectedCategory);
 
   // Sync category and page automatically when activeTab changes (e.g. direct URL navigation or tool click)
-  useEffect(() => {
+  if (activeTab !== prevActiveTab) {
     const tabCat = TAB_CATEGORIES[activeTab];
-    if (tabCat) {
+    if (tabCat && selectedCategory !== tabCat) {
       setSelectedCategory(tabCat);
     }
-  }, [activeTab]);
+  }
 
   if (activeTab !== prevActiveTab || selectedCategory !== prevCategory) {
     setPrevActiveTab(activeTab);
