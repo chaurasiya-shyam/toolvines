@@ -316,6 +316,14 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [prevActiveTab, setPrevActiveTab] = useState<AiTab>(activeTab);
   const [prevCategory, setPrevCategory] = useState(selectedCategory);
 
+  // Sync category and page automatically when activeTab changes (e.g. direct URL navigation or tool click)
+  if (activeTab !== prevActiveTab) {
+    const tabCat = TAB_CATEGORIES[activeTab];
+    if (tabCat && selectedCategory !== tabCat) {
+      setSelectedCategory(tabCat);
+    }
+  }
+
   if (activeTab !== prevActiveTab || selectedCategory !== prevCategory) {
     setPrevActiveTab(activeTab);
     setPrevCategory(selectedCategory);
@@ -328,9 +336,13 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   }
 
   const paginatedTabs = useMemo(() => {
+    // If a specific category filter is active (e.g. 'writing', 'dev', 'business'), show all tools in that category without hiding them across pages
+    if (selectedCategory !== 'all') {
+      return filteredTabs;
+    }
     const start = (tabPage - 1) * pageSize;
     return filteredTabs.slice(start, start + pageSize);
-  }, [filteredTabs, tabPage]);
+  }, [filteredTabs, tabPage, selectedCategory]);
 
 
   const [inputText, setInputText] = useState<string>('');
@@ -758,20 +770,20 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         ))}
       </div>
 
-      {/* Pagination Controls */}
+      {/* Dynamic Pagination Controls */}
       {filteredTabs.length > pageSize && (
-        <div className="flex justify-center items-center gap-4 mt-1 no-print">
+        <div className="flex justify-center items-center gap-3 mt-1 no-print">
           <button
             type="button"
             disabled={tabPage === 1}
-            onClick={() => setTabPage(1)}
+            onClick={() => setTabPage(prev => Math.max(1, prev - 1))}
             className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
               tabPage === 1
                 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-transparent'
                 : 'bg-white text-indigo-750 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 shadow-xs'
             }`}
           >
-            ← Page 1 (Tools 1-9)
+            ← Previous Page
           </button>
           <span className="text-xs text-slate-500 font-mono font-bold bg-slate-100/50 px-2.5 py-1 rounded-lg border border-slate-200/30">
             Page {tabPage} / {Math.ceil(filteredTabs.length / pageSize)}
@@ -779,14 +791,14 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           <button
             type="button"
             disabled={tabPage === Math.ceil(filteredTabs.length / pageSize)}
-            onClick={() => setTabPage(Math.ceil(filteredTabs.length / pageSize))}
+            onClick={() => setTabPage(prev => Math.min(Math.ceil(filteredTabs.length / pageSize), prev + 1))}
             className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
               tabPage === Math.ceil(filteredTabs.length / pageSize)
                 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-transparent'
                 : 'bg-white text-indigo-750 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 shadow-xs'
             }`}
           >
-            Page 2 (Tools 10-18) →
+            Next Page →
           </button>
         </div>
       )}
@@ -1388,6 +1400,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
             <AiChatThread
               systemPrompt={systemPrompts[activeTab] || 'You are a helpful assistant.'}
               toolName={activeTab}
+              initialDraft={generatedOutput}
               placeholder={`Ask follow-up questions or requests regarding your draft...`}
             />
           ) : (
