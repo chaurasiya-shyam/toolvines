@@ -162,31 +162,40 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
     info('Logo removed.');
   };
 
-  // Export as PNG
+  // Export as PNG — 2× HiDPI canvas for sharp, scannable download
   const handleExportPng = () => {
     if (!containerRef.current) return;
     const svgElement = containerRef.current.querySelector('svg');
     if (!svgElement) return;
 
     const startMs = Date.now();
-    const svgString = new XMLSerializer().serializeToString(svgElement);
+
+    // Stamp the target export size on a clone so the browser rasterises at full resolution
+    const EXPORT_SCALE = 2; // 2× ensures ≥4px per QR module — reliable scanning
+    const exportSize = qrSize * EXPORT_SCALE;
+    const clone = svgElement.cloneNode(true) as SVGElement;
+    clone.setAttribute('width', String(exportSize));
+    clone.setAttribute('height', String(exportSize));
+    const svgString = new XMLSerializer().serializeToString(clone);
+
     const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const URLObject = window.URL || window.webkitURL || window;
-    const blobURL = URLObject.createObjectURL(svgBlob);
+    const blobURL = URL.createObjectURL(svgBlob);
 
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      canvas.width = qrSize;
-      canvas.height = qrSize;
+      canvas.width = exportSize;
+      canvas.height = exportSize;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) { URL.revokeObjectURL(blobURL); return; }
 
-      // Draw background
+      // Fill background colour
       ctx.fillStyle = qrBgColor;
-      ctx.fillRect(0, 0, qrSize, qrSize);
+      ctx.fillRect(0, 0, exportSize, exportSize);
 
-      ctx.drawImage(img, 0, 0);
+      // Explicitly scale to canvas dimensions (fixes mis-size when SVG natural != qrSize)
+      ctx.drawImage(img, 0, 0, exportSize, exportSize);
+      URL.revokeObjectURL(blobURL);
 
       canvas.toBlob((pngBlob) => {
         if (pngBlob) {
@@ -194,10 +203,11 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
           exportOutputFile({ blob: pngBlob, filename, mimeType: 'image/png' });
           trackDownload(tool.id, filename, pngBlob.size);
           trackSuccess(tool.id, Date.now() - startMs);
-          success('QR Code exported as PNG.');
+          success('QR Code exported as PNG (2× high-resolution).');
         }
       }, 'image/png');
     };
+    img.onerror = () => URL.revokeObjectURL(blobURL);
     img.src = blobURL;
   };
 

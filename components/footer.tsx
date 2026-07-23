@@ -162,6 +162,7 @@ export function Footer() {
                   alt="Featured on PostYourStartup" 
                   width={212} 
                   height={55}
+                  style={{ width: 'auto', height: 'auto' }}
                   unoptimized
                   className="rounded-lg border border-slate-200 dark:border-slate-800"
                 />

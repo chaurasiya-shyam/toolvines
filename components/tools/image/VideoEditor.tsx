@@ -726,6 +726,25 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
   // WebGL offscreen canvas and compositor references
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const webglCompositorRef = useRef<WebGLCompositor | null>(null);
+  // Cache canvas 2D contexts to avoid repeated getContext calls every frame
+  const canvasCtxCache = useRef<WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>>(new WeakMap());
+
+  // ─── Ref mirrors for RAF-stable access to reactive state ───────────────────
+  // These allow drawCanvasFrame to read current values without being in its deps,
+  // preventing the RAF loop from restarting on every clip/track/ratio change.
+  const clipsRef = useRef<ClipItem[]>([]);
+  const tracksRef = useRef<TrackConfig[]>([
+    { id: 0, type: 'text', name: 'Subtitles & Titles', visible: true, locked: false },
+    { id: 1, type: 'image', name: 'Overlays & Logos', visible: true, locked: false },
+    { id: 2, type: 'video', name: 'Video Timeline', visible: true, locked: false },
+    { id: 3, type: 'audio', name: 'Audio Tracks', visible: true, locked: false },
+  ]);
+  const selectedRatioRef = useRef<AspectRatio>('16:9');
+  const zoomLevelRef = useRef(10);
+  const timelineDurationRef = useRef(30);
+  const isPlayingRef = useRef(false);
+  // Throttle UI time updates to ~10fps to avoid 60 React re-renders/sec during playback
+  const lastUiUpdateRef = useRef(0);
 
 
 
@@ -829,10 +848,25 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     return () => clearTimeout(timer);
   }, [clips, tracks, timelineDuration, selectedRatio, userAssets]);
 
+  // ─── Keep ref mirrors in sync with state ─────────────────────────────────
+  useEffect(() => { clipsRef.current = clips; }, [clips]);
+  useEffect(() => { tracksRef.current = tracks; }, [tracks]);
+  useEffect(() => { selectedRatioRef.current = selectedRatio; }, [selectedRatio]);
+  useEffect(() => { zoomLevelRef.current = zoomLevel; }, [zoomLevel]);
+  useEffect(() => { timelineDurationRef.current = timelineDuration; }, [timelineDuration]);
+  useEffect(() => { isPlayingRef.current = isPlaying; }, [isPlaying]);
+
   // ─── Playback Loop ──────────────────────────────────────────────────────────
+  // drawCanvasFrame reads from refs — stable deps [] prevents RAF restart on state changes
   const drawCanvasFrame = useCallback((time: number) => {
     const canvases = [previewCanvasRef.current, modalCanvasRef.current].filter(Boolean) as HTMLCanvasElement[];
     if (canvases.length === 0) return;
+
+    // Read from ref mirrors — never from reactive state (keeps useCallback deps stable)
+    const clips = clipsRef.current;
+    const tracks = tracksRef.current;
+    const selectedRatio = selectedRatioRef.current;
+    const isPlaying = isPlayingRef.current;
 
     // Define dimensions based on Aspect Ratio
     let w = 800;
@@ -852,7 +886,8 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     const activeTextTracks = tracks.find(t => t.id === 0)?.visible !== false;
     const activeImageTracks = tracks.find(t => t.id === 1)?.visible !== false;
 
-    // Prefetch/sync active video element states (currentTime, playbackRate, play/pause)
+    // ── Video sync: read-only — elements are pre-created by ensureMediaElements() ──────
+    // drawCanvasFrame NEVER creates elements (eliminates race condition with useEffect)
     let activeVideoClips: ClipItem[] = [];
     if (activeVideoTracks) {
       activeVideoClips = clips
@@ -861,69 +896,85 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
 
       activeVideoClips.forEach((clip) => {
         const isRealVideo = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
-        if (isRealVideo) {
-          let videoEl = videoElementsRef.current.get(clip.id);
-          if (!videoEl) {
-            videoEl = document.createElement('video');
-            videoEl.src = clip.src;
-            videoEl.muted = true;
-            videoEl.playsInline = true;
-            videoEl.loop = false;
-            videoEl.preload = 'metadata';
-            videoEl.addEventListener('seeked', () => {
-              drawCanvasFrameRef.current?.(currentTimeRef.current);
-            });
-            videoEl.addEventListener('loadeddata', () => {
-              drawCanvasFrameRef.current?.(currentTimeRef.current);
-            });
-            videoEl.addEventListener('canplay', () => {
-              drawCanvasFrameRef.current?.(currentTimeRef.current);
-            });
-            videoEl.load();
-            videoElementsRef.current.set(clip.id, videoEl);
-          } else if (videoEl.src !== clip.src) {
-            videoEl.src = clip.src;
-            videoEl.load();
-          }
+        if (!isRealVideo) return;
 
-          // Sync element playback state to timeline
-          if (isPlaying) {
-            if (videoEl.playbackRate !== clip.speed) {
-              videoEl.playbackRate = clip.speed;
-            }
-            if (videoEl.paused) {
-              videoEl.play().catch(() => {});
-            }
-          } else {
-            if (!videoEl.paused) {
-              videoEl.pause();
-            }
-          }
+        const videoEl = videoElementsRef.current.get(clip.id);
+        if (!videoEl) return; // element not yet created — fallback draws in render section
 
-          const clipTime = (time - clip.start) * clip.speed + clip.trimStart;
-          const threshold = isPlaying ? 0.35 : 0.05;
-          const shouldSeek = !videoEl.seeking && (
-            !isPlaying || (videoEl.readyState >= 2)
-          );
-          if (shouldSeek && Math.abs(videoEl.currentTime - clipTime) > threshold) {
-            videoEl.currentTime = clipTime;
+        // Sync playback state
+        if (isPlaying) {
+          if (videoEl.playbackRate !== clip.speed) videoEl.playbackRate = clip.speed;
+          // Unmute video when it carries meaningful audio (volume > 0)
+          videoEl.muted = clip.volume <= 0;
+          videoEl.volume = Math.min(1, clip.volume);
+          if (videoEl.paused && videoEl.readyState >= 1) {
+            videoEl.play().catch(() => {});
+          }
+        } else {
+          if (!videoEl.paused) videoEl.pause();
+        }
+
+        // Seek correction: generous threshold during play (let video element clock lead),
+        // tight threshold when paused/scrubbing — guard readyState to avoid seek flood
+        const clipTime = (time - clip.start) * clip.speed + clip.trimStart;
+        const threshold = isPlaying ? 0.5 : 0.03;
+        const canSeek = !videoEl.seeking && (isPlaying || videoEl.readyState >= 1);
+        if (canSeek && Math.abs(videoEl.currentTime - clipTime) > threshold) {
+          videoEl.currentTime = clipTime;
+        }
+      });
+
+      // ── Audio sync: inline here using ref time (never stale React state) ─────────────
+      clips.forEach((clip) => {
+        if (clip.type !== 'audio') return;
+        const isReal = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+        if (!isReal) return;
+
+        const audioEl = audioElementsRef.current.get(clip.id);
+        if (!audioEl) return;
+
+        const isActiveAudio = time >= clip.start && time <= clip.start + clip.duration;
+
+        if (isPlaying && isActiveAudio) {
+          if (audioEl.playbackRate !== clip.speed) audioEl.playbackRate = clip.speed;
+          if (audioEl.volume !== clip.volume) audioEl.volume = clip.volume;
+          audioEl.muted = false;
+          if (audioEl.paused) {
+            const relTime = (time - clip.start) * clip.speed + clip.trimStart;
+            if (Math.abs(audioEl.currentTime - relTime) > 0.15) {
+              audioEl.currentTime = relTime;
+            }
+            audioEl.play().catch(() => {});
+          }
+        } else {
+          if (!audioEl.paused) audioEl.pause();
+          // Pre-position for resume — use ref time (accurate)
+          if (!isPlaying && isActiveAudio) {
+            const relTime = (time - clip.start) * clip.speed + clip.trimStart;
+            if (!audioEl.seeking && Math.abs(audioEl.currentTime - relTime) > 0.05) {
+              audioEl.currentTime = relTime;
+            }
           }
         }
       });
 
-      // Pause cached videos that are not currently active
+      // Pause videos outside their active window
       videoElementsRef.current.forEach((videoEl, clipId) => {
         const isActive = activeVideoClips.some((c) => c.id === clipId);
-        if (!isActive && !videoEl.paused) {
-          videoEl.pause();
-        }
+        if (!isActive && !videoEl.paused) videoEl.pause();
       });
     }
 
     // Now render to each active canvas
     canvases.forEach((canvas) => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      // Cache context — avoids repeated getContext lookups at 60fps
+      let ctx: CanvasRenderingContext2D | undefined = canvasCtxCache.current.get(canvas);
+      if (!ctx) {
+        const acquired = canvas.getContext('2d');
+        if (!acquired) return;
+        ctx = acquired;
+        canvasCtxCache.current.set(canvas, ctx);
+      }
 
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
@@ -1176,30 +1227,47 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
         ctx.stroke();
       }
     });
-  }, [clips, tracks, selectedRatio, isPlaying]);
+  // Stable deps — drawCanvasFrame reads all dynamic data from refs
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Synchronous playing loop tick
+  // ─── Playback RAF Loop ─────────────────────────────────────────────────────
+  // Key perf decisions:
+  //  1. RAF tick reads all state from refs — never causes loop restart on state changes
+  //  2. currentTimeRef is updated every frame (60fps precision for canvas)
+  //  3. setCurrentTime (React state) is throttled to ~10fps to minimize re-renders
+  //  4. setIsPlaying flip only happens once at end-of-timeline
   useEffect(() => {
     if (isPlaying) {
-      let lastTickTime = Date.now();
-      
-      const tick = () => {
-        const now = Date.now();
-        const delta = (now - lastTickTime) / 1000;
-        lastTickTime = now;
+      let lastTickTime = performance.now();
+      lastUiUpdateRef.current = 0;
 
-        // Check if any active video clip is buffering
-        const activeVideoTracks = tracks.find(t => t.id === 2)?.visible !== false;
-        let isBuffering = false;
+      const tick = (rafTime: number) => {
+        const delta = (rafTime - lastTickTime) / 1000;
+        lastTickTime = rafTime;
+
+        // Read current values from refs — no React state reads inside RAF
+        const currentClips = clipsRef.current;
+        const currentTracks = tracksRef.current;
+        const currentDuration = timelineDurationRef.current;
+        const currentZoom = zoomLevelRef.current;
         const currentPlaybackTime = currentTimeRef.current;
 
-        if (activeVideoTracks) {
-          const activeVideoClips = clips.filter((c) => c.type === 'video' && currentPlaybackTime >= c.start && currentPlaybackTime <= c.start + c.duration);
+        // Check buffering: only stall if element has NOTHING loaded (readyState < 1 = HAVE_NOTHING).
+        // readyState >= 1 (HAVE_METADATA) allows fallback drawing — never freeze the timeline clock.
+        const videoTrackVisible = currentTracks.find(t => t.id === 2)?.visible !== false;
+        let isBuffering = false;
+
+        if (videoTrackVisible) {
+          const activeVideoClips = currentClips.filter(
+            (c) => c.type === 'video' && currentPlaybackTime >= c.start && currentPlaybackTime <= c.start + c.duration
+          );
           for (const clip of activeVideoClips) {
             const isRealVideo = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
             if (isRealVideo) {
               const videoEl = videoElementsRef.current.get(clip.id);
-              if (!videoEl || videoEl.readyState < 2) {
+              // Only block on HAVE_NOTHING (0) — any metadata loaded is enough to continue
+              if (!videoEl || videoEl.readyState < 1) {
                 isBuffering = true;
                 break;
               }
@@ -1208,70 +1276,91 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
         }
 
         if (isBuffering) {
-          // Buffering active video, just redraw spinner animation without advancing playhead time
-          drawCanvasFrame(currentPlaybackTime);
+          // Redraw spinner without advancing time
+          drawCanvasFrameRef.current?.(currentPlaybackTime);
           animationFrameRef.current = requestAnimationFrame(tick);
+          return;
+        }
+
+        const maxClipEnd = currentClips.reduce((max, c) => Math.max(max, c.start + c.duration), 0);
+        const nextSec = currentPlaybackTime + delta;
+
+        if (nextSec >= maxClipEnd || nextSec >= currentDuration) {
+          // End of timeline — update ref first, then React state
+          currentTimeRef.current = maxClipEnd;
+          setCurrentTime(maxClipEnd);
+          setIsPlaying(false);
         } else {
-          const maxClipEnd = clips.reduce((max, c) => Math.max(max, c.start + c.duration), 0);
-          const nextSec = currentPlaybackTime + delta;
-          if (nextSec >= maxClipEnd || nextSec >= timelineDuration) {
-            setCurrentTime(maxClipEnd);
-            setIsPlaying(false);
-          } else {
+          // Advance playhead via ref (60fps precision)
+          currentTimeRef.current = nextSec;
+
+          // Draw canvas every frame at full 60fps
+          drawCanvasFrameRef.current?.(nextSec);
+
+          // Throttle React state update to ~10fps to avoid 60 re-renders/sec
+          const now = performance.now();
+          if (now - lastUiUpdateRef.current > 100) {
+            lastUiUpdateRef.current = now;
             setCurrentTime(nextSec);
-            drawCanvasFrame(nextSec);
-            
-            // Auto-scroll timeline to keep playhead in viewport
-            if (timelineContainerRef.current) {
-              const playheadX = nextSec * zoomLevel + 136;
-              const container = timelineContainerRef.current;
-              const scrollLeft = container.scrollLeft;
-              const visibleWidth = container.clientWidth;
-              
-              if (playheadX > scrollLeft + visibleWidth - 100) {
-                container.scrollLeft = playheadX - 150;
-              } else if (playheadX < scrollLeft + 50) {
-                container.scrollLeft = Math.max(0, playheadX - 100);
-              }
-            }
-            
-            animationFrameRef.current = requestAnimationFrame(tick);
           }
+
+          // Auto-scroll timeline to keep playhead in viewport
+          if (timelineContainerRef.current) {
+            const playheadX = nextSec * currentZoom + 136;
+            const container = timelineContainerRef.current;
+            const scrollLeft = container.scrollLeft;
+            const visibleWidth = container.clientWidth;
+            if (playheadX > scrollLeft + visibleWidth - 100) {
+              container.scrollLeft = playheadX - 150;
+            } else if (playheadX < scrollLeft + 50) {
+              container.scrollLeft = Math.max(0, playheadX - 100);
+            }
+          }
+
+          animationFrameRef.current = requestAnimationFrame(tick);
         }
       };
-      
+
       animationFrameRef.current = requestAnimationFrame(tick);
     } else {
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
       }
-      drawCanvasFrame(currentTime);
+      // Draw current frame on pause/stop — use ref time for accuracy
+      drawCanvasFrameRef.current?.(currentTimeRef.current);
     }
 
     return () => {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
     };
-  }, [isPlaying, drawCanvasFrame, timelineDuration, clips, tracks]);
+    // Only isPlaying triggers loop start/stop — all other data read via refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying]);
 
-  // Force render update if manual scrubber moves or review modal opens
+  // Force render update on manual scrub (not during playback — RAF handles that)
+  // Also update on modal open so the modal canvas renders the current frame
   useEffect(() => {
-    drawCanvasFrame(currentTime);
+    if (!isPlayingRef.current) {
+      // Manual scrub: sync ref and redraw
+      currentTimeRef.current = currentTime;
+      drawCanvasFrameRef.current?.(currentTime);
+    }
     if (isReviewModalOpen) {
       const timer = setTimeout(() => {
-        drawCanvasFrame(currentTime);
+        drawCanvasFrameRef.current?.(currentTimeRef.current);
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [currentTime, drawCanvasFrame, isReviewModalOpen]);
+  }, [currentTime, isReviewModalOpen]);
 
-  // Sync frame callback and timeline time refs for seeked listeners
+  // Keep drawCanvasFrameRef always pointing to latest callback
   useEffect(() => {
     drawCanvasFrameRef.current = drawCanvasFrame;
   }, [drawCanvasFrame]);
-
-  useEffect(() => {
-    currentTimeRef.current = currentTime;
-  }, [currentTime]);
 
   // Clean up cached media assets on unmount
   useEffect(() => {
@@ -1297,88 +1386,84 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     };
   }, []);
 
-  // Synchronize HTML5 video and audio play/pause states
+  // ─── ensureMediaElements: single source of truth for media element creation ──────────
+  // Called when clips change — pre-warms ALL media elements with preload='auto'
+  // so frames/audio are buffered BEFORE the playhead reaches them.
+  // drawCanvasFrame only READS these elements — never creates them.
   useEffect(() => {
-    clips.forEach((clip) => {
-      const isMedia = clip.type === 'video' || clip.type === 'audio';
-      const isReal = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
-      if (isMedia && isReal) {
-        let mediaEl: HTMLMediaElement | undefined;
-        if (clip.type === 'video') {
-          let videoEl = videoElementsRef.current.get(clip.id);
-          if (!videoEl) {
-            videoEl = document.createElement('video');
-            videoEl.src = clip.src;
-            videoEl.muted = true;
-            videoEl.playsInline = true;
-            videoEl.loop = false;
-            videoEl.addEventListener('seeked', () => {
-              drawCanvasFrameRef.current?.(currentTimeRef.current);
-            });
-            videoEl.addEventListener('loadeddata', () => {
-              drawCanvasFrameRef.current?.(currentTimeRef.current);
-            });
-            videoEl.addEventListener('canplay', () => {
-              drawCanvasFrameRef.current?.(currentTimeRef.current);
-            });
-            videoEl.load();
-            videoElementsRef.current.set(clip.id, videoEl);
-            document.getElementById('hidden-media-container')?.appendChild(videoEl);
-          } else if (videoEl.src !== clip.src) {
-            videoEl.src = clip.src;
-            videoEl.load();
-          }
-          mediaEl = videoEl;
-        } else {
-          let audioEl = audioElementsRef.current.get(clip.id);
-          if (!audioEl) {
-            audioEl = document.createElement('audio');
-            audioEl.src = clip.src;
-            audioElementsRef.current.set(clip.id, audioEl);
-            document.getElementById('hidden-media-container')?.appendChild(audioEl);
-          } else if (audioEl.src !== clip.src) {
-            audioEl.src = clip.src;
-            audioEl.load();
-          }
-          mediaEl = audioEl;
-        }
+    const container = document.getElementById('hidden-media-container');
 
-        if (mediaEl) {
-          // Always synchronize speed playbackRate
-          if (mediaEl.playbackRate !== clip.speed) {
-            mediaEl.playbackRate = clip.speed;
-          }
-          
-          const isActive = isPlaying && currentTime >= clip.start && currentTime <= clip.start + clip.duration;
-          if (isActive) {
-            if (mediaEl.paused) {
-              const relativeTime = (currentTime - clip.start) * clip.speed + clip.trimStart;
-              const shouldSeek = clip.type !== 'video' || (mediaEl.readyState >= 2 && !mediaEl.seeking);
-              if (shouldSeek) {
-                mediaEl.currentTime = relativeTime;
-              }
-              mediaEl.play().catch(() => {});
+    clips.forEach((clip) => {
+      const isReal = clip.src.startsWith('blob:') || clip.src.startsWith('http') || clip.src.startsWith('/');
+      if (!isReal) return;
+
+      if (clip.type === 'video') {
+        let videoEl = videoElementsRef.current.get(clip.id);
+        if (!videoEl) {
+          // Create with preload=auto so frames buffer before playhead arrives
+          videoEl = document.createElement('video');
+          videoEl.src = clip.src;
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+          videoEl.loop = false;
+          videoEl.preload = 'auto';
+          videoEl.crossOrigin = 'anonymous';
+          // On seeked/loaded: trigger a canvas redraw so scrubbing shows correct frame
+          const redraw = () => drawCanvasFrameRef.current?.(currentTimeRef.current);
+          videoEl.addEventListener('seeked', redraw);
+          videoEl.addEventListener('loadeddata', redraw);
+          videoEl.addEventListener('canplay', redraw);
+          // Pre-position to current playhead so first frame is visible immediately
+          videoEl.addEventListener('loadedmetadata', () => {
+            const clipTime = (currentTimeRef.current - clip.start) * clip.speed + clip.trimStart;
+            if (clipTime >= 0 && clipTime <= (videoEl?.duration ?? Infinity)) {
+              videoEl!.currentTime = clipTime;
             }
-            mediaEl.volume = clip.volume;
-            mediaEl.muted = false;
-          } else {
-            if (!mediaEl.paused) {
-              mediaEl.pause();
-            }
-            const relativeTime = (currentTime - clip.start) * clip.speed + clip.trimStart;
-            if (relativeTime >= 0 && relativeTime <= clip.duration) {
-              if (Math.abs(mediaEl.currentTime - relativeTime) > 0.15) {
-                const shouldSeek = clip.type !== 'video' || (mediaEl.readyState >= 2 && !mediaEl.seeking);
-                if (shouldSeek) {
-                  mediaEl.currentTime = relativeTime;
-                }
-              }
-            }
-          }
+          });
+          videoEl.load();
+          videoElementsRef.current.set(clip.id, videoEl);
+          container?.appendChild(videoEl);
+        } else if (videoEl.src !== clip.src) {
+          videoEl.src = clip.src;
+          videoEl.preload = 'auto';
+          videoEl.load();
         }
+        // Always keep speed in sync with clip setting
+        if (videoEl.playbackRate !== clip.speed) videoEl.playbackRate = clip.speed;
+
+      } else if (clip.type === 'audio') {
+        let audioEl = audioElementsRef.current.get(clip.id);
+        if (!audioEl) {
+          audioEl = document.createElement('audio');
+          audioEl.src = clip.src;
+          audioEl.preload = 'auto';
+          audioEl.load();
+          audioElementsRef.current.set(clip.id, audioEl);
+          container?.appendChild(audioEl);
+        } else if (audioEl.src !== clip.src) {
+          audioEl.src = clip.src;
+          audioEl.preload = 'auto';
+          audioEl.load();
+        }
+        if (audioEl.playbackRate !== clip.speed) audioEl.playbackRate = clip.speed;
       }
     });
-  }, [isPlaying, currentTime, clips]);
+    // ensureMediaElements only creates/updates elements — it does NOT manage play/pause state.
+    // Play/pause is handled exclusively by:
+    //   1. The [isPlaying] effect (immediate pause on pause toggle)
+    //   2. The RAF loop + playPauseToggle (play on resume)
+    // Removing the bulk-pause-all block here prevents interrupting active clips
+    // when the user drags a clip (which mutates the clips array).
+  }, [clips]); // Only re-run when clips array changes — not on every tick
+
+  // ─── Play/pause state sync: runs ONLY when isPlaying toggles ──────────────────────────
+  // Pause all media immediately on pause. Play is handled by RAF tick + playPauseToggle.
+  useEffect(() => {
+    if (!isPlaying) {
+      videoElementsRef.current.forEach((el) => { if (!el.paused) el.pause(); });
+      audioElementsRef.current.forEach((el) => { if (!el.paused) el.pause(); });
+    }
+  }, [isPlaying]);
 
   // Save history snapshot before making changes
   const pushToHistory = useCallback((currentClips: ClipItem[]) => {
@@ -1420,30 +1505,52 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     setStatus(null);
 
     if (nextPlaying) {
-      // Resume/activate audio context if defined
-      if (activeAudioContextRef.current && activeAudioContextRef.current.state === 'suspended') {
+      // Resume audio context if suspended
+      if (activeAudioContextRef.current?.state === 'suspended') {
         activeAudioContextRef.current.resume().catch(() => {});
       }
-      
-      // Directly trigger play on currently active clips in the user gesture to satisfy browser autoplay restrictions
+
+      // Use currentTimeRef (accurate) — not currentTime state (may be 100ms stale)
+      const t = currentTimeRef.current;
+
+      // Within user-gesture: pre-seek and play active clips to satisfy browser autoplay policy
       clips.forEach((clip) => {
         const isMedia = clip.type === 'video' || clip.type === 'audio';
-        if (isMedia && currentTime >= clip.start && currentTime <= clip.start + clip.duration) {
-          const el = clip.type === 'video'
-            ? videoElementsRef.current.get(clip.id)
-            : audioElementsRef.current.get(clip.id);
-          if (el) {
-            el.muted = false;
-            el.play().catch((err) => console.warn('User gesture play blocked:', err));
-          }
+        if (!isMedia) return;
+        if (t < clip.start || t > clip.start + clip.duration) return;
+
+        const el = clip.type === 'video'
+          ? videoElementsRef.current.get(clip.id)
+          : audioElementsRef.current.get(clip.id);
+        if (!el) return;
+
+        // Pre-seek to exact ref position before play (eliminates jump on resume)
+        const relTime = (t - clip.start) * clip.speed + clip.trimStart;
+        if (!el.seeking && Math.abs(el.currentTime - relTime) > 0.05) {
+          el.currentTime = relTime;
         }
+        el.muted = false; // always unmute for in-gesture play trigger
+        el.volume = Math.min(1, clip.volume);
+        el.play().catch((err) => console.warn('Autoplay blocked:', err));
       });
     }
   };
 
   const stopPlayback = () => {
     setIsPlaying(false);
+    // Sync both ref and React state atomically — prevents 1-frame position mismatch on re-play
+    currentTimeRef.current = 0;
+    lastUiUpdateRef.current = 0; // reset throttle so first frame of next play shows immediately
     setCurrentTime(0);
+    // Seek all media elements back to start immediately
+    videoElementsRef.current.forEach((el) => {
+      el.pause();
+      if (!el.seeking) el.currentTime = 0;
+    });
+    audioElementsRef.current.forEach((el) => {
+      el.pause();
+      if (!el.seeking) el.currentTime = 0;
+    });
   };
 
   const handleTimelineScrub = (e: React.MouseEvent<HTMLDivElement>) => {
