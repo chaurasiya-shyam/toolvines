@@ -437,262 +437,214 @@ Text: "${inputText}"`;
 
   return (
     <div className="space-y-6">
-      {/* Category selector tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
-        {(
-          [
-            ['case-converter', '🔤 Case Shift'],
-            ['remove-duplicate-lines', '🗂️ Dedup'],
-            ['text-sorter', '🔀 Sorter'],
-            ['text-reverser', '◀️ Reverser'],
-            ['slug-generator', '🔗 URL Slug'],
-            ['character-counter', '🔢 Word Count'],
-            ['line-counter', '↕️ Line Count'],
-            ['reading-time-calculator', '⏱️ Read Time'],
-            ['keyword-density-checker', '📊 Keyword Density'],
-            ['text-diff-checker', '🌓 Compare Diff'],
-            ['find-replace-tool', '🔍 Find & Replace'],
-            ['regex-tester', '🔬 Regex Test'],
-            ['regex-generator', '🧠 Regex Gen'],
-            ['markdown-editor', '📝 MD Editor'],
-            ['markdown-to-html', '🌐 MD to HTML'],
-            ['html-to-markdown', '📄 HTML to MD'],
-            ['remove-extra-spaces', '⬜ Clean Spaces'],
-            ['remove-empty-lines', '⏹️ Clean Lines'],
-            ['random-text-generator', '🎲 Random Text'],
-            ['lorem-ipsum-generator', '✍️ Lorem Ipsum'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-              activeTab === tab
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
-        <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-            Source Text
-          </h3>
+        <div className="relative overflow-hidden lg:col-span-6 space-y-6 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md">
+          {/* Top-Right Soft Radial Ambient Light Spotlight */}
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
 
-          <div className="space-y-4">
-            {activeTab !== 'regex-generator' && activeTab !== 'random-text-generator' && activeTab !== 'lorem-ipsum-generator' && (
-              <div>
-                <label className="tv-label" htmlFor="text-input-field">Input Text</label>
-                <textarea
-                  id="text-input-field"
-                  rows={8}
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  className="tv-textarea font-mono text-xs"
-                />
-              </div>
-            )}
+          <div className="relative z-10 space-y-5">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80 pb-3">
+              Source Text
+            </h3>
 
-            {activeTab === 'text-diff-checker' && (
-              <div>
-                <label className="tv-label" htmlFor="text-input-b-field">Comparison Text (New version)</label>
-                <textarea
-                  id="text-input-b-field"
-                  rows={8}
-                  value={inputTextB}
-                  onChange={(e) => setInputTextB(e.target.value)}
-                  className="tv-textarea font-mono text-xs"
-                />
-              </div>
-            )}
-
-            {/* Case Converter Specific */}
-            {activeTab === 'case-converter' && (
-              <div>
-                <label className="tv-label" htmlFor="case-select">Casing Mode</label>
-                <select
-                  id="case-select"
-                  value={caseType}
-                  onChange={(e) => setCaseType(e.target.value as any)}
-                  className="tv-input"
-                >
-                  <option value="upper">UPPERCASE</option>
-                  <option value="lower">lowercase</option>
-                  <option value="title">Title Case</option>
-                  <option value="sentence">Sentence case</option>
-                  <option value="camel">camelCase</option>
-                  <option value="snake">snake_case</option>
-                  <option value="hindi">Hindi / हिंदी</option>
-                </select>
-              </div>
-            )}
-
-            {/* Text Sorter Specific */}
-            {activeTab === 'text-sorter' && (
-              <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-4">
+              {activeTab !== 'regex-generator' && activeTab !== 'random-text-generator' && activeTab !== 'lorem-ipsum-generator' && (
                 <div>
-                  <label className="tv-label" htmlFor="sort-direction-select">Direction</label>
+                  <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="text-input-field">Input Text</label>
+                  <textarea
+                    id="text-input-field"
+                    rows={8}
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-3 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition-all"
+                  />
+                </div>
+              )}
+
+              {activeTab === 'text-diff-checker' && (
+                <div>
+                  <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="text-input-b-field">Comparison Text (New version)</label>
+                  <textarea
+                    id="text-input-b-field"
+                    rows={8}
+                    value={inputTextB}
+                    onChange={(e) => setInputTextB(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-3 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition-all"
+                  />
+                </div>
+              )}
+
+              {/* Case Converter Specific */}
+              {activeTab === 'case-converter' && (
+                <div>
+                  <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="case-select">Casing Mode</label>
                   <select
-                    id="sort-direction-select"
-                    value={sortDirection}
-                    onChange={(e) => setSortDirection(e.target.value as any)}
-                    className="tv-input"
+                    id="case-select"
+                    value={caseType}
+                    onChange={(e) => setCaseType(e.target.value as any)}
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
                   >
-                    <option value="asc">A - Z</option>
-                    <option value="desc">Z - A</option>
+                    <option value="upper">UPPERCASE</option>
+                    <option value="lower">lowercase</option>
+                    <option value="title">Title Case</option>
+                    <option value="sentence">Sentence case</option>
+                    <option value="camel">camelCase</option>
+                    <option value="snake">snake_case</option>
+                    <option value="hindi">Hindi / हिंदी</option>
                   </select>
                 </div>
-                <div>
-                  <label className="tv-label" htmlFor="sort-type-select">Rule</label>
-                  <select
-                    id="sort-type-select"
-                    value={sortType}
-                    onChange={(e) => setSortType(e.target.value as any)}
-                    className="tv-input"
-                  >
-                    <option value="alpha">Alphabetical</option>
-                    <option value="numeric">Numerical</option>
-                    <option value="length">Line Length</option>
-                  </select>
-                </div>
-              </div>
-            )}
+              )}
 
-            {/* Find & Replace Specific */}
-            {activeTab === 'find-replace-tool' && (
-              <div className="space-y-4">
+              {/* Text Sorter Specific */}
+              {activeTab === 'text-sorter' && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="tv-label" htmlFor="find-text-input">Find Text</label>
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="sort-direction-select">Direction</label>
+                    <select
+                      id="sort-direction-select"
+                      value={sortDirection}
+                      onChange={(e) => setSortDirection(e.target.value as any)}
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
+                    >
+                      <option value="asc">A - Z</option>
+                      <option value="desc">Z - A</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="sort-type-select">Type</label>
+                    <select
+                      id="sort-type-select"
+                      value={sortType}
+                      onChange={(e) => setSortType(e.target.value as any)}
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
+                    >
+                      <option value="alpha">Alphabetical</option>
+                      <option value="numeric">Numeric</option>
+                      <option value="length">Line Length</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {/* Find and Replace Specific */}
+              {activeTab === 'find-replace-tool' && (
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="find-text-input">Find Text</label>
                     <input
                       id="find-text-input"
                       type="text"
                       value={findText}
                       onChange={(e) => setFindText(e.target.value)}
-                      className="tv-input"
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
                     />
                   </div>
                   <div>
-                    <label className="tv-label" htmlFor="replace-text-input">Replace With</label>
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="replace-text-input">Replace With</label>
                     <input
                       id="replace-text-input"
                       type="text"
                       value={replaceText}
                       onChange={(e) => setReplaceText(e.target.value)}
-                      className="tv-input"
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
+                    />
+                  </div>
+                  <div className="flex gap-4 pt-1">
+                    <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={matchCase}
+                        onChange={(e) => setMatchCase(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      Match Case
+                    </label>
+                    <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={useRegex}
+                        onChange={(e) => setUseRegex(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      Use Regex
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              {/* Regex Tester Specific */}
+              {activeTab === 'regex-tester' && (
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-pattern-input">Regex Pattern</label>
+                    <input
+                      id="regex-pattern-input"
+                      type="text"
+                      value={regexPattern}
+                      onChange={(e) => setRegexPattern(e.target.value)}
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-mono text-slate-800 dark:text-slate-200"
+                      placeholder="e.g. \b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-flags-input">Flags</label>
+                    <input
+                      id="regex-flags-input"
+                      type="text"
+                      value={regexFlags}
+                      onChange={(e) => setRegexFlags(e.target.value)}
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-mono text-slate-800 dark:text-slate-200"
+                      placeholder="g, i, m"
                     />
                   </div>
                 </div>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={matchCase}
-                      onChange={(e) => setMatchCase(e.target.checked)}
-                      className="accent-indigo-600"
-                    />
-                    Match Case
-                  </label>
-                  <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={useRegex}
-                      onChange={(e) => setUseRegex(e.target.checked)}
-                      className="accent-indigo-600"
-                    />
-                    Use Regex
-                  </label>
-                </div>
-              </div>
-            )}
+              )}
 
-            {/* Regex Tester Specific */}
-            {activeTab === 'regex-tester' && (
-              <div className="grid grid-cols-2 gap-4">
+              {/* Regex Generator Specific */}
+              {activeTab === 'regex-generator' && (
                 <div>
-                  <label className="tv-label" htmlFor="regex-pattern-input">Regex Pattern</label>
-                  <input
-                    id="regex-pattern-input"
-                    type="text"
-                    value={regexPattern}
-                    onChange={(e) => setRegexPattern(e.target.value)}
-                    className="tv-input font-mono text-xs"
-                  />
+                  <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-type-select">Select Common Pattern</label>
+                  <select
+                    id="regex-type-select"
+                    value={regexPatternType}
+                    onChange={(e) => setRegexPatternType(e.target.value as any)}
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
+                  >
+                    <option value="email">Email Address</option>
+                    <option value="url">URL Format</option>
+                    <option value="phone">Phone Number</option>
+                    <option value="number">Digits / Decimals</option>
+                    <option value="date">ISO Date (YYYY-MM-DD)</option>
+                  </select>
                 </div>
-                <div>
-                  <label className="tv-label" htmlFor="regex-flags-input">Flags</label>
-                  <input
-                    id="regex-flags-input"
-                    type="text"
-                    value={regexFlags}
-                    onChange={(e) => setRegexFlags(e.target.value)}
-                    className="tv-input font-mono text-xs"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Regex Generator Specific */}
-            {activeTab === 'regex-generator' && (
-              <div>
-                <label className="tv-label" htmlFor="regex-pattern-type-select">Select Pattern Type</label>
-                <select
-                  id="regex-pattern-type-select"
-                  value={regexPatternType}
-                  onChange={(e) => setRegexPatternType(e.target.value as any)}
-                  className="tv-input"
-                >
-                  <option value="email">Email Addresses</option>
-                  <option value="url">URLs / Links</option>
-                  <option value="phone">Phone Numbers</option>
-                  <option value="number">Floating Numbers</option>
-                  <option value="date">Dates (YYYY-MM-DD)</option>
-                </select>
-              </div>
-            )}
-
-            {/* Generators Specific */}
-            {(activeTab === 'random-text-generator' || activeTab === 'lorem-ipsum-generator') && (
-              <div>
-                <label className="tv-label" htmlFor="generation-length-input">Count / Length</label>
-                <input
-                  id="generation-length-input"
-                  type="number"
-                  value={genLength}
-                  min={1}
-                  max={5000}
-                  onChange={(e) => setGenLength(Number(e.target.value))}
-                  className="tv-input"
-                />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 
         {/* Right Output Panel */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between">
+        <div className="relative overflow-hidden lg:col-span-6 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md flex flex-col justify-between">
+          {/* Top-Right Soft Radial Ambient Light Spotlight */}
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-purple-500/20 via-cyan-500/20 to-indigo-400/20 blur-3xl" />
+
+          <div className="relative z-10 flex flex-col h-full justify-between space-y-4">
             <div>
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+              <span className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block font-sans">
                 Output
               </span>
 
               {/* Specific rendering for diff checker */}
               {activeTab === 'text-diff-checker' ? (
-                <div className="mt-3 bg-white p-3 border border-slate-200 rounded-xl max-h-[300px] overflow-y-auto text-xs font-mono leading-relaxed">
+                <div className="mt-3 bg-white/90 dark:bg-slate-950/70 p-3.5 border border-slate-200 dark:border-slate-700 rounded-2xl max-h-[300px] overflow-y-auto text-xs font-mono leading-relaxed">
                   {diffResult.map((d, i) => (
                     <span
                       key={i}
                       className={
                         d.type === 'add'
-                          ? 'bg-emerald-100 text-emerald-800 font-bold px-0.5'
+                          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold px-1 py-0.5 rounded'
                           : d.type === 'remove'
-                          ? 'bg-red-100 text-red-800 line-through px-0.5'
+                          ? 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 line-through px-1 py-0.5 rounded'
                           : ''
                       }
                     >
@@ -702,7 +654,7 @@ Text: "${inputText}"`;
                 </div>
               ) : activeTab === 'markdown-editor' || activeTab === 'markdown-to-html' ? (
                 <div
-                  className="mt-3 bg-white p-4 border border-slate-200 rounded-xl prose prose-sm max-h-[300px] overflow-y-auto"
+                  className="mt-3 bg-white/90 dark:bg-slate-950/70 p-4 border border-slate-200 dark:border-slate-700 rounded-2xl prose prose-sm max-h-[300px] overflow-y-auto dark:prose-invert"
                   dangerouslySetInnerHTML={{ __html: outputText }}
                 />
               ) : (
@@ -711,20 +663,20 @@ Text: "${inputText}"`;
                   readOnly
                   rows={8}
                   value={outputText}
-                  className="tv-textarea mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
+                  className="w-full mt-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-950/60 p-3.5 font-mono text-xs text-slate-900 dark:text-slate-100 cursor-default focus:outline-none"
                 />
               )}
             </div>
 
-            <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800/80 pt-4">
               {!['regex-generator', 'random-text-generator', 'lorem-ipsum-generator'].includes(activeTab) && (
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                  className="py-2 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5 text-slate-500" />
-                  Download
+                  Download .txt
                 </button>
               )}
               <CopyBtn value={outputText} />

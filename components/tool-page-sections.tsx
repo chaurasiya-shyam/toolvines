@@ -66,15 +66,21 @@ export function ToolHeroSection({
   const catKey = getCategoryTokenKey(tool.categoryId);
 
   return (
-    <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
+    <section className="relative mt-4 overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 sm:p-6 shadow-md">
+      {/* Full Surface Ambient Gradient Fill */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
+
+      {/* Top-Right Soft Radial Ambient Light Spotlight */}
+      <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
+
       {/* Category Accent Top Stripe */}
       <div
-        className="h-[3px] w-full -mt-4 sm:-mt-5 mb-4 shrink-0"
+        className="relative z-10 h-[3px] w-full -mt-5 sm:-mt-6 mb-4 shrink-0 rounded-t-3xl"
         style={{ background: `var(--cat-${catKey})` }}
       />
 
       {/* Breadcrumb navigation */}
-      <div className="mb-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium" role="presentation">
+      <div className="relative z-10 mb-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium" role="presentation">
         <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
           Home
         </Link>
@@ -87,7 +93,7 @@ export function ToolHeroSection({
         <span className="text-slate-900 dark:text-slate-200 font-bold">{displayTitle}</span>
       </div>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
         <div className="flex-1 min-w-[280px]">
           <div className="flex flex-wrap items-center gap-3 mb-2">
             <ToolRatingStars
@@ -157,15 +163,16 @@ export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
   if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">FAQ</h2>
-      <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
+      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
+      <div className="relative z-10 mt-4 divide-y divide-slate-200/80 dark:divide-slate-800/80">
         {faqs.map((faq) => (
           <details key={faq.question} className="group py-4">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400">
+            <summary className="cursor-pointer list-none text-sm font-bold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400 transition-colors">
               {faq.question}
             </summary>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{faq.answer}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400 font-medium">{faq.answer}</p>
           </details>
         ))}
       </div>
@@ -175,25 +182,27 @@ export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
 
 export function ToolIntroductionSection({ introduction }: { introduction: string }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Overview</h2>
-      <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base whitespace-pre-line font-medium">{introduction}</p>
+    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
+      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Overview</h2>
+      <p className="relative z-10 mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base whitespace-pre-line font-medium">{introduction}</p>
     </section>
   );
 }
 
 export function ToolFeaturesSection({ features }: { features: string[] }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Key Features & Capabilities</h2>
-      <ul className="mt-4 space-y-4">
+    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
+      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Key Features &amp; Capabilities</h2>
+      <ul className="relative z-10 mt-4 space-y-4">
         {features.map((feature, index) => {
           const parts = feature.split('**');
           return (
-            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400 sm:text-base">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+            <li key={index} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 sm:text-base font-medium">
+              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400 shadow-xs" />
               <span>
-                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900 dark:text-white">{part}</strong> : part))}
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-extrabold text-slate-900 dark:text-white">{part}</strong> : part))}
               </span>
             </li>
           );
@@ -205,16 +214,17 @@ export function ToolFeaturesSection({ features }: { features: string[] }) {
 
 export function ToolUseCasesSection({ useCases }: { useCases: string[] }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Common Use Cases</h2>
-      <ul className="mt-4 space-y-4">
+    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-cyan-500/10 via-emerald-500/10 to-indigo-500/10 blur-2xl" />
+      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Common Use Cases</h2>
+      <ul className="relative z-10 mt-4 space-y-4">
         {useCases.map((useCase, index) => {
           const parts = useCase.split('**');
           return (
-            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400 sm:text-base">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
+            <li key={index} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 sm:text-base font-medium">
+              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400 shadow-xs" />
               <span>
-                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900 dark:text-white">{part}</strong> : part))}
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-extrabold text-slate-900 dark:text-white">{part}</strong> : part))}
               </span>
             </li>
           );
@@ -230,8 +240,9 @@ export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; h
   }
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">How To Use {toolName}</h2>
+    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-amber-500/10 via-indigo-500/10 to-purple-500/10 blur-2xl" />
+      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">How To Use {toolName}</h2>
       <ol className="mt-4 space-y-3">
         {howToSteps.map((step, index) => (
           <li key={`${step.name}-${index}`} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">

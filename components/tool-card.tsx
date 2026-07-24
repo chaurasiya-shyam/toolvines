@@ -193,18 +193,28 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
   const primaryTag = ['ai', 'popular', 'new', 'pro', 'beta'].find(t => tags?.includes(t as ToolTag)) as ToolTag | undefined;
 
   const cardClassName = [
-    'group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border bg-card p-4',
+    'group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border p-4',
+    'backdrop-blur-md bg-white/80 dark:bg-slate-900/70',
     'transition-all duration-300 ease-out min-h-[152px]',
     featured
-      ? 'border-indigo-200/80 dark:border-indigo-900/50 shadow-[0_4px_20px_-10px_rgba(79,70,229,0.25)]'
-      : 'border-slate-200/80 dark:border-slate-800 shadow-xs',
+      ? 'border-indigo-300/90 dark:border-indigo-800/60 shadow-[0_8px_25px_-8px_rgba(99,102,241,0.25)]'
+      : 'border-slate-200/90 dark:border-slate-800/80 shadow-xs hover:shadow-md',
     available
-      ? `cursor-pointer hover:shadow-lg ${config.glowClass}`
+      ? `cursor-pointer ${config.glowClass}`
       : 'cursor-not-allowed opacity-75',
   ].join(' ');
 
   const content = (
     <article className={cardClassName} aria-label={`${name} — ${category} tool`}>
+      {/* Full-Card Area Vibrant Ambient Gradient Glow Surface */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/12 via-purple-500/8 to-cyan-500/12 dark:from-indigo-500/22 dark:via-purple-500/16 dark:to-cyan-500/22 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      
+      {/* Top-Right Glowing Radial Ambient Light Spotlight */}
+      <div className="pointer-events-none absolute -right-10 -top-10 h-38 w-38 rounded-full bg-gradient-to-br from-indigo-500/25 via-purple-500/25 to-cyan-400/25 blur-2xl transition-all duration-500 group-hover:scale-135 group-hover:opacity-100 opacity-50" />
+
+      {/* Top Sweeping Animated Gradient Line on Hover */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-cyan-400 to-violet-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
       {/* Top row: Unique ToolIcon + Badges & Arrow */}
       <div>
         <div className="flex items-start justify-between gap-3 mb-3">
@@ -253,19 +263,19 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
         </div>
       </div>
 
-      {/* Footer row: Category tag + 100% Local tag */}
-      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/60 shrink-0">
+      {/* Footer row: Category tag + 🔒 Local + ⚡ Free badges */}
+      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/60 shrink-0 select-none">
         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide inline-flex items-center gap-1.5 truncate ${config.badge}`}>
           <span className={`text-[8px] leading-none ${config.dotColor}`}>●</span>
           {category}
         </span>
 
-        <div className="flex items-center gap-1">
-          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold tracking-wide text-slate-600 dark:text-slate-400">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/50 px-2 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">
             🔒 Local
           </span>
-          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[10px] font-bold tracking-wide text-emerald-700 dark:text-emerald-400">
-            ✓ Free
+          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">
+            ⚡ Free
           </span>
         </div>
       </div>

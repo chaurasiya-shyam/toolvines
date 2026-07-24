@@ -8,7 +8,7 @@ import { getLocalCurrencySymbol } from '@/lib/currency-detection';
 import { callOpenAi } from '@/lib/ai-service';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Download } from 'lucide-react';
 
 type EcommerceCreatorTab =
   | 'amazon-fee-calculator' | 'flipkart-fee-calculator' | 'shopify-profit-calculator' | 'product-margin-calculator'
@@ -72,25 +72,37 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
 
     const getLocalStaticFallback = () => {
       if (activeTab === 'youtube-tag-generator') {
+        const clean = nicheTopic.trim() || 'tech';
         return [
-          `${nicheTopic} tutorial`,
-          `${nicheTopic} review`,
-          `best ${nicheTopic}`,
-          `${nicheTopic} tips`,
-          `${nicheTopic} 2026`,
-          `how to start ${nicheTopic}`,
-          `${nicheTopic} tutorial for beginners`,
-          `why ${nicheTopic} matters`,
+          `${clean}`,
+          `${clean} 2026`,
+          `${clean} tutorial`,
+          `${clean} review`,
+          `best ${clean}`,
+          `${clean} tips and tricks`,
+          `how to start ${clean}`,
+          `${clean} for beginners`,
+          `${clean} guide`,
+          `${clean} step by step`,
+          `${clean} secrets`,
+          `viral ${clean}`,
+          `${clean} comparison`,
+          `${clean} setup`,
+          `${clean} masterclass`,
         ].join(', ');
       } else if (activeTab === 'youtube-title-generator') {
+        const clean = nicheTopic.trim() || 'Coding';
+        const capitalized = clean.charAt(0).toUpperCase() + clean.slice(1);
         return [
-          `1. Mastering ${nicheTopic}: The Ultimate 2026 Beginner's Guide`,
-          `2. 10 Epic ${nicheTopic} Tips You Need to Know in 2026`,
-          `3. How to Master ${nicheTopic} in Under 10 Minutes!`,
-          `4. I Tried the Best ${nicheTopic.toUpperCase()}... Here's What Happened!`,
+          `🔥 Ultimate Guide: Mastering ${capitalized} in 2026 (Step-by-Step)`,
+          `💡 10 Secrets About ${capitalized} Nobody Tells You!`,
+          `⚡ How to Learn ${capitalized} in 10 Minutes a Day`,
+          `😱 I Tried ${capitalized} for 30 Days... (Shocking Results!)`,
+          `🎯 Best ${capitalized} Strategy for Beginners`,
+          `🚀 Stop Doing ${capitalized} Wrong! (Do This Instead)`,
         ].join('\n');
       } else {
-        const clean = nicheTopic.replace(/\s+/g, '').toLowerCase();
+        const clean = nicheTopic.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'creator';
         return [
           `#${clean}`,
           `#${clean}tips`,
@@ -98,6 +110,10 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           `#${clean}lifestyle`,
           `#${clean}community`,
           `#viral${clean}`,
+          `#${clean}tok`,
+          `#${clean}2026`,
+          `#${clean}hacks`,
+          `#${clean}guide`,
           `#explorepage`,
           `#trending`,
         ].join(' ');
@@ -330,26 +346,33 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
         // Eng Rate = (Likes + Comments + Shares) / Followers * 100
         const totalEng = likesCount + commentsCount + sharesCount;
         const rate = followersCount > 0 ? (totalEng / followersCount) * 100 : 0;
+        // Estimated Sponsor Earnings per Post = Followers * (Rate / 100) * $0.15 + (Followers / 1000) * $10
+        const estPostEarnings = Math.round((followersCount * (rate / 100) * 0.15) + ((followersCount / 1000) * 8));
+        const estMonthlySponsorships = Math.round(estPostEarnings * 4);
         return {
           totalEngagementsPerPost: totalEng,
           calculatedEngagementRatePct: parseFloat(rate.toFixed(2)),
-          audienceHealthRating: rate > 5 ? 'Excellent' : rate > 2 ? 'Healthy' : 'Needs Work',
+          audienceHealthRating: rate > 5 ? '🔥 Viral (Top 5%)' : rate > 2.5 ? '✨ High Engagement' : rate > 1.2 ? '👍 Average' : '⚠️ Needs Growth',
+          estEarningsPerSponsoredPost: estPostEarnings,
+          estMonthlySponsorRevenue: estMonthlySponsorships,
         };
       }
       case 'hashtag-generator': {
-        const clean = nicheTopic.replace(/\s+/g, '').toLowerCase();
-        const generated = [
-          `#${clean}`,
-          `#${clean}tips`,
-          `#${clean}trends`,
-          `#${clean}lifestyle`,
-          `#${clean}community`,
-          `#viral${clean}`,
-        ];
+        const clean = nicheTopic.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'creator';
+        const viralTags = [`#${clean}`, `#${clean}tok`, `#${clean}viral`, `#viral${clean}`, `#${clean}2026`, `#trending${clean}`];
+        const nicheTags = [`#${clean}tips`, `#${clean}hacks`, `#${clean}guide`, `#${clean}tutorial`, `#${clean}secrets`, `#learn${clean}`];
+        const communityTags = [`#${clean}community`, `#${clean}creator`, `#${clean}life`, `#${clean}squad`, `#${clean}family`, `#${clean}daily`];
+        const lowCompTags = [`#micro${clean}`, `#${clean}enthusiast`, `#best${clean}tips`, `#${clean}inspiration`, `#${clean}101`];
+
+        const allCombined = [...viralTags, ...nicheTags, ...communityTags, ...lowCompTags];
         return {
-          generatedHashtagsList: generated.join(' '),
-          tagCount: generated.length,
-          recommendedPlatform: 'Instagram / TikTok / YouTube Shorts',
+          viralTagsList: viralTags.join(' '),
+          nicheTagsList: nicheTags.join(' '),
+          communityTagsList: communityTags.join(' '),
+          lowCompetitionList: lowCompTags.join(' '),
+          generatedHashtagsList: allCombined.join(' '),
+          tagCount: allCombined.length,
+          recommendedPlatforms: 'Instagram Reels · TikTok · Shorts · Pinterest',
         };
       }
       case 'thumbnail-aspect-ratio-calculator': {
@@ -606,7 +629,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className={`space-y-5 rounded-2xl border border-slate-200 bg-white p-5 ${['instagram-engagement-calculator', 'tiktok-engagement-calculator', 'hashtag-generator'].includes(activeTab) ? 'lg:col-span-5' : 'lg:col-span-6'}`}>
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
             Calculator Inputs
           </h3>
@@ -1237,49 +1260,307 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
         </div>
 
         {/* Right Output Panel */}
-        <div className="lg:col-span-6 space-y-6">
+        <div className={`space-y-6 ${['instagram-engagement-calculator', 'tiktok-engagement-calculator', 'hashtag-generator'].includes(activeTab) ? 'lg:col-span-7' : 'lg:col-span-6'}`}>
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between">
             <div>
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
                 Calculation Output
               </span>
 
-              <div className="mt-4 space-y-3 font-sans text-xs">
-                {Object.entries(results).map(([key, val]) => (
-                  <div key={key} className="flex justify-between border-b border-indigo-100/50 pb-2">
-                    <span className="text-slate-500 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
-                    <span className="font-bold text-slate-800">
-                      {typeof val === 'number'
-                        ? key.toLowerCase().includes('pct') || key.toLowerCase().includes('ratio') || key.toLowerCase().includes('count')
-                          ? `${val.toLocaleString()}%`
-                          : key.toLowerCase().includes('qty') || key.toLowerCase().includes('units') || key.toLowerCase().includes('lbs') || key.toLowerCase().includes('pixels') || key.toLowerCase().includes('months')
-                            ? val.toLocaleString()
-                            : `${currencySymbol}${val.toLocaleString()}`
-                        : String(val)}
-                    </span>
+              {/* Colorful Visual Analytics for Engagement Estimators */}
+              {['instagram-engagement-calculator', 'tiktok-engagement-calculator'].includes(activeTab) && (
+                <div className="mt-5 space-y-4">
+                  {/* Primary Highlight Metric Card */}
+                  <div className="rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-4 text-white shadow-md flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] uppercase font-bold text-white/80 tracking-wider">Engagement Rate</span>
+                      <div className="text-3xl font-black">{results.calculatedEngagementRatePct}%</div>
+                      <span className="text-[11px] text-white/90 font-semibold">{results.audienceHealthRating}</span>
+                    </div>
+                    <div className="text-right bg-white/10 backdrop-blur-md px-3 py-2 rounded-lg border border-white/20">
+                      <span className="text-[9px] text-white/70 uppercase font-bold block">Est. Sponsor Post</span>
+                      <span className="text-lg font-black text-amber-300">{currencySymbol}{results.estEarningsPerSponsoredPost?.toLocaleString()}</span>
+                    </div>
                   </div>
-                ))}
-              </div>
+
+                  {/* Visual Bar Chart Breakdown */}
+                  <div className="rounded-xl border border-indigo-100 bg-white p-4 space-y-3 shadow-2xs">
+                    <span className="text-[11px] font-bold text-slate-700 block uppercase tracking-wider">Engagement Breakdown per Post</span>
+                    <div className="space-y-2">
+                      <div>
+                        <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                          <span>Likes ({likesCount.toLocaleString()})</span>
+                          <span>{((likesCount / (likesCount + commentsCount + sharesCount || 1)) * 100).toFixed(1)}%</span>
+                        </div>
+                        <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full transition-all duration-500"
+                            style={{ width: `${(likesCount / (likesCount + commentsCount + sharesCount || 1)) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                          <span>Comments ({commentsCount.toLocaleString()})</span>
+                          <span>{((commentsCount / (likesCount + commentsCount + sharesCount || 1)) * 100).toFixed(1)}%</span>
+                        </div>
+                        <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-full transition-all duration-500"
+                            style={{ width: `${(commentsCount / (likesCount + commentsCount + sharesCount || 1)) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                          <span>Shares & Saves ({sharesCount.toLocaleString()})</span>
+                          <span>{((sharesCount / (likesCount + commentsCount + sharesCount || 1)) * 100).toFixed(1)}%</span>
+                        </div>
+                        <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500"
+                            style={{ width: `${(sharesCount / (likesCount + commentsCount + sharesCount || 1)) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Monthly Projected Revenue Card */}
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 flex items-center justify-between text-emerald-900">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-8 w-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">
+                        💰
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Est. Monthly Sponsor Revenue</span>
+                        <span className="text-xs text-emerald-600">Based on 4 sponsored posts/mo</span>
+                      </div>
+                    </div>
+                    <span className="text-lg font-black text-emerald-700">{currencySymbol}{results.estMonthlySponsorRevenue?.toLocaleString()}</span>
+                  </div>
+                </div>
+              )}
+
+              {!['youtube-tag-generator', 'youtube-title-generator', 'hashtag-generator'].includes(activeTab) && (
+                <div className="mt-4 space-y-3 font-sans text-xs">
+                  {Object.entries(results).map(([key, val]) => (
+                    <div key={key} className="flex justify-between border-b border-indigo-100/50 pb-2">
+                      <span className="text-slate-500 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
+                      <span className="font-bold text-slate-800">
+                        {typeof val === 'number'
+                          ? key.toLowerCase().includes('pct') || key.toLowerCase().includes('ratio') || key.toLowerCase().includes('count')
+                            ? `${val.toLocaleString()}%`
+                            : key.toLowerCase().includes('qty') || key.toLowerCase().includes('units') || key.toLowerCase().includes('lbs') || key.toLowerCase().includes('pixels') || key.toLowerCase().includes('months')
+                              ? val.toLocaleString()
+                              : `${currencySymbol}${val.toLocaleString()}`
+                          : String(val)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* YouTube Thumbnail Preview */}
+              {/* Colorful Visual Analytics for YouTube Tag Generator */}
+              {activeTab === 'youtube-tag-generator' && results.suggestedTags && (
+                <div className="mt-5 space-y-4">
+                  <div className="rounded-xl border border-indigo-100 bg-white p-4 space-y-3 shadow-2xs">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">🏷️ Optimized YouTube Tags</span>
+                        <span className="text-[9px] font-mono font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">
+                          {results.totalSuggestedTagsCount} Tags · Rank: {results.seoOptimizationRank}
+                        </span>
+                      </div>
+                      <CopyBtn value={results.suggestedTags} />
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {String(results.suggestedTags).split(',').map((tag: string, i: number) => (
+                        <span key={i} className="px-2.5 py-1 bg-indigo-50/80 text-indigo-800 font-mono text-[11px] font-bold rounded-lg border border-indigo-100 flex items-center gap-1">
+                          <span className="text-indigo-400">#</span>{tag.trim()}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Colorful Visual Analytics for YouTube Title Generator */}
+              {activeTab === 'youtube-title-generator' && (
+                <div className="mt-5 space-y-3">
+                  <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest block">📝 Generated High-CTR YouTube Titles</span>
+                  
+                  {results.seoOptimalTitle && (
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 flex items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="text-[9px] font-bold text-indigo-600 uppercase tracking-wider block">🎯 SEO Optimal Title</span>
+                        <span className="font-bold text-slate-800">{results.seoOptimalTitle}</span>
+                      </div>
+                      <CopyBtn value={results.seoOptimalTitle} />
+                    </div>
+                  )}
+
+                  {results.option1Clickbait && (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 flex items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="text-[9px] font-bold text-rose-600 uppercase tracking-wider block">🔥 High Clickbait Format</span>
+                        <span className="font-bold text-slate-800">{results.option1Clickbait}</span>
+                      </div>
+                      <CopyBtn value={results.option1Clickbait} />
+                    </div>
+                  )}
+
+                  {results.option2Listicle && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 flex items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="text-[9px] font-bold text-amber-700 uppercase tracking-wider block">📊 Listicle Format</span>
+                        <span className="font-bold text-slate-800">{results.option2Listicle}</span>
+                      </div>
+                      <CopyBtn value={results.option2Listicle} />
+                    </div>
+                  )}
+
+                  {results.option3HowTo && (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 flex items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="text-[9px] font-bold text-emerald-700 uppercase tracking-wider block">💡 How-To Format</span>
+                        <span className="font-bold text-slate-800">{results.option3HowTo}</span>
+                      </div>
+                      <CopyBtn value={results.option3HowTo} />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* YouTube Thumbnail Preview Card & Direct Download Bar */}
             {activeTab === 'youtube-thumbnail-downloader' && results.videoId && (
-              <div className="mt-4 border border-indigo-100 rounded-xl overflow-hidden shadow-xs bg-white p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={results.highResolutionUrl}
-                  alt="YouTube Thumbnail Preview"
-                  className="w-full aspect-video object-cover rounded-lg"
-                  onError={(e) => {
-                    // Fallback to standard resolution if highres fails
-                    (e.target as HTMLImageElement).src = results.standardResolutionUrl;
-                  }}
-                />
+              <div className="mt-5 space-y-3 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">YouTube Thumbnail Preview</span>
+                  <span className="text-[9px] font-mono font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-100">1280 × 720 HD</span>
+                </div>
+                
+                <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-950 group">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={results.highResolutionUrl}
+                    alt="YouTube Thumbnail Preview"
+                    className="w-full aspect-video object-cover transition-transform duration-300 group-hover:scale-105"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = results.standardResolutionUrl;
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span className="bg-white/95 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-800 shadow-md">Full HD MaxRes</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <a
+                    href={results.highResolutionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={`yt-thumbnail-${results.videoId}-maxres.jpg`}
+                    className="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition text-center shadow-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Download MaxRes (1080p)
+                  </a>
+                  <a
+                    href={results.standardResolutionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={`yt-thumbnail-${results.videoId}-hq.jpg`}
+                    className="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition text-center flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Download HighRes (720p)
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {/* Rich Categorized Output & Interactive Chat Refinement Window */}
+            {activeTab === 'hashtag-generator' && (
+              <div className="mt-5 space-y-4">
+                {/* Categorized Hashtag Pills */}
+                <div className="rounded-xl border border-indigo-100 bg-white p-4 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">🔥 Trending & High Reach</span>
+                    <CopyBtn value={results.viralTagsList || ''} />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(results.viralTagsList || '').split(' ').map((tag: string, i: number) => (
+                      <span key={i} className="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-mono text-[11px] font-bold rounded-lg border border-indigo-100/80">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-pink-100 bg-white p-4 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black text-pink-600 uppercase tracking-widest">🎯 Niche & Keyword Focused</span>
+                    <CopyBtn value={results.nicheTagsList || ''} />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(results.nicheTagsList || '').split(' ').map((tag: string, i: number) => (
+                      <span key={i} className="px-2.5 py-1 bg-pink-50 text-pink-700 font-mono text-[11px] font-bold rounded-lg border border-pink-100/80">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-emerald-100 bg-white p-4 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">🌱 Low Competition & Community</span>
+                    <CopyBtn value={`${results.communityTagsList} ${results.lowCompetitionList}`} />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {`${results.communityTagsList} ${results.lowCompetitionList}`.split(' ').map((tag: string, i: number) => (
+                      <span key={i} className="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-mono text-[11px] font-bold rounded-lg border border-emerald-100/80">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Interactive Refinement Chat Drawer */}
+                <div className="rounded-xl border border-slate-200 bg-slate-900 text-white p-4 space-y-3 shadow-md">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-cyan-400" /> AI Refinement Chat Window
+                    </span>
+                    <span className="text-[9px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded font-mono">Live Prompting</span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={nicheTopic}
+                      onChange={(e) => setNicheTopic(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') generateAiContent(); }}
+                      placeholder="e.g. Minimalist Home Decor for Small Apartments..."
+                      className="flex-1 bg-slate-950 border border-slate-800 text-xs text-white rounded-lg px-3 py-2 focus:outline-cyan-500 focus:border-cyan-500 font-sans"
+                    />
+                    <button
+                      type="button"
+                      disabled={isGenerating || !nicheTopic.trim()}
+                      onClick={generateAiContent}
+                      className="px-3.5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-600 hover:to-indigo-700 text-white rounded-lg text-xs font-bold transition shadow-xs disabled:opacity-40 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    >
+                      {isGenerating ? 'Refining...' : 'Refine Hashtags'}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
             {/* AI Enhancement Section */}
-            {['youtube-tag-generator', 'youtube-title-generator', 'hashtag-generator'].includes(activeTab) && (
+            {['youtube-tag-generator', 'youtube-title-generator'].includes(activeTab) && (
               <div className="mt-6 border-t border-indigo-100/50 pt-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider flex items-center gap-1">

@@ -338,12 +338,12 @@ export function HomepageSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-2xl mx-auto z-40">
       
-      {/* Search Input Box */}
+      {/* Glassmorphic Search Input Box */}
       <div 
-        className={`relative flex items-center rounded-2xl border bg-white dark:bg-slate-900 transition-all duration-300 shadow-sm ${
+        className={`relative flex items-center rounded-2xl border backdrop-blur-xl bg-white/85 dark:bg-slate-900/80 transition-all duration-300 shadow-md ${
           isOpen 
-            ? 'border-indigo-500 ring-4 ring-indigo-100 dark:ring-indigo-950/50 shadow-md scale-[1.01]' 
-            : 'border-slate-200 hover:border-slate-300'
+            ? 'border-indigo-500 ring-4 ring-indigo-500/20 shadow-lg shadow-indigo-500/15 scale-[1.01]' 
+            : 'border-slate-200/90 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-700/60 hover:shadow-indigo-500/10'
         }`}
       >
         <Search className={`absolute left-4.5 h-5.5 w-5.5 transition-colors ${isOpen ? 'text-indigo-650 dark:text-indigo-400' : 'text-slate-400'}`} />

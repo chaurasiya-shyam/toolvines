@@ -12,6 +12,15 @@ import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 
+const CATEGORY_GLASS_MAP: Record<string, string> = {
+  'pdf-tools': 'tv-glass-pill tv-glass-pill-pdf',
+  'image-tools': 'tv-glass-pill tv-glass-pill-image',
+  'ai-tools': 'tv-glass-pill tv-glass-pill-ai',
+  calculators: 'tv-glass-pill tv-glass-pill-calc',
+  'developer-tools': 'tv-glass-pill tv-glass-pill-dev',
+  'document-tools': 'tv-glass-pill tv-glass-pill-doc',
+};
+
 // Simple Levenshtein distance for fuzzy matching
 function getEditDistance(a: string, b: string): number {
   if (a.length === 0) return b.length;
@@ -272,50 +281,64 @@ export function ToolsPageClient() {
   return (
     <main className="min-h-screen py-10 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-9 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">All Tools Directory</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400 sm:text-base font-medium">
-            Explore ToolVines tools across PDF, image, document, AI, calculators, developer tools, and utilities.
-          </p>
+        <div className="relative overflow-hidden mb-9 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md sm:p-8">
+          {/* Full Surface Ambient Gradient Fill */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
+          
+          {/* Top-Right Soft Radial Ambient Light Spotlight */}
+          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
 
-          <div className="relative mt-6 max-w-xl">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search tools by name, keyword, or category..."
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              className="tv-input h-12 bg-slate-50 dark:bg-slate-800/80 dark:text-white dark:border-slate-700 pl-12 focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+          <div className="relative z-10">
+            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">All Tools Directory</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base font-medium">
+              Explore ToolVines tools across PDF, image, document, AI, calculators, developer tools, and utilities.
+            </p>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveCategory('all')}
-              className={`min-h-10 rounded-full border px-4 py-1.5 text-xs font-bold transition-all flex items-center gap-2 ${
-                activeCategory === 'all'
-                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-700'
-              }`}
-            >
-              🚀 All Categories
-            </button>
-            {categories.map((category) => (
+            <div className="relative mt-6 max-w-xl">
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-500 z-10" />
+              <input
+                type="text"
+                placeholder="Search tools by name, keyword, or category..."
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="tv-input h-12 backdrop-blur-md bg-white/90 dark:bg-slate-950/80 dark:text-white border-slate-200 dark:border-slate-800 pl-12 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-sm"
+              />
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="mt-6 flex flex-wrap gap-2.5 select-none">
               <button
-                key={category.id}
                 type="button"
-                onClick={() => setActiveCategory(category.id)}
-                className={`min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all flex items-center gap-2 ${
-                  activeCategory === category.id
-                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-700'
+                onClick={() => setActiveCategory('all')}
+                className={`min-h-10 rounded-xl px-4 py-2 text-xs font-black transition-all flex items-center gap-2 ${
+                  activeCategory === 'all'
+                    ? 'bg-gradient-to-r from-indigo-600 via-indigo-650 to-violet-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
+                    : 'tv-glass-pill bg-white/70 dark:bg-slate-800/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:scale-105'
                 }`}
               >
-                <CategoryIcon categoryId={category.id} size="sm" />
-                {category.name}
+                🚀 All Categories
               </button>
-            ))}
+              {categories.map((category) => {
+                const catGlass = CATEGORY_GLASS_MAP[category.id] ?? 'tv-glass-pill tv-glass-pill-dev';
+                const isActive = activeCategory === category.id;
+
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => setActiveCategory(category.id)}
+                    className={`min-h-10 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all flex items-center gap-2 ${
+                      isActive
+                        ? 'bg-gradient-to-r from-indigo-600 via-indigo-650 to-violet-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
+                        : `${catGlass} hover:scale-105 hover:-translate-y-0.5`
+                    }`}
+                  >
+                    <CategoryIcon categoryId={category.id} size="xs" />
+                    {category.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

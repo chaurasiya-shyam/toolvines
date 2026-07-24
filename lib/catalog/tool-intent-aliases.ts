@@ -302,6 +302,42 @@ const staticAliases: ToolIntentAlias[] = [
     description: 'Crop and resize photos to the perfect Instagram Story dimensions (1080x1920 pixels). Fast, browser-based, and zero watermark.',
   },
   {
+    slug: 'youtube-banner-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'YouTube Banner Resizer - Resize Channel Art 2560x1440 Online',
+    description: 'Resize and crop channel banners to YouTube exact specifications (2560x1440 px TV / 1235x338 px Mobile safe zone). 100% free and client-side.',
+  },
+  {
+    slug: 'youtube-thumbnail-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'YouTube Thumbnail Resizer - Resize Photo to 1280x720 HD',
+    description: 'Resize and fit images to YouTube video thumbnail size (1280x720 pixels, 16:9 aspect ratio) with zero distortion or quality loss.',
+  },
+  {
+    slug: 'facebook-cover-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'Facebook Cover & Post Resizer - Crop Photo for FB Online',
+    description: 'Resize photos for Facebook cover photos, group banners, and shared posts (1200x630 & 820x312 pixels) instantly.',
+  },
+  {
+    slug: 'tiktok-video-cover-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'TikTok Video Cover & Photo Resizer - 9:16 Vertical Crop',
+    description: 'Resize and crop images for TikTok profile pictures, video covers, and vertical 9:16 posts with zero server upload.',
+  },
+  {
+    slug: 'linkedin-banner-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'LinkedIn Banner & Header Resizer - 1584x396 Cover Photo',
+    description: 'Crop and resize professional banner images for LinkedIn profiles and company pages (1584x396 & 1200x627 pixels).',
+  },
+  {
+    slug: 'twitter-header-resizer',
+    canonicalToolId: 'social-media-resizer',
+    title: 'X / Twitter Banner Resizer - 1500x500 Header Photo Online',
+    description: 'Resize images to fit X (Twitter) profile headers and post cards (1500x500 & 1600x900 pixels) perfectly.',
+  },
+  {
     slug: 'whatsapp-image-resizer',
     canonicalToolId: 'social-media-resizer',
     title: 'WhatsApp Image Resizer - Resize Photo for WhatsApp DP & Wallpaper',

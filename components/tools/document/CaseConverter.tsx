@@ -229,115 +229,123 @@ Text: "${inputText}"`;
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Input panel */}
-      <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-            Source Text Input
-          </h3>
-          <span className="text-xs font-semibold text-slate-400">
-            {stats.words} words · {stats.chars} chars
-          </span>
-        </div>
+      <div className="relative overflow-hidden lg:col-span-6 space-y-5 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md">
+        {/* Top-Right Soft Radial Ambient Light Spotlight */}
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
 
-        <div className="space-y-4">
-          <div>
-            <label className="tv-label" htmlFor="case-input-text">Enter your text</label>
-            <textarea
-              id="case-input-text"
-              rows={8}
-              value={inputText}
-              onChange={(e) => setInputText(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
-              maxLength={TEXT_LIMITS.maxInputChars}
-              className="tv-textarea font-mono text-xs"
-              placeholder="Type or paste text here..."
-            />
-            {/* Styling Toolbar */}
-            <div className="mt-3 flex gap-2 items-center">
-              <span className="text-xs font-semibold text-slate-500 mr-1.5">Style Text:</span>
-              <button
-                type="button"
-                onClick={() => setIsBold(!isBold)}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-all outline-none flex items-center gap-1
-                  ${isBold
-                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-xs'
-                    : 'border-slate-200 bg-white text-slate-650 hover:bg-slate-50'
-                  }`}
-              >
-                <span className="font-extrabold">B</span> Bold
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsItalic(!isItalic)}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-all outline-none flex items-center gap-1
-                  ${isItalic
-                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-xs'
-                    : 'border-slate-200 bg-white text-slate-650 hover:bg-slate-50'
-                  }`}
-              >
-                <span className="italic font-serif">I</span> Italic
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsUnderline(!isUnderline)}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-all outline-none flex items-center gap-1
-                  ${isUnderline
-                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-xs'
-                    : 'border-slate-200 bg-white text-slate-650 hover:bg-slate-50'
-                  }`}
-              >
-                <span className="underline decoration-2">U</span> Underline
-              </button>
-            </div>
+        <div className="relative z-10 space-y-5">
+          <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/80 pb-3">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+              Source Text Input
+            </h3>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {stats.words} words · {stats.chars} chars
+            </span>
           </div>
 
-          <div>
-            <label className="tv-label mb-2 block text-slate-700 font-medium">Target Casing Style</label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-              {modes.map((m) => (
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="case-input-text">Enter your text</label>
+              <textarea
+                id="case-input-text"
+                rows={7}
+                value={inputText}
+                onChange={(e) => setInputText(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
+                maxLength={TEXT_LIMITS.maxInputChars}
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-3.5 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition-all"
+                placeholder="Type or paste text here..."
+              />
+              {/* Styling Toolbar */}
+              <div className="mt-3 flex gap-2 items-center flex-wrap">
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">Style Text:</span>
                 <button
-                  key={m.id}
                   type="button"
-                  onClick={() => setCaseMode(m.id)}
-                  className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all outline-none min-h-12
-                    ${caseMode === m.id
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs font-bold'
-                      : 'border-slate-200 bg-white text-slate-650 hover:bg-slate-50 hover:border-slate-300'
+                  onClick={() => setIsBold(!isBold)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1
+                    ${isBold
+                      ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
                     }`}
                 >
-                  <span className="text-xs font-bold leading-tight">{m.label}</span>
-                  <span className="text-[9px] text-slate-400 mt-0.5 line-clamp-1">{m.desc}</span>
+                  <span className="font-extrabold">B</span> Bold
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setIsItalic(!isItalic)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1
+                    ${isItalic
+                      ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                    }`}
+                >
+                  <span className="italic font-serif">I</span> Italic
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsUnderline(!isUnderline)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1
+                    ${isUnderline
+                      ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                    }`}
+                >
+                  <span className="underline decoration-2">U</span> Underline
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 block">Target Casing Style</label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                {modes.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setCaseMode(m.id)}
+                    className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition-all cursor-pointer min-h-12
+                      ${caseMode === m.id
+                        ? 'border-transparent bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md font-extrabold scale-[1.02]'
+                        : 'border-slate-200/90 dark:border-slate-800/80 bg-white/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+                      }`}
+                  >
+                    <span className="text-xs font-extrabold leading-tight">{m.label}</span>
+                    <span className={`text-[9px] mt-0.5 line-clamp-1 ${caseMode === m.id ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}`}>{m.desc}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Output Panel */}
-      <div className="lg:col-span-6">
-        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between min-h-[300px]">
+      <div className="relative overflow-hidden lg:col-span-6 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md flex flex-col justify-between">
+        {/* Top-Right Soft Radial Ambient Light Spotlight */}
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-purple-500/20 via-cyan-500/20 to-indigo-400/20 blur-3xl" />
+
+        <div className="relative z-10 flex flex-col h-full justify-between space-y-4">
           <div>
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+            <span className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block">
               Converted Output
             </span>
             <textarea
               id="case-converted-output"
               aria-label="Converted output text"
               readOnly
-              rows={9}
+              rows={11}
               value={isTranslating ? 'Translating / Converting to Hindi...' : convertedText}
-              className="tv-textarea mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default"
+              className="w-full mt-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-950/60 p-3.5 font-mono text-xs text-slate-900 dark:text-slate-100 cursor-default focus:outline-none"
             />
           </div>
 
-          <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+          <div className="flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800/80 pt-4">
             <button
               type="button"
               onClick={handleDownload}
-              className="py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+              className="py-2 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 text-slate-500" />
-              Download
+              Download .txt
             </button>
             <CopyBtn value={convertedText} />
           </div>
