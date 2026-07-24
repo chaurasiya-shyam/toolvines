@@ -3,21 +3,18 @@ import { render } from '@testing-library/react';
 import React from 'react';
 import { Footer } from './footer';
 
-describe('Footer MEDIAPRONET Badge', () => {
-  it('should render the MEDIAPRONET badge with correct href, target, rel, and img attributes', () => {
+describe('Footer Component', () => {
+  it('should render clean footer without external directory badges', () => {
     const { container } = render(<Footer />);
     
-    const badgeLink = container.querySelector<HTMLAnchorElement>(
-      'a[href="https://mediapronet.com/?utm_source=toolvines.com&utm_medium=badge"]'
+    const productHuntLink = container.querySelector<HTMLAnchorElement>(
+      'a[href*="producthunt.com"]'
     );
-    expect(badgeLink).not.toBeNull();
-    expect(badgeLink?.getAttribute('target')).toBe('_blank');
-    expect(badgeLink?.getAttribute('rel')).toBe('nofollow noopener noreferrer');
+    expect(productHuntLink).toBeNull();
 
-    const badgeImg = badgeLink?.querySelector<HTMLImageElement>('img');
-    expect(badgeImg).not.toBeNull();
-    expect(badgeImg?.getAttribute('src')).toBe('https://mediapronet.com/api/badge?style=classic');
-    expect(badgeImg?.getAttribute('alt')).toBe('Curated by MEDIAPRONET');
-    expect(badgeImg?.getAttribute('height')).toBe('54');
+    const mediaProNetLink = container.querySelector<HTMLAnchorElement>(
+      'a[href*="mediapronet.com"]'
+    );
+    expect(mediaProNetLink).toBeNull();
   });
 });
