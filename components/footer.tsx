@@ -194,7 +194,6 @@ export function Footer() {
                   src="https://mediapronet.com/api/badge?style=classic"
                   alt="Curated by MEDIAPRONET"
                   height="54"
-                  className="h-[54px] w-auto rounded-lg"
                 />
               </a>
             </div>
