@@ -19,6 +19,8 @@ import { HomepageSearch } from '@/components/HomepageSearch';
 import { SocialProofBanner } from '@/components/sections/SocialProofBanner';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { HeroStatsBar } from '@/components/sections/HeroStatsBar';
+import { WindFloatingPages } from '@/components/sections/WindFloatingPages';
 
 const featureIconMap = {
   zap: Zap,
@@ -37,6 +39,21 @@ const featureToneMap: Record<string, { border: string; iconBg: string; label: st
   smartphone: { border: 'border-l-cyan-500',    iconBg: 'bg-cyan-100 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400',           label: 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border-cyan-100 dark:border-cyan-900/40', labelText: 'Mobile' },
   sparkles:   { border: 'border-l-violet-500',  iconBg: 'bg-violet-100 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400',   label: 'bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-400 border-violet-100 dark:border-violet-900/40', labelText: 'Focused' },
   support:    { border: 'border-l-amber-500',   iconBg: 'bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400',       label: 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-400 border-amber-100 dark:border-amber-900/40', labelText: 'Improving' },
+};
+
+const CATEGORY_TOP_TOOLS: Record<string, string[]> = {
+  'pdf-tools': ['Merge PDF', 'Split PDF', 'Compress PDF'],
+  'image-tools': ['Compress', 'Resize', 'Convert'],
+  'ai-tools': ['Text Prompts', 'Generators', 'AI Studio'],
+  calculators: ['Age Calc', 'BMI Calc', 'GPA Calc'],
+  'developer-tools': ['JSON Format', 'Base64', 'JWT Decode'],
+  'document-tools': ['Word Counter', 'Case Convert', 'Text Diff'],
+  'finance-calculators': ['EMI Calc', 'SIP Calc', 'GST Calc'],
+  'design-studio': ['Biodata Maker', 'Resume Builder'],
+  'annotation-tools': ['Image Markup', 'Draw & Note'],
+  'space-astronomy-tools': ['Planet Scale', 'Orbit View'],
+  'earth-simulation-tools': ['Geo Maps', 'Earth Sim'],
+  utilities: ['Timestamp', 'World Clock', 'Timer'],
 };
 
 export default function Home() {
@@ -61,31 +78,39 @@ export default function Home() {
     .filter((tool): tool is typeof tools[number] => !!tool);
 
   return (
-    <main data-testid="main-content" className="min-h-screen">
+    <main data-testid="main-content" className="relative min-h-screen">
+      {/* Animated wind-floating document icons across the full homepage background */}
+      <WindFloatingPages />
+
       {/* ═══════════════════════════════════════════════════════
           HERO — animated gradient bg, gradient headline, trust bar
           ═══════════════════════════════════════════════════════ */}
       <section className="relative overflow-hidden px-4 pb-20 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pb-24 [background-image:radial-gradient(#e2e8f0_1px,transparent_1px)] dark:[background-image:radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] bg-slate-50/20 dark:bg-slate-950/10">
+
         {/* Animated gradient orbs */}
         <div className="pointer-events-none absolute -left-32 -top-8 h-96 w-96 rounded-full bg-indigo-500/20 blur-[80px] animate-float" />
         <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-violet-400/25 blur-[70px] animate-float" style={{ animationDelay: '1.5s' }} />
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-400/20 blur-[60px] animate-float" style={{ animationDelay: '3s' }} />
         <div className="pointer-events-none absolute right-1/4 top-1/2 h-48 w-48 rounded-full bg-pink-400/15 blur-[50px] animate-float" style={{ animationDelay: '2s' }} />
 
-        <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          {/* Left: headline + CTA */}
-          <div>
+        <div className="relative z-10 mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          {/* Left: headline + CTA with continuous swinging pendulum feel */}
+          <div className="space-y-4">
             {/* Badge row */}
             <div className="mb-6 flex flex-wrap gap-2 animate-fade-in select-none">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 px-3.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                🛡️ 100% Client-Side Privacy-First Tools
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 px-3.5 py-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 shadow-2xs hover:scale-105 transition-transform duration-300">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                100% Client-Side Privacy-First Tools
               </span>
             </div>
 
             {/* Headline with gradient text */}
             <h1 className="max-w-2xl text-3xl font-black leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
               Free Online Tools for{' '}
-              <span className="gradient-text">PDFs, Images</span>{', '}
+              <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDFs, Images</span>{', '}
               Documents &amp; More
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-400 sm:text-lg font-medium">
@@ -97,7 +122,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href={getAbsoluteUrl('/tools')}
-                className="tv-btn-primary h-12 px-7 text-sm rounded-xl shadow-lg shadow-indigo-500/30"
+                className="tv-btn-primary h-12 px-7 text-sm rounded-xl shadow-lg shadow-indigo-500/30 hover:scale-105 transition-all duration-300"
                 style={{ animation: 'tv-pulse-glow 3s ease-in-out infinite' }}
               >
                 Explore All Tools
@@ -105,48 +130,35 @@ export default function Home() {
               </Link>
               <Link
                 href={getAbsoluteUrl('/categories')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-7 h-12 text-sm font-semibold text-slate-700 dark:text-slate-350 transition-all hover:border-indigo-300 hover:text-indigo-750 hover:bg-indigo-50/50 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-7 h-12 text-sm font-semibold text-slate-700 dark:text-slate-300 transition-all hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:shadow-indigo-500/10"
               >
                 Browse Categories
               </Link>
             </div>
 
             {/* Stats counter bar */}
-            <div className="mt-7 grid max-w-sm grid-cols-3 gap-3 rounded-2xl border border-slate-200/85 dark:border-slate-800/85 bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm p-4 shadow-xs">
-              <div className="text-center">
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{roundedToolCount}+</p>
-                <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Free tools</p>
-              </div>
-              <div className="border-x border-slate-200/80 dark:border-slate-800/80 text-center">
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{coreCategories.length}</p>
-                <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Categories</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">100%</p>
-                <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Local Speed</p>
-              </div>
-            </div>
+            <HeroStatsBar toolCount={roundedToolCount} categoryCount={coreCategories.length} />
           </div>
 
           {/* Right: Search card */}
           <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-6 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] sm:p-7">
-            {/* Category quick-access pills */}
-            <div className="mb-5 flex flex-wrap gap-2 select-none">
+            {/* Category quick-access pills with translucent glassmorphism & color-matched ambient shadows */}
+            <div className="mb-5 flex flex-wrap gap-2.5 select-none">
               {[
-                { id: 'pdf-tools', label: 'PDF', color: 'hover:bg-red-50 hover:text-red-700 hover:border-red-300 dark:hover:bg-red-950/20 dark:hover:text-red-400' },
-                { id: 'image-tools', label: 'Image', color: 'hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 dark:hover:bg-emerald-950/20 dark:hover:text-emerald-400' },
-                { id: 'ai-tools', label: 'AI', color: 'hover:bg-violet-50 hover:text-violet-700 hover:border-violet-300 dark:hover:bg-violet-950/20 dark:hover:text-violet-400' },
-                { id: 'calculators', label: 'Calculators', color: 'hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 dark:hover:bg-amber-950/20 dark:hover:text-amber-400' },
-                { id: 'developer-tools', label: 'Dev', color: 'hover:bg-cyan-50 hover:text-cyan-700 hover:border-cyan-300 dark:hover:bg-cyan-950/20 dark:hover:text-cyan-400' },
-                { id: 'document-tools', label: 'Docs', color: 'hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 dark:hover:bg-blue-950/20 dark:hover:text-blue-400' },
+                { id: 'pdf-tools', label: 'PDF', glass: 'tv-glass-pill tv-glass-pill-pdf' },
+                { id: 'image-tools', label: 'Image', glass: 'tv-glass-pill tv-glass-pill-image' },
+                { id: 'ai-tools', label: 'AI', glass: 'tv-glass-pill tv-glass-pill-ai' },
+                { id: 'calculators', label: 'Calculators', glass: 'tv-glass-pill tv-glass-pill-calc' },
+                { id: 'developer-tools', label: 'Dev', glass: 'tv-glass-pill tv-glass-pill-dev' },
+                { id: 'document-tools', label: 'Docs', glass: 'tv-glass-pill tv-glass-pill-doc' },
               ].map((cat) => (
                 <Link
                   key={cat.id}
                   href={getCategoryLink(cat.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-350 transition-all ${cat.color}`}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-extrabold hover:scale-105 hover:-translate-y-0.5 ${cat.glass}`}
                 >
                   <CategoryIcon categoryId={cat.id} size="xs" />
-                  {cat.label}
+                  <span>{cat.label}</span>
                 </Link>
               ))}
             </div>
@@ -157,22 +169,24 @@ export default function Home() {
             </div>
             <HomepageSearch />
             <div className="mt-5">
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5">🔥 Trending:</p>
-              <div className="flex flex-wrap gap-1.5">
+              <p className="text-xs font-black tracking-tight text-slate-700 dark:text-slate-300 mb-2.5 flex items-center gap-1.5">
+                <span className="text-amber-500">🔥</span> Trending Tools:
+              </p>
+              <div className="flex flex-wrap gap-2 select-none">
                 {[
-                  { name: 'Age Calculator', id: 'age-calculator' },
-                  { name: 'PDF Merger', id: 'pdf-merger' },
-                  { name: 'Image Compressor', id: 'image-compressor' },
-                  { name: 'Case Converter', id: 'case-converter' },
-                  { name: 'Base64 Decoder', id: 'base64-decoder' },
-                  { name: 'JSON Formatter', id: 'json-formatter' },
-                  { name: 'Word Counter', id: 'word-counter-pro' },
-                  { name: 'QR Code Generator', id: 'qr-code-generator' },
+                  { name: 'Age Calculator', id: 'age-calculator', glass: 'tv-glass-pill tv-glass-pill-calc' },
+                  { name: 'PDF Merger', id: 'pdf-merger', glass: 'tv-glass-pill tv-glass-pill-pdf' },
+                  { name: 'Image Compressor', id: 'image-compressor', glass: 'tv-glass-pill tv-glass-pill-image' },
+                  { name: 'Case Converter', id: 'case-converter', glass: 'tv-glass-pill tv-glass-pill-doc' },
+                  { name: 'Base64 Decoder', id: 'base64-decoder', glass: 'tv-glass-pill tv-glass-pill-dev' },
+                  { name: 'JSON Formatter', id: 'json-formatter', glass: 'tv-glass-pill tv-glass-pill-dev' },
+                  { name: 'Word Counter', id: 'word-counter-pro', glass: 'tv-glass-pill tv-glass-pill-doc' },
+                  { name: 'QR Code Generator', id: 'qr-code-generator', glass: 'tv-glass-pill tv-glass-pill-ai' },
                 ].map((tag) => (
                   <Link
                     key={tag.name}
                     href={getToolLink(tag.id)}
-                    className="inline-flex items-center rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200 dark:border-slate-800 hover:border-indigo-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition"
+                    className={`inline-flex items-center rounded-xl px-2.5 py-1 text-[11px] font-extrabold hover:scale-105 hover:-translate-y-0.5 transition-all ${tag.glass}`}
                   >
                     {tag.name}
                   </Link>
@@ -209,19 +223,19 @@ export default function Home() {
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {([
-              { id: 'pdf-tools',        gradient: 'from-red-50 to-rose-100 dark:from-red-950/30 dark:to-rose-950/20',           border: 'border-red-200 dark:border-red-900/40 hover:border-red-300',         accent: 'text-red-600 dark:text-red-400',         arrowAccent: 'text-red-500 dark:text-red-400' },
-              { id: 'image-tools',      gradient: 'from-emerald-50 to-teal-100 dark:from-emerald-950/30 dark:to-teal-950/20',   border: 'border-emerald-200 dark:border-emerald-900/40 hover:border-emerald-300', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
-              { id: 'ai-tools',         gradient: 'from-violet-50 to-purple-100 dark:from-violet-950/30 dark:to-purple-950/20', border: 'border-violet-200 dark:border-violet-900/40 hover:border-violet-300',   accent: 'text-violet-600 dark:text-violet-400',   arrowAccent: 'text-violet-500 dark:text-violet-400' },
-              { id: 'calculators',      gradient: 'from-amber-50 to-yellow-100 dark:from-amber-950/30 dark:to-yellow-950/20',   border: 'border-amber-200 dark:border-amber-900/40 hover:border-amber-300',     accent: 'text-amber-600 dark:text-amber-400',     arrowAccent: 'text-amber-500 dark:text-amber-400' },
-              { id: 'developer-tools',  gradient: 'from-cyan-50 to-sky-100 dark:from-cyan-950/30 dark:to-sky-950/20',           border: 'border-cyan-200 dark:border-cyan-900/40 hover:border-cyan-300',       accent: 'text-cyan-600 dark:text-cyan-400',       arrowAccent: 'text-cyan-500 dark:text-cyan-400' },
-              { id: 'document-tools',   gradient: 'from-blue-50 to-indigo-100 dark:from-blue-950/30 dark:to-indigo-950/20',     border: 'border-blue-200 dark:border-blue-900/40 hover:border-blue-300',       accent: 'text-blue-600 dark:text-blue-400',       arrowAccent: 'text-blue-500 dark:text-blue-400' },
-              { id: 'finance-calculators', gradient: 'from-green-50 to-emerald-100 dark:from-green-950/30 dark:to-emerald-950/20', border: 'border-green-200 dark:border-green-900/40 hover:border-green-300',   accent: 'text-green-700 dark:text-green-400',     arrowAccent: 'text-green-600 dark:text-green-400' },
-              { id: 'design-studio',    gradient: 'from-pink-50 to-rose-100 dark:from-pink-950/30 dark:to-rose-950/20',         border: 'border-pink-200 dark:border-pink-900/40 hover:border-pink-300',       accent: 'text-pink-600 dark:text-pink-400',       arrowAccent: 'text-pink-500 dark:text-pink-400' },
-              { id: 'annotation-tools', gradient: 'from-purple-50 to-fuchsia-100 dark:from-purple-950/30 dark:to-fuchsia-950/20', border: 'border-purple-200 dark:border-purple-900/40 hover:border-purple-300', accent: 'text-purple-600 dark:text-purple-400', arrowAccent: 'text-purple-500 dark:text-purple-400' },
-              { id: 'space-astronomy-tools', gradient: 'from-indigo-50 to-slate-100 dark:from-indigo-950/30 dark:to-slate-950/20', border: 'border-indigo-200 dark:border-indigo-900/40 hover:border-indigo-300', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
-              { id: 'earth-simulation-tools', gradient: 'from-teal-50 to-cyan-100 dark:from-teal-950/30 dark:to-cyan-950/20', border: 'border-teal-200 dark:border-teal-900/40 hover:border-teal-300',       accent: 'text-teal-600 dark:text-teal-400',       arrowAccent: 'text-teal-500 dark:text-teal-400' },
-              { id: 'utilities',        gradient: 'from-slate-50 to-indigo-100/40 dark:from-slate-900/30 dark:to-indigo-950/10', border: 'border-slate-250 dark:border-slate-800 hover:border-indigo-400',   accent: 'text-slate-700 dark:text-slate-300',     arrowAccent: 'text-indigo-600 dark:text-indigo-400' },
-            ] as const).map(({ id, gradient, border, accent, arrowAccent }) => {
+              { id: 'pdf-tools',        bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-rose-200/90 dark:border-rose-900/50 hover:border-rose-400 hover:shadow-[0_12px_30px_-8px_rgba(244,63,94,0.3)]',         accent: 'text-rose-600 dark:text-rose-400',         arrowAccent: 'text-rose-500 dark:text-rose-400' },
+              { id: 'image-tools',      bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-cyan-200/90 dark:border-cyan-900/50 hover:border-cyan-400 hover:shadow-[0_12px_30px_-8px_rgba(6,182,212,0.3)]',             accent: 'text-cyan-600 dark:text-cyan-400',           arrowAccent: 'text-cyan-500 dark:text-cyan-400' },
+              { id: 'ai-tools',         bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-fuchsia-200/90 dark:border-fuchsia-900/50 hover:border-fuchsia-400 hover:shadow-[0_12px_30px_-8px_rgba(217,70,239,0.3)]', accent: 'text-fuchsia-600 dark:text-fuchsia-400',   arrowAccent: 'text-fuchsia-500 dark:text-fuchsia-400' },
+              { id: 'calculators',      bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.3)]', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
+              { id: 'developer-tools',  bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]',   accent: 'text-indigo-600 dark:text-indigo-400',   arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
+              { id: 'document-tools',   bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-amber-200/90 dark:border-amber-900/50 hover:border-amber-400 hover:shadow-[0_12px_30px_-8px_rgba(245,158,11,0.3)]',   accent: 'text-amber-600 dark:text-amber-400',   arrowAccent: 'text-amber-500 dark:text-amber-400' },
+              { id: 'finance-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-green-200/90 dark:border-green-900/50 hover:border-green-400 hover:shadow-[0_12px_30px_-8px_rgba(34,197,94,0.3)]',   accent: 'text-green-600 dark:text-green-400',     arrowAccent: 'text-green-500 dark:text-green-400' },
+              { id: 'design-studio',    bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-pink-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:shadow-[0_12px_30px_-8px_rgba(236,72,153,0.3)]',       accent: 'text-pink-600 dark:text-pink-400',       arrowAccent: 'text-pink-500 dark:text-pink-400' },
+              { id: 'annotation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-purple-200/90 dark:border-purple-900/50 hover:border-purple-400 hover:shadow-[0_12px_30px_-8px_rgba(168,85,247,0.3)]', accent: 'text-purple-600 dark:text-purple-400', arrowAccent: 'text-purple-500 dark:text-purple-400' },
+              { id: 'space-astronomy-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
+              { id: 'earth-simulation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-teal-200/90 dark:border-teal-900/50 hover:border-teal-400 hover:shadow-[0_12px_30px_-8px_rgba(20,184,166,0.3)]',       accent: 'text-teal-600 dark:text-teal-400',       arrowAccent: 'text-teal-500 dark:text-teal-400' },
+              { id: 'utilities',        bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-blue-200/90 dark:border-blue-900/50 hover:border-blue-400 hover:shadow-[0_12px_30px_-8px_rgba(59,130,246,0.3)]',       accent: 'text-blue-600 dark:text-blue-400',       arrowAccent: 'text-blue-500 dark:text-blue-400' },
+            ] as const).map(({ id, bg, border, accent, arrowAccent }) => {
               const category = coreCategories.find((c) => c.id === id);
               if (!category) return null;
               const toolCount = accessibleTools.filter((t) => t.categoryId === id).length;
@@ -229,22 +243,58 @@ export default function Home() {
                 <Link
                   key={id}
                   href={getCategoryLink(id)}
-                  className={`relative flex flex-col justify-between p-5 rounded-2xl border bg-gradient-to-br shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group overflow-hidden min-h-[148px] ${gradient} ${border}`}
+                  className={`relative flex flex-col justify-between p-5 rounded-2xl border shadow-xs hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden min-h-[148px] ${bg} ${border}`}
                 >
-                  <div>
-                    <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 w-fit">
-                      <CategoryIcon categoryId={id} size="lg" />
+                  {/* Full-Card Surface Gradient Fill */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  {/* Top-Right Soft Radial Ambient Light Spotlight */}
+                  <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-100 opacity-30" />
+
+                  <div className="relative z-10 flex flex-col justify-between h-full">
+                    <div>
+                      {/* Top Header: Icon + Category Badge */}
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 w-fit shrink-0">
+                          <CategoryIcon categoryId={id} size="lg" />
+                        </div>
+                        <span className="inline-flex items-center rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 px-2 py-0.5 text-[9px] font-extrabold text-slate-600 dark:text-slate-350 shrink-0">
+                          🔒 100% Local
+                        </span>
+                      </div>
+
+                      {/* Title & Description */}
+                      <h3 className={`text-base font-black leading-snug transition-colors ${accent}`}>
+                        {category.name}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-400 font-medium">
+                        {category.description}
+                      </p>
+
+                      {/* Top 3 Tool Feature Chips */}
+                      {CATEGORY_TOP_TOOLS[id] && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {CATEGORY_TOP_TOOLS[id].map((chip) => (
+                            <span
+                              key={chip}
+                              className="inline-flex items-center rounded-md bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100/80 dark:border-indigo-900/40 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300"
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <h3 className={`mt-3.5 text-sm font-black leading-tight transition-colors ${accent}`}>
-                      {category.name}
-                    </h3>
-                    {toolCount > 0 && (
-                      <p className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{toolCount} tools</p>
-                    )}
+
+                    {/* Footer Row: Tool Count + Explore Link */}
+                    <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100/80 dark:border-slate-800/60 shrink-0">
+                      <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+                        {toolCount} tools
+                      </span>
+                      <span className={`text-xs font-black flex items-center gap-1 transition-all group-hover:gap-1.5 ${arrowAccent}`}>
+                        Explore <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </div>
                   </div>
-                  <span className={`mt-4 text-xs font-bold flex items-center gap-1 transition-all group-hover:gap-1.5 ${arrowAccent}`}>
-                    Explore <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
                 </Link>
               );
             })}
@@ -644,18 +694,22 @@ export default function Home() {
       <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-900/10">
         <div className="mx-auto max-w-4xl">
           <div className="mb-10 text-center">
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900/50 px-3 py-1 text-xs font-bold text-teal-700 dark:text-teal-400 mb-3">
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900/60 px-3 py-1 text-xs font-black text-teal-700 dark:text-teal-400 mb-3 shadow-xs">
               💡 Common Questions
             </span>
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
               Frequently Asked Questions
             </h2>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm font-medium text-slate-500 dark:text-slate-400">
               Clear answers about privacy, usage, and platform access.
             </p>
           </div>
 
-          <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+          {/* Translucent Glassmorphic FAQ Card Container */}
+          <div className="relative overflow-hidden divide-y divide-slate-200/80 dark:divide-slate-800/80 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 shadow-md">
+            {/* Top-Right Soft Radial Ambient Light Spotlight */}
+            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/15 via-purple-500/15 to-cyan-400/15 blur-3xl" />
+
             {[
               {
                 q: 'How does ToolVines guarantee file privacy?',
@@ -674,12 +728,12 @@ export default function Home() {
                 a: 'ToolVines supports high-utility formats including PDF, JPG, PNG, WEBP, GIF, JSON, CSV, and ML dataset formats (YOLO, COCO, LabelMe).',
               },
             ].map(({ q, a }) => (
-              <details key={q} className="group px-6 py-5 cursor-pointer">
+              <details key={q} className="group relative z-10 px-6 py-5 cursor-pointer">
                 <summary className="list-none flex items-center justify-between gap-4">
-                  <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400 transition-colors">{q}</span>
-                  <span className="shrink-0 ml-auto text-slate-400 dark:text-slate-600 group-open:rotate-45 transition-transform duration-200 text-lg leading-none">+</span>
+                  <span className="text-sm font-extrabold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400 transition-colors">{q}</span>
+                  <span className="shrink-0 ml-auto flex h-7 w-7 items-center justify-center rounded-full bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 group-open:rotate-45 transition-transform duration-200 text-base font-bold">+</span>
                 </summary>
-                <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{a}</p>
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-350 leading-relaxed font-medium">{a}</p>
               </details>
             ))}
           </div>
@@ -689,38 +743,39 @@ export default function Home() {
       {/* User Testimonials Section */}
       <TestimonialsSection />
 
-      {/* Final CTA — premium gradient, dual action buttons */}
-      <section className="relative overflow-hidden border-t border-slate-200 dark:border-slate-800 px-4 py-20 sm:px-6 lg:px-8">
-        {/* Soft gradient orbs */}
-        <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-indigo-500/10 blur-[80px]" />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-violet-500/10 blur-[80px]" />
-        <div className="mx-auto max-w-3xl text-center relative">
-          <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-400 mb-5">
+      {/* Final CTA — premium glassmorphic card with multi-stop radial spotlights */}
+      <section className="relative overflow-hidden border-t border-slate-200/80 dark:border-slate-800/80 px-4 py-20 sm:px-6 lg:px-8">
+        {/* Soft glowing ambient radial spotlights */}
+        <div className="pointer-events-none absolute left-1/4 top-0 h-96 w-96 rounded-full bg-indigo-500/15 blur-[100px]" />
+        <div className="pointer-events-none absolute right-1/4 bottom-0 h-96 w-96 rounded-full bg-violet-500/15 blur-[100px]" />
+
+        <div className="relative mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/40 dark:to-purple-950/40 border border-indigo-200/80 dark:border-indigo-900/60 px-4 py-1.5 text-xs font-black text-indigo-700 dark:text-indigo-300 mb-6 shadow-2xs">
             🚀 Free. Forever. No account needed.
           </span>
           <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl leading-[1.15]">
             Everything you need.{' '}
-            <span className="gradient-text">Browser-only.</span>{' '}Zero compromise.
+            <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500">Browser-only.</span>{' '}Zero compromise.
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-400">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-350 font-medium">
             ToolVines gives you 300+ professional-grade tools across PDF, image, calculator, developer, and AI categories — all running privately in your browser.
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
               href={getAbsoluteUrl('/tools')}
-              className="tv-btn-primary h-12 px-8 text-sm rounded-xl shadow-lg shadow-indigo-500/30 w-full sm:w-auto"
+              className="tv-btn-primary h-12 px-8 text-sm rounded-xl w-full sm:w-auto"
             >
               Explore All Tools
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href={getAbsoluteUrl('/categories')}
-              className="inline-flex items-center justify-center gap-2 h-12 px-8 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:border-indigo-700 dark:hover:text-indigo-400 transition-all w-full sm:w-auto"
+              className="tv-btn-secondary h-12 px-8 rounded-xl text-sm w-full sm:w-auto"
             >
               Browse by Category
             </Link>
           </div>
-          <p className="mt-6 text-xs font-semibold text-slate-400 dark:text-slate-500">
+          <p className="mt-6 text-xs font-extrabold text-slate-500 dark:text-slate-400">
             🔒 100% client-side · Zero uploads · No watermarks · Always free
           </p>
         </div>

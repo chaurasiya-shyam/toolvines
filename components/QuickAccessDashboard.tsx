@@ -64,9 +64,11 @@ export function QuickAccessDashboard() {
                   <Link
                     key={tool.id}
                     href={getToolLink(tool.id)}
-                    className="flex min-h-12 items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs hover:border-indigo-300 dark:hover:border-slate-700 hover:shadow-md transition-all group"
+                    className="relative overflow-hidden flex min-h-12 items-center justify-between rounded-xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3 shadow-xs hover:border-amber-400 dark:hover:border-amber-700/60 hover:shadow-md hover:-translate-y-0.5 transition-all group"
                   >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                    {/* Full-Card Surface Ambient Gradient Fill */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/8 via-indigo-500/5 to-purple-500/8 dark:from-amber-500/15 dark:via-indigo-500/10 dark:to-purple-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                       <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="sm" />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
@@ -109,9 +111,11 @@ export function QuickAccessDashboard() {
                   <Link
                     key={tool.id}
                     href={getToolLink(tool.id)}
-                    className="flex min-h-12 items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs hover:border-indigo-300 dark:hover:border-slate-700 hover:shadow-md transition-all group"
+                    className="relative overflow-hidden flex min-h-12 items-center justify-between rounded-xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3 shadow-xs hover:border-indigo-400 dark:hover:border-indigo-700/60 hover:shadow-md hover:-translate-y-0.5 transition-all group"
                   >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                    {/* Full-Card Surface Ambient Gradient Fill */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/8 via-purple-500/5 to-cyan-500/8 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                       <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="sm" />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">

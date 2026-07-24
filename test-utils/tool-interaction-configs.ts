@@ -820,10 +820,9 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'textarea[placeholder*="text"]', value: 'Hello   World!\tThis is   dirty  text.' },
+          { selector: 'textarea[placeholder*="text"]', value: 'Hello   World!   This is   dirty  text.' },
         ],
-        actionButtonText: 'Clean',
-        expectedOutput: 'cleaned',
+        expectedOutput: 'Hello World! This is dirty text.',
       },
     ],
     invalidPresets: [],

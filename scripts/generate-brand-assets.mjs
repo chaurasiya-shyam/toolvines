@@ -5,7 +5,7 @@ import pngToIco from 'png-to-ico';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
-const sourceImage = path.join(publicDir, 'logo.png');
+const sourceImage = path.join(publicDir, 'icon.svg');
 const tmpDir = path.join(root, '.tmp-icon-build');
 
 async function renderPng(inputBuffer, size, outputPath) {

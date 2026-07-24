@@ -61,48 +61,48 @@
   /* ──────────────────────────────────────────────────────────
      Category Accent Colors — used for icons, glows, borders
      ────────────────────────────────────────────────────────── */
-  --cat-pdf:        #ef4444;   /* red-500    — PDF Tools */
-  --cat-pdf-bg:     #fef2f2;   /* red-50 */
-  --cat-pdf-dark:   #dc2626;   /* red-600 */
-  --cat-image:      #10b981;   /* emerald-500 — Image Tools */
-  --cat-image-bg:   #ecfdf5;   /* emerald-50 */
-  --cat-image-dark: #059669;   /* emerald-600 */
-  --cat-ai:         #8b5cf6;   /* violet-500  — AI Tools */
-  --cat-ai-bg:      #f5f3ff;   /* violet-50 */
-  --cat-ai-dark:    #7c3aed;   /* violet-600 */
+  --cat-pdf:        #f43f5e;   /* rose-500   — PDF Tools */
+  --cat-pdf-bg:     #fff1f2;   /* rose-50 */
+  --cat-pdf-dark:   #e11d48;   /* rose-600 */
+  --cat-image:      #06b6d4;   /* cyan-500   — Image Tools */
+  --cat-image-bg:   #ecfeff;   /* cyan-50 */
+  --cat-image-dark: #0891b2;   /* cyan-600 */
+  --cat-ai:         #d946ef;   /* fuchsia-500 — AI Tools */
+  --cat-ai-bg:      #fdf4ff;   /* fuchsia-50 */
+  --cat-ai-dark:    #c026d3;   /* fuchsia-600 */
   --cat-video:      #f97316;   /* orange-500  — Video/Media */
   --cat-video-bg:   #fff7ed;   /* orange-50 */
-  --cat-calc:       #f59e0b;   /* amber-500   — Calculators */
-  --cat-calc-bg:    #fffbeb;   /* amber-50 */
-  --cat-dev:        #06b6d4;   /* cyan-500    — Developer */
-  --cat-dev-bg:     #ecfeff;   /* cyan-50 */
-  --cat-doc:        #3b82f6;   /* blue-500    — Document */
-  --cat-doc-bg:     #eff6ff;   /* blue-50 */
+  --cat-calc:       #10b981;   /* emerald-500 — Calculators */
+  --cat-calc-bg:    #ecfdf5;   /* emerald-50 */
+  --cat-dev:        #6366f1;   /* indigo-500  — Developer */
+  --cat-dev-bg:     #eef2ff;   /* indigo-50 */
+  --cat-doc:        #f59e0b;   /* amber-500   — Document */
+  --cat-doc-bg:     #fffbeb;   /* amber-50 */
   --cat-design:     #ec4899;   /* pink-500    — Design Studio */
   --cat-design-bg:  #fdf2f8;   /* pink-50 */
   --cat-annot:      #a855f7;   /* purple-500  — Annotation */
   --cat-annot-bg:   #faf5ff;   /* purple-50 */
-  --cat-finance:    #16a34a;   /* green-600   — Finance */
+  --cat-finance:    #22c55e;   /* green-500   — Finance */
   --cat-finance-bg: #f0fdf4;   /* green-50 */
-  --cat-finance-dark:#15803d;  /* green-700 */
-  --cat-land:       #a16207;   /* yellow-700  — Land & Property */
+  --cat-finance-dark:#16a34a;  /* green-600 */
+  --cat-land:       #eab308;   /* yellow-500  — Land & Property */
   --cat-land-bg:    #fefce8;   /* yellow-50 */
-  --cat-land-dark:  #854d0e;   /* yellow-800 */
+  --cat-land-dark:  #ca8a04;   /* yellow-600 */
   --cat-marketing:  #c026d3;   /* fuchsia-600 — Marketing */
   --cat-marketing-bg:#fdf4ff;  /* fuchsia-50 */
   --cat-marketing-dark:#a21caf;/* fuchsia-700 */
   --cat-social:     #2563eb;   /* blue-600    — Social Media */
   --cat-social-bg:  #eff6ff;   /* blue-50 */
   --cat-social-dark:#1d4ed8;   /* blue-700 */
-  --cat-space:      #4338ca;   /* indigo-700  — Space & Astronomy */
+  --cat-space:      #6366f1;   /* indigo-500  — Space & Astronomy */
   --cat-space-bg:   #eef2ff;   /* indigo-50 */
-  --cat-space-dark: #3730a3;   /* indigo-800 */
+  --cat-space-dark: #4f46e5;   /* indigo-600 */
   --cat-earth:      #0d9488;   /* teal-600    — Earth & Simulation */
   --cat-earth-bg:   #f0fdfa;   /* teal-50 */
   --cat-earth-dark: #0f766e;   /* teal-700 */
-  --cat-utils:      #475569;   /* slate-600   — Utilities */
-  --cat-utils-bg:   #f8fafc;   /* slate-50 */
-  --cat-utils-dark: #334155;   /* slate-700 */
+  --cat-utils:      #3b82f6;   /* blue-500    — Utilities */
+  --cat-utils-bg:   #eff6ff;   /* blue-50 */
+  --cat-utils-dark: #2563eb;   /* blue-600 */
   --cat-explain:    #ea580c;   /* orange-600  — Explainers */
   --cat-explain-bg: #fff7ed;   /* orange-50 */
   --cat-explain-dark:#c2410c;  /* orange-700 */
@@ -114,9 +114,11 @@
   --status-info:    #2563eb;
   --status-new:     #7c3aed;
 
-  /* Hero gradient */
-  --gradient-hero:  linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 60%, #06b6d4 100%);
+  /* Master Brand Gradients */
+  --gradient-hero:    linear-gradient(135deg, #090d16 0%, #0f172a 50%, #030712 100%);
+  --gradient-brand:   linear-gradient(135deg, #2563eb 0%, #06b6d4 35%, #6366f1 70%, #8b5cf6 100%);
+  --gradient-ai:      linear-gradient(135deg, #7c3aed 0%, #d946ef 50%, #f43f5e 100%);
+  --gradient-utility: linear-gradient(135deg, #0284c7 0%, #10b981 50%, #6366f1 100%);
 
   /* ToolVines Brand Colors */
   --indigo-50: #f0f4ff;
@@ -579,31 +581,32 @@
     @apply disabled:cursor-not-allowed disabled:opacity-60;
   }
 
-  /* ── Primary Action Button ── */
+  /* ── Master Brand Multi-Stop Gradient Primary Button ── */
   .tv-btn-primary {
     @apply relative inline-flex items-center justify-center gap-2 overflow-hidden;
-    @apply h-11 rounded-xl px-5 text-sm font-semibold select-none;
+    @apply h-11 rounded-xl px-6 text-sm font-black tracking-tight select-none;
     @apply text-white;
-    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.30);
-    @apply transition-all duration-150;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-1;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+    box-shadow: 0 4px 18px -2px rgba(79, 70, 229, 0.45);
+    @apply transition-all duration-200 ease-out;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
   .tv-btn-primary:not(:disabled):hover {
-    background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.40);
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+    box-shadow: 0 8px 25px -2px rgba(79, 70, 229, 0.60);
+    transform: translateY(-1.5px) scale(1.02);
   }
   .tv-btn-primary:not(:disabled):active {
     transform: scale(0.97);
-    box-shadow: 0 1px 4px rgba(99, 102, 241, 0.20);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.30);
   }
-  /* shimmer on hover */
+  /* Continuous shimmering light pulse on hover */
   .tv-btn-primary::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%);
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
     opacity: 0;
     transition: opacity 0.25s;
   }
@@ -611,42 +614,61 @@
     opacity: 1;
   }
 
-  /* ── Secondary Button ── */
+  /* ── Translucent Glass Gradient Secondary Button ── */
   .tv-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2;
-    @apply h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm select-none;
-    @apply transition-all duration-150;
-    @apply hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-md;
-    @apply active:scale-[0.97];
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-1;
+    @apply inline-flex items-center justify-center gap-2 backdrop-blur-md select-none;
+    @apply h-11 rounded-xl px-5 text-sm font-extrabold;
+    @apply text-indigo-700 dark:text-indigo-300;
+    background: linear-gradient(135deg, rgba(238, 242, 255, 0.85) 0%, rgba(245, 243, 255, 0.85) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.4);
+    box-shadow: 0 2px 10px -2px rgba(99, 102, 241, 0.15);
+    @apply transition-all duration-200 ease-out;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  :is(.dark *) .tv-btn-secondary {
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.5) 0%, rgba(46, 16, 101, 0.5) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.4);
+  }
+  .tv-btn-secondary:not(:disabled):hover {
+    background: linear-gradient(135deg, rgba(224, 231, 255, 0.95) 0%, rgba(237, 233, 254, 0.95) 100%);
+    border-color: rgba(99, 102, 241, 0.7);
+    box-shadow: 0 6px 20px -3px rgba(99, 102, 241, 0.30);
+    transform: translateY(-1.5px) scale(1.02);
+  }
+  :is(.dark *) .tv-btn-secondary:not(:disabled):hover {
+    background: linear-gradient(135deg, rgba(49, 46, 129, 0.7) 0%, rgba(76, 29, 149, 0.7) 100%);
+  }
+  .tv-btn-secondary:not(:disabled):active {
+    transform: scale(0.97);
   }
 
   /* ── Ghost Button ── */
   .tv-btn-ghost {
     @apply inline-flex items-center justify-center gap-2;
-    @apply h-11 rounded-xl px-4 text-sm font-semibold text-slate-600 select-none;
-    @apply transition-all duration-150;
-    @apply hover:bg-indigo-50 hover:text-indigo-700;
+    @apply h-11 rounded-xl px-4 text-sm font-extrabold text-slate-700 dark:text-slate-300 select-none;
+    @apply transition-all duration-200 ease-out;
+    @apply hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-650 dark:hover:text-indigo-400;
     @apply active:scale-[0.97];
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-1;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  /* ── Danger Button ── */
+  /* ── Vibrant Danger Gradient Button ── */
   .tv-btn-danger {
     @apply relative inline-flex items-center justify-center gap-2 overflow-hidden;
-    @apply h-11 rounded-xl px-5 text-sm font-semibold select-none;
+    @apply h-11 rounded-xl px-5 text-sm font-extrabold select-none;
     @apply text-white;
-    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
-    box-shadow: 0 2px 8px rgba(244, 63, 94, 0.25);
-    @apply transition-all duration-150;
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #9f1239 100%);
+    box-shadow: 0 4px 16px -2px rgba(244, 63, 94, 0.35);
+    @apply transition-all duration-200 ease-out;
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-1;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
   .tv-btn-danger:not(:disabled):hover {
-    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
-    box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+    background: linear-gradient(135deg, #fb7185 0%, #f43f5e 50%, #be123c 100%);
+    box-shadow: 0 8px 24px -2px rgba(244, 63, 94, 0.50);
+    transform: translateY(-1.5px) scale(1.02);
   }
   .tv-btn-danger:not(:disabled):active {
     transform: scale(0.97);
@@ -940,4 +962,315 @@ body:not(.embed) {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+
+/* ============================================================
+   Category Card Color-Matched Ambient Light Animations
+   ============================================================ */
+
+.tv-gradient-glow-pdf {
+  position: relative;
+}
+.tv-gradient-glow-pdf::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.45), rgba(225, 29, 72, 0.25), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: -1;
+}
+.tv-gradient-glow-pdf:hover::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.tv-gradient-glow-image {
+  position: relative;
+}
+.tv-gradient-glow-image::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.45), rgba(14, 165, 233, 0.25), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: -1;
+}
+.tv-gradient-glow-image:hover::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.tv-gradient-glow-ai {
+  position: relative;
+}
+.tv-gradient-glow-ai::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.45), rgba(168, 85, 247, 0.25), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: -1;
+}
+.tv-gradient-glow-ai:hover::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.tv-gradient-glow-calc {
+  position: relative;
+}
+.tv-gradient-glow-calc::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.45), rgba(20, 184, 166, 0.25), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: -1;
+}
+.tv-gradient-glow-calc:hover::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.tv-gradient-glow-dev {
+  position: relative;
+}
+.tv-gradient-glow-dev::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.45), rgba(129, 140, 248, 0.25), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: -1;
+}
+.tv-gradient-glow-dev:hover::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.tv-gradient-glow-doc {
+  position: relative;
+}
+.tv-gradient-glow-doc::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.45), rgba(249, 115, 22, 0.25), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: -1;
+}
+.tv-gradient-glow-doc:hover::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+/* ============================================================
+   Translucent Glass Pill Badges with Gradient Borders & Shadows
+   ============================================================ */
+
+.tv-glass-pill {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tv-glass-pill-pdf {
+  background: rgba(255, 241, 242, 0.75);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  color: #9f1239;
+  box-shadow: 0 4px 14px -3px rgba(244, 63, 94, 0.18);
+}
+:is(.dark *) .tv-glass-pill-pdf {
+  background: rgba(136, 19, 55, 0.25);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  box-shadow: 0 4px 16px -3px rgba(244, 63, 94, 0.25);
+}
+.tv-glass-pill-pdf:hover {
+  background: rgba(255, 228, 230, 0.9);
+  border-color: rgba(244, 63, 94, 0.6);
+  box-shadow: 0 8px 24px -4px rgba(244, 63, 94, 0.35);
+}
+
+.tv-glass-pill-image {
+  background: rgba(236, 254, 255, 0.75);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  color: #0e7490;
+  box-shadow: 0 4px 14px -3px rgba(6, 182, 212, 0.18);
+}
+:is(.dark *) .tv-glass-pill-image {
+  background: rgba(22, 78, 99, 0.25);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  color: #67e8f9;
+  box-shadow: 0 4px 16px -3px rgba(6, 182, 212, 0.25);
+}
+.tv-glass-pill-image:hover {
+  background: rgba(207, 250, 254, 0.9);
+  border-color: rgba(6, 182, 212, 0.6);
+  box-shadow: 0 8px 24px -4px rgba(6, 182, 212, 0.35);
+}
+
+.tv-glass-pill-ai {
+  background: rgba(253, 244, 255, 0.75);
+  border: 1px solid rgba(232, 121, 249, 0.4);
+  color: #86198f;
+  box-shadow: 0 4px 14px -3px rgba(217, 70, 239, 0.18);
+}
+:is(.dark *) .tv-glass-pill-ai {
+  background: rgba(112, 26, 117, 0.25);
+  border: 1px solid rgba(217, 70, 239, 0.35);
+  color: #f0abfc;
+  box-shadow: 0 4px 16px -3px rgba(217, 70, 239, 0.25);
+}
+.tv-glass-pill-ai:hover {
+  background: rgba(250, 232, 255, 0.9);
+  border-color: rgba(217, 70, 239, 0.6);
+  box-shadow: 0 8px 24px -4px rgba(217, 70, 239, 0.35);
+}
+
+.tv-glass-pill-calc {
+  background: rgba(236, 253, 245, 0.75);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #065f46;
+  box-shadow: 0 4px 14px -3px rgba(16, 185, 129, 0.18);
+}
+:is(.dark *) .tv-glass-pill-calc {
+  background: rgba(6, 78, 59, 0.25);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+  box-shadow: 0 4px 16px -3px rgba(16, 185, 129, 0.25);
+}
+.tv-glass-pill-calc:hover {
+  background: rgba(209, 250, 229, 0.9);
+  border-color: rgba(16, 185, 129, 0.6);
+  box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.35);
+}
+
+.tv-glass-pill-dev {
+  background: rgba(238, 242, 255, 0.75);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  color: #3730a3;
+  box-shadow: 0 4px 14px -3px rgba(99, 102, 241, 0.18);
+}
+:is(.dark *) .tv-glass-pill-dev {
+  background: rgba(49, 46, 129, 0.25);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: #a5b4fc;
+  box-shadow: 0 4px 16px -3px rgba(99, 102, 241, 0.25);
+}
+.tv-glass-pill-dev:hover {
+  background: rgba(224, 231, 255, 0.9);
+  border-color: rgba(99, 102, 241, 0.6);
+  box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.35);
+}
+
+.tv-glass-pill-doc {
+  background: rgba(255, 251, 235, 0.75);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #92400e;
+  box-shadow: 0 4px 14px -3px rgba(245, 158, 11, 0.18);
+}
+:is(.dark *) .tv-glass-pill-doc {
+  background: rgba(120, 53, 15, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde047;
+  box-shadow: 0 4px 16px -3px rgba(245, 158, 11, 0.25);
+}
+.tv-glass-pill-doc:hover {
+  background: rgba(254, 243, 199, 0.9);
+  border-color: rgba(245, 158, 11, 0.6);
+  box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.35);
+}
+
+/* ============================================================
+   Universal Master Glass Card & Spotlight Utilities
+   ============================================================ */
+
+.tv-glass-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:is(.dark *) .tv-glass-card {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(30, 41, 59, 0.8);
+}
+.tv-glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.25);
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+/* ============================================================
+   Mobile Touch Interaction & Active Haptic Tap Animations
+   ============================================================ */
+
+@media (hover: none) {
+  /* On touch devices, reveal ambient gradient surface glow & spotlights by default */
+  .tv-glass-card .pointer-events-none.opacity-0,
+  article .pointer-events-none.opacity-0,
+  a.group .pointer-events-none.opacity-0,
+  div.group .pointer-events-none.opacity-0 {
+    opacity: 0.55 !important;
+  }
+
+  /* Make top-right radial spotlights gently pulse on touch screens */
+  .pointer-events-none.blur-2xl,
+  .pointer-events-none.blur-3xl {
+    animation: tv-mobile-glow-pulse 4s ease-in-out infinite alternate;
+  }
+  
+  /* Tap response animation on touch screens (instant visual haptic feedback) */
+  .tv-glass-card:active,
+  .tv-glass-pill:active,
+  article:active,
+  button:active,
+  a.group:active {
+    transform: scale(0.97) !important;
+    transition: transform 0.1s ease-out !important;
+  }
+}
+
+@keyframes tv-mobile-glow-pulse {
+  0% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes tv-hero-text-swing {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-2px) rotate(-0.5deg); }
+  66% { transform: translateY(-1px) rotate(0.5deg); }
+}
+
+.animate-hero-text-swing {
+  animation: tv-hero-text-swing 7s ease-in-out infinite;
+}
+
 

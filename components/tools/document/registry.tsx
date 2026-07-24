@@ -9,6 +9,16 @@ const RegexTester = dynamic(() => import('@/components/tools/document/RegexTeste
 const BiodataMaker = dynamic(() => import('@/components/tools/document/BiodataMaker'));
 const ResumeBuilder = dynamic(() => import('@/components/tools/document/ResumeBuilder'));
 const WordDocumentViewer = dynamic(() => import('@/components/tools/document/WordDocumentViewer'));
+const DuplicateLineRemover = dynamic(() => import('@/components/tools/document/DuplicateLineRemover'));
+const TextSorter = dynamic(() => import('@/components/tools/document/TextSorter'));
+const TextReverser = dynamic(() => import('@/components/tools/document/TextReverser'));
+const SlugGenerator = dynamic(() => import('@/components/tools/document/SlugGenerator'));
+const LineCounter = dynamic(() => import('@/components/tools/document/LineCounter'));
+const TextDiffChecker = dynamic(() => import('@/components/tools/document/TextDiffChecker'));
+const FindReplaceTool = dynamic(() => import('@/components/tools/document/FindReplaceTool'));
+
+const MarkdownEditor = dynamic(() => import('@/components/tools/document/MarkdownEditor'));
+const LoremIpsumGenerator = dynamic(() => import('@/components/tools/document/LoremIpsumGenerator'));
 
 export const documentToolRenderers: ToolRendererMap = {
   'biodata-maker': () => <BiodataMaker />,
@@ -17,23 +27,23 @@ export const documentToolRenderers: ToolRendererMap = {
   'doc-text-cleaner': () => <TextCleaner />,
   'word-counter-pro': () => <WordCounter />,
   'case-converter': () => <CaseConverter />,
-  'remove-duplicate-lines': (props) => <TextUtilitiesEngine {...props} />,
-  'text-sorter': (props) => <TextUtilitiesEngine {...props} />,
-  'text-reverser': (props) => <TextUtilitiesEngine {...props} />,
-  'slug-generator': (props) => <TextUtilitiesEngine {...props} />,
-  'character-counter': (props) => <TextUtilitiesEngine {...props} />,
-  'line-counter': (props) => <TextUtilitiesEngine {...props} />,
-  'reading-time-calculator': (props) => <TextUtilitiesEngine {...props} />,
-  'keyword-density-checker': (props) => <TextUtilitiesEngine {...props} />,
-  'text-diff-checker': (props) => <TextUtilitiesEngine {...props} />,
-  'find-replace-tool': (props) => <TextUtilitiesEngine {...props} />,
+  'remove-duplicate-lines': () => <DuplicateLineRemover />,
+  'text-sorter': () => <TextSorter />,
+  'text-reverser': () => <TextReverser />,
+  'slug-generator': () => <SlugGenerator />,
+  'character-counter': () => <WordCounter />,
+  'line-counter': () => <LineCounter />,
+  'reading-time-calculator': () => <WordCounter />,
+  'keyword-density-checker': () => <WordCounter />,
+  'text-diff-checker': () => <TextDiffChecker />,
+  'find-replace-tool': () => <FindReplaceTool />,
   'regex-tester': () => <RegexTester />,
-  'regex-generator': (props) => <TextUtilitiesEngine {...props} />,
-  'markdown-editor': (props) => <TextUtilitiesEngine {...props} />,
-  'markdown-to-html': (props) => <TextUtilitiesEngine {...props} />,
-  'html-to-markdown': (props) => <TextUtilitiesEngine {...props} />,
-  'remove-extra-spaces': (props) => <TextUtilitiesEngine {...props} />,
-  'remove-empty-lines': (props) => <TextUtilitiesEngine {...props} />,
-  'random-text-generator': (props) => <TextUtilitiesEngine {...props} />,
-  'lorem-ipsum-generator': (props) => <TextUtilitiesEngine {...props} />,
+  'regex-generator': () => <RegexTester />,
+  'markdown-editor': () => <MarkdownEditor />,
+  'markdown-to-html': () => <MarkdownEditor />,
+  'html-to-markdown': () => <MarkdownEditor />,
+  'remove-extra-spaces': () => <TextCleaner />,
+  'remove-empty-lines': () => <TextCleaner />,
+  'random-text-generator': () => <LoremIpsumGenerator />,
+  'lorem-ipsum-generator': () => <LoremIpsumGenerator />,
 };

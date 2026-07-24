@@ -78,19 +78,25 @@ export default function CategoriesPage() {
 
               return (
                 <Link key={category.id} href={getCategoryLink(category.id)} className="group">
-                  <article className={`group relative h-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${glowClass}`}>
+                  <article className={`group relative h-full overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${glowClass}`}>
+                    {/* Full-Card Surface Ambient Gradient Fill */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/8 via-purple-500/5 to-cyan-500/8 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    
+                    {/* Top-Right Soft Radial Ambient Light Spotlight */}
+                    <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-100 opacity-30" />
+
                     <div
-                      className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100 z-10"
                       style={{ background: `var(--cat-${catToken})` }}
                     />
-                    <div className="mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 w-fit">
+                    <div className="relative z-10 mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 w-fit">
                       <CategoryIcon categoryId={category.id} size="lg" />
                     </div>
-                    <p className="text-lg font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <p className="relative z-10 text-lg font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                       {category.name}
                     </p>
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-400 font-medium">{category.description}</p>
-                    <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/60">
+                    <p className="relative z-10 mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-400 font-medium">{category.description}</p>
+                    <div className="relative z-10 mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/60">
                       <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                         {getToolsByCategory(category.id).length} tools
                       </span>

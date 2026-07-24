@@ -1,20 +1,83 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="tvBg" x1="52" y1="52" x2="460" y2="460" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1E3A8A" />
-      <stop offset="1" stop-color="#1D4ED8" />
+    <!-- Rich Brand Gradient Document Card Base -->
+    <linearGradient id="docGrad" x1="48" y1="48" x2="464" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="45%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F2847" />
+    </linearGradient>
+
+    <!-- Glowing Border Gradient -->
+    <linearGradient id="docBorderGrad" x1="48" y1="48" x2="464" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+
+    <!-- Vibrant Folded Corner Gradient -->
+    <linearGradient id="foldGrad" x1="336" y1="48" x2="464" y2="176" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#06B6D4" />
+      <stop offset="1" stop-color="#8B5CF6" />
+    </linearGradient>
+
+    <!-- Full Document Rule Lines Gradient -->
+    <linearGradient id="lineGrad" x1="96" y1="0" x2="416" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.45" />
+    </linearGradient>
+
+    <!-- T Monogram Gradient (Crisp White to Cyan) -->
+    <linearGradient id="tGrad" x1="110" y1="130" x2="310" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#38BDF8" />
+    </linearGradient>
+
+    <!-- V Checkmark Gradient (Electric Cyan to Violet) -->
+    <linearGradient id="vGrad" x1="210" y1="210" x2="420" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22D3EE" />
+      <stop offset="1" stop-color="#C084FC" />
     </linearGradient>
   </defs>
 
-  <rect x="36" y="36" width="440" height="440" rx="112" fill="url(#tvBg)" />
-
+  <!-- Base Document Card Silhouette with Gradient Fill and Glowing Border -->
   <path
-    d="M96 166C96 153.85 105.85 144 118 144H292C304.15 144 314 153.85 314 166C314 178.15 304.15 188 292 188H228V356C228 368.15 218.15 378 206 378C193.85 378 184 368.15 184 356V188H118C105.85 188 96 178.15 96 166Z"
-    fill="#A5B4FC"
+    d="M 104 48 H 336 L 464 176 V 432 C 464 458.5 442.5 480 416 480 H 104 C 77.5 480 56 458.5 56 432 V 96 C 56 69.5 77.5 48 104 48 Z"
+    fill="url(#docGrad)"
+    stroke="url(#docBorderGrad)"
+    stroke-width="10"
+    stroke-linejoin="round"
   />
 
+  <!-- Full-Page Document Ruling Lines (From Top Margin to Bottom Margin) -->
+  <line x1="96" y1="80" x2="315" y2="80" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="125" x2="315" y2="125" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="170" x2="315" y2="170" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="215" x2="416" y2="215" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="260" x2="416" y2="260" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="305" x2="416" y2="305" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="350" x2="416" y2="350" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="395" x2="416" y2="395" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+  <line x1="96" y1="440" x2="416" y2="440" stroke="url(#lineGrad)" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Colorful Vibrant Folded Page Corner -->
   <path
-    d="M220 271C229.45 261.55 244.76 261.55 254.21 271L292 308.8L382.84 196.53C391.02 186.43 405.97 184.88 416.07 193.06C426.17 201.24 427.72 216.18 419.54 226.29L311.56 359.7C307.32 364.95 301.03 368.15 294.32 368.53C287.62 368.91 281 366.45 276.21 361.72L220 305.21C210.55 295.76 210.55 280.45 220 271Z"
-    fill="#22C55E"
+    d="M 336 48 V 144 C 336 161.7 350.3 176 368 176 H 464 L 336 48 Z"
+    fill="url(#foldGrad)"
+    stroke="#06B6D4"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Letter T (Bold & Crisp White-Cyan) -->
+  <path
+    d="M 112 168 C 112 152.5 124.5 140 140 140 H 296 C 311.5 140 324 152.5 324 168 C 324 183.5 311.5 196 296 196 H 244 V 372 C 244 387.5 231.5 400 216 400 C 200.5 400 188 387.5 188 372 V 196 H 140 C 124.5 196 112 183.5 112 168 Z"
+    fill="url(#tGrad)"
+  />
+
+  <!-- Letter V / Checkmark (Bold Electric Cyan-Violet TV Monogram) -->
+  <path
+    d="M 216 280 C 226.5 269.5 243.5 269.5 254 280 L 296 322 L 394 200 C 404 187.5 422 185.5 434.5 195.5 C 447 205.5 449 223.5 439 236 L 318 386 C 312 393.5 303 398 293.5 398 C 284 398 275 393.5 269 386 L 216 318 C 205.5 307.5 205.5 290.5 216 280 Z"
+    fill="url(#vGrad)"
   />
 </svg>
