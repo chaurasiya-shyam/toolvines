@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, Lock, ExternalLink, BookOpen, ArrowRight, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
 import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
@@ -7,6 +10,7 @@ import { faqs, getToolLinkingSections, getToolManifest } from '@/lib/catalog';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buildBreadcrumbSchema, buildToolBreadcrumbs } from '@/lib/breadcrumbs';
 import { buildFaqSchema, buildHowToSchema, buildSoftwareApplicationSchema, buildWebApplicationSchema } from '@/lib/seo/schema';
+import { trackRecentTool } from '@/lib/user/favorites';
 import { ToolPageInteractive } from '@/components/tool-page-interactive';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
@@ -331,6 +335,10 @@ export function ToolPageView({
   const manifest = getToolManifest(tool.id);
   const toolPresets = manifest.presets ?? [];
   const assistantConfig = manifest.assistant ?? null;
+
+  useEffect(() => {
+    trackRecentTool(tool.id);
+  }, [tool.id]);
 
   // Size-specific pages (compress-image-to/Nkb) get rich intent content;
   // all other pages fall back to the generic tool content generator.

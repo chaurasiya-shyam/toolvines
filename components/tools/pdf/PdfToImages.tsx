@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Images, RotateCcw, Download, Eye, X, Key, Sparkles, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FileText, Images, RotateCcw, Download, Eye, X, Key, Sparkles, Maximize2, ChevronLeft, ChevronRight, RotateCw, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -155,12 +155,19 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   const [progressTotal, setProgressTotal] = useState(0);
   const [lightboxPage, setLightboxPage] = useState<ConvertedPage | null>(null);
   const [lightboxZoom, setLightboxZoom] = useState(1.0);
+  const [lightboxRotation, setLightboxRotation] = useState(0);
+  const [lightboxFlipH, setLightboxFlipH] = useState(false);
+  const [lightboxFlipV, setLightboxFlipV] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLightboxZoom(1.0);
-    }, 0);
-    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLightboxZoom(1.0);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLightboxRotation(0);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLightboxFlipH(false);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLightboxFlipV(false);
   }, [lightboxPage]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -895,7 +902,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                         <button
                           type="button"
                           disabled={lightboxZoom <= 0.5}
-                          onClick={() => setLightboxZoom((s) => Math.max(0.5, s - 0.25))}
+                          onClick={() => setLightboxZoom((s) => Math.max(0.5, s - 0.1))}
                           className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom -
@@ -906,10 +913,38 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                         <button
                           type="button"
                           disabled={lightboxZoom >= 3.0}
-                          onClick={() => setLightboxZoom((s) => Math.min(3.0, s + 0.25))}
+                          onClick={() => setLightboxZoom((s) => Math.min(3.0, s + 0.1))}
                           className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom +
+                        </button>
+                      </div>
+
+                      {/* Rotate & Flip Controls */}
+                      <div className="flex items-center gap-1 bg-white/10 border border-white/10 rounded-xl p-1 shadow-sm shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setLightboxRotation((r) => (r + 90) % 360)}
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer flex items-center gap-1"
+                          title="Rotate 90° Clockwise"
+                        >
+                          <RotateCw className="h-3.5 w-3.5" /> Rotate
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxFlipH((f) => !f)}
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer flex items-center gap-1"
+                          title="Flip Horizontally"
+                        >
+                          <FlipHorizontal className="h-3.5 w-3.5" /> Flip H
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxFlipV((f) => !f)}
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer flex items-center gap-1"
+                          title="Flip Vertically"
+                        >
+                          <FlipVertical className="h-3.5 w-3.5" /> Flip V
                         </button>
                       </div>
 
@@ -958,18 +993,19 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     </button>
 
                     {/* Image */}
-                    <div className="w-full h-full flex items-center justify-center p-6 overflow-auto">
-                      <div
-                        className="transition-transform duration-150 ease-out"
-                        style={{
-                          transform: `scale(${lightboxZoom})`,
-                          transformOrigin: 'center center',
-                        }}
-                      >
+                    <div className="w-full h-full flex p-6 overflow-auto">
+                      <div className="m-auto flex items-center justify-center p-8 shrink-0">
                         <img
                           src={lightboxPage.dataUrl}
                           alt={`Page ${lightboxPage.pageNumber}`}
-                          className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl"
+                          style={{
+                            width: `${550 * lightboxZoom}px`,
+                            maxWidth: 'none',
+                            transform: `rotate(${lightboxRotation}deg) scaleX(${lightboxFlipH ? -1 : 1}) scaleY(${lightboxFlipV ? -1 : 1})`,
+                            transition: 'transform 0.2s ease-out, width 0.2s ease-out',
+                            transformOrigin: 'center center',
+                          }}
+                          className="max-h-[65vh] object-contain rounded-lg shadow-2xl bg-white shrink-0"
                         />
                       </div>
                     </div>

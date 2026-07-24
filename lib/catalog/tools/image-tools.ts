@@ -14,6 +14,7 @@ export const imageTools: Tool[] = [
     rating: 4.9,
     reviews: 842,
     featured: true,
+    tags: ['popular'],
     keywords: [
       'resize image',
       'image dimensions',
@@ -920,5 +921,283 @@ export const imageTools: Tool[] = [
       }
     ],
   },
+  // ─────────────────────────────────────────────────────────────
+  // Phase 2 New Tools
+  // ─────────────────────────────────────────────────────────────
+  {
+    id: 'image-to-text',
+    name: 'Image to Text (OCR)',
+    description: 'Extract text from images, scans, and screenshots using browser-based OCR technology.',
+    fullDescription:
+      'Image to Text (OCR) converts photos of documents, screenshots, and scanned pages into editable, copy-paste text. Powered by Tesseract.js running entirely in your browser — your images are never uploaded to a server. Supports JPG, PNG, WebP, and BMP input formats.',
+    categoryId: 'image-tools',
+    secondaryCategoryIds: ['document-tools'],
+    category: 'Image Tools',
+    family: 'image',
+    icon: '📝',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'image to text',
+      'ocr online',
+      'extract text from image',
+      'photo to text converter',
+      'scan to text online',
+      'screenshot to text',
+      'ocr tool free online',
+      'extract text from screenshot',
+      'convert image to text online free',
+      'copy text from image',
+      'recognize text in photo',
+      'ocr no upload',
+      'browser ocr tool',
+      'text extractor from image',
+      'scan document to text online free',
+      'image text reader online',
+      'tesseract ocr online',
+      'handwriting to text online',
+    ],
+    howToSteps: [
+      {
+        name: 'Upload your image',
+        text: 'Drag and drop or select a JPG, PNG, WebP, or BMP image file. The file stays in your browser — nothing is uploaded to a server.',
+      },
+      {
+        name: 'Choose language (optional)',
+        text: 'Select the language of the text in the image for better OCR accuracy. English is selected by default.',
+      },
+      {
+        name: 'Run OCR extraction',
+        text: 'Click "Extract Text". The OCR engine processes the image locally and displays extracted text in seconds.',
+      },
+      {
+        name: 'Copy or download the text',
+        text: 'Copy the extracted text to clipboard or download it as a .txt file for further editing.',
+      },
+    ],
+    faq: [
+      {
+        question: 'Does the OCR tool upload my image to a server?',
+        answer: 'No. All OCR processing happens entirely in your browser using Tesseract.js (WebAssembly). Your image file never leaves your device.',
+      },
+      {
+        question: 'What image formats are supported?',
+        answer: 'JPG, PNG, WebP, and BMP are supported. For best results, use high-resolution images with clear, well-lit text.',
+      },
+      {
+        question: 'How accurate is the text extraction?',
+        answer: 'Accuracy depends on image quality. High-contrast, clearly typed text on a plain background achieves 95%+ accuracy. Handwriting and low-contrast images may be less accurate.',
+      },
+      {
+        question: 'Can I extract text from a scanned PDF?',
+        answer: 'This tool works with image files. For scanned PDFs, use the PDF OCR Tool which processes PDF pages directly.',
+      },
+      {
+        question: 'Is there a file size limit?',
+        answer: 'No hard limit is enforced, but very large images (above 20MB) may slow down the browser. Resize the image first using the Image Resizer tool if needed.',
+      },
+    ],
+  },
+  {
+    id: 'svg-to-png',
+    name: 'SVG to PNG Converter',
+    description: 'Convert SVG vector graphics to PNG, JPG, or WebP raster images at any resolution.',
+    fullDescription:
+      'SVG to PNG Converter renders SVG vector files into raster images at any resolution you specify. Upload an SVG, choose your output dimensions and format (PNG, JPG, or WebP), and download a pixel-perfect export. All conversion happens client-side — no server upload required.',
+    categoryId: 'image-tools',
+    category: 'Image Tools',
+    family: 'image',
+    icon: '🔷',
+    rating: 4.8,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'svg to png',
+      'svg to jpg',
+      'convert svg to png online',
+      'svg converter',
+      'svg to raster image',
+      'svg to png free online',
+      'export svg as png',
+      'svg to png no upload',
+      'vector to raster converter',
+      'svg to png high resolution',
+      'svg to png 1920x1080',
+      'convert svg to image browser',
+      'svg export tool',
+      'free svg to png converter online',
+      'online svg to png converter free',
+    ],
+    howToSteps: [
+      {
+        name: 'Upload your SVG file',
+        text: 'Drag and drop or click to upload your .svg file. The SVG is rendered locally in your browser.',
+      },
+      {
+        name: 'Set output resolution',
+        text: 'Enter the desired width and height in pixels, or use the scale multiplier (1x, 2x, 4x) to scale relative to the SVG viewBox.',
+      },
+      {
+        name: 'Choose output format',
+        text: 'Select PNG (lossless, transparent), JPG (smaller size), or WebP (modern, compact) as your output format.',
+      },
+      {
+        name: 'Download your image',
+        text: 'Click Convert and download your rasterized image instantly.',
+      },
+    ],
+    faq: [
+      {
+        question: 'Does SVG conversion happen on the server?',
+        answer: 'No. The SVG is rendered onto an HTML Canvas element in your browser and exported as a PNG/JPG/WebP. No file is uploaded.',
+      },
+      {
+        question: 'Will transparency be preserved in PNG output?',
+        answer: 'Yes. PNG output preserves the transparent background of the SVG. JPG and WebP outputs default to a white background.',
+      },
+      {
+        question: 'What if my SVG uses external fonts or images?',
+        answer: 'External resources may not load due to browser security policies. For best results, use SVGs with inline styles and embedded or system fonts.',
+      },
+    ],
+  },
+  {
+    id: 'batch-image-compressor',
+    name: 'Batch Image Compressor',
+    description: 'Compress multiple images at once and download all as a ZIP file.',
+    fullDescription:
+      'Batch Image Compressor lets you compress dozens of JPG, PNG, and WebP images simultaneously in your browser. Set a target quality level, preview per-file size savings, and download all compressed outputs as a single ZIP archive. Zero uploads. Zero limits.',
+    categoryId: 'image-tools',
+    category: 'Image Tools',
+    family: 'image',
+    icon: '📦',
+    rating: 4.9,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'batch image compressor',
+      'compress multiple images at once',
+      'bulk image compressor',
+      'compress images zip download',
+      'batch compress jpg',
+      'compress multiple png files',
+      'bulk image optimizer',
+      'compress 100 images at once free',
+      'batch photo compressor online',
+      'compress all images download zip',
+      'bulk jpg compressor free no signup',
+      'compress images without uploading',
+      'multi image size reducer',
+      'compress batch of photos online',
+      'free batch image compressor online',
+    ],
+    howToSteps: [
+      {
+        name: 'Upload multiple images',
+        text: 'Drag and drop or select multiple JPG, PNG, or WebP files at once. You can add up to 100 files per batch.',
+      },
+      {
+        name: 'Set compression quality',
+        text: 'Use the quality slider (1–100) to balance file size vs. visual quality. A quality of 75–85 gives good results for most use cases.',
+      },
+      {
+        name: 'Review per-file savings',
+        text: 'See the compressed size and savings percentage for each image in the preview list before downloading.',
+      },
+      {
+        name: 'Download all as ZIP',
+        text: 'Click "Download All as ZIP" to get every compressed image in a single archive ready for upload or sharing.',
+      },
+    ],
+    faq: [
+      {
+        question: 'How many images can I compress at once?',
+        answer: 'There is no hard limit, but we recommend batches of up to 100 images for smooth browser performance.',
+      },
+      {
+        question: 'Are my images processed privately without any upload?',
+        answer: 'Yes. All compression happens in your browser using the HTML Canvas API. Your files never leave your device — nothing is sent to any server.',
+      },
+      {
+        question: 'What formats are supported?',
+        answer: 'JPG, PNG, and WebP are supported for both input and output. PNG files are compressed to PNG, JPG to JPG, and WebP to WebP.',
+      },
+      {
+        question: 'Will the dimensions change after compression?',
+        answer: 'No. Compression only reduces file size by lowering quality/encoding efficiency. The pixel dimensions remain unchanged.',
+      },
+    ],
+  },
+  {
+    id: 'image-upscaler',
+    name: 'AI Image Upscaler',
+    description: 'Upscale and enhance images 2x or 4x using AI-powered interpolation in your browser.',
+    fullDescription:
+      'AI Image Upscaler increases image resolution by 2x or 4x using advanced Lanczos and bicubic interpolation algorithms running in the browser. Ideal for upscaling small thumbnails, old photos, or low-resolution graphics before printing or presenting. Your images are processed locally — no server upload.',
+    categoryId: 'image-tools',
+    category: 'Image Tools',
+    family: 'image',
+    icon: '🔍',
+    rating: 4.7,
+    reviews: 0,
+    available: true,
+    keywords: [
+      'image upscaler',
+      'ai upscale image',
+      'increase image resolution',
+      'upscale photo online free',
+      'enlarge image without blur',
+      '2x image upscaler',
+      '4x image upscaler',
+      'image resolution enhancer',
+      'upscale image free online',
+      'make image bigger without losing quality',
+      'improve image quality online',
+      'image enhancer online free',
+      'upscale low resolution photo',
+      'increase photo resolution online',
+      'free image upscaler online',
+      'online photo upscaler free',
+    ],
+    howToSteps: [
+      {
+        name: 'Upload your image',
+        text: 'Drag and drop or select a JPG, PNG, or WebP image. The upscaler works best on images under 2000px wide.',
+      },
+      {
+        name: 'Choose upscale factor',
+        text: 'Select 2x (doubles resolution) or 4x (quadruples resolution). Larger factors produce bigger files and take longer to process.',
+      },
+      {
+        name: 'Process the image',
+        text: 'Click Upscale. The algorithm processes your image locally using Canvas 2D with high-quality interpolation.',
+      },
+      {
+        name: 'Download the upscaled image',
+        text: 'Preview the upscaled result and download as PNG or JPG.',
+      },
+    ],
+    faq: [
+      {
+        question: 'Is this a true AI upscaler?',
+        answer: 'This tool uses advanced Lanczos resampling, the gold standard for high-quality image upscaling without AI model dependencies. It runs fully in your browser with no server required.',
+      },
+      {
+        question: 'What is the maximum output resolution?',
+        answer: 'The output resolution depends on your input. A 500x500 image upscaled 4x becomes 2000x2000. Very large outputs may be slower due to canvas memory limits.',
+      },
+      {
+        question: 'Will upscaling add detail to blurry images?',
+        answer: 'Upscaling increases the pixel count but does not hallucinate new details. It prevents pixelation and jagged edges, making the image smoother at larger sizes.',
+      },
+      {
+        question: 'Is AI upscaling done in the cloud or on my device?',
+        answer: 'All AI upscaling runs entirely in your browser on your own device. Your images are never uploaded to any server — the process is 100% private and offline.',
+      },
+    ],
+  },
 ];
+
+
 

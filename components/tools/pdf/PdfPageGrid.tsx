@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { RotateCw, Trash2, Undo2, Eye } from 'lucide-react';
+import { RotateCw, Trash2, Undo2, Eye, ZoomIn, ZoomOut, FlipHorizontal, FlipVertical, Download, X } from 'lucide-react';
 
 export interface GridPageItem {
   id: string;
@@ -164,6 +164,27 @@ export default function PdfPageGrid({
   const dragItem = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
   const [previewItem, setPreviewItem] = useState<{ file: File; pageIndex: number } | null>(null);
+  const [previewZoom, setPreviewZoom] = useState(1.0);
+  const [previewRotation, setPreviewRotation] = useState(0);
+  const [previewFlipH, setPreviewFlipH] = useState(false);
+  const [previewFlipV, setPreviewFlipV] = useState(false);
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const openPreview = (item: { file: File; pageIndex: number }) => {
+    setPreviewItem(item);
+    setPreviewZoom(1.0);
+    setPreviewRotation(0);
+    setPreviewFlipH(false);
+    setPreviewFlipV(false);
+  };
+
+  const closePreview = () => {
+    setPreviewItem(null);
+    setPreviewZoom(1.0);
+    setPreviewRotation(0);
+    setPreviewFlipH(false);
+    setPreviewFlipV(false);
+  };
 
 
 
@@ -327,7 +348,7 @@ export default function PdfPageGrid({
                 {!isDeleted && (
                   <button
                     type="button"
-                    onClick={() => setPreviewItem({ file: currentFile!, pageIndex: pageNumInFile - 1 })}
+                    onClick={() => openPreview({ file: currentFile!, pageIndex: pageNumInFile - 1 })}
                     className="rounded-lg p-0.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
                     title="Preview Page"
                   >
@@ -388,30 +409,126 @@ export default function PdfPageGrid({
           </div>
         );
       })}
-      
       {previewItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in"
-          onClick={() => setPreviewItem(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          onClick={closePreview}
         >
           <div
-            className="relative bg-white rounded-2xl p-4 max-w-lg w-full max-h-[85vh] overflow-hidden flex flex-col items-center gap-3 shadow-2xl"
+            className="relative flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between w-full border-b pb-2">
-              <span className="text-sm font-bold text-slate-800 truncate pr-4">
-                Page Preview: {previewItem.file.name} (Page {previewItem.pageIndex + 1})
-              </span>
-              <button
-                type="button"
-                onClick={() => setPreviewItem(null)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-lg leading-none"
-              >
-                &times;
-              </button>
+            {/* Header with Title and Rich Toolbar on Top */}
+            <div className="flex flex-col border-b border-slate-100 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/60 shrink-0 gap-3">
+              {/* Row 1: Title and Close Button */}
+              <div className="flex items-center justify-between w-full">
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-250 truncate pr-4">
+                  Page Preview: {previewItem.file.name} (Page {previewItem.pageIndex + 1})
+                </span>
+                <button
+                  type="button"
+                  onClick={closePreview}
+                  className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-750 dark:text-slate-400 dark:hover:text-slate-200 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer shrink-0"
+                  aria-label="Close preview"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Row 2: Rich Adjustment Tools */}
+              <div className="flex flex-wrap items-center justify-between gap-3 w-full border-t border-slate-200/50 dark:border-slate-700/50 pt-2.5">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={previewZoom <= 0.5}
+                    onClick={() => setPreviewZoom((z) => Math.max(0.5, z - 0.1))}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="h-4 w-4" />
+                  </button>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[45px] text-center select-none">
+                    {Math.round(previewZoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    disabled={previewZoom >= 3.0}
+                    onClick={() => setPreviewZoom((z) => Math.min(3.0, z + 0.1))}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewZoom(1)}
+                    className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 px-2.5 py-1 rounded-md transition cursor-pointer"
+                  >
+                    Reset Zoom
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewRotation((r) => (r + 90) % 360)}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                    title="Rotate 90° Clockwise"
+                  >
+                    <RotateCw className="h-4 w-4" /> Rotate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFlipH((f) => !f)}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                    title="Flip Horizontally"
+                  >
+                    <FlipHorizontal className="h-4 w-4" /> Flip H
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFlipV((f) => !f)}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                    title="Flip Vertically"
+                  >
+                    <FlipVertical className="h-4 w-4" /> Flip V
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const canvas = previewCanvasRef.current;
+                      if (canvas) {
+                        const a = document.createElement('a');
+                        a.href = canvas.toDataURL('image/png');
+                        a.download = `${previewItem.file.name.replace(/\.pdf$/i, '')}-page-${previewItem.pageIndex + 1}.png`;
+                        a.click();
+                      }
+                    }}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-650 dark:text-slate-350 transition cursor-pointer border border-slate-200 dark:border-slate-700"
+                    title="Download Page Image"
+                  >
+                    <Download className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
             </div>
-            <div className="flex-1 overflow-auto flex items-center justify-center p-2 min-h-[300px] w-full bg-slate-50 rounded-xl">
-              <PdfLargePagePreview file={previewItem.file} password={passwords?.[previewItem.file.name] || password} pageNumber={previewItem.pageIndex + 1} />
+
+            <div className="flex-1 overflow-auto bg-slate-100/50 dark:bg-slate-950/40 p-4">
+              <PdfLargePagePreview 
+                file={previewItem.file} 
+                password={passwords?.[previewItem.file.name] || password} 
+                pageNumber={previewItem.pageIndex + 1} 
+                zoom={previewZoom}
+                rotation={previewRotation}
+                flipH={previewFlipH}
+                flipV={previewFlipV}
+                canvasRef={previewCanvasRef}
+              />
             </div>
           </div>
         </div>
@@ -420,9 +537,27 @@ export default function PdfPageGrid({
   );
 }
 
-function PdfLargePagePreview({ file, password, pageNumber }: { file: File; password?: string; pageNumber: number }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+function PdfLargePagePreview({ 
+  file, 
+  password, 
+  pageNumber,
+  zoom,
+  rotation,
+  flipH,
+  flipV,
+  canvasRef
+}: { 
+  file: File; 
+  password?: string; 
+  pageNumber: number;
+  zoom: number;
+  rotation: number;
+  flipH: boolean;
+  flipV: boolean;
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+}) {
   const [loading, setLoading] = useState(true);
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -433,7 +568,7 @@ function PdfLargePagePreview({ file, password, pageNumber }: { file: File; passw
         const arrayBuffer = await file.arrayBuffer();
         const doc = await pdfjs.getDocument({ data: arrayBuffer, password }).promise;
         const page = await doc.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 0.8 });
+        const viewport = page.getViewport({ scale: 1.2 });
         const canvas = canvasRef.current;
         if (!canvas || !active) return;
 
@@ -443,7 +578,10 @@ function PdfLargePagePreview({ file, password, pageNumber }: { file: File; passw
         if (!ctx) return;
 
         await page.render({ canvasContext: ctx, viewport }).promise;
-        if (active) setLoading(false);
+        if (active) {
+          setDimensions({ width: viewport.width, height: viewport.height });
+          setLoading(false);
+        }
       } catch (err) {
         console.error('Large preview render error:', err);
       }
@@ -452,13 +590,25 @@ function PdfLargePagePreview({ file, password, pageNumber }: { file: File; passw
     return () => {
       active = false;
     };
-  }, [file, pageNumber]);
+  }, [file, pageNumber, password]);
 
   return (
-    <div className="relative max-h-full max-w-full flex justify-center items-center">
-      <canvas ref={canvasRef} className="max-h-[55vh] max-w-full shadow-md rounded" />
+    <div className="relative flex w-full h-full overflow-auto p-4 min-h-[400px]">
+      <div className="m-auto flex items-center justify-center p-8 shrink-0">
+        <canvas 
+          ref={canvasRef} 
+          style={{
+            width: dimensions ? `${dimensions.width * 0.55 * zoom}px` : 'auto',
+            maxWidth: 'none',
+            transform: `rotate(${rotation}deg) scaleX(${flipH ? -1 : 1}) scaleY(${flipV ? -1 : 1})`,
+            transition: 'transform 0.2s ease-out, width 0.2s ease-out',
+            transformOrigin: 'center center',
+          }}
+          className="shadow-md rounded bg-white shrink-0" 
+        />
+      </div>
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
+        <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-slate-900/50">
           <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
         </div>
       )}

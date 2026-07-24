@@ -22,6 +22,12 @@ const ScreenshotMockupSuite = dynamic(() => import('@/components/tools/image/Scr
 const ImageDiffViewer = dynamic(() => import('@/components/tools/image/ImageDiffViewer'));
 const HumanBodyExplorer = dynamic(() => import('./HumanBodyExplorer'));
 
+// Phase 2 new tools
+const ImageToText = dynamic(() => import('./ImageToText'));
+const SvgToPng = dynamic(() => import('./SvgToPng'));
+const BatchImageCompressor = dynamic(() => import('./BatchImageCompressor'));
+const ImageUpscaler = dynamic(() => import('./ImageUpscaler'));
+
 export const imageToolRenderers: ToolRendererMap = {
   'image-resizer': ({ tool, workflowConfig, onResultChange }) => (
     <ImageResizer tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
@@ -86,4 +92,10 @@ export const imageToolRenderers: ToolRendererMap = {
   'barcode-generator': (props) => <BarcodeGenerator {...props} />,
   'image-diff-viewer': (props) => <ImageDiffViewer {...props} />,
   'human-body-explorer': (props) => <HumanBodyExplorer {...props} />,
+
+  // Phase 2
+  'image-to-text': (props) => <ImageToText {...props} />,
+  'svg-to-png': (props) => <SvgToPng {...props} />,
+  'batch-image-compressor': (props) => <BatchImageCompressor {...props} />,
+  'image-upscaler': (props) => <ImageUpscaler {...props} />,
 };

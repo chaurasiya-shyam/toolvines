@@ -2,6 +2,8 @@ import type { ToolPreset } from '@/lib/tool-types';
 
 export type ToolFamily = 'image' | 'pdf' | 'document' | 'ai' | 'calculator' | 'utility' | 'developer' | 'video';
 
+export type ToolTag = 'new' | 'popular' | 'ai' | 'pro' | 'beta';
+
 export interface Tool {
   id: string;
   name: string;
@@ -20,6 +22,7 @@ export interface Tool {
   premium?: boolean;
   hidden?: boolean;
   experimental?: boolean;
+  tags?: ToolTag[];
   faq?: FaqItem[];
   howToSteps?: ToolHowToStep[];
   keywords: string[];

@@ -134,6 +134,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
+
   const [format, setFormat] = useState<OutputFormat>(() => getValidImageFormat(workflowConfig?.format, 'jpeg'));
   const [quality, setQuality] = useState(clampInteger(workflowConfig?.quality ?? 72, 5, 100, 72));
   const [useTargetSize, setUseTargetSize] = useState(true);

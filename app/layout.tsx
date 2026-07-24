@@ -1,7 +1,7 @@
 import { VercelAnalyticsWrapper } from '@/components/analytics/VercelAnalyticsWrapper'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
@@ -17,11 +17,13 @@ import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import { BrandThemeProvider } from '@/lib/contexts/BrandThemeContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
+import { GlobalCommandPalette } from '@/components/search/GlobalCommandPalette'
 import { tools } from '@/lib/catalog'
 import { isToolAccessible } from '@/lib/catalog/availability'
 import './globals.css'
 
 const sansFont = Inter({ variable: '--font-inter', subsets: ['latin'] })
+const jakartaFont = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
@@ -193,8 +195,10 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${sansFont.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${sansFont.variable} ${jakartaFont.variable} bg-background`} suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -237,6 +241,7 @@ export default function RootLayout({
                 </a>
               </HideOnEmbed>
               <ShortcutListener />
+              <GlobalCommandPalette />
               <NavigationProgressProvider>
                 <HideOnEmbed>
                   <Navbar />

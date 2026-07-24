@@ -13,6 +13,10 @@ import { excelToJsonManifest } from '@/lib/catalog/manifests/excel-to-json.manif
 import { imageCollageMakerManifest } from '@/lib/catalog/manifests/image-collage-maker.manifest';
 import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compressor.manifest';
 import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
+import { imageToTextManifest } from '@/lib/catalog/manifests/image-to-text.manifest';
+import { svgToPngManifest } from '@/lib/catalog/manifests/svg-to-png.manifest';
+import { batchImageCompressorManifest } from '@/lib/catalog/manifests/batch-image-compressor.manifest';
+import { imageUpscalerManifest } from '@/lib/catalog/manifests/image-upscaler.manifest';
 import { videoEditorManifest } from '@/lib/catalog/manifests/video-editor.manifest';
 import { screenshotMockupSuiteManifest } from '@/lib/catalog/manifests/screenshot-mockup-suite.manifest';
 import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
@@ -703,6 +707,10 @@ const manifests: ToolManifest[] = [
   imageDiffViewerManifest,
   aesEncryptionDecryptionManifest,
   hmacGeneratorManifest,
+  imageToTextManifest,
+  svgToPngManifest,
+  batchImageCompressorManifest,
+  imageUpscalerManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

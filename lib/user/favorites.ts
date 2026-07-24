@@ -37,3 +37,27 @@ export function getFavorites(): string[] {
     return [];
   }
 }
+
+export function trackRecentTool(toolId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const listRaw = localStorage.getItem('tv_recent_tools') || '[]';
+    let list: string[] = JSON.parse(listRaw);
+    list = [toolId, ...list.filter((id) => id !== toolId)].slice(0, 10);
+    localStorage.setItem('tv_recent_tools', JSON.stringify(list));
+    window.dispatchEvent(new Event('recents-updated'));
+  } catch (err) {
+    console.error('Failed to track recent tool:', err);
+  }
+}
+
+export function getRecentTools(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const listRaw = localStorage.getItem('tv_recent_tools') || '[]';
+    return JSON.parse(listRaw);
+  } catch {
+    return [];
+  }
+}
+

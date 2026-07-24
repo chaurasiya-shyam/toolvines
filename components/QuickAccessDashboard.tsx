@@ -6,6 +6,7 @@ import { Star, Clock, Trash2, ArrowRight } from 'lucide-react';
 import { getToolById } from '@/lib/catalog';
 import { getRecentlyUsed, getFavorites, toggleFavorite } from '@/lib/cross-tool-history';
 import { getToolLink } from '@/lib/site-url';
+import { ToolIcon } from '@/components/ui/ToolIcon';
 
 export function QuickAccessDashboard() {
   const [recents, setRecents] = useState<string[]>([]);
@@ -65,11 +66,14 @@ export function QuickAccessDashboard() {
                     href={getToolLink(tool.id)}
                     className="flex min-h-12 items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs hover:border-indigo-300 dark:hover:border-slate-700 hover:shadow-md transition-all group"
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
-                        {tool.name}
-                      </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{tool.category}</p>
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
+                          {tool.name}
+                        </p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{tool.category}</p>
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -107,11 +111,14 @@ export function QuickAccessDashboard() {
                     href={getToolLink(tool.id)}
                     className="flex min-h-12 items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs hover:border-indigo-300 dark:hover:border-slate-700 hover:shadow-md transition-all group"
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
-                        {tool.name}
-                      </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{tool.category}</p>
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-650 dark:group-hover:text-indigo-400">
+                          {tool.name}
+                        </p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{tool.category}</p>
+                      </div>
                     </div>
                     <span className="text-slate-400 dark:text-slate-500 group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition-transform group-hover:translate-x-0.5 pr-1.5">
                       <ArrowRight className="h-3.5 w-3.5" />

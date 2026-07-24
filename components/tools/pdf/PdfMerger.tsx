@@ -1,7 +1,7 @@
 'use client';
 
-import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw, Loader2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw, Loader2, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -299,6 +299,53 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     });
   }
 
+  function moveUp(index: number) {
+    if (index === 0) return;
+    setFiles((prev) => {
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[index - 1];
+      next[index - 1] = temp;
+      return next;
+    });
+  }
+
+  function moveDown(index: number) {
+    if (index === files.length - 1) return;
+    setFiles((prev) => {
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[index + 1];
+      next[index + 1] = temp;
+      return next;
+    });
+  }
+
+  const fileDragItem = useRef<number | null>(null);
+  const fileDragOverItem = useRef<number | null>(null);
+
+  function fileDragStart(index: number) {
+    fileDragItem.current = index;
+  }
+
+  function fileDragEnter(index: number) {
+    fileDragOverItem.current = index;
+  }
+
+  function fileDragEnd() {
+    if (fileDragItem.current === null || fileDragOverItem.current === null) return;
+    if (fileDragItem.current !== fileDragOverItem.current) {
+      setFiles((prev) => {
+        const next = [...prev];
+        const [moved] = next.splice(fileDragItem.current!, 1);
+        next.splice(fileDragOverItem.current!, 0, moved);
+        return next;
+      });
+    }
+    fileDragItem.current = null;
+    fileDragOverItem.current = null;
+  }
+
   async function merge() {
     if (loading) {
       return;
@@ -377,11 +424,11 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     <div className="space-y-5 pb-20 md:pb-0">
       <DropZone accept="application/pdf,image/*" multiple onFiles={onFiles} label="Add PDF or Image files to merge" sublabel="Files are processed in your browser" icon={<FileText className="h-5 w-5" />} />
       {files.length > 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <p className="text-sm font-semibold text-slate-700">{files.length} files loaded</p>
-              <p className="text-xs text-slate-500">Total size: {formatBytes(totalSize)}</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{files.length} files loaded</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Total size: {formatBytes(totalSize)}</p>
             </div>
             <button type="button" onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
           </div>
@@ -395,18 +442,49 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               const requiresPw = isEncrypted && !isUnlocked;
 
               return (
-                <div key={entry.id} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700 font-medium hover:border-indigo-300 transition-colors w-full sm:w-auto min-w-[200px]">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px]">{index + 1}</span>
-                      <span className="truncate max-w-[150px] text-slate-800" title={entry.file.name}>{entry.file.name}</span>
+                <div
+                  key={entry.id}
+                  draggable
+                  onDragStart={() => fileDragStart(index)}
+                  onDragEnter={() => fileDragEnter(index)}
+                  onDragEnd={fileDragEnd}
+                  className="flex flex-col gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2.5 text-xs text-slate-700 dark:text-slate-300 font-medium hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors w-full sm:w-auto min-w-[200px] cursor-grab active:cursor-grabbing hover:bg-white dark:hover:bg-slate-800 select-none"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <GripVertical className="h-3.5 w-3.5 text-slate-400 shrink-0 cursor-grab" />
+                      <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px] shrink-0">{index + 1}</span>
+                      <span className="truncate max-w-[130px] text-slate-800 dark:text-slate-200" title={entry.file.name}>{entry.file.name}</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
+                      {files.length > 1 && (
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 select-none font-normal mr-1 hidden sm:inline">drag</span>
+                      )}
+                      {index > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => moveUp(index)}
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5"
+                          title="Move File Up"
+                        >
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {index < files.length - 1 && (
+                        <button
+                          type="button"
+                          onClick={() => moveDown(index)}
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5"
+                          title="Move File Down"
+                        >
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       {!requiresPw && (
                         <button
                           type="button"
                           onClick={() => setPreviewFile(entry.file)}
-                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden"
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5"
                           title="Preview PDF"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -415,7 +493,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                       <button
                         type="button"
                         onClick={() => remove(entry.id, entry.file.name)}
-                        className="text-slate-400 hover:text-red-500 transition focus:outline-hidden"
+                        className="text-slate-400 hover:text-red-500 transition focus:outline-hidden p-0.5"
                         aria-label={`Remove ${entry.file.name}`}
                       >
                         <X className="h-3.5 w-3.5" />

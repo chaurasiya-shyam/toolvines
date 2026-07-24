@@ -7,6 +7,8 @@ import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
 import { getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { ToolCard } from '@/components/tool-card';
 
 function seoParagraph(tool: Tool, titleOverride?: string) {
   const displayTitle = titleOverride ?? tool.name;
@@ -24,48 +26,30 @@ export function ToolRatingStars({
   reviews?: number;
   toolName: string;
 }) {
-  const [hoverRating, setHoverRating] = useState<number | null>(null);
+  return null;
+}
 
-  const handleStarClick = (clickedRating: number) => {
-    const event = new CustomEvent('open-feedback', {
-      detail: {
-        rating: clickedRating,
-        toolId,
-        toolName,
-      },
-    });
-    window.dispatchEvent(event);
+function getCategoryTokenKey(catId: string): string {
+  const map: Record<string, string> = {
+    'pdf-tools': 'pdf',
+    'image-tools': 'image',
+    'ai-tools': 'ai',
+    'video-tools': 'video',
+    calculators: 'calc',
+    'developer-tools': 'dev',
+    'document-tools': 'doc',
+    'design-studio': 'design',
+    'annotation-tools': 'annot',
+    'finance-calculators': 'finance',
+    'land-measurement-tools': 'land',
+    'marketing-tools': 'marketing',
+    'social-media-tools': 'social',
+    'space-astronomy-tools': 'space',
+    'earth-simulation-tools': 'earth',
+    utilities: 'utils',
+    explainers: 'explain',
   };
-
-  return (
-    <div className="flex items-center gap-2 text-xs">
-      <span className="font-semibold text-slate-700 dark:text-slate-300">Rate this tool:</span>
-      <div className="flex items-center gap-0.5">
-        {[1, 2, 3, 4, 5].map((star) => {
-          const isFilled = hoverRating !== null ? star <= hoverRating : false;
-          return (
-            <button
-              key={star}
-              type="button"
-              onClick={() => handleStarClick(star)}
-              onMouseEnter={() => setHoverRating(star)}
-              onMouseLeave={() => setHoverRating(null)}
-              className="group p-0.5 transition-transform hover:scale-125 focus:outline-none"
-              title={`Rate ${star} Star${star > 1 ? 's' : ''}`}
-            >
-              <Star
-                className={`h-4.5 w-4.5 transition-colors ${
-                  isFilled
-                    ? 'fill-amber-400 text-amber-400'
-                    : 'text-slate-300 dark:text-slate-600'
-                }`}
-              />
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return map[catId] ?? 'default';
 }
 
 export function ToolHeroSection({
@@ -79,15 +63,33 @@ export function ToolHeroSection({
 }) {
   const displayTitle = titleOverride ?? tool.name;
   const displayDescription = descriptionOverride ?? tool.description;
+  const catKey = getCategoryTokenKey(tool.categoryId);
 
   return (
-    <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
+      {/* Category Accent Top Stripe */}
+      <div
+        className="h-[3px] w-full -mt-4 sm:-mt-5 mb-4 shrink-0"
+        style={{ background: `var(--cat-${catKey})` }}
+      />
+
+      {/* Breadcrumb navigation */}
+      <div className="mb-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium" role="presentation">
+        <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+          Home
+        </Link>
+        <span>/</span>
+        <Link href={getCategoryLink(tool.categoryId)} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+          <CategoryIcon categoryId={tool.categoryId} size="xs" />
+          {tool.category}
+        </Link>
+        <span>/</span>
+        <span className="text-slate-900 dark:text-slate-200 font-bold">{displayTitle}</span>
+      </div>
+
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex-1 min-w-[280px]">
           <div className="flex flex-wrap items-center gap-3 mb-2">
-            <p className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
-              {tool.category}
-            </p>
             <ToolRatingStars
               toolId={tool.id}
               rating={tool.rating}
@@ -95,7 +97,7 @@ export function ToolHeroSection({
               toolName={displayTitle}
             />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl flex items-center gap-2">
             {displayTitle}
             {tool.beta && (
               <span className="inline-flex items-center rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
@@ -103,7 +105,20 @@ export function ToolHeroSection({
               </span>
             )}
           </h1>
-          <p className="mt-2 max-w-3xl text-sm text-slate-600">{displayDescription}</p>
+          <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-400 font-medium">{displayDescription}</p>
+
+          {/* Feature Chips */}
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+              🔒 100% Private (No Uploads)
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+              ✓ 100% Free Forever
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
+              ⚡ Native WASM Speed
+            </span>
+          </div>
         </div>
         <div className="shrink-0">
           <BookmarkButton toolId={tool.id} />
@@ -139,16 +154,18 @@ export function ToolHeroSection({
 }
 
 export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
+  if (!faqs || faqs.length === 0) return null;
+
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">FAQ</h2>
-      <div className="mt-4 divide-y divide-slate-200">
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">FAQ</h2>
+      <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
         {faqs.map((faq) => (
           <details key={faq.question} className="group py-4">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 group-open:text-indigo-700">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400">
               {faq.question}
             </summary>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{faq.answer}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{faq.answer}</p>
           </details>
         ))}
       </div>
@@ -158,25 +175,25 @@ export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
 
 export function ToolIntroductionSection({ introduction }: { introduction: string }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">Overview</h2>
-      <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base whitespace-pre-line">{introduction}</p>
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Overview</h2>
+      <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base whitespace-pre-line font-medium">{introduction}</p>
     </section>
   );
 }
 
 export function ToolFeaturesSection({ features }: { features: string[] }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">Key Features & Capabilities</h2>
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Key Features & Capabilities</h2>
       <ul className="mt-4 space-y-4">
         {features.map((feature, index) => {
           const parts = feature.split('**');
           return (
-            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 sm:text-base">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600" />
+            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400 sm:text-base">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400" />
               <span>
-                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900">{part}</strong> : part))}
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900 dark:text-white">{part}</strong> : part))}
               </span>
             </li>
           );
@@ -188,16 +205,16 @@ export function ToolFeaturesSection({ features }: { features: string[] }) {
 
 export function ToolUseCasesSection({ useCases }: { useCases: string[] }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">Common Use Cases</h2>
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Common Use Cases</h2>
       <ul className="mt-4 space-y-4">
         {useCases.map((useCase, index) => {
           const parts = useCase.split('**');
           return (
-            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 sm:text-base">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+            <li key={index} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400 sm:text-base">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
               <span>
-                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900">{part}</strong> : part))}
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900 dark:text-white">{part}</strong> : part))}
               </span>
             </li>
           );
@@ -213,13 +230,13 @@ export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; h
   }
 
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">How To Use {toolName}</h2>
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">How To Use {toolName}</h2>
       <ol className="mt-4 space-y-3">
         {howToSteps.map((step, index) => (
-          <li key={`${step.name}-${index}`} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-sm font-semibold text-slate-900">Step {index + 1}: {step.name}</p>
-            <p className="mt-1 text-sm text-slate-600">{step.text}</p>
+          <li key={`${step.name}-${index}`} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">Step {index + 1}: {step.name}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{step.text}</p>
           </li>
         ))}
       </ol>
@@ -228,16 +245,15 @@ export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; h
 }
 
 export function ToolLinkSection({ sectionId, sourceTool, title, items }: { sectionId: string; sourceTool: Tool; title: string; items: Tool[] }) {
+  if (items.length === 0) return null;
+
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        {items.length === 0 ? <p className="text-sm text-slate-600">No additional tools found yet.</p> : null}
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">{title}</h2>
+      <div className="grid gap-4 grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3">
         {items.map((linkedTool, index) => (
-          <Link
+          <div
             key={`${title}-${linkedTool.id}`}
-            href={`/tools/${linkedTool.id}`}
-            className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50"
             onClick={() => {
               trackToolEvent('tool_recommendation_clicked', {
                 toolId: sourceTool.id,
@@ -250,10 +266,8 @@ export function ToolLinkSection({ sectionId, sourceTool, title, items }: { secti
               });
             }}
           >
-            <p className="text-2xl" aria-hidden>{linkedTool.icon}</p>
-            <p className="mt-2 font-semibold text-slate-900">{linkedTool.name}</p>
-            <p className="mt-1 text-sm text-slate-600">{linkedTool.description}</p>
-          </Link>
+            <ToolCard {...linkedTool} />
+          </div>
         ))}
       </div>
     </section>
@@ -268,16 +282,16 @@ export function ToolAboutSection({
   titleOverride?: string;
 }) {
   return (
-    <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-2xl font-bold text-slate-900">About this tool</h2>
-      <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">{seoParagraph(tool, titleOverride)}</p>
-      <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+    <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">About this tool</h2>
+      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base font-medium">{seoParagraph(tool, titleOverride)}</p>
+      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base">
         Looking for alternatives? Explore more in{' '}
-        <Link href={getCategoryLink(tool.categoryId)} className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link href={getCategoryLink(tool.categoryId)} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
           {tool.category}
         </Link>{' '}
         or browse the complete{' '}
-        <Link href={getAbsoluteUrl('/tools')} className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link href={getAbsoluteUrl('/tools')} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
           tools directory
         </Link>
         .

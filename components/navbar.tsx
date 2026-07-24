@@ -4,12 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight } from 'lucide-react';
+import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Monitor, Share2, LayoutGrid, Tags, MessageSquare } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { useNavigationProgress } from '@/components/navigation-progress';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { getAbsoluteUrl, getCategoryLink, getToolLink, getSiteUrl } from '@/lib/site-url';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { ToolIcon } from '@/components/ui/ToolIcon';
 
 
 interface SearchResultItem {
@@ -21,6 +23,7 @@ interface SearchResultItem {
   score: number;
   url: string;
   beta?: boolean;
+  categoryId?: string;
 }
 
 // Escapes regex characters
@@ -64,7 +67,7 @@ const navigationGroups = [
   'utilities',
 ];
 
-const primaryGroupIds = ['pdf-tools', 'image-tools', 'design-studio', 'developer-tools'];
+const primaryGroupIds = ['pdf-tools', 'image-tools'];
 const RECENT_KEY = 'tv-recent-searches';
 
 const pinnedToolsByCategory: Record<string, string[]> = {
@@ -129,6 +132,74 @@ export function Navbar() {
 
   const navRef = useRef<HTMLElement | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  const loadFavorites = useCallback(() => {
+    try {
+      const stored = localStorage.getItem('tv_favorites');
+      if (stored) {
+        const parsed = JSON.parse(stored) as string[];
+        if (Array.isArray(parsed)) {
+          setFavorites(parsed);
+        }
+      } else {
+        setFavorites([]);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const applyTheme = useCallback((newTheme: 'light' | 'dark') => {
+    if (typeof window === 'undefined') return;
+    const root = document.documentElement;
+    if (newTheme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, []);
+
+  const handleThemeChange = (newTheme: 'light' | 'dark') => {
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+    applyTheme(newTheme);
+  };
+
+  const handleShare = () => {
+    if (typeof window !== 'undefined') {
+      if (navigator.share) {
+        navigator.share({
+          title: 'ToolVines',
+          text: 'Powerful free browser-only productivity tools',
+          url: window.location.href,
+        }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert('Copied link to clipboard!');
+      }
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadFavorites();
+    const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTheme(saved);
+      applyTheme(saved);
+    } else {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const initialTheme = isDark ? 'dark' : 'light';
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTheme(initialTheme);
+      applyTheme(initialTheme);
+    }
+    window.addEventListener('storage', loadFavorites);
+    return () => window.removeEventListener('storage', loadFavorites);
+  }, [loadFavorites, applyTheme]);
 
   // Reset modals and overlays when returning via browser back button / BFCache
   useEffect(() => {
@@ -262,6 +333,7 @@ export function Navbar() {
           description: tool.description,
           icon: tool.icon || '⚙️',
           type: 'tool',
+          categoryId: tool.categoryId,
           score,
           url: getToolLink(tool.id),
           beta: tool.beta,
@@ -542,13 +614,42 @@ export function Navbar() {
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-250">Navigation</p>
             </div>
             <div className="space-y-4 px-4 pt-4" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
-              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
+              {/* Starred Bookmarks Section */}
+              {isMounted && favorites.length > 0 && (
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 p-4 space-y-3">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" /> Starred Bookmarks
+                  </h3>
+                  <div className="grid gap-2 grid-cols-2">
+                    {favorites.map((toolId) => {
+                      const tool = tools.find((t) => t.id === toolId);
+                      if (!tool) return null;
+                      return (
+                        <Link
+                          key={tool.id}
+                          href={getToolLink(tool.id)}
+                          onClick={(event) => handleNavigationClick(event, { closeMenu: true })}
+                          className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 p-2 text-xs font-semibold text-slate-700 dark:text-slate-350 hover:border-indigo-300 dark:hover:border-indigo-800 transition"
+                        >
+                          <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="xs" />
+                          <span className="truncate">{tool.name}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={`${getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))} flex items-center gap-2.5`}>
+                <LayoutGrid className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 All Tools
               </Link>
-              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={`${getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))} flex items-center gap-2.5`}>
+                <Tags className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 Categories
               </Link>
-              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={`${getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))} flex items-center gap-2.5`}>
+                <MessageSquare className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 Contact
               </Link>
               {menuGroups.map((group) => {
@@ -563,7 +664,10 @@ export function Navbar() {
                       className="flex min-h-12 w-full items-center justify-between px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-300 bg-slate-50/50 dark:bg-slate-950/40 hover:bg-slate-50 dark:hover:bg-slate-900/60 border-b border-transparent transition-all"
                       style={{ borderBottomColor: isExpanded ? 'var(--border)' : 'transparent' }}
                     >
-                      <span>{group.label}</span>
+                      <div className="flex items-center gap-2">
+                        <CategoryIcon categoryId={group.id} size="sm" />
+                        <span>{group.label}</span>
+                      </div>
                       <ChevronDown
                         className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
                           isExpanded ? 'rotate-180' : ''
@@ -627,6 +731,39 @@ export function Navbar() {
                 <Search className="h-4 w-4" />
                 Open Search
               </button>
+
+              {/* Mobile Actions: Share & Theme Switcher */}
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-850 transition cursor-pointer"
+                >
+                  <Share2 className="h-4 w-4 text-slate-500" />
+                  Share Page
+                </button>
+                <div className="flex items-center justify-between gap-1 rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-1 flex-1">
+                  {(['light', 'dark'] as const).map((t) => {
+                    const Icon = t === 'light' ? Sun : Moon;
+                    const isActive = theme === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => handleThemeChange(t)}
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all cursor-pointer flex-1 ${
+                          isActive
+                            ? 'bg-white dark:bg-slate-800 text-indigo-655 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700'
+                            : 'text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                        }`}
+                        title={`${t.charAt(0).toUpperCase() + t.slice(1)} Mode`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>,
@@ -745,6 +882,39 @@ export function Navbar() {
                 </div>
               )}
 
+              {isMounted && favorites.length > 0 && (
+                <div className="group relative shrink-0">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-1.5 py-2 text-sm font-semibold text-slate-600 dark:text-slate-350 hover:border-indigo-200 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
+                  >
+                    <Star className="h-4 w-4 text-amber-500 fill-amber-400" />
+                    Bookmarks
+                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                  </button>
+                  <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 dark:shadow-black/30 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
+                    <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Favorite Tools</p>
+                    <div className="space-y-0.5 max-h-60 overflow-y-auto">
+                      {favorites.map((toolId) => {
+                        const tool = tools.find((t) => t.id === toolId);
+                        if (!tool) return null;
+                        return (
+                          <Link
+                            key={tool.id}
+                            href={getToolLink(tool.id)}
+                            onClick={(event) => handleNavigationClick(event)}
+                            className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[13px] hover:bg-indigo-50 dark:hover:bg-indigo-950/20 text-slate-600 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors"
+                          >
+                            <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="xs" />
+                            <span className="truncate">{tool.name}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
                 All Tools
               </Link>
@@ -756,7 +926,7 @@ export function Navbar() {
               </Link>
             </div>
 
-            <div className="hidden shrink-0 items-center xl:flex">
+            <div className="hidden shrink-0 items-center gap-3.5 xl:flex">
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -770,6 +940,39 @@ export function Navbar() {
                   <Command className="h-3 w-3" />K
                 </span>
               </button>
+
+              {/* Share Site Button */}
+              <button
+                type="button"
+                onClick={handleShare}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/85 text-slate-600 dark:text-slate-400 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors shadow-xs cursor-pointer"
+                title="Share Page"
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+
+              {/* Theme Toggle Widget */}
+              <div className="flex items-center gap-1 rounded-full border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/85 p-1 shadow-xs">
+                {(['light', 'dark'] as const).map((t) => {
+                  const Icon = t === 'light' ? Sun : Moon;
+                  const isActive = theme === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => handleThemeChange(t)}
+                      className={`flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-white dark:bg-slate-800 text-indigo-655 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700'
+                          : 'text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                      }`}
+                      title={`${t.charAt(0).toUpperCase() + t.slice(1)} Mode`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <button
@@ -914,7 +1117,7 @@ export function Navbar() {
                             }
                             className="flex items-center gap-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/20 dark:hover:bg-indigo-950/10 transition shadow-xs"
                           >
-                            <span className="text-xl shrink-0" aria-hidden="true">{cat.icon || '📁'}</span>
+                            <CategoryIcon categoryId={cat.id} size="sm" />
                             <div className="min-w-0">
                               <p className="text-xs font-black text-slate-900 dark:text-slate-100">{cat.name}</p>
                               <p className="text-[10px] text-slate-450 dark:text-slate-400 truncate">{cat.description}</p>
@@ -962,7 +1165,11 @@ export function Navbar() {
                             }`}
                           >
                             <div className="flex items-center gap-3.5 min-w-0">
-                              <span className="text-2xl shrink-0" aria-hidden="true">{item.icon || '⚙️'}</span>
+                              {item.type === 'category' ? (
+                                <CategoryIcon categoryId={item.id} size="sm" />
+                              ) : (
+                                <ToolIcon toolId={item.id} categoryId={item.categoryId} size="sm" />
+                              )}
                               <div className="min-w-0">
                                 <p className={`text-xs font-black leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
                                   <HighlightedText text={item.name} query={query} />

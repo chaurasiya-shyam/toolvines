@@ -149,7 +149,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           />
         )}
 
-        <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} />
+        <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} categoryId={category.id} />
 
         <CategoryComparisonSection categoryId={category.id} />
 
