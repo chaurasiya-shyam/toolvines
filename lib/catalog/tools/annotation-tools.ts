@@ -15,7 +15,6 @@ export const annotationTools: Tool[] = [
     reviews: 0,
     available: true,
     tags: ['ai', 'new'],
-    subdomainSlug: 'annotation-tool',
     keywords: [
       'image annotation tool',
       'coco dataset builder',

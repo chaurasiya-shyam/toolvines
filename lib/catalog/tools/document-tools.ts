@@ -547,7 +547,6 @@ export const documentTools: Tool[] = [
       'wedding biodata format pdf',
       'biodata maker online free',
     ],
-    subdomainSlug: 'biodata',
     faq: [
       {
         question: 'What is a marriage biodata and why do I need one?',

@@ -29,7 +29,6 @@ export const pdfTools: Tool[] = [
       'free pdf merger online',
       'online pdf merger free',
     ],
-    subdomainSlug: 'pdf-merger',
   },
   {
     id: 'pdf-page-extractor',
