@@ -1,4 +1,5 @@
 import type { Tool } from '@/lib/catalog';
+import { getToolLink } from '@/lib/site-url';
 import type { SearchProvider, SearchFilters, SearchResult } from './types';
 
 // Custom lightweight fuzzy search to avoid external npm dependency issues in sandboxed environments
@@ -100,9 +101,7 @@ export class FuseSearchProvider implements SearchProvider {
   }
 
   private mapToResult(tool: Tool, score?: number): SearchResult {
-    const url = tool.subdomainSlug 
-      ? `https://${tool.subdomainSlug}.toolvines.com`
-      : `/tools/${tool.id}`;
+    const url = getToolLink(tool.id);
 
     return {
       id: tool.id,

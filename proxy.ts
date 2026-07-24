@@ -27,21 +27,17 @@ function getSubdomainRedirectUrl(request: NextRequest, subdomain: string, path: 
   return new URL(path + request.nextUrl.search, `${protocol}//${newHost}`);
 }
 
-/** Category subdomains → category route paths */
+/** Category subdomains → category route paths (Active Vercel Subdomains Only) */
 const CATEGORY_SUBDOMAINS: Record<string, string> = {
-  image:       '/categories/image-tools',
-  pdf:         '/categories/pdf-tools',
-  video:       '/categories/video-tools',
-  finance:     '/categories/finance-calculators',
-  developer:   '/categories/developer-tools',
-  space:       '/categories/space-astronomy-tools',
-  property:    '/categories/land-measurement-tools',
-  ai:          '/categories/ai-tools',
-  calculators: '/categories/calculators',
-  annotation:  '/categories/annotation-tools',
+  image:     '/categories/image-tools',
+  pdf:       '/categories/pdf-tools',
+  finance:   '/categories/finance-calculators',
+  developer: '/categories/developer-tools',
+  space:     '/categories/space-astronomy-tools',
 };
 
-
+/** Allowed Tool subdomains active on Vercel */
+const ALLOWED_TOOL_SUBDOMAINS = new Set(['image-resizer']);
 
 /** Domains that should pass through without subdomain processing */
 const ROOT_DOMAINS = new Set(['toolvines.com', 'www', 'localhost', 'dev']);
@@ -125,24 +121,24 @@ export function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname;
     const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
     
-    // Redirect /tools/[id] to [subdomainSlug].toolvines.com in production ONLY
+    // Redirect /tools/[id] to [subdomainSlug].toolvines.com in production ONLY for allowed tool subdomains
     if (!isLocal && path.startsWith('/tools/')) {
       const toolId = path.split('/')[2];
       if (toolId) {
         const tool = tools.find((t) => t.id === toolId);
-        if (tool && tool.subdomainSlug) {
+        if (tool && tool.subdomainSlug && ALLOWED_TOOL_SUBDOMAINS.has(tool.subdomainSlug)) {
           const redirectUrl = getSubdomainRedirectUrl(request, tool.subdomainSlug, '/');
           return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
         }
       }
     }
     
-    // Redirect /categories/[id] to [subdomain].toolvines.com in production ONLY
+    // Redirect /categories/[id] to [subdomain].toolvines.com in production ONLY for allowed category subdomains
     if (!isLocal && path.startsWith('/categories/')) {
       const categoryId = path.split('/')[2];
       if (categoryId) {
         const category = categories.find((c) => c.id === categoryId);
-        if (category && category.subdomain) {
+        if (category && category.subdomain && category.subdomain in CATEGORY_SUBDOMAINS) {
           const redirectUrl = getSubdomainRedirectUrl(request, category.subdomain, '/');
           return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
         }
@@ -155,31 +151,8 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const incomingPath = url.pathname;
 
-  // Handle design studio subdomain redirects
-  if (subdomain === 'design') {
-    const cleanPath = incomingPath.replace(/^\//, '');
-    if (cleanPath === 'biodata-maker' || cleanPath === 'resume-builder') {
-      url.pathname = `/studio/${cleanPath}`;
-      return withCurrencyCookie(request, NextResponse.rewrite(url));
-    }
-    
-    // Otherwise, rewrite design.toolvines.com/ to /categories/design-studio
-    if (incomingPath === '/' || incomingPath === '/categories/design-studio') {
-      url.pathname = '/categories/design-studio';
-      return withCurrencyCookie(request, NextResponse.rewrite(url));
-    }
-
-    if (incomingPath !== '/') {
-      const currentHost = request.headers.get('host') ?? '';
-      const hostParts = currentHost.split('.');
-      const newHost = hostParts.slice(1).join('.');
-      const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
-      return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
-    }
-  }
-
-  // Tool subdomain → rewrite to /tools/[id]
-  const matchedTool = tools.find((t) => t.subdomainSlug === subdomain);
+  // Tool subdomain → rewrite to /tools/[id] if allowed
+  const matchedTool = tools.find((t) => t.subdomainSlug === subdomain && ALLOWED_TOOL_SUBDOMAINS.has(subdomain));
   if (matchedTool) {
     const targetPath = `/tools/${matchedTool.id}`;
     if (incomingPath === targetPath) {
@@ -196,7 +169,7 @@ export function proxy(request: NextRequest) {
     return withCurrencyCookie(request, NextResponse.rewrite(url));
   }
 
-  // Category subdomain → rewrite to /categories/[id]
+  // Category subdomain → rewrite to /categories/[id] if allowed
   const categoryPath = CATEGORY_SUBDOMAINS[subdomain];
   if (categoryPath) {
     if (incomingPath === categoryPath) {
@@ -211,6 +184,19 @@ export function proxy(request: NextRequest) {
     }
     url.pathname = categoryPath;
     return withCurrencyCookie(request, NextResponse.rewrite(url));
+  }
+
+  // Check if incoming request is on an unconfigured subdomain (e.g. age-calculator.toolvines.com)
+  // Cleanly redirect to main site (e.g. www.toolvines.com/tools/age-calculator)
+  const unconfiguredTool = tools.find((t) => t.id === subdomain);
+  if (unconfiguredTool) {
+    const protocol = request.nextUrl.protocol;
+    const hostParts = host.split(':')[0].split('.');
+    const baseHost = hostParts.length >= 3 ? hostParts.slice(-2).join('.') : 'toolvines.com';
+    const mainHost = baseHost === 'toolvines.com' ? 'www.toolvines.com' : baseHost;
+    const pathSuffix = incomingPath === '/' ? '' : incomingPath;
+    const redirectUrl = new URL(`/tools/${unconfiguredTool.id}${pathSuffix}${url.search}`, `${protocol}//${mainHost}`);
+    return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
   }
 
   // Unknown subdomain — rewrite to a non-existent path to trigger a true branded 404 Not Found response

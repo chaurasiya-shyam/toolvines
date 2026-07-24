@@ -10,7 +10,6 @@ function createDeveloperTool(config: {
   reviews?: number;
   featured?: boolean;
   keywords: string[];
-  subdomainSlug?: string;
 }): Tool {
   return {
     id: config.id,
@@ -25,7 +24,6 @@ function createDeveloperTool(config: {
     reviews: config.reviews ?? 0,
     featured: config.featured,
     keywords: config.keywords,
-    subdomainSlug: config.subdomainSlug,
   };
 }
 

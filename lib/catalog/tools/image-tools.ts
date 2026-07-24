@@ -713,7 +713,6 @@ export const imageTools: Tool[] = [
       'qr code for whatsapp number',
       'qr code for upi payment',
     ],
-    subdomainSlug: 'qr-code-generator',
   },
   {
     id: 'qr-code-scanner',
@@ -771,7 +770,7 @@ export const imageTools: Tool[] = [
     icon: '🎬',
     rating: 4.9,
     reviews: 0,
-    available: true,
+    available: false,
     beta: true,
     keywords: [
       'video editor',

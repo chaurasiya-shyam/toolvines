@@ -26,7 +26,6 @@ export const calculatorTools: Tool[] = [
       "age-calculator toolvines",
       "free age-calculator"
     ],
-    "subdomainSlug": "age-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Advanced Age & Life Milestones Calculator?",
@@ -92,7 +91,6 @@ export const calculatorTools: Tool[] = [
       "bmi-calculator toolvines",
       "free bmi-calculator"
     ],
-    "subdomainSlug": "bmi-calculator",
     "faq": [
       {
         "question": "What is the primary function of the BMI Calculator?",
@@ -158,7 +156,6 @@ export const calculatorTools: Tool[] = [
       "calorie-calculator online",
       "calorie-calculator toolvines"
     ],
-    "subdomainSlug": "calorie-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Calorie Calculator?",
@@ -224,7 +221,6 @@ export const calculatorTools: Tool[] = [
       "bmr-calculator online",
       "bmr-calculator toolvines"
     ],
-    "subdomainSlug": "bmr-calculator",
     "faq": [
       {
         "question": "What is the primary function of the BMR Calculator?",
@@ -290,7 +286,6 @@ export const calculatorTools: Tool[] = [
       "body-fat-calculator online",
       "body-fat-calculator toolvines"
     ],
-    "subdomainSlug": "body-fat-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Body Fat Calculator?",
@@ -356,7 +351,6 @@ export const calculatorTools: Tool[] = [
       "ideal-weight-calculator online",
       "ideal-weight-calculator toolvines"
     ],
-    "subdomainSlug": "ideal-weight-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Ideal Weight Calculator?",
@@ -422,7 +416,6 @@ export const calculatorTools: Tool[] = [
       "pregnancy-due-date-calculator online",
       "pregnancy-due-date-calculator toolvines"
     ],
-    "subdomainSlug": "pregnancy-due-date-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Pregnancy Due Date Calculator?",
@@ -488,7 +481,6 @@ export const calculatorTools: Tool[] = [
       "ovulation-calculator online",
       "ovulation-calculator toolvines"
     ],
-    "subdomainSlug": "ovulation-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Ovulation Calculator?",
@@ -554,7 +546,6 @@ export const calculatorTools: Tool[] = [
       "water-intake-calculator online",
       "water-intake-calculator toolvines"
     ],
-    "subdomainSlug": "water-intake-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Water Intake Calculator?",
@@ -620,7 +611,6 @@ export const calculatorTools: Tool[] = [
       "gpa-calculator online",
       "gpa-calculator toolvines"
     ],
-    "subdomainSlug": "gpa-calculator",
     "faq": [
       {
         "question": "What is the primary function of the GPA Calculator?",
@@ -686,7 +676,6 @@ export const calculatorTools: Tool[] = [
       "cgpa-calculator online",
       "cgpa-calculator toolvines"
     ],
-    "subdomainSlug": "cgpa-calculator",
     "faq": [
       {
         "question": "What is the primary function of the CGPA Calculator?",
@@ -752,7 +741,6 @@ export const calculatorTools: Tool[] = [
       "best percentage calculator",
       "calculate percentage"
     ],
-    "subdomainSlug": "percentage-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Percentage Calculator?",
@@ -818,7 +806,6 @@ export const calculatorTools: Tool[] = [
       "grade-calculator online",
       "grade-calculator toolvines"
     ],
-    "subdomainSlug": "grade-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Grade Calculator?",
@@ -884,7 +871,6 @@ export const calculatorTools: Tool[] = [
       "attendance-calculator online",
       "attendance-calculator toolvines"
     ],
-    "subdomainSlug": "attendance-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Attendance Calculator?",
@@ -950,7 +936,6 @@ export const calculatorTools: Tool[] = [
       "youtube-money-calculator online",
       "youtube-money-calculator toolvines"
     ],
-    "subdomainSlug": "youtube-money-calculator",
     "faq": [
       {
         "question": "What is the primary function of the YouTube Earnings Calculator?",
@@ -1016,7 +1001,6 @@ export const calculatorTools: Tool[] = [
       "electricity-bill-calculator online",
       "electricity-bill-calculator toolvines"
     ],
-    "subdomainSlug": "electricity-bill-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Electricity Bill Calculator?",
@@ -1082,7 +1066,6 @@ export const calculatorTools: Tool[] = [
       "solar-roi-calculator online",
       "solar-roi-calculator toolvines"
     ],
-    "subdomainSlug": "solar-roi-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Solar Panel ROI Calculator?",
@@ -1148,7 +1131,6 @@ export const calculatorTools: Tool[] = [
       "fuel-cost-calculator online",
       "fuel-cost-calculator toolvines"
     ],
-    "subdomainSlug": "fuel-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Fuel Cost Calculator?",
@@ -1214,7 +1196,6 @@ export const calculatorTools: Tool[] = [
       "startup-runway-calculator online",
       "startup-runway-calculator toolvines"
     ],
-    "subdomainSlug": "startup-runway-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Startup Runway Calculator?",
@@ -1280,7 +1261,6 @@ export const calculatorTools: Tool[] = [
       "cac-ltv-calculator online",
       "cac-ltv-calculator toolvines"
     ],
-    "subdomainSlug": "cac-ltv-calculator",
     "faq": [
       {
         "question": "What is the primary function of the LTV:CAC Ratio Calculator?",
@@ -1346,7 +1326,6 @@ export const calculatorTools: Tool[] = [
       "saas-pricing-calculator online",
       "saas-pricing-calculator toolvines"
     ],
-    "subdomainSlug": "saas-pricing-calculator",
     "faq": [
       {
         "question": "What is the primary function of the SaaS MRR & Pricing Modeler?",
@@ -1412,7 +1391,6 @@ export const calculatorTools: Tool[] = [
       "business-valuation-calculator online",
       "business-valuation-calculator toolvines"
     ],
-    "subdomainSlug": "business-valuation-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Business Valuation Calculator?",
@@ -1478,7 +1456,6 @@ export const calculatorTools: Tool[] = [
       "home-loan-emi-calculator online",
       "home-loan-emi-calculator toolvines"
     ],
-    "subdomainSlug": "home-loan-emi-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Home Loan EMI Calculator?",
@@ -1544,7 +1521,6 @@ export const calculatorTools: Tool[] = [
       "property-tax-calculator online",
       "property-tax-calculator toolvines"
     ],
-    "subdomainSlug": "property-tax-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Property Tax Calculator?",
@@ -1610,7 +1586,6 @@ export const calculatorTools: Tool[] = [
       "rent-vs-buy-calculator online",
       "rent-vs-buy-calculator toolvines"
     ],
-    "subdomainSlug": "rent-vs-buy-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Rent vs Buy Calculator?",
@@ -1676,7 +1651,6 @@ export const calculatorTools: Tool[] = [
       "down-payment-calculator online",
       "down-payment-calculator toolvines"
     ],
-    "subdomainSlug": "down-payment-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Home Down Payment Calculator?",
@@ -1742,7 +1716,6 @@ export const calculatorTools: Tool[] = [
       "mortgage-calculator online",
       "mortgage-calculator toolvines"
     ],
-    "subdomainSlug": "mortgage-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Mortgage Loan Calculator?",
@@ -1808,7 +1781,6 @@ export const calculatorTools: Tool[] = [
       "rental-yield-calculator online",
       "rental-yield-calculator toolvines"
     ],
-    "subdomainSlug": "rental-yield-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Rental Yield Calculator?",
@@ -1874,7 +1846,6 @@ export const calculatorTools: Tool[] = [
       "property-appreciation-calculator online",
       "property-appreciation-calculator toolvines"
     ],
-    "subdomainSlug": "property-appreciation-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Property Appreciation Calculator?",
@@ -1940,7 +1911,6 @@ export const calculatorTools: Tool[] = [
       "construction-cost-calculator online",
       "construction-cost-calculator toolvines"
     ],
-    "subdomainSlug": "construction-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Construction Cost Estimator?",
@@ -2006,7 +1976,6 @@ export const calculatorTools: Tool[] = [
       "home-renovation-calculator online",
       "home-renovation-calculator toolvines"
     ],
-    "subdomainSlug": "home-renovation-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Home Renovation Estimator?",
@@ -2072,7 +2041,6 @@ export const calculatorTools: Tool[] = [
       "interior-cost-calculator online",
       "interior-cost-calculator toolvines"
     ],
-    "subdomainSlug": "interior-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Interior Design Cost Estimator?",
@@ -2138,7 +2106,6 @@ export const calculatorTools: Tool[] = [
       "concrete-calculator online",
       "concrete-calculator toolvines"
     ],
-    "subdomainSlug": "concrete-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Concrete Volume Calculator?",
@@ -2204,7 +2171,6 @@ export const calculatorTools: Tool[] = [
       "cement-calculator online",
       "cement-calculator toolvines"
     ],
-    "subdomainSlug": "cement-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Cement Brick Mortar Calculator?",
@@ -2270,7 +2236,6 @@ export const calculatorTools: Tool[] = [
       "sand-calculator online",
       "sand-calculator toolvines"
     ],
-    "subdomainSlug": "sand-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Construction Sand Calculator?",
@@ -2336,7 +2301,6 @@ export const calculatorTools: Tool[] = [
       "brick-calculator online",
       "brick-calculator toolvines"
     ],
-    "subdomainSlug": "brick-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Wall Brick & Mortar Calculator?",
@@ -2402,7 +2366,6 @@ export const calculatorTools: Tool[] = [
       "tile-calculator online",
       "tile-calculator toolvines"
     ],
-    "subdomainSlug": "tile-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Floor & Wall Tile Calculator?",
@@ -2468,7 +2431,6 @@ export const calculatorTools: Tool[] = [
       "paint-calculator online",
       "paint-calculator toolvines"
     ],
-    "subdomainSlug": "paint-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Wall Paint Quantity Calculator?",
@@ -2534,7 +2496,6 @@ export const calculatorTools: Tool[] = [
       "steel-weight-calculator online",
       "steel-weight-calculator toolvines"
     ],
-    "subdomainSlug": "steel-weight-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Rebar Steel Weight Calculator?",
@@ -2600,7 +2561,6 @@ export const calculatorTools: Tool[] = [
       "excavation-calculator online",
       "excavation-calculator toolvines"
     ],
-    "subdomainSlug": "excavation-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Excavation Soil Calculator?",
@@ -2666,7 +2626,6 @@ export const calculatorTools: Tool[] = [
       "plaster-calculator online",
       "plaster-calculator toolvines"
     ],
-    "subdomainSlug": "plaster-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Wall Plaster Cost Estimator?",
@@ -2732,7 +2691,6 @@ export const calculatorTools: Tool[] = [
       "aggregate-calculator online",
       "aggregate-calculator toolvines"
     ],
-    "subdomainSlug": "aggregate-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Construction Aggregate Calculator?",
@@ -2798,7 +2756,6 @@ export const calculatorTools: Tool[] = [
       "solar-panel-calculator online",
       "solar-panel-calculator toolvines"
     ],
-    "subdomainSlug": "solar-panel-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Solar Panel System Calculator?",
@@ -2864,7 +2821,6 @@ export const calculatorTools: Tool[] = [
       "battery-backup-calculator online",
       "battery-backup-calculator toolvines"
     ],
-    "subdomainSlug": "battery-backup-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Inverter Battery Backup Calculator?",
@@ -2930,7 +2886,6 @@ export const calculatorTools: Tool[] = [
       "ups-calculator online",
       "ups-calculator toolvines"
     ],
-    "subdomainSlug": "ups-calculator",
     "faq": [
       {
         "question": "What is the primary function of the UPS Power Sizing Calculator?",
@@ -2996,7 +2951,6 @@ export const calculatorTools: Tool[] = [
       "inverter-calculator online",
       "inverter-calculator toolvines"
     ],
-    "subdomainSlug": "inverter-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Home Inverter Sizing Calculator?",
@@ -3062,7 +3016,6 @@ export const calculatorTools: Tool[] = [
       "power-consumption-calculator online",
       "power-consumption-calculator toolvines"
     ],
-    "subdomainSlug": "power-consumption-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Appliance Power Calculator?",
@@ -3128,7 +3081,6 @@ export const calculatorTools: Tool[] = [
       "kw-to-hp-converter online",
       "kw-to-hp-converter toolvines"
     ],
-    "subdomainSlug": "kw-to-hp-converter",
     "faq": [
       {
         "question": "What is the primary function of the kW to HP Power Converter?",
@@ -3194,7 +3146,6 @@ export const calculatorTools: Tool[] = [
       "energy-cost-calculator online",
       "energy-cost-calculator toolvines"
     ],
-    "subdomainSlug": "energy-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Electricity Energy Cost Calculator?",
@@ -3260,7 +3211,6 @@ export const calculatorTools: Tool[] = [
       "ev-charging-cost-calculator online",
       "ev-charging-cost-calculator toolvines"
     ],
-    "subdomainSlug": "ev-charging-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the EV Charging Cost Calculator?",
@@ -3326,7 +3276,6 @@ export const calculatorTools: Tool[] = [
       "mileage-calculator online",
       "mileage-calculator toolvines"
     ],
-    "subdomainSlug": "mileage-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Fuel Mileage Calculator?",
@@ -3392,7 +3341,6 @@ export const calculatorTools: Tool[] = [
       "trip-cost-calculator online",
       "trip-cost-calculator toolvines"
     ],
-    "subdomainSlug": "trip-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Road Trip Cost Calculator?",
@@ -3458,7 +3406,6 @@ export const calculatorTools: Tool[] = [
       "car-loan-calculator online",
       "car-loan-calculator toolvines"
     ],
-    "subdomainSlug": "car-loan-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Car Loan EMI Calculator?",
@@ -3524,7 +3471,6 @@ export const calculatorTools: Tool[] = [
       "bike-loan-calculator online",
       "bike-loan-calculator toolvines"
     ],
-    "subdomainSlug": "bike-loan-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Two Wheeler Loan Calculator?",
@@ -3590,7 +3536,6 @@ export const calculatorTools: Tool[] = [
       "vehicle-depreciation-calculator online",
       "vehicle-depreciation-calculator toolvines"
     ],
-    "subdomainSlug": "vehicle-depreciation-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Vehicle Depreciation Calculator?",
@@ -3656,7 +3601,6 @@ export const calculatorTools: Tool[] = [
       "ev-savings-calculator online",
       "ev-savings-calculator toolvines"
     ],
-    "subdomainSlug": "ev-savings-calculator",
     "faq": [
       {
         "question": "What is the primary function of the EV Cost Savings Calculator?",
@@ -3722,7 +3666,6 @@ export const calculatorTools: Tool[] = [
       "road-trip-planner-calculator online",
       "road-trip-planner-calculator toolvines"
     ],
-    "subdomainSlug": "road-trip-planner-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Road Trip Planner Calculator?",
@@ -3788,7 +3731,6 @@ export const calculatorTools: Tool[] = [
       "fuel-efficiency-converter online",
       "fuel-efficiency-converter toolvines"
     ],
-    "subdomainSlug": "fuel-efficiency-converter",
     "faq": [
       {
         "question": "What is the primary function of the Fuel Efficiency Unit Converter?",
@@ -3854,7 +3796,6 @@ export const calculatorTools: Tool[] = [
       "car-affordability-calculator online",
       "car-affordability-calculator toolvines"
     ],
-    "subdomainSlug": "car-affordability-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Car Affordability Calculator?",
@@ -3920,7 +3861,6 @@ export const calculatorTools: Tool[] = [
       "amazon-fee-calculator online",
       "amazon-fee-calculator toolvines"
     ],
-    "subdomainSlug": "amazon-fee-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Amazon Seller Fee Calculator?",
@@ -3986,7 +3926,6 @@ export const calculatorTools: Tool[] = [
       "flipkart-fee-calculator online",
       "flipkart-fee-calculator toolvines"
     ],
-    "subdomainSlug": "flipkart-fee-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Flipkart Seller Fee Calculator?",
@@ -4052,7 +3991,6 @@ export const calculatorTools: Tool[] = [
       "shopify-profit-calculator online",
       "shopify-profit-calculator toolvines"
     ],
-    "subdomainSlug": "shopify-profit-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Shopify Profit Calculator?",
@@ -4118,7 +4056,6 @@ export const calculatorTools: Tool[] = [
       "product-margin-calculator online",
       "product-margin-calculator toolvines"
     ],
-    "subdomainSlug": "product-margin-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Product Margin Calculator?",
@@ -4184,7 +4121,6 @@ export const calculatorTools: Tool[] = [
       "break-even-calculator online",
       "break-even-calculator toolvines"
     ],
-    "subdomainSlug": "break-even-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Business Break-even Calculator?",
@@ -4250,7 +4186,6 @@ export const calculatorTools: Tool[] = [
       "roi-calculator online",
       "roi-calculator toolvines"
     ],
-    "subdomainSlug": "roi-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Return on Investment (ROI) Calculator?",
@@ -4316,7 +4251,6 @@ export const calculatorTools: Tool[] = [
       "selling-price-calculator online",
       "selling-price-calculator toolvines"
     ],
-    "subdomainSlug": "selling-price-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Selling Price Calculator?",
@@ -4382,7 +4316,6 @@ export const calculatorTools: Tool[] = [
       "commission-calculator online",
       "commission-calculator toolvines"
     ],
-    "subdomainSlug": "commission-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Sales Commission Calculator?",
@@ -4448,7 +4381,6 @@ export const calculatorTools: Tool[] = [
       "shipping-cost-calculator online",
       "shipping-cost-calculator toolvines"
     ],
-    "subdomainSlug": "shipping-cost-calculator",
     "faq": [
       {
         "question": "What is the primary function of the E-commerce Shipping Cost Estimator?",
@@ -4514,7 +4446,6 @@ export const calculatorTools: Tool[] = [
       "marketplace-fee-calculator online",
       "marketplace-fee-calculator toolvines"
     ],
-    "subdomainSlug": "marketplace-fee-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Multi-Marketplace Profit Modeler?",
@@ -4580,7 +4511,6 @@ export const calculatorTools: Tool[] = [
       "youtube-thumbnail-downloader online",
       "youtube-thumbnail-downloader toolvines"
     ],
-    "subdomainSlug": "youtube-thumbnail-downloader",
     "faq": [
       {
         "question": "What is the primary function of the YouTube Thumbnail Link Extractor?",
@@ -4646,7 +4576,6 @@ export const calculatorTools: Tool[] = [
       "youtube-tag-generator online",
       "youtube-tag-generator toolvines"
     ],
-    "subdomainSlug": "youtube-tag-generator",
     "faq": [
       {
         "question": "What is the primary function of the YouTube Tag & Keyword Generator?",
@@ -4712,7 +4641,6 @@ export const calculatorTools: Tool[] = [
       "youtube-title-generator online",
       "youtube-title-generator toolvines"
     ],
-    "subdomainSlug": "youtube-title-generator",
     "faq": [
       {
         "question": "What is the primary function of the YouTube Title Pattern Creator?",
@@ -4778,7 +4706,6 @@ export const calculatorTools: Tool[] = [
       "instagram-engagement-calculator online",
       "instagram-engagement-calculator toolvines"
     ],
-    "subdomainSlug": "instagram-engagement-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Instagram Engagement Estimator?",
@@ -4844,7 +4771,6 @@ export const calculatorTools: Tool[] = [
       "tiktok-engagement-calculator online",
       "tiktok-engagement-calculator toolvines"
     ],
-    "subdomainSlug": "tiktok-engagement-calculator",
     "faq": [
       {
         "question": "What is the primary function of the TikTok Engagement Estimator?",
@@ -4910,7 +4836,6 @@ export const calculatorTools: Tool[] = [
       "hashtag-generator online",
       "hashtag-generator toolvines"
     ],
-    "subdomainSlug": "hashtag-generator",
     "faq": [
       {
         "question": "What is the primary function of the Creator Hashtag Generator?",
@@ -4976,7 +4901,6 @@ export const calculatorTools: Tool[] = [
       "thumbnail-aspect-ratio-calculator online",
       "thumbnail-aspect-ratio-calculator toolvines"
     ],
-    "subdomainSlug": "thumbnail-aspect-ratio-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Thumbnail Aspect Ratio Calculator?",
@@ -5042,7 +4966,6 @@ export const calculatorTools: Tool[] = [
       "influencer-rate-calculator online",
       "influencer-rate-calculator toolvines"
     ],
-    "subdomainSlug": "influencer-rate-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Influencer Campaign Rate Estimator?",
@@ -5108,7 +5031,6 @@ export const calculatorTools: Tool[] = [
       "cpm-calculator online",
       "cpm-calculator toolvines"
     ],
-    "subdomainSlug": "cpm-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Marketing CPM Cost Calculator?",
@@ -5172,7 +5094,6 @@ export const calculatorTools: Tool[] = [
       "ad campaign ctr",
       "ctr-calculator online"
     ],
-    "subdomainSlug": "ctr-calculator",
     "faq": [
       {
         "question": "What is Click-Through Rate (CTR)?",
@@ -5224,7 +5145,6 @@ export const calculatorTools: Tool[] = [
       "ad campaign roas",
       "roas-calculator online"
     ],
-    "subdomainSlug": "roas-calculator",
     "faq": [
       {
         "question": "What is Return on Ad Spend (ROAS)?",
@@ -5278,7 +5198,6 @@ export const calculatorTools: Tool[] = [
       "burn-rate-calculator online",
       "burn-rate-calculator toolvines"
     ],
-    "subdomainSlug": "burn-rate-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Startup Burn Rate Calculator?",
@@ -5344,7 +5263,6 @@ export const calculatorTools: Tool[] = [
       "profit-forecast-calculator online",
       "profit-forecast-calculator toolvines"
     ],
-    "subdomainSlug": "profit-forecast-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Profit Forecast Modeler?",
@@ -5410,7 +5328,6 @@ export const calculatorTools: Tool[] = [
       "invoice-generator online",
       "invoice-generator toolvines"
     ],
-    "subdomainSlug": "invoice-generator",
     "faq": [
       {
         "question": "What is the primary function of the Business Invoice PDF Generator?",
@@ -5476,7 +5393,6 @@ export const calculatorTools: Tool[] = [
       "quote-generator online",
       "quote-generator toolvines"
     ],
-    "subdomainSlug": "quote-generator",
     "faq": [
       {
         "question": "What is the primary function of the Business Quote PDF Generator?",
@@ -5542,7 +5458,6 @@ export const calculatorTools: Tool[] = [
       "best academic marks percentage calculator",
       "calculate academic marks percentage"
     ],
-    "subdomainSlug": "marks-percentage-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Academic Marks Percentage Calculator?",
@@ -5608,7 +5523,6 @@ export const calculatorTools: Tool[] = [
       "study-hours-calculator online",
       "study-hours-calculator toolvines"
     ],
-    "subdomainSlug": "study-hours-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Weekly Study Hours Calculator?",
@@ -5674,7 +5588,6 @@ export const calculatorTools: Tool[] = [
       "exam-score-predictor online",
       "exam-score-predictor toolvines"
     ],
-    "subdomainSlug": "exam-score-predictor",
     "faq": [
       {
         "question": "What is the primary function of the Exam Score Predictor Tool?",
@@ -5740,7 +5653,6 @@ export const calculatorTools: Tool[] = [
       "rank-predictor online",
       "rank-predictor toolvines"
     ],
-    "subdomainSlug": "rank-predictor",
     "faq": [
       {
         "question": "What is the primary function of the Student Rank Predictor Tool?",
@@ -5806,7 +5718,6 @@ export const calculatorTools: Tool[] = [
       "protein-intake-calculator online",
       "protein-intake-calculator toolvines"
     ],
-    "subdomainSlug": "protein-intake-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Daily Protein Intake Calculator?",
@@ -5872,7 +5783,6 @@ export const calculatorTools: Tool[] = [
       "pregnancy-week-calculator online",
       "pregnancy-week-calculator toolvines"
     ],
-    "subdomainSlug": "pregnancy-week-calculator",
     "faq": [
       {
         "question": "What is the primary function of the Pregnancy Week Tracker?",
@@ -5938,7 +5848,6 @@ export const calculatorTools: Tool[] = [
       "life-timeline-simulator online",
       "life-timeline-simulator toolvines"
     ],
-    "subdomainSlug": "life-timeline-simulator",
     "faq": [
       {
         "question": "What is the primary function of the Life Timeline Simulator?",
