@@ -166,25 +166,6 @@ export function Footer() {
                 <Twitter className="h-4.5 w-4.5" />
               </a>
             </div>
-            
-            <div className="mt-5">
-              <a 
-                href="https://www.producthunt.com/products/toolvines?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-toolvines" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="inline-block opacity-90 hover:opacity-100 transition-opacity"
-              >
-                <Image 
-                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1202896&theme=neutral&t=1784793339329" 
-                  alt="ToolVines - 340+ Free Online Tools — Privacy-First Tools- Image- PDF | Product Hunt" 
-                  width={250} 
-                  height={54}
-                  style={{ width: 'auto', height: 'auto' }}
-                  unoptimized
-                  className="rounded-lg"
-                />
-              </a>
-            </div>
           </div>
 
           {/* Column 2: Product */}
