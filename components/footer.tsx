@@ -188,13 +188,12 @@ export function Footer() {
                 href="https://mediapronet.com/?utm_source=toolvines.com&utm_medium=badge"
                 target="_blank"
                 rel="nofollow noopener noreferrer"
-                className="inline-block transition-transform hover:scale-105"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="https://mediapronet.com/api/badge?style=classic"
                   alt="Curated by MEDIAPRONET"
-                  height={54}
+                  height="54"
                   className="h-[54px] w-auto rounded-lg"
                 />
               </a>

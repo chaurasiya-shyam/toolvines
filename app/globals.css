@@ -1203,20 +1203,23 @@ body:not(.embed) {
    Universal Master Glass Card & Spotlight Utilities
    ============================================================ */
 
-.tv-glass-card {
+.tv-glass-card,
+.nds-glass-card {
   position: relative;
   overflow: hidden;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(226, 232, 240, 0.9);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-:is(.dark *) .tv-glass-card {
-  background: rgba(15, 23, 42, 0.7);
+:is(.dark *) .tv-glass-card,
+:is(.dark *) .nds-glass-card {
+  background: rgba(15, 23, 42, 0.75);
   border: 1px solid rgba(30, 41, 59, 0.8);
 }
-.tv-glass-card:hover {
+.tv-glass-card:hover,
+.nds-glass-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.25);
   border-color: rgba(99, 102, 241, 0.4);
@@ -1265,12 +1268,13 @@ body:not(.embed) {
 
 @keyframes tv-hero-text-swing {
   0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-2px) rotate(-0.5deg); }
-  66% { transform: translateY(-1px) rotate(0.5deg); }
+  25% { transform: translateY(-3px) rotate(-1.2deg); }
+  50% { transform: translateY(-1px) rotate(0.8deg); }
+  75% { transform: translateY(-4px) rotate(-0.6deg); }
 }
 
 .animate-hero-text-swing {
-  animation: tv-hero-text-swing 7s ease-in-out infinite;
+  animation: tv-hero-text-swing 5.5s ease-in-out infinite;
 }
 
 
