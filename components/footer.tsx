@@ -167,7 +167,7 @@ export function Footer() {
               </a>
             </div>
             
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-5">
               <a 
                 href="https://www.producthunt.com/products/toolvines?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-toolvines" 
                 target="_blank" 
@@ -182,18 +182,6 @@ export function Footer() {
                   style={{ width: 'auto', height: 'auto' }}
                   unoptimized
                   className="rounded-lg"
-                />
-              </a>
-              <a
-                href="https://mediapronet.com/?utm_source=toolvines.com&utm_medium=badge"
-                target="_blank"
-                rel="nofollow noopener noreferrer"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="https://mediapronet.com/api/badge?style=classic"
-                  alt="Curated by MEDIAPRONET"
-                  height="54"
                 />
               </a>
             </div>

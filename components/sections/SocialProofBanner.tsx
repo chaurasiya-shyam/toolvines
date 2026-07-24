@@ -56,22 +56,6 @@ export function SocialProofBanner() {
             </div>
           </div>
         </div>
-
-        {/* Featured Badges */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href="https://mediapronet.com/?utm_source=toolvines.com&utm_medium=badge"
-            target="_blank"
-            rel="nofollow noopener noreferrer"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://mediapronet.com/api/badge?style=classic"
-              alt="Curated by MEDIAPRONET"
-              height="54"
-            />
-          </a>
-        </div>
       </div>
     </section>
   );
