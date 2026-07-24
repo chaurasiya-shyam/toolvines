@@ -140,10 +140,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setCurrencySymbol(getLocalCurrencySymbol());
-    }, 0);
-    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrencySymbol(getLocalCurrencySymbol());
   }, []);
 
   // 1. E-Commerce / Pricing Inputs

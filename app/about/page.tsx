@@ -239,6 +239,34 @@ export default function AboutPage() {
           </div>
         </section>
 
+        {/* Architectural Transparency & Security Principles */}
+        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs sm:p-10 space-y-6">
+          <div className="border-b border-slate-100 pb-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Security & Architecture</p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Zero-Log Client-Side Architecture</h2>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="space-y-2">
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                Browser Sandbox Execution
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600">
+                Unlike legacy online converter sites that upload your PDFs and photos to cloud storage buckets, ToolVines compiles image, document, and vector operations into HTML5 Canvas, WebAssembly, and local JavaScript threads. Your raw files never transmit over the network.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <Zap className="h-4 w-4 text-amber-500" />
+                Zero Watermarks &amp; Unlimited Access
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600">
+                We believe utility tools should be honest and friction-free. We do not inject branding watermarks into exported images or PDFs, and we do not enforce artificial daily usage paywalls for basic file operations.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Connect With Us / Social Channels */}
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 space-y-5">
           <div>

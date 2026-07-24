@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { categories, getToolsByCategory } from '@/lib/catalog';
 import { buildListingMetadata } from '@/lib/seo/metadata';
 import { getCategoryLink } from '@/lib/site-url';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 
 export const metadata: Metadata = buildListingMetadata({
   title: 'Browse Free Online Tool Categories | ToolVines',
@@ -11,6 +12,46 @@ export const metadata: Metadata = buildListingMetadata({
   ogAlt: 'Browse ToolVines categories',
 });
 
+const CATEGORY_GLOW_MAP: Record<string, string> = {
+  'pdf-tools': 'cat-glow-pdf',
+  'image-tools': 'cat-glow-image',
+  'ai-tools': 'cat-glow-ai',
+  calculators: 'cat-glow-calc',
+  'developer-tools': 'cat-glow-dev',
+  'document-tools': 'cat-glow-doc',
+  'design-studio': 'cat-glow-design',
+  'finance-calculators': 'cat-glow-finance',
+  'land-measurement-tools': 'cat-glow-land',
+  'marketing-tools': 'cat-glow-marketing',
+  'social-media-tools': 'cat-glow-social',
+  'space-astronomy-tools': 'cat-glow-space',
+  'earth-simulation-tools': 'cat-glow-earth',
+  utilities: 'cat-glow-utils',
+  explainers: 'cat-glow-explain',
+  'annotation-tools': 'cat-glow-annot',
+  'video-tools': 'cat-glow-video',
+};
+
+const CATEGORY_TOKEN_MAP: Record<string, string> = {
+  'pdf-tools': 'pdf',
+  'image-tools': 'image',
+  'ai-tools': 'ai',
+  calculators: 'calc',
+  'developer-tools': 'dev',
+  'document-tools': 'doc',
+  'design-studio': 'design',
+  'finance-calculators': 'finance',
+  'land-measurement-tools': 'land',
+  'marketing-tools': 'marketing',
+  'social-media-tools': 'social',
+  'space-astronomy-tools': 'space',
+  'earth-simulation-tools': 'earth',
+  utilities: 'utils',
+  explainers: 'explain',
+  'annotation-tools': 'annot',
+  'video-tools': 'video',
+};
+
 export default function CategoriesPage() {
   const coreCategories = categories.filter((c) => c.isCore !== false);
   const explainerCategories = categories.filter((c) => c.isCore === false);
@@ -18,9 +59,9 @@ export default function CategoriesPage() {
   return (
     <main className="min-h-screen py-10 sm:py-12 space-y-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">Browse Tool Categories</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-8">
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">Browse Tool Categories</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base font-medium">
             Navigate core utility tool families designed for fast, browser-first daily workflows.
           </p>
         </div>
@@ -31,18 +72,36 @@ export default function CategoriesPage() {
             🚀 Core Utility Tool Categories
           </h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {coreCategories.map((category) => (
-              <Link key={category.id} href={getCategoryLink(category.id)} className="group">
-                <article className="group h-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 transition-all hover:-translate-y-1 hover:border-indigo-200 dark:hover:border-indigo-850 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)]">
-                  <p className="mb-4 text-4xl">{category.icon}</p>
-                  <p className="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-700 dark:group-hover:text-indigo-400">
-                    {category.name}
-                  </p>
-                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{category.description}</p>
-                  <p className="mt-4 text-sm font-semibold text-slate-500 dark:text-slate-400">{getToolsByCategory(category.id).length} tools</p>
-                </article>
-              </Link>
-            ))}
+            {coreCategories.map((category) => {
+              const glowClass = CATEGORY_GLOW_MAP[category.id] ?? 'cat-glow-default';
+              const catToken = CATEGORY_TOKEN_MAP[category.id] ?? 'default';
+
+              return (
+                <Link key={category.id} href={getCategoryLink(category.id)} className="group">
+                  <article className={`group relative h-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${glowClass}`}>
+                    <div
+                      className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      style={{ background: `var(--cat-${catToken})` }}
+                    />
+                    <div className="mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 w-fit">
+                      <CategoryIcon categoryId={category.id} size="lg" />
+                    </div>
+                    <p className="text-lg font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                      {category.name}
+                    </p>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-400 font-medium">{category.description}</p>
+                    <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/60">
+                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                        {getToolsByCategory(category.id).length} tools
+                      </span>
+                      <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-0.5">
+                        Explore &rarr;
+                      </span>
+                    </div>
+                  </article>
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -65,7 +124,9 @@ export default function CategoriesPage() {
                 <Link key={category.id} href={getCategoryLink(category.id)} className="group">
                   <article className="group h-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 p-5 transition-all hover:bg-white dark:hover:bg-slate-900 hover:border-amber-300 hover:shadow-sm">
                     <div className="flex items-start gap-4">
-                      <span className="text-3xl shrink-0">{category.icon}</span>
+                      <div className="shrink-0 transition-transform duration-300 group-hover:scale-110">
+                        <CategoryIcon categoryId={category.id} size="md" />
+                      </div>
                       <div>
                         <p className="text-base font-bold text-slate-900 dark:text-white group-hover:text-amber-600 transition">
                           {category.name}

@@ -107,7 +107,8 @@ export default function RandomCuriosityGenerator() {
       const saved = localStorage.getItem(LS_FAV_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        setTimeout(() => setFavorites(parsed), 0);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFavorites(parsed);
       }
       trackToolView('random-curiosity-generator', 'Random Curiosity Generator');
     } catch {}

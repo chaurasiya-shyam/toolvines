@@ -14,6 +14,7 @@ export const annotationTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
+    tags: ['ai', 'new'],
     subdomainSlug: 'annotation-tool',
     keywords: [
       'image annotation tool',

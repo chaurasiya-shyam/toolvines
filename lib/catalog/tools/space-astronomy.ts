@@ -15,6 +15,7 @@ export const spaceAstronomyTools: Tool[] = [
     reviews: 120,
     featured: true,
     available: true,
+    tags: ['new', 'popular'],
     keywords: [
       'satellite tracker',
       'iss tracker',

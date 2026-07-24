@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Download, FileImage, Trash2, Eye, X, RotateCcw } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { ArrowDown, ArrowUp, Download, FileImage, Trash2, Eye, X, RotateCcw, GripVertical, ZoomIn, ZoomOut, RotateCw, FlipHorizontal, FlipVertical } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -123,6 +123,27 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [status, setStatus] = useState<UiStatus>(null);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [previewItem, setPreviewItem] = useState<Item | null>(null);
+  const [previewZoom, setPreviewZoom] = useState(1.0);
+  const [previewRotation, setPreviewRotation] = useState(0);
+  const [previewFlipH, setPreviewFlipH] = useState(false);
+  const [previewFlipV, setPreviewFlipV] = useState(false);
+
+  const openPreview = (item: Item) => {
+    setPreviewItem(item);
+    setPreviewZoom(1.0);
+    setPreviewRotation(0);
+    setPreviewFlipH(false);
+    setPreviewFlipV(false);
+  };
+
+  const closePreview = () => {
+    setPreviewItem(null);
+    setPreviewZoom(1.0);
+    setPreviewRotation(0);
+    setPreviewFlipH(false);
+    setPreviewFlipV(false);
+  };
+
   const { loadPdfLib, loading, error } = usePdfLib();
   const [progressCurrent, setProgressCurrent] = useState(0);
   const [progressTotal, setProgressTotal] = useState(0);
@@ -188,6 +209,32 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
     setPdfBlob(null);
     setPreviewItem(null);
     setStatus(null);
+  }
+
+  const fileDragItem = useRef<number | null>(null);
+  const fileDragOverItem = useRef<number | null>(null);
+
+  function fileDragStart(index: number) {
+    fileDragItem.current = index;
+  }
+
+  function fileDragEnter(index: number) {
+    fileDragOverItem.current = index;
+  }
+
+  function fileDragEnd() {
+    if (fileDragItem.current === null || fileDragOverItem.current === null) return;
+    if (fileDragItem.current !== fileDragOverItem.current) {
+      setPdfBlob(null);
+      setItems((prev) => {
+        const next = [...prev];
+        const [moved] = next.splice(fileDragItem.current!, 1);
+        next.splice(fileDragOverItem.current!, 0, moved);
+        return next;
+      });
+    }
+    fileDragItem.current = null;
+    fileDragOverItem.current = null;
   }
 
   async function convert() {
@@ -272,30 +319,42 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
       />
 
        {items.length ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-slate-800">{items.length} image(s) queued</p>
-              <p className="text-xs text-slate-500">Total size: {formatBytes(totalSize)}</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{items.length} image(s) queued</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Total size: {formatBytes(totalSize)}</p>
             </div>
             <ActionBtn variant="ghost" onClick={clearAllItems} disabled={isProcessing} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
           </div>
 
+
           <ul className="mt-4 space-y-2">
             {items.map((item, index) => (
-              <li key={item.id} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <li
+                key={item.id}
+                draggable
+                onDragStart={() => fileDragStart(index)}
+                onDragEnter={() => fileDragEnter(index)}
+                onDragEnd={fileDragEnd}
+                className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 cursor-grab active:cursor-grabbing hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors select-none"
+              >
                 {item.src && (
-                  <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">
+                  <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center">
                     <img src={item.src} alt={item.file.name} className="h-full w-full object-cover" />
                   </div>
                 )}
+                <GripVertical className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-800">{item.file.name}</p>
-                  <p className="text-xs text-slate-505">{formatBytes(item.file.size)}</p>
+                  <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{item.file.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{formatBytes(item.file.size)}</p>
                 </div>
+                {items.length > 1 && (
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 select-none font-normal hidden sm:inline">drag</span>
+                )}
                 <button
                   type="button"
-                  onClick={() => setPreviewItem(item)}
+                  onClick={() => openPreview(item)}
                   className="tv-icon-btn hover:text-indigo-600"
                   title="Preview Image"
                 >
@@ -403,30 +462,122 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs animate-fade-in"
           role="dialog"
           aria-modal="true"
-          onClick={() => setPreviewItem(null)}
+          onClick={closePreview}
         >
           <div
-            className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden border border-slate-200 animate-scale-up"
+            className="relative flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-hidden border border-slate-200 dark:border-slate-800 animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-800 truncate max-w-md">{previewItem.file.name}</h3>
-                <p className="text-xs text-slate-500">{formatBytes(previewItem.file.size)}</p>
+            {/* Header with Title and Rich Toolbar on Top */}
+            <div className="flex flex-col border-b border-slate-100 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/60 shrink-0 gap-3">
+              {/* Row 1: Title and Close Button */}
+              <div className="flex items-center justify-between w-full">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate max-w-md">{previewItem.file.name}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{formatBytes(previewItem.file.size)}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closePreview}
+                  className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer shrink-0"
+                  aria-label="Close preview"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewItem(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
-                aria-label="Close preview"
-              >
-                <X className="h-5 w-5" />
-              </button>
+
+              {/* Row 2: Rich Adjustment Tools */}
+              <div className="flex flex-wrap items-center justify-between gap-3 w-full border-t border-slate-200/50 dark:border-slate-700/50 pt-2.5">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={previewZoom <= 0.5}
+                    onClick={() => setPreviewZoom((z) => Math.max(0.5, z - 0.1))}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="h-4 w-4" />
+                  </button>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[45px] text-center select-none">
+                    {Math.round(previewZoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    disabled={previewZoom >= 3.0}
+                    onClick={() => setPreviewZoom((z) => Math.min(3.0, z + 0.1))}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewZoom(1)}
+                    className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 px-2.5 py-1 rounded-md transition cursor-pointer"
+                  >
+                    Reset Zoom
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewRotation((r) => (r + 90) % 360)}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-600 dark:text-slate-300 transition flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                    title="Rotate 90° Clockwise"
+                  >
+                    <RotateCw className="h-4 w-4" /> Rotate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFlipH((f) => !f)}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-600 dark:text-slate-300 transition flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                    title="Flip Horizontally"
+                  >
+                    <FlipHorizontal className="h-4 w-4" /> Flip H
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFlipV((f) => !f)}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-600 dark:text-slate-300 transition flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                    title="Flip Vertically"
+                  >
+                    <FlipVertical className="h-4 w-4" /> Flip V
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <a
+                    href={previewItem.src}
+                    download={previewItem.file.name}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-650 dark:text-slate-350 transition border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    title="Download Image"
+                  >
+                    <Download className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
             </div>
-            <div className="flex-grow overflow-auto p-6 bg-slate-100/50 flex items-center justify-center">
-              {previewItem.src && (
-                <img src={previewItem.src} alt={previewItem.file.name} className="max-h-[60vh] max-w-full object-contain rounded-lg shadow-sm border border-slate-200 bg-white" />
-              )}
+
+            <div className="flex-grow overflow-auto bg-slate-100/50 dark:bg-slate-950/40 p-4">
+              <div className="relative flex w-full h-full overflow-auto p-4 min-h-[400px]">
+                <div className="m-auto flex items-center justify-center p-8 shrink-0">
+                  {previewItem.src && (
+                    <img
+                      src={previewItem.src}
+                      alt={previewItem.file.name}
+                      style={{
+                        width: `${480 * previewZoom}px`,
+                        maxWidth: 'none',
+                        transform: `rotate(${previewRotation}deg) scaleX(${previewFlipH ? -1 : 1}) scaleY(${previewFlipV ? -1 : 1})`,
+                        transition: 'transform 0.2s ease-out, width 0.2s ease-out',
+                        transformOrigin: 'center center',
+                      }}
+                      className="max-h-[60vh] object-contain rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0"
+                    />
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -1029,6 +1029,61 @@ function generateUseCaseCompressionAliases(): ToolIntentAlias[] {
       description: 'Reduce Aadhaar card image size to under 20KB for online application portals. No registration needed — works entirely in your browser.',
       query: { maxKb: '20', format: 'jpeg' },
     },
+    // ── Phase 3 SEO Intent Aliases ──────────────────────────────────────────
+    {
+      slug: 'extract-text-from-image',
+      canonicalToolId: 'image-to-text',
+      title: 'Extract Text from Image Online Free',
+      description: 'Convert photos, screenshots, and document scans into copyable text using browser-based OCR technology.',
+    },
+    {
+      slug: 'photo-to-text-converter',
+      canonicalToolId: 'image-to-text',
+      title: 'Photo to Text Converter Online',
+      description: 'Turn any picture of text into editable text instantly. 100% private client-side OCR with no server uploads.',
+    },
+    {
+      slug: 'ocr-online-free',
+      canonicalToolId: 'image-to-text',
+      title: 'Free Online OCR Tool - Optical Character Recognition',
+      description: 'Free browser-based OCR tool to recognize text in images. Supports 13 languages, copy to clipboard, and .txt download.',
+    },
+    {
+      slug: 'convert-svg-to-png',
+      canonicalToolId: 'svg-to-png',
+      title: 'Convert SVG to PNG Online Free',
+      description: 'Export SVG vector files as PNG images at 1x, 2x, 4x, 8x or custom pixel dimensions. Transparent background supported.',
+    },
+    {
+      slug: 'export-svg-as-png',
+      canonicalToolId: 'svg-to-png',
+      title: 'Export SVG as PNG High Resolution',
+      description: 'Render SVG vectors into crisp, high-resolution PNG raster graphics directly in your browser without software.',
+    },
+    {
+      slug: 'compress-multiple-images-online',
+      canonicalToolId: 'batch-image-compressor',
+      title: 'Compress Multiple Images Online Free',
+      description: 'Batch compress dozens of JPG, PNG, and WebP images simultaneously. Preview file savings and download all as a ZIP file.',
+    },
+    {
+      slug: 'bulk-jpg-compressor',
+      canonicalToolId: 'batch-image-compressor',
+      title: 'Bulk JPG Compressor - Download as ZIP',
+      description: 'Reduce the file size of multiple JPG photos at once. Set custom quality and export all compressed files in a single archive.',
+    },
+    {
+      slug: 'ai-image-upscaler-free',
+      canonicalToolId: 'image-upscaler',
+      title: 'AI Image Upscaler Online Free (2x & 4x)',
+      description: 'Upscale and enhance image resolution by 2x or 4x using browser-side Lanczos resampling. Side-by-side comparison view.',
+    },
+    {
+      slug: 'increase-image-resolution',
+      canonicalToolId: 'image-upscaler',
+      title: 'Increase Image Resolution Online without Quality Loss',
+      description: 'Enlarge small photos and thumbnails with high-quality interpolation. Fast, private, and 100% browser-based.',
+    },
   ];
 }
 

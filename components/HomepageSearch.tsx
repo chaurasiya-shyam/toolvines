@@ -7,6 +7,8 @@ import { Search, CornerDownLeft, Sparkles, Clock, Compass, ArrowRight, CornerRig
 import { tools, categories } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolLink, getCategoryLink, getAbsoluteUrl, getSiteUrl } from '@/lib/site-url';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { ToolIcon } from '@/components/ui/ToolIcon';
 
 interface SearchResultItem {
   id: string;
@@ -16,6 +18,7 @@ interface SearchResultItem {
   type: 'tool' | 'category';
   score: number;
   url: string;
+  categoryId?: string;
 }
 
 // Escapes regex characters
@@ -166,6 +169,7 @@ export function HomepageSearch() {
           description: tool.description,
           icon: tool.icon,
           type: 'tool',
+          categoryId: tool.categoryId,
           score,
           url: getToolLink(tool.id),
         });
@@ -407,7 +411,11 @@ export function HomepageSearch() {
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <span className="text-2xl shrink-0" aria-hidden="true">{item.icon}</span>
+                      {item.type === 'category' ? (
+                        <CategoryIcon categoryId={item.id} size="sm" />
+                      ) : (
+                        <ToolIcon toolId={item.id} categoryId={item.categoryId} size="sm" />
+                      )}
                       <div className="min-w-0">
                         <p className={`text-xs font-black leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
                           <HighlightedText text={item.name} query={query} />

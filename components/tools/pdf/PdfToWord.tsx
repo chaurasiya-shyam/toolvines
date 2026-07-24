@@ -9,6 +9,7 @@ import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { useToast } from '@/lib/hooks/useToast';
+import PdfViewer from '@/components/tools/shared/PdfViewer';
 import { exportOutputFile, formatBytes } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -539,13 +540,9 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
                 <p className="text-xs font-semibold">Upload a PDF document to review the extracted text.</p>
               </div>
             )}
-            {status === 'loaded' && (
-              <div className="text-center text-slate-400 max-w-xs space-y-1">
-                <FileText className="h-10 w-10 text-slate-350 mx-auto mb-2" />
-                <p className="text-xs font-bold text-slate-600">PDF Document Loaded</p>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
-                  Click &ldquo;Convert to Word&rdquo; to extract and preview the content.
-                </p>
+            {status === 'loaded' && pdfFile && (
+              <div className="w-full h-full min-h-[420px] max-h-[600px] overflow-hidden flex flex-col bg-white rounded-xl border border-slate-200 shadow-inner">
+                <PdfViewer file={pdfFile} filename={pdfFile.name} password={pdfPassword} />
               </div>
             )}
             {status === 'converting' && (

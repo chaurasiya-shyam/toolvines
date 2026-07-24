@@ -169,6 +169,52 @@ Category Matches       -> +100 points
 
       <p class="mt-4">Private, client-side dataset creation speeds up ML training setups while keeping model datasets completely confidential inside developer devices.</p>
     `
+  },
+  {
+    slug: 'how-optical-character-recognition-works-in-the-browser',
+    title: 'How In-Browser Optical Character Recognition (OCR) Works Without Server Uploads',
+    excerpt: 'Deep dive into WebAssembly, Tesseract.js, and neural network language models running OCR locally in modern browsers.',
+    date: 'July 15, 2026',
+    author: 'Shyam Chaurasiya',
+    readTime: '6 min read',
+    category: 'Technology',
+    content: `
+      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">Extracting text from scanned receipts, screenshots, and PDF documents used to require heavy cloud servers or desktop software. Today, WebAssembly allows Web-based OCR engines to run directly inside client browsers with complete privacy.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Understanding WebAssembly and Tesseract.js</h3>
+      <p>Tesseract OCR is one of the most accurate open-source character recognition engines in existence, originally developed by HP and Google. By compiling C++ Tesseract source code into <strong>WebAssembly (WASM)</strong>, developers can run full OCR pipelines inside browser JavaScript environments.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">How the In-Browser OCR Pipeline Works</h3>
+      <ul class="list-disc pl-5 space-y-2 mt-4">
+        <li><strong>Image Pre-processing:</strong> The image is drawn onto an HTML5 Canvas, converted to grayscale, and binarized using adaptive thresholding to maximize text-background contrast.</li>
+        <li><strong>Language Model Loading:</strong> Language traineddata files (like English, French, or Hindi) are loaded into the browser memory sandbox.</li>
+        <li><strong>WASM Execution:</strong> The WebAssembly worker scans matrix blocks, detects text baselines, identifies character contours, and outputs formatted text.</li>
+      </ul>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Try It Yourself</h3>
+      <p>Experience zero-upload text extraction on our free <a href="/tools/image-to-text" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image to Text (OCR) Tool</a>. Your sensitive documents never leave your browser sandbox.</p>
+    `
+  },
+  {
+    slug: 'mastering-image-compression-and-scaling',
+    title: 'Mastering Web Image Performance: Compression, Upscaling, and Vector Conversion',
+    excerpt: 'Best practices for optimizing image assets for Core Web Vitals, page speed, and visual crispness without quality degradation.',
+    date: 'July 20, 2026',
+    author: 'Neelam Chaurasiya',
+    readTime: '5 min read',
+    category: 'Web Performance',
+    content: `
+      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">Images account for over 60% of total web page payload. Optimizing image formats, scale, and resolution is the single highest-leverage performance enhancement for Web Vitals and PageSpeed scores.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">1. Batch Compression for Bulk Assets</h3>
+      <p>Compressing images individually is time-consuming. Using our client-side <a href="/tools/batch-image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Batch Image Compressor</a>, you can compress up to 100 JPG, PNG, and WebP images simultaneously in your browser and download them as a ZIP archive with 70–85% file size reductions.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">2. High-Quality Resolution Upscaling</h3>
+      <p>Small thumbnails or legacy images can look pixelated on Retina displays. By utilizing multi-pass Lanczos resampling via our <a href="/tools/image-upscaler" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">AI Image Upscaler</a>, you can enlarge images by 2x or 4x without jagged artifacts.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">3. Converting Vector SVGs to High-Res Rasters</h3>
+      <p>Need PNG or WebP renders of vector logos or icons? Use the <a href="/tools/svg-to-png" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">SVG to PNG Converter</a> to rasterize vector files at any scale multiplier with pixel-perfect accuracy.</p>
+    `
   }
 ];
 

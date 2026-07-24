@@ -419,7 +419,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       const stored = localStorage.getItem(HIST_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        setTimeout(() => setHistory(parsed), 0);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setHistory(parsed);
       }
     } catch { /* ignore */ }
   }, []);

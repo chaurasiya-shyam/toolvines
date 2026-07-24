@@ -9,6 +9,9 @@ import { categories, toolHasCategory, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
 
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { EmptyState } from '@/components/ui/EmptyState';
+
 // Simple Levenshtein distance for fuzzy matching
 function getEditDistance(a: string, b: string): number {
   if (a.length === 0) return b.length;
@@ -269,20 +272,20 @@ export function ToolsPageClient() {
   return (
     <main className="min-h-screen py-10 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-9 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">All Tools</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+        <div className="mb-9 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">All Tools Directory</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400 sm:text-base font-medium">
             Explore ToolVines tools across PDF, image, document, AI, calculators, developer tools, and utilities.
           </p>
 
           <div className="relative mt-6 max-w-xl">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
-              placeholder="Search tools by name, keyword, or category"
+              placeholder="Search tools by name, keyword, or category..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="tv-input h-12 bg-slate-50 pl-12"
+              className="tv-input h-12 bg-slate-50 dark:bg-slate-800/80 dark:text-white dark:border-slate-700 pl-12 focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -290,25 +293,26 @@ export function ToolsPageClient() {
             <button
               type="button"
               onClick={() => setActiveCategory('all')}
-              className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-10 rounded-full border px-4 py-1.5 text-xs font-bold transition-all flex items-center gap-2 ${
                 activeCategory === 'all'
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-700'
               }`}
             >
-              All Categories
+              🚀 All Categories
             </button>
             {categories.map((category) => (
               <button
                 key={category.id}
                 type="button"
                 onClick={() => setActiveCategory(category.id)}
-                className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all flex items-center gap-2 ${
                   activeCategory === category.id
-                    ? 'border-indigo-600 bg-indigo-600 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
+                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-700'
                 }`}
               >
+                <CategoryIcon categoryId={category.id} size="sm" />
                 {category.name}
               </button>
             ))}
@@ -326,13 +330,18 @@ export function ToolsPageClient() {
             <div id="sentinel" ref={sentinelRef} className="h-10 w-full" />
           </>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
-            <p className="text-lg text-slate-700">No ToolVines tools found for this filter set.</p>
-            <p className="mt-2 text-sm text-slate-500">Try another keyword or switch categories to discover more ToolVines tools.</p>
-          </div>
+          <EmptyState
+            title="No tools found"
+            message="No ToolVines tools found for this search or category filter. Try clearing your search query or selecting a different category."
+            actionLabel="Reset Search & Filters"
+            onAction={() => {
+              setSearchQuery('');
+              setActiveCategory('all');
+            }}
+          />
         )}
 
-        <div className="mt-10 text-center text-sm text-slate-600">
+        <div className="mt-10 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
           Showing {Math.min(visibleCount, filteredTools.length)} of {filteredTools.length} tools
         </div>
       </div>

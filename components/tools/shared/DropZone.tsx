@@ -200,10 +200,10 @@ export function DropZone({
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
-      className={`group relative box-border flex min-h-44 w-full min-w-0 max-w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-3 py-6 text-center transition-all duration-150 sm:min-h-52 sm:gap-3 sm:px-6 sm:py-8 ${
+      className={`group relative box-border flex min-h-44 w-full min-w-0 max-w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-3 py-6 text-center transition-all duration-300 sm:min-h-52 sm:gap-3 sm:px-6 sm:py-8 [background-image:radial-gradient(#cbd5e1_1px,transparent_1px)] dark:[background-image:radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] ${
         dragging
-          ? 'border-indigo-500 bg-indigo-50/60 scale-[1.01] shadow-xs'
-          : 'border-slate-300 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/30'
+          ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 scale-[1.01] shadow-lg shadow-indigo-500/10'
+          : 'border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-slate-900'
       }`}
       role="button"
       tabIndex={0}

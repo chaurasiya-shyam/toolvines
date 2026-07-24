@@ -14,6 +14,7 @@ export const pdfTools: Tool[] = [
     rating: 4.7,
     reviews: 551,
     featured: true,
+    tags: ['popular'],
     keywords: [
       'merge pdf',
       'combine pdf files',

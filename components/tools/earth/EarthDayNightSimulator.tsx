@@ -260,9 +260,11 @@ function ThreeGlobe({
         window.WebGLRenderingContext && 
         (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
       );
-      setTimeout(() => setWebGlAvailable(hasGl), 0);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setWebGlAvailable(hasGl);
     } catch (e) {
-      setTimeout(() => setWebGlAvailable(false), 0);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setWebGlAvailable(false);
     }
   }, []);
 
@@ -349,7 +351,8 @@ function ThreeGlobe({
         alpha: true
       });
     } catch (e) {
-      setTimeout(() => setWebGlAvailable(false), 0);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setWebGlAvailable(false);
       return;
     }
     renderer.setSize(width, height);
@@ -909,7 +912,8 @@ export default function EarthDayNightSimulator() {
         mapRef.current = null;
       }
       if (leafletLoaded) {
-        setTimeout(() => setLeafletLoaded(false), 0);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setLeafletLoaded(false);
       }
       tileLayerRef.current = null;
       terminatorLayerRef.current = null;

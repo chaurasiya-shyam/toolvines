@@ -67,7 +67,8 @@ export default function TimeDurationCalculator() {
       const saved = localStorage.getItem(HIST_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        setTimeout(() => setHistory(parsed), 0);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setHistory(parsed);
       }
     } catch {}
   }, []);

@@ -35,9 +35,11 @@ const SIZE_PRESETS = [
 
 export default function ImageResizer({ tool, workflowConfig, onResultChange }: Props) {
   const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
+
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [output, setOutput] = useState('');
+
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
   const [origW, setOrigW] = useState(0);
   const [origH, setOrigH] = useState(0);
