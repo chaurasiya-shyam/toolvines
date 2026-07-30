@@ -440,35 +440,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
-      {/* Tab Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
-        {(
-          [
-            ['css-box-shadow-generator', '👥 Box Shadow'],
-            ['css-gradient-generator', '🌈 Gradients'],
-            ['glassmorphism-generator', '🥛 Glass UI'],
-            ['neumorphism-generator', '📱 Neumorphism'],
-            ['flexbox-playground', '📦 Flexbox'],
-            ['css-grid-generator', '🏁 Grid Builder'],
-            ['svg-blob-generator', '💧 SVG Blob'],
-            ['svg-wave-generator', '🌊 SVG Wave'],
-            ['css-animation-generator', '🎬 Animation'],
-            ['css-button-generator', '🔘 Buttons UI'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-              activeTab === tab
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Input Panel */}

@@ -135,9 +135,7 @@ function validateTools() {
       );
     }
 
-    const expectedCanonical = tool.subdomainSlug
-      ? `https://${tool.subdomainSlug}.toolvines.com`
-      : `/tools/${tool.id}`;
+    const expectedCanonical = `/tools/${tool.id}`;
 
     const toolMetadata = buildToolMetadata(tool);
     if (toolMetadata.alternates?.canonical !== expectedCanonical) {
@@ -214,9 +212,7 @@ function validateTools() {
       addIssue(issues, 'invalid-category-seo', `Category ${category.id} has featured tools outside the category`);
     }
 
-    const expectedCanonical = category.subdomain
-      ? `https://${category.subdomain}.toolvines.com`
-      : `/categories/${category.id}`;
+    const expectedCanonical = `/categories/${category.id}`;
 
     const categoryMetadata = buildCategoryMetadata(category, seoContent.seoDescription);
     if (categoryMetadata.alternates?.canonical !== expectedCanonical) {

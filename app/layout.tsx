@@ -31,17 +31,17 @@ const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATIO
 const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? ''
 const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
 const SITE_URL = getSiteUrl()
-const IS_PRIMARY_SITE = SITE_URL === 'https://toolvines.com'
+const IS_PRIMARY_SITE = SITE_URL === 'https://www.toolvines.com'
 const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production'
 
 function getMetadataBaseUrl(siteUrl: string) {
   if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) {
-    return new URL('https://toolvines.com')
+    return new URL('https://www.toolvines.com')
   }
   try {
     return new URL(siteUrl)
   } catch {
-    return new URL('https://toolvines.com')
+    return new URL('https://www.toolvines.com')
   }
 }
 

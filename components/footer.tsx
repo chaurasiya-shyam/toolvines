@@ -125,7 +125,7 @@ export function Footer() {
               >
                 <Linkedin className="h-4.5 w-4.5" />
               </a>
-              <a
+              {/* <a
                 href="https://www.facebook.com/toolvines"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -134,7 +134,7 @@ export function Footer() {
                 aria-label="Facebook"
               >
                 <Facebook className="h-4.5 w-4.5" />
-              </a>
+              </a> */}
               <a
                 href="https://www.instagram.com/_neelstack"
                 target="_blank"

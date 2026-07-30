@@ -450,11 +450,22 @@ export function getAdjustedBiodataElements(
 
     } else {
       const visibleFields = sec.fields.filter(f => isFieldVisible(f));
-      visibleFields.forEach((f, idx) => {
-        newYCoords[`field-lbl-${f}`] = startY + idx * 25;
-        newYCoords[`field-val-${f}`] = startY + idx * 25;
+      let runningFieldY = startY;
+
+      visibleFields.forEach((f) => {
+        newYCoords[`field-lbl-${f}`] = runningFieldY;
+        newYCoords[`field-val-${f}`] = runningFieldY;
+
+        let fieldHeight = 25;
+        if (f === 'aboutMe') {
+          const val = String(formData['personal.aboutMe'] || '');
+          const estimatedLines = Math.max(1, Math.ceil(val.length / 55));
+          fieldHeight = estimatedLines * 22;
+        }
+        runningFieldY += fieldHeight;
       });
-      sectionHeight = 30 + visibleFields.length * 25;
+
+      sectionHeight = 30 + (runningFieldY - startY);
     }
 
     currentY += sectionHeight + 30;
@@ -477,10 +488,17 @@ export function getAdjustedBiodataElements(
     vOffset = Math.floor((availableHeight - totalUsedHeight) / 2);
   }
 
+  // Dynamic canvas height to prevent content clipping
+  const finalCanvasBottom = Math.max(templateHeight - 30, currentY + 30);
+
   adjusted.forEach(el => {
     if (el.isDragged) return;
 
-    if (newYCoords[el.id] !== undefined) {
+    if (el.id === 'border-outer') {
+      el.styles.height = finalCanvasBottom - 15;
+    } else if (el.id === 'corner-bl' || el.id === 'corner-br') {
+      el.styles.y = finalCanvasBottom - 20;
+    } else if (newYCoords[el.id] !== undefined) {
       el.styles.y = newYCoords[el.id] + vOffset;
       el.visible = true;
     } else if (el.id === 'photo-frame-bg') {

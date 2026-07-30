@@ -24,10 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const tool = getToolById(config.toolId);
   const toolName = tool?.name ?? toolId;
   
-  // Dynamically resolve category subdomain (fallback to 'design')
-  const category = categories.find((c) => c.id === tool?.categoryId);
-  const subdomain = category?.subdomain ?? 'design';
-  const canonical = `${getSubdomainUrl(subdomain)}/${toolId}`;
+  const canonical = `https://www.toolvines.com/studio/${toolId}`;
 
   return {
     title: `${toolName} | Design Studio`,

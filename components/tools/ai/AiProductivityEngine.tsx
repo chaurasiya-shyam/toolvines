@@ -7,7 +7,6 @@ import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { callOpenAi } from '@/lib/ai-service';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { useAiSettings } from '@/hooks/useAiSettings';
-import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
 import { useToast } from '@/lib/hooks/useToast';
 import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy, Download, Eye, Code2, History, RotateCcw, MessageSquare } from 'lucide-react';
 import AiChatThread from '@/components/tools/ai/AiChatThread';
@@ -275,7 +274,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const router = useRouter();
   
   const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [showChat, setShowChat] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<AiTab>(() => {
     if (!tool?.id) return 'readme-generator';
     return tool.id as AiTab;
@@ -401,7 +399,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     setSopDept('Engineering');
     setSopCompliance('None');
     setJdSalary('');
-    setShowChat(false);
   }
 
   const settings = useAiSettings();
@@ -804,8 +801,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         </div>
       )}
 
-      {/* API Settings Panel */}
-      <AiSettingsPanel settings={settings} />
+
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
@@ -1374,278 +1370,18 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 no-print shadow-xs border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setShowChat(false)}
-              className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all flex items-center justify-center gap-1.5 ${
-                !showChat ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <FileText className="h-3.5 w-3.5" />
-              Draft Output
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowChat(true)}
-              className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all flex items-center justify-center gap-1.5 ${
-                showChat ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Interactive Chat
-            </button>
-          </div>
-
-          {showChat ? (
-            <AiChatThread
-              systemPrompt={systemPrompts[activeTab] || 'You are a helpful assistant.'}
-              toolName={activeTab}
-              initialDraft={generatedOutput}
-              placeholder={`Ask follow-up questions or requests regarding your draft...`}
-            />
-          ) : (
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-violet-50/60 p-6 shadow-xs min-h-[350px] flex flex-col justify-between">
-            <div>
-              {/* Output panel header */}
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest font-sans">
-                  {activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'ATS Feedback Report' : 'Generated Output'}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {/* Raw/Preview toggle for markdown tools */}
-                  {generatedOutput && MARKDOWN_OUTPUT_TABS.includes(activeTab) && (
-                    <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-[10px] font-bold no-print">
-                      <button
-                        type="button"
-                        onClick={() => setOutputViewMode('raw')}
-                        className={`flex items-center gap-1 px-2 py-1 rounded transition ${outputViewMode === 'raw' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'}`}
-                        aria-label="Raw text view"
-                      >
-                        <Code2 className="h-3 w-3" /> Raw
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOutputViewMode('preview')}
-                        className={`flex items-center gap-1 px-2 py-1 rounded transition ${outputViewMode === 'preview' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'}`}
-                        aria-label="Markdown preview"
-                      >
-                        <Eye className="h-3 w-3" /> Preview
-                      </button>
-                    </div>
-                  )}
-                  {/* Download buttons */}
-                  {generatedOutput && (
-                    <div className="flex gap-1 no-print">
-                      <button
-                        type="button"
-                        onClick={() => handleDownload('txt')}
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-50 transition"
-                        aria-label="Download as .txt"
-                      >
-                        <Download className="h-3 w-3" /> .txt
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDownload('md')}
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-50 transition"
-                        aria-label="Download as .md"
-                      >
-                        <Download className="h-3 w-3" /> .md
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {isGenerating ? (
-                <div className="text-center py-20 space-y-3">
-                  <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-                  <p className="text-xs text-slate-500">Writing custom AI content...</p>
-                </div>
-              ) : error ? (
-                <div className="mt-3">
-                  <StatusBadge type="error">{error}</StatusBadge>
-                </div>
-              ) : generatedOutput ? (
-                <div className="space-y-4">
-                  {/* ATS Summary visual card */}
-                  {atsResult && (
-                    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center gap-4 mt-3">
-                      <div className="relative flex items-center justify-center h-16 w-16 shrink-0">
-                        {/* Circular progress SVG */}
-                        <svg className="absolute w-full h-full transform -rotate-90">
-                          {/* Background track */}
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="28"
-                            strokeWidth="4"
-                            stroke="#e2e8f0"
-                            fill="transparent"
-                          />
-                          {/* Animated progress track */}
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="28"
-                            strokeWidth="4"
-                            stroke={atsResult.score >= 80 ? '#10b981' : atsResult.score >= 50 ? '#f59e0b' : '#f43f5e'}
-                            fill="transparent"
-                            strokeDasharray={2 * Math.PI * 28}
-                            strokeDashoffset={2 * Math.PI * 28 * (1 - atsResult.score / 100)}
-                            className="transition-all duration-1000 ease-out"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <span className="text-sm font-black text-slate-800 z-10 font-mono">{atsResult.score}%</span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-bold text-slate-400 block uppercase">ATS Keyword Match Index</span>
-                        <div className="flex gap-2 mt-1.5 text-[10px] font-bold">
-                          <span className="text-emerald-600 flex items-center gap-1">
-                            <CheckCircle2 className="h-3 w-3" /> {atsResult.matched.length} Matched
-                          </span>
-                          <span className="text-rose-500 flex items-center gap-1">
-                            <AlertTriangle className="h-3 w-3" /> {atsResult.missing.length} Missing
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && (
-                    <div className="flex gap-2 justify-center no-print mt-3">
-                      <button
-                        type="button"
-                        onClick={() => setResumeViewMode('print')}
-                        className={`px-3 py-1 text-xs font-semibold rounded-full border transition ${resumeViewMode === 'print' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700'}`}
-                      >
-                        Visual Layout (Print Ready)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setResumeViewMode('text')}
-                        className={`px-3 py-1 text-xs font-semibold rounded-full border transition ${resumeViewMode === 'text' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700'}`}
-                      >
-                        Plain Text
-                      </button>
-                    </div>
-                  )}
-
-                  {activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && resumeViewMode === 'print' ? (
-                    <>
-                      <style dangerouslySetInnerHTML={{__html: `
-                        @media print {
-                          body {
-                            background: white !important;
-                            color: black !important;
-                          }
-                          header, footer, nav, aside, button, .no-print, div[class*="Selector"], div[class*="Settings"], div[class*="Inputs"] {
-                            display: none !important;
-                          }
-                          #resume-print-area {
-                            position: absolute;
-                            left: 0;
-                            top: 0;
-                            width: 100% !important;
-                            margin: 0 !important;
-                            padding: 2cm !important;
-                            box-shadow: none !important;
-                            border: none !important;
-                            background: white !important;
-                          }
-                        }
-                      `}} />
-                      <div id="resume-print-area" className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm text-slate-800 font-serif max-w-2xl mx-auto space-y-6">
-                        <div className="text-center space-y-1 border-b pb-4 border-slate-200">
-                          <h1 className="text-2xl font-bold uppercase tracking-wide text-slate-900">{inputTitle || 'Your Name'}</h1>
-                          <p className="text-sm font-semibold text-slate-600 tracking-wider uppercase">{inputText.split('\n')[0] || 'Professional Title'}</p>
-                          <div className="text-xs text-slate-500 flex flex-wrap justify-center gap-x-3 gap-y-1 font-sans">
-                            {inputKeywords.split(',').map((k) => k.trim()).filter(Boolean).map((item, idx) => (
-                              <span key={idx} className="flex items-center gap-1">
-                                {idx > 0 && <span>•</span>}
-                                {item}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <h2 className="text-xs font-black uppercase tracking-widest text-indigo-700 border-b border-indigo-100 pb-1 font-sans">Accomplishments & Scope</h2>
-                          <ul className="list-disc pl-5 space-y-2 text-xs md:text-sm text-slate-700 leading-relaxed">
-                            {generatedOutput.split('\n').map((line) => line.trim().replace(/^[-*•]\s*/, '')).filter(Boolean).map((b, idx) => (
-                              <li key={idx} className="pl-1">{b}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </>
-                  ) : outputViewMode === 'preview' && MARKDOWN_OUTPUT_TABS.includes(activeTab) ? (
-                    <div
-                      className="relative rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden mt-3"
-                    >
-                      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500 font-sans">Markdown Preview</span>
-                        <CopyBtn value={generatedOutput} />
-                      </div>
-                      <div
-                        className="max-h-[500px] overflow-auto p-5 text-slate-800 bg-white leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(generatedOutput) }}
-                      />
-                    </div>
-                  ) : (
-                    <div className="relative rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden mt-3">
-                      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
-                          Output Report
-                        </span>
-                        <CopyBtn value={generatedOutput} />
-                      </div>
-                      <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
-                        <code>{generatedOutput}</code>
-                      </pre>
-                    </div>
-                  )}
-
-                  {/* Word & char count */}
-                  <div className="flex items-center justify-between text-[10px] text-slate-400 px-1 no-print">
-                    <span>
-                      {generatedOutput.split(/\s+/).filter(Boolean).length} words · {generatedOutput.length.toLocaleString()} chars
-                      {activeTab === 'meta-description-generator' && (
-                        <span className={`ml-2 font-bold ${generatedOutput.length > 160 ? 'text-rose-500' : generatedOutput.length > 145 ? 'text-amber-500' : 'text-emerald-500'}`}>
-                          {generatedOutput.length > 160 ? '⚠ Over 160 char limit' : generatedOutput.length > 145 ? '⚠ Near 160 char limit' : '✓ Within SEO limit'}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-400 mt-3">
-                  Configure inputs and trigger &quot;Generate&quot; to compile custom text template.
-                </div>
-              )}
-            </div>
-
-            {generatedOutput && activeTab === 'ai-resume-builder' && resumeSubTab === 'points' && (
-              <div className="mt-5 flex justify-end items-center border-t border-indigo-100/50 pt-4 no-print">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
-                >
-                  Print / Save PDF
-                </button>
-              </div>
-            )}
-          </div>
-          )}
+          <AiChatThread
+            systemPrompt={systemPrompts[activeTab] || 'You are a helpful assistant.'}
+            toolName={activeTab}
+            initialDraft={generatedOutput}
+            placeholder={`Ask follow-up questions or requests regarding your draft...`}
+          />
         </div>
       </div>
       {generatedOutput && !isGenerating && !error && (
         <StatusBadge type={settings.hasAiSupport ? 'success' : 'info'}>
           {settings.hasAiSupport
-            ? `Real AI response generated via ${settings.apiKey ? 'your client-side API Key' : 'secure server-side API Key'}.`
+            ? 'Real AI response generated via secure server-side API Key.'
             : 'AI-style output generated locally for demo workflow.'}
         </StatusBadge>
       )}

@@ -41,8 +41,19 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
   const analytics = useToolAnalytics(tool);
 
   const activeWorkflowConfig = workflowConfig ?? initialWorkflowConfig ?? null;
-  const showAssistant = Boolean(assistantConfig);
-  const showPresets = toolPresets.length > 0;
+  const allowedResizers = [
+    'image-resizer',
+    'social-media-resizer',
+    'instagram-resizer',
+    'facebook-resizer',
+    'youtube-resizer',
+    'linkedin-resizer',
+    'twitter-resizer'
+  ];
+  const isAllowedResizer = allowedResizers.includes(tool.id);
+
+  const showAssistant = isAllowedResizer && Boolean(assistantConfig);
+  const showPresets = isAllowedResizer && toolPresets.length > 0;
   const showSidePanel = showAssistant || showPresets;
 
   return (

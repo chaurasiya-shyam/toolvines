@@ -73,11 +73,7 @@ export function getSubdomainUrl(subdomain: string): string {
 }
 
 export function buildToolMetadata(tool: Tool): Metadata {
-  // Tools with a subdomainSlug get their canonical URL set to the subdomain.
-  // This tells Google that bmi-calculator.toolvines.com is the authoritative URL.
-  const canonicalPath = tool.subdomainSlug
-    ? getSubdomainUrl(tool.subdomainSlug)
-    : `/tools/${tool.id}`;
+  const canonicalPath = `/tools/${tool.id}`;
 
   return buildPageMetadata({
     title: tool.name,
@@ -94,9 +90,7 @@ export function buildCategoryMetadata(category: Category, description: string): 
     new Set(categoryTools.flatMap((t) => t.keywords || []))
   );
 
-  const canonicalPath = category.subdomain
-    ? getSubdomainUrl(category.subdomain)
-    : `/categories/${category.id}`;
+  const canonicalPath = `/categories/${category.id}`;
 
   return buildPageMetadata({
     title: category.name,

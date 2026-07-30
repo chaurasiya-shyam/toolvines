@@ -60,11 +60,7 @@ export function buildWebApplicationSchema(
   urlOverride?: string
 ) {
   const schemaConfig = manifest.schema;
-  const toolUrl = urlOverride ?? (
-    tool.subdomainSlug
-      ? `https://${tool.subdomainSlug}.toolvines.com`
-      : getAbsoluteUrl(`/tools/${tool.id}`)
-  );
+  const toolUrl = urlOverride ? getAbsoluteUrl(urlOverride) : getAbsoluteUrl(`/tools/${tool.id}`);
 
   return {
     '@context': 'https://schema.org',

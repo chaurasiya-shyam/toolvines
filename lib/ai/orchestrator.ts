@@ -45,6 +45,7 @@ const SYSTEM_PROMPTS: Record<string, string> = {
   'youtube-tag-generator': 'Generate high-ranking SEO tags/keywords for a YouTube video on input topic. Return as comma-separated list.',
   'youtube-title-generator': 'Generate 4 click-worthy, SEO-optimized YouTube video titles (clickbait, listicle, how-to, standard) for input topic.',
   'pdf-ocr-tool': 'Format the following extracted text cleanly. Fix spacing, line breaks, paragraph alignments, and OCR noise. CRITICAL: Do not change, rewrite, summarize, omit, or add any text. The content must remain exactly the same as the original text, only formatted nicely for readability. Return ONLY the formatted text, no commentary or formatting wrapper (like triple backticks) unless they were in the original.',
+  'pdf-signer': 'You are an AI Document Signing & Verification Specialist. Help users position digital signatures, detect contract signature areas, and provide clear step-by-step signing and verification guidance. Respond with clean markdown guidelines, bulleted recommendations, and verified steps.',
 };
 
 export class AIServiceOrchestrator {

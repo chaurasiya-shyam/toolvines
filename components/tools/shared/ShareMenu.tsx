@@ -84,12 +84,12 @@ export function ShareMenu({ toolId, shareUrl, title = 'Check this out on ToolVin
       url: `https://twitter.com/intent/tweet?url=${encodeURIComponent(activeUrl)}&text=${encodeURIComponent(title)}`,
       activeColor: 'text-sky-400 hover:bg-sky-500/10'
     },
-    {
+    /* {
       name: 'Facebook',
       icon: <Facebook className="w-4 h-4" />,
       url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeUrl)}`,
       activeColor: 'text-blue-500 hover:bg-blue-600/10'
-    },
+    }, */
     {
       name: 'LinkedIn',
       icon: <Linkedin className="w-4 h-4" />,

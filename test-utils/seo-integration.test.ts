@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import sitemap from '@/app/sitemap';
+import { buildToolFamilySitemap } from '@/lib/seo/sitemap-helpers';
 import {
   buildPageMetadata,
   buildToolMetadata,
@@ -21,7 +21,7 @@ import { getToolManifest } from '@/lib/catalog/manifests/registry';
 describe('SEO & Integration Verification', () => {
   describe('Sitemap', () => {
     test('sitemap generation returns list of absolute urls with valid configuration', () => {
-      const urls = sitemap();
+      const urls = buildToolFamilySitemap({}, { priority: 0.8, changeFrequency: 'weekly' });
       expect(urls.length).toBeGreaterThan(0);
       urls.forEach((entry) => {
         expect(entry.url).toContain('http');
@@ -46,7 +46,7 @@ describe('SEO & Integration Verification', () => {
       expect(meta.openGraph?.title).toBe('Title');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       expect((meta.openGraph?.images as any)?.[0]).toEqual({
-        url: 'https://toolvines.com/api/og?title=Title',
+        url: 'https://www.toolvines.com/api/og?title=Title',
         width: 1200,
         height: 630,
         alt: 'Alt',
@@ -59,9 +59,7 @@ describe('SEO & Integration Verification', () => {
         const meta = buildToolMetadata(tool);
         expect(meta.title).toBe(tool.name);
         expect(meta.description).toBe(tool.description);
-        const expectedCanonical = tool.subdomainSlug
-          ? `https://${tool.subdomainSlug}.toolvines.com`
-          : `/tools/${tool.id}`;
+        const expectedCanonical = `/tools/${tool.id}`;
         expect(meta.alternates?.canonical).toBe(expectedCanonical);
       }
     });
