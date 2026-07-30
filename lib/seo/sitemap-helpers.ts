@@ -39,7 +39,7 @@ export function buildToolFamilySitemap(
       return true;
     })
     .map((tool) => ({
-      url: tool.subdomainSlug ? getSubdomainSitemapUrl(tool.subdomainSlug, base) : `${base}/tools/${tool.id}`,
+      url: `${base}/tools/${tool.id}`,
       lastModified: new Date(),
       changeFrequency,
       priority: tool.featured ? Math.min(priority + 0.1, 1.0) : priority,
@@ -49,7 +49,7 @@ export function buildToolFamilySitemap(
 export function buildCategorySitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return categories.map((cat) => ({
-    url: cat.subdomain ? getSubdomainSitemapUrl(cat.subdomain, base) : `${base}/categories/${cat.id}`,
+    url: `${base}/categories/${cat.id}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.85,

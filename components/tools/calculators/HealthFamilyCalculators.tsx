@@ -690,35 +690,109 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             )}
 
             {activeTab === 'body-fat' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Estimated Body Fat Percentage
-                  </span>
-                  <span className="text-5xl font-black text-indigo-700">
-                    {bodyFatResults.percentage} %
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
+              <div className="space-y-6">
+                {/* Primary Fat % Display & Badge */}
+                <div className="flex items-center justify-between">
                   <div>
-                    <span className="block text-slate-500 font-sans">Fat Mass</span>
-                    <span className="text-sm font-bold text-slate-800">
-                      {bodyFatResults.fatMass} kg
+                    <span className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block">
+                      Estimated Body Fat Percentage
                     </span>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">
+                        {bodyFatResults.percentage}
+                      </span>
+                      <span className="text-xl font-black text-indigo-500">%</span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-slate-500 font-sans">Lean Body Mass</span>
-                    <span className="text-sm font-bold text-slate-800">
-                      {bodyFatResults.leanMass} kg
+                  <div className="text-right">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">
+                      Body Category
                     </span>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="block text-slate-500 font-sans">Fitness Category</span>
-                    <span className="text-sm font-bold text-indigo-700">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-black text-xs">
                       {bodyFatResults.category}
                     </span>
                   </div>
+                </div>
+
+                {/* Visual Body Composition Split Bar */}
+                <div className="space-y-2 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                      Lean Mass ({bodyFatResults.leanMass} kg / {(100 - bodyFatResults.percentage).toFixed(1)}%)
+                    </span>
+                    <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                      Fat Mass ({bodyFatResults.fatMass} kg / {bodyFatResults.percentage}%)
+                    </span>
+                  </div>
+
+                  <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
+                    <div
+                      style={{ width: `${Math.max(5, Math.min(95, 100 - bodyFatResults.percentage))}%` }}
+                      className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-500"
+                    />
+                    <div
+                      style={{ width: `${Math.max(5, Math.min(95, bodyFatResults.percentage))}%` }}
+                      className="bg-gradient-to-r from-amber-400 to-rose-500 h-full transition-all duration-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Category Scale & Marker */}
+                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex justify-between items-center text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <span>Body Fat Category Scale ({gender === 'male' ? 'Men' : 'Women'})</span>
+                    <span className="text-[10px] text-slate-400 font-medium">US Navy Method</span>
+                  </div>
+
+                  {/* Multi-segment Scale Bar */}
+                  <div className="relative pt-6">
+                    {/* Position Indicator Arrow */}
+                    <div
+                      className="absolute top-0 transition-all duration-500 -ml-3 flex flex-col items-center z-10"
+                      style={{
+                        left: `${Math.max(5, Math.min(95, (bodyFatResults.percentage / 45) * 100))}%`,
+                      }}
+                    >
+                      <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-800 shadow-xs whitespace-nowrap">
+                        {bodyFatResults.percentage}%
+                      </span>
+                      <div className="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-indigo-600 dark:border-t-indigo-400 mt-0.5" />
+                    </div>
+
+                    <div className="grid grid-cols-5 gap-1 h-3.5 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 p-0.5">
+                      <div className="bg-sky-400 rounded-l-lg h-full" title="Essential Fat" />
+                      <div className="bg-emerald-500 h-full" title="Athletes" />
+                      <div className="bg-teal-500 h-full" title="Fitness" />
+                      <div className="bg-amber-500 h-full" title="Average" />
+                      <div className="bg-rose-500 rounded-r-lg h-full" title="Obese" />
+                    </div>
+
+                    <div className="grid grid-cols-5 text-[10px] font-bold text-slate-400 text-center mt-1.5">
+                      <span>Essential</span>
+                      <span>Athletes</span>
+                      <span>Fitness</span>
+                      <span>Average</span>
+                      <span>Obese</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Recommendations Card */}
+                <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 p-4 text-xs space-y-2">
+                  <span className="font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                    💡 Recommendations for {bodyFatResults.category}:
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {bodyFatResults.category === 'Athletes' || bodyFatResults.category === 'Fitness'
+                      ? 'Excellent body composition! Maintain your current muscle mass with balanced resistance training and adequate protein intake.'
+                      : bodyFatResults.category === 'Average'
+                      ? 'Healthy range! Focus on progressive strength training 3x/week and a slight calorie balance to improve muscle definition.'
+                      : bodyFatResults.category === 'Essential fat'
+                      ? 'Caution: Very low body fat levels can affect hormone balance. Ensure sufficient healthy fats (avocados, nuts, olive oil) in your nutrition plan.'
+                      : 'Aim for a moderate 300-500 kcal deficit with daily walking and resistance exercises to preserve lean body mass while reducing fat.'}
+                  </p>
                 </div>
               </div>
             )}

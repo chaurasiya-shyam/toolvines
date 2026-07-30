@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = 'https://toolvines.com';
+const DEFAULT_SITE_URL = 'https://www.toolvines.com';
 
 function getPreviewSiteUrl() {
   const gitBranch = process.env.VERCEL_GIT_COMMIT_REF;

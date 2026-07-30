@@ -753,37 +753,6 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
-      {/* Category selector tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
-        {(
-          [
-            ['base64-encoder-decoder', '🔒 Base64'],
-            ['hash-generator', '🔑 Multi Hash'],
-            ['sha256-generator', '🛡️ SHA-256'],
-            ['md5-generator', '🔐 MD5 Hash'],
-            ['uuid-generator', '🆔 UUID v4'],
-            ['password-generator', '🔏 Pass Gen'],
-            ['password-strength-checker', '🚦 Pass Rate'],
-            ['jwt-decoder', '🩺 JWT Decode'],
-            ['jwt-generator', '🏷️ JWT Gen'],
-            ['url-parser', '🕵️ URL Parse'],
-            ['aes-encryption-decryption', '🔑 AES Crypt'],
-            ['hmac-generator', '🖊️ HMAC Sign'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-              activeTab === tab
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
 
       {/* UUID Generator — explicit generate controls, shown above input panel */}
       {activeTab === 'uuid-generator' && (

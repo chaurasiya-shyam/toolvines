@@ -124,12 +124,12 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
       href: `https://api.whatsapp.com/send?text=${shareText}%20${encodedUrl}`,
       bgColor: 'bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366]',
     },
-    {
+    /* {
       name: 'Facebook',
       icon: <Facebook className="h-4 w-4" />,
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
       bgColor: 'bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2]',
-    },
+    }, */
     {
       name: 'Email',
       icon: <Mail className="h-4 w-4" />,

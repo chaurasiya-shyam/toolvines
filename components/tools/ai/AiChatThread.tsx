@@ -154,18 +154,31 @@ function formatInlineBold(text: string) {
 }
 
 export default function AiChatThread({ systemPrompt, toolName, initialDraft, placeholder, onClose }: Props) {
+  const [prevInitialDraft, setPrevInitialDraft] = useState(initialDraft);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     if (initialDraft) {
       return [
         {
           role: 'assistant',
-          content: `I've reviewed your generated draft for **${toolName.replace(/-/g, ' ').toUpperCase()}**.\n\nHow would you like to refine it? You can ask me to expand sections, change tone, adjust format, or fix specific details.`,
+          content: `Here is the initial draft generated from your form:\n\n${initialDraft}`,
           timestamp: 0
         }
       ];
     }
     return [];
   });
+
+  if (initialDraft !== prevInitialDraft) {
+    setPrevInitialDraft(initialDraft);
+    setMessages(initialDraft ? [
+      {
+        role: 'assistant',
+        content: `Here is the initial draft generated from your form:\n\n${initialDraft}`,
+        timestamp: 0
+      }
+    ] : []);
+  }
+
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [streamingText, setStreamingText] = useState('');
@@ -241,7 +254,8 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
     try {
       const historyPayload: { role: 'user' | 'assistant'; content: string }[] = [];
 
-      if (initialDraft) {
+      const hasInitialDraftInHistory = nextMessages.some(m => m.content.includes(initialDraft || '___NEVER_MATCH___'));
+      if (initialDraft && !hasInitialDraftInHistory) {
         historyPayload.push({
           role: 'assistant',
           content: `Generated Initial Draft Output:\n\n${initialDraft.slice(0, 3000)}`
@@ -315,6 +329,7 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
               type="button"
               onClick={clear}
               title="Clear thread"
+              aria-label="Clear thread"
               className="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition text-xs font-bold flex items-center gap-1"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -324,6 +339,8 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
             <button
               type="button"
               onClick={onClose}
+              title="Close chat"
+              aria-label="Close chat"
               className="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition"
             >
               <X className="h-3.5 w-3.5" />
@@ -506,6 +523,8 @@ export default function AiChatThread({ systemPrompt, toolName, initialDraft, pla
               type="button"
               onClick={() => send()}
               disabled={loading || !input.trim()}
+              title="Send message"
+              aria-label="Send message"
               className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white transition flex items-center justify-center shadow-xs font-bold text-xs"
             >
               <Send className="h-4 w-4" />

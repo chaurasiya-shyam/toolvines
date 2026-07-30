@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, Lock, ExternalLink, BookOpen, ArrowRight, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
 import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
@@ -198,29 +198,44 @@ function OtherSizesNav({ currentKb }: { currentKb: number }) {
 }
 
 function AlternateVariationsNav({ toolId, toolName }: { toolId: string; toolName: string }) {
-  const aliases = toolIntentAliases
-    .filter((alias) => alias.canonicalToolId === toolId)
-    .slice(0, 12);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const aliases = toolIntentAliases.filter((alias) => alias.canonicalToolId === toolId);
 
   if (aliases.length === 0) return null;
 
+  const displayLimit = isExpanded ? aliases.length : 4;
+  const visibleAliases = aliases.slice(0, displayLimit);
+  const hasMore = aliases.length > 4;
+
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
-      <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-        <Link2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-        <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">Popular Variations &amp; Search Intents</h3>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+          <Link2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <h3 className="font-bold text-xs text-slate-900 dark:text-slate-100">Popular Variations &amp; Search Intents</h3>
+        </div>
+        {hasMore && (
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+          >
+            {isExpanded ? 'Show Less' : `+${aliases.length - 4} More`}
+          </button>
+        )}
       </div>
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {aliases.map((alias) => (
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {visibleAliases.map((alias) => (
           <Link
             key={alias.slug}
             href={`/${alias.slug}`}
-            className="group flex flex-col rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-indigo-50/20 hover:border-indigo-100 dark:hover:bg-slate-800 p-3 transition"
+            className="group flex flex-col rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-indigo-50/20 hover:border-indigo-100 dark:hover:bg-slate-800 p-2.5 transition"
           >
             <span className="text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition">
               {alias.title}
             </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
               {alias.description}
             </span>
           </Link>
@@ -333,8 +348,15 @@ export function ToolPageView({
 }) {
   const linkingSections = getToolLinkingSections(tool);
   const manifest = getToolManifest(tool.id);
-  const toolPresets = manifest.presets ?? [];
-  const assistantConfig = manifest.assistant ?? null;
+  const isImageOptimizationTool = [
+    'image-resizer',
+    'image-cropper',
+    'universal-image-converter',
+    'compress-image-to-target-kb',
+  ].includes(tool.id) || tool.id.startsWith('compress-image-to-');
+
+  const toolPresets = isImageOptimizationTool ? (manifest.presets ?? []) : [];
+  const assistantConfig = isImageOptimizationTool ? (manifest.assistant ?? null) : null;
 
   useEffect(() => {
     trackRecentTool(tool.id);
@@ -348,12 +370,12 @@ export function ToolPageView({
   const generatedContent = generateToolContent(tool);
   const activeContent = intentContent
     ? {
-        introduction: intentContent.introduction,
-        features: generatedContent.features,
-        useCases: intentContent.useCases,
-        howToUse: intentContent.howToUse,
-        faqs: intentContent.faqs,
-      }
+      introduction: intentContent.introduction,
+      features: generatedContent.features,
+      useCases: intentContent.useCases,
+      howToUse: intentContent.howToUse,
+      faqs: intentContent.faqs,
+    }
     : generatedContent;
 
   const detected = detectIntentRoute(tool.id, initialWorkflowConfig);
@@ -362,11 +384,11 @@ export function ToolPageView({
   const activeRoutePath = routePathOverride ?? detected?.routePath ?? `/tools/${tool.id}`;
   const activeBreadcrumbs = breadcrumbsOverride ?? (detected
     ? [
-        { label: 'Home', href: '/' },
-        { label: 'Categories', href: '/categories' },
-        { label: tool.category, href: `/categories/${tool.categoryId}` },
-        { label: detected.label },
-      ]
+      { label: 'Home', href: '/' },
+      { label: 'Categories', href: '/categories' },
+      { label: tool.category, href: `/categories/${tool.categoryId}` },
+      { label: detected.label },
+    ]
     : buildToolBreadcrumbs(tool));
 
   const faqSchema = buildFaqSchema(activeContent.faqs);
@@ -455,11 +477,11 @@ export function ToolPageView({
             <ToolIntroductionSection introduction={activeContent.introduction} />
             <ToolFeaturesSection features={activeContent.features} />
             {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
-             <ToolUseCasesSection useCases={activeContent.useCases} />
-             <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
-             <ToolFaqSection faqs={activeContent.faqs} />
-             <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
-             <CategoryComparisonSection categoryId={tool.categoryId} />
+            <ToolUseCasesSection useCases={activeContent.useCases} />
+            <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
+            <ToolFaqSection faqs={activeContent.faqs} />
+            <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
+            <CategoryComparisonSection categoryId={tool.categoryId} />
             {[
               { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
               { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },

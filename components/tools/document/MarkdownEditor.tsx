@@ -13,47 +13,185 @@ import {
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
-const parseMarkdownToHtml = (md: string): string => {
+const parseMarkdownToHtml = (md: string, mode: 'clean' | 'styled' | 'preview' = 'clean'): string => {
   if (!md) return '';
+
   let html = md
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-  // Headings
-  html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-slate-900 dark:text-white mt-4 mb-2">$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2 class="text-lg font-black text-slate-900 dark:text-white mt-5 mb-2">$1</h2>');
-  html = html.replace(/^# (.*$)/gim, '<h1 class="text-xl font-black text-slate-900 dark:text-white mt-6 mb-3">$1</h1>');
+  // Fenced Code blocks
+  html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gim, (_, lang, code) => {
+    const cleanCode = code.trim();
+    if (mode === 'styled' || mode === 'preview') {
+      return `<pre className="bg-slate-950 text-slate-100 p-4 rounded-2xl font-mono text-xs my-4 overflow-x-auto border border-slate-800"><code className="language-${lang || 'text'}">${cleanCode}</code></pre>`;
+    }
+    return `<pre><code class="language-${lang || 'text'}">${cleanCode}</code></pre>`;
+  });
 
-  // Bold & Italic
-  html = html.replace(/\*\*(.*?)\*\*/gim, '<strong class="font-extrabold text-indigo-600 dark:text-indigo-400">$1</strong>');
-  html = html.replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>');
+  // Inline Code
+  html = html.replace(/`([^`]+)`/gim, (_, code) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<code className="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-mono text-xs px-1.5 py-0.5 rounded-md border border-indigo-200/50 dark:border-indigo-800/50">${code}</code>`;
+    }
+    return `<code>${code}</code>`;
+  });
+
+  // Blockquotes
+  html = html.replace(/^\&gt;\s+(.*$)/gim, (_, quote) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<blockquote className="border-l-4 border-indigo-500 pl-4 py-1.5 my-3 italic text-slate-600 dark:text-slate-300 bg-indigo-50/40 dark:bg-indigo-950/20 rounded-r-xl">${quote}</blockquote>`;
+    }
+    return `<blockquote>${quote}</blockquote>`;
+  });
+
+  // Horizontal Rules
+  html = html.replace(/^(?:---|[*]{3}|_{3})$/gim, () => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<hr className="my-6 border-t border-slate-200 dark:border-slate-800" />`;
+    }
+    return `<hr />`;
+  });
+
+  // Headings
+  html = html.replace(/^#### (.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<h4 className="text-sm font-bold text-slate-900 dark:text-white mt-4 mb-2">${text}</h4>`;
+    }
+    return `<h4>${text}</h4>`;
+  });
+
+  html = html.replace(/^### (.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white mt-5 mb-2">${text}</h3>`;
+    }
+    return `<h3>${text}</h3>`;
+  });
+
+  html = html.replace(/^## (.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white mt-6 mb-2 border-b border-slate-100 dark:border-slate-800 pb-1">${text}</h2>`;
+    }
+    return `<h2>${text}</h2>`;
+  });
+
+  html = html.replace(/^# (.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-6 mb-3">${text}</h1>`;
+    }
+    return `<h1>${text}</h1>`;
+  });
+
+  // Bold & Italic & Strikethrough
+  html = html.replace(/\*\*\*(.*?)\*\*\*/gim, '<strong><em>$1</em></strong>');
+  html = html.replace(/\*\*(.*?)\*\*/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<strong className="font-extrabold text-slate-900 dark:text-slate-100">${text}</strong>`;
+    }
+    return `<strong>${text}</strong>`;
+  });
+
+  html = html.replace(/\*(.*?)\*/gim, (_, text) => {
+    return `<em>${text}</em>`;
+  });
+
+  html = html.replace(/~~(.*?)~~/gim, (_, text) => {
+    return `<del>${text}</del>`;
+  });
 
   // Links & Images
-  html = html.replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-bold underline">$1</a>');
+  html = html.replace(/!\[(.*?)\]\((.*?)\)/gim, (_, alt, src) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<img src="${src}" alt="${alt}" className="rounded-2xl max-w-full h-auto my-4 shadow-sm border border-slate-200 dark:border-slate-800" />`;
+    }
+    return `<img src="${src}" alt="${alt}" />`;
+  });
 
-  // Code blocks
-  html = html.replace(/```([\s\S]*?)```/g, '<pre class="bg-slate-950 text-slate-100 p-3 rounded-xl font-mono text-xs my-3 overflow-x-auto"><code>$1</code></pre>');
-  html = html.replace(/`(.*?)`/gim, '<code class="bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-mono text-xs px-1.5 py-0.5 rounded">$1</code>');
+  html = html.replace(/\[(.*?)\]\((.*?)\)/gim, (_, text, url) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-700 transition">${text}</a>`;
+    }
+    return `<a href="${url}">${text}</a>`;
+  });
 
-  // Lists
-  html = html.replace(/^\s*-\s+(.*$)/gim, '<li class="ml-4 list-disc text-slate-700 dark:text-slate-300 my-1">$1</li>');
+  // Checkbox items
+  html = html.replace(/^\s*-\s+\[x\]\s+(.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<div className="flex items-center gap-2 my-1 text-slate-700 dark:text-slate-300 text-xs"><input type="checkbox" checked disabled className="rounded accent-indigo-600" /> <span className="line-through text-slate-400">${text}</span></div>`;
+    }
+    return `<p><input type="checkbox" checked disabled /> ${text}</p>`;
+  });
 
-  // Newlines to breaks
-  html = html.replace(/\n/g, '<br />');
+  html = html.replace(/^\s*-\s+\[ \]\s+(.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<div className="flex items-center gap-2 my-1 text-slate-700 dark:text-slate-300 text-xs"><input type="checkbox" disabled className="rounded" /> <span>${text}</span></div>`;
+    }
+    return `<p><input type="checkbox" disabled /> ${text}</p>`;
+  });
 
-  return html;
+  // Unordered Lists
+  html = html.replace(/^\s*[-*]\s+(.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<li className="ml-4 list-disc text-slate-700 dark:text-slate-300 my-1 text-xs">${text}</li>`;
+    }
+    return `<li>${text}</li>`;
+  });
+
+  // Ordered Lists
+  html = html.replace(/^\s*\d+\.\s+(.*$)/gim, (_, text) => {
+    if (mode === 'styled' || mode === 'preview') {
+      return `<li className="ml-4 list-decimal text-slate-700 dark:text-slate-300 my-1 text-xs">${text}</li>`;
+    }
+    return `<li>${text}</li>`;
+  });
+
+  // Tables simple parse
+  html = html.replace(/^\|(.+)\|$/gim, (_, rowStr) => {
+    const cells = rowStr.split('|').map((c: string) => c.trim());
+    if (cells.every((c: string) => /^:?-+:?$/.test(c))) {
+      return ''; // table header divider row
+    }
+    const cellTags = cells.map((c: string) => `<td class="p-2 border border-slate-200 dark:border-slate-800">${c}</td>`).join('');
+    return `<tr>${cellTags}</tr>`;
+  });
+
+  html = html.replace(/(<tr>[\s\S]*?<\/tr>)/gim, '<table class="w-full my-4 border-collapse text-xs"><tbody>$1</tbody></table>');
+
+  // Wrap non-tagged lines in paragraphs
+  const lines = html.split('\n');
+  const processedLines = lines.map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return '';
+    if (/^<(h[1-6]|p|div|ul|ol|li|blockquote|pre|hr|table|tr|td|img)/i.test(trimmed)) {
+      return line;
+    }
+    if (mode === 'styled' || mode === 'preview') {
+      return `<p className="my-2 leading-relaxed text-slate-700 dark:text-slate-300 text-xs">${line}</p>`;
+    }
+    return `<p>${line}</p>`;
+  });
+
+  return processedLines.filter(Boolean).join('\n');
 };
 
 export default function MarkdownEditor() {
   const [markdownText, setMarkdownText] = useState(
-    '# Welcome to Markdown Live Editor\n\nThis is a **live split-screen** Markdown editor built for ToolVines.\n\n## Features\n- **Bold** & *Italic* formatting\n- Dynamic [Links](https://toolvines.com)\n- `Inline Code` & Code Blocks\n- Bullet list items'
+    `# Welcome to Markdown Live Editor\n\nThis is a **live split-screen** Markdown editor built for ToolVines.\n\n## Features\n- **Bold**, *Italic*, and ~~Strikethrough~~ formatting\n- Dynamic [Links](https://toolvines.com)\n- \`Inline Code\` & Code Blocks\n- Bullet list items and task lists:\n  - [x] Create rich markdown editor\n  - [ ] Generate clean standard HTML\n\n> "Clean HTML output matches standard web specifications."\n\n| Feature | Status |\n| --- | --- |\n| Standard HTML | Ready |\n| Tailwind Styled | Ready |`
   );
+  const [outputTab, setOutputTab] = useState<'preview' | 'clean' | 'styled'>('preview');
   const [copiedMd, setCopiedMd] = useState(false);
   const [copiedHtml, setCopiedHtml] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const htmlOutput = useMemo(() => parseMarkdownToHtml(markdownText), [markdownText]);
+  const previewHtml = useMemo(() => parseMarkdownToHtml(markdownText, 'preview'), [markdownText]);
+  const cleanHtml = useMemo(() => parseMarkdownToHtml(markdownText, 'clean'), [markdownText]);
+  const styledHtml = useMemo(() => parseMarkdownToHtml(markdownText, 'styled'), [markdownText]);
+
+  const activeHtmlOutput = useMemo(() => {
+    if (outputTab === 'styled') return styledHtml;
+    return cleanHtml;
+  }, [outputTab, cleanHtml, styledHtml]);
 
   const handleCopyMd = () => {
     navigator.clipboard.writeText(markdownText);
@@ -62,7 +200,7 @@ export default function MarkdownEditor() {
   };
 
   const handleCopyHtml = () => {
-    navigator.clipboard.writeText(htmlOutput);
+    navigator.clipboard.writeText(activeHtmlOutput);
     setCopiedHtml(true);
     setTimeout(() => setCopiedHtml(false), 2000);
   };
@@ -88,10 +226,10 @@ export default function MarkdownEditor() {
           </div>
           <div>
             <span className="text-xs font-black text-slate-900 dark:text-white">
-              Live Markdown &amp; HTML Preview Studio
+              Markdown to HTML Live Studio
             </span>
             <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Type Markdown on the left to render HTML formatting on the right in real time.
+              Type Markdown on the left to generate clean, standard HTML code or visual preview on the right.
             </p>
           </div>
         </div>
@@ -119,8 +257,8 @@ export default function MarkdownEditor() {
         {/* Left Column: Markdown Input */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Markdown Editor Input (.md)
+            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <FileText className="h-3.5 w-3.5 text-indigo-500" /> Markdown Input (.md)
             </span>
             <div className="flex items-center gap-2">
               <input ref={fileInputRef} type="file" accept=".md,.txt" onChange={handleFileUpload} className="hidden" />
@@ -133,7 +271,7 @@ export default function MarkdownEditor() {
             </div>
           </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md min-h-[400px]">
+          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md min-h-[420px]">
             <textarea
               value={markdownText}
               onChange={(e) => setMarkdownText(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
@@ -145,27 +283,67 @@ export default function MarkdownEditor() {
           </div>
         </div>
 
-        {/* Right Column: Rendered HTML Preview */}
+        {/* Right Column: Rendered HTML / Code Output */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Rendered Live Preview Output
-            </span>
+          <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
+            {/* Tab Switchers */}
+            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => setOutputTab('preview')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  outputTab === 'preview'
+                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Eye className="h-3 w-3" /> Live Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setOutputTab('clean')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  outputTab === 'clean'
+                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Code className="h-3 w-3" /> Standard HTML
+              </button>
+              <button
+                type="button"
+                onClick={() => setOutputTab('styled')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  outputTab === 'styled'
+                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Sparkles className="h-3 w-3" /> Styled HTML
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => triggerDownload(new Blob([htmlOutput], { type: 'text/html;charset=utf-8' }), 'rendered-page.html')}
-              disabled={!htmlOutput}
+              onClick={() => triggerDownload(new Blob([activeHtmlOutput], { type: 'text/html;charset=utf-8' }), 'converted-page.html')}
+              disabled={!activeHtmlOutput}
               className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
             >
               <Download className="h-3 w-3" /> Download .html
             </button>
           </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-5 shadow-md min-h-[400px] overflow-y-auto">
-            <div
-              className="prose prose-sm dark:prose-invert max-w-none text-slate-800 dark:text-slate-200"
-              dangerouslySetInnerHTML={{ __html: htmlOutput || '<p className="text-slate-400">Preview will render here...</p>' }}
-            />
+          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-5 shadow-md min-h-[420px] max-h-[520px] overflow-y-auto">
+            {outputTab === 'preview' ? (
+              <div
+                className="prose prose-sm dark:prose-invert max-w-none text-slate-800 dark:text-slate-200"
+                dangerouslySetInnerHTML={{ __html: previewHtml || '<p className="text-slate-400">Preview will render here...</p>' }}
+              />
+            ) : (
+              <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-all selection:bg-indigo-500 selection:text-white">
+                {outputTab === 'styled' ? styledHtml : cleanHtml}
+              </pre>
+            )}
           </div>
         </div>
       </div>

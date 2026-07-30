@@ -527,39 +527,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
-      {/* Tab Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
-        {([
-          ['html-formatter', '🌐 HTML'],
-          ['css-formatter', '🎨 CSS'],
-          ['js-formatter', '⚙️ JS'],
-          ['sql-formatter', '📊 SQL'],
-          ['xml-formatter', '📦 XML Format'],
-          ['xml-validator', '🔬 XML Validate'],
-          ['yaml-validator', '📝 YAML'],
-          ['csv-viewer', '🗂️ CSV View'],
-          ['csv-formatter', '📋 CSV Format'],
-          ['curl-generator', '🌀 cURL'],
-          ['api-request-builder', '📡 API Builder'],
-          ['http-header-parser', '🕵️ Headers'],
-          ['user-agent-parser', '💻 User-Agent'],
-          ['color-picker', '🎨 Color Picker'],
-          ['color-contrast-checker', '🌓 Contrast'],
-          ['pipeline', '🔗 Pipeline Mode'],
-        ] as const).map(([tab, label]) => (
-          <button
-            key={tab}
-            onClick={() => handleTabSwitch(tab)}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-              activeTab === tab
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+
 
       {activeTab === 'pipeline' ? (
         <ToolChainPipeline />

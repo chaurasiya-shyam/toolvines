@@ -19,9 +19,7 @@ async function main() {
   assert(firstTool, 'No accessible tools available for smoke test.');
 
   const toolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: firstTool.id }) });
-  const expectedCanonical = firstTool.subdomainSlug
-    ? `https://${firstTool.subdomainSlug}.toolvines.com`
-    : `/tools/${firstTool.id}`;
+  const expectedCanonical = `/tools/${firstTool.id}`;
   assert(toolMetadata.alternates?.canonical === expectedCanonical, 'Tool canonical metadata mismatch.');
   assert(
     toolMetadata.openGraph?.url?.toString().endsWith(expectedCanonical),
@@ -49,9 +47,7 @@ async function main() {
   const firstCategory = categories[0];
   assert(firstCategory, 'No category available for smoke test.');
   const categoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: firstCategory.id }) });
-  const expectedCategoryCanonical = firstCategory.subdomain
-    ? `https://${firstCategory.subdomain}.toolvines.com`
-    : `/categories/${firstCategory.id}`;
+  const expectedCategoryCanonical = `/categories/${firstCategory.id}`;
   assert(categoryMetadata.alternates?.canonical === expectedCategoryCanonical, 'Category canonical metadata mismatch.');
   assert(categoryMetadata.openGraph?.url?.toString().endsWith(expectedCategoryCanonical), 'Category Open Graph URL mismatch.');
   const unknownCategoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: '__missing-category__' }) });

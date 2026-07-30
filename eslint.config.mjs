@@ -8,7 +8,8 @@ const eslintConfig = [
       'test-results/**',
       '.next/**',
       'node_modules/**',
-      'dist/**'
+      'dist/**',
+      'public/**'
     ]
   },
   ...nextCoreWebVitals,

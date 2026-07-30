@@ -32,7 +32,7 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
         }
         const baseHost = host.split('.').slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
-          return `${protocol}//toolvines.com${path}`;
+          return `${protocol}//www.toolvines.com${path}`;
         }
         return `${protocol}//${host}${path}`;
       }
@@ -69,7 +69,7 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
         const hostParts = url.hostname.split('.');
         const baseHost = hostParts.slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
-          return `${url.protocol}//toolvines.com${path}`;
+          return `${url.protocol}//www.toolvines.com${path}`;
         }
         return `${url.protocol}//${url.host}${path}`;
       }
@@ -78,7 +78,7 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
     if (subdomain) {
       return `https://${subdomain}.toolvines.com${path}`;
     }
-    return `https://toolvines.com${path}`;
+    return `https://www.toolvines.com${path}`;
   }
 }
 
@@ -91,34 +91,14 @@ function isLocalDev(): boolean {
 }
 
 export function getCategoryLink(categoryId: string, isClient = false): string {
-  const category = categories.find((c) => c.id === categoryId);
-  if (!category) return `/categories/${categoryId}`;
-
-  if (isLocalDev()) {
-    return `/categories/${categoryId}`;
-  }
-
-  if (category.subdomain) {
-    return getAbsoluteUrl('/', category.subdomain, isClient);
-  }
-  return getAbsoluteUrl(`/categories/${categoryId}`, undefined, isClient);
+  return `/categories/${categoryId}`;
 }
 
 export function getToolLink(toolId: string, isClient = false): string {
-  const tool = tools.find((t) => t.id === toolId);
-  if (!tool) return `/tools/${toolId}`;
-
-  if (isLocalDev()) {
-    return `/tools/${toolId}`;
-  }
-
-  if (tool.subdomainSlug) {
-    return getAbsoluteUrl('/', tool.subdomainSlug, isClient);
-  }
-  return getAbsoluteUrl(`/tools/${toolId}`, undefined, isClient);
+  return `/tools/${toolId}`;
 }
 
 export function getStudioEditorLink(toolId: string, isClient = false): string {
   const targetId = toolId === 'marriage-biodata-maker' ? 'biodata-maker' : toolId;
-  return getAbsoluteUrl(`/studio/${targetId}`, undefined, isClient);
+  return `/studio/${targetId}`;
 }

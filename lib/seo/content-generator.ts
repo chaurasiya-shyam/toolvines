@@ -14,102 +14,177 @@ export function generateToolContent(tool: Tool): GeneratedToolContent {
   const category = tool.category;
   const keywords = tool.keywords && tool.keywords.length > 0 ? tool.keywords : [name.toLowerCase()];
   
-  // 1. Dynamic Introduction (180+ words)
-  const introduction = 
-    `Welcome to ${name}, a premier utility in the ${category} category designed to streamline your daily tasks directly within your web browser. ${description} By leveraging state-of-the-art web technologies, ${name} eliminates the need for expensive software licenses, heavy desktop installations, or complex command-line configurations. Instead, you get a clean, accessible, and high-performance workflow designed to produce fast results. \n\n` +
-    `Unlike traditional online services that require you to upload private documents or images to remote servers, ${name} prioritizes local client-side execution wherever possible. This privacy-by-design architecture ensures your data remains secure on your own device, providing peace of mind while maximizing processing speeds. Whether you are a professional developer, a student, or a casual web user, ${name} is engineered to fit seamlessly into your existing toolkit. With an interface optimized for both high-end desktop workstations and compact mobile touchscreens, you can accomplish your goals from anywhere, at any time.`;
+  let intro = '';
+  let features: string[] = [];
+  let useCases: string[] = [];
+  let howToUse: ToolHowToStep[] = [];
+  
+  const kw1 = keywords[0] || name;
+  const kw2 = keywords[1] || kw1;
+  const kw3 = keywords[2] || kw2;
 
-  // 2. Dynamic Features (300+ words)
-  const features = [
-    `**Secure In-Browser Execution**: Your files and data are processed locally within your web browser's sandbox environment. This ensures that sensitive documents, images, or code snippets never leave your device, eliminating server-side leak risks.`,
-    `**Fully Responsive UI**: Optimized for every form factor. Whether you are working on a multi-monitor desktop setup or using a handheld mobile phone, the layouts, buttons, and outputs dynamically adjust for perfect usability.`,
-    `**Instant Live Previews**: See your changes in real time. As you adjust settings, slider inputs, or text values, the tool updates immediately, enabling you to inspect quality, dimensions, or calculations before exporting.`,
-    `**Optimized Export Formats**: Choose from various file extensions and quality parameters. Once processing is complete, you can download outputs, copy text payloads to your clipboard, or package files in a ZIP archive with a single click.`,
-    `**Accessibility Focused Design**: Fully compliant with modern web accessibility guidelines. The tool features complete keyboard navigation support, high-contrast visual focus indicators, and screen-reader-friendly labels.`,
-    `**No Sign-ups or Fees**: Access the full capabilities of ${name} immediately. There are no registration screens, paywalls, or hidden limitations preventing you from completing your work quickly.`
-  ];
+  const steps = tool.howToSteps && tool.howToSteps.length > 0 ? tool.howToSteps : null;
+  const customFaqs = tool.faq && tool.faq.length > 0 ? tool.faq : null;
 
-  // 3. Dynamic Use Cases (240+ words)
-  const useCases = [
-    `**Professional Operations**: Ideal for software engineers, designers, and document editors who need rapid, reliable conversions or format validation during their daily workflows without spinning up localized scripts.`,
-    `**Mobile Productivity**: Perfect for users on the go. Adjust image dimensions, verify calculated metrics, or clean document text directly from your mobile screen while traveling or attending meetings.`,
-    `**Bulk Asset Preparation**: Prepare assets for web uploads, social media profiles, or enterprise software systems by batch-converting files or formatting data structures using predictable configurations.`,
-    `**Educational Exercises**: A great learning companion for students and educators looking to inspect structures, run math calculations, or explore conversions in an interactive, visually responsive sandbox environment.`
-  ];
+  if (tool.family === 'pdf') {
+    intro = `Welcome to ${name}, a professional browser-based PDF utility. ${description} Built using high-performance JavaScript engines, this tool allows you to perform essential modifications to your PDF files without installing desktop software. Whether you need to adjust pages, compress sizes, or annotate records, everything is computed directly on your system.
+    
+    Security is our primary concern. While traditional tools require uploading confidential PDFs to external servers (which poses a data leakage risk), ${name} parses and updates files locally. Your sensitive agreements, personal documents, and financial files never leave your device.`;
+    
+    features = [
+      `**Local PDF Processing**: Handles all PDF modifications entirely in-browser, preventing unauthorized data collection or remote server uploads.`,
+      `**Exact Layout Conservation**: Maintains original fonts, layout constraints, and image resolutions of the source document during edit cycles.`,
+      `**Speed-Optimized Rendering**: Leverages client-side WebAssembly to render pages instantly for previewing adjustments before exporting.`,
+      `**No Restrictions**: Split, merge, or convert files with no daily limits, hidden fees, or watermark additions.`
+    ];
+    
+    useCases = [
+      `**Document Signoffs**: Rapidly apply visual signatures or numbering to contract PDFs before emailing clients or team members.`,
+      `**Size Optimization**: Shrink large scanner PDF documents to meet target limits on email platforms or government registration portals.`,
+      `**Secure Extraction**: Pull specific ranges of pages from sensitive business records without exposing file content to third-party APIs.`
+    ];
+  } else if (tool.family === 'image') {
+    intro = `Welcome to ${name}, your local browser companion for image optimization. ${description} Tailored for digital designers, developers, and everyday users, this tool enables rapid adjustments to your graphic assets. We support major formats including JPEG, PNG, WebP, SVG, and AVIF for all image workflows.
+    
+    Processing is performed completely client-side in the sandbox of your browser. This removes upload wait times and ensures your photos, scanned signature files, or screenshot assets remain strictly private on your device.`;
+    
+    features = [
+      `**Local Sandbox Canvas**: Resizes, crops, or converts files in memory using WebAssembly, ensuring maximum data privacy.`,
+      `**Vibrant Format Support**: Seamlessly exports to standard formats like WebP, JPEG, and PNG with configurable quality.`,
+      `**Real-Time Preview Canvas**: Displays responsive side-by-side previews of file weight and image quality as you adjust sliders.`,
+      `**Completely Free Utility**: Full feature access with zero registration gates, paywalls, or watermark embeds.`
+    ];
+    
+    useCases = [
+      `**Portal Submission Sizing**: Quickly adjust photo weights to stay under strict 20KB, 50KB, or 100KB limits on application systems.`,
+      `**Web Performance Audit**: Optimize website assets to reduce load times, enhance responsiveness, and improve Google Core Web Vitals.`,
+      `**Social Profile Resizing**: Format banners, headers, and post assets for Instagram, LinkedIn, and YouTube standard presets.`
+    ];
+  } else if (tool.family === 'calculator') {
+    intro = `Welcome to ${name}, a precise calculations companion. ${description} This utility is pre-configured with industry-standard mathematical formulas to calculate complex values instantly. From finance metrics to body health indices and measurement units, you get reliable results.
+    
+    Calculations execute locally, meaning your custom entries and personal parameters remain entirely private. It works dynamically as you input data, avoiding annoying page-reload cycles.`;
+    
+    features = [
+      `**Instant Value Evaluation**: Calculates metrics dynamically as you type, avoiding form submission wait times.`,
+      `**Validated Formulas**: Adheres strictly to standard equations (such as US Navy body fat standards, compound interest laws, or unit scales).`,
+      `**Clear Results Panel**: Displays results with structured tables, composition progress split bars, or recommendation cards.`,
+      `**Mobile-Responsive Design**: Fits perfectly on phone screens, tablets, and desktops for quick calculations on the go.`
+    ];
+    
+    useCases = [
+      `**Financial Projection**: Estimate compound growth returns, loan interest metrics, or tax segments to plan expenses.`,
+      `**Health and Fitness Tracker**: Evaluate BMI, daily calorie requirements, or lean vs fat mass distribution to track goals.`,
+      `**Unit Adjustments**: Convert dimensions between feet, meters, yards, or regional land units like bigha and acre.`
+    ];
+  } else if (tool.family === 'developer') {
+    intro = `Welcome to ${name}, a lightweight offline development helper. ${description} Designed specifically for software engineers, database admins, and tech professionals, this tool automates repetitive formatting, encoding, and conversion tasks.
+    
+    All inputs are processed locally in your browser session. Your code snippets, JWT payloads, Base64 strings, or database queries are never transmitted to outside servers, protecting secure access tokens or customer data.`;
+    
+    features = [
+      `**Secure Sandbox Environment**: Encodes, parses, or formats data locally without risking key/token exposure on remote servers.`,
+      `**Syntax Highlighting Editor**: Features integrated text views with visual nesting, fold controls, and error checkers for structured formats.`,
+      `**Instant Conversion Actions**: Converts between code syntax systems (like JSON, YAML, Base64, and Hex) with one click.`,
+      `**Clipboard Integration**: Quickly copies outputs or registers text imports to speed up daily command workflows.`
+    ];
+    
+    useCases = [
+      `**Token Debugging**: Decode and inspect JWT header parameters, signature states, or claim sets without exposing secrets.`,
+      `**API Payload Formatting**: Prettify messy API logs, JSON payloads, or XML dumps to inspect errors or data structures.`,
+      `**Asset Encoding**: Convert raw image files to Base64 strings for direct inline CSS/HTML source inclusion.`
+    ];
+  } else {
+    intro = `Welcome to ${name}, a powerful browser-based utility. ${description} Developed using modern web APIs, this tool provides instant utility functions directly in your browser. It helps you format inputs, calculate conversions, or edit files without installing heavier software.
+    
+    By running all calculations locally, ${name} guarantees that your data is kept secure on your own machine. We do not store or transmit your documents, texts, or parameters.`;
+    
+    features = [
+      `**Client-Side Sandbox**: Processes all values locally within your browser tab, ensuring privacy and security.`,
+      `**Fluid, Responsive Design**: Adapts the layouts, inputs, and previews perfectly to mobile, tablet, and desktop viewports.`,
+      `**Zero Limitations**: Open, edit, or configure outputs as many times as you need, with no subscription gates or watermark issues.`,
+      `**Dynamic Results**: Computes and updates outputs in real-time, displaying structural previews immediately.`
+    ];
+    
+    useCases = [
+      `**Everyday Utilities**: Format raw lists, count text frequencies, or clean strings to format templates for reports.`,
+      `**Fast Format Conversions**: Transform media files, documents, or data arrays into standard file targets immediately.`,
+      `**Offline Tasks**: Convert coordinates, evaluate dimensions, or format parameters without requiring active network connectivity.`
+    ];
+  }
 
-  // 4. Dynamic How-To Steps (200+ words)
-  const howToUse: ToolHowToStep[] = tool.howToSteps && tool.howToSteps.length > 0 ? tool.howToSteps : [
+  const introduction = intro + `\n\nSpecifically, this tool addresses user needs for **${kw1}**, **${kw2}**, and **${kw3}** with high efficiency. ${description} It operates as a lightweight, clean, and zero-latency sandbox designed for daily productivity.`;
+
+  howToUse = steps ? steps : [
     {
-      name: `Prepare Your Input Details`,
-      text: `Gather the files, text strings, or numeric inputs you want to process. Drag and drop files directly onto the drop area, or input details manually into the form fields.`
+      name: `Input Your Data or File`,
+      text: `Provide the files, text payloads, or numeric settings inside the configuration box. You can drag files directly or type into the active fields.`
     },
     {
-      name: `Configure Tool Settings`,
-      text: `Adjust the settings using slider inputs, dropdown selectors, or checkbox toggles. Choose your desired output format, target dimensions, or mathematical parameters.`
+      name: `Configure Options`,
+      text: `Select parameters such as format output type, conversion quality, dimensions, or target values to customize the output.`
     },
     {
-      name: `Trigger Process and Review Previews`,
-      text: `Wait for real-time validation or click the primary action button to run the tool. Inspect side-by-side comparison previews, generated statistics, or output logs in the interface.`
+      name: `Process and Review`,
+      text: `The tool runs automatically or in one click. Review side-by-side previews, output weights, or logs before downloading.`
     },
     {
-      name: `Export or Copy Your Output`,
-      text: `Click the download button to export the finished files locally, or use the copy button to save generated text payloads directly to your clipboard.`
+      name: `Save and Export`,
+      text: `Click download to save the processed file locally, or copy the formatted text to save it directly to your clipboard.`
     }
   ];
 
-  // 5. Dynamic FAQs (500+ words)
   const defaultFaqs: FaqItem[] = [
     {
       question: `Is ${name} free to use?`,
-      answer: `Yes, ${name} is completely free to use. There are no hidden fees, premium-only tiers, or limits on the number of times you can use the tool. We believe in providing accessible, high-quality tools for everyone.`
+      answer: `Yes, ${name} is completely free. There are no monthly fees, account signups, or usage caps. You can run as many tasks as you need.`
     },
     {
-      question: `Does ${name} upload my files or data to any server?`,
-      answer: `No. All core processing in ${name} happens locally inside your browser's memory. Your uploaded images, documents, and typed parameters remain strictly on your device and are never sent to external servers.`
+      question: `Does ${name} store my data on servers?`,
+      answer: `No. We prioritize your privacy. All processing for ${kw1} and associated tasks runs 100% locally on your computer inside the browser.`
     },
     {
-      question: `What are the system requirements for running ${name}?`,
-      answer: `All you need is a modern web browser (such as Google Chrome, Mozilla Firefox, Apple Safari, or Microsoft Edge) on any operating system. The tool is lightweight and runs entirely in the client-side sandbox.`
-    },
-    {
-      question: `Can I use ${name} on my mobile device?`,
-      answer: `Absolutely! ${name} is designed with a mobile-first layout. All buttons, inputs, dropzones, and previews are optimized for touch targets, ensuring a comfortable experience on mobile phones and tablets.`
-    },
-    {
-      question: `How does ${name} ensure visual and calculation accuracy?`,
-      answer: `The tool uses robust browser APIs and standard libraries for all conversions, encoding, and calculations. Results are validated against industry standards and are updated dynamically to prevent discrepancy errors.`
-    },
-    {
-      question: `Is there a file size limit for uploads?`,
-      answer: `For browser-based processing, the practical file size limit depends on your device's available memory. Most standard assets, text logs, and files are processed instantaneously with no lag.`
+      question: `What are the system requirements?`,
+      answer: `Any modern browser (Chrome, Firefox, Safari, Edge) running on Windows, macOS, Linux, iOS, or Android can load and run ${name}.`
     },
     {
       question: `Can I use ${name} offline?`,
-      answer: `Yes, since the application logic is loaded into your browser and runs locally, many parts of the interface can work offline once the page has loaded successfully. No active internet connection is needed for computations.`
+      answer: `Yes, once the website page loads, the calculations run locally. You can continue using ${name} for ${kw2} even when disconnected from the internet.`
     },
     {
-      question: `What formats and options are supported?`,
-      answer: `The tool supports common inputs like ${keywords.slice(0, 3).join(', ')}. Each configuration panel displays accepted options, sizes, and file type requirements directly above the interaction zone.`
+      question: `How does the local processing work without uploads?`,
+      answer: `The tool uses modern client-side Web APIs and compiled JavaScript engines running entirely in your browser sandbox. All data modifications stay in your device's memory.`
     },
     {
-      question: `Why is in-browser processing better than server-side uploading?`,
-      answer: `In-browser processing is faster because it removes the latency of sending files over the network. It is also infinitely more secure, as no third party can intercept or store your private assets during transfer.`
+      question: `Are my sensitive files and inputs secure?`,
+      answer: `Absolutely. Since there are no server-side transmissions, no outside party can access, view, or store the contents of your documents or inputs.`
     },
     {
-      question: `Who can benefit from using ${name}?`,
-      answer: `Students, developers, content creators, and administrative professionals use ${name} to speed up formatting, convert assets, check parameters, and resolve daily utility tasks without leaving their workspace.`
+      question: `Is there a file size limit for calculations or uploads?`,
+      answer: `We don't impose arbitrary size limits on local operations, but the maximum file size you can handle depends on your system's available RAM and processor.`
+    },
+    {
+      question: `Will there be any watermarks added to my generated outputs?`,
+      answer: `No. Unlike other utilities, we do not embed watermarks, branding overlays, or visual ads on any files generated using ${name}.`
+    },
+    {
+      question: `Is my custom configuration saved or tracked?`,
+      answer: `No, your options and variable parameters are transient. They are cleared when you reload the page or close the browser tab.`
+    },
+    {
+      question: `Can I run these tools on my mobile devices?`,
+      answer: `Yes, this interface is mobile-optimized. You can access ${name} and process your tasks seamlessly on any iOS or Android phone.`
     }
   ];
 
-  // Merge tool-specific FAQs if they exist, but ensure we have at least 10 FAQs in total
-  const faqs = [...(tool.faq || [])];
-  
-  // Fill up with default FAQs if the tool has less than 10 FAQs
-  for (const defaultFaq of defaultFaqs) {
-    if (faqs.length >= 10) break;
-    // Prevent duplicate questions
-    if (!faqs.some(f => f.question.toLowerCase() === defaultFaq.question.toLowerCase())) {
-      faqs.push(defaultFaq);
+  let faqs = customFaqs ? [...customFaqs] : [...defaultFaqs];
+  if (faqs.length < 10) {
+    const existingQuestions = new Set(faqs.map(f => f.question.toLowerCase()));
+    for (const defFaq of defaultFaqs) {
+      if (faqs.length >= 10) break;
+      if (!existingQuestions.has(defFaq.question.toLowerCase())) {
+        faqs.push(defFaq);
+      }
     }
   }
 
