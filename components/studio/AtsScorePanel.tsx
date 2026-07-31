@@ -128,26 +128,26 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200 text-white">
+    <div className="space-y-4 animate-in fade-in duration-200 text-slate-900 font-sans">
       {/* 1. SCORE HEADER CARD */}
-      <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl text-center space-y-3 relative overflow-hidden">
-        <div className="absolute top-2 right-2 text-slate-650" title="This is a client-side structural parseability audit.">
+      <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-center space-y-3 relative overflow-hidden shadow-xs">
+        <div className="absolute top-2 right-2 text-slate-400" title="This is a client-side structural parseability audit.">
           <HelpCircle className="h-4 w-4" />
         </div>
-        <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+        <div className="text-[10px] font-black uppercase text-slate-600 tracking-wider">
           Structural Compatibility Score
         </div>
         
         <div className="flex items-center justify-center gap-1.5">
           <span className={`text-4xl font-black ${
-            atsAnalysis.score >= 80 ? 'text-emerald-400' : atsAnalysis.score >= 50 ? 'text-amber-400' : 'text-rose-450'
+            atsAnalysis.score >= 80 ? 'text-emerald-600' : atsAnalysis.score >= 50 ? 'text-amber-600' : 'text-rose-600'
           }`}>
             {atsAnalysis.score}
           </span>
           <span className="text-slate-500 font-bold text-lg">/ 100</span>
         </div>
 
-        <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+        <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
           <div 
             className={`h-full transition-all duration-500 ${
               atsAnalysis.score >= 80 ? 'bg-emerald-500' : atsAnalysis.score >= 50 ? 'bg-amber-500' : 'bg-rose-500'
@@ -156,7 +156,7 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
           />
         </div>
 
-        <p className="text-[10px] text-slate-400 font-medium px-4">
+        <p className="text-[10px] text-slate-600 font-medium px-4">
           {atsAnalysis.score >= 80 
             ? 'Excellent! Strong section headers and keyword alignment.' 
             : atsAnalysis.score >= 50 
@@ -167,8 +167,8 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
 
       {/* 2. JOB DESCRIPTION INPUT */}
       <div className="space-y-2">
-        <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider flex items-center gap-1">
-          <FileText className="h-3.5 w-3.5 text-indigo-400" />
+        <h3 className="text-xs font-black uppercase text-slate-600 tracking-wider flex items-center gap-1">
+          <FileText className="h-3.5 w-3.5 text-indigo-600" />
           Job Description Matcher
         </h3>
         <textarea
@@ -176,34 +176,34 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
           value={jobDescription}
           onChange={(e) => handleJdChange(e.target.value)}
           placeholder="Paste the target job description here to check matching skills & resume keyword density..."
-          className="w-full text-xs rounded-xl border border-slate-850 bg-slate-950 text-slate-150 px-3.5 py-2.5 outline-hidden focus:border-indigo-500 transition font-sans"
+          className="w-full text-xs rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 outline-hidden focus:border-indigo-600 transition font-sans placeholder:text-slate-400"
         />
       </div>
 
       {/* 3. PARSEABILITY static audit checklist */}
       <div className="space-y-2">
-        <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">
+        <h3 className="text-xs font-black uppercase text-slate-600 tracking-wider">
           ATS Layout Parseability Audit
         </h3>
         <div className="space-y-2">
           {/* Section Headers Check */}
-          <div className="p-3 bg-slate-900/50 border border-slate-850 rounded-xl space-y-2">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Required Heading Anchors</div>
+          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <div className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Required Heading Anchors</div>
             <div className="grid grid-cols-3 gap-2 text-[9px] font-bold">
               <div className={`p-1.5 rounded-lg flex items-center justify-between border ${
-                atsAnalysis.checks.hasExperienceHeader ? 'border-emerald-950/20 bg-emerald-950/10 text-emerald-400' : 'border-rose-950/20 bg-rose-950/10 text-rose-450'
+                atsAnalysis.checks.hasExperienceHeader ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'
               }`}>
                 <span>Experience</span>
                 <span>{atsAnalysis.checks.hasExperienceHeader ? '✔' : '✘'}</span>
               </div>
               <div className={`p-1.5 rounded-lg flex items-center justify-between border ${
-                atsAnalysis.checks.hasEducationHeader ? 'border-emerald-950/20 bg-emerald-950/10 text-emerald-400' : 'border-rose-950/20 bg-rose-950/10 text-rose-450'
+                atsAnalysis.checks.hasEducationHeader ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'
               }`}>
                 <span>Education</span>
                 <span>{atsAnalysis.checks.hasEducationHeader ? '✔' : '✘'}</span>
               </div>
               <div className={`p-1.5 rounded-lg flex items-center justify-between border ${
-                atsAnalysis.checks.hasSkillsHeader ? 'border-emerald-950/20 bg-emerald-950/10 text-emerald-400' : 'border-rose-950/20 bg-rose-950/10 text-rose-450'
+                atsAnalysis.checks.hasSkillsHeader ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'
               }`}>
                 <span>Skills</span>
                 <span>{atsAnalysis.checks.hasSkillsHeader ? '✔' : '✘'}</span>
@@ -213,17 +213,17 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
 
           {/* Warnings List */}
           {(atsAnalysis.checks.hasTwoColumn || atsAnalysis.checks.hasPhoto) && (
-            <div className="p-3 bg-amber-950/10 border border-amber-900/25 rounded-xl space-y-1.5">
-              <div className="text-[9px] font-black text-amber-400 uppercase tracking-widest flex items-center gap-1">
-                <AlertTriangle className="h-3 w-3" /> Layout Warnings
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5">
+              <div className="text-[9px] font-black text-amber-800 uppercase tracking-widest flex items-center gap-1">
+                <AlertTriangle className="h-3 w-3 text-amber-600" /> Layout Warnings
               </div>
               {atsAnalysis.checks.hasTwoColumn && (
-                <p className="text-[10px] text-slate-400 leading-normal">
+                <p className="text-[10px] text-slate-700 leading-normal">
                   • <strong>Two-Column Layout</strong>: Multi-column elements may parse out of chronological order in older ATS parsers. Consider single-column formats for cold online applications.
                 </p>
               )}
               {atsAnalysis.checks.hasPhoto && (
-                <p className="text-[10px] text-slate-400 leading-normal">
+                <p className="text-[10px] text-slate-700 leading-normal">
                   • <strong>Profile Photo Uploaded</strong>: Many corporate filters automatically exclude resumes with photos to ensure blind screening.
                 </p>
               )}
@@ -234,7 +234,7 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
 
       {/* 4. KEYWORDS MATCHING PANEL */}
       <div className="space-y-2">
-        <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">
+        <h3 className="text-xs font-black uppercase text-slate-600 tracking-wider">
           Target Keywords ({atsAnalysis.matched.length} Matched)
         </h3>
         {atsAnalysis.keywordsCount > 0 ? (
@@ -242,7 +242,7 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
             {atsAnalysis.matched.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {atsAnalysis.matched.map(kw => (
-                  <span key={kw} className="px-2 py-0.5 bg-emerald-950/30 border border-emerald-900/40 text-emerald-400 rounded-lg text-[10px] font-semibold flex items-center gap-1">
+                  <span key={kw} className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg text-[10px] font-semibold flex items-center gap-1">
                     <CheckCircle2 className="h-2.5 w-2.5" />
                     {kw}
                   </span>
@@ -252,13 +252,13 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
             
             {atsAnalysis.missing.length > 0 ? (
               <div className="space-y-1.5">
-                <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider block">Missing Keywords (Click to add to skills):</span>
+                <span className="text-[9px] font-black text-slate-600 uppercase tracking-wider block">Missing Keywords (Click to add to skills):</span>
                 <div className="flex flex-wrap gap-1.5">
                   {atsAnalysis.missing.map(kw => (
                     <button
                       key={kw}
                       onClick={() => handleInsertKeyword(kw)}
-                      className="px-2.5 py-0.5 bg-rose-950/25 hover:bg-rose-950/50 border border-rose-900/30 hover:border-rose-900/60 text-rose-400 rounded-lg text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer"
+                      className="px-2.5 py-0.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-lg text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer"
                       title="Click to insert into core skills"
                     >
                       <Plus className="h-3 w-3" />
@@ -268,21 +268,21 @@ export default function AtsScorePanel({ formData, elements, onChange }: AtsScore
                 </div>
               </div>
             ) : (
-              <div className="p-2.5 bg-emerald-950/20 border border-emerald-900/30 rounded-xl text-xs text-emerald-400 font-bold flex items-center gap-1.5">
+              <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 font-bold flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4" />
                 Excellent! All identified job keywords are present in your resume.
               </div>
             )}
           </div>
         ) : (
-          <div className="p-4 bg-slate-900/30 border border-slate-850 rounded-xl text-center text-xs text-slate-500 font-medium italic select-none">
+          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-xs text-slate-500 font-medium italic select-none">
             Paste a job description above to evaluate keyword density matches.
           </div>
         )}
       </div>
 
       {/* 5. DISCLAIMER */}
-      <div className="p-3 bg-slate-900 border border-slate-850 rounded-xl text-[9px] text-slate-550 leading-relaxed font-semibold">
+      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[9px] text-slate-600 leading-relaxed font-semibold">
         <strong>Privacy Disclaimer:</strong> All processing is done locally in your browser sandbox. Copy scans are non-binding & we do not guarantee exact score parity with specific corporate screening filters.
       </div>
     </div>

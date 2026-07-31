@@ -227,25 +227,24 @@ export default function ResumeImportModal({
       'resume.sidebar_education': stagingData.education,
       'resume.sidebar_contact': `✉ ${stagingData.contact.split(' | ')[0] || 'email@domain.com'}\n☎ ${stagingData.contact.split(' | ')[1] || 'Phone'}`
     };
-
     onCommit(formattedData);
     toastSuccess('Resume imported and parsed successfully!');
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-3xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="w-full max-w-3xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] text-slate-900 font-sans">
         
         {/* MODAL HEADER */}
-        <div className="px-6 py-4 bg-slate-950/60 border-b border-slate-850 flex items-center justify-between">
+        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-indigo-400" />
-            <h3 className="text-sm font-bold text-slate-100 uppercase tracking-wider">
+            <FileText className="h-5 w-5 text-indigo-600" />
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
               Import Document Content
             </h3>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded-xl transition text-slate-400 hover:text-white cursor-pointer">
+          <button onClick={onClose} className="p-1 hover:bg-slate-200/60 rounded-xl transition text-slate-500 hover:text-slate-900 cursor-pointer">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -263,8 +262,8 @@ export default function ResumeImportModal({
                 onDrop={handleDrop}
                 className={`border-2 border-dashed p-10 rounded-2xl text-center space-y-3 cursor-pointer transition duration-200 ${
                   isDragging 
-                    ? 'border-indigo-500 bg-indigo-950/30 text-indigo-300 ring-2 ring-indigo-500/20' 
-                    : 'border-slate-800 hover:border-indigo-500/50 bg-slate-950/40 hover:bg-slate-950/70 text-slate-400'
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-200' 
+                    : 'border-slate-300 hover:border-indigo-600 bg-slate-50 hover:bg-slate-100 text-slate-600'
                 }`}
               >
                 <input
@@ -277,23 +276,23 @@ export default function ResumeImportModal({
                 
                 {isParsing ? (
                   <div className="flex flex-col items-center space-y-2">
-                    <div className="h-6 w-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                    <span className="text-xs font-bold text-slate-400">Parsing document structure...</span>
+                    <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+                    <span className="text-xs font-bold text-slate-600">Parsing document structure...</span>
                   </div>
                 ) : (
                   <>
                     <div className="flex justify-center">
-                      <Upload className={`h-8 w-8 transition ${isDragging ? 'text-indigo-300 scale-110' : 'text-indigo-400'}`} />
+                      <Upload className={`h-8 w-8 transition ${isDragging ? 'text-indigo-700 scale-110' : 'text-indigo-600'}`} />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-slate-200">Drag and drop or click to upload resume</p>
+                      <p className="text-xs font-bold text-slate-900">Drag and drop or click to upload resume</p>
                       <p className="text-[10px] text-slate-500 mt-1 font-semibold">Supports PDF, Word (.docx), or plain text (.txt) formats</p>
                     </div>
                   </>
                 )}
               </div>
 
-              <div className="p-4 bg-indigo-950/10 border border-indigo-900/20 rounded-xl text-[10px] text-slate-400 leading-relaxed font-semibold">
+              <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl text-[10px] text-slate-700 leading-relaxed font-semibold">
                 🔒 <strong>Local processing guarantee:</strong> File extraction happens 100% locally in your browser sandbox. None of your document data is sent to external servers or APIs.
               </div>
             </div>
@@ -302,79 +301,79 @@ export default function ResumeImportModal({
           {/* STEP 2: REVIEW Extracted Fields */}
           {parseStep === 'review' && (
             <div className="space-y-4">
-              <div className="p-3 bg-indigo-950/10 border border-indigo-900/30 rounded-xl text-[10px] text-indigo-300 font-bold flex items-center gap-1.5 select-none">
-                <Check className="h-4 w-4" />
+              <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-[10px] text-indigo-900 font-bold flex items-center gap-1.5 select-none">
+                <Check className="h-4 w-4 text-indigo-600" />
                 Parsed document structure successfully! Review and correct the bucketing below before committing to the editor.
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-500">Full Name</label>
+                  <label className="text-[10px] font-black uppercase text-slate-600">Full Name</label>
                   <input
                     type="text"
                     value={stagingData.name}
                     onChange={(e) => setStagingData({ ...stagingData, name: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                    className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-500">Professional Title</label>
+                  <label className="text-[10px] font-black uppercase text-slate-600">Professional Title</label>
                   <input
                     type="text"
                     value={stagingData.title}
                     onChange={(e) => setStagingData({ ...stagingData, title: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                    className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-slate-500">Contact Details Line</label>
+                <label className="text-[10px] font-black uppercase text-slate-600">Contact Details Line</label>
                 <input
                   type="text"
                   value={stagingData.contact}
                   onChange={(e) => setStagingData({ ...stagingData, contact: e.target.value })}
-                  className="w-full text-xs rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                  className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-slate-500">Profile / Summary</label>
+                <label className="text-[10px] font-black uppercase text-slate-600">Profile / Summary</label>
                 <textarea
                   rows={2}
                   value={stagingData.summary}
                   onChange={(e) => setStagingData({ ...stagingData, summary: e.target.value })}
-                  className="w-full text-xs font-sans rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                  className="w-full text-xs font-sans rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-slate-500">Work Experience</label>
+                <label className="text-[10px] font-black uppercase text-slate-600">Work Experience</label>
                 <textarea
                   rows={4}
                   value={stagingData.experience}
                   onChange={(e) => setStagingData({ ...stagingData, experience: e.target.value })}
-                  className="w-full text-xs font-sans rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                  className="w-full text-xs font-sans rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-500">Core Skills</label>
+                  <label className="text-[10px] font-black uppercase text-slate-600">Core Skills</label>
                   <textarea
                     rows={3}
                     value={stagingData.skills}
                     onChange={(e) => setStagingData({ ...stagingData, skills: e.target.value })}
-                    className="w-full text-xs font-sans rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                    className="w-full text-xs font-sans rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-500">Education Details</label>
+                  <label className="text-[10px] font-black uppercase text-slate-600">Education Details</label>
                   <textarea
                     rows={3}
                     value={stagingData.education}
                     onChange={(e) => setStagingData({ ...stagingData, education: e.target.value })}
-                    className="w-full text-xs font-sans rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden"
+                    className="w-full text-xs font-sans rounded-xl border border-slate-300 bg-white px-3 py-2 outline-hidden text-slate-900 focus:border-indigo-600"
                   />
                 </div>
               </div>
@@ -384,61 +383,61 @@ export default function ResumeImportModal({
           {/* STEP 3: FALLBACK LOW CONFIDENCE SCREEN */}
           {parseStep === 'fallback' && (
             <div className="space-y-4">
-              <div className="p-3 bg-amber-950/10 border border-amber-900/30 rounded-xl text-[10px] text-amber-400 font-bold flex items-center gap-1.5 select-none">
-                <AlertTriangle className="h-4 w-4" />
-                No clean layout markers detected. Dux / text parsing density was low. Please review and copy-paste values from the raw text box below.
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[10px] text-amber-800 font-bold flex items-center gap-1.5 select-none">
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                No clean layout markers detected. Text parsing density was low. Please review and copy-paste values from the raw text box below.
               </div>
 
               <div className="grid grid-cols-5 gap-4">
                 <div className="col-span-3 space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-500">Extracted Raw Content</label>
+                  <label className="text-[10px] font-black uppercase text-slate-600">Extracted Raw Content</label>
                   <textarea
                     readOnly
                     rows={12}
                     value={extractedText}
-                    className="w-full text-[10px] font-mono rounded-xl border border-slate-850 bg-slate-950 px-3 py-2 outline-hidden text-slate-400 select-all"
+                    className="w-full text-[10px] font-mono rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 outline-hidden text-slate-700 select-all"
                   />
                 </div>
 
                 <div className="col-span-2 space-y-3">
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black uppercase text-slate-500">Name</label>
+                    <label className="text-[9px] font-black uppercase text-slate-600">Name</label>
                     <input
                       type="text"
                       placeholder="Type name..."
                       value={stagingData.name}
                       onChange={(e) => setStagingData({ ...stagingData, name: e.target.value })}
-                      className="w-full text-xs rounded-xl border border-slate-850 bg-slate-950 px-2 py-1.5 outline-hidden"
+                      className="w-full text-xs rounded-xl border border-slate-300 bg-white px-2 py-1.5 outline-hidden text-slate-900"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black uppercase text-slate-500">Title</label>
+                    <label className="text-[9px] font-black uppercase text-slate-600">Title</label>
                     <input
                       type="text"
                       placeholder="Type title..."
                       value={stagingData.title}
                       onChange={(e) => setStagingData({ ...stagingData, title: e.target.value })}
-                      className="w-full text-xs rounded-xl border border-slate-850 bg-slate-950 px-2 py-1.5 outline-hidden"
+                      className="w-full text-xs rounded-xl border border-slate-300 bg-white px-2 py-1.5 outline-hidden text-slate-900"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black uppercase text-slate-500">Skills Staging</label>
+                    <label className="text-[9px] font-black uppercase text-slate-600">Skills Staging</label>
                     <textarea
                       rows={3}
                       placeholder="Paste skills list here..."
                       value={stagingData.skills}
                       onChange={(e) => setStagingData({ ...stagingData, skills: e.target.value })}
-                      className="w-full text-xs font-sans rounded-xl border border-slate-850 bg-slate-950 px-2 py-1.5 outline-hidden"
+                      className="w-full text-xs font-sans rounded-xl border border-slate-300 bg-white px-2 py-1.5 outline-hidden text-slate-900"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black uppercase text-slate-500">Summary Staging</label>
+                    <label className="text-[9px] font-black uppercase text-slate-600">Summary Staging</label>
                     <textarea
                       rows={3}
                       placeholder="Paste summary here..."
                       value={stagingData.summary}
                       onChange={(e) => setStagingData({ ...stagingData, summary: e.target.value })}
-                      className="w-full text-xs font-sans rounded-xl border border-slate-850 bg-slate-950 px-2 py-1.5 outline-hidden"
+                      className="w-full text-xs font-sans rounded-xl border border-slate-300 bg-white px-2 py-1.5 outline-hidden text-slate-900"
                     />
                   </div>
                 </div>
@@ -449,7 +448,7 @@ export default function ResumeImportModal({
         </div>
 
         {/* MODAL FOOTER */}
-        <div className="px-6 py-4 bg-slate-950/60 border-t border-slate-850 flex items-center justify-between">
+        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
           <button
             onClick={() => {
               if (parseStep === 'review' || parseStep === 'fallback') {
@@ -458,7 +457,7 @@ export default function ResumeImportModal({
                 onClose();
               }
             }}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+            className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
           >
             {parseStep === 'upload' ? 'Cancel' : 'Back to Upload'}
           </button>
@@ -466,8 +465,7 @@ export default function ResumeImportModal({
           {(parseStep === 'review' || parseStep === 'fallback') && (
             <button
               onClick={handleCommit}
-              className="px-5 py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md shadow-indigo-950/20 border border-indigo-500/30 animate-pulse"
-              style={{ animationDuration: '2s' }}
+              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Check className="h-4 w-4" />
               <span>Commit to Resume</span>

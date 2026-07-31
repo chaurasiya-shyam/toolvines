@@ -488,16 +488,18 @@ export function getAdjustedBiodataElements(
     vOffset = Math.floor((availableHeight - totalUsedHeight) / 2);
   }
 
-  // Dynamic canvas height to prevent content clipping
-  const finalCanvasBottom = Math.max(templateHeight - 30, currentY + 30);
+  const finalHeight = Math.max(templateHeight, currentY + 40);
 
   adjusted.forEach(el => {
     if (el.isDragged) return;
 
-    if (el.id === 'border-outer') {
-      el.styles.height = finalCanvasBottom - 15;
+    if (el.id === 'background') {
+      el.styles.height = finalHeight;
+    } else if (el.id === 'border-outer') {
+      el.styles.y = 15;
+      el.styles.height = finalHeight - 30;
     } else if (el.id === 'corner-bl' || el.id === 'corner-br') {
-      el.styles.y = finalCanvasBottom - 20;
+      el.styles.y = finalHeight - 35;
     } else if (newYCoords[el.id] !== undefined) {
       el.styles.y = newYCoords[el.id] + vOffset;
       el.visible = true;
