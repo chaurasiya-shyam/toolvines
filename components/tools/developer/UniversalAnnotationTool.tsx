@@ -87,9 +87,43 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     saveHistory: state.saveHistory
   });
 
+  const isFilePickerActiveRef = useRef<boolean>(false);
+
+  // Global listener for file input clicks to prevent OS file dialog from exiting fullscreen React state
+  useEffect(() => {
+    const handleFileInputClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'file')) {
+        isFilePickerActiveRef.current = true;
+      }
+    };
+    document.addEventListener('click', handleFileInputClick, true);
+    return () => document.removeEventListener('click', handleFileInputClick, true);
+  }, []);
+
+  // Window focus listener to clear file picker active ref and re-engage native fullscreen if needed
+  useEffect(() => {
+    const handleWindowFocus = () => {
+      if (isFilePickerActiveRef.current) {
+        setTimeout(() => {
+          isFilePickerActiveRef.current = false;
+          const el = outerContainerRef?.current || document.getElementById('annotation-tool-outer-shell');
+          if (state.isFullscreen && el && !document.fullscreenElement) {
+            el.requestFullscreen?.().catch(() => {});
+          }
+        }, 300);
+      }
+    };
+    window.addEventListener('focus', handleWindowFocus);
+    return () => window.removeEventListener('focus', handleWindowFocus);
+  }, [state.isFullscreen]);
+
   // Native fullscreen listeners sync
   useEffect(() => {
     const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && isFilePickerActiveRef.current) {
+        return;
+      }
       state.setIsFullscreen(!!document.fullscreenElement);
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -100,20 +134,16 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     const el = outerContainerRef?.current || document.getElementById('annotation-tool-outer-shell');
     if (!el) return;
 
-    if (!document.fullscreenElement) {
+    if (!state.isFullscreen) {
+      state.setIsFullscreen(true);
       try {
         if (el.requestFullscreen) await el.requestFullscreen();
-        state.setIsFullscreen(true);
-      } catch (err) {
-        state.setIsFullscreen(true);
-      }
+      } catch (err) {}
     } else {
+      state.setIsFullscreen(false);
       try {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        state.setIsFullscreen(false);
-      } catch (err) {
-        state.setIsFullscreen(false);
-      }
+        if (document.fullscreenElement) await document.exitFullscreen();
+      } catch (err) {}
     }
   };
 

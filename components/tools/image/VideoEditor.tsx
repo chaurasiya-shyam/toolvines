@@ -661,19 +661,54 @@ export default function VideoEditor({ tool, workflowConfig, onResultChange }: To
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const isFilePickerActiveRef = useRef<boolean>(false);
+
+  // Global listener for file input clicks to prevent OS file dialog from exiting fullscreen React state
+  useEffect(() => {
+    const handleFileInputClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'file')) {
+        isFilePickerActiveRef.current = true;
+      }
+    };
+    document.addEventListener('click', handleFileInputClick, true);
+    return () => document.removeEventListener('click', handleFileInputClick, true);
+  }, []);
+
+  // Window focus listener to clear file picker active ref and re-engage native fullscreen if needed
+  useEffect(() => {
+    const handleWindowFocus = () => {
+      if (isFilePickerActiveRef.current) {
+        setTimeout(() => {
+          isFilePickerActiveRef.current = false;
+          if (isFullscreen && editorRef.current && !document.fullscreenElement) {
+            editorRef.current.requestFullscreen().catch(() => {});
+          }
+        }, 300);
+      }
+    };
+    window.addEventListener('focus', handleWindowFocus);
+    return () => window.removeEventListener('focus', handleWindowFocus);
+  }, [isFullscreen]);
+
   const toggleFullscreen = () => {
     if (!editorRef.current) return;
-    if (!document.fullscreenElement) {
-      editorRef.current.requestFullscreen().catch(() => {});
+    if (!isFullscreen) {
       setIsFullscreen(true);
+      editorRef.current.requestFullscreen().catch(() => {});
     } else {
-      document.exitFullscreen().catch(() => {});
       setIsFullscreen(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
   };
 
   useEffect(() => {
     const onFullscreenChange = () => {
+      if (!document.fullscreenElement && isFilePickerActiveRef.current) {
+        return;
+      }
       setIsFullscreen(!!document.fullscreenElement);
     };
     document.addEventListener('fullscreenchange', onFullscreenChange);

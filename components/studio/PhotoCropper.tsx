@@ -206,18 +206,18 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
 
       {/* Upload & Crop Modal dialog */}
       {isOpen && (
-        <div className="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200 text-white font-sans">
+        <div className="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200 text-slate-900 font-sans">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-              <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                <Camera className="h-4 w-4 text-indigo-400" />
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 bg-slate-50">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Camera className="h-4 w-4 text-indigo-600" />
                 Upload & Crop Photo
               </h3>
               <button
                 type="button"
                 onClick={closeCropper}
-                className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-850"
+                className="p-1 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-200/60"
                 aria-label="Close dialog"
               >
                 <X className="h-4 w-4" />
@@ -233,14 +233,14 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-indigo-650 hover:bg-indigo-700 text-white text-xs font-black shadow-lg shadow-indigo-950/30 transition cursor-pointer"
+                      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-xs transition cursor-pointer"
                     >
                       <Upload className="h-4 w-4" /> Choose from Gallery
                     </button>
                     <button
                       type="button"
                       onClick={() => cameraInputRef.current?.click()}
-                      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 text-xs font-black transition cursor-pointer"
+                      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-black transition cursor-pointer"
                     >
                       <Camera className="h-4 w-4" /> Take Photo (Camera)
                     </button>
@@ -255,7 +255,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                   {/* Crop viewport container (Fixed 3:4 aspect ratio box) */}
                   <div
                     ref={containerRef}
-                    className="relative w-56 h-[298px] border-2 border-indigo-500 rounded-2xl overflow-hidden bg-slate-950 shadow-inner cursor-move touch-none flex items-center justify-center"
+                    className="relative w-56 h-[298px] border-2 border-indigo-600 rounded-2xl overflow-hidden bg-slate-100 shadow-inner cursor-move touch-none flex items-center justify-center"
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={handleMouseUp}
@@ -278,30 +278,30 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                       }}
                     />
                     {/* Bounding box guide overlay */}
-                    <div className="absolute inset-0 pointer-events-none border-2 border-white/30 rounded-xl" />
+                    <div className="absolute inset-0 pointer-events-none border-2 border-slate-900/30 rounded-xl" />
                     <div className="absolute inset-0 pointer-events-none grid grid-cols-3 opacity-20">
-                      <div className="border-r border-dashed border-white" />
-                      <div className="border-r border-dashed border-white" />
+                      <div className="border-r border-dashed border-slate-900" />
+                      <div className="border-r border-dashed border-slate-900" />
                       <div />
                     </div>
                     <div className="absolute inset-0 pointer-events-none grid grid-rows-4 opacity-20">
-                      <div className="border-b border-dashed border-white" />
-                      <div className="border-b border-dashed border-white" />
-                      <div className="border-b border-dashed border-white" />
+                      <div className="border-b border-dashed border-slate-900" />
+                      <div className="border-b border-dashed border-slate-900" />
+                      <div className="border-b border-dashed border-slate-900" />
                       <div />
                     </div>
                   </div>
 
                   {/* Cropper controls */}
-                  <div className="w-full space-y-4 border-t border-slate-800 pt-4">
+                  <div className="w-full space-y-4 border-t border-slate-200 pt-4">
                     {/* Zoom */}
                     <div>
-                      <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-slate-450">
+                      <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-slate-600">
                         <span>Zoom Fit</span>
                         <span>{zoom.toFixed(1)}x</span>
                       </div>
                       <div className="flex items-center gap-2.5 mt-1">
-                        <button type="button" onClick={() => setZoom(z => Math.max(1, z - 0.2))} className="p-1 hover:text-white text-slate-450" aria-label="Zoom Out"><ZoomOut className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => setZoom(z => Math.max(1, z - 0.2))} className="p-1 hover:text-slate-900 text-slate-600" aria-label="Zoom Out"><ZoomOut className="h-4 w-4" /></button>
                         <input
                           type="range"
                           min="1"
@@ -309,15 +309,15 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                           step="0.1"
                           value={zoom}
                           onChange={(e) => setZoom(Number(e.target.value))}
-                          className="w-full accent-indigo-500 cursor-pointer h-1 rounded bg-slate-800 outline-none"
+                          className="w-full accent-indigo-600 cursor-pointer h-1 rounded bg-slate-200 outline-none"
                         />
-                        <button type="button" onClick={() => setZoom(z => Math.min(4, z + 0.2))} className="p-1 hover:text-white text-slate-450" aria-label="Zoom In"><ZoomIn className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => setZoom(z => Math.min(4, z + 0.2))} className="p-1 hover:text-slate-900 text-slate-600" aria-label="Zoom In"><ZoomIn className="h-4 w-4" /></button>
                       </div>
                     </div>
 
                     {/* Rotation */}
                     <div>
-                      <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-slate-450">
+                      <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-slate-600">
                         <span>Rotate</span>
                         <span>{rotation}°</span>
                       </div>
@@ -328,12 +328,12 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                           max="180"
                           value={rotation}
                           onChange={(e) => setRotation(Number(e.target.value))}
-                          className="w-full accent-indigo-500 cursor-pointer h-1 rounded bg-slate-800 outline-none"
+                          className="w-full accent-indigo-600 cursor-pointer h-1 rounded bg-slate-200 outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setRotation(r => (r + 90) % 360)}
-                          className="p-1.5 hover:text-white text-slate-450 bg-slate-800 rounded-lg"
+                          className="p-1.5 hover:text-slate-900 text-slate-600 bg-slate-100 rounded-lg border border-slate-300"
                           title="Rotate 90°"
                           aria-label="Rotate 90 degrees"
                         >
@@ -347,7 +347,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
             </div>
 
             {/* Footer */}
-            <div className="border-t border-slate-800 px-5 py-4 bg-slate-950 flex justify-end gap-2.5">
+            <div className="border-t border-slate-200 px-5 py-4 bg-slate-50 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -357,7 +357,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                     closeCropper();
                   }
                 }}
-                className="px-4 py-2 border border-slate-700 hover:border-slate-500 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2 border border-slate-300 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
               >
                 {imageSrc ? 'Back' : 'Cancel'}
               </button>
@@ -365,7 +365,7 @@ export default function PhotoCropper({ value, onChange, label }: PhotoCropperPro
                 <button
                   type="button"
                   onClick={handleCropSave}
-                  className="px-5 py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md shadow-indigo-950/20"
+                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Check className="h-4 w-4" /> Apply & Save
                 </button>

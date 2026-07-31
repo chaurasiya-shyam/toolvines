@@ -800,6 +800,26 @@ export default function CanvasStage({
 
             // Render Custom Shapes (Rectangles/Circles)
             if (el.type === 'shape') {
+              if (isLayout) {
+                return Array.from({ length: pageCount }).map((_, pIdx) => (
+                  <Rect
+                    key={`${el.id}-page-${pIdx}`}
+                    id={`node-${el.id}-page-${pIdx}`}
+                    x={el.styles.x}
+                    y={pIdx * height}
+                    width={safeNum(el.styles.width, 1)}
+                    height={safeNum(el.styles.height, height)}
+                    rotation={el.styles.rotation}
+                    opacity={el.styles.opacity}
+                    fill={el.styles.fill}
+                    stroke={el.styles.stroke}
+                    strokeWidth={el.styles.strokeWidth}
+                    listening={false}
+                    name={el.name}
+                  />
+                ));
+              }
+
               if (el.styles.shapeType === 'circle') {
                 return (
                   <Circle

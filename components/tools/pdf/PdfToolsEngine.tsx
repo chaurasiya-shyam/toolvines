@@ -1621,9 +1621,42 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const fullscreenContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync React state with native browser fullscreen changes (e.g. user presses Esc)
+  const isFilePickerActiveRef = useRef<boolean>(false);
+
+  // Global listener for file input clicks to prevent OS file dialog from unmounting fullscreen UI
+  useEffect(() => {
+    const handleFileInputClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'file')) {
+        isFilePickerActiveRef.current = true;
+      }
+    };
+    document.addEventListener('click', handleFileInputClick, true);
+    return () => document.removeEventListener('click', handleFileInputClick, true);
+  }, []);
+
+  // Window focus listener to clear file picker active ref and re-engage native fullscreen if needed
+  useEffect(() => {
+    const handleWindowFocus = () => {
+      if (isFilePickerActiveRef.current) {
+        setTimeout(() => {
+          isFilePickerActiveRef.current = false;
+          if (isFullscreen && fullscreenContainerRef.current && !document.fullscreenElement) {
+            fullscreenContainerRef.current.requestFullscreen().catch(() => {});
+          }
+        }, 300);
+      }
+    };
+    window.addEventListener('focus', handleWindowFocus);
+    return () => window.removeEventListener('focus', handleWindowFocus);
+  }, [isFullscreen]);
+
+  // Sync React state with native browser fullscreen changes
   useEffect(() => {
     const onFullscreenChange = () => {
+      if (!document.fullscreenElement && isFilePickerActiveRef.current) {
+        return;
+      }
       setIsFullscreen(!!document.fullscreenElement);
     };
     document.addEventListener('fullscreenchange', onFullscreenChange);
@@ -1631,14 +1664,17 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   }, []);
 
   const enterFullscreen = () => {
-    const el = fullscreenContainerRef.current;
-    if (el && el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    }
     setIsFullscreen(true);
+    setTimeout(() => {
+      const el = fullscreenContainerRef.current;
+      if (el && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }, 50);
   };
 
   const exitFullscreen = () => {
+    isFilePickerActiveRef.current = false;
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }

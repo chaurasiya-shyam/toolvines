@@ -56,10 +56,42 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   const config = getStudioConfig(toolId);
   const engineRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFilePickerActiveRef = useRef(false);
   const [showMobilePreviewModal, setShowMobilePreviewModal] = useState(false);
+
+  // Global capturing listener for file input clicks to prevent OS file dialog from exiting fullscreen React state
+  useEffect(() => {
+    const handleFileInputClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'file')) {
+        isFilePickerActiveRef.current = true;
+      }
+    };
+    document.addEventListener('click', handleFileInputClick, true);
+    return () => document.removeEventListener('click', handleFileInputClick, true);
+  }, []);
+
+  // Window focus listener to clear file picker active ref and re-engage native fullscreen if needed
+  useEffect(() => {
+    const handleWindowFocus = () => {
+      if (isFilePickerActiveRef.current) {
+        setTimeout(() => {
+          isFilePickerActiveRef.current = false;
+          if (isFullscreen && engineRef.current && !document.fullscreenElement) {
+            engineRef.current.requestFullscreen().catch(() => {});
+          }
+        }, 300);
+      }
+    };
+    window.addEventListener('focus', handleWindowFocus);
+    return () => window.removeEventListener('focus', handleWindowFocus);
+  }, [isFullscreen]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && isFilePickerActiveRef.current) {
+        return;
+      }
       setIsFullscreen(!!document.fullscreenElement);
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -70,10 +102,14 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
 
   const handleToggleFullscreen = () => {
     if (!engineRef.current) return;
-    if (!document.fullscreenElement) {
+    if (!isFullscreen) {
+      setIsFullscreen(true);
       engineRef.current.requestFullscreen().catch(() => {});
     } else {
-      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
   };
   const [isPending, startTransition] = useTransition();
@@ -81,10 +117,8 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   // Active sidebar tab
   const [activeTab, setActiveTab] = useState<'form' | 'templates' | 'layers' | 'ai' | 'ats'>('form');
   
-  // Data State
-  const [formData, setFormData] = useState<Record<string, any>>(() => {
-    return config ? { ...config.defaultData } : {};
-  });
+  // Data State - Start clean & empty with input placeholders
+  const [formData, setFormData] = useState<Record<string, any>>({});
   
   // Elements & Template State
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(() => {
@@ -160,16 +194,9 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   // Load state on mount (Client-side only)
   useEffect(() => {
     setIsMounted(true);
-    const saved = localStorage.getItem(`tv-studio-state-${toolId}`);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.hasCompletedFirstDraft) {
-          setHasCompletedFirstDraft(true);
-          setStudioMode('edit');
-        }
-      } catch (_) {}
-    }
+    // Always start on step-wise guided form view initially for clean user onboarding
+    setStudioMode('guided');
+    setHasCompletedFirstDraft(false);
   }, [toolId]);
 
   // Persist completed state to LocalStorage
@@ -215,6 +242,8 @@ export default function StudioEngine({ toolId }: StudioEngineProps) {
   const [isEnhancingText, setIsEnhancingText] = useState(false);
   const [atsJobDescription, setAtsJobDescription] = useState<string>('');
   const [isImporting, setIsImporting] = useState<boolean>(false);
+  const [exportModalType, setExportModalType] = useState<'pdf' | 'png' | null>(null);
+  const [selectedExportRange, setSelectedExportRange] = useState<number | 'all'>('all');
   const importFileInputRef = useRef<HTMLInputElement>(null);
 
   // Add state to history
@@ -1577,9 +1606,9 @@ ${text}`;
   };
 
   // EXPORT UTILITIES (High DPI PNG & print PDF)
-  const handleExportPng = () => {
-    if (!stageInstance || !selectedTemplate) {
-      toastError('Drawing workspace is not fully loaded yet.');
+  const handleExportPng = (targetRange: number | 'all' = 'all') => {
+    if (!stageInstance) {
+      toastError('Drawing workspace is not ready. Please try again.');
       return;
     }
 
@@ -1594,18 +1623,23 @@ ${text}`;
         const oldScale = stageInstance.scale();
         const oldPos = stageInstance.position();
         const oldHeight = stageInstance.height();
+        const singlePageHeight = selectedTemplate ? selectedTemplate.height : stageInstance.height();
+        const imgWidth = selectedTemplate ? selectedTemplate.width : stageInstance.width();
+
+        const startY = targetRange === 'all' ? 0 : ((targetRange as number) - 1) * singlePageHeight;
+        const captureHeight = targetRange === 'all' ? singlePageHeight * pageCount : singlePageHeight;
 
         // Temporarily resize stage height to full document length & reset coordinates
-        stageInstance.height(selectedTemplate.height * pageCount);
+        stageInstance.height(selectedTemplate ? selectedTemplate.height * pageCount : stageInstance.height());
         stageInstance.scale({ x: 1, y: 1 });
         stageInstance.position({ x: 0, y: 0 });
         stageInstance.draw();
 
         const dataUrl = stageInstance.toDataURL({
           x: 0,
-          y: 0,
-          width: selectedTemplate ? selectedTemplate.width : stageInstance.width(),
-          height: selectedTemplate ? selectedTemplate.height * pageCount : stageInstance.height(),
+          y: startY,
+          width: imgWidth,
+          height: captureHeight,
           pixelRatio: 2 // High quality 2x upscale (print resolution)
         });
 
@@ -1620,10 +1654,10 @@ ${text}`;
 
         // Download trigger
         const link = document.createElement('a');
-        link.download = `${toolId}-design.png`;
+        link.download = targetRange === 'all' ? `${toolId}-full.png` : `${toolId}-page-${targetRange}.png`;
         link.href = dataUrl;
         link.click();
-        success('Exported high-resolution PNG image.');
+        success(`Exported ${targetRange === 'all' ? 'high-resolution PNG image' : `Page ${targetRange} PNG`}.`);
       } catch (err) {
         console.error('PNG export failed:', err);
         toastError('Failed to generate high-resolution image.');
@@ -1631,7 +1665,7 @@ ${text}`;
     }, 50);
   };
 
-  const handleExportPdf = async () => {
+  const handleExportPdf = async (targetRange: number | 'all' = 'all') => {
     const canvasElement = document.querySelector('canvas') as HTMLCanvasElement;
     if (!selectedTemplate) {
       toastError('Template not found.');
@@ -1710,10 +1744,14 @@ ${text}`;
 
       const isMobileSetting = imgWidth <= 650;
       const adjustedElements = getAdjustedElements(toolId, elements, formData, imgWidth, imgHeight);
+      const pagesToExport = targetRange === 'all'
+        ? Array.from({ length: pageCount }).map((_, i) => i)
+        : [(targetRange as number) - 1];
 
-      // 2. Iterate pages and draw elements
-      for (let pIdx = 0; pIdx < pageCount; pIdx++) {
-        if (pIdx > 0) {
+      // 2. Iterate selected pages and draw elements
+      for (let i = 0; i < pagesToExport.length; i++) {
+        const pIdx = pagesToExport[i];
+        if (i > 0) {
           pdf.addPage([imgWidth, singlePageHeight]);
         }
 
@@ -1898,8 +1936,8 @@ ${text}`;
         }
       }
 
-      pdf.save(`${toolId}-design.pdf`);
-      success('Document compiled and downloaded as vector PDF.');
+      pdf.save(targetRange === 'all' ? `${toolId}-document.pdf` : `${toolId}-page-${targetRange}.pdf`);
+      success(`Document compiled and downloaded as vector PDF (${targetRange === 'all' ? 'All Pages' : `Page ${targetRange}`}).`);
     } catch (err) {
       console.error('Vector PDF export failed, falling back to canvas screenshot:', err);
       if (!stageInstance) {
@@ -1990,8 +2028,149 @@ ${text}`;
   // Selected element properties
   const selectedElement = elements.find(el => el.id === selectedIds[0]);
 
+  const transitionToFullEditor = (msg: string = 'Form completed! Full editor & live preview ready.') => {
+    setHasCompletedFirstDraft(true);
+    setStudioMode('edit');
+    setActivePage(1);
+    setPanX(50);
+    setPanY(20);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setTimeout(() => {
+      if (engineRef.current) {
+        engineRef.current.scrollTop = 0;
+        const scrollable = engineRef.current.querySelector('.overflow-y-auto');
+        if (scrollable) {
+          scrollable.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }, 100);
+    success(msg);
+  };
+
+  // INITIAL STEP-WISE ANIMATED FORM VIEW (Distraction-free guided setup)
+  if (studioMode === 'guided' && !hasCompletedFirstDraft) {
+    return (
+      <div ref={engineRef} className={`flex flex-col min-h-screen bg-slate-100 text-slate-900 font-sans ${isFullscreen ? 'fixed inset-0 z-[9999] w-screen h-screen overflow-hidden' : ''}`}>
+        <input
+          type="file"
+          ref={importFileInputRef}
+          onChange={handleResumeImport}
+          accept=".pdf,.docx,.txt"
+          className="hidden"
+        />
+
+        {/* Top Header for Guided Wizard */}
+        <header className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white/90 border-b border-slate-200 backdrop-blur-md shrink-0 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-black tracking-widest uppercase">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              {toolId === 'biodata-maker' ? 'Biodata Builder' : 'Resume Builder'}
+            </div>
+            <span className="text-sm font-bold text-slate-800 hidden sm:inline">
+              {config.toolId === 'biodata-maker' ? 'Step-by-Step Marriage Biodata Form' : 'Step-by-Step ATS Resume Wizard'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            {toolId === 'resume-builder' && (
+              <button
+                type="button"
+                onClick={() => importFileInputRef.current?.click()}
+                disabled={isImporting}
+                className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>{isImporting ? 'Parsing...' : 'Import Resume'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({});
+                setWizardStepIndex(0);
+                success('Cleared form data. Fill fields fresh step-by-step!');
+              }}
+              className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              title="Clear all fields to start filling fresh"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+              <span>Clear Form</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (config) {
+                  setFormData({ ...config.defaultData });
+                  success('Loaded sample template data.');
+                }
+              }}
+              className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              title="Autofill sample data for preview"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Sample Data</span>
+            </button>
+
+            <button
+              onClick={handleToggleFullscreen}
+              className="p-2 text-slate-600 hover:text-slate-900 transition rounded-xl bg-white border border-slate-200 cursor-pointer shadow-xs"
+              title={isFullscreen ? "Exit Fullscreen" : "Fullscreen View"}
+              aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen View"}
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4 text-indigo-600" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+
+            <button
+              onClick={() => transitionToFullEditor('Switched to full editor & live preview screen.')}
+              className="text-xs font-bold text-slate-700 hover:text-indigo-600 transition flex items-center gap-1.5 cursor-pointer bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl hover:bg-slate-50 shadow-xs"
+            >
+              <span>Skip to Preview & Editor</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Centered Step Wizard Container */}
+        <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 bg-slate-100 overflow-y-auto">
+          <div className="w-full max-w-3xl my-auto animate-in fade-in zoom-in-95 duration-300">
+            <StepperWizard
+              steps={formSchema}
+              currentIndex={wizardStepIndex}
+              formData={formData}
+              onChange={handleFormChange}
+              onNext={() => {
+                if (wizardStepIndex < formSchema.length - 1) {
+                  setWizardStepIndex(wizardStepIndex + 1);
+                } else {
+                  transitionToFullEditor('Form completed! Full editor & live preview ready.');
+                }
+              }}
+              onBack={() => {
+                if (wizardStepIndex > 0) {
+                  setWizardStepIndex(wizardStepIndex - 1);
+                }
+              }}
+              onJumpToStep={(idx) => {
+                setWizardStepIndex(idx);
+              }}
+              onSwitchToFullEditor={() => transitionToFullEditor('Switched to full editor mode.')}
+              toolId={toolId}
+              onAiGenerate={handleAiWriter}
+              onTranslate={handleTranslateField}
+              translatingKeys={translatingKeys}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div ref={engineRef} className="flex flex-col h-screen max-h-screen bg-slate-900 text-white overflow-hidden font-sans">
+    <div ref={engineRef} className={`flex flex-col ${isFullscreen ? 'fixed inset-0 z-[9999] w-screen h-screen bg-slate-100 overflow-hidden' : 'h-screen max-h-screen bg-slate-100 text-slate-900 overflow-hidden font-sans'}`}>
       <input
         type="file"
         ref={importFileInputRef}
@@ -2000,30 +2179,42 @@ ${text}`;
         className="hidden"
       />
       
-      {/* 1. TOP HEADER TOOLBAR (Premium dark glassmorphism) */}
-      <header className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-2 sm:py-3 bg-slate-950 border-b border-slate-800 shrink-0 z-30 gap-2">
+      {/* 1. TOP HEADER TOOLBAR (Clean light glassmorphism) */}
+      <header className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-2 sm:py-3 bg-white border-b border-slate-200 shrink-0 z-30 gap-2 shadow-xs">
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 bg-indigo-950 text-indigo-400 border border-indigo-900 rounded-xl text-[10px] sm:text-xs font-black tracking-widest uppercase">
-            <Sparkles className="h-3 sm:h-3.5 w-3 sm:w-3.5" />
+          <div className="flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl text-[10px] sm:text-xs font-black tracking-widest uppercase">
+            <Sparkles className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-indigo-600" />
             Studio
           </div>
-          <span className="hidden md:inline text-sm font-bold text-slate-300">
+          <span className="hidden md:inline text-sm font-bold text-slate-800">
             {config.toolId === 'biodata-maker' ? 'Marriage Biodata Maker' : 'ATS Resume Builder'}
           </span>
-          <span className="hidden sm:inline text-xs text-slate-500 border-l border-slate-800 pl-3">
+          <span className="hidden sm:inline text-xs text-slate-500 border-l border-slate-200 pl-3">
             v1.0 (Canvas Engine)
           </span>
           <button
-            onClick={handleToggleFullscreen}
-            className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-indigo-650 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer ml-2 shadow-xs border border-indigo-500/30"
+            type="button"
+            onClick={() => {
+              setStudioMode('guided');
+              setWizardStepIndex(0);
+            }}
+            className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-250 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer ml-2 shadow-xs"
+            title="Switch to Step-by-Step Form Screen"
           >
-            {isFullscreen ? <Minimize2 className="h-3 w-3 text-indigo-200" /> : <Maximize2 className="h-3 w-3" />}
+            <Sparkles className="h-3 w-3 text-indigo-600" />
+            Edit Form Details
+          </button>
+          <button
+            onClick={handleToggleFullscreen}
+            className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer ml-2 shadow-xs"
+          >
+            {isFullscreen ? <Minimize2 className="h-3 w-3 text-indigo-100" /> : <Maximize2 className="h-3 w-3" />}
             {isFullscreen ? "Exit Fullscreen" : "Fullscreen View"}
           </button>
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="hidden lg:flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer ml-2 shadow-xs"
+            className="hidden lg:flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-250 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer ml-2 shadow-xs"
           >
             {isSidebarCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
             {isSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
@@ -2031,12 +2222,12 @@ ${text}`;
         </div>
 
         {/* Viewport & History controls */}
-        <div className="flex items-center gap-2 sm:gap-4 bg-slate-900 border border-slate-800 rounded-2xl px-2 sm:px-4 py-1 sm:py-1.5">
-          <div className="hidden sm:flex items-center gap-1 border-r border-slate-800 pr-3">
+        <div className="flex items-center gap-2 sm:gap-4 bg-slate-50 border border-slate-200 rounded-2xl px-2 sm:px-4 py-1 sm:py-1.5">
+          <div className="hidden sm:flex items-center gap-1 border-r border-slate-200 pr-3">
             <button
               onClick={handleUndo}
               disabled={historyIndex === 0}
-              className="p-1 text-slate-400 hover:text-white disabled:opacity-40 disabled:hover:text-slate-400 transition"
+              className="p-1 text-slate-600 hover:text-slate-900 disabled:opacity-40 disabled:hover:text-slate-600 transition cursor-pointer"
               title="Undo (Ctrl+Z)"
               aria-label="Undo"
             >
@@ -2045,7 +2236,7 @@ ${text}`;
             <button
               onClick={handleRedo}
               disabled={historyIndex === history.length - 1}
-              className="p-1 text-slate-400 hover:text-white disabled:opacity-40 disabled:hover:text-slate-400 transition"
+              className="p-1 text-slate-600 hover:text-slate-900 disabled:opacity-40 disabled:hover:text-slate-600 transition cursor-pointer"
               title="Redo (Ctrl+Y)"
               aria-label="Redo"
             >
@@ -2054,89 +2245,100 @@ ${text}`;
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <button onClick={handleZoomOut} className="p-1 text-slate-400 hover:text-white transition" aria-label="Zoom Out">
+            <button onClick={handleZoomOut} className="p-1 text-slate-600 hover:text-slate-900 transition cursor-pointer" aria-label="Zoom Out">
               <ZoomOut className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
             </button>
-            <span className="text-[10px] font-bold text-slate-400 min-w-8 sm:min-w-10 text-center">
+            <span className="text-[10px] font-bold text-slate-700 min-w-8 sm:min-w-10 text-center">
               {Math.round(zoom * 100)}%
             </span>
-            <button onClick={handleZoomIn} className="p-1 text-slate-400 hover:text-white transition" aria-label="Zoom In">
+            <button onClick={handleZoomIn} className="p-1 text-slate-600 hover:text-slate-900 transition cursor-pointer" aria-label="Zoom In">
               <ZoomIn className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
             </button>
-            <button onClick={handleResetZoom} className="p-1 text-slate-400 hover:text-white transition" title="Reset Zoom" aria-label="Reset Zoom">
+            <button onClick={handleResetZoom} className="p-1 text-slate-600 hover:text-slate-900 transition cursor-pointer" title="Reset Zoom" aria-label="Reset Zoom">
               <RotateCcw className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
             </button>
-            <button onClick={handleZoomToFit} className="p-1 text-slate-400 hover:text-white transition" title="Fit Canvas to Viewport" aria-label="Fit Canvas to Viewport">
-              <Maximize2 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-emerald-450" />
-            </button>
-            <button onClick={handleToggleFullscreen} className="p-1 text-slate-400 hover:text-white transition border-l border-slate-800 pl-2 ml-1" title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"} aria-label="Toggle Fullscreen">
-              {isFullscreen ? <Minimize2 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-indigo-400" /> : <Maximize2 className="h-3.5 sm:h-4 w-3.5 sm:w-4" />}
+            <button onClick={handleZoomToFit} className="p-1 text-slate-600 hover:text-slate-900 transition cursor-pointer" title="Fit Canvas to Viewport" aria-label="Fit Canvas to Viewport">
+              <Maximize2 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-emerald-600" />
             </button>
           </div>
         </div>
 
-        {toolId === 'resume-builder' && (
-          <div className="flex items-center gap-1 sm:gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5">
+        <div className="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5">
+          {toolId === 'resume-builder' && (
             <button
               onClick={handleSmartAutofit}
-              className="px-2 py-1 bg-indigo-650 hover:bg-indigo-750 text-white rounded-lg text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1 cursor-pointer shadow-xs mr-2 border border-indigo-600/50"
+              className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1 cursor-pointer shadow-xs mr-2"
               title="✨ Auto-fit content to page limits"
             >
               <Sparkles className="h-2.5 w-2.5" />
               <span>Auto-Fit</span>
             </button>
-            <button
-              onClick={handleRemovePage}
-              disabled={pageCount <= 1}
-              className="p-1 text-slate-400 hover:text-white disabled:opacity-40 transition cursor-pointer"
-              title="Remove Page"
-              aria-label="Remove Page"
-            >
-              <Minus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
-            </button>
-            <span className="text-[10px] sm:text-xs font-bold text-slate-300 min-w-13.75 sm:min-w-17.5 text-center">
-              {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
-            </span>
-            <button
-              onClick={() => {
-                setPageCount(p => {
-                  const nextVal = Math.min(4, p + 1);
-                  if (nextVal > p) {
-                    setActivePage(nextVal);
-                  }
-                  return nextVal;
-                });
-              }}
-              disabled={pageCount >= 4}
-              className="p-1 text-slate-400 hover:text-white disabled:opacity-40 transition cursor-pointer"
-              title="Add Page"
-              aria-label="Add Page"
-            >
-              <Plus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
-            </button>
-          </div>
-        )}
+          )}
+          <button
+            onClick={handleRemovePage}
+            disabled={pageCount <= 1}
+            className="p-1 text-slate-600 hover:text-slate-900 disabled:opacity-40 transition cursor-pointer"
+            title="Remove Page"
+            aria-label="Remove Page"
+          >
+            <Minus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
+          </button>
+          <span className="text-[10px] sm:text-xs font-bold text-slate-700 min-w-13.75 sm:min-w-17.5 text-center">
+            {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
+          </span>
+          <button
+            onClick={() => {
+              setPageCount(p => {
+                const nextVal = Math.min(4, p + 1);
+                if (nextVal > p) {
+                  setActivePage(nextVal);
+                }
+                return nextVal;
+              });
+            }}
+            disabled={pageCount >= 4}
+            className="p-1 text-slate-600 hover:text-slate-900 disabled:opacity-40 transition cursor-pointer"
+            title="Add Page"
+            aria-label="Add Page"
+          >
+            <Plus className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
+          </button>
+        </div>
 
         {/* Export buttons */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => setShowMobilePreviewModal(true)}
-            className="lg:hidden px-2.5 sm:px-4 py-1.5 sm:py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-950/20"
+            className="lg:hidden px-2.5 sm:px-4 py-1.5 sm:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
           >
             <Maximize2 className="h-3.5 w-3.5" />
             <span>Preview</span>
           </button>
           <button
-            onClick={handleExportPng}
-            className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+            onClick={() => {
+              if (pageCount > 1) {
+                setExportModalType('png');
+                setSelectedExportRange('all');
+              } else {
+                handleExportPng('all');
+              }
+            }}
+            className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-250 rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             title="Export PNG"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Export PNG</span>
           </button>
           <button
-            onClick={handleExportPdf}
-            className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-emerald-950/20 cursor-pointer"
+            onClick={() => {
+              if (pageCount > 1) {
+                setExportModalType('pdf');
+                setSelectedExportRange('all');
+              } else {
+                handleExportPdf('all');
+              }
+            }}
+            className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
             title="Download PDF"
           >
             <FileText className="h-3.5 w-3.5" />
@@ -2145,7 +2347,7 @@ ${text}`;
           {toolId === 'resume-builder' && (
             <button
               onClick={handleExportDocx}
-              className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-blue-650 hover:bg-blue-750 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-blue-950/20 cursor-pointer"
+              className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
               title="Export Word (DOCX)"
             >
               <FileText className="h-3.5 w-3.5" />
@@ -2157,12 +2359,12 @@ ${text}`;
 
       {/* 2. DYNAMIC WORKSPACE BODY */}
       <div className="flex flex-col lg:flex-row flex-1 overflow-y-auto lg:overflow-hidden relative">
-        
+
         {/* LEFT PANEL: Side Navigation & Sidebar Forms */}
-        <div className={`${isSidebarCollapsed ? 'lg:hidden' : 'lg:flex'} ${mobileTab === 'preview' ? 'hidden md:flex' : 'flex'} flex-col lg:flex-row border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-950/80 shrink-0 z-20 w-full lg:w-96 max-w-none lg:max-w-md h-auto lg:h-full`}>
+        <div className={`${isSidebarCollapsed ? 'lg:hidden' : 'lg:flex'} ${mobileTab === 'preview' ? 'hidden md:flex' : 'flex'} flex-col lg:flex-row border-b lg:border-b-0 lg:border-r border-slate-200 bg-white shrink-0 z-20 w-full lg:w-96 max-w-none lg:max-w-md h-auto lg:h-full`}>
           {/* Icons Navigation bar */}
           {studioMode === 'edit' && (
-            <div className="flex flex-row lg:flex-col items-center justify-around lg:justify-start gap-4 p-4 lg:py-6 border-b lg:border-b-0 lg:border-r border-slate-900 bg-slate-950 w-full lg:w-16 shrink-0">
+            <div className="flex flex-row lg:flex-col items-center justify-around lg:justify-start gap-4 p-4 lg:py-6 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50 w-full lg:w-16 shrink-0">
               {[
                 { id: 'form', label: 'Inputs', icon: Sliders },
                 { id: 'templates', label: 'Templates', icon: Type },
@@ -2175,10 +2377,10 @@ ${text}`;
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex flex-col items-center gap-1 p-2 rounded-xl text-[10px] font-bold w-12 transition ${
+                    className={`flex flex-col items-center gap-1 p-2 rounded-xl text-[10px] font-bold w-12 transition cursor-pointer ${
                       isActive 
-                        ? 'text-indigo-400 bg-indigo-950/40 border border-indigo-900/60' 
-                        : 'text-slate-500 hover:text-slate-300'
+                        ? 'text-indigo-600 bg-indigo-50 border border-indigo-200 shadow-xs' 
+                        : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
                     }`}
                   >
                     <Icon className="h-4.5 w-4.5" />
@@ -2190,7 +2392,7 @@ ${text}`;
           )}
 
           {/* Expanded Sidebar Drawer */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white text-slate-900">
             {studioMode === 'guided' ? (
               <StepperWizard
                 steps={formSchema}
@@ -2229,15 +2431,15 @@ ${text}`;
                 {activeTab === 'form' && (
                   <div className="space-y-4">
                     {toolId === 'resume-builder' && (
-                      <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col gap-2 shadow-inner">
+                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col gap-2 shadow-xs">
                         <div className="flex items-center justify-between select-none">
-                          <span className="text-[10px] font-black uppercase text-indigo-400 tracking-wider">Start from existing</span>
+                          <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Start from existing</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => importFileInputRef.current?.click()}
                           disabled={isImporting}
-                          className="w-full py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-950/20 disabled:opacity-50"
+                          className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
                         >
                           {isImporting ? (
                             <div className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -2252,12 +2454,12 @@ ${text}`;
                       </div>
                     )}
                     
-                    <div className="flex justify-between items-center bg-slate-900/60 border border-slate-850 rounded-2xl p-3 shadow-inner">
-                      <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Reset Content</span>
+                    <div className="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-xs">
+                      <span className="text-[10px] font-black uppercase text-slate-600 tracking-wider">Reset Content</span>
                       <button
                         type="button"
                         onClick={handleClearAll}
-                        className="py-1.5 px-3 bg-red-950/20 hover:bg-red-950/40 border border-red-900/30 text-red-400 rounded-xl text-[10px] font-bold transition hover:border-red-900/60 cursor-pointer"
+                        className="py-1.5 px-3 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 rounded-xl text-[10px] font-bold transition cursor-pointer"
                       >
                         Reset / Clear All
                       </button>
@@ -2294,7 +2496,7 @@ ${text}`;
                 {activeTab === 'templates' && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-600">
                         Select Template Layout
                       </h3>
                       {/* Sub-category selection tabs */}
@@ -2305,8 +2507,8 @@ ${text}`;
                             onClick={() => setTemplateCategory(cat)}
                             className={`px-3 py-1 rounded-full text-[10px] font-bold border transition whitespace-nowrap cursor-pointer ${
                               templateCategory === cat
-                                ? 'bg-indigo-650 text-white border-indigo-500 shadow-sm'
-                                : 'bg-slate-900 text-slate-450 border-slate-850 hover:bg-slate-850 hover:text-slate-200'
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                             }`}
                           >
                             {cat}
@@ -2324,8 +2526,8 @@ ${text}`;
                             onClick={() => handleSelectTemplate(tmpl)}
                             className={`p-3.5 rounded-2xl text-left border transition relative flex items-center justify-between cursor-pointer ${
                               isSelected
-                                ? 'bg-indigo-950/30 text-indigo-400 border-indigo-500/80 shadow-md ring-1 ring-indigo-500/35'
-                                : 'bg-slate-900 hover:bg-slate-850 text-slate-300 border-slate-800 hover:border-slate-700'
+                                ? 'bg-indigo-50 text-indigo-700 border-indigo-500 shadow-sm ring-1 ring-indigo-500/20'
+                                : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
                             }`}
                           >
                             <div>
@@ -2334,21 +2536,21 @@ ${text}`;
                                 {tmpl.category}
                               </p>
                             </div>
-                            {isSelected && <Check className="h-4 w-4 text-indigo-400 animate-in fade-in duration-200" />}
+                            {isSelected && <Check className="h-4 w-4 text-indigo-600 animate-in fade-in duration-200" />}
                           </button>
                         );
                       })}
                     </div>
 
-                    <div className="pt-4 border-t border-slate-850 space-y-4">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                    <div className="pt-4 border-t border-slate-200 space-y-4">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
                         Global Styling & Theme
                       </h3>
 
-                      <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl space-y-4">
+                      <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl space-y-4">
                         <div>
-                          <label className="text-[10px] font-black uppercase text-slate-500 block mb-2">Color Theme Swatches</label>
+                          <label className="text-[10px] font-black uppercase text-slate-600 block mb-2">Color Theme Swatches</label>
                           <div className="flex flex-wrap gap-2">
                             {(toolId === 'resume-builder'
                               ? [
@@ -2373,7 +2575,7 @@ ${text}`;
                                   key={swatch.value}
                                   onClick={() => handleApplyColorTheme(swatch.value)}
                                   className={`w-7 h-7 rounded-full border hover:scale-110 transition cursor-pointer relative flex items-center justify-center ${
-                                    isActive ? 'border-indigo-400 ring-2 ring-indigo-500/25' : 'border-slate-800'
+                                    isActive ? 'border-indigo-600 ring-2 ring-indigo-200' : 'border-slate-300'
                                   }`}
                                   style={{ backgroundColor: swatch.value }}
                                   title={swatch.name}
@@ -2386,11 +2588,11 @@ ${text}`;
                         </div>
 
                         <div>
-                          <label className="text-[10px] font-black uppercase text-slate-500 block mb-1">Global Font Family</label>
+                          <label className="text-[10px] font-black uppercase text-slate-600 block mb-1">Global Font Family</label>
                           <select
                             value={globalFontFamily}
                             onChange={(e) => handleApplyGlobalFontFamily(e.target.value)}
-                            className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-slate-200 outline-none cursor-pointer"
+                            className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none cursor-pointer"
                           >
                             {lang === 'en' ? (
                               <>
@@ -2414,9 +2616,9 @@ ${text}`;
                         </div>
 
                         <div>
-                          <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-500 mb-1">
+                          <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-600 mb-1">
                             <span>Global Font Size Scale</span>
-                            <span className="text-indigo-400 font-bold">{Math.round(globalFontSizeScale * 100)}%</span>
+                            <span className="text-indigo-600 font-bold">{Math.round(globalFontSizeScale * 100)}%</span>
                           </div>
                           <div className="flex items-center gap-3">
                             <input
@@ -2426,11 +2628,11 @@ ${text}`;
                               step="0.05"
                               value={globalFontSizeScale}
                               onChange={(e) => handleApplyGlobalFontSizeScale(parseFloat(e.target.value))}
-                              className="flex-1 accent-indigo-500 h-1 cursor-pointer"
+                              className="flex-1 accent-indigo-600 h-1 cursor-pointer"
                             />
                             <button
                               onClick={() => handleApplyGlobalFontSizeScale(1.0)}
-                              className="px-2 py-1 bg-slate-950 border border-slate-800 hover:border-slate-700 text-[9px] font-bold rounded-lg text-slate-450 hover:text-white transition cursor-pointer"
+                              className="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-[9px] font-bold rounded-lg text-slate-700 transition cursor-pointer"
                             >
                               Reset
                             </button>
@@ -2438,9 +2640,9 @@ ${text}`;
                         </div>
 
                         <div>
-                          <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-500 mb-1">
+                          <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-600 mb-1">
                             <span>Line Height / Spacing</span>
-                            <span className="text-indigo-400 font-bold">{lineHeight}</span>
+                            <span className="text-indigo-600 font-bold">{lineHeight}</span>
                           </div>
                           <div className="flex items-center gap-3">
                             <input
@@ -2450,11 +2652,11 @@ ${text}`;
                               step="0.05"
                               value={lineHeight}
                               onChange={(e) => handleApplyLineHeight(parseFloat(e.target.value))}
-                              className="flex-1 accent-indigo-500 h-1 cursor-pointer"
+                              className="flex-1 accent-indigo-600 h-1 cursor-pointer"
                             />
                             <button
                               onClick={() => handleApplyLineHeight(1.4)}
-                              className="px-2 py-1 bg-slate-950 border border-slate-800 hover:border-slate-700 text-[9px] font-bold rounded-lg text-slate-450 hover:text-white transition cursor-pointer"
+                              className="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-[9px] font-bold rounded-lg text-slate-700 transition cursor-pointer"
                             >
                               Reset
                             </button>
@@ -2468,27 +2670,27 @@ ${text}`;
             {activeTab === 'layers' && (
               <div className="space-y-4">
                 {/* Custom element inserters */}
-                <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl space-y-2.5">
-                  <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500">Insert Elements</h4>
+                <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl space-y-2.5">
+                  <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-600">Insert Elements</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={handleAddCustomText}
-                      className="py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-950/20"
+                      className="py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <Plus className="h-3.5 w-3.5" /> Custom Text
                     </button>
                     <button
                       type="button"
                       onClick={handleAddCustomLine}
-                      className="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <Plus className="h-3.5 w-3.5" /> Custom Line
                     </button>
                   </div>
                 </div>
 
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-600">
                   Canvas Layers Map
                 </h3>
                 <div className="space-y-2">
@@ -2500,29 +2702,29 @@ ${text}`;
                         key={el.id}
                         className={`flex items-center justify-between p-2 rounded-xl border text-xs font-semibold ${
                           isSelected 
-                            ? 'bg-indigo-950/20 border-indigo-900 text-indigo-400' 
-                            : 'bg-slate-900 border-slate-800 text-slate-400'
+                            ? 'bg-indigo-50 border-indigo-300 text-indigo-700' 
+                            : 'bg-slate-50 border-slate-200 text-slate-700'
                         }`}
                       >
                         <span className="truncate flex-1 max-w-37.5">{el.name}</span>
                         <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => toggleLayerVisible(el.id)}
-                            className="p-1 hover:text-white transition"
+                            className="p-1 hover:text-indigo-600 transition"
                             title="Toggle Visibility"
                           >
                             {el.visible === false ? '👁️‍🗨️' : '👁️'}
                           </button>
                           <button
                             onClick={() => toggleLayerLock(el.id)}
-                            className="p-1 hover:text-white transition"
+                            className="p-1 hover:text-indigo-600 transition"
                             title="Toggle Lock"
                           >
                             {el.locked ? '🔒' : '🔓'}
                           </button>
                           <button
                             onClick={() => reorderLayer(el.id, 'up')}
-                            className="p-1 hover:text-white transition"
+                            className="p-1 hover:text-indigo-600 transition"
                             disabled={index === elements.length - 1}
                             title="Move Forward"
                           >
@@ -2530,7 +2732,7 @@ ${text}`;
                           </button>
                           <button
                             onClick={() => reorderLayer(el.id, 'down')}
-                            className="p-1 hover:text-white transition"
+                            className="p-1 hover:text-indigo-600 transition"
                             disabled={index === 0}
                             title="Move Backward"
                           >
@@ -2546,23 +2748,23 @@ ${text}`;
 
             {activeTab === 'ai' && (
               <div className="space-y-4">
-                <div className="p-3 bg-indigo-950/20 border border-indigo-900/40 rounded-2xl flex items-start gap-2.5">
-                  <Sparkles className="h-5 w-5 text-indigo-400 shrink-0 mt-0.5" />
+                <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl flex items-start gap-2.5">
+                  <Sparkles className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-indigo-300">AI Template Assistant</h4>
-                    <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                    <h4 className="text-xs font-bold text-indigo-900">AI Template Assistant</h4>
+                    <p className="text-[10px] text-slate-600 mt-1 leading-relaxed">
                       Optimize professional summaries or bio-data introductions directly within the canvas.
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-slate-500">AI Prompt Instruction</label>
+                  <label className="text-[10px] font-black uppercase text-slate-600">AI Prompt Instruction</label>
                   <textarea
                     rows={4}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-800 bg-slate-900 text-slate-100 px-3.5 py-2.5 outline-hidden focus:border-indigo-500 transition"
+                    className="w-full text-xs rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 outline-hidden focus:border-indigo-600 transition placeholder:text-slate-400"
                     placeholder="Enter instructions for what the AI should write..."
                   />
                 </div>
@@ -2571,21 +2773,21 @@ ${text}`;
                   type="button"
                   onClick={executeAiGeneration}
                   disabled={isGenerating || !aiPrompt}
-                  className="w-full py-2 bg-indigo-650 hover:bg-indigo-700 disabled:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs"
                 >
                   {isGenerating ? 'Drafting Suggestion...' : 'Generate Text'}
                 </button>
 
                 {aiResult && (
-                  <div className="space-y-2 pt-2 border-t border-slate-800">
-                    <label className="text-[10px] font-black uppercase text-slate-500">AI Output Draft</label>
-                    <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-300 leading-relaxed font-sans max-h-40 overflow-y-auto">
+                  <div className="space-y-2 pt-2 border-t border-slate-200">
+                    <label className="text-[10px] font-black uppercase text-slate-600">AI Output Draft</label>
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed font-sans max-h-40 overflow-y-auto">
                       {aiResult}
                     </div>
                     <button
                       type="button"
                       onClick={applyAiResult}
-                      className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition"
+                      className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs"
                     >
                       Apply directly to form
                     </button>
@@ -2598,16 +2800,33 @@ ${text}`;
       </div>
     </div>
 
-
         {/* MIDDLE AREA: Dynamic graphics Canvas viewport */}
-        <div className={`${mobileTab === 'edit' ? 'hidden md:flex' : 'flex'} flex-1 min-h-125 h-150 lg:h-full lg:min-h-0 relative items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-900`}>
+        <div className={`${mobileTab === 'edit' ? 'hidden md:flex' : 'flex'} flex-1 min-h-125 h-150 lg:h-full lg:min-h-0 relative items-center justify-center overflow-hidden p-4 lg:p-6 bg-slate-200/60`}>
           
           {/* Vertical Page Thumbnail Selector Sidebar */}
           {pageCount > 1 && (
-            <div className="absolute left-6 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2.5 bg-slate-950/70 border border-slate-800 p-2.5 rounded-2xl shadow-xl backdrop-blur-md">
+            <div className="absolute left-6 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2.5 bg-white/90 border border-slate-200 p-2.5 rounded-2xl shadow-lg backdrop-blur-md">
               <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest text-center mb-1">
                 Pages
               </span>
+              
+              <button
+                type="button"
+                onClick={() => setActivePage(0)}
+                className={`w-14 h-12 rounded-lg border transition relative flex flex-col items-center justify-center p-1 bg-white select-none cursor-pointer ${
+                  activePage === 0
+                    ? 'border-indigo-600 ring-2 ring-indigo-100 shadow-md bg-indigo-50/50'
+                    : 'border-slate-200 hover:border-slate-300 text-slate-500'
+                }`}
+                title="View All Pages Stacked"
+                aria-label="View All Pages Stacked"
+              >
+                <span className={`text-[8px] font-black uppercase text-center leading-tight ${activePage === 0 ? 'text-indigo-600' : 'text-slate-600'}`}>
+                  All Pages
+                </span>
+                <span className="text-[7px] text-slate-400 font-bold mt-0.5">({pageCount})</span>
+              </button>
+
               {Array.from({ length: pageCount }).map((_, idx) => {
                 const pNum = idx + 1;
                 const isPageActive = activePage === pNum;
@@ -2615,16 +2834,17 @@ ${text}`;
                   <button
                     key={pNum}
                     onClick={() => setActivePage(pNum)}
-                    className={`w-14 h-20 rounded-lg border transition relative flex flex-col items-center justify-between p-1 bg-slate-900 select-none cursor-pointer ${
+                    className={`w-14 h-16 rounded-lg border transition relative flex flex-col items-center justify-between p-1 bg-white select-none cursor-pointer ${
                       isPageActive
-                        ? 'border-indigo-500 ring-2 ring-indigo-500/20 shadow-md shadow-indigo-950/50'
-                        : 'border-slate-800 hover:border-slate-700 text-slate-500'
+                        ? 'border-indigo-600 ring-2 ring-indigo-100 shadow-md'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-500'
                     }`}
+                    aria-label={`View Page ${pNum}`}
                   >
-                    <div className="flex-1 w-full flex items-center justify-center bg-slate-950/40 rounded border border-slate-850 text-[9px] font-bold text-slate-350">
+                    <div className="flex-1 w-full flex items-center justify-center bg-slate-100 rounded border border-slate-200 text-[9px] font-bold text-slate-600">
                       {pNum}
                     </div>
-                    <span className={`text-[7px] font-black uppercase mt-1 ${isPageActive ? 'text-indigo-400' : 'text-slate-500'}`}>
+                    <span className={`text-[7px] font-black uppercase mt-0.5 ${isPageActive ? 'text-indigo-600' : 'text-slate-500'}`}>
                       Page {pNum}
                     </span>
                   </button>
@@ -2635,38 +2855,54 @@ ${text}`;
 
           {/* Floating Next/Prev Pagination Overlay */}
           {pageCount > 1 && (
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 bg-slate-950/85 backdrop-blur-md px-4 py-2 border border-slate-800 rounded-2xl shadow-xl">
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-white/90 backdrop-blur-md px-4 py-2 border border-slate-200 rounded-2xl shadow-lg">
+              <button
+                type="button"
+                onClick={() => setActivePage(0)}
+                className={`px-2 py-1 rounded-lg text-[9px] font-bold uppercase transition cursor-pointer ${
+                  activePage === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+                aria-label="View All Pages"
+              >
+                View Both
+              </button>
+
+              <div className="h-4 w-px bg-slate-200 mx-1" />
+
               <button
                 type="button"
                 onClick={() => setActivePage(p => Math.max(1, p - 1))}
                 disabled={activePage <= 1}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                 title="Previous Page"
+                aria-label="Previous Page"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <span className="text-[10px] font-black text-slate-350 select-none uppercase tracking-wider">
-                Page {activePage} of {pageCount}
+              <span className="text-[10px] font-black text-slate-700 select-none uppercase tracking-wider">
+                {activePage === 0 ? `All ${pageCount} Pages` : `Page ${activePage} of ${pageCount}`}
               </span>
               <button
                 type="button"
-                onClick={() => setActivePage(p => Math.min(pageCount, p + 1))}
+                onClick={() => setActivePage(p => Math.min(pageCount, Math.max(1, p) + 1))}
                 disabled={activePage >= pageCount}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                title="Next Page"
+                aria-label="Next Page"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           )}
 
-          <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-            Canvas size: {selectedTemplate.width} × {selectedTemplate.height}px (Page {activePage} of {pageCount})
+          <div className="absolute top-4 left-6 z-10 bg-white/90 backdrop-blur-md px-3.5 py-1.5 border border-slate-200 rounded-xl text-[10px] text-slate-600 font-bold uppercase tracking-wider shadow-xs">
+            Canvas size: {selectedTemplate?.width} × {selectedTemplate?.height}px (Page {activePage} of {pageCount})
           </div>
- 
+
           <div className="w-full h-full flex items-center justify-center">
             {isPending ? (
-              <div className="text-slate-400 font-bold flex items-center gap-2">
-                <RotateCcw className="h-5 w-5 animate-spin text-indigo-400" />
+              <div className="text-slate-600 font-bold flex items-center gap-2">
+                <RotateCcw className="h-5 w-5 animate-spin text-indigo-600" />
                 Updating template workspace...
               </div>
             ) : (
@@ -2677,18 +2913,18 @@ ${text}`;
                 selectedIds={selectedIds}
                 onSelect={handleElementSelect}
                 lang={lang}
-                width={selectedTemplate.width}
-                height={selectedTemplate.height}
+                width={selectedTemplate?.width || 800}
+                height={selectedTemplate?.height || 1100}
                 pageCount={pageCount}
                 activePage={activePage}
                 zoom={zoom}
                 onZoomChange={setZoom}
                 panX={panX}
-                panY={panY - (activePage - 1) * selectedTemplate.height * zoom}
+                panY={panY - (activePage - 1) * (selectedTemplate?.height || 1100) * zoom}
                 onPanChange={(x, y, z) => {
                   setPanX(x);
                   const activeZoom = z ?? zoom;
-                  setPanY(y + (activePage - 1) * selectedTemplate.height * activeZoom);
+                  setPanY(y + (activePage - 1) * (selectedTemplate?.height || 1100) * activeZoom);
                 }}
                 onUpdateElementStyles={updateElementStyles}
                 onFormChange={handleFormChange}
@@ -2701,15 +2937,15 @@ ${text}`;
 
         {/* RIGHT PANEL: Properties Controls (displays active selection modifiers) */}
         {selectedIds.length === 1 && selectedElement && (
-          <div className="w-full lg:w-64 border-t lg:border-t-0 lg:border-l border-slate-850 bg-slate-950 p-4 flex flex-col z-20 shrink-0 lg:h-full overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-850 pb-2.5 shrink-0">
-              <h3 className="text-xs font-black uppercase tracking-wider text-indigo-400">
+          <div className="w-full lg:w-64 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white p-4 flex flex-col z-20 shrink-0 lg:h-full overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 shrink-0">
+              <h3 className="text-xs font-black uppercase tracking-wider text-indigo-600">
                 Item Properties
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="p-1 hover:bg-slate-850 rounded-lg text-slate-450 hover:text-white transition cursor-pointer flex items-center justify-center"
+                className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-slate-900 transition cursor-pointer flex items-center justify-center"
                 title="Close panel"
               >
                 <X className="h-4 w-4" />
@@ -2718,9 +2954,9 @@ ${text}`;
 
             <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1 scrollbar-none">
               {/* Type tag */}
-              <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
-                <span className="text-slate-500">Name:</span>
-                <span className="font-bold text-slate-300 text-right truncate max-w-30">{selectedElement.name}</span>
+              <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-semibold">Name:</span>
+                <span className="font-bold text-slate-800 text-right truncate max-w-30">{selectedElement.name}</span>
               </div>
 
               {/* Opacity slider */}
@@ -2894,17 +3130,17 @@ ${text}`;
           style={{ animationDuration: '3s' }}
         >
           <Maximize2 className="h-4 w-4" />
-          Preview {config.toolId === 'biodata-maker' ? 'Biodata' : 'Resume'}
+          Preview {config?.toolId === 'biodata-maker' ? 'Biodata' : 'Resume'}
         </button>
       </div>
 
       {/* Mobile Preview Modal */}
       {showMobilePreviewModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col lg:hidden animate-in fade-in duration-200">
-          <header className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex flex-col lg:hidden animate-in fade-in duration-200">
+          <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-slate-200">
-                {config.toolId === 'biodata-maker' ? 'Marriage Biodata Preview' : 'ATS Resume Preview'}
+              <span className="text-sm font-bold text-slate-800">
+                {config?.toolId === 'biodata-maker' ? 'Marriage Biodata Preview' : 'ATS Resume Preview'}
               </span>
               <span className="text-[10px] text-slate-500 font-mono">
                 Zoom: {Math.round(zoom * 100)}%
@@ -2913,7 +3149,7 @@ ${text}`;
             <div className="flex items-center gap-2">
               <button
                 onClick={handleResetZoom}
-                className="p-1 text-slate-400 hover:text-white transition"
+                className="p-1 text-slate-600 hover:text-slate-900 transition"
                 title="Reset Zoom"
                 aria-label="Reset Zoom"
               >
@@ -2921,37 +3157,37 @@ ${text}`;
               </button>
               <button
                 onClick={() => setShowMobilePreviewModal(false)}
-                className="px-3 py-1.5 bg-slate-850 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition border border-slate-700 cursor-pointer"
+                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition border border-slate-300 cursor-pointer"
               >
                 Close
               </button>
             </div>
           </header>
-          <div className="flex-1 relative flex items-center justify-center p-4 bg-slate-900 overflow-hidden">
-            <div className="absolute top-4 left-6 z-10 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 border border-slate-800 rounded-xl text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-              Size: {selectedTemplate.width} × {selectedTemplate.height}px (Page {activePage} of {pageCount})
+          <div className="flex-1 relative flex items-center justify-center p-4 bg-slate-200/80 overflow-hidden">
+            <div className="absolute top-4 left-6 z-10 bg-white/90 backdrop-blur-md px-3.5 py-1.5 border border-slate-200 rounded-xl text-[10px] text-slate-600 font-bold uppercase tracking-wider">
+              Size: {selectedTemplate?.width} × {selectedTemplate?.height}px (Page {activePage} of {pageCount})
             </div>
 
             {/* Floating Next/Prev Pagination Overlay for Mobile Preview */}
             {pageCount > 1 && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 bg-slate-950/85 backdrop-blur-md px-4 py-2 border border-slate-800 rounded-2xl shadow-xl">
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 bg-white/90 backdrop-blur-md px-4 py-2 border border-slate-200 rounded-2xl shadow-lg">
                 <button
                   type="button"
                   onClick={() => setActivePage(p => Math.max(1, p - 1))}
                   disabled={activePage <= 1}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                  className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                   title="Previous Page"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <span className="text-[10px] font-black text-slate-350 select-none uppercase tracking-wider">
+                <span className="text-[10px] font-black text-slate-700 select-none uppercase tracking-wider">
                   Page {activePage} of {pageCount}
                 </span>
                 <button
                   type="button"
                   onClick={() => setActivePage(p => Math.min(pageCount, p + 1))}
                   disabled={activePage >= pageCount}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-850 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                  className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                   title="Next Page"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -2967,18 +3203,18 @@ ${text}`;
                 selectedIds={[]}
                 onSelect={() => {}}
                 lang={lang}
-                width={selectedTemplate.width}
-                height={selectedTemplate.height}
+                width={selectedTemplate?.width || 800}
+                height={selectedTemplate?.height || 1100}
                 pageCount={pageCount}
                 activePage={activePage}
                 zoom={zoom}
                 onZoomChange={setZoom}
                 panX={panX}
-                panY={panY - (activePage - 1) * selectedTemplate.height * zoom}
+                panY={panY - (activePage - 1) * (selectedTemplate?.height || 1100) * zoom}
                 onPanChange={(x, y, z) => {
                   setPanX(x);
                   const activeZoom = z ?? zoom;
-                  setPanY(y + (activePage - 1) * selectedTemplate.height * activeZoom);
+                  setPanY(y + (activePage - 1) * (selectedTemplate?.height || 1100) * activeZoom);
                 }}
                 onUpdateElementStyles={updateElementStyles}
                 resetTrigger={resetTrigger}
@@ -2992,13 +3228,13 @@ ${text}`;
 
       {/* React Modal: Add Custom Section */}
       {isAddSectionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-350">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
               Create Custom Section
             </h3>
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-450 uppercase block">
+              <label className="text-[10px] font-bold text-slate-600 uppercase block">
                 Section Name (English & Hindi)
               </label>
               <input
@@ -3006,7 +3242,7 @@ ${text}`;
                 value={newSectionTitle}
                 onChange={(e) => setNewSectionTitle(e.target.value)}
                 placeholder="e.g. Projects / परियोजनाएं"
-                className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans"
+                className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 outline-hidden text-slate-900 focus:border-indigo-600 transition font-sans placeholder:text-slate-400"
                 autoFocus
               />
             </div>
@@ -3014,7 +3250,7 @@ ${text}`;
               <button
                 type="button"
                 onClick={() => setIsAddSectionModalOpen(false)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer border border-slate-250"
               >
                 Cancel
               </button>
@@ -3022,7 +3258,7 @@ ${text}`;
                 type="button"
                 onClick={() => executeAddCustomSection(newSectionTitle)}
                 disabled={!newSectionTitle.trim()}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs"
               >
                 Create Section
               </button>
@@ -3033,14 +3269,14 @@ ${text}`;
 
       {/* React Modal: Add Custom Field */}
       {isAddFieldModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-350">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
               Add Custom Row Field
             </h3>
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-450 uppercase block">
+                <label className="text-[10px] font-bold text-slate-600 uppercase block">
                   Field Label Name
                 </label>
                 <input
@@ -3048,22 +3284,22 @@ ${text}`;
                   value={newFieldLabel}
                   onChange={(e) => setNewFieldLabel(e.target.value)}
                   placeholder="e.g. Graduation Year / स्नातक वर्ष"
-                  className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans"
+                  className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 outline-hidden text-slate-900 focus:border-indigo-600 transition font-sans placeholder:text-slate-400"
                   autoFocus
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-450 uppercase block">
+                <label className="text-[10px] font-bold text-slate-600 uppercase block">
                   Input Form Type
                 </label>
                 <select
                   value={newFieldType}
                   onChange={(e) => setNewFieldType(e.target.value as any)}
-                  className="w-full text-xs rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 outline-hidden text-slate-100 focus:border-indigo-500 transition font-sans scheme-dark"
+                  className="w-full text-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 outline-hidden text-slate-900 focus:border-indigo-600 transition font-sans"
                 >
-                  <option className="bg-slate-950 text-slate-100" value="text">Single Line Text Input</option>
-                  <option className="bg-slate-950 text-slate-100" value="textarea">Multi-line Paragraph Textarea</option>
-                  <option className="bg-slate-950 text-slate-100" value="image">Profile Photo Image Upload</option>
+                  <option className="bg-white text-slate-900" value="text">Single Line Text Input</option>
+                  <option className="bg-white text-slate-900" value="textarea">Multi-line Paragraph Textarea</option>
+                  <option className="bg-white text-slate-900" value="image">Profile Photo Image Upload</option>
                 </select>
               </div>
             </div>
@@ -3071,7 +3307,7 @@ ${text}`;
               <button
                 type="button"
                 onClick={() => setIsAddFieldModalOpen(false)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer border border-slate-250"
               >
                 Cancel
               </button>
@@ -3079,7 +3315,7 @@ ${text}`;
                 type="button"
                 onClick={() => executeAddCustomField(newFieldLabel, newFieldType)}
                 disabled={!newFieldLabel.trim()}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs"
               >
                 Add Field Row
               </button>
@@ -3090,31 +3326,31 @@ ${text}`;
 
       {/* React Modal: Custom Confirmation Dialog */}
       {confirmDialog && confirmDialog.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4 text-center">
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-100">
-              {confirmDialog.title}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4 text-center">
+            <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">
+              {confirmDialog?.title}
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              {confirmDialog.message}
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {confirmDialog?.message}
             </p>
             <div className="flex gap-2 justify-center pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer border border-slate-250"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  confirmDialog.onConfirm();
+                  confirmDialog?.onConfirm();
                   setConfirmDialog(null);
                 }}
-                className={`px-4 py-2 text-white rounded-xl text-xs font-bold transition cursor-pointer ${confirmDialog.confirmBtnBg || 'bg-red-650 hover:bg-red-550'}`}
+                className={`px-4 py-2 text-white rounded-xl text-xs font-bold transition cursor-pointer ${confirmDialog?.confirmBtnBg || 'bg-red-600 hover:bg-red-700'}`}
               >
-                {confirmDialog.confirmText || 'Confirm'}
+                {confirmDialog?.confirmText || 'Confirm'}
               </button>
             </div>
           </div>
@@ -3133,11 +3369,11 @@ ${text}`;
       />
 
       {/* Sticky Bottom Tab Bar for Mobile */}
-      <div className="md:hidden flex border-t border-slate-800 bg-slate-950 py-2.5 shrink-0 z-40">
+      <div className="md:hidden flex border-t border-slate-200 bg-white py-2.5 shrink-0 z-40">
         <button
           onClick={() => setMobileTab('edit')}
           className={`flex-1 text-center py-2 text-xs font-bold transition ${
-            mobileTab === 'edit' ? 'text-indigo-400 bg-indigo-950/20' : 'text-slate-500'
+            mobileTab === 'edit' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-600'
           }`}
         >
           ✍️ Edit Form
@@ -3145,12 +3381,107 @@ ${text}`;
         <button
           onClick={() => setMobileTab('preview')}
           className={`flex-1 text-center py-2 text-xs font-bold transition ${
-            mobileTab === 'preview' ? 'text-indigo-400 bg-indigo-950/20' : 'text-slate-500'
+            mobileTab === 'preview' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-600'
           }`}
         >
           👁️ Live Preview
         </button>
       </div>
+
+      {/* EXPORT RANGE OPTIONS MODAL */}
+      {exportModalType && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 font-sans">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden text-slate-900">
+            <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Download className="h-5 w-5 text-indigo-600" />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+                  Export Options ({exportModalType?.toUpperCase()})
+                </h3>
+              </div>
+              <button onClick={() => setExportModalType(null)} className="p-1 hover:bg-slate-200/60 rounded-xl transition text-slate-500 hover:text-slate-900 cursor-pointer">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <p className="text-xs text-slate-600 leading-relaxed font-semibold">
+                Select which pages of your {toolId === 'biodata-maker' ? 'Biodata' : 'Resume'} you would like to download:
+              </p>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedExportRange('all')}
+                  className={`w-full p-3.5 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer ${
+                    selectedExportRange === 'all'
+                      ? 'bg-indigo-50 border-indigo-600 text-indigo-900 shadow-2xs ring-1 ring-indigo-200'
+                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="h-4 w-4 text-indigo-600" />
+                    <div>
+                      <p className="text-xs font-bold">Entire Document (All {pageCount} Pages)</p>
+                      <p className="text-[10px] text-slate-500 mt-0.5">Downloads all pages together</p>
+                    </div>
+                  </div>
+                  {selectedExportRange === 'all' && <Check className="h-4 w-4 text-indigo-600" />}
+                </button>
+
+                {Array.from({ length: pageCount }).map((_, idx) => {
+                  const pNum = idx + 1;
+                  const isSelected = selectedExportRange === pNum;
+                  return (
+                    <button
+                      key={pNum}
+                      type="button"
+                      onClick={() => setSelectedExportRange(pNum)}
+                      className={`w-full p-3.5 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer ${
+                        isSelected
+                          ? 'bg-indigo-50 border-indigo-600 text-indigo-900 shadow-2xs ring-1 ring-indigo-200'
+                          : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <FileText className="h-4 w-4 text-slate-600" />
+                        <div>
+                          <p className="text-xs font-bold">Page {pNum} Only</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">Downloads single Page {pNum}</p>
+                        </div>
+                      </div>
+                      {isSelected && <Check className="h-4 w-4 text-indigo-600" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+              <button
+                onClick={() => setExportModalType(null)}
+                className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (exportModalType === 'pdf') {
+                    handleExportPdf(selectedExportRange);
+                  } else if (exportModalType === 'png') {
+                    handleExportPng(selectedExportRange);
+                  }
+                  setExportModalType(null);
+                }}
+                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download Now ✨</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
