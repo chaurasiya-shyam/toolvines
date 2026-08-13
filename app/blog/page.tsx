@@ -7,24 +7,59 @@ import { blogPosts } from '@/lib/blog-posts';
 const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'ToolVines Blog & Insights',
-  description: 'Read the latest guides, software updates, and tips on browser-based processing, secure PDF workflows, and web calculator logic.',
+  title: 'ToolVines Blog — PDF, Image & Productivity Guides',
+  description: 'Free guides on merging PDFs, compressing images, converting files, and using online tools — no account, no watermarks, browser-based.',
   alternates: {
     canonical: '/blog',
+  },
+  openGraph: {
+    title: 'ToolVines Blog — PDF, Image & Productivity Guides',
+    description: 'Free guides on merging PDFs, compressing images, converting files, and using online tools — no account, no watermarks, browser-based.',
+    url: '/blog',
+    type: 'website',
   },
 };
 
 export default function BlogPage() {
+  const blogJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'ToolVines Blog',
+    url: 'https://www.toolvines.com/blog',
+    description: 'Free guides on merging PDFs, compressing images, converting files, and using online tools.',
+    publisher: {
+      '@type': 'Organization',
+      name: 'ToolVines',
+      url: 'https://www.toolvines.com',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://www.toolvines.com/logo.png',
+      },
+    },
+    blogPost: blogPosts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.excerpt,
+      url: `https://www.toolvines.com/blog/${post.slug}`,
+      datePublished: new Date(post.date).toISOString(),
+      author: {
+        '@type': 'Person',
+        name: post.author,
+      },
+    })),
+  };
+
   return (
     <main className="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/10 py-16 animate-fade-in">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }} />
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
         
         {/* Header */}
         <header className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Company News &amp; Guides</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Guides &amp; Tutorials</p>
           <h1 className="text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight sm:text-5xl">ToolVines Blog</h1>
           <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">
-            Discover technical insights, optimization tips, and privacy guides compiled by our software architects and operators.
+            Step-by-step guides for merging PDFs, compressing images, converting files, and getting more out of free online tools.
           </p>
         </header>
 

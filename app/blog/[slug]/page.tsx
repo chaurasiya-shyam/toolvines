@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
+  const ogImageUrl = `/api/og?title=${encodeURIComponent(post.title)}`;
+
   return {
     title: `${post.title} | ToolVines Blog`,
     description: post.excerpt,
@@ -41,9 +43,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'article',
       publishedTime: new Date(post.date).toISOString(),
       authors: [post.author],
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${post.title} | ToolVines Blog`,
+      description: post.excerpt,
+      images: [ogImageUrl],
     },
   };
 }
+
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
@@ -55,9 +72,40 @@ export default async function BlogPostPage({ params }: Props) {
 
   const relevantTools = getRelevantToolsForPost(post);
 
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: new Date(post.date).toISOString(),
+    dateModified: new Date(post.date).toISOString(),
+    author: {
+      '@type': 'Person',
+      name: post.author,
+      url: 'https://www.toolvines.com/team',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'ToolVines',
+      url: 'https://www.toolvines.com',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://www.toolvines.com/logo.png',
+      },
+    },
+    url: `https://www.toolvines.com/blog/${slug}`,
+    image: `https://www.toolvines.com/og-image.png`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://www.toolvines.com/blog/${slug}`,
+    },
+  };
+
   return (
     <main className="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/10 py-12 sm:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
+
 
         {/* Navigation & Breadcrumbs */}
         <div className="flex flex-col gap-3">

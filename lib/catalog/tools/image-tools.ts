@@ -4,9 +4,9 @@ export const imageTools: Tool[] = [
   {
     id: 'image-resizer',
     name: 'Image Resizer',
-    description: 'Resize JPG, PNG, and WebP images with live preview and download.',
+    description: 'Free online image resizer — resize JPG, PNG, and WebP images by pixels or KB. No uploads, no watermarks, instant preview.',
     fullDescription:
-      'Adjust image dimensions with instant preview. Keep aspect ratio locked, fine-tune width and height, and download your resized file in seconds.',
+      'Resize any image to exact pixel dimensions or target file size in your browser. Lock aspect ratio, preview changes instantly, and download your resized photo — no account required. Supports JPG, PNG, WebP and handles passport photos, social media uploads, and email attachments.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -212,9 +212,9 @@ export const imageTools: Tool[] = [
   {
     id: 'image-compressor',
     name: 'Image Compressor',
-    description: 'Reduce image file size while preserving visual quality.',
+    description: 'Free image compressor online — reduce JPG, PNG, and WebP file size without losing quality. No uploads, no watermarks, instant results.',
     fullDescription:
-      'Compress screenshots and photos for faster uploads and pages. Choose a quality level and export optimized results for web or docs.',
+      'Compress photos and screenshots directly in your browser with adjustable quality controls. Reduce image file sizes by up to 90% for web, email, and app uploads — no server upload required. Supports JPG, PNG, WebP, and batch processing.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -258,6 +258,9 @@ export const imageTools: Tool[] = [
     rating: 4.8,
     reviews: 0,
     available: true,
+    // hidden: these URLs 301-redirect to /tools/universal-image-converter
+    // Keeping in sitemap wastes crawl budget — the canonical destination is indexed instead
+    hidden: true,
     keywords: [
       'jpg to png',
       'png to jpg',
@@ -324,6 +327,9 @@ export const imageTools: Tool[] = [
   rating: 4.8,
   reviews: 0,
   available: true,
+  // hidden: these URLs 301-redirect to /tools/universal-image-converter
+  // Keeping in sitemap wastes crawl budget — the canonical destination is indexed instead
+  hidden: true,
   keywords: [
     'jpg to webp',
     'webp to jpg',

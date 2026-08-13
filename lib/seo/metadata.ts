@@ -74,10 +74,13 @@ export function getSubdomainUrl(subdomain: string): string {
 
 export function buildToolMetadata(tool: Tool): Metadata {
   const canonicalPath = `/tools/${tool.id}`;
+  // Use fullDescription for richer meta description (better keyword coverage & snippets).
+  // Falls back to the short description if fullDescription is not set.
+  const metaDescription = tool.fullDescription || tool.description;
 
   return buildPageMetadata({
     title: tool.name,
-    description: tool.description,
+    description: metaDescription,
     canonicalPath,
     ogAlt: `${tool.name} on ${SITE_NAME}`,
     keywords: tool.keywords,

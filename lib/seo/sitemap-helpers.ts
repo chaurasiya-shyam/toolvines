@@ -6,6 +6,12 @@ import type { ToolFamily } from '@/lib/catalog/types';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
+// Stable date — update this when deploying a significant content change.
+// Using a fixed date prevents Google from thinking every page was modified
+// on every crawl (which would be confusing and waste crawl budget).
+const SITEMAP_LAST_BUILD_DATE = '2026-08-13';
+
+
 function getSubdomainSitemapUrl(subdomain: string, base: string): string {
   try {
     const url = new URL(base);
@@ -40,7 +46,7 @@ export function buildToolFamilySitemap(
     })
     .map((tool) => ({
       url: `${base}/tools/${tool.id}`,
-      lastModified: new Date(),
+      lastModified: SITEMAP_LAST_BUILD_DATE,
       changeFrequency,
       priority: tool.featured ? Math.min(priority + 0.1, 1.0) : priority,
     }));
@@ -50,7 +56,7 @@ export function buildCategorySitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return categories.map((cat) => ({
     url: `${base}/categories/${cat.id}`,
-    lastModified: new Date(),
+    lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   }));
@@ -60,7 +66,7 @@ export function buildIntentPageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return getPopularIntentRoutes().map((path) => ({
     url: `${base}${path}`,
-    lastModified: new Date(),
+    lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
@@ -84,7 +90,7 @@ export function buildResizeImageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return (compressImageTargetKbs as readonly number[]).map((kb) => ({
     url: `${base}/resize-image-to/${kb}kb`,
-    lastModified: new Date(),
+    lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'monthly' as const,
     priority: 0.75,
   }));
@@ -122,7 +128,7 @@ export function sitemapResponse(entries: SitemapEntry[]): Response {
   const urls = entries
     .map(
       (e) =>
-        `  <url>\n    <loc>${e.url}</loc>\n    <changefreq>${e.changeFrequency ?? 'weekly'}</changefreq>\n    <priority>${e.priority ?? 0.8}</priority>\n  </url>`
+        `  <url>\n    <loc>${e.url}</loc>\n    <lastmod>${e.lastModified ?? SITEMAP_LAST_BUILD_DATE}</lastmod>\n    <changefreq>${e.changeFrequency ?? 'weekly'}</changefreq>\n    <priority>${e.priority ?? 0.8}</priority>\n  </url>`
     )
     .join('\n');
 

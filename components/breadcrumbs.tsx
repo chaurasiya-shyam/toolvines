@@ -9,7 +9,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           {items.map((item, index) => (
             <li key={`${item.label}-${index}`} className="inline-flex items-center gap-2">
               {item.href ? (
-                <Link href={item.href} className="hover:text-indigo-600">
+                <Link href={item.href} prefetch={false} className="hover:text-indigo-600">
                   {item.label}
                 </Link>
               ) : (

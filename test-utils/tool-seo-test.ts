@@ -16,7 +16,7 @@ export function runToolSeoTests(toolId: string) {
       const toolMetadata = buildToolMetadata(tool);
       expect(toolMetadata).toBeDefined();
       expect(toolMetadata.title).toContain(tool.name);
-      expect(toolMetadata.description).toBe(tool.description);
+      expect(toolMetadata.description).toBe(tool.fullDescription || tool.description);
       const expectedCanonical = `/tools/${toolId}`;
       expect(toolMetadata.alternates?.canonical).toBe(expectedCanonical);
       expect(toolMetadata.openGraph?.url?.toString()).toContain(expectedCanonical);

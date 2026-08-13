@@ -12,7 +12,7 @@ export function CategoriesSection() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
           {categories.map(cat => (
-            <Link key={cat.id} href={`/categories/${cat.id}`} className="group flex min-h-28 flex-col items-center justify-center bg-white border border-slate-300 rounded-lg p-4 text-center hover:border-indigo-300 hover:shadow-md transition-all cursor-pointer">
+            <Link key={cat.id} href={`/categories/${cat.id}`} prefetch={false} className="group flex min-h-28 flex-col items-center justify-center bg-white border border-slate-300 rounded-lg p-4 text-center hover:border-indigo-300 hover:shadow-md transition-all cursor-pointer">
               <div>
                 <p className="text-3xl mb-2">{cat.icon}</p>
                 <p className="font-semibold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors">{cat.name}</p>

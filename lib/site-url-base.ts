@@ -1,4 +1,5 @@
 const DEFAULT_SITE_URL = 'https://www.toolvines.com';
+const PRODUCTION_DOMAIN = 'toolvines.com';
 
 function getPreviewSiteUrl() {
   const gitBranch = process.env.VERCEL_GIT_COMMIT_REF;
@@ -22,6 +23,24 @@ function withProtocol(value: string) {
   return `https://${value}`;
 }
 
+/**
+ * Ensures that the bare toolvines.com domain (without www) is always
+ * rewritten to www.toolvines.com. This prevents www/non-www mismatches
+ * between canonical tags and JSON-LD / sitemap URLs.
+ */
+function forceWww(origin: string): string {
+  try {
+    const parsed = new URL(origin);
+    // Only normalize the exact production domain (not preview/dev subdomains)
+    if (parsed.hostname === PRODUCTION_DOMAIN) {
+      return `${parsed.protocol}//www.${PRODUCTION_DOMAIN}`;
+    }
+    return origin;
+  } catch {
+    return origin;
+  }
+}
+
 function normalize(value: string) {
   try {
     const parsed = new URL(withProtocol(value));
@@ -29,7 +48,7 @@ function normalize(value: string) {
       return DEFAULT_SITE_URL;
     }
 
-    return parsed.origin;
+    return forceWww(parsed.origin);
   } catch {
     return DEFAULT_SITE_URL;
   }

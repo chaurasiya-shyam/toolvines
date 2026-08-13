@@ -110,9 +110,9 @@ export default function Home() {
             {/* Hero Text with Subtle Pendulum Swinging Motion */}
             <div className="animate-hero-text-swing">
               <h1 className="max-w-2xl text-3xl font-black leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
-                Free Online Tools for{' '}
-                <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDFs, Images</span>{', '}
-                Documents &amp; More
+                100% Free Online{' '}
+                <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDF &amp; Image</span>{' '}
+                Tools
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-400 sm:text-lg font-medium">
                 Powerful browser-based utilities for images, PDFs, documents, developers, and daily productivity —
