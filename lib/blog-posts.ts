@@ -215,7 +215,270 @@ Category Matches       -> +100 points
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">3. Converting Vector SVGs to High-Res Rasters</h3>
       <p>Need PNG or WebP renders of vector logos or icons? Use the <a href="/tools/svg-to-png" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">SVG to PNG Converter</a> to rasterize vector files at any scale multiplier with pixel-perfect accuracy.</p>
     `
-  }
+  },
+  {
+    slug: 'how-to-merge-pdf-files-online-free',
+    title: 'How to Merge PDF Files Online for Free (No Sign-Up Required)',
+    excerpt: 'Learn how to combine multiple PDF files into one document quickly and for free — no account, no watermarks, no file size limits.',
+    date: '2026-08-10',
+    author: 'ToolVines Team',
+    readTime: '5 min read',
+    category: 'PDF Tools',
+    content: `
+      <p>Merging PDF files is one of the most common document tasks — whether you're combining a cover letter and resume, assembling a report, or bundling invoices for a client. Most tools charge a subscription or leave watermarks. Here's how to do it completely free.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">How to Merge PDF Files in 3 Steps</h2>
+      <p>You can merge PDFs in your browser without installing software or creating an account. Here's the process using <a href="/tools/pdf-merger" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">ToolVines PDF Merger</a>:</p>
+      <ol class="list-decimal ml-6 space-y-2 my-4">
+        <li><strong>Upload your PDF files</strong> — drag and drop or click to browse. Upload as many files as you need.</li>
+        <li><strong>Reorder the files</strong> — drag files into the order you want them to appear in the merged document.</li>
+        <li><strong>Click Merge and Download</strong> — the merged PDF is created entirely in your browser and downloaded instantly.</li>
+      </ol>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Why Use a Browser-Based PDF Merger?</h2>
+      <p>Traditional PDF tools like Adobe Acrobat cost $15–20/month for basic operations. Browser-based tools like ToolVines process files locally, meaning:</p>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>No uploads to servers</strong> — your documents stay on your device</li>
+        <li><strong>No watermarks</strong> — your merged PDF is clean</li>
+        <li><strong>No file size limits</strong> — merge large scanned documents</li>
+        <li><strong>Works offline</strong> — once the page loads, merging doesn't require internet</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Common PDF Merge Use Cases</h2>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Combining Resume and Cover Letter</h3>
+      <p>Employers often request a single PDF. Merge your resume, cover letter, and portfolio pages into one clean document before submitting job applications.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Assembling Multi-Page Reports</h3>
+      <p>Draft sections in separate files, then merge them in order. This is especially useful for team-authored documents where each member contributes individual sections.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Bundling Invoices and Receipts</h3>
+      <p>Accounting teams regularly bundle monthly invoices into a single PDF for bookkeeping. Merge all receipts into one file for easy attachment to expense reports.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Merging Scanned Documents</h3>
+      <p>Scanned documents often come as individual page files. Merge scanned pages to recreate the complete original document for filing or sharing.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Related PDF Tools</h2>
+      <p>After merging, you might also need to:</p>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><a href="/tools/pdf-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Compress the merged PDF</a> to reduce file size for email</li>
+        <li><a href="/tools/pdf-splitter" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Split a PDF</a> to extract specific sections</li>
+        <li><a href="/tools/pdf-page-extractor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Extract specific pages</a> from a merged document</li>
+      </ul>
+
+      <p>All ToolVines PDF tools work in-browser, are completely free, and require no account or installation.</p>
+    `
+  },
+  {
+    slug: 'how-to-compress-image-to-20kb-50kb-100kb',
+    title: 'How to Compress a Photo to 20KB, 50KB, or 100KB Without Losing Quality',
+    excerpt: 'Step-by-step guide to reducing image file size to a specific KB target — ideal for government forms, job applications, and website uploads.',
+    date: '2026-08-09',
+    author: 'ToolVines Team',
+    readTime: '5 min read',
+    category: 'Image Tools',
+    content: `
+      <p>Many government portals, job application forms, and university admission systems require photos under a specific file size — typically 20KB, 50KB, or 100KB. Compressing an image to an exact size can be frustrating without the right tool. Here's how to do it in seconds.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Method 1: Compress to a Specific KB Target</h2>
+      <p>The fastest method is to use a tool specifically designed for target-size compression. <a href="/compress-image-to/20kb" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">ToolVines compress to 20KB</a> automatically reduces your image to the exact size needed.</p>
+      <ol class="list-decimal ml-6 space-y-2 my-4">
+        <li>Open the <a href="/tools/image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Compressor</a></li>
+        <li>Upload your photo (JPG, PNG, or WebP)</li>
+        <li>Set the target quality or file size</li>
+        <li>Download the compressed photo</li>
+      </ol>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Why is There a File Size Limit?</h2>
+      <p>File size limits exist because forms and portals store millions of uploads. Smaller files mean faster uploads, less storage cost, and quicker processing for document reviewers. For passport photos and ID documents, government systems typically cap at 20KB–100KB.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">How to Compress Without Losing Quality</h2>
+      <p>The key is lossy compression with intelligent quality reduction. Here's what happens:</p>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>Quality 80–90%</strong>: Barely noticeable difference, significant size reduction</li>
+        <li><strong>Quality 60–79%</strong>: Slight loss for photos, still acceptable for forms</li>
+        <li><strong>Quality below 60%</strong>: Visible artifacts — avoid for official documents</li>
+      </ul>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Tips for Government Form Photos</h3>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li>Start with a high-resolution original (at least 300 DPI)</li>
+        <li>Compress in JPEG format (not PNG) for smaller file sizes</li>
+        <li>If the portal requires specific dimensions, resize before compressing</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Common Use Cases</h2>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>Passport applications</strong>: Usually require 20KB–50KB JPEG</li>
+        <li><strong>Job application portals</strong>: Profile photo under 100KB</li>
+        <li><strong>Online exam registration</strong>: Photo under 50KB, signature under 20KB</li>
+        <li><strong>College admission forms</strong>: Photo under 100KB, document scans under 500KB</li>
+      </ul>
+
+      <p>Use <a href="/tools/image-resizer" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Resizer</a> to set dimensions first, then <a href="/tools/image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Compressor</a> to hit the target file size — both free, both in-browser.</p>
+    `
+  },
+  {
+    slug: 'how-to-convert-jpg-to-pdf-free',
+    title: 'How to Convert JPG to PDF on Any Device (Free, No Sign-Up)',
+    excerpt: 'Turn any JPG, PNG, or photo into a PDF document online for free. Works on phone and desktop — no app download, no account required.',
+    date: '2026-08-08',
+    author: 'ToolVines Team',
+    readTime: '4 min read',
+    category: 'PDF Tools',
+    content: `
+      <p>Converting a JPG image to PDF is one of the most searched document tasks online. Whether you're turning a photo into a shareable document, submitting an image-based form, or compiling photos for printing — here's the fastest way to do it.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">How to Convert JPG to PDF in Seconds</h2>
+      <p>Use the free <a href="/tools/image-to-pdf" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image to PDF converter</a> — no app install, no account:</p>
+      <ol class="list-decimal ml-6 space-y-2 my-4">
+        <li><strong>Open the tool</strong> on any browser (Chrome, Safari, Firefox, Edge)</li>
+        <li><strong>Upload your JPG or PNG files</strong> — you can add multiple images at once</li>
+        <li><strong>Reorder images</strong> if you're creating a multi-page document</li>
+        <li><strong>Choose page layout</strong> — fit to page, full bleed, or centered</li>
+        <li><strong>Click Convert and Download</strong> — your PDF is ready instantly</li>
+      </ol>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Converting JPG to PDF on iPhone and Android</h2>
+      <p>The ToolVines Image to PDF converter is fully mobile-optimized. Open it in Safari or Chrome on your phone, upload from your camera roll, and download the PDF directly to your device. No app download needed.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">On iPhone</h3>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li>Open Safari and go to <strong>toolvines.com/tools/image-to-pdf</strong></li>
+        <li>Tap "Upload" and choose from Photos</li>
+        <li>Download the PDF — it saves to Files app automatically</li>
+      </ul>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">On Android</h3>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li>Open Chrome and visit the tool</li>
+        <li>Select images from Gallery</li>
+        <li>Download goes to your Downloads folder</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Common Use Cases for JPG to PDF</h2>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>Submitting scanned documents</strong>: Government forms, contracts, and applications require PDF</li>
+        <li><strong>Sharing photos professionally</strong>: PDFs are easier to email and print than loose JPGs</li>
+        <li><strong>Creating photo books</strong>: Combine multiple photos into a single PDF document</li>
+        <li><strong>Digitizing receipts</strong>: Photo of receipts → PDF for expense reports</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">What's the Difference Between JPG and PDF?</h2>
+      <p>JPG is a raster image format — it's a photo. PDF is a document format that can contain text, images, and vector graphics. When you convert JPG to PDF, the image is embedded inside the PDF container, making it printable, signable, and compatible with document workflows.</p>
+
+      <p>All ToolVines tools are free, work in your browser, and never upload your files to a server. <a href="/tools/pdf-merger" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Merge the resulting PDF</a> with other documents using PDF Merger.</p>
+    `
+  },
+  {
+    slug: 'best-free-pdf-tools-online-2026',
+    title: 'Best Free PDF Tools Online in 2026 (No Watermark, No Sign-Up)',
+    excerpt: 'A roundup of the best free online PDF tools for merging, splitting, compressing, and converting PDFs — all browser-based with no watermarks.',
+    date: '2026-08-07',
+    author: 'ToolVines Team',
+    readTime: '6 min read',
+    category: 'PDF Tools',
+    content: `
+      <p>Finding genuinely free PDF tools is harder than it should be. Most tools advertise "free" but then add watermarks, limit you to 2 files, or require a $15/month subscription. Here's a breakdown of the best truly free PDF tools available in 2026.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">What Makes a PDF Tool Truly Free?</h2>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li>No watermarks on output files</li>
+        <li>No account or sign-up required</li>
+        <li>No artificial file size or page limits</li>
+        <li>No uploading sensitive documents to external servers</li>
+      </ul>
+      <p>Browser-based tools that process files locally (like ToolVines) are the gold standard — your documents never leave your device.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Top Free PDF Tools in 2026</h2>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">1. PDF Merger — Combine Multiple PDFs</h3>
+      <p>The <a href="/tools/pdf-merger" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">ToolVines PDF Merger</a> lets you upload unlimited PDF files, drag to reorder, and merge them into a single document. No watermarks, no sign-up, no file size limits.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">2. PDF Splitter — Extract Specific Pages</h3>
+      <p>The <a href="/tools/pdf-splitter" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Splitter</a> extracts individual pages or page ranges from any PDF. Perfect for separating chapters or removing unwanted pages.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">3. PDF Compressor — Reduce File Size</h3>
+      <p>Large PDFs are hard to email. The <a href="/tools/pdf-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Compressor</a> reduces file size by adjusting DPI and image quality — ideal for scanned documents.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">4. Image to PDF — Convert Photos to PDF</h3>
+      <p>Turn JPG, PNG, or WebP images into a PDF document with the <a href="/tools/image-to-pdf" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image to PDF converter</a>. Supports multiple images and reordering.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">5. PDF to Images — Convert Pages to JPG/PNG</h3>
+      <p>Need to extract pages as images for presentations or social media? The <a href="/tools/pdf-to-images" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF to Images tool</a> exports each page as a high-quality JPG or PNG.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">6. PDF Password Remover — Unlock Protected PDFs</h3>
+      <p>Have a password-protected PDF you own? The <a href="/tools/pdf-password-remover" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Password Remover</a> decrypts it locally in your browser.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Why Privacy Matters for PDF Tools</h2>
+      <p>Many online PDF tools upload your documents to cloud servers for processing. This is a serious privacy risk for:</p>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li>Legal documents and contracts</li>
+        <li>Medical records and prescriptions</li>
+        <li>Financial statements and tax forms</li>
+        <li>Confidential business reports</li>
+      </ul>
+      <p>Browser-based tools like ToolVines process everything locally — your documents are never transmitted to any server.</p>
+    `
+  },
+  {
+    slug: 'how-to-resize-image-online-free',
+    title: 'How to Resize an Image Online Without Losing Quality',
+    excerpt: 'Learn how to resize any image to exact pixels or a specific KB size online for free — no software needed, works on any device.',
+    date: '2026-08-06',
+    author: 'ToolVines Team',
+    readTime: '5 min read',
+    category: 'Image Tools',
+    content: `
+      <p>Resizing images is one of the most frequent tasks for anyone working with photos, social media, websites, or job applications. The challenge is resizing without making the image look blurry or pixelated. Here's how to do it right.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">How to Resize an Image Online (Step-by-Step)</h2>
+      <p>Use the free <a href="/tools/image-resizer" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Resizer</a> — no account, no watermarks:</p>
+      <ol class="list-decimal ml-6 space-y-2 my-4">
+        <li><strong>Upload your image</strong> — drag and drop or click to browse (JPG, PNG, WebP supported)</li>
+        <li><strong>Enter target dimensions</strong> — set width, height, or both</li>
+        <li><strong>Lock aspect ratio</strong> — prevents stretching or distortion</li>
+        <li><strong>Preview the result</strong> — see the resized image before downloading</li>
+        <li><strong>Download</strong> — save the resized image to your device</li>
+      </ol>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Resizing for Common Platforms</h2>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Profile Photos and Passport Photos</h3>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>Passport photo</strong>: 2×2 inches at 300 DPI (600×600px)</li>
+        <li><strong>WhatsApp DP</strong>: 500×500px recommended</li>
+        <li><strong>LinkedIn profile</strong>: 400×400px minimum</li>
+      </ul>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Social Media Images</h3>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>Instagram post</strong>: 1080×1080px (square) or 1080×1350px (portrait)</li>
+        <li><strong>Facebook cover</strong>: 851×315px</li>
+        <li><strong>Twitter/X header</strong>: 1500×500px</li>
+        <li><strong>YouTube thumbnail</strong>: 1280×720px</li>
+      </ul>
+      <p>Use the <a href="/tools/social-media-resizer" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Social Media Resizer</a> for platform-specific presets.</p>
+
+      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Website and Blog Images</h3>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li><strong>Hero/banner images</strong>: 1920×1080px or 1600×900px</li>
+        <li><strong>Blog post images</strong>: 1200×630px (same as Open Graph)</li>
+        <li><strong>Product images</strong>: 800×800px (square) or 1000×1000px</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">How to Resize Without Losing Quality</h2>
+      <p>Quality loss happens when you <em>upscale</em> (make an image larger than its original). The golden rule: always start with the largest, highest-resolution version you have and resize <em>down</em>.</p>
+      <ul class="list-disc ml-6 space-y-2 my-4">
+        <li>Scaling down: No quality loss if you lock the aspect ratio</li>
+        <li>Scaling up: Unavoidable quality loss — pixels are invented by the algorithm</li>
+        <li>Best format for web: WebP (30% smaller than JPG at same quality)</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Resize to a Specific File Size (KB)</h2>
+      <p>Need an image under 100KB? After resizing dimensions, use the <a href="/tools/image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Compressor</a> to reduce the file size further while maintaining acceptable visual quality. Both tools are free, browser-based, and instant.</p>
+    `
+  },
 ];
 
 export function getPostBySlug(slug: string): BlogPost | undefined {

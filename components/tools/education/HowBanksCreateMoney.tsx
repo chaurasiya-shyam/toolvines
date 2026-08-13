@@ -66,20 +66,32 @@ export default function HowBanksCreateMoney() {
     };
   }, [initialDeposit, reserveRatio]);
 
+  const timerRef = React.useRef<NodeJS.Timeout | null>(null);
+
   // Bank Run animation — rapidly depletes reserves to 0
   const triggerBankRun = useCallback(() => {
     setBankRunActive(true);
     setReservesDepleted(100);
     let frame = 100;
+    
+    if (timerRef.current) clearTimeout(timerRef.current);
+    
     const decrement = () => {
       frame -= 3;
       setReservesDepleted(Math.max(0, frame));
       if (frame > 0) {
-        setTimeout(decrement, 60);
+        timerRef.current = setTimeout(decrement, 60);
       }
     };
-    setTimeout(decrement, 60);
+    timerRef.current = setTimeout(decrement, 60);
   }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
 
   const resetBankRun = () => {
     setBankRunActive(false);

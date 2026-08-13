@@ -30,7 +30,10 @@ const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
 const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? ''
 const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
+// getSiteUrl() now always returns https://www.toolvines.com in production
+// thanks to the forceWww() normalization in site-url-base.ts
 const SITE_URL = getSiteUrl()
+const WWW_SITE_URL = SITE_URL.includes('localhost') ? SITE_URL : 'https://www.toolvines.com'
 const IS_PRIMARY_SITE = SITE_URL === 'https://www.toolvines.com'
 const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production'
 
@@ -105,15 +108,15 @@ export const metadata: Metadata = {
     title: 'ToolVines - Powerful Online Tools for Everyday Work',
     description:
       `Use ${roundedToolCount}+ free online tools for PDFs, images, documents, calculators, and developer workflows. Fast, secure, privacy-focused tools that work directly in your browser.`,
-    url: SITE_URL,
+    url: WWW_SITE_URL,
     siteName: 'ToolVines',
     type: 'website',
     images: [
       {
-        url: '/og-image.png',
+        url: `${WWW_SITE_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: 'ToolVines',
+        alt: 'ToolVines — Free Online Tools for PDFs, Images, Calculators & More',
       },
     ],
   },
@@ -162,8 +165,11 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'ToolVines',
-    url: SITE_URL,
-    logo: `${SITE_URL}/logo.png`,
+    url: WWW_SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${WWW_SITE_URL}/logo.png`,
+    },
     sameAs: [
       'https://www.linkedin.com/company/neelstack',
       'https://www.facebook.com/toolvines',
@@ -177,10 +183,10 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'ToolVines',
-    url: SITE_URL,
+    url: WWW_SITE_URL,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${SITE_URL}/tools?query={search_term_string}`,
+      target: `${WWW_SITE_URL}/tools?query={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   }
@@ -191,7 +197,7 @@ export default function RootLayout({
     name: 'ToolVines',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
-    url: SITE_URL,
+    url: WWW_SITE_URL,
     offers: {
       '@type': 'Offer',
       price: '0',

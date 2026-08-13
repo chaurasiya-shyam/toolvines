@@ -4,9 +4,9 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-merger',
     name: 'PDF Merger',
-    description: 'Combine multiple PDF files into one organized output.',
+    description: 'Free online PDF Merger — combine multiple PDF files into one. No uploads, no watermarks, no sign-up. Works 100% in your browser.',
     fullDescription:
-      'Upload your files, reorder pages, and merge into a single PDF workflow. Designed for reports, forms, and client-ready bundles.',
+      'Merge multiple PDF files into one organized document entirely in your browser. Upload files, drag to reorder pages, and download the combined PDF instantly — no watermarks, no file size limits, no account required. Works offline once loaded.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -33,9 +33,9 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-page-extractor',
     name: 'PDF Page Extractor',
-    description: 'Select specific page ranges and create a clean PDF export.',
+    description: 'Extract specific pages from any PDF online for free. Select page ranges and download a clean PDF — no uploads, no watermarks.',
     fullDescription:
-      'Extract the exact pages you need by entering page ranges, then export a focused document for sharing or review.',
+      'Extract exactly the pages you need from any PDF file. Enter page ranges like 1-5, 8, 12-15, preview the selection, and download a focused PDF instantly. All processing runs in your browser — no server upload required.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -56,9 +56,9 @@ export const pdfTools: Tool[] = [
   {
     id: 'image-to-pdf',
     name: 'Image to PDF',
-    description: 'Convert JPG, PNG, and WebP images into a single PDF with reorder and quick download.',
+    description: 'Convert JPG, PNG, or WebP images to PDF online for free. Merge multiple photos into one PDF — no uploads, no watermarks, no sign-up.',
     fullDescription:
-      'Create clean PDF documents from one or multiple images in your browser. Reorder uploaded images, configure page fit, and export a single PDF suitable for forms, print, and sharing.',
+      'Create a PDF from one or multiple images directly in your browser. Reorder images, choose page fit options, and export a single PDF — perfect for forms, photo albums, and document submissions. Supports JPG, PNG, and WebP with no file size limits.',
     categoryId: 'image-tools',
     secondaryCategoryIds: ['pdf-tools'],
     category: 'Image Tools',
@@ -85,9 +85,9 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-to-images',
     name: 'PDF to Images',
-    description: 'Convert PDF pages to JPG or PNG images with batch export and ZIP download.',
+    description: 'Convert PDF pages to JPG or PNG images online for free. Extract PDF pages as high-quality images — no uploads, no watermarks.',
     fullDescription:
-      'Extract PDF pages as image files in JPG or PNG format with page range controls and batch ZIP download. Render pages in the browser and export outputs quickly for presentations, previews, and reuse.',
+      'Extract every page of a PDF as JPG or PNG images with full quality control. Select page ranges, render pages at high DPI, preview outputs, and download individually or as a ZIP archive — all processed locally in your browser.',
     categoryId: 'image-tools',
     secondaryCategoryIds: ['pdf-tools'],
     category: 'Image Tools',
@@ -114,8 +114,9 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-compressor',
     name: 'PDF File Compressor',
-    description: 'Reduce PDF file size by configuring DPI resolution and compression.',
-    fullDescription: 'PDF File Compressor scales image assets within PDF pages, adjusting DPI resolution levels to significantly reduce file sizes.',
+    description: 'Compress PDF file size online for free. Reduce PDFs by up to 80% — no sign-up, no watermarks, completely private in-browser processing.',
+    fullDescription:
+      'Reduce your PDF file size significantly without losing critical content. The compressor optimizes embedded images by adjusting DPI and compression settings, shrinking large scanned PDFs to fit email limits, government portals, and storage requirements — no server uploads needed.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -143,8 +144,9 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-splitter',
     name: 'PDF Splitter - Extract PDF Pages Online',
-    description: 'Split PDF files into individual pages or custom page ranges for free. Fast, private, browser-based PDF page extractor with no watermarks.',
-    fullDescription: 'PDF Splitter Tool extracts specific chapters, ranges, or outputs pages from standard PDF documents into new PDF files.',
+    description: 'Split PDF into individual pages or custom page ranges for free. Fast, browser-based PDF splitter — no watermarks, no sign-up required.',
+    fullDescription:
+      'Split any PDF into separate pages or extract custom page ranges in seconds. Define ranges like 1-3, 5, 8-10, download each split section as a PDF, and export multiple parts as a ZIP — all processed locally with no server upload.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
