@@ -1,0 +1,90 @@
+import { describe, it, expect } from 'vitest';
+import { NextRequest } from 'next/server';
+import { proxy } from '../proxy';
+import { getCategoryLink, getToolLink } from '../lib/site-url';
+
+describe('Proxy & CORS Routing Contract', () => {
+  it('returns 204 No Content with CORS headers for OPTIONS preflight requests', () => {
+    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools', {
+      method: 'OPTIONS',
+      headers: {
+        'Origin': 'https://www.toolvines.com',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'rsc, next-router-state-tree, next-router-prefetch',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(res.headers.get('Access-Control-Allow-Methods')).toContain('OPTIONS');
+    expect(res.headers.get('Access-Control-Allow-Headers')).toContain('rsc');
+  });
+
+  it('does not redirect internal Next.js RSC prefetch requests across subdomains on www.toolvines.com', () => {
+    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools?_rsc=abc123xyz', {
+      headers: {
+        host: 'www.toolvines.com',
+        rsc: '1',
+      },
+    });
+
+    const res = proxy(req);
+    // Should proceed with NextResponse.next() (status 200) instead of 301 redirect
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('redirects full-page browser document navigation to dedicated subdomain in production', () => {
+    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools', {
+      headers: {
+        host: 'www.toolvines.com',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('https://developer.toolvines.com/');
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('redirects allowed tool paths to tool subdomain for full document requests', () => {
+    const req = new NextRequest('https://www.toolvines.com/tools/image-resizer', {
+      headers: {
+        host: 'www.toolvines.com',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('https://image-resizer.toolvines.com/');
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('rewrites category subdomain root to internal category path with CORS', () => {
+    const req = new NextRequest('https://developer.toolvines.com/', {
+      headers: {
+        host: 'developer.toolvines.com',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.headers.get('x-middleware-rewrite')).toContain('/categories/developer-tools');
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+});
+
+describe('Site URL Link Generation', () => {
+  it('returns clean relative path for SSR (isClient = false)', () => {
+    expect(getCategoryLink('developer-tools', false)).toBe('/categories/developer-tools');
+    expect(getToolLink('image-resizer', false)).toBe('/tools/image-resizer');
+  });
+
+  it('resolves dedicated subdomain URLs for client (isClient = true)', () => {
+    const catLink = getCategoryLink('developer-tools', true);
+    expect(catLink).toContain('developer.');
+
+    const toolLink = getToolLink('image-resizer', true);
+    expect(toolLink).toContain('image-resizer.');
+  });
+});

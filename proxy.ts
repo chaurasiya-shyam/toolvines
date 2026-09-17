@@ -112,7 +112,36 @@ function extractSubdomain(host: string): string {
   return subdomain;
 }
 
+function isRscRequest(request: NextRequest): boolean {
+  return (
+    request.headers.get('rsc') === '1' ||
+    request.headers.has('next-router-prefetch') ||
+    request.headers.has('next-router-state-tree') ||
+    request.nextUrl.searchParams.has('_rsc')
+  );
+}
+
+function withCorsAndCurrency(request: NextRequest, response: NextResponse): NextResponse {
+  response.headers.set('Access-Control-Allow-Origin', '*');
+  response.headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS, HEAD, POST');
+  response.headers.set('Access-Control-Allow-Headers', 'rsc, next-router-state-tree, next-router-prefetch, next-url, content-type, accept, x-requested-with');
+  return withCurrencyCookie(request, response);
+}
+
 export function proxy(request: NextRequest) {
+  // Respond immediately to CORS preflight OPTIONS requests with full allowances
+  if (request.method === 'OPTIONS') {
+    return new NextResponse(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS, HEAD, POST',
+        'Access-Control-Allow-Headers': 'rsc, next-router-state-tree, next-router-prefetch, next-url, content-type, accept, x-requested-with',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
   const host = request.headers.get('host') ?? '';
   const subdomain = extractSubdomain(host);
 
@@ -120,32 +149,33 @@ export function proxy(request: NextRequest) {
   if (!subdomain) {
     const path = request.nextUrl.pathname;
     const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
+    const isRsc = isRscRequest(request);
     
-    // Redirect /tools/[id] to [subdomainSlug].toolvines.com in production ONLY for allowed tool subdomains
-    if (!isLocal && path.startsWith('/tools/')) {
+    // Redirect /tools/[id] to [subdomainSlug].toolvines.com in production ONLY for allowed tool subdomains (full document navigation)
+    if (!isLocal && !isRsc && path.startsWith('/tools/')) {
       const toolId = path.split('/')[2];
       if (toolId) {
         const tool = tools.find((t) => t.id === toolId);
         if (tool && tool.subdomainSlug && ALLOWED_TOOL_SUBDOMAINS.has(tool.subdomainSlug)) {
           const redirectUrl = getSubdomainRedirectUrl(request, tool.subdomainSlug, '/');
-          return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+          return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));
         }
       }
     }
     
-    // Redirect /categories/[id] to [subdomain].toolvines.com in production ONLY for allowed category subdomains
-    if (!isLocal && path.startsWith('/categories/')) {
+    // Redirect /categories/[id] to [subdomain].toolvines.com in production ONLY for allowed category subdomains (full document navigation)
+    if (!isLocal && !isRsc && path.startsWith('/categories/')) {
       const categoryId = path.split('/')[2];
       if (categoryId) {
         const category = categories.find((c) => c.id === categoryId);
         if (category && category.subdomain && category.subdomain in CATEGORY_SUBDOMAINS) {
           const redirectUrl = getSubdomainRedirectUrl(request, category.subdomain, '/');
-          return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+          return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));
         }
       }
     }
 
-    return withCurrencyCookie(request, NextResponse.next());
+    return withCorsAndCurrency(request, NextResponse.next());
   }
 
   const url = request.nextUrl.clone();
@@ -156,34 +186,34 @@ export function proxy(request: NextRequest) {
   if (matchedTool) {
     const targetPath = `/tools/${matchedTool.id}`;
     if (incomingPath === targetPath) {
-      return withCurrencyCookie(request, NextResponse.next());
+      return withCorsAndCurrency(request, NextResponse.next());
     }
     if (incomingPath !== '/') {
       const currentHost = request.headers.get('host') ?? '';
       const hostParts = currentHost.split('.');
       const newHost = hostParts.slice(1).join('.');
       const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
-      return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
+      return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl));
     }
     url.pathname = targetPath;
-    return withCurrencyCookie(request, NextResponse.rewrite(url));
+    return withCorsAndCurrency(request, NextResponse.rewrite(url));
   }
 
   // Category subdomain → rewrite to /categories/[id] if allowed
   const categoryPath = CATEGORY_SUBDOMAINS[subdomain];
   if (categoryPath) {
     if (incomingPath === categoryPath) {
-      return withCurrencyCookie(request, NextResponse.next());
+      return withCorsAndCurrency(request, NextResponse.next());
     }
     if (incomingPath !== '/') {
       const currentHost = request.headers.get('host') ?? '';
       const hostParts = currentHost.split('.');
       const newHost = hostParts.slice(1).join('.');
       const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
-      return withCurrencyCookie(request, NextResponse.redirect(redirectUrl));
+      return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl));
     }
     url.pathname = categoryPath;
-    return withCurrencyCookie(request, NextResponse.rewrite(url));
+    return withCorsAndCurrency(request, NextResponse.rewrite(url));
   }
 
   // Check if incoming request is on an unconfigured subdomain (e.g. age-calculator.toolvines.com)
@@ -196,12 +226,12 @@ export function proxy(request: NextRequest) {
     const mainHost = baseHost === 'toolvines.com' ? 'www.toolvines.com' : baseHost;
     const pathSuffix = incomingPath === '/' ? '' : incomingPath;
     const redirectUrl = new URL(`/tools/${unconfiguredTool.id}${pathSuffix}${url.search}`, `${protocol}//${mainHost}`);
-    return withCurrencyCookie(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+    return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));
   }
 
   // Unknown subdomain — rewrite to a non-existent path to trigger a true branded 404 Not Found response
   url.pathname = '/_unknown_subdomain_404';
-  return withCurrencyCookie(request, NextResponse.rewrite(url));
+  return withCorsAndCurrency(request, NextResponse.rewrite(url));
 }
 
 export default proxy;
