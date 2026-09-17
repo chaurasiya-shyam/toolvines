@@ -129,8 +129,8 @@ const nextConfig = {
         source: '/:path*',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS, HEAD, POST' },
-          { key: 'Access-Control-Allow-Headers', value: 'rsc, next-router-state-tree, next-router-prefetch, next-url, content-type, accept, x-requested-with' },
+          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS, HEAD, POST, PUT, DELETE, PATCH' },
+          { key: 'Access-Control-Allow-Headers', value: '*, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, next-url, next-action, x-nextjs-data, x-vercel-sc-headers, x-middleware-prefetch, content-type, accept, x-requested-with, sentry-trace, baggage, authorization, cache-control, pragma' },
           { key: 'Access-Control-Max-Age', value: '86400' },
         ],
       },
