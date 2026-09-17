@@ -82,7 +82,7 @@ export function HeroStatsBar({ toolCount, categoryCount }: HeroStatsBarProps) {
   return (
     <div
       ref={containerRef}
-      className="relative mt-7 grid max-w-sm grid-cols-3 gap-2 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md p-2.5 sm:p-3 shadow-md shadow-slate-900/5 transition-all duration-300 select-none hover:border-indigo-300 dark:hover:border-indigo-800"
+      className="card-spotlight relative mt-7 grid max-w-sm grid-cols-3 gap-2 rounded-2xl border-2 border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md p-2.5 sm:p-3 shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] transition-all duration-300 select-none hover:border-indigo-400 dark:hover:border-indigo-600 hover:-translate-y-1 hover:shadow-xl"
     >
       {/* Stat 1: Free Tools */}
       <div className="group flex flex-col items-center justify-center text-center p-1.5 rounded-xl transition-all duration-300 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:scale-105 hover:-translate-y-1 cursor-default">

@@ -9,6 +9,7 @@ import { callOpenAi } from '@/lib/ai-service';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
 import { Sparkles, Download } from 'lucide-react';
+import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type EcommerceCreatorTab =
   | 'amazon-fee-calculator' | 'flipkart-fee-calculator' | 'shopify-profit-calculator' | 'product-margin-calculator'
@@ -611,6 +612,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
             key={tab}
             id={`tab-btn-${tab}`}
             onClick={() => {
+              triggerNavigationProgress('Opening...');
               router.push('/tools/' + tab);
             }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${

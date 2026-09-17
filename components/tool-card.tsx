@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { getToolLink } from '@/lib/site-url';
 import { ToolIcon } from '@/components/ui/ToolIcon';
+import { Card3DTilt } from '@/components/effects/Card3DTilt';
 import type { ToolTag } from '@/lib/catalog/types';
 
 interface ToolCardProps {
@@ -193,9 +193,9 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
   const primaryTag = ['ai', 'popular', 'new', 'pro', 'beta'].find(t => tags?.includes(t as ToolTag)) as ToolTag | undefined;
 
   const cardClassName = [
-    'group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border p-4',
+    'card-spotlight group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border p-5 pb-6',
     'backdrop-blur-md bg-white/80 dark:bg-slate-900/70',
-    'transition-all duration-300 ease-out min-h-[152px]',
+    'transition-all duration-300 ease-out min-h-[164px]',
     featured
       ? 'border-indigo-300/90 dark:border-indigo-800/60 shadow-[0_8px_25px_-8px_rgba(99,102,241,0.25)]'
       : 'border-slate-200/90 dark:border-slate-800/80 shadow-xs hover:shadow-md',
@@ -264,7 +264,7 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
       </div>
 
       {/* Footer row: Category tag + 🔒 Local + ⚡ Free badges */}
-      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/60 shrink-0 select-none">
+      <div className="flex items-center justify-between gap-2 pt-3.5 mt-3.5 border-t border-slate-100 dark:border-slate-800/60 shrink-0 select-none">
         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide inline-flex items-center gap-1.5 truncate ${config.badge}`}>
           <span className={`text-[8px] leading-none ${config.dotColor}`}>●</span>
           {category}
@@ -293,17 +293,13 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
   const targetHref = href || getToolLink(id);
   const ringClass = focusConfig[categoryId ?? ''] ?? 'focus-visible:ring-indigo-500';
   return (
-    <motion.div
-      whileHover={{ y: -6, scale: 1.01 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-      className="h-full"
-    >
+    <Card3DTilt className="h-full" intensity={8}>
       <Link
         href={targetHref}
         className={`cursor-pointer rounded-2xl block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${ringClass}`}
       >
         {content}
       </Link>
-    </motion.div>
+    </Card3DTilt>
   );
 }

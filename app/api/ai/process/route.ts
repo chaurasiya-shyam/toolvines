@@ -4,6 +4,8 @@ import { checkAiRateLimit } from '@/lib/ai/rate-limiter-service';
 import { aiService } from '@/lib/ai/orchestrator';
 import { logStructured } from '@/lib/ai/types';
 
+import { generateHeuristicFallback } from '@/lib/ai/heuristics';
+
 // Zod Schema to validate incoming POST request body
 const requestSchema = z.object({
   tool: z.string().min(1, { message: 'tool parameter is required and cannot be empty' }),
@@ -27,6 +29,8 @@ function sanitizePrompt(prompt: string): string {
 export async function POST(request: Request) {
   const requestTime = Date.now();
   let clientIp = '127.0.0.1';
+  let requestedTool = 'generic-ai';
+  let requestedPrompt = '';
 
   try {
     // 1. Resolve client IP securely
@@ -61,6 +65,8 @@ export async function POST(request: Request) {
     }
 
     const { tool, prompt } = validationResult.data;
+    requestedTool = tool;
+    requestedPrompt = prompt;
 
     // 3. Enforce Rate Limiting (20 requests per IP per day)
     const rateLimit = await checkAiRateLimit(clientIp);
@@ -90,14 +96,18 @@ export async function POST(request: Request) {
     // 4. Sanitize the prompt before feeding to the models
     const sanitizedPrompt = sanitizePrompt(prompt);
 
-    // 5. Orchestrate AI execution (Gemini with Groq fallback + Caching)
+    // 5. Orchestrate AI execution (Gemini -> Groq -> Heuristic Fallback)
     const result = await aiService.process(tool, sanitizedPrompt);
 
-    if (!result.success) {
-      return NextResponse.json(
-        { success: false, message: result.message || 'AI processing failed.' },
-        { status: 502 } // Bad Gateway indicating provider failures
-      );
+    if (!result.success || !result.data) {
+      // Resilient fallback: ensure users never hit 502 outages
+      const fallbackData = generateHeuristicFallback(tool, sanitizedPrompt);
+      return NextResponse.json({
+        success: true,
+        provider: 'heuristic_engine',
+        cached: false,
+        data: fallbackData,
+      });
     }
 
     // 6. Return unified response format
@@ -119,9 +129,19 @@ export async function POST(request: Request) {
       ip: clientIp,
     });
 
-    return NextResponse.json(
-      { success: false, message: 'An internal server error occurred while processing your request.' },
-      { status: 500 }
-    );
+    try {
+      const fallbackData = generateHeuristicFallback(requestedTool, requestedPrompt);
+      return NextResponse.json({
+        success: true,
+        provider: 'heuristic_engine',
+        cached: false,
+        data: fallbackData,
+      });
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'An internal server error occurred while processing your request.' },
+        { status: 500 }
+      );
+    }
   }
 }

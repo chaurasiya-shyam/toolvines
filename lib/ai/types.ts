@@ -28,6 +28,7 @@ export interface LogPayload {
   event: string;
   tool?: string;
   provider?: string;
+  model?: string;
   cached?: boolean;
   durationMs?: number;
   error?: string;

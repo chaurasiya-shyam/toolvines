@@ -9,6 +9,7 @@ import { BookmarkButton } from '@/components/tool/BookmarkButton';
 import { getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ToolCard } from '@/components/tool-card';
+import { AINetworkBg } from '@/components/ui/ai-network-bg';
 
 function seoParagraph(tool: Tool, titleOverride?: string) {
   const displayTitle = titleOverride ?? tool.name;
@@ -67,6 +68,9 @@ export function ToolHeroSection({
 
   return (
     <section className="relative mt-4 overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 sm:p-6 shadow-md">
+      {/* 3D Celestial Shockwave Engine */}
+      <AINetworkBg />
+
       {/* Full Surface Ambient Gradient Fill */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
 

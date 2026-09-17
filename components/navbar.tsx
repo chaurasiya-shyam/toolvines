@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Monitor, Share2, LayoutGrid, Tags, MessageSquare, FileText } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { categories, toolHasCategory, tools } from '@/lib/catalog';
-import { useNavigationProgress } from '@/components/navigation-progress';
+import { useNavigationProgress, triggerNavigationProgress } from '@/components/navigation-progress';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { getAbsoluteUrl, getCategoryLink, getToolLink, getSiteUrl } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -141,12 +141,14 @@ export function Navbar() {
           }
         }
 
+        triggerNavigationProgress('Opening...');
         router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
         return;
       } catch (e) {
         console.error('[safeNavigate] Navigation error:', e);
       }
     }
+    triggerNavigationProgress('Opening...');
     window.location.href = url;
   }, [router]);
 
@@ -311,7 +313,7 @@ export function Navbar() {
     const items: SearchResultItem[] = [];
 
     // Filter accessible tools
-    const accessibleTools = tools.filter((t) => t.available !== false && t.categoryId !== 'ai-tools');
+    const accessibleTools = tools.filter((t) => t.available !== false);
 
     // Search Tools
     accessibleTools.forEach((tool) => {
@@ -1076,6 +1078,7 @@ export function Navbar() {
                   if (query.trim()) {
                     setPaletteOpen(false);
                     saveRecent(query.trim());
+                    triggerNavigationProgress('Opening...');
                     router.push(`/tools?query=${encodeURIComponent(query.trim())}`);
                     setQuery('');
                     setActiveIndex(-1);
@@ -1114,7 +1117,7 @@ export function Navbar() {
                 </button>
               </form>
 
-              <div id="palette-search-results" role="listbox" className="max-h-[60vh] space-y-4 overflow-y-auto p-4 bg-slate-50/50 dark:bg-slate-950/20">
+              <div id="palette-search-results" role="listbox" className="max-h-[60vh] space-y-4 overflow-y-auto p-4 pb-7 scroll-pb-6 bg-slate-50/50 dark:bg-slate-950/20">
                 {query.trim() === '' ? (
                   <>
                     {recent.length > 0 && (

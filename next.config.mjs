@@ -124,6 +124,23 @@ const nextConfig = {
 
   async headers() {
     return [
+      // Allow Cross-Origin Next.js RSC requests only for routing layers (tools & categories) to protect APIs
+      {
+        source: '/categories/:path*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
+          { key: 'Access-Control-Allow-Headers', value: 'rsc, next-router-state-tree, next-router-prefetch, next-url' },
+        ],
+      },
+      {
+        source: '/tools/:path*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
+          { key: 'Access-Control-Allow-Headers', value: 'rsc, next-router-state-tree, next-router-prefetch, next-url' },
+        ],
+      },
       {
         source: '/fonts/:path*',
         headers: [

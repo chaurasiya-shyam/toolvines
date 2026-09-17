@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type PropTab =
   | 'home-loan-emi-calculator' | 'property-tax-calculator' | 'rent-vs-buy-calculator' | 'down-payment-calculator'
@@ -199,6 +200,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
           <button
             key={tab}
             onClick={() => {
+              triggerNavigationProgress('Opening...');
               router.push('/tools/' + tab);
             }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
