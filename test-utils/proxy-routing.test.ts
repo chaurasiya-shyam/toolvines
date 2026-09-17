@@ -35,6 +35,20 @@ describe('Proxy & CORS Routing Contract', () => {
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
   });
 
+  it('handles Next.js 16 next-router-segment-prefetch requests without redirecting', () => {
+    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools?_rsc=sz3D4VP6vsMIDDqG', {
+      headers: {
+        host: 'www.toolvines.com',
+        'next-router-segment-prefetch': '1',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(res.headers.get('Access-Control-Allow-Headers')).toContain('next-router-segment-prefetch');
+  });
+
   it('redirects full-page browser document navigation to dedicated subdomain in production', () => {
     const req = new NextRequest('https://www.toolvines.com/categories/developer-tools', {
       headers: {

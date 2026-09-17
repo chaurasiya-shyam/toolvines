@@ -112,19 +112,25 @@ function extractSubdomain(host: string): string {
   return subdomain;
 }
 
+const CORS_ALLOW_HEADERS = '*, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, next-url, next-action, x-nextjs-data, x-vercel-sc-headers, x-middleware-prefetch, content-type, accept, x-requested-with, sentry-trace, baggage, authorization, cache-control, pragma';
+
 function isRscRequest(request: NextRequest): boolean {
   return (
     request.headers.get('rsc') === '1' ||
     request.headers.has('next-router-prefetch') ||
+    request.headers.has('next-router-segment-prefetch') ||
     request.headers.has('next-router-state-tree') ||
+    request.headers.has('next-url') ||
+    request.headers.has('x-nextjs-data') ||
+    request.headers.has('x-middleware-prefetch') ||
     request.nextUrl.searchParams.has('_rsc')
   );
 }
 
 function withCorsAndCurrency(request: NextRequest, response: NextResponse): NextResponse {
   response.headers.set('Access-Control-Allow-Origin', '*');
-  response.headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS, HEAD, POST');
-  response.headers.set('Access-Control-Allow-Headers', 'rsc, next-router-state-tree, next-router-prefetch, next-url, content-type, accept, x-requested-with');
+  response.headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS, HEAD, POST, PUT, DELETE, PATCH');
+  response.headers.set('Access-Control-Allow-Headers', CORS_ALLOW_HEADERS);
   return withCurrencyCookie(request, response);
 }
 
@@ -135,8 +141,8 @@ export function proxy(request: NextRequest) {
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS, HEAD, POST',
-        'Access-Control-Allow-Headers': 'rsc, next-router-state-tree, next-router-prefetch, next-url, content-type, accept, x-requested-with',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS, HEAD, POST, PUT, DELETE, PATCH',
+        'Access-Control-Allow-Headers': CORS_ALLOW_HEADERS,
         'Access-Control-Max-Age': '86400',
       },
     });
