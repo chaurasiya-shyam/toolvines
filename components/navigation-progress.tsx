@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Sparkles, Loader2 } from 'lucide-react';
 
 type NavigationProgressContextValue = {
@@ -25,7 +25,6 @@ export function triggerNavigationProgress(label?: string) {
 
 export function NavigationProgressProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [navState, setNavState] = useState<{ isNavigating: boolean; label: string }>({
     isNavigating: false,
     label: 'Opening...',
@@ -129,7 +128,7 @@ export function NavigationProgressProvider({ children }: { children: React.React
     };
   }, [startNavigation, stopNavigation]);
 
-  // When pathname or search params actually change, the new route has mounted -> dismiss HUD smoothly
+  // When pathname actually changes, the new route has mounted -> dismiss HUD smoothly
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname;
@@ -138,7 +137,7 @@ export function NavigationProgressProvider({ children }: { children: React.React
       }, 120);
       return () => window.clearTimeout(timer);
     }
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   const value = useMemo(
     () => ({
