@@ -9,6 +9,7 @@ import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolLink, getCategoryLink, getAbsoluteUrl, getSiteUrl } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ToolIcon } from '@/components/ui/ToolIcon';
+import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 interface SearchResultItem {
   id: string;
@@ -108,7 +109,7 @@ export function HomepageSearch() {
 
   // Filter accessible tools
   const accessibleTools = useMemo(() => {
-    return tools.filter((t) => isToolAccessible(t) && t.categoryId !== 'ai-tools');
+    return tools.filter((t) => isToolAccessible(t));
   }, []);
 
   // Search logic and scoring
@@ -266,12 +267,14 @@ export function HomepageSearch() {
           }
         }
 
+        triggerNavigationProgress('Opening...');
         router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
         return;
       } catch (e) {
         console.error('[safeNavigate] Navigation error:', e);
       }
     }
+    triggerNavigationProgress('Opening...');
     window.location.href = url;
   }, [router]);
 
@@ -387,9 +390,9 @@ export function HomepageSearch() {
         <div
           id="home-search-results"
           role="listbox"
-          className="absolute left-0 right-0 mt-2 max-h-[50vh] sm:max-h-[60vh] md:max-h-120 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-2xl p-2.5 animate-in fade-in-0 slide-in-from-top-3 duration-150"
+          className="absolute left-0 right-0 mt-2 max-h-[50vh] sm:max-h-[60vh] md:max-h-120 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-2xl p-3 pb-6 sm:pb-7 animate-in fade-in-0 slide-in-from-top-3 duration-150 scroll-pb-6 z-50"
         >
-          <div className="space-y-1">
+          <div className="space-y-1.5 pb-2">
             <div className="px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
               Search Results ({searchResults.length})
             </div>
@@ -404,7 +407,7 @@ export function HomepageSearch() {
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => handleSelectResult(item, item.type)}
-                    className={`flex w-full items-center justify-between gap-3.5 rounded-xl px-4 py-2.5 text-left transition-all outline-none ${
+                    className={`flex w-full items-center justify-between gap-3.5 rounded-xl px-4 py-3 text-left transition-all outline-none ${
                       isSelected 
                         ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' 
                         : 'hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-800 dark:hover:text-white text-slate-700 dark:text-slate-300'
@@ -446,7 +449,7 @@ export function HomepageSearch() {
 
             {/* View all match indicator if results count > 10 */}
             {searchResults.length >= 10 && (
-              <div className="mt-2.5 border-t border-slate-100 dark:border-slate-850 pt-2 px-1 text-center">
+              <div className="mt-3 border-t border-slate-100 dark:border-slate-850 pt-2.5 pb-1 px-1 text-center">
                 <Link
                   href={`/tools?query=${encodeURIComponent(query)}`}
                   onClick={() => setIsOpen(false)}

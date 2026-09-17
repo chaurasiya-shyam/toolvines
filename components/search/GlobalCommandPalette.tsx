@@ -8,6 +8,7 @@ import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolLink, getCategoryLink } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ToolIcon } from '@/components/ui/ToolIcon';
+import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 interface SearchResultItem {
   id: string;
@@ -70,7 +71,7 @@ export function GlobalCommandPalette() {
 
   // Filter accessible tools
   const accessibleTools = useMemo(() => {
-    return tools.filter((t) => isToolAccessible(t) && t.categoryId !== 'ai-tools');
+    return tools.filter((t) => isToolAccessible(t));
   }, []);
 
   // Search logic and scoring
@@ -169,6 +170,7 @@ export function GlobalCommandPalette() {
   }, [query, accessibleTools]);
 
   const handleSelectResult = useCallback((item: SearchResultItem) => {
+    triggerNavigationProgress('Opening...');
     router.push(item.url);
     setIsOpen(false);
     setQuery('');
@@ -228,7 +230,7 @@ export function GlobalCommandPalette() {
         </div>
 
         {/* Results List */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        <div className="flex-1 overflow-y-auto p-3 pb-6 space-y-1.5 scroll-pb-6">
           <div className="px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
             {query.trim() === '' ? '⚡ Trending Tools' : `Suggestions (${searchResults.length})`}
           </div>
@@ -241,10 +243,10 @@ export function GlobalCommandPalette() {
                   key={item.id}
                   onClick={() => handleSelectResult(item)}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-all ${
+                  className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-slate-50 dark:bg-slate-850 border-l-4 border-l-indigo-650'
-                      : 'bg-transparent border-l-4 border-l-transparent'
+                      ? 'bg-slate-50 dark:bg-slate-850 border-l-4 border-l-indigo-650 shadow-xs'
+                      : 'bg-transparent border-l-4 border-l-transparent hover:bg-slate-50/50 dark:hover:bg-slate-850/50'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">

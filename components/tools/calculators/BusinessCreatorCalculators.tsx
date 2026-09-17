@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type BusinessTab =
   | 'youtube'
@@ -273,6 +274,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
           <button
             key={tab}
             onClick={() => {
+              triggerNavigationProgress('Opening...');
               router.push('/tools/' + TAB_ROUTES[tab]);
             }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${

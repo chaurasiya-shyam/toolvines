@@ -135,19 +135,33 @@ describe('AI Service Orchestrator', () => {
     expect(redisClient.set).toHaveBeenCalled();
   });
 
-  test('returns friendly error message if both providers fail', async () => {
+  test('falls back to resilient heuristic engine if both providers fail', async () => {
     vi.spyOn(redisClient, 'get').mockResolvedValue(null);
 
     const geminiMock = orchestrator['geminiProvider'] as any;
-    geminiMock.generate.mockRejectedValue(new Error('Gemini failed'));
+    geminiMock.generate.mockRejectedValue(new Error('Gemini quota exceeded 429'));
 
     const groqMock = orchestrator['groqProvider'] as any;
-    groqMock.generate.mockRejectedValue(new Error('Groq failed'));
+    groqMock.generate.mockRejectedValue(new Error('Groq rate limited 429'));
 
-    const res = await orchestrator.process('test-tool', 'test prompt');
+    const res = await orchestrator.process('ai-action-item-extractor', 'Team needs to review pull requests by Friday @john');
 
-    expect(res.success).toBe(false);
+    expect(res.success).toBe(true);
+    expect(res.provider).toBe('heuristic_engine');
     expect(res.cached).toBe(false);
-    expect(res.message).toContain('temporarily unavailable');
+    expect(res.data).toBeDefined();
+    expect(typeof res.data).toBe('string');
+  });
+
+  test('generates heuristic response instantly if no provider keys are configured', async () => {
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GROQ_API_KEY;
+    const noKeyOrchestrator = new AIServiceOrchestrator();
+
+    const res = await noKeyOrchestrator.process('ai-email-writer', 'Send meeting update to client');
+
+    expect(res.success).toBe(true);
+    expect(res.provider).toBe('heuristic_engine');
+    expect(res.data).toContain('Subject:');
   });
 });

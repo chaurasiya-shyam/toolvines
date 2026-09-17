@@ -9,8 +9,24 @@ type SitemapEntry = MetadataRoute.Sitemap[number];
 // Stable date — update this when deploying a significant content change.
 // Using a fixed date prevents Google from thinking every page was modified
 // on every crawl (which would be confusing and waste crawl budget).
-const SITEMAP_LAST_BUILD_DATE = '2026-08-13';
+const SITEMAP_LAST_BUILD_DATE = '2026-09-17';
 
+export function formatLastMod(dateVal?: string | Date): string {
+  if (!dateVal) return SITEMAP_LAST_BUILD_DATE;
+  if (dateVal instanceof Date) {
+    return dateVal.toISOString().split('T')[0];
+  }
+  if (typeof dateVal === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}/.test(dateVal)) {
+      return dateVal.split('T')[0];
+    }
+    const parsed = new Date(dateVal);
+    if (!isNaN(parsed.getTime())) {
+      return parsed.toISOString().split('T')[0];
+    }
+  }
+  return SITEMAP_LAST_BUILD_DATE;
+}
 
 function getSubdomainSitemapUrl(subdomain: string, base: string): string {
   try {
@@ -80,7 +96,7 @@ export function buildCompressImageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return (compressImageTargetKbs as readonly number[]).map((kb) => ({
     url: `${base}/compress-image-to/${kb}kb`,
-    lastModified: new Date(),
+    lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'monthly' as const,
     priority: 0.75,
   }));
@@ -103,19 +119,19 @@ export function buildFormatSpecificSitemaps(): SitemapEntry[] {
   (compressImageTargetKbs as readonly number[]).forEach((kb) => {
     entries.push({
       url: `${base}/compress-jpg-to/${kb}kb`,
-      lastModified: new Date(),
+      lastModified: SITEMAP_LAST_BUILD_DATE,
       changeFrequency: 'monthly' as const,
       priority: 0.70,
     });
     entries.push({
       url: `${base}/compress-png-to/${kb}kb`,
-      lastModified: new Date(),
+      lastModified: SITEMAP_LAST_BUILD_DATE,
       changeFrequency: 'monthly' as const,
       priority: 0.70,
     });
     entries.push({
       url: `${base}/compress-webp-to/${kb}kb`,
-      lastModified: new Date(),
+      lastModified: SITEMAP_LAST_BUILD_DATE,
       changeFrequency: 'monthly' as const,
       priority: 0.70,
     });
@@ -128,7 +144,7 @@ export function sitemapResponse(entries: SitemapEntry[]): Response {
   const urls = entries
     .map(
       (e) =>
-        `  <url>\n    <loc>${e.url}</loc>\n    <lastmod>${e.lastModified ?? SITEMAP_LAST_BUILD_DATE}</lastmod>\n    <changefreq>${e.changeFrequency ?? 'weekly'}</changefreq>\n    <priority>${e.priority ?? 0.8}</priority>\n  </url>`
+        `  <url>\n    <loc>${e.url}</loc>\n    <lastmod>${formatLastMod(e.lastModified)}</lastmod>\n    <changefreq>${e.changeFrequency ?? 'weekly'}</changefreq>\n    <priority>${e.priority ?? 0.8}</priority>\n  </url>`
     )
     .join('\n');
 

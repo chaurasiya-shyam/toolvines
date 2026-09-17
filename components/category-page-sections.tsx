@@ -10,6 +10,8 @@ import { getAbsoluteUrl, getCategoryLink } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { CATEGORY_FILTERS } from '@/lib/catalog/category-filters';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { AINetworkBg } from '@/components/ui/ai-network-bg';
+import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 export function CategoryBackLink() {
   return (
@@ -22,7 +24,10 @@ export function CategoryBackLink() {
 
 export function CategoryHeroSection({ category, toolCount, intro }: { category: Category; toolCount: number; intro?: string | null }) {
   return (
-    <div className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
+    <div className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
+      {/* 3D Celestial Shockwave Engine */}
+      <AINetworkBg />
+
       {/* Top-Right Soft Radial Ambient Light Spotlight */}
       <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
       
@@ -52,7 +57,7 @@ export function CategoryFeaturedToolsSection({ tools }: { tools: Tool[] }) {
   }
 
   return (
-    <section className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md sm:p-8">
+    <section className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
       <div className="flex items-center justify-between gap-3 mb-5">
         <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
           <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
@@ -250,38 +255,39 @@ export function CategoryQuickRoutesSection({
       </div>
 
       {/* Route Cards Grid */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleItems.map((item) => {
           const parts = item.title.split(' to ');
           const hasArrow = parts.length === 2;
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-3.5 transition hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-900 shadow-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                {hasArrow ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-black text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 transition">
-                    <span className="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200/60 dark:border-indigo-800">
-                      {parts[0]}
+            <Card3DTilt key={item.href} intensity={5} className="h-full">
+              <Link
+                href={item.href}
+                className="card-spotlight group block h-full rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 pb-5 transition hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-900 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  {hasArrow ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-black text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 transition">
+                      <span className="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200/60 dark:border-indigo-800">
+                        {parts[0]}
+                      </span>
+                      <span className="text-slate-400 font-normal">➔</span>
+                      <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200/60 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
+                        {parts[1]}
+                      </span>
                     </span>
-                    <span className="text-slate-400 font-normal">➔</span>
-                    <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200/60 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
-                      {parts[1]}
-                    </span>
-                  </span>
-                ) : (
-                  <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition">
-                    {item.title}
-                  </p>
-                )}
-              </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-2">
-                {item.description}
-              </p>
-            </Link>
+                  ) : (
+                    <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition">
+                      {item.title}
+                    </p>
+                  )}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-2">
+                  {item.description}
+                </p>
+              </Link>
+            </Card3DTilt>
           );
         })}
       </div>
@@ -326,28 +332,26 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
         </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((item) => (
-            <Link
-              key={item.id}
-              href={getCategoryLink(item.id)}
-              className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 p-5 shadow-2xs hover:border-indigo-400 dark:hover:border-indigo-600/80 hover:shadow-md hover:-translate-y-1 transition-all group"
-            >
-              {/* Full-Surface Ambient Gradient Glow on Hover */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/8 via-purple-500/5 to-cyan-500/8 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 group-hover:opacity-100 transition-opacity" />
-              
-              <div className="relative z-10 flex items-start gap-3.5">
-                <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shrink-0">
-                  <CategoryIcon categoryId={item.id} size="md" />
+            <Card3DTilt key={item.id} intensity={6} className="h-full">
+              <Link
+                href={getCategoryLink(item.id)}
+                className="card-spotlight relative block h-full overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-950/60 p-5 pb-6 shadow-2xs hover:border-indigo-400 dark:hover:border-indigo-600/80 hover:shadow-md transition-all group"
+              >
+                <div className="relative z-10 flex items-start gap-3.5">
+                  <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shrink-0">
+                    <CategoryIcon categoryId={item.id} size="md" />
+                  </div>
+                  <div>
+                    <p className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                      {item.name}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-350 font-medium">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                    {item.name}
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-400 font-medium">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            </Link>
+              </Link>
+            </Card3DTilt>
           ))}
         </div>
       </div>

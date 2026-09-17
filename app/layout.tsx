@@ -18,6 +18,7 @@ import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import { BrandThemeProvider } from '@/lib/contexts/BrandThemeContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
 import { GlobalCommandPalette } from '@/components/search/GlobalCommandPalette'
+import { MouseSpotlight } from '@/components/effects/mouse-spotlight'
 import { tools } from '@/lib/catalog'
 import { isToolAccessible } from '@/lib/catalog/availability'
 import './globals.css'
@@ -48,7 +49,7 @@ function getMetadataBaseUrl(siteUrl: string) {
   }
 }
 
-const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
+const accessibleTools = tools.filter((tool) => isToolAccessible(tool));
 const roundedToolCount = Math.floor(accessibleTools.length / 10) * 10;
 
 export const metadata: Metadata = {
@@ -164,12 +165,28 @@ export default function RootLayout({
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${WWW_SITE_URL}/#organization`,
     name: 'ToolVines',
+    alternateName: ['ToolVines', 'Tool Vines', 'toolvines.com', 'NeelStack ToolVines'],
     url: WWW_SITE_URL,
+    description: 'ToolVines is a comprehensive suite of free, fast, client-side online tools for PDF processing, image editing, developer utilities, and daily productivity.',
     logo: {
       '@type': 'ImageObject',
       url: `${WWW_SITE_URL}/logo.png`,
     },
+    parentOrganization: {
+      '@type': 'Organization',
+      name: 'NeelStack',
+      url: 'https://neelstack.com',
+    },
+    knowsAbout: [
+      'PDF Conversion & Manipulation',
+      'Image Compression & Resizing',
+      'Web Developer Utilities',
+      'Calculators & Financial Tools',
+      'Browser-based AI Productivity Tools',
+      'Client-Side Data Privacy',
+    ],
     sameAs: [
       'https://www.linkedin.com/company/neelstack',
       'https://www.facebook.com/toolvines',
@@ -182,8 +199,14 @@ export default function RootLayout({
   const webSiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${WWW_SITE_URL}/#website`,
     name: 'ToolVines',
+    alternateName: ['ToolVines', 'Tool Vines', 'toolvines.com'],
     url: WWW_SITE_URL,
+    description: 'Free, fast, privacy-focused online tools for PDFs, images, developers, and calculators. Zero server uploads.',
+    publisher: {
+      '@id': `${WWW_SITE_URL}/#organization`,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${WWW_SITE_URL}/tools?query={search_term_string}`,
@@ -194,10 +217,21 @@ export default function RootLayout({
   const webApplicationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': `${WWW_SITE_URL}/#webapp`,
     name: 'ToolVines',
+    alternateName: ['ToolVines App', 'ToolVines Online Tools'],
+    description: `Free online browser-based utilities suite with ${roundedToolCount}+ tools for image compression, PDF management, code formatting, and calculation workflows.`,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     url: WWW_SITE_URL,
+    browserRequirements: 'Requires JavaScript. Requires HTML5.',
+    featureList: [
+      '100% Client-Side PDF Processing',
+      'Fast Image Compression and Conversion',
+      'Developer Formatters and Decoders',
+      'Financial and Mathematical Calculators',
+      'Zero-Upload Privacy Architecture',
+    ],
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -255,6 +289,7 @@ export default function RootLayout({
               </HideOnEmbed>
               <ShortcutListener />
               <GlobalCommandPalette />
+              <MouseSpotlight />
               <NavigationProgressProvider>
                 <HideOnEmbed>
                   <Navbar />

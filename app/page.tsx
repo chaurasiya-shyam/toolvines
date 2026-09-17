@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -21,6 +22,53 @@ import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeroStatsBar } from '@/components/sections/HeroStatsBar';
 import { WindFloatingPages } from '@/components/sections/WindFloatingPages';
+import { AINetworkBg } from '@/components/ui/ai-network-bg';
+import { Hero3DCanvas } from '@/components/hero/Hero3DCanvas';
+import { Card3DTilt } from '@/components/effects/Card3DTilt';
+
+export const metadata: Metadata = {
+  title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
+  description:
+    'ToolVines provides 100% free, private online tools for PDFs, image compression, developer utilities, calculators, and document conversions. No sign-up required.',
+  keywords: [
+    'ToolVines',
+    'Tool Vines',
+    'toolvines.com',
+    'free online tools',
+    'free PDF tools',
+    'free image compressor',
+    'image resizer online',
+    'developer tools online',
+    'age calculator',
+    'privacy-first browser tools',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
+    description:
+      'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
+    url: 'https://www.toolvines.com',
+    siteName: 'ToolVines',
+    type: 'website',
+    images: [
+      {
+        url: 'https://www.toolvines.com/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'ToolVines — Free Online Tools Suite',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
+    description:
+      'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
+    images: ['https://www.toolvines.com/og-image.png'],
+  },
+};
 
 const featureIconMap = {
   zap: Zap,
@@ -33,12 +81,12 @@ const featureIconMap = {
 
 // Per-feature card accent colors (border-left stripe + icon bg + text)
 const featureToneMap: Record<string, { border: string; iconBg: string; label: string; labelText: string }> = {
-  zap:        { border: 'border-l-indigo-500',  iconBg: 'bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400',   label: 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/40', labelText: 'Fast' },
-  shield:     { border: 'border-l-emerald-500', iconBg: 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400', label: 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/40', labelText: 'Private' },
-  gem:        { border: 'border-l-teal-500',    iconBg: 'bg-teal-100 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400',           label: 'bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 border-teal-100 dark:border-teal-900/40', labelText: 'Consistent' },
-  smartphone: { border: 'border-l-cyan-500',    iconBg: 'bg-cyan-100 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400',           label: 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border-cyan-100 dark:border-cyan-900/40', labelText: 'Mobile' },
-  sparkles:   { border: 'border-l-violet-500',  iconBg: 'bg-violet-100 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400',   label: 'bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-400 border-violet-100 dark:border-violet-900/40', labelText: 'Focused' },
-  support:    { border: 'border-l-amber-500',   iconBg: 'bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400',       label: 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-400 border-amber-100 dark:border-amber-900/40', labelText: 'Improving' },
+  zap: { border: 'border-l-indigo-500', iconBg: 'bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400', label: 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/40', labelText: 'Fast' },
+  shield: { border: 'border-l-emerald-500', iconBg: 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400', label: 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/40', labelText: 'Private' },
+  gem: { border: 'border-l-teal-500', iconBg: 'bg-teal-100 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400', label: 'bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 border-teal-100 dark:border-teal-900/40', labelText: 'Consistent' },
+  smartphone: { border: 'border-l-cyan-500', iconBg: 'bg-cyan-100 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400', label: 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border-cyan-100 dark:border-cyan-900/40', labelText: 'Mobile' },
+  sparkles: { border: 'border-l-violet-500', iconBg: 'bg-violet-100 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400', label: 'bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-400 border-violet-100 dark:border-violet-900/40', labelText: 'Focused' },
+  support: { border: 'border-l-amber-500', iconBg: 'bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400', label: 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-400 border-amber-100 dark:border-amber-900/40', labelText: 'Improving' },
 };
 
 const CATEGORY_TOP_TOOLS: Record<string, string[]> = {
@@ -58,7 +106,7 @@ const CATEGORY_TOP_TOOLS: Record<string, string[]> = {
 
 export default function Home() {
   const dailyCuriosity = getDailyCuriosity();
-  const accessibleTools = tools.filter((tool) => isToolAccessible(tool) && tool.categoryId !== 'ai-tools');
+  const accessibleTools = tools.filter((tool) => isToolAccessible(tool));
   const roundedToolCount = Math.floor(accessibleTools.length / 10) * 10;
   const coreCategories = categories.filter((c) => c.isCore !== false);
 
@@ -77,8 +125,51 @@ export default function Home() {
     .map((id) => accessibleTools.find((tool) => tool.id === id))
     .filter((tool): tool is typeof tools[number] => !!tool);
 
+  const homeFaqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How does ToolVines guarantee file privacy?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'All processing runs directly in your local browser sandbox via client-side JavaScript. When you compress an image or edit a PDF, the file never leaves your device — no data is sent to our servers.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Will these tools add watermarks to my files?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Never. ToolVines does not add branding, logos, or watermarks to any output. All exported PDFs, images, and data files are saved completely clean.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Do I need to pay or create an account?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No sign-up, registration, or credit card is required. All core utilities are immediately available — free, without any usage limits.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Which file formats are supported?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'ToolVines supports high-utility formats including PDF, JPG, PNG, WEBP, GIF, JSON, CSV, and ML dataset formats (YOLO, COCO, LabelMe).',
+        },
+      },
+    ],
+  };
+
   return (
     <main data-testid="main-content" className="relative min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqJsonLd) }}
+      />
       {/* Animated wind-floating document icons across the full homepage background */}
       <WindFloatingPages />
 
@@ -86,6 +177,9 @@ export default function Home() {
           HERO — animated gradient bg, gradient headline, trust bar
           ═══════════════════════════════════════════════════════ */}
       <section className="relative overflow-hidden px-4 pb-20 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pb-24 [background-image:radial-gradient(#e2e8f0_1px,transparent_1px)] dark:[background-image:radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] bg-slate-50/20 dark:bg-slate-950/10">
+
+        {/* 3D Celestial Universe & Cosmic Shockwave Canvas */}
+        <AINetworkBg />
 
         {/* Animated gradient orbs */}
         <div className="pointer-events-none absolute -left-32 -top-8 h-96 w-96 rounded-full bg-indigo-500/20 blur-[80px] animate-float" />
@@ -110,6 +204,9 @@ export default function Home() {
             {/* Hero Text with Subtle Pendulum Swinging Motion */}
             <div className="animate-hero-text-swing">
               <h1 className="max-w-2xl text-3xl font-black leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+                <span className="block text-indigo-650 dark:text-indigo-400 font-extrabold text-2xl sm:text-3xl lg:text-4xl mb-1 tracking-normal">
+                  ToolVines:
+                </span>
                 100% Free Online{' '}
                 <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDF &amp; Image</span>{' '}
                 Tools
@@ -120,19 +217,18 @@ export default function Home() {
               </p>
             </div>
 
-            {/* CTA Buttons */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* 3D Tactile CTA Buttons */}
+            <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center select-none">
               <Link
                 href={getAbsoluteUrl('/tools')}
-                className="tv-btn-primary h-12 px-7 text-sm rounded-xl shadow-lg shadow-indigo-500/30 hover:scale-105 transition-all duration-300"
-                style={{ animation: 'tv-pulse-glow 3s ease-in-out infinite' }}
+                className="group inline-flex items-center justify-center gap-2 rounded-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 text-white border-2 border-[#1e1b4b] dark:border-[#a78bfa] shadow-[4px_4px_0px_0px_#1e1b4b] dark:shadow-[4px_4px_0px_0px_#312e81,0_0_20px_rgba(139,92,246,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#1e1b4b] dark:hover:shadow-[6px_6px_0px_0px_#312e81,0_0_28px_rgba(139,92,246,0.65)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1e1b4b] dark:active:shadow-[1px_1px_0px_0px_#312e81] transition-all duration-150 h-12 px-7 text-sm"
               >
-                Explore All Tools
-                <ArrowRight className="h-4 w-4" />
+                <span>Explore All Tools</span>
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
                 href={getAbsoluteUrl('/categories')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-7 h-12 text-sm font-semibold text-slate-700 dark:text-slate-300 transition-all hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:shadow-indigo-500/10"
+                className="inline-flex items-center justify-center gap-2 rounded-xl font-extrabold border-2 border-slate-700 dark:border-indigo-400 bg-gradient-to-b from-white/95 to-slate-100/80 dark:from-[#110c22]/95 dark:to-[#090615]/85 backdrop-blur-md text-slate-900 dark:text-white shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#3730a3,0_0_20px_rgba(99,102,241,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-blue-600 dark:hover:border-indigo-300 hover:shadow-[6px_6px_0px_0px_#1e3a8a] dark:hover:shadow-[6px_6px_0px_0px_#3730a3,0_0_28px_rgba(99,102,241,0.6)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#0f172a] dark:active:shadow-[1px_1px_0px_0px_#3730a3] transition-all duration-150 h-12 px-7 text-sm"
               >
                 Browse Categories
               </Link>
@@ -143,7 +239,7 @@ export default function Home() {
           </div>
 
           {/* Right: Search card */}
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-6 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] sm:p-7">
+          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-6 sm:p-8 pb-8 sm:pb-9 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)]">
             {/* Category quick-access pills with translucent glassmorphism & color-matched ambient shadows */}
             <div className="mb-5 flex flex-wrap gap-2.5 select-none">
               {[
@@ -170,8 +266,8 @@ export default function Home() {
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">No sign-up required</p>
             </div>
             <HomepageSearch />
-            <div className="mt-5">
-              <p className="text-xs font-black tracking-tight text-slate-700 dark:text-slate-300 mb-2.5 flex items-center gap-1.5">
+            <div className="mt-6 pb-1">
+              <p className="text-xs font-black tracking-tight text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-1.5">
                 <span className="text-amber-500">🔥</span> Trending Tools:
               </p>
               <div className="flex flex-wrap gap-2 select-none">
@@ -225,81 +321,133 @@ export default function Home() {
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {([
-              { id: 'pdf-tools',        bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-rose-200/90 dark:border-rose-900/50 hover:border-rose-400 hover:shadow-[0_12px_30px_-8px_rgba(244,63,94,0.3)]',         accent: 'text-rose-600 dark:text-rose-400',         arrowAccent: 'text-rose-500 dark:text-rose-400' },
-              { id: 'image-tools',      bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-cyan-200/90 dark:border-cyan-900/50 hover:border-cyan-400 hover:shadow-[0_12px_30px_-8px_rgba(6,182,212,0.3)]',             accent: 'text-cyan-600 dark:text-cyan-400',           arrowAccent: 'text-cyan-500 dark:text-cyan-400' },
-              { id: 'ai-tools',         bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-fuchsia-200/90 dark:border-fuchsia-900/50 hover:border-fuchsia-400 hover:shadow-[0_12px_30px_-8px_rgba(217,70,239,0.3)]', accent: 'text-fuchsia-600 dark:text-fuchsia-400',   arrowAccent: 'text-fuchsia-500 dark:text-fuchsia-400' },
-              { id: 'calculators',      bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.3)]', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
-              { id: 'developer-tools',  bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]',   accent: 'text-indigo-600 dark:text-indigo-400',   arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
-              { id: 'document-tools',   bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-amber-200/90 dark:border-amber-900/50 hover:border-amber-400 hover:shadow-[0_12px_30px_-8px_rgba(245,158,11,0.3)]',   accent: 'text-amber-600 dark:text-amber-400',   arrowAccent: 'text-amber-500 dark:text-amber-400' },
-              { id: 'finance-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-green-200/90 dark:border-green-900/50 hover:border-green-400 hover:shadow-[0_12px_30px_-8px_rgba(34,197,94,0.3)]',   accent: 'text-green-600 dark:text-green-400',     arrowAccent: 'text-green-500 dark:text-green-400' },
-              { id: 'design-studio',    bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-pink-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:shadow-[0_12px_30px_-8px_rgba(236,72,153,0.3)]',       accent: 'text-pink-600 dark:text-pink-400',       arrowAccent: 'text-pink-500 dark:text-pink-400' },
+              { id: 'pdf-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-rose-200/90 dark:border-rose-900/50 hover:border-rose-400 hover:shadow-[0_12px_30px_-8px_rgba(244,63,94,0.3)]', accent: 'text-rose-600 dark:text-rose-400', arrowAccent: 'text-rose-500 dark:text-rose-400' },
+              { id: 'image-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-cyan-200/90 dark:border-cyan-900/50 hover:border-cyan-400 hover:shadow-[0_12px_30px_-8px_rgba(6,182,212,0.3)]', accent: 'text-cyan-600 dark:text-cyan-400', arrowAccent: 'text-cyan-500 dark:text-cyan-400' },
+              { id: 'ai-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-fuchsia-200/90 dark:border-fuchsia-900/50 hover:border-fuchsia-400 hover:shadow-[0_12px_30px_-8px_rgba(217,70,239,0.3)]', accent: 'text-fuchsia-600 dark:text-fuchsia-400', arrowAccent: 'text-fuchsia-500 dark:text-fuchsia-400' },
+              { id: 'calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.3)]', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
+              { id: 'developer-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
+              { id: 'document-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-amber-200/90 dark:border-amber-900/50 hover:border-amber-400 hover:shadow-[0_12px_30px_-8px_rgba(245,158,11,0.3)]', accent: 'text-amber-600 dark:text-amber-400', arrowAccent: 'text-amber-500 dark:text-amber-400' },
+              { id: 'finance-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-green-200/90 dark:border-green-900/50 hover:border-green-400 hover:shadow-[0_12px_30px_-8px_rgba(34,197,94,0.3)]', accent: 'text-green-600 dark:text-green-400', arrowAccent: 'text-green-500 dark:text-green-400' },
+              { id: 'design-studio', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-pink-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:shadow-[0_12px_30px_-8px_rgba(236,72,153,0.3)]', accent: 'text-pink-600 dark:text-pink-400', arrowAccent: 'text-pink-500 dark:text-pink-400' },
               { id: 'annotation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-purple-200/90 dark:border-purple-900/50 hover:border-purple-400 hover:shadow-[0_12px_30px_-8px_rgba(168,85,247,0.3)]', accent: 'text-purple-600 dark:text-purple-400', arrowAccent: 'text-purple-500 dark:text-purple-400' },
               { id: 'space-astronomy-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
-              { id: 'earth-simulation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-teal-200/90 dark:border-teal-900/50 hover:border-teal-400 hover:shadow-[0_12px_30px_-8px_rgba(20,184,166,0.3)]',       accent: 'text-teal-600 dark:text-teal-400',       arrowAccent: 'text-teal-500 dark:text-teal-400' },
-              { id: 'utilities',        bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-blue-200/90 dark:border-blue-900/50 hover:border-blue-400 hover:shadow-[0_12px_30px_-8px_rgba(59,130,246,0.3)]',       accent: 'text-blue-600 dark:text-blue-400',       arrowAccent: 'text-blue-500 dark:text-blue-400' },
+              { id: 'earth-simulation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-teal-200/90 dark:border-teal-900/50 hover:border-teal-400 hover:shadow-[0_12px_30px_-8px_rgba(20,184,166,0.3)]', accent: 'text-teal-600 dark:text-teal-400', arrowAccent: 'text-teal-500 dark:text-teal-400' },
+              { id: 'utilities', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-blue-200/90 dark:border-blue-900/50 hover:border-blue-400 hover:shadow-[0_12px_30px_-8px_rgba(59,130,246,0.3)]', accent: 'text-blue-600 dark:text-blue-400', arrowAccent: 'text-blue-500 dark:text-blue-400' },
             ] as const).map(({ id, bg, border, accent, arrowAccent }) => {
               const category = coreCategories.find((c) => c.id === id);
               if (!category) return null;
               const toolCount = accessibleTools.filter((t) => t.categoryId === id).length;
               return (
-                <Link
-                  key={id}
-                  href={getCategoryLink(id)}
-                  className={`relative flex flex-col justify-between p-5 rounded-2xl border shadow-xs hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden min-h-[148px] ${bg} ${border}`}
-                >
-                  {/* Full-Card Surface Gradient Fill */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  {/* Top-Right Soft Radial Ambient Light Spotlight */}
-                  <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-100 opacity-30" />
+                <Card3DTilt key={id} intensity={7} className="h-full">
+                  <Link
+                    href={getCategoryLink(id)}
+                    className={`card-spotlight relative flex flex-col justify-between p-5 sm:p-6 pb-6 sm:pb-7 rounded-2xl border shadow-xs hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden min-h-[160px] h-full ${bg} ${border}`}
+                  >
+                    {/* Full-Card Surface Gradient Fill */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    {/* Top-Right Soft Radial Ambient Light Spotlight */}
+                    <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-100 opacity-30" />
 
-                  <div className="relative z-10 flex flex-col justify-between h-full">
-                    <div>
-                      {/* Top Header: Icon + Category Badge */}
-                      <div className="flex items-start justify-between gap-2 mb-3">
-                        <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 w-fit shrink-0">
-                          <CategoryIcon categoryId={id} size="lg" />
+                    <div className="relative z-10 flex flex-col justify-between h-full">
+                      <div>
+                        {/* Top Header: Icon + Category Badge */}
+                        <div className="flex items-start justify-between gap-2 mb-3">
+                          <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 w-fit shrink-0">
+                            <CategoryIcon categoryId={id} size="lg" />
+                          </div>
+                          <span className="inline-flex items-center rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 px-2 py-0.5 text-[9px] font-extrabold text-slate-600 dark:text-slate-350 shrink-0">
+                            🔒 100% Local
+                          </span>
                         </div>
-                        <span className="inline-flex items-center rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 px-2 py-0.5 text-[9px] font-extrabold text-slate-600 dark:text-slate-350 shrink-0">
-                          🔒 100% Local
-                        </span>
+
+                        {/* Title & Description */}
+                        <h3 className={`text-base font-black leading-snug transition-colors ${accent}`}>
+                          {category.name}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-400 font-medium">
+                          {category.description}
+                        </p>
+
+                        {/* Top 3 Tool Feature Chips */}
+                        {CATEGORY_TOP_TOOLS[id] && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {CATEGORY_TOP_TOOLS[id].map((chip) => (
+                              <span
+                                key={chip}
+                                className="inline-flex items-center rounded-md bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100/80 dark:border-indigo-900/40 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300"
+                              >
+                                {chip}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Title & Description */}
-                      <h3 className={`text-base font-black leading-snug transition-colors ${accent}`}>
-                        {category.name}
-                      </h3>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-400 font-medium">
-                        {category.description}
-                      </p>
-
-                      {/* Top 3 Tool Feature Chips */}
-                      {CATEGORY_TOP_TOOLS[id] && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {CATEGORY_TOP_TOOLS[id].map((chip) => (
-                            <span
-                              key={chip}
-                              className="inline-flex items-center rounded-md bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100/80 dark:border-indigo-900/40 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300"
-                            >
-                              {chip}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      {/* Footer Row: Tool Count + Explore Link */}
+                      <div className="mt-5 flex items-center justify-between pt-3.5 border-t border-slate-100/80 dark:border-slate-800/60 shrink-0">
+                        <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+                          {toolCount} tools
+                        </span>
+                        <span className={`text-xs font-black flex items-center gap-1 transition-all group-hover:gap-1.5 ${arrowAccent}`}>
+                          Explore <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </div>
                     </div>
-
-                    {/* Footer Row: Tool Count + Explore Link */}
-                    <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100/80 dark:border-slate-800/60 shrink-0">
-                      <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
-                        {toolCount} tools
-                      </span>
-                      <span className={`text-xs font-black flex items-center gap-1 transition-all group-hover:gap-1.5 ${arrowAccent}`}>
-                        Explore <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
+                  </Link>
+                </Card3DTilt>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════
+          3D INTERACTIVE ARCHITECTURE & ECOSYSTEM SHOWCASE
+          ═══════════════════════════════════════════════════════ */}
+      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-slate-50/50 via-indigo-50/20 to-white dark:from-slate-950/40 dark:via-indigo-950/20 dark:to-slate-900">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 px-3.5 py-1.5 text-xs font-black text-indigo-700 dark:text-indigo-400">
+                <Sparkles className="size-3.5 text-indigo-500 animate-pulse" />
+                <span>Real-Time 3D Micro-Physics Architecture</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                Engineered for <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-400">Tactile Speed</span> &amp; Zero Latency
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                Experience physical click depressions, GPU-accelerated 3D perspective tilts, and zero-re-render mouse spotlighting powered by WebGL and OKLCH color dynamics.
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-4 sm:p-5 pb-5 sm:pb-6 backdrop-blur-md">
+                  <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400">60+ FPS</p>
+                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">Hardware Accelerated 3D</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-4 sm:p-5 pb-5 sm:pb-6 backdrop-blur-md">
+                  <p className="text-2xl font-black text-cyan-600 dark:text-cyan-400">0 ms</p>
+                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">Client-Side Data Latency</p>
+                </div>
+              </div>
+              <div className="pt-2">
+                <Link
+                  href={getAbsoluteUrl('/tools')}
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white border-2 border-[#1e3a8a] dark:border-[#38bdf8] shadow-[4px_4px_0px_0px_#172554] dark:shadow-[4px_4px_0px_0px_#0369a1,0_0_20px_rgba(6,182,212,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#172554] dark:hover:shadow-[6px_6px_0px_0px_#0369a1,0_0_28px_rgba(6,182,212,0.65)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#172554] dark:active:shadow-[1px_1px_0px_0px_#0369a1] transition-all duration-150 h-11 px-6 text-xs"
+                >
+                  <span>Launch 3D Tech Stack</span>
+                  <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </div>
+
+            {/* 3D WebGL Canvas Interactive Core Container */}
+            <div className="relative rounded-3xl border border-indigo-200/60 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-500/10 via-slate-900/5 to-transparent dark:from-indigo-950/40 dark:via-slate-950/80 dark:to-slate-900 p-2 sm:p-4 shadow-2xl shadow-indigo-500/10 overflow-hidden">
+              <Hero3DCanvas />
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center pointer-events-none">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-indigo-200/50 dark:border-indigo-800/50 shadow-xs">
+                  ✨ Hover &amp; Interact with 3D Core
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -309,7 +457,7 @@ export default function Home() {
       {/* Daily Curiosity Section */}
       <section className="px-4 py-8 sm:px-6 lg:px-8 bg-slate-50/10 dark:bg-slate-900/5">
         <div className="mx-auto max-w-7xl">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-gradient-to-br from-indigo-50/40 via-white to-violet-50/30 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xs hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-all duration-300">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-gradient-to-br from-indigo-50/40 via-white to-violet-50/30 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20 p-6 sm:p-8 pb-7 sm:pb-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xs hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-all duration-300">
             {/* Ambient subtle glow element */}
             <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl" />
             <div className="pointer-events-none absolute -left-20 -bottom-20 h-40 w-40 rounded-full bg-violet-500/10 blur-3xl" />
@@ -361,7 +509,7 @@ export default function Home() {
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {/* PDF Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-red-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group rounded-2xl border-l-4 border-l-red-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <div className="space-y-3">
                 <div className="w-fit">
                   <CategoryIcon categoryId="pdf-tools" size="md" />
@@ -374,13 +522,13 @@ export default function Home() {
                   <li><Link href={getAbsoluteUrl('/tools/pdf-splitter')} className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Split PDF</Link></li>
                 </ul>
               </div>
-              <Link href={getCategoryLink('pdf-tools')} className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-400 hover:text-red-800">
+              <Link href={getCategoryLink('pdf-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-400 hover:text-red-800">
                 All PDF Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
 
             {/* Image Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <div className="space-y-3">
                 <div className="w-fit">
                   <CategoryIcon categoryId="image-tools" size="md" />
@@ -393,13 +541,13 @@ export default function Home() {
                   <li><Link href={getAbsoluteUrl('/tools/image-cropper')} className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Cropper</Link></li>
                 </ul>
               </div>
-              <Link href={getCategoryLink('image-tools')} className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800">
+              <Link href={getCategoryLink('image-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800">
                 All Image Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
 
             {/* Calculators */}
-            <div className="group rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <div className="space-y-3">
                 <div className="w-fit">
                   <CategoryIcon categoryId="calculators" size="md" />
@@ -412,13 +560,13 @@ export default function Home() {
                   <li><Link href={getAbsoluteUrl('/tools/gst-calculator')} className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ GST Calculator</Link></li>
                 </ul>
               </div>
-              <Link href={getCategoryLink('calculators')} className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-400 hover:text-amber-900">
+              <Link href={getCategoryLink('calculators')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-400 hover:text-amber-900">
                 All Calculators <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
 
             {/* Developer Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-cyan-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group rounded-2xl border-l-4 border-l-cyan-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <div className="space-y-3">
                 <div className="w-fit">
                   <CategoryIcon categoryId="developer-tools" size="md" />
@@ -431,13 +579,13 @@ export default function Home() {
                   <li><Link href={getAbsoluteUrl('/tools/uuid-generator')} className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ UUID Generator</Link></li>
                 </ul>
               </div>
-              <Link href={getCategoryLink('developer-tools')} className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800">
+              <Link href={getCategoryLink('developer-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800">
                 All Dev Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
 
             {/* Annotation Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-purple-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group rounded-2xl border-l-4 border-l-purple-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <div className="space-y-3">
                 <div className="w-fit">
                   <CategoryIcon categoryId="annotation-tools" size="md" />
@@ -450,7 +598,7 @@ export default function Home() {
                   <li><span className="text-slate-500 dark:text-slate-500 py-1.5 inline-flex">→ YOLO &amp; LabelMe Export</span></li>
                 </ul>
               </div>
-              <Link href={getCategoryLink('annotation-tools')} className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-800">
+              <Link href={getCategoryLink('annotation-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-800">
                 All Annotation Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
@@ -506,7 +654,7 @@ export default function Home() {
               return (
                 <article
                   key={feature.title}
-                  className={`group flex gap-4 rounded-2xl border border-l-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${tone?.border ?? 'border-l-indigo-500'}`}
+                  className={`group flex gap-4 rounded-2xl border border-l-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6 sm:pb-7 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${tone?.border ?? 'border-l-indigo-500'}`}
                 >
                   <div className={`shrink-0 flex h-11 w-11 items-center justify-center rounded-xl shadow-xs transition-transform duration-300 group-hover:scale-110 ${tone?.iconBg ?? 'bg-indigo-100 text-indigo-600'}`}>
                     <Icon className="h-5 w-5" />
@@ -544,12 +692,12 @@ export default function Home() {
             {homeSteps.map((step, index) => {
               const stepConfig = [
                 { gradient: 'from-indigo-500 to-violet-500', shadow: 'shadow-indigo-500/25', border: 'border-indigo-100 dark:border-indigo-900/40 hover:border-indigo-200', iconLabel: '🔍', bg: 'bg-indigo-50/50 dark:bg-indigo-950/10' },
-                { gradient: 'from-emerald-500 to-teal-500',  shadow: 'shadow-emerald-500/25', border: 'border-emerald-100 dark:border-emerald-900/40 hover:border-emerald-200', iconLabel: '⚡', bg: 'bg-emerald-50/50 dark:bg-emerald-950/10' },
-                { gradient: 'from-amber-500 to-orange-500',  shadow: 'shadow-amber-500/25',   border: 'border-amber-100 dark:border-amber-900/40 hover:border-amber-200', iconLabel: '⚙️', bg: 'bg-amber-50/50 dark:bg-amber-950/10' },
-                { gradient: 'from-pink-500 to-rose-500',     shadow: 'shadow-pink-500/25',     border: 'border-pink-100 dark:border-pink-900/40 hover:border-pink-200', iconLabel: '⬇️', bg: 'bg-pink-50/50 dark:bg-pink-950/10' },
+                { gradient: 'from-emerald-500 to-teal-500', shadow: 'shadow-emerald-500/25', border: 'border-emerald-100 dark:border-emerald-900/40 hover:border-emerald-200', iconLabel: '⚡', bg: 'bg-emerald-50/50 dark:bg-emerald-950/10' },
+                { gradient: 'from-amber-500 to-orange-500', shadow: 'shadow-amber-500/25', border: 'border-amber-100 dark:border-amber-900/40 hover:border-amber-200', iconLabel: '⚙️', bg: 'bg-amber-50/50 dark:bg-amber-950/10' },
+                { gradient: 'from-pink-500 to-rose-500', shadow: 'shadow-pink-500/25', border: 'border-pink-100 dark:border-pink-900/40 hover:border-pink-200', iconLabel: '⬇️', bg: 'bg-pink-50/50 dark:bg-pink-950/10' },
               ][index % 4];
               return (
-                <article key={step.title} className={`group relative rounded-2xl border bg-white dark:bg-slate-900 p-6 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${stepConfig.border}`}>
+                <article key={step.title} className={`group relative rounded-2xl border bg-white dark:bg-slate-900 p-6 pb-7.5 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${stepConfig.border}`}>
                   {/* Step number badge */}
                   <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-base font-black text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${stepConfig.gradient} ${stepConfig.shadow}`}>
                     {index + 1}
@@ -586,7 +734,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {/* Step 1 */}
-            <div className="group relative rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group relative rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-7.5 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <svg className="absolute top-5 right-5 h-8 w-12 text-slate-100 dark:text-slate-800 select-none" aria-hidden="true">
                 <text x="100%" y="80%" textAnchor="end" className="fill-current font-sans font-black text-2xl">01</text>
               </svg>
@@ -600,7 +748,7 @@ export default function Home() {
             </div>
 
             {/* Step 2 */}
-            <div className="group relative rounded-2xl border-l-4 border-l-indigo-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group relative rounded-2xl border-l-4 border-l-indigo-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-7.5 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <svg className="absolute top-5 right-5 h-8 w-12 text-slate-100 dark:text-slate-800 select-none" aria-hidden="true">
                 <text x="100%" y="80%" textAnchor="end" className="fill-current font-sans font-black text-2xl">02</text>
               </svg>
@@ -614,7 +762,7 @@ export default function Home() {
             </div>
 
             {/* Step 3 */}
-            <div className="group relative rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div className="group relative rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-7.5 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
               <svg className="absolute top-5 right-5 h-8 w-12 text-slate-100 dark:text-slate-800 select-none" aria-hidden="true">
                 <text x="100%" y="80%" textAnchor="end" className="fill-current font-sans font-black text-2xl">03</text>
               </svg>
@@ -730,7 +878,7 @@ export default function Home() {
                 a: 'ToolVines supports high-utility formats including PDF, JPG, PNG, WEBP, GIF, JSON, CSV, and ML dataset formats (YOLO, COCO, LabelMe).',
               },
             ].map(({ q, a }) => (
-              <details key={q} className="group relative z-10 px-6 py-5 cursor-pointer">
+              <details key={q} className="group relative z-10 px-6 py-5.5 cursor-pointer">
                 <summary className="list-none flex items-center justify-between gap-4">
                   <span className="text-sm font-extrabold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400 transition-colors">{q}</span>
                   <span className="shrink-0 ml-auto flex h-7 w-7 items-center justify-center rounded-full bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 group-open:rotate-45 transition-transform duration-200 text-base font-bold">+</span>

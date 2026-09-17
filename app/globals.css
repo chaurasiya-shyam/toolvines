@@ -503,8 +503,8 @@
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 80;
-    height: 3px;
+    z-index: 99998;
+    height: 3.5px;
     width: 100%;
     pointer-events: none;
     opacity: 0;
@@ -517,9 +517,10 @@
     content: '';
     position: absolute;
     inset: 0 auto 0 0;
-    width: 36%;
+    width: 45%;
     border-radius: 9999px;
-    background: linear-gradient(90deg, rgb(79 70 229) 0%, rgb(6 182 212) 100%);
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%);
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.9), 0 0 8px rgba(6, 182, 212, 0.8);
     transform: translateX(-120%);
   }
 
@@ -528,7 +529,7 @@
   }
 
   .tv-route-progress--active::before {
-    animation: tv-route-slide 1.15s ease-in-out infinite;
+    animation: tv-route-slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
   .tv-route-loading-bar {
@@ -1275,6 +1276,54 @@ body:not(.embed) {
 
 .animate-hero-text-swing {
   animation: tv-hero-text-swing 5.5s ease-in-out infinite;
+}
+
+/* ============================================================
+   3D Design System & Tactile Surface Tokens
+   ============================================================ */
+
+.card-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    450px circle at var(--mouse-x, -9999px) var(--mouse-y, -9999px),
+    rgba(99, 102, 241, 0.14),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+:is(.dark *) .card-spotlight::before {
+  background: radial-gradient(
+    450px circle at var(--mouse-x, -9999px) var(--mouse-y, -9999px),
+    rgba(129, 140, 248, 0.2),
+    transparent 65%
+  );
+}
+
+.card-spotlight:hover::before {
+  opacity: 1;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
 }
 
 
