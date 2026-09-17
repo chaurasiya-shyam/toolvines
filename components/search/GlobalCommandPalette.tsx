@@ -171,6 +171,24 @@ export function GlobalCommandPalette() {
 
   const handleSelectResult = useCallback((item: SearchResultItem) => {
     triggerNavigationProgress('Opening...');
+    if (typeof window !== 'undefined') {
+      const isTool = item.type === 'tool';
+      const targetTool = isTool ? tools.find((t) => t.id === item.id) : undefined;
+      const targetCat = !isTool ? categories.find((c) => c.id === item.id) : undefined;
+
+      if (targetTool?.subdomainSlug) {
+        window.location.href = getToolLink(targetTool.id, true);
+        setIsOpen(false);
+        setQuery('');
+        return;
+      }
+      if (targetCat?.subdomain) {
+        window.location.href = getCategoryLink(targetCat.id, true);
+        setIsOpen(false);
+        setQuery('');
+        return;
+      }
+    }
     router.push(item.url);
     setIsOpen(false);
     setQuery('');

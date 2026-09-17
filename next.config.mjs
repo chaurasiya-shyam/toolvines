@@ -124,21 +124,14 @@ const nextConfig = {
 
   async headers() {
     return [
-      // Allow Cross-Origin Next.js RSC requests only for routing layers (tools & categories) to protect APIs
+      // Allow Cross-Origin Next.js RSC requests and preflight checks across all routes and subdomains
       {
-        source: '/categories/:path*',
+        source: '/:path*',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
-          { key: 'Access-Control-Allow-Headers', value: 'rsc, next-router-state-tree, next-router-prefetch, next-url' },
-        ],
-      },
-      {
-        source: '/tools/:path*',
-        headers: [
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
-          { key: 'Access-Control-Allow-Headers', value: 'rsc, next-router-state-tree, next-router-prefetch, next-url' },
+          { key: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS, HEAD, POST' },
+          { key: 'Access-Control-Allow-Headers', value: 'rsc, next-router-state-tree, next-router-prefetch, next-url, content-type, accept, x-requested-with' },
+          { key: 'Access-Control-Max-Age', value: '86400' },
         ],
       },
       {

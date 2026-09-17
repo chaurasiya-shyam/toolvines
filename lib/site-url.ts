@@ -91,10 +91,22 @@ function isLocalDev(): boolean {
 }
 
 export function getCategoryLink(categoryId: string, isClient = false): string {
+  if (isClient) {
+    const category = categories.find((c) => c.id === categoryId);
+    if (category && category.subdomain) {
+      return getAbsoluteUrl('/', category.subdomain, true);
+    }
+  }
   return `/categories/${categoryId}`;
 }
 
 export function getToolLink(toolId: string, isClient = false): string {
+  if (isClient) {
+    const tool = tools.find((t) => t.id === toolId);
+    if (tool && tool.subdomainSlug) {
+      return getAbsoluteUrl('/', tool.subdomainSlug, true);
+    }
+  }
   return `/tools/${toolId}`;
 }
 

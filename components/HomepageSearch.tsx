@@ -267,6 +267,18 @@ export function HomepageSearch() {
           }
         }
 
+        // Also check if pathname corresponds to a category that has a subdomain
+        const catMatch = targetUrl.pathname.match(/^\/categories\/([^/]+)/);
+        if (catMatch && catMatch[1]) {
+          const category = categories.find((c) => c.id === catMatch[1]);
+          if (category && category.subdomain) {
+            // This category has a dedicated subdomain — perform native navigation
+            const subdomainUrl = getCategoryLink(category.id, true);
+            window.location.href = subdomainUrl;
+            return;
+          }
+        }
+
         triggerNavigationProgress('Opening...');
         router.push(targetUrl.pathname + targetUrl.search + targetUrl.hash);
         return;
