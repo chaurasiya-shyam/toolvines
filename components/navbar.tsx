@@ -594,17 +594,20 @@ export function Navbar() {
 
   function getDesktopNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
-      } ${active ? 'border-indigo-600 dark:border-indigo-500 text-indigo-700 dark:text-indigo-400' : 'border-transparent text-slate-700 dark:text-slate-300 hover:border-indigo-200 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400'}`;
+    return `inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 cursor-pointer ${
+      active
+        ? 'border-indigo-600 dark:border-indigo-500 text-indigo-700 dark:text-indigo-400'
+        : 'border-transparent text-slate-700 dark:text-slate-300 hover:border-indigo-200 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400'
+    }`;
   }
 
   function getMobileNavLinkClass(href: string) {
     const active = isRouteActive(href);
-    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${isNavigating ? 'cursor-progress opacity-70' : ''
-      } ${active
+    return `flex min-h-11 items-center rounded-lg border-l-2 px-2 text-sm font-semibold transition-colors ${
+      active
         ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-400'
         : 'border-transparent text-slate-700 dark:text-slate-350 hover:border-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 hover:text-indigo-700 dark:hover:text-indigo-400'
-      }`;
+    }`;
   }
 
   function handleNavigationClick(
@@ -615,11 +618,6 @@ export function Navbar() {
       recentValue?: string;
     }
   ) {
-    if (isNavigating) {
-      event.preventDefault();
-      return;
-    }
-
     if (options?.recentValue) {
       saveRecent(options.recentValue);
     }
@@ -632,7 +630,57 @@ export function Navbar() {
       setPaletteOpen(false);
     }
 
-    startNavigation();
+    const anchor = event.currentTarget;
+    const href = anchor.getAttribute('href');
+    if (!href) return;
+
+    try {
+      const targetUrl = new URL(href, window.location.href);
+
+      // If cross-origin or subdomain mismatch, perform direct window navigation
+      if (targetUrl.origin !== window.location.origin) {
+        event.preventDefault();
+        triggerNavigationProgress('Opening...');
+        window.location.href = targetUrl.href;
+        return;
+      }
+
+      // If clicking the current route or logo on home, scroll to top smoothly and do not show loading HUD
+      const currentNorm = `${window.location.pathname}${window.location.search}`.replace(/\/$/, '') || '/';
+      const targetNorm = `${targetUrl.pathname}${targetUrl.search}`.replace(/\/$/, '') || '/';
+      if (currentNorm === targetNorm) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Check dedicated subdomain tool
+      const toolMatch = targetUrl.pathname.match(/^\/tools\/([^/]+)/);
+      if (toolMatch && toolMatch[1]) {
+        const tool = tools.find((t) => t.id === toolMatch[1]);
+        if (tool && tool.subdomainSlug) {
+          event.preventDefault();
+          triggerNavigationProgress('Opening...');
+          window.location.href = getToolLink(tool.id, true);
+          return;
+        }
+      }
+
+      // Check dedicated subdomain category
+      const catMatch = targetUrl.pathname.match(/^\/categories\/([^/]+)/);
+      if (catMatch && catMatch[1]) {
+        const category = categories.find((c) => c.id === catMatch[1]);
+        if (category && category.subdomain) {
+          event.preventDefault();
+          triggerNavigationProgress('Opening...');
+          window.location.href = getCategoryLink(category.id, true);
+          return;
+        }
+      }
+
+      startNavigation();
+    } catch {
+      startNavigation();
+    }
   }
 
 
@@ -685,15 +733,15 @@ export function Navbar() {
                 </div>
               )}
 
-              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={`${getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))} flex items-center gap-2.5`}>
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))} flex items-center gap-2.5`}>
                 <LayoutGrid className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 All Tools
               </Link>
-              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={`${getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))} flex items-center gap-2.5`}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))} flex items-center gap-2.5`}>
                 <Tags className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 Categories
               </Link>
-              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} aria-disabled={isNavigating} className={`${getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))} flex items-center gap-2.5`}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))} flex items-center gap-2.5`}>
                 <MessageSquare className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 Contact
               </Link>
@@ -747,7 +795,6 @@ export function Navbar() {
                                 key={item.label}
                                 href={item.href}
                                 onClick={(event) => handleNavigationClick(event, { closeMenu: true })}
-                                aria-disabled={isNavigating}
                                 className="flex min-h-10 items-center justify-between rounded-lg px-3 text-xs text-slate-700 dark:text-slate-350 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/25 hover:text-indigo-700 dark:hover:text-indigo-400 transition"
                               >
                                 <span>{item.label}</span>
@@ -827,8 +874,7 @@ export function Navbar() {
             <Link
               href={getAbsoluteUrl('/', undefined, isMounted)}
               onClick={(event) => handleNavigationClick(event)}
-              aria-disabled={isNavigating}
-              className={`group shrink-0 pr-2 flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-xl xl:text-[22px] ${isNavigating ? 'cursor-progress opacity-70' : ''}`}
+              className="group shrink-0 pr-2 flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-xl xl:text-[22px] cursor-pointer"
             >
               <div className="relative shrink-0 transition-all duration-300 ease-out group-hover:scale-108 group-hover:-rotate-3 group-active:scale-95">
                 <Image
@@ -859,12 +905,11 @@ export function Navbar() {
                       <Link
                         href={group.href}
                         onClick={(event) => handleNavigationClick(event)}
-                        aria-disabled={isNavigating}
-                        className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 ${isNavigating ? 'cursor-progress opacity-70' : 'cursor-pointer'
-                          } ${groupActive
+                        className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 cursor-pointer ${
+                          groupActive
                             ? theme.active
                             : `border-transparent text-slate-700 dark:text-slate-300 ${theme.hover}`
-                          }`}
+                        }`}
                       >
                         {group.label}
                         <ChevronDown className="h-4 w-4" />
@@ -894,7 +939,6 @@ export function Navbar() {
                               key={item.label}
                               href={item.href}
                               onClick={(event) => handleNavigationClick(event)}
-                              aria-disabled={isNavigating}
                               className={`flex items-center justify-between cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active
                                 ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400'
                                 : 'text-slate-600 dark:text-slate-350 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 hover:text-indigo-700 dark:hover:text-indigo-400'
@@ -933,7 +977,6 @@ export function Navbar() {
                             key={group.id}
                             href={group.href}
                             onClick={(event) => handleNavigationClick(event)}
-                            aria-disabled={isNavigating}
                             className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 hover:text-indigo-700 dark:hover:text-indigo-400'
                               }`}
                           >
@@ -979,13 +1022,13 @@ export function Navbar() {
                 </div>
               )}
 
-              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
                 All Tools
               </Link>
-              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
                 Categories
               </Link>
-              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} aria-disabled={isNavigating} className={getDesktopNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
                 Contact
               </Link>
             </div>

@@ -499,37 +499,40 @@
 }
 
 @layer components {
-  .tv-route-progress {
+  .tv-route-progress-wrapper {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 99998;
-    height: 3.5px;
-    width: 100%;
+    right: 0;
+    height: 3px;
+    z-index: 999999;
     pointer-events: none;
-    opacity: 0;
-    background: transparent;
     overflow: hidden;
-    transition: opacity 180ms ease;
   }
 
-  .tv-route-progress::before {
-    content: '';
+  .tv-route-progress-bar {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 45%;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #6366f1 35%, #a855f7 70%, #06b6d4 100%);
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.75), 0 0 6px rgba(6, 182, 212, 0.6);
+    will-change: transform;
+  }
+
+  .tv-route-progress-peg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), #ffffff);
+    box-shadow: 0 0 14px rgba(6, 182, 212, 0.9), 0 0 8px #ffffff;
     border-radius: 9999px;
-    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%);
-    box-shadow: 0 0 16px rgba(99, 102, 241, 0.9), 0 0 8px rgba(6, 182, 212, 0.8);
-    transform: translateX(-120%);
-  }
-
-  .tv-route-progress--active {
-    opacity: 1;
-  }
-
-  .tv-route-progress--active::before {
-    animation: tv-route-slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    opacity: 0.95;
+    transform: rotate(2deg) translateY(-2px);
   }
 
   .tv-route-loading-bar {

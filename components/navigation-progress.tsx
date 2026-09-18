@@ -1,11 +1,20 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { Sparkles, Loader2 } from 'lucide-react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  Suspense,
+} from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 type NavigationProgressContextValue = {
   isNavigating: boolean;
+  progress: number;
   label: string;
   startNavigation: (customLabel?: string) => void;
   stopNavigation: () => void;
@@ -13,60 +22,176 @@ type NavigationProgressContextValue = {
 
 const NavigationProgressContext = createContext<NavigationProgressContextValue | null>(null);
 
-function normalizeUrl(url: URL) {
-  return `${url.pathname}${url.search}`;
+function normalizeUrl(url: URL): string {
+  return `${url.pathname}${url.search}`.replace(/\/$/, '') || '/';
 }
 
 export function triggerNavigationProgress(label?: string) {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('tv:start-navigation', { detail: { label: label || 'Opening...' } }));
+    window.dispatchEvent(
+      new CustomEvent('tv:start-navigation', {
+        detail: { label: label || 'Opening...' },
+      })
+    );
   }
 }
 
-export function NavigationProgressProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [navState, setNavState] = useState<{ isNavigating: boolean; label: string }>({
-    isNavigating: false,
-    label: 'Opening...',
-  });
-  const watchdogTimerRef = useRef<number | null>(null);
-  const prevPathRef = useRef<string>(pathname);
+export function stopNavigationProgress() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tv:stop-navigation'));
+  }
+}
 
-  const clearWatchdog = useCallback(() => {
+/**
+ * RouteWatcher listens to Next.js route & query param changes.
+ * When the route actually changes and the new page renders, it notifies the provider
+ * so the top progress bar can complete smoothly to 100% and fade out.
+ */
+function RouteWatcher({ onComplete }: { onComplete: () => void }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentKey = `${pathname || '/'}${searchParams?.toString() ? `?${searchParams.toString()}` : ''}`;
+  const prevKeyRef = useRef(currentKey);
+
+  useEffect(() => {
+    if (prevKeyRef.current !== currentKey) {
+      prevKeyRef.current = currentKey;
+      onComplete();
+    }
+  }, [currentKey, onComplete]);
+
+  return null;
+}
+
+export function NavigationProgressProvider({ children }: { children: React.ReactNode }) {
+  const [isNavigating, setIsNavigating] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [label, setLabel] = useState('Opening...');
+
+  const isNavigatingRef = useRef(false);
+  const visibleRef = useRef(false);
+  const trickleTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const watchdogTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAllTimers = useCallback(() => {
+    if (trickleTimerRef.current !== null) {
+      clearInterval(trickleTimerRef.current);
+      trickleTimerRef.current = null;
+    }
     if (watchdogTimerRef.current !== null) {
-      window.clearTimeout(watchdogTimerRef.current);
+      clearTimeout(watchdogTimerRef.current);
       watchdogTimerRef.current = null;
+    }
+    if (finishTimerRef.current !== null) {
+      clearTimeout(finishTimerRef.current);
+      finishTimerRef.current = null;
+    }
+    if (resetTimerRef.current !== null) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
     }
   }, []);
 
-  const startNavigation = useCallback((customLabel?: string) => {
-    clearWatchdog();
-    setNavState({
-      isNavigating: true,
-      label: customLabel || 'Opening...',
-    });
-    // Safety watchdog: auto-dismiss after 8 seconds in case target doesn't update pathname
-    watchdogTimerRef.current = window.setTimeout(() => {
-      setNavState((prev) => ({ ...prev, isNavigating: false }));
+  const completeNavigation = useCallback(() => {
+    if (!isNavigatingRef.current && !visibleRef.current) {
+      return;
+    }
+
+    // Clear trickle & watchdog timers
+    if (trickleTimerRef.current !== null) {
+      clearInterval(trickleTimerRef.current);
+      trickleTimerRef.current = null;
+    }
+    if (watchdogTimerRef.current !== null) {
+      clearTimeout(watchdogTimerRef.current);
       watchdogTimerRef.current = null;
-    }, 8000);
-  }, [clearWatchdog]);
+    }
+
+    isNavigatingRef.current = false;
+    // Surge to 100% completion
+    setProgress(100);
+
+    // Hold at 100% for 180ms so the user sees the finished state, then fade out
+    finishTimerRef.current = setTimeout(() => {
+      setVisible(false);
+      visibleRef.current = false;
+
+      // Once fadeout completes (250ms), reset state
+      resetTimerRef.current = setTimeout(() => {
+        setProgress(0);
+        setIsNavigating(false);
+        finishTimerRef.current = null;
+        resetTimerRef.current = null;
+      }, 250);
+    }, 180);
+  }, []);
+
+  const startNavigation = useCallback((customLabel?: string) => {
+    clearAllTimers();
+
+    isNavigatingRef.current = true;
+    visibleRef.current = true;
+    setIsNavigating(true);
+    setVisible(true);
+    setLabel(customLabel || 'Opening...');
+    setProgress(20);
+
+    // Trickle progress continuously until completion
+    trickleTimerRef.current = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 95) {
+          return 95;
+        }
+        if (prev < 40) {
+          return prev + Math.random() * 10 + 6;
+        }
+        if (prev < 65) {
+          return prev + Math.random() * 5 + 3;
+        }
+        if (prev < 82) {
+          return prev + Math.random() * 2 + 1;
+        }
+        if (prev < 92) {
+          return prev + Math.random() * 0.8 + 0.3;
+        }
+        return prev + 0.1;
+      });
+    }, 200);
+
+    // Safety watchdog: auto-complete after 4.5 seconds to guarantee no stuck states
+    watchdogTimerRef.current = setTimeout(() => {
+      completeNavigation();
+    }, 4500);
+  }, [clearAllTimers, completeNavigation]);
 
   const stopNavigation = useCallback(() => {
-    clearWatchdog();
-    setNavState((prev) => ({ ...prev, isNavigating: false }));
-  }, [clearWatchdog]);
+    completeNavigation();
+  }, [completeNavigation]);
 
-  // Listen to custom navigation events, browser history, and link clicks with capture phase
+  // Global event interception for link clicks, history navigation, and custom events
   useEffect(() => {
-    function handleCustomEvent(e: Event) {
+    function handleCustomStart(e: Event) {
       const customEvent = e as CustomEvent<{ label?: string }>;
-      const label = customEvent?.detail?.label || 'Opening...';
-      startNavigation(label);
+      startNavigation(customEvent?.detail?.label);
+    }
+
+    function handleCustomStop() {
+      stopNavigation();
     }
 
     function handleDocumentClick(event: MouseEvent) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      // Ignore non-primary clicks or key combos (open in new tab / window)
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
         return;
       }
 
@@ -81,7 +206,14 @@ export function NavigationProgressProvider({ children }: { children: React.React
       }
 
       const href = anchor.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:') || anchor.hasAttribute('download')) {
+      if (
+        !href ||
+        href.startsWith('#') ||
+        href.startsWith('mailto:') ||
+        href.startsWith('tel:') ||
+        href.startsWith('javascript:') ||
+        anchor.hasAttribute('download')
+      ) {
         return;
       }
 
@@ -91,95 +223,83 @@ export function NavigationProgressProvider({ children }: { children: React.React
 
       try {
         const nextUrl = new URL(anchor.href, window.location.href);
-        if (nextUrl.origin !== window.location.origin) {
+        const currentUrl = new URL(window.location.href);
+
+        const currentNorm = normalizeUrl(currentUrl);
+        const targetNorm = normalizeUrl(nextUrl);
+
+        // Same origin, same path, same query -> in-page hash or scroll, do not trigger loader
+        if (nextUrl.origin === currentUrl.origin && currentNorm === targetNorm) {
           return;
         }
 
-        const currentUrl = normalizeUrl(new URL(window.location.href));
-        const targetUrl = normalizeUrl(nextUrl);
-        if (targetUrl === currentUrl) {
-          return;
-        }
-
-        startNavigation('Opening...');
-      } catch (e) {
+        startNavigation();
+      } catch {
         // Ignore URL parsing errors
       }
     }
 
     function handlePopState() {
-      startNavigation('Opening...');
+      startNavigation();
     }
 
     function handlePageShow() {
-      stopNavigation();
+      completeNavigation();
     }
 
-    window.addEventListener('tv:start-navigation', handleCustomEvent);
+    window.addEventListener('tv:start-navigation', handleCustomStart);
+    window.addEventListener('tv:stop-navigation', handleCustomStop);
     document.addEventListener('click', handleDocumentClick, true);
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('pageshow', handlePageShow);
 
     return () => {
-      window.removeEventListener('tv:start-navigation', handleCustomEvent);
+      window.removeEventListener('tv:start-navigation', handleCustomStart);
+      window.removeEventListener('tv:stop-navigation', handleCustomStop);
       document.removeEventListener('click', handleDocumentClick, true);
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('pageshow', handlePageShow);
+      clearAllTimers();
     };
-  }, [startNavigation, stopNavigation]);
-
-  // When pathname actually changes, the new route has mounted -> dismiss HUD smoothly
-  useEffect(() => {
-    if (prevPathRef.current !== pathname) {
-      prevPathRef.current = pathname;
-      const timer = window.setTimeout(() => {
-        setNavState((prev) => ({ ...prev, isNavigating: false }));
-      }, 120);
-      return () => window.clearTimeout(timer);
-    }
-  }, [pathname]);
+  }, [startNavigation, stopNavigation, completeNavigation, clearAllTimers]);
 
   const value = useMemo(
     () => ({
-      isNavigating: navState.isNavigating,
-      label: navState.label,
+      isNavigating,
+      progress,
+      label,
       startNavigation,
       stopNavigation,
     }),
-    [navState.isNavigating, navState.label, startNavigation, stopNavigation]
+    [isNavigating, progress, label, startNavigation, stopNavigation]
   );
 
   return (
     <NavigationProgressContext.Provider value={value}>
-      {/* 3D Plasma Route Progress Bar */}
+      <Suspense fallback={null}>
+        <RouteWatcher onComplete={completeNavigation} />
+      </Suspense>
+
+      {/* 3D Laser Top Progress Bar */}
       <div
         aria-hidden="true"
-        className={`tv-route-progress ${navState.isNavigating ? 'tv-route-progress--active' : ''}`}
-      />
-
-      {/* Floating 3D Holographic HUD Capsule */}
-      {navState.isNavigating && (
+        className="tv-route-progress-wrapper"
+        style={{
+          opacity: visible ? 1 : 0,
+          transition: visible ? 'none' : 'opacity 250ms ease-out',
+        }}
+      >
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-5 left-1/2 -translate-x-1/2 z-[999999] pointer-events-none animate-in fade-in zoom-in-95 slide-in-from-top-4 duration-150"
+          className="tv-route-progress-bar"
+          style={{
+            transform: `translate3d(${progress - 100}%, 0, 0)`,
+            transition: progress === 0 ? 'none' : 'transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1)',
+          }}
         >
-          <div className="flex items-center gap-3 rounded-full border-2 border-indigo-500/60 dark:border-indigo-400/60 bg-white/95 dark:bg-slate-900/95 px-5 py-2 text-xs font-black text-slate-900 dark:text-white shadow-[0_12px_36px_rgba(79,70,229,0.35),0_0_20px_rgba(6,182,212,0.3)] backdrop-blur-2xl">
-            <div className="relative flex h-3 w-3 items-center justify-center">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-80" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-600 dark:bg-cyan-400" />
-            </div>
-            
-            <Loader2 className="h-3.5 w-3.5 text-indigo-600 dark:text-cyan-400 animate-spin" />
-
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-300 dark:via-purple-300 dark:to-cyan-300 bg-clip-text text-transparent tracking-wide font-extrabold">
-              {navState.label}
-            </span>
-
-            <Sparkles className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
-          </div>
+          {/* Laser Head Peg Glow */}
+          <div className="tv-route-progress-peg" />
         </div>
-      )}
+      </div>
 
       {children}
     </NavigationProgressContext.Provider>
@@ -191,7 +311,5 @@ export function useNavigationProgress() {
   if (!context) {
     throw new Error('useNavigationProgress must be used within NavigationProgressProvider');
   }
-
   return context;
 }
-
