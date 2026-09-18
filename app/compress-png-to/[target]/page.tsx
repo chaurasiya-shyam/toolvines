@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: CompressPngToTargetPageProps)
   }
 
   const targetLabel = `${value}KB`;
-  const title = `Compress PNG to ${targetLabel} Online Free | ToolVines`;
+  const title = `Compress PNG to ${targetLabel} Online Free`;
   const description = `Compress PNG images to under ${targetLabel} online. Safe and private in-browser PNG optimizer to shrink transparent and standard graphics.`;
 
   return buildIntentRouteMetadata({

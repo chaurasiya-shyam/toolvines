@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: ResizeImageToTargetPageProps)
   }
 
   const targetLabel = `${value}KB`;
-  const title = `Resize Image to ${targetLabel} Online Free | ToolVines`;
+  const title = `Resize Image to ${targetLabel} Online Free`;
   const description =
     value <= 30
       ? `Resize any image to under ${targetLabel} for government exam portals, visa applications, and admission forms. Free, private, and instant — no file upload, works in your browser.`

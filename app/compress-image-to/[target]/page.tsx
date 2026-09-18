@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: CompressImageToTargetPageProp
   }
 
   const targetLabel = `${value}KB`;
-  const title = `Compress Image to ${targetLabel} Online Free | ToolVines`;
+  const title = `Compress Image to ${targetLabel} Online Free`;
   const description =
     value <= 30
       ? `Compress any image to under ${targetLabel} for government exam portals, visa applications, and admission forms. Free, private, and instant — no file upload, works in your browser.`

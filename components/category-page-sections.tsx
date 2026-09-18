@@ -15,7 +15,7 @@ import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 export function CategoryBackLink() {
   return (
-    <Link href={getAbsoluteUrl('/categories')} className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold text-xs uppercase tracking-wider">
+    <Link href="/categories" className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold text-xs uppercase tracking-wider">
       <ArrowLeft className="w-4 h-4" />
       Back to Categories
     </Link>
@@ -581,7 +581,7 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Link
-                        href={getAbsoluteUrl(row.link)}
+                        href={row.link}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold px-3 py-1.5 shadow-xs hover:shadow-indigo-500/30 hover:scale-105 transition-all"
                       >
                         Use {row.name.split(' ')[1] ?? 'Tool'} &rarr;

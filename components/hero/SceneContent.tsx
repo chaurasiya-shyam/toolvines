@@ -20,6 +20,7 @@ function getReducedMotionServerSnapshot() {
 }
 
 function HologramCore() {
+  const groupRef = useRef<THREE.Group>(null!);
   const meshRef = useRef<THREE.Mesh>(null!);
   const ring1Ref = useRef<THREE.Mesh>(null!);
   const ring2Ref = useRef<THREE.Mesh>(null!);
@@ -27,24 +28,40 @@ function HologramCore() {
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
+
+    // Smooth cursor-tracking tilt
+    if (groupRef.current) {
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        state.pointer.x * 0.45,
+        delta * 3.5
+      );
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(
+        groupRef.current.rotation.x,
+        -state.pointer.y * 0.4,
+        delta * 3.5
+      );
+    }
+
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * (hovered ? 0.8 : 0.35);
-      meshRef.current.rotation.x += delta * (hovered ? 0.4 : 0.18);
+      meshRef.current.rotation.y += delta * (hovered ? 0.9 : 0.4);
+      meshRef.current.rotation.x += delta * (hovered ? 0.45 : 0.2);
     }
     if (ring1Ref.current) {
       ring1Ref.current.rotation.x = Math.sin(t * 0.5) * 0.6;
-      ring1Ref.current.rotation.y += delta * 0.5;
-      ring1Ref.current.rotation.z += delta * 0.2;
+      ring1Ref.current.rotation.y += delta * 0.55;
+      ring1Ref.current.rotation.z += delta * 0.25;
     }
     if (ring2Ref.current) {
       ring2Ref.current.rotation.x = Math.cos(t * 0.4) * 0.7;
-      ring2Ref.current.rotation.y -= delta * 0.6;
-      ring2Ref.current.rotation.z -= delta * 0.3;
+      ring2Ref.current.rotation.y -= delta * 0.65;
+      ring2Ref.current.rotation.z -= delta * 0.35;
     }
   });
 
   return (
     <group
+      ref={groupRef}
       onPointerOver={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
     >
