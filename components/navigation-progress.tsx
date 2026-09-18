@@ -114,19 +114,18 @@ export function NavigationProgressProvider({ children }: { children: React.React
     // Surge to 100% completion
     setProgress(100);
 
-    // Hold at 100% for 180ms so the user sees the finished state, then fade out
+    // Hold at 100% for 300ms for clear visual confirmation, then fade out
     finishTimerRef.current = setTimeout(() => {
       setVisible(false);
       visibleRef.current = false;
 
-      // Once fadeout completes (250ms), reset state
       resetTimerRef.current = setTimeout(() => {
         setProgress(0);
         setIsNavigating(false);
         finishTimerRef.current = null;
         resetTimerRef.current = null;
-      }, 250);
-    }, 180);
+      }, 300);
+    }, 300);
   }, []);
 
   const startNavigation = useCallback((customLabel?: string) => {
@@ -137,31 +136,21 @@ export function NavigationProgressProvider({ children }: { children: React.React
     setIsNavigating(true);
     setVisible(true);
     setLabel(customLabel || 'Opening...');
-    setProgress(20);
+    setProgress(28);
 
-    // Trickle progress continuously until completion
+    // Trickle progress continuously at 120ms intervals
     trickleTimerRef.current = setInterval(() => {
       setProgress((prev) => {
-        if (prev >= 95) {
-          return 95;
-        }
-        if (prev < 40) {
-          return prev + Math.random() * 10 + 6;
-        }
-        if (prev < 65) {
-          return prev + Math.random() * 5 + 3;
-        }
-        if (prev < 82) {
-          return prev + Math.random() * 2 + 1;
-        }
-        if (prev < 92) {
-          return prev + Math.random() * 0.8 + 0.3;
-        }
+        if (prev >= 95) return 95;
+        if (prev < 48) return prev + Math.random() * 8 + 6;
+        if (prev < 70) return prev + Math.random() * 5 + 3;
+        if (prev < 85) return prev + Math.random() * 2 + 1;
+        if (prev < 92) return prev + Math.random() * 0.8 + 0.3;
         return prev + 0.1;
       });
-    }, 200);
+    }, 120);
 
-    // Safety watchdog: auto-complete after 4.5 seconds to guarantee no stuck states
+    // Safety watchdog: auto-complete after 4.5 seconds to prevent stuck state
     watchdogTimerRef.current = setTimeout(() => {
       completeNavigation();
     }, 4500);
@@ -185,7 +174,6 @@ export function NavigationProgressProvider({ children }: { children: React.React
     function handleDocumentClick(event: MouseEvent) {
       // Ignore non-primary clicks or key combos (open in new tab / window)
       if (
-        event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
         event.ctrlKey ||
@@ -280,20 +268,20 @@ export function NavigationProgressProvider({ children }: { children: React.React
         <RouteWatcher onComplete={completeNavigation} />
       </Suspense>
 
-      {/* 3D Laser Top Progress Bar */}
+      {/* Top 3D Laser Progress Bar */}
       <div
         aria-hidden="true"
         className="tv-route-progress-wrapper"
         style={{
           opacity: visible ? 1 : 0,
-          transition: visible ? 'none' : 'opacity 250ms ease-out',
+          transition: visible ? 'none' : 'opacity 300ms ease-out',
         }}
       >
         <div
           className="tv-route-progress-bar"
           style={{
             transform: `translate3d(${progress - 100}%, 0, 0)`,
-            transition: progress === 0 ? 'none' : 'transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1)',
+            transition: progress === 0 ? 'none' : 'transform 220ms cubic-bezier(0.1, 0.9, 0.2, 1)',
           }}
         >
           {/* Laser Head Peg Glow */}

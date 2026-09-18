@@ -504,10 +504,11 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
-    z-index: 999999;
+    height: 3.5px;
+    z-index: 9999999;
     pointer-events: none;
     overflow: hidden;
+    filter: drop-shadow(0 1px 8px rgba(6, 182, 212, 0.7));
   }
 
   .tv-route-progress-bar {
@@ -516,8 +517,8 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, #3b82f6 0%, #6366f1 35%, #a855f7 70%, #06b6d4 100%);
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.75), 0 0 6px rgba(6, 182, 212, 0.6);
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 25%, #6366f1 55%, #a855f7 80%, #06b6d4 100%);
+    box-shadow: 0 0 16px rgba(6, 182, 212, 0.95), 0 0 8px rgba(99, 102, 241, 0.9);
     will-change: transform;
   }
 
@@ -526,12 +527,12 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: 100px;
+    width: 120px;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), #ffffff);
-    box-shadow: 0 0 14px rgba(6, 182, 212, 0.9), 0 0 8px #ffffff;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), #ffffff);
+    box-shadow: 0 0 20px 2px #06b6d4, 0 0 10px 1px #ffffff;
     border-radius: 9999px;
-    opacity: 0.95;
+    opacity: 1;
     transform: rotate(2deg) translateY(-2px);
   }
 

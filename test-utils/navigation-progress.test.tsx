@@ -68,7 +68,6 @@ describe('NavigationProgress System', () => {
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('false');
     expect(screen.getByTestId('progress-val').textContent).toBe('0');
-    // Ensure no floating HUD capsule ("Opening...") exists in the DOM
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -85,7 +84,7 @@ describe('NavigationProgress System', () => {
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('true');
     const initialProgress = Number(screen.getByTestId('progress-val').textContent);
-    expect(initialProgress).toBeGreaterThanOrEqual(20);
+    expect(initialProgress).toBeGreaterThanOrEqual(28);
 
     // Advance time by 400ms to allow trickle ticks
     act(() => {
@@ -117,9 +116,9 @@ describe('NavigationProgress System', () => {
     // Immediately hits 100%
     expect(screen.getByTestId('progress-val').textContent).toBe('100');
 
-    // After 180ms hold + 250ms fadeout, state resets to idle (0)
+    // After 300ms hold + 300ms fadeout, state resets to idle (0)
     act(() => {
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(700);
     });
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('false');
@@ -151,7 +150,7 @@ describe('NavigationProgress System', () => {
     expect(screen.getByTestId('progress-val').textContent).toBe('100');
 
     act(() => {
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(700);
     });
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('false');
@@ -183,7 +182,7 @@ describe('NavigationProgress System', () => {
     expect(screen.getByTestId('progress-val').textContent).toBe('100');
 
     act(() => {
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(700);
     });
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('false');
@@ -212,7 +211,7 @@ describe('NavigationProgress System', () => {
 
     // Advance through fadeout reset
     act(() => {
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(700);
     });
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('false');
@@ -232,7 +231,7 @@ describe('NavigationProgress System', () => {
     });
 
     expect(screen.getByTestId('is-navigating').textContent).toBe('true');
-    expect(Number(screen.getByTestId('progress-val').textContent)).toBeGreaterThanOrEqual(20);
+    expect(Number(screen.getByTestId('progress-val').textContent)).toBeGreaterThanOrEqual(28);
   });
 
   it('ignores external target blank and hash links', () => {
