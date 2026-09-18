@@ -1155,7 +1155,7 @@ export function Navbar() {
                   aria-controls="palette-search-results"
                   aria-activedescendant={activeIndex >= 0 ? `palette-opt-${activeIndex}` : undefined}
                   placeholder="Search tools and categories..."
-                  className="w-full h-11 bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-450 outline-none focus:ring-0 border-0"
+                  className="w-full h-11 bg-transparent text-base sm:text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-450 outline-none focus:ring-0 border-0"
                   autoFocus
                 />
                 <button

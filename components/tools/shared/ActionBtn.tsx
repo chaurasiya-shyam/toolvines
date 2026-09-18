@@ -15,7 +15,7 @@ export function ActionBtn({
   onClick?: () => void;
   disabled?: boolean;
   loading?: boolean;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
   size?: 'sm' | 'md' | 'lg';
   children?: React.ReactNode;
   icon?: React.ReactNode;
@@ -23,8 +23,8 @@ export function ActionBtn({
   className?: string;
 } & React.ComponentPropsWithoutRef<'button'>) {
   const base =
-    'relative inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 select-none ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-indigo-400 ' +
+    'relative inline-flex items-center justify-center gap-2 font-bold transition-all duration-150 select-none cursor-pointer ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 ' +
     'disabled:cursor-not-allowed disabled:opacity-50 overflow-hidden rounded-xl';
 
   const sizes = {
@@ -35,22 +35,27 @@ export function ActionBtn({
 
   const variants = {
     primary:
-      'bg-gradient-to-br from-indigo-500 to-indigo-700 text-white ' +
-      'shadow-[0_2px_8px_rgba(79,70,229,0.30)] hover:shadow-[0_4px_16px_rgba(79,70,229,0.40)] ' +
-      'hover:from-indigo-400 hover:to-indigo-600 ' +
-      'active:scale-[0.97] active:shadow-[0_1px_4px_rgba(79,70,229,0.20)]',
+      'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white ' +
+      'shadow-[0_2px_8px_rgba(79,70,229,0.35)] hover:shadow-[0_4px_18px_rgba(79,70,229,0.50)] ' +
+      'hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 ' +
+      'hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_4px_rgba(79,70,229,0.20)]',
     secondary:
-      'border border-slate-200 bg-white text-slate-700 shadow-sm ' +
-      'hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50/60 hover:shadow-md ' +
-      'active:scale-[0.97]',
+      'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs ' +
+      'hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-700 dark:hover:text-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-slate-800/80 hover:shadow-sm ' +
+      'hover:-translate-y-0.5 active:translate-y-0.5',
     ghost:
-      'text-slate-600 hover:text-indigo-700 hover:bg-indigo-50/80 ' +
-      'active:scale-[0.97]',
+      'text-slate-600 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-400 hover:bg-indigo-50/80 dark:hover:bg-slate-800/60 ' +
+      'active:translate-y-0.5',
     danger:
       'bg-gradient-to-br from-rose-500 to-rose-700 text-white ' +
-      'shadow-[0_2px_8px_rgba(239,68,68,0.25)] hover:shadow-[0_4px_14px_rgba(239,68,68,0.35)] ' +
+      'shadow-[0_2px_8px_rgba(239,68,68,0.25)] hover:shadow-[0_4px_16px_rgba(239,68,68,0.40)] ' +
       'hover:from-rose-400 hover:to-rose-600 ' +
-      'active:scale-[0.97]',
+      'hover:-translate-y-0.5 active:translate-y-0.5',
+    success:
+      'bg-gradient-to-br from-emerald-500 to-teal-700 text-white ' +
+      'shadow-[0_2px_8px_rgba(16,185,129,0.25)] hover:shadow-[0_4px_16px_rgba(16,185,129,0.40)] ' +
+      'hover:from-emerald-400 hover:to-teal-600 ' +
+      'hover:-translate-y-0.5 active:translate-y-0.5',
   };
 
   return (

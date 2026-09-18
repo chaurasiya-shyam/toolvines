@@ -135,28 +135,28 @@ export function ToolHeroSection({
         </div>
       </div>
 
-      <details className="group mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-800">
+      <details className="group mt-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
           About this tool
           <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-3">
-          <p className="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">{tool.fullDescription}</p>
+          <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base">{tool.fullDescription}</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-700">
-              <Sparkles className="h-4 w-4 text-indigo-600" />
+            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Browser-based workflow
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-700">
-              <ShieldCheck className="h-4 w-4 text-teal-600" />
+            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               Clear, practical controls
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-700">
-              <LockKeyhole className="h-4 w-4 text-cyan-600" />
+            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <LockKeyhole className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               No sign-up required
             </div>
           </div>
-          <p className="mt-3 text-xs text-slate-500">Designed for direct use without extra steps or inflated trust claims.</p>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Designed for direct use without extra steps or inflated trust claims.</p>
         </div>
       </details>
     </section>
