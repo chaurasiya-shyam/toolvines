@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: CompressJpgToTargetPageProps)
   }
 
   const targetLabel = `${value}KB`;
-  const title = `Compress JPG to ${targetLabel} Online Free | ToolVines`;
+  const title = `Compress JPG to ${targetLabel} Online Free`;
   const description = `Compress JPG and JPEG photos to under ${targetLabel} online. Safe and private in-browser compression to fit file size limits for online application forms.`;
 
   return buildIntentRouteMetadata({

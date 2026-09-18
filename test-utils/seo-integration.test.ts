@@ -32,21 +32,21 @@ describe('SEO & Integration Verification', () => {
   });
 
   describe('Metadata Builders', () => {
-    test('buildPageMetadata returns correct fields', () => {
+    test('buildPageMetadata returns correct fields and strips duplicate brand suffix', () => {
       const meta = buildPageMetadata({
-        title: 'Title',
+        title: 'All Free Online Tools Directory | ToolVines',
         description: 'Desc',
         canonicalPath: '/path',
         ogAlt: 'Alt',
         keywords: ['k'],
       });
-      expect(meta.title).toBe('Title');
+      expect(meta.title).toBe('All Free Online Tools Directory');
       expect(meta.description).toBe('Desc');
       expect(meta.alternates?.canonical).toBe('/path');
-      expect(meta.openGraph?.title).toBe('Title');
+      expect(meta.openGraph?.title).toBe('All Free Online Tools Directory');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       expect((meta.openGraph?.images as any)?.[0]).toEqual({
-        url: 'https://www.toolvines.com/api/og?title=Title',
+        url: 'https://www.toolvines.com/api/og?title=All%20Free%20Online%20Tools%20Directory',
         width: 1200,
         height: 630,
         alt: 'Alt',

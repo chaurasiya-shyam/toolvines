@@ -8,7 +8,7 @@ import { Card3DTilt } from '@/components/effects/Card3DTilt';
 import { AINetworkBg } from '@/components/ui/ai-network-bg';
 
 export const metadata: Metadata = buildListingMetadata({
-  title: 'Browse Free Online Tool Categories | ToolVines',
+  title: 'Browse Free Online Tool Categories',
   description: 'Explore ToolVines categories for image, PDF, document, AI, calculator, developer, and utility tools.',
   canonicalPath: '/categories',
   ogAlt: 'Browse ToolVines categories',

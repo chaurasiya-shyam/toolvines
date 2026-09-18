@@ -1,6 +1,7 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, ChevronDown, BookOpen, Calculator, Coins, TrendingUp, Target, Info } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -118,29 +119,33 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
   // LTCG
   const [showLtcg, setShowLtcg] = useState(false);
 
+  const isInitialMount = useRef(true);
+
   // URL sync — read
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setTimeout(() => {
-      const qInvest = params.get('invest');
-      const qRate = params.get('rate');
-      const qTenure = params.get('tenure');
-      const qType = params.get('type');
-      if (qInvest) setMonthlyInvest(Number(qInvest));
-      if (qRate) setReturnRate(Number(qRate));
-      if (qTenure) setTenureYears(Number(qTenure));
-      if (qType === 'sip' || qType === 'lumpsum' || qType === 'stepup') setInvestType(qType);
-    }, 0);
+    const qInvest = params.get('invest');
+    const qRate = params.get('rate');
+    const qTenure = params.get('tenure');
+    const qType = params.get('type');
+    if (qInvest && !isNaN(Number(qInvest))) setMonthlyInvest(Number(qInvest));
+    if (qRate && !isNaN(Number(qRate))) setReturnRate(Number(qRate));
+    if (qTenure && !isNaN(Number(qTenure))) setTenureYears(Number(qTenure));
+    if (qType === 'sip' || qType === 'lumpsum' || qType === 'stepup') setInvestType(qType);
   }, []);
 
-  // URL sync — write
+  // URL sync — write (only after user interacts)
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     params.set('invest', monthlyInvest.toString());
     params.set('rate', returnRate.toString());
     params.set('tenure', tenureYears.toString());
     params.set('type', investType);
-    window.history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
   }, [monthlyInvest, returnRate, tenureYears, investType]);
 
   // Input config based on type

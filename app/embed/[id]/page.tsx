@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: EmbedPageProps): Promise<Meta
   }
 
   return {
-    title: `${tool.name} Widget | ToolVines`,
+    title: `${tool.name} Widget`,
     description: `Embeddable interactive calculator widget for ${tool.name}.`,
     alternates: {
       canonical: `/tools/${tool.id}`,

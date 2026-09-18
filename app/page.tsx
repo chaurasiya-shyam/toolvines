@@ -13,7 +13,7 @@ import {
 import { ToolCard } from '@/components/tool-card';
 import { categories, homeFeatures, homeSteps, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
-import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
+import { getCategoryLink, getToolLink } from '@/lib/site-url';
 import { QuickAccessDashboard } from '@/components/QuickAccessDashboard';
 import { getDailyCuriosity } from '@/lib/catalog/daily-curiosity';
 import { HomepageSearch } from '@/components/HomepageSearch';
@@ -220,14 +220,14 @@ export default function Home() {
             {/* 3D Tactile CTA Buttons */}
             <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center select-none">
               <Link
-                href={getAbsoluteUrl('/tools')}
+                href="/tools"
                 className="group inline-flex items-center justify-center gap-2 rounded-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 text-white border-2 border-[#1e1b4b] dark:border-[#a78bfa] shadow-[4px_4px_0px_0px_#1e1b4b] dark:shadow-[4px_4px_0px_0px_#312e81,0_0_20px_rgba(139,92,246,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#1e1b4b] dark:hover:shadow-[6px_6px_0px_0px_#312e81,0_0_28px_rgba(139,92,246,0.65)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1e1b4b] dark:active:shadow-[1px_1px_0px_0px_#312e81] transition-all duration-150 h-12 px-7 text-sm"
               >
                 <span>Explore All Tools</span>
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
-                href={getAbsoluteUrl('/categories')}
+                href="/categories"
                 className="inline-flex items-center justify-center gap-2 rounded-xl font-extrabold border-2 border-slate-700 dark:border-indigo-400 bg-gradient-to-b from-white/95 to-slate-100/80 dark:from-[#110c22]/95 dark:to-[#090615]/85 backdrop-blur-md text-slate-900 dark:text-white shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#3730a3,0_0_20px_rgba(99,102,241,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-blue-600 dark:hover:border-indigo-300 hover:shadow-[6px_6px_0px_0px_#1e3a8a] dark:hover:shadow-[6px_6px_0px_0px_#3730a3,0_0_28px_rgba(99,102,241,0.6)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#0f172a] dark:active:shadow-[1px_1px_0px_0px_#3730a3] transition-all duration-150 h-12 px-7 text-sm"
               >
                 Browse Categories
@@ -313,7 +313,7 @@ export default function Home() {
               </h2>
               <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Every tool organized by what it does — click to explore.</p>
             </div>
-            <Link href={getAbsoluteUrl('/categories')} className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center gap-1.5 shrink-0 group">
+            <Link href="/categories" className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center gap-1.5 shrink-0 group">
               View all 18 categories
               <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
@@ -323,16 +323,15 @@ export default function Home() {
             {([
               { id: 'pdf-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-rose-200/90 dark:border-rose-900/50 hover:border-rose-400 hover:shadow-[0_12px_30px_-8px_rgba(244,63,94,0.3)]', accent: 'text-rose-600 dark:text-rose-400', arrowAccent: 'text-rose-500 dark:text-rose-400' },
               { id: 'image-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-cyan-200/90 dark:border-cyan-900/50 hover:border-cyan-400 hover:shadow-[0_12px_30px_-8px_rgba(6,182,212,0.3)]', accent: 'text-cyan-600 dark:text-cyan-400', arrowAccent: 'text-cyan-500 dark:text-cyan-400' },
-              { id: 'ai-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-fuchsia-200/90 dark:border-fuchsia-900/50 hover:border-fuchsia-400 hover:shadow-[0_12px_30px_-8px_rgba(217,70,239,0.3)]', accent: 'text-fuchsia-600 dark:text-fuchsia-400', arrowAccent: 'text-fuchsia-500 dark:text-fuchsia-400' },
-              { id: 'calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.3)]', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
               { id: 'developer-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
-              { id: 'document-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-amber-200/90 dark:border-amber-900/50 hover:border-amber-400 hover:shadow-[0_12px_30px_-8px_rgba(245,158,11,0.3)]', accent: 'text-amber-600 dark:text-amber-400', arrowAccent: 'text-amber-500 dark:text-amber-400' },
+              { id: 'calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-amber-200/90 dark:border-amber-900/50 hover:border-amber-400 hover:shadow-[0_12px_30px_-8px_rgba(245,158,11,0.3)]', accent: 'text-amber-600 dark:text-amber-400', arrowAccent: 'text-amber-500 dark:text-amber-400' },
+              { id: 'document-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-orange-200/90 dark:border-orange-900/50 hover:border-orange-400 hover:shadow-[0_12px_30px_-8px_rgba(249,115,22,0.3)]', accent: 'text-orange-600 dark:text-orange-400', arrowAccent: 'text-orange-500 dark:text-orange-400' },
+              { id: 'health-family-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.3)]', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
               { id: 'finance-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-green-200/90 dark:border-green-900/50 hover:border-green-400 hover:shadow-[0_12px_30px_-8px_rgba(34,197,94,0.3)]', accent: 'text-green-600 dark:text-green-400', arrowAccent: 'text-green-500 dark:text-green-400' },
               { id: 'design-studio', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-pink-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:shadow-[0_12px_30px_-8px_rgba(236,72,153,0.3)]', accent: 'text-pink-600 dark:text-pink-400', arrowAccent: 'text-pink-500 dark:text-pink-400' },
               { id: 'annotation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-purple-200/90 dark:border-purple-900/50 hover:border-purple-400 hover:shadow-[0_12px_30px_-8px_rgba(168,85,247,0.3)]', accent: 'text-purple-600 dark:text-purple-400', arrowAccent: 'text-purple-500 dark:text-purple-400' },
               { id: 'space-astronomy-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
               { id: 'earth-simulation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-teal-200/90 dark:border-teal-900/50 hover:border-teal-400 hover:shadow-[0_12px_30px_-8px_rgba(20,184,166,0.3)]', accent: 'text-teal-600 dark:text-teal-400', arrowAccent: 'text-teal-500 dark:text-teal-400' },
-              { id: 'utilities', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-blue-200/90 dark:border-blue-900/50 hover:border-blue-400 hover:shadow-[0_12px_30px_-8px_rgba(59,130,246,0.3)]', accent: 'text-blue-600 dark:text-blue-400', arrowAccent: 'text-blue-500 dark:text-blue-400' },
             ] as const).map(({ id, bg, border, accent, arrowAccent }) => {
               const category = coreCategories.find((c) => c.id === id);
               if (!category) return null;
@@ -401,17 +400,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════
-          3D INTERACTIVE ARCHITECTURE & ECOSYSTEM SHOWCASE
-          ═══════════════════════════════════════════════════════ */}
-      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-slate-50/50 via-indigo-50/20 to-white dark:from-slate-950/40 dark:via-indigo-950/20 dark:to-slate-900">
+      {/* 3D Visual Hero Tech Accent */}
+      <section className="px-4 py-10 sm:py-14 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-b from-slate-50/70 via-indigo-50/20 to-transparent dark:from-slate-900/60 dark:via-indigo-950/20 dark:to-transparent">
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 px-3.5 py-1.5 text-xs font-black text-indigo-700 dark:text-indigo-400">
-                <Sparkles className="size-3.5 text-indigo-500 animate-pulse" />
-                <span>Real-Time 3D Micro-Physics Architecture</span>
-              </div>
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="space-y-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-200/50 dark:border-indigo-800/50 px-3 py-1 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-500 animate-pulse" />
+                Next-Gen Tool Architecture
+              </span>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                 Engineered for <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-400">Tactile Speed</span> &amp; Zero Latency
               </h2>
@@ -430,11 +427,11 @@ export default function Home() {
               </div>
               <div className="pt-2">
                 <Link
-                  href={getAbsoluteUrl('/tools')}
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white border-2 border-[#1e3a8a] dark:border-[#38bdf8] shadow-[4px_4px_0px_0px_#172554] dark:shadow-[4px_4px_0px_0px_#0369a1,0_0_20px_rgba(6,182,212,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#172554] dark:hover:shadow-[6px_6px_0px_0px_#0369a1,0_0_28px_rgba(6,182,212,0.65)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#172554] dark:active:shadow-[1px_1px_0px_0px_#0369a1] transition-all duration-150 h-11 px-6 text-xs"
+                  href="/tools"
+                  className="tv-btn-primary h-12 px-7 text-xs font-black uppercase tracking-wider"
                 >
-                  <span>Launch 3D Tech Stack</span>
-                  <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                  <span>Explore All Interactive Tools</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
@@ -444,7 +441,7 @@ export default function Home() {
               <Hero3DCanvas />
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center pointer-events-none">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-indigo-200/50 dark:border-indigo-800/50 shadow-xs">
-                  ✨ Hover &amp; Interact with 3D Core
+                  ✨ Move Cursor to Tilt &amp; Interact in 3D
                 </span>
               </div>
             </div>
@@ -457,42 +454,44 @@ export default function Home() {
       {/* Daily Curiosity Section */}
       <section className="px-4 py-8 sm:px-6 lg:px-8 bg-slate-50/10 dark:bg-slate-900/5">
         <div className="mx-auto max-w-7xl">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-gradient-to-br from-indigo-50/40 via-white to-violet-50/30 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20 p-6 sm:p-8 pb-7 sm:pb-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xs hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-all duration-300">
-            {/* Ambient subtle glow element */}
-            <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl" />
-            <div className="pointer-events-none absolute -left-20 -bottom-20 h-40 w-40 rounded-full bg-violet-500/10 blur-3xl" />
+          <Card3DTilt intensity={4}>
+            <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-gradient-to-br from-indigo-50/40 via-white to-violet-50/30 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20 p-6 sm:p-8 pb-7 sm:pb-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md hover:border-indigo-300 dark:hover:border-indigo-700/60 transition-all duration-300">
+              {/* Ambient subtle glow element */}
+              <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl" />
+              <div className="pointer-events-none absolute -left-20 -bottom-20 h-40 w-40 rounded-full bg-violet-500/10 blur-3xl" />
 
-            <div className="space-y-3 flex-1 min-w-0 z-10">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-black bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-indigo-100/30 dark:border-indigo-900/20">
-                  {dailyCuriosity.badge}
-                </span>
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-500 animate-pulse" /> Daily Curiosity
-                </span>
+              <div className="space-y-3 flex-1 min-w-0 z-10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-black bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-indigo-100/30 dark:border-indigo-900/20">
+                    {dailyCuriosity.badge}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-500 animate-pulse" /> Daily Curiosity
+                  </span>
+                </div>
+                <p className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-snug">
+                  {dailyCuriosity.question}
+                </p>
+                <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-350 leading-relaxed max-w-4xl flex items-start gap-3 bg-white/70 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-850/80 shadow-2xs">
+                  <span className="text-xl leading-none shrink-0 bg-indigo-50 dark:bg-indigo-950/50 p-1.5 rounded-xl border border-indigo-100/40 dark:border-indigo-900/30" aria-hidden="true">
+                    {dailyCuriosity.icon}
+                  </span>
+                  <span className="mt-1 font-medium">{dailyCuriosity.fact}</span>
+                </div>
               </div>
-              <p className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-snug">
-                {dailyCuriosity.question}
-              </p>
-              <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-350 leading-relaxed max-w-4xl flex items-start gap-3 bg-white/70 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-850/80 shadow-2xs">
-                <span className="text-xl leading-none shrink-0 bg-indigo-50 dark:bg-indigo-950/50 p-1.5 rounded-xl border border-indigo-100/40 dark:border-indigo-900/30" aria-hidden="true">
-                  {dailyCuriosity.icon}
-                </span>
-                <span className="mt-1 font-medium">{dailyCuriosity.fact}</span>
-              </div>
+              <Link
+                href={getToolLink(dailyCuriosity.toolId)}
+                className="tv-btn-primary self-stretch md:self-auto shrink-0 z-10 text-xs px-5 py-3 h-11 uppercase font-black"
+              >
+                <span>{dailyCuriosity.ctaText}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <Link
-              href={getToolLink(dailyCuriosity.toolId)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-650 px-5.5 py-3 text-xs font-black text-white hover:bg-indigo-700 transition-all shadow-md shadow-indigo-600/10 self-stretch md:self-auto cursor-pointer shrink-0 z-10 hover:-translate-y-0.5 hover:shadow-indigo-500/20"
-            >
-              {dailyCuriosity.ctaText}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          </Card3DTilt>
         </div>
       </section>
 
-      {/* Quick Tool Directories — category-accented cards */}
+      {/* Quick Tool Directories — category-accented 3D cards */}
       <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
         <div className="mx-auto max-w-7xl space-y-10">
           <div className="text-center max-w-3xl mx-auto">
@@ -509,99 +508,109 @@ export default function Home() {
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {/* PDF Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-red-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-              <div className="space-y-3">
-                <div className="w-fit">
-                  <CategoryIcon categoryId="pdf-tools" size="md" />
+            <Card3DTilt intensity={6} className="h-full">
+              <div className="card-spotlight group rounded-2xl border-l-4 border-l-red-500 border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all duration-300 h-full">
+                <div className="space-y-3">
+                  <div className="w-fit group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                    <CategoryIcon categoryId="pdf-tools" size="md" />
+                  </div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">PDF Tools</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Merge, split, compress and convert PDF documents locally.</p>
+                  <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
+                    <li><Link href="/tools/pdf-compressor" className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Compress PDF</Link></li>
+                    <li><Link href="/tools/pdf-merger" className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Merge PDF</Link></li>
+                    <li><Link href="/tools/pdf-splitter" className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Split PDF</Link></li>
+                  </ul>
                 </div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">PDF Tools</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Merge, split, compress and convert PDF documents locally.</p>
-                <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                  <li><Link href={getAbsoluteUrl('/tools/pdf-compressor')} className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Compress PDF</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/pdf-merger')} className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Merge PDF</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/pdf-splitter')} className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Split PDF</Link></li>
-                </ul>
+                <Link href={getCategoryLink('pdf-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-400 hover:text-red-800">
+                  All PDF Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </div>
-              <Link href={getCategoryLink('pdf-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-400 hover:text-red-800">
-                All PDF Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
+            </Card3DTilt>
 
             {/* Image Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-              <div className="space-y-3">
-                <div className="w-fit">
-                  <CategoryIcon categoryId="image-tools" size="md" />
+            <Card3DTilt intensity={6} className="h-full">
+              <div className="card-spotlight group rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all duration-300 h-full">
+                <div className="space-y-3">
+                  <div className="w-fit group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                    <CategoryIcon categoryId="image-tools" size="md" />
+                  </div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Image Tools</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Resize, crop, convert and compress images in your browser.</p>
+                  <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
+                    <li><Link href="/tools/universal-image-converter" className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Converter</Link></li>
+                    <li><Link href="/tools/image-resizer" className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Resizer</Link></li>
+                    <li><Link href="/tools/image-cropper" className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Cropper</Link></li>
+                  </ul>
                 </div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Image Tools</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Resize, crop, convert and compress images in your browser.</p>
-                <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                  <li><Link href={getAbsoluteUrl('/tools/universal-image-converter')} className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Converter</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/image-resizer')} className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Resizer</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/image-cropper')} className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Cropper</Link></li>
-                </ul>
+                <Link href={getCategoryLink('image-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800">
+                  All Image Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </div>
-              <Link href={getCategoryLink('image-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800">
-                All Image Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
+            </Card3DTilt>
 
             {/* Calculators */}
-            <div className="group rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-              <div className="space-y-3">
-                <div className="w-fit">
-                  <CategoryIcon categoryId="calculators" size="md" />
+            <Card3DTilt intensity={6} className="h-full">
+              <div className="card-spotlight group rounded-2xl border-l-4 border-l-amber-500 border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all duration-300 h-full">
+                <div className="space-y-3">
+                  <div className="w-fit group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                    <CategoryIcon categoryId="calculators" size="md" />
+                  </div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Calculators</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Calculate age, EMI, GST, interest and more with instant results.</p>
+                  <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
+                    <li><Link href="/tools/age-calculator" className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ Age Calculator</Link></li>
+                    <li><Link href="/tools/emi-calculator" className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ EMI Calculator</Link></li>
+                    <li><Link href="/tools/gst-calculator" className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ GST Calculator</Link></li>
+                  </ul>
                 </div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Calculators</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Calculate age, EMI, GST, interest and more with instant results.</p>
-                <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                  <li><Link href={getAbsoluteUrl('/tools/age-calculator')} className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ Age Calculator</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/emi-calculator')} className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ EMI Calculator</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/gst-calculator')} className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ GST Calculator</Link></li>
-                </ul>
+                <Link href={getCategoryLink('calculators')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-400 hover:text-amber-900">
+                  All Calculators <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </div>
-              <Link href={getCategoryLink('calculators')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-400 hover:text-amber-900">
-                All Calculators <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
+            </Card3DTilt>
 
             {/* Developer Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-cyan-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-              <div className="space-y-3">
-                <div className="w-fit">
-                  <CategoryIcon categoryId="developer-tools" size="md" />
+            <Card3DTilt intensity={6} className="h-full">
+              <div className="card-spotlight group rounded-2xl border-l-4 border-l-cyan-500 border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all duration-300 h-full">
+                <div className="space-y-3">
+                  <div className="w-fit group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                    <CategoryIcon categoryId="developer-tools" size="md" />
+                  </div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Developer Tools</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Format JSON, encode Base64, generate UUIDs and more.</p>
+                  <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
+                    <li><Link href="/tools/json-formatter" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ JSON Formatter</Link></li>
+                    <li><Link href="/tools/base64-decoder" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ Base64 Encoder</Link></li>
+                    <li><Link href="/tools/uuid-generator" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ UUID Generator</Link></li>
+                  </ul>
                 </div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Developer Tools</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Format JSON, encode Base64, generate UUIDs and more.</p>
-                <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                  <li><Link href={getAbsoluteUrl('/tools/json-formatter')} className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ JSON Formatter</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/base64-decoder')} className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ Base64 Encoder</Link></li>
-                  <li><Link href={getAbsoluteUrl('/tools/uuid-generator')} className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ UUID Generator</Link></li>
-                </ul>
+                <Link href={getCategoryLink('developer-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800">
+                  All Dev Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </div>
-              <Link href={getCategoryLink('developer-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800">
-                All Dev Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
+            </Card3DTilt>
 
             {/* Annotation Tools */}
-            <div className="group rounded-2xl border-l-4 border-l-purple-500 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-              <div className="space-y-3">
-                <div className="w-fit">
-                  <CategoryIcon categoryId="annotation-tools" size="md" />
+            <Card3DTilt intensity={6} className="h-full">
+              <div className="card-spotlight group rounded-2xl border-l-4 border-l-pink-500 border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 p-5 sm:p-6 pb-6.5 sm:pb-7.5 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all duration-300 h-full">
+                <div className="space-y-3">
+                  <div className="w-fit group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                    <CategoryIcon categoryId="annotation-tools" size="md" />
+                  </div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Annotation Tools</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Highlight, draw, redact and add text or stamps to PDFs & images.</p>
+                  <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
+                    <li><Link href="/tools/pdf-highlighter" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ PDF Highlighter</Link></li>
+                    <li><Link href="/tools/pdf-redactor" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ PDF Redactor</Link></li>
+                    <li><Link href="/tools/image-annotator" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Annotator</Link></li>
+                  </ul>
                 </div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Annotation Tools</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Draw, label and export ML datasets from your browser.</p>
-                <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                  <li><Link href={getAbsoluteUrl('/tools/annotation-viewer')} className="hover:text-purple-700 dark:hover:text-purple-400 inline-flex items-center gap-1 py-1.5 transition">→ Annotation Tool</Link></li>
-                  <li><span className="text-slate-500 dark:text-slate-500 py-1.5 inline-flex">→ COCO Dataset Builder</span></li>
-                  <li><span className="text-slate-500 dark:text-slate-500 py-1.5 inline-flex">→ YOLO &amp; LabelMe Export</span></li>
-                </ul>
+                <Link href={getCategoryLink('annotation-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-pink-700 dark:text-pink-400 hover:text-pink-800">
+                  All Annotation Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </div>
-              <Link href={getCategoryLink('annotation-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-800">
-                All Annotation Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
+            </Card3DTilt>
           </div>
         </div>
       </section>
@@ -618,7 +627,7 @@ export default function Home() {
               </h2>
               <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Reliable favorites used for everyday tasks — no sign-up needed.</p>
             </div>
-            <Link href={getAbsoluteUrl('/tools')} className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1.5 group shrink-0">
+            <Link href="/tools" className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1.5 group shrink-0">
               View all tools
               <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
@@ -809,7 +818,7 @@ export default function Home() {
                   <td className="px-6 py-4 text-slate-600 dark:text-slate-400">Combining separate reports, invoices, or slides into a single document.</td>
                   <td className="px-6 py-4 text-slate-500 dark:text-slate-400">PDF</td>
                   <td className="px-6 py-4">
-                    <Link href={getAbsoluteUrl('/tools/pdf-merger')} className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">
+                    <Link href="/tools/pdf-merger" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">
                       Merge PDF →
                     </Link>
                   </td>
@@ -819,7 +828,7 @@ export default function Home() {
                   <td className="px-6 py-4 text-slate-600 dark:text-slate-400">Extracting specific page ranges or saving individual pages as standalone PDFs.</td>
                   <td className="px-6 py-4 text-slate-500 dark:text-slate-400">PDF</td>
                   <td className="px-6 py-4">
-                    <Link href={getAbsoluteUrl('/tools/pdf-splitter')} className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">
+                    <Link href="/tools/pdf-splitter" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">
                       Split PDF →
                     </Link>
                   </td>
@@ -829,7 +838,7 @@ export default function Home() {
                   <td className="px-6 py-4 text-slate-600 dark:text-slate-400">Optimizing font and image rendering density to shrink PDF file sizes for email sharing.</td>
                   <td className="px-6 py-4 text-slate-500 dark:text-slate-400">PDF</td>
                   <td className="px-6 py-4">
-                    <Link href={getAbsoluteUrl('/tools/pdf-compressor')} className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">
+                    <Link href="/tools/pdf-compressor" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">
                       Compress PDF →
                     </Link>
                   </td>
@@ -912,14 +921,14 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
-              href={getAbsoluteUrl('/tools')}
+              href="/tools"
               className="tv-btn-primary h-12 px-8 text-sm rounded-xl w-full sm:w-auto"
             >
               Explore All Tools
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href={getAbsoluteUrl('/categories')}
+              href="/categories"
               className="tv-btn-secondary h-12 px-8 rounded-xl text-sm w-full sm:w-auto"
             >
               Browse by Category

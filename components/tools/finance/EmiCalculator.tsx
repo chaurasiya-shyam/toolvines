@@ -1,6 +1,7 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, ChevronDown, BookOpen, Calculator, Landmark, TrendingDown, ArrowLeftRight, Shield, BarChart3 } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -209,29 +210,33 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
   const [btRemainingTenure, setBtRemainingTenure] = useState<number>(15);
   const [btProcessingFee, setBtProcessingFee] = useState<number>(1);
 
+  const isInitialMount = useRef(true);
+
   // URL sync — read
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setTimeout(() => {
-      const qAmount = params.get('amount');
-      const qRate = params.get('rate');
-      const qTenure = params.get('tenure');
-      const qCurrency = params.get('currency');
-      if (qAmount) setLoanAmount(Number(qAmount));
-      if (qRate) setInterestRate(Number(qRate));
-      if (qTenure) setTenureYears(Number(qTenure));
-      if (qCurrency && qCurrency in CURRENCIES) setCurrency(qCurrency as CurrencyKey);
-    }, 0);
+    const qAmount = params.get('amount');
+    const qRate = params.get('rate');
+    const qTenure = params.get('tenure');
+    const qCurrency = params.get('currency');
+    if (qAmount && !isNaN(Number(qAmount))) setLoanAmount(Number(qAmount));
+    if (qRate && !isNaN(Number(qRate))) setInterestRate(Number(qRate));
+    if (qTenure && !isNaN(Number(qTenure))) setTenureYears(Number(qTenure));
+    if (qCurrency && qCurrency in CURRENCIES) setCurrency(qCurrency as CurrencyKey);
   }, []);
 
-  // URL sync — write
+  // URL sync — write (only after user interacts to avoid spurious analytics bounces)
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     params.set('amount', loanAmount.toString());
     params.set('rate', interestRate.toString());
     params.set('tenure', tenureYears.toString());
     params.set('currency', currency);
-    window.history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
   }, [loanAmount, interestRate, tenureYears, currency]);
 
   // ─── EMI Calculations ───────────────────────────────────────────────────────

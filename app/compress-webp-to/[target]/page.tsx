@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: CompressWebpToTargetPageProps
   }
 
   const targetLabel = `${value}KB`;
-  const title = `Compress WebP to ${targetLabel} Online Free | ToolVines`;
+  const title = `Compress WebP to ${targetLabel} Online Free`;
   const description = `Compress WebP images to under ${targetLabel} online. Free browser-based compression to optimize WebP layout dimensions and file weight without uploading files.`;
 
   return buildIntentRouteMetadata({

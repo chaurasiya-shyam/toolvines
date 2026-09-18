@@ -23,10 +23,12 @@ type BaseMetadataInput = {
 };
 
 export function buildPageMetadata({ title, description, canonicalPath, ogAlt, openGraphPath, keywords, robots }: BaseMetadataInput): Metadata {
-  const absoluteOgUrl = toAbsoluteUrl(`/api/og?title=${encodeURIComponent(title)}`);
+  // Strip duplicate brand suffixes if passed in (e.g. '... | ToolVines') since layout template adds '%s | ToolVines'
+  const cleanTitle = title.replace(/\s*\|\s*Tool\s*Vines.*$/i, '').trim();
+  const absoluteOgUrl = toAbsoluteUrl(`/api/og?title=${encodeURIComponent(cleanTitle)}`);
 
   return {
-    title,
+    title: cleanTitle,
     description,
     keywords,
     robots,
@@ -39,7 +41,7 @@ export function buildPageMetadata({ title, description, canonicalPath, ogAlt, op
       },
     },
     openGraph: {
-      title,
+      title: cleanTitle,
       description,
       url: toAbsoluteUrl(openGraphPath ?? canonicalPath),
       siteName: SITE_NAME,
@@ -55,7 +57,7 @@ export function buildPageMetadata({ title, description, canonicalPath, ogAlt, op
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: cleanTitle,
       description,
       images: [absoluteOgUrl],
     },
