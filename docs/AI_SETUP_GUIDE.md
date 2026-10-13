@@ -140,4 +140,4 @@ Return error message
 For issues or questions:
 - Check the console for detailed error logs
 - Verify API keys are valid
-- Contact: support@toolvines.com
+- Contact: contact@neelstack.com

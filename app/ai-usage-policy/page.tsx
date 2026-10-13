@@ -62,8 +62,8 @@ export default function AiUsagePolicyPage() {
               <h2 className="text-base font-black text-slate-900">4. Policy Updates and Inquiries</h2>
               <p>
                 As AI capabilities evolve, we audit and update our proxies to maintain alignment with privacy standards. For details or compliance questions, please contact our software architecture team at{' '}
-                <a href="mailto:contact@toolvines.com" className="text-indigo-600 font-bold hover:underline">
-                  contact@toolvines.com
+                <a href="mailto:contact@neelstack.com" className="text-indigo-600 font-bold hover:underline">
+                  contact@neelstack.com
                 </a>.
               </p>
             </section>

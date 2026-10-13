@@ -62,8 +62,8 @@ export default function EditorialPolicyPage() {
               <h2 className="text-base font-black text-slate-900">4. Reporting Calculations and Feedback</h2>
               <p>
                 In the rare event that a conversion fails or a calculation results in an unexpected discrepancy (e.g. timezone shifts or currency lag), we encourage users to flag it. Click the feedback bubble widget on the bottom right or send an email directly to{' '}
-                <a href="mailto:contact@toolvines.com" className="text-indigo-600 font-bold hover:underline">
-                  contact@toolvines.com
+                <a href="mailto:contact@neelstack.com" className="text-indigo-600 font-bold hover:underline">
+                  contact@neelstack.com
                 </a>.
               </p>
               <p className="mt-1">

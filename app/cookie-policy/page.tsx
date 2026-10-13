@@ -77,8 +77,8 @@ export default function CookiePolicyPage() {
               <h2 className="text-base font-black text-slate-900">5. Contact</h2>
               <p>
                 For questions regarding browser storage mechanisms, please contact our privacy compliance officer at{' '}
-                <a href="mailto:contact@toolvines.com" className="text-indigo-600 font-bold hover:underline">
-                  contact@toolvines.com
+                <a href="mailto:contact@neelstack.com" className="text-indigo-600 font-bold hover:underline">
+                  contact@neelstack.com
                 </a>.
               </p>
             </section>

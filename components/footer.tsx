@@ -313,7 +313,7 @@ export function Footer() {
               </div>
 
               <a
-                href="mailto:contact@toolvines.com"
+                href="mailto:contact@neelstack.com"
                 className="font-semibold text-indigo-700 dark:text-indigo-400 transition-colors hover:text-indigo-800 dark:hover:text-indigo-300"
               >
                 Contact Support

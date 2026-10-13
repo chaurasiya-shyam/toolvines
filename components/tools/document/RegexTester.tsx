@@ -104,7 +104,7 @@ const buildExplanation = (pattern: string): { symbol: string; meaning: string }[
 export default function RegexTester() {
   const [pattern, setPattern] = useState('[a-zA-Z]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}');
   const [flags, setFlags] = useState('g');
-  const [testText, setTestText] = useState('My contact email is support@toolvines.com. You can also reach hello@domain.org for info.');
+  const [testText, setTestText] = useState('My contact email is contact@neelstack.com. You can also reach hello@domain.org for info.');
   const [status, setStatus] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
   const applyPreset = (preset: Preset) => {

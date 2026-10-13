@@ -109,10 +109,10 @@ export default function DisclaimerPage() {
               <h2 className="text-lg font-semibold text-slate-900">7. Contact Information</h2>
               <p className="mt-2">For queries regarding this disclaimer, please contact us at:</p>
               <a
-                href="mailto:contact@toolvines.com"
+                href="mailto:contact@neelstack.com"
                 className="mt-2 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 hover:text-indigo-800"
               >
-                contact@toolvines.com
+                contact@neelstack.com
               </a>
             </section>
           </div>
