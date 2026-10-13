@@ -41,7 +41,7 @@ export default function ContactPage() {
         'logo': `${SITE_URL}/logo.png`,
         'contactPoint': {
           '@type': 'ContactPoint',
-          'email': 'contact@toolvines.com',
+          'email': 'contact@neelstack.com',
           'contactType': 'customer support',
           'availableLanguage': 'English'
         }
@@ -84,10 +84,10 @@ export default function ContactPage() {
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-300 tracking-wider">Official Email Address</p>
                       <a
-                        href="mailto:contact@toolvines.com"
+                        href="mailto:contact@neelstack.com"
                         className="block text-base sm:text-lg font-black text-indigo-700 dark:text-indigo-300 hover:underline hover:text-indigo-900 dark:hover:text-indigo-200"
                       >
-                        contact@toolvines.com
+                        contact@neelstack.com
                       </a>
                     </div>
                   </div>

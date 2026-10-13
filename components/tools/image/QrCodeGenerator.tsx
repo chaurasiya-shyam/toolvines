@@ -33,7 +33,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
   const [wifiAuth, setWifiAuth] = useState<string>('WPA');
 
   // Email
-  const [emailAddress, setEmailAddress] = useState<string>('hello@toolvines.com');
+  const [emailAddress, setEmailAddress] = useState<string>('contact@neelstack.com');
   const [emailSubject, setEmailSubject] = useState<string>('Inquiry from Website');
   const [emailBody, setEmailBody] = useState<string>('Hi ToolVines Team, I am using your QR code generator...');
 

@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     // Fetch from Nominatim from the server-side with policy compliant User-Agent headers
     const response = await fetch(osmUrl, {
       headers: {
-        'User-Agent': 'ToolVines/1.0 (contact@toolvines.com) ReverseGeocodingProxy',
+        'User-Agent': 'ToolVines/1.0 (contact@neelstack.com) ReverseGeocodingProxy',
         'Accept-Language': 'en-US,en;q=0.9',
       },
     });

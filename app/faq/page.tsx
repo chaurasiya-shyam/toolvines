@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: 'What should I do if a calculation result seems incorrect or fails?',
-    a: 'We audit formulas against official frameworks continuously. If you spot a mathematical discrepancy or an API latency bug, open our Feedback Widget on the bottom right of the page or contact us at contact@toolvines.com. We typically resolve calculations errors within 24 to 48 hours.'
+    a: 'We audit formulas against official frameworks continuously. If you spot a mathematical discrepancy or an API latency bug, open our Feedback Widget on the bottom right of the page or contact us at contact@neelstack.com. We typically resolve calculations errors within 24 to 48 hours.'
   },
   {
     q: 'Does ToolVines store my feedback submissions securely?',
