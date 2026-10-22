@@ -12,7 +12,7 @@ import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
 export default function LineCounter() {
-  const [input, setInput] = useState('Line One: Welcome to Line Counter Tool.\nLine Two: Code or logs.\n\nLine Four: Non-empty content.\nLine Five: Final line.');
+  const [input, setInput] = useState('');
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -96,6 +96,13 @@ export default function LineCounter() {
             <ListFilter className="h-4 w-4 text-indigo-600 dark:text-indigo-400" /> Line Counter Editor
           </span>
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setInput('Line One: Welcome to Line Counter Tool.\nLine Two: Code or logs.\n\nLine Four: Non-empty content.\nLine Five: Final line.')}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+            >
+              💡 Use Example
+            </button>
             <input ref={fileInputRef} type="file" accept=".txt,.md,.text,.csv" onChange={handleFileUpload} className="hidden" />
             <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
               <Upload className="h-3 w-3" /> Upload File

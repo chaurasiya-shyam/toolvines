@@ -92,9 +92,9 @@ export default function DemoFormatter({ tool }: ToolRendererProps) {
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-1">
-          <h3 className="text-xl font-bold text-slate-900">{tool?.name ?? 'Demo Formatter'}</h3>
+          <h3 className="text-xl font-bold text-slate-900">{tool?.name ?? 'Quick Code Formatter'}</h3>
           <p className="text-sm text-slate-600">
-            {tool?.description ?? 'Format and prettify your minified code for improved readability.'}
+            {tool?.description ?? 'Format and indent source code with custom indentation rules in your browser.'}
           </p>
         </div>
       </section>

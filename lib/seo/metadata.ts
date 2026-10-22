@@ -75,7 +75,9 @@ export function getSubdomainUrl(subdomain: string): string {
 }
 
 export function buildToolMetadata(tool: Tool): Metadata {
-  const canonicalPath = `/tools/${tool.id}`;
+  const canonicalPath = tool.subdomainSlug === 'image-resizer'
+    ? 'https://image-resizer.toolvines.com/'
+    : `/tools/${tool.id}`;
   // Use fullDescription for richer meta description (better keyword coverage & snippets).
   // Falls back to the short description if fullDescription is not set.
   const metaDescription = tool.fullDescription || tool.description;
@@ -95,7 +97,9 @@ export function buildCategoryMetadata(category: Category, description: string): 
     new Set(categoryTools.flatMap((t) => t.keywords || []))
   );
 
-  const canonicalPath = `/categories/${category.id}`;
+  const canonicalPath = category.subdomain
+    ? `https://${category.subdomain}.toolvines.com/`
+    : `/categories/${category.id}`;
 
   return buildPageMetadata({
     title: category.name,

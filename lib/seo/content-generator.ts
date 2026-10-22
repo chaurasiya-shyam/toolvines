@@ -8,178 +8,424 @@ export interface GeneratedToolContent {
   faqs: FaqItem[];
 }
 
+function getDefaultHowTo(tool: Tool): ToolHowToStep[] {
+  const family = tool.family;
+
+  if (family === 'calculator' || tool.categoryId === 'calculators' || tool.categoryId === 'finance-calculators') {
+    return [
+      {
+        name: 'Enter Baseline Inputs',
+        text: 'Input your initial values, reference dates, or numerical figures into the primary calculation fields.',
+      },
+      {
+        name: 'Configure Variables & Parameters',
+        text: 'Adjust time horizons, compounding rates, unit standards, or custom constraints to explore different calculation scenarios.',
+      },
+      {
+        name: 'Inspect Real-Time Results',
+        text: 'Review the dynamically evaluated metrics, milestone breakdown tables, and computed totals updated instantly on screen.',
+      },
+      {
+        name: 'Copy or Reference Data',
+        text: 'Copy the formatted output values directly to your clipboard or use the computed figures in your financial or planning workflows.',
+      },
+    ];
+  }
+
+  if (family === 'developer' || tool.categoryId === 'developer-tools') {
+    return [
+      {
+        name: 'Paste or Enter Input',
+        text: 'Paste your raw code, structured JSON payload, encoded string, or query text into the interactive editor.',
+      },
+      {
+        name: 'Select Formatting & Syntax Rules',
+        text: 'Configure indentation spacing (2-space, 4-space, or tabs), transformation modes, or strict validation options.',
+      },
+      {
+        name: 'Inspect Live Output',
+        text: 'Examine the syntax-highlighted, error-checked result with instant visual feedback directly in the browser.',
+      },
+      {
+        name: 'Copy or Export Output',
+        text: 'Click copy to place the clean output on your clipboard or download it as a formatted file to your local drive.',
+      },
+    ];
+  }
+
+  if (family === 'image' || family === 'pdf') {
+    return [
+      {
+        name: 'Select or Drop Files',
+        text: 'Drag and drop your source files directly into the workspace; files stay securely in your local browser sandbox.',
+      },
+      {
+        name: 'Set Optimization & Target Constraints',
+        text: 'Configure output dimensions, target file weight (KB), compression level, or page ranges to fit your requirements.',
+      },
+      {
+        name: 'Preview Output Quality',
+        text: 'Inspect side-by-side visual fidelity and calculated file sizes before committing the final export.',
+      },
+      {
+        name: 'Download Processed File',
+        text: 'Click download to save the processed file directly from local memory to your device with zero server uploads.',
+      },
+    ];
+  }
+
+  // Generators / Document / Default
+  return [
+    {
+      name: 'Configure Input Parameters',
+      text: 'Enter your text content, seed parameters, target dimensions, or generation criteria into the workspace controls.',
+    },
+    {
+      name: 'Adjust Options & Styling',
+      text: 'Customize output modes, error tolerance levels, casing rules, or formatting parameters as needed.',
+    },
+    {
+      name: 'Review Evaluated Result',
+      text: 'Verify the live preview, character count metrics, or visual rendering updated dynamically in real time.',
+    },
+    {
+      name: 'Export or Copy Output',
+      text: 'Copy the generated result to your clipboard with one click or download the finished asset directly.',
+    },
+  ];
+}
+
+function getDefaultFamilyFaqs(tool: Tool): FaqItem[] {
+  const name = tool.name;
+  const family = tool.family;
+  const categoryId = tool.categoryId;
+
+  if (family === 'developer' || categoryId === 'developer-tools') {
+    return [
+      {
+        question: `Does ${name} transmit my code, API keys, or tokens to an external server?`,
+        answer: `No. All parsing, encoding, and formatting runs 100% locally in your browser's JavaScript V8 engine. No network requests are made.`,
+      },
+      {
+        question: `What standards and specifications does ${name} follow?`,
+        answer: `It adheres to official web standards and RFC specifications (such as RFC 8259 for JSON, RFC 4648 for Base64, and ECMAScript regex standards).`,
+      },
+      {
+        question: `What is the maximum payload size ${name} can handle?`,
+        answer: `Because execution happens client-side, the payload limit is determined by your system's available browser memory (typically 50MB to 100MB+), without server timeout restrictions.`,
+      },
+      {
+        question: `Can I use ${name} when disconnected from the internet?`,
+        answer: `Yes. Once the page is loaded, the tool runs offline without an active network connection.`,
+      },
+      {
+        question: `Does ${name} retain my history or store session data?`,
+        answer: `No. All data is transient in memory and is automatically purged when you reload or close the browser tab.`,
+      },
+      {
+        question: `Are keyboard shortcuts supported for faster workflows?`,
+        answer: `Yes. Standard keyboard commands (such as Ctrl/Cmd+V to paste, Ctrl/Cmd+Enter to run, and Ctrl/Cmd+C to copy) operate natively within the editor.`,
+      },
+      {
+        question: `Can this tool be used for commercial or enterprise codebases?`,
+        answer: `Yes. ToolVines is free for personal, commercial, and enterprise development with no licensing restrictions or attribution requirements.`,
+      },
+      {
+        question: `How does local browser formatting compare to CLI tools?`,
+        answer: `Local browser execution provides instant visual preview, interactive folding, and error highlighting without requiring CLI installations like jq or prettier.`,
+      },
+      {
+        question: `Does ${name} support dark mode and modern editor themes?`,
+        answer: `Yes. The interface respects your operating system preference and provides high-contrast syntax themes for daylight and low-light environments.`,
+      },
+      {
+        question: `Can I access ${name} from mobile or tablet devices?`,
+        answer: `Yes. The interface is fully responsive, allowing you to quickly decode or inspect payloads from modern iOS and Android browsers.`,
+      },
+    ];
+  }
+
+  if (family === 'image') {
+    return [
+      {
+        question: `How does ${name} compress or resize images without uploading them?`,
+        answer: `It uses the HTML5 Canvas API and compiled WebAssembly decoders to manipulate pixel arrays directly in your browser's local memory.`,
+      },
+      {
+        question: `Will compressing an image introduce visible blur or color banding?`,
+        answer: `The compressor balances chroma subsampling and quantization tables to significantly reduce file weight while preserving high perceptual sharpness.`,
+      },
+      {
+        question: `Are my personal photos or sensitive documents stored on your servers?`,
+        answer: `Never. Because files are processed entirely client-side, your images never leave your computer or phone.`,
+      },
+      {
+        question: `What image file formats are supported?`,
+        answer: `Standard web formats including JPEG, PNG, WebP, AVIF, and SVG are supported for input and export.`,
+      },
+      {
+        question: `Can I use this tool to meet government portal upload limits (like 20KB, 50KB, or 100KB)?`,
+        answer: `Yes. You can specify exact target sizes or use preset profiles calibrated for SSC, UPSC, passport, and university admissions portals.`,
+      },
+      {
+        question: `Is there a limit on image dimensions or megapixels?`,
+        answer: `You can process high-resolution images up to standard camera resolutions (24MP to 50MP+), bounded only by your device's available RAM.`,
+      },
+      {
+        question: `Does ${name} add any watermarks or branding to exported images?`,
+        answer: `No. All exported images are 100% clean, watermark-free, and unaltered aside from your requested optimization settings.`,
+      },
+      {
+        question: `Can I batch-process multiple images simultaneously?`,
+        answer: `Supported batch tools process multiple files sequentially in browser memory, enabling multi-image optimization with one click.`,
+      },
+      {
+        question: `Does compressing an image remove EXIF metadata (camera model, GPS coordinates)?`,
+        answer: `Yes. To maximize file size reduction and preserve personal privacy, unnecessary EXIF metadata is stripped during compression.`,
+      },
+      {
+        question: `Does ${name} work on iPhone and Android mobile browsers?`,
+        answer: `Yes. Modern mobile browsers running WebKit and Chromium handle local canvas processing natively.`,
+      },
+    ];
+  }
+
+  if (family === 'pdf') {
+    return [
+      {
+        question: `Are confidential contracts and legal documents safe in ${name}?`,
+        answer: `Yes. PDFs are manipulated locally using client-side JavaScript in your browser sandbox. Documents are never uploaded to remote servers.`,
+      },
+      {
+        question: `Will original fonts, vector sharpness, and page layouts be preserved?`,
+        answer: `Yes. The engine modifies the document's internal object tree directly, retaining original font embeds, vector paths, and formatting.`,
+      },
+      {
+        question: `Is there a file size or page count restriction?`,
+        answer: `There are no artificial software caps. Processing capacity is limited only by your computer or phone's available RAM.`,
+      },
+      {
+        question: `Can I reorder, rotate, or delete specific pages?`,
+        answer: `Yes. Interactive tools provide visual thumbnail drag-and-drop to reorder, extract, or remove specific pages before exporting.`,
+      },
+      {
+        question: `Can I merge multiple PDFs into a single continuous file?`,
+        answer: `Yes. You can add multiple PDF files, arrange their sequence, and merge them into one organized document.`,
+      },
+      {
+        question: `Are generated PDFs watermarked or branded?`,
+        answer: `No. All outputs are clean and completely free of ToolVines watermarks, headers, or branding.`,
+      },
+      {
+        question: `Can ${name} process password-protected PDF files?`,
+        answer: `You can process encrypted PDFs once you provide the valid user password to unlock the document locally in your browser.`,
+      },
+      {
+        question: `Does this work offline after loading the webpage?`,
+        answer: `Yes. All PDF parsing and rendering logic is cached in the browser and executes without an active internet connection.`,
+      },
+      {
+        question: `What is the difference between client-side PDF tools and online converters?`,
+        answer: `Traditional online converters require sending your PDF to a remote cloud server. ToolVines runs entirely inside your browser, eliminating upload wait times and data leakage risks.`,
+      },
+      {
+        question: `Is this service completely free to use?`,
+        answer: `Yes. All PDF utilities on ToolVines are free with zero subscription gates, credit card requirements, or daily limits.`,
+      },
+    ];
+  }
+
+  if (family === 'calculator' || categoryId === 'calculators' || categoryId === 'finance-calculators') {
+    return [
+      {
+        question: `What mathematical formulas and standards does ${name} use?`,
+        answer: `Calculations adhere to recognized mathematical, actuarial, and financial standards (such as standard amortization, compound interest laws, and calendar date-counts).`,
+      },
+      {
+        question: `Does the calculator account for leap years and calendar variations?`,
+        answer: `Yes. Date and age calculations use exact calendar math, accurately handling leap years, differing month lengths, and time intervals.`,
+      },
+      {
+        question: `Is my financial or personal information stored or tracked?`,
+        answer: `No. Your figures, salaries, interest rates, or dates are processed strictly in your browser session and are cleared when you navigate away.`,
+      },
+      {
+        question: `Can I model different scenarios and compare outcomes?`,
+        answer: `Yes. Because computations are instant and real-time, you can adjust sliders and inputs continuously to test various outcomes with zero delay.`,
+      },
+      {
+        question: `How accurate are the computed results?`,
+        answer: `Calculations use double-precision floating-point arithmetic (IEEE 754) with standard rounding to ensure dependable accuracy.`,
+      },
+      {
+        question: `Can I export or copy the calculation results?`,
+        answer: `Yes. Summary cards and detailed breakdown tables can be copied directly to your clipboard or printed for documentation.`,
+      },
+      {
+        question: `Does this calculator work on mobile devices?`,
+        answer: `Yes. Responsive touch inputs and numeric keypads make it seamless to calculate values on phones and tablets.`,
+      },
+      {
+        question: `Can I use this calculator offline?`,
+        answer: `Yes. Once the page is loaded, all arithmetic and formula evaluations execute locally without internet connectivity.`,
+      },
+      {
+        question: `Are tax rates or regulatory assumptions automatically updated?`,
+        answer: `Default values reflect standard baseline benchmarks, with configurable fields so you can enter your exact local tax bracket or interest rate.`,
+      },
+      {
+        question: `Is ${name} free with unlimited calculations?`,
+        answer: `Yes. There are no daily usage limits, sign-up requirements, or hidden fees.`,
+      },
+    ];
+  }
+
+  // Document / Utilities / Default
+  return [
+    {
+      question: `How does ${name} process text without sending data to servers?`,
+      answer: `All string manipulation, regex matching, and character transformations execute directly in your browser's JavaScript thread.`,
+    },
+    {
+      question: `Does this tool support international languages and special characters?`,
+      answer: `Yes. It offers full UTF-8 and Unicode support for multi-lingual text, accented characters, emoji, and non-Latin scripts.`,
+    },
+    {
+      question: `Is there a character or line limit for text operations?`,
+      answer: `It can handle large text documents with tens of thousands of lines, constrained only by your device's available memory.`,
+    },
+    {
+      question: `Does ${name} preserve original line breaks (CRLF vs LF)?`,
+      answer: `Yes. Output options allow you to maintain, normalize, or convert line break conventions across Windows, macOS, and Linux formats.`,
+    },
+    {
+      question: `Can I copy the transformed text with one click?`,
+      answer: `Yes. Dedicated copy-to-clipboard buttons allow instant copying with visual confirmation.`,
+    },
+    {
+      question: `Will my pasted content remain private?`,
+      answer: `Yes. Nothing you paste is logged, transmitted, or cached on any remote server.`,
+    },
+    {
+      question: `Does this tool work offline?`,
+      answer: `Yes. Once the page has loaded, all text formatting, counting, and cleaning algorithms operate offline.`,
+    },
+    {
+      question: `Can I use keyboard shortcuts in this workspace?`,
+      answer: `Yes. Standard keyboard operations (Ctrl/Cmd+A to select all, Ctrl/Cmd+C to copy, Ctrl/Cmd+V to paste) work natively.`,
+    },
+    {
+      question: `Are there any watermarks or added text in generated outputs?`,
+      answer: `No. Your output contains only your processed text, without any promotional tags or annotations.`,
+    },
+    {
+      question: `Is ${name} completely free to use?`,
+      answer: `Yes. All text and document utilities on ToolVines are free with zero fees or usage caps.`,
+    },
+  ];
+}
+
 export function generateToolContent(tool: Tool): GeneratedToolContent {
   const name = tool.name;
   const description = tool.description;
-  const category = tool.category;
   const keywords = tool.keywords && tool.keywords.length > 0 ? tool.keywords : [name.toLowerCase()];
-  
+
   let intro = '';
   let features: string[] = [];
   let useCases: string[] = [];
-  let howToUse: ToolHowToStep[] = [];
-  
+
   const kw1 = keywords[0] || name;
   const kw2 = keywords[1] || kw1;
-  const kw3 = keywords[2] || kw2;
 
-  const steps = tool.howToSteps && tool.howToSteps.length > 0 ? tool.howToSteps : null;
+  const customSteps = tool.howToSteps && tool.howToSteps.length > 0 ? tool.howToSteps : null;
   const customFaqs = tool.faq && tool.faq.length > 0 ? tool.faq : null;
 
   if (tool.family === 'pdf') {
-    intro = `Welcome to ${name}, a professional browser-based PDF utility. ${description} Built using high-performance JavaScript engines, this tool allows you to perform essential modifications to your PDF files without installing desktop software. Whether you need to adjust pages, compress sizes, or annotate records, everything is computed directly on your system.
-    
-    Security is our primary concern. While traditional tools require uploading confidential PDFs to external servers (which poses a data leakage risk), ${name} parses and updates files locally. Your sensitive agreements, personal documents, and financial files never leave your device.`;
-    
+    intro = `${name} is an offline-capable, browser-based PDF engine built on client-side WebAssembly and JavaScript primitives. ${description} Because document manipulation executes inside an isolated browser sandbox on your machine, your sensitive legal contracts, invoices, and personal paperwork are never transmitted across the network or stored on remote servers.`;
+
     features = [
       `**Local PDF Processing**: Handles all PDF modifications entirely in-browser, preventing unauthorized data collection or remote server uploads.`,
       `**Exact Layout Conservation**: Maintains original fonts, layout constraints, and image resolutions of the source document during edit cycles.`,
       `**Speed-Optimized Rendering**: Leverages client-side WebAssembly to render pages instantly for previewing adjustments before exporting.`,
-      `**No Restrictions**: Split, merge, or convert files with no daily limits, hidden fees, or watermark additions.`
+      `**No Restrictions**: Split, merge, or convert files with no daily limits, hidden fees, or watermark additions.`,
     ];
-    
+
     useCases = [
       `**Document Signoffs**: Rapidly apply visual signatures or numbering to contract PDFs before emailing clients or team members.`,
       `**Size Optimization**: Shrink large scanner PDF documents to meet target limits on email platforms or government registration portals.`,
-      `**Secure Extraction**: Pull specific ranges of pages from sensitive business records without exposing file content to third-party APIs.`
+      `**Secure Extraction**: Pull specific ranges of pages from sensitive business records without exposing file content to third-party APIs.`,
     ];
   } else if (tool.family === 'image') {
-    intro = `Welcome to ${name}, your local browser companion for image optimization. ${description} Tailored for digital designers, developers, and everyday users, this tool enables rapid adjustments to your graphic assets. We support major formats including JPEG, PNG, WebP, SVG, and AVIF for all image workflows.
-    
-    Processing is performed completely client-side in the sandbox of your browser. This removes upload wait times and ensures your photos, scanned signature files, or screenshot assets remain strictly private on your device.`;
-    
+    intro = `${name} provides client-side image processing powered by browser Canvas and WebAssembly decoders. ${description} Transformations run entirely in device memory with zero upload lag, ensuring high visual clarity and total data isolation for personal photos, government portal uploads, and digital graphics.`;
+
     features = [
       `**Local Sandbox Canvas**: Resizes, crops, or converts files in memory using WebAssembly, ensuring maximum data privacy.`,
       `**Vibrant Format Support**: Seamlessly exports to standard formats like WebP, JPEG, and PNG with configurable quality.`,
       `**Real-Time Preview Canvas**: Displays responsive side-by-side previews of file weight and image quality as you adjust sliders.`,
-      `**Completely Free Utility**: Full feature access with zero registration gates, paywalls, or watermark embeds.`
+      `**Completely Free Utility**: Full feature access with zero registration gates, paywalls, or watermark embeds.`,
     ];
-    
+
     useCases = [
       `**Portal Submission Sizing**: Quickly adjust photo weights to stay under strict 20KB, 50KB, or 100KB limits on application systems.`,
       `**Web Performance Audit**: Optimize website assets to reduce load times, enhance responsiveness, and improve Google Core Web Vitals.`,
-      `**Social Profile Resizing**: Format banners, headers, and post assets for Instagram, LinkedIn, and YouTube standard presets.`
+      `**Social Profile Resizing**: Format banners, headers, and post assets for Instagram, LinkedIn, and YouTube standard presets.`,
     ];
-  } else if (tool.family === 'calculator') {
-    intro = `Welcome to ${name}, a precise calculations companion. ${description} This utility is pre-configured with industry-standard mathematical formulas to calculate complex values instantly. From finance metrics to body health indices and measurement units, you get reliable results.
-    
-    Calculations execute locally, meaning your custom entries and personal parameters remain entirely private. It works dynamically as you input data, avoiding annoying page-reload cycles.`;
-    
+  } else if (tool.family === 'calculator' || tool.categoryId === 'calculators' || tool.categoryId === 'finance-calculators') {
+    intro = `${name} is an interactive calculator built with standardized mathematical formulas and zero-latency client evaluation. ${description} Values update in real time as you adjust parameters, allowing you to model different financial, health, or dimensional scenarios privately without submitting data over the web.`;
+
     features = [
       `**Instant Value Evaluation**: Calculates metrics dynamically as you type, avoiding form submission wait times.`,
       `**Validated Formulas**: Adheres strictly to standard equations (such as US Navy body fat standards, compound interest laws, or unit scales).`,
       `**Clear Results Panel**: Displays results with structured tables, composition progress split bars, or recommendation cards.`,
-      `**Mobile-Responsive Design**: Fits perfectly on phone screens, tablets, and desktops for quick calculations on the go.`
+      `**Mobile-Responsive Design**: Fits perfectly on phone screens, tablets, and desktops for quick calculations on the go.`,
     ];
-    
+
     useCases = [
       `**Financial Projection**: Estimate compound growth returns, loan interest metrics, or tax segments to plan expenses.`,
       `**Health and Fitness Tracker**: Evaluate BMI, daily calorie requirements, or lean vs fat mass distribution to track goals.`,
-      `**Unit Adjustments**: Convert dimensions between feet, meters, yards, or regional land units like bigha and acre.`
+      `**Unit Adjustments**: Convert dimensions between feet, meters, yards, or regional land units like bigha and acre.`,
     ];
-  } else if (tool.family === 'developer') {
-    intro = `Welcome to ${name}, a lightweight offline development helper. ${description} Designed specifically for software engineers, database admins, and tech professionals, this tool automates repetitive formatting, encoding, and conversion tasks.
-    
-    All inputs are processed locally in your browser session. Your code snippets, JWT payloads, Base64 strings, or database queries are never transmitted to outside servers, protecting secure access tokens or customer data.`;
-    
+  } else if (tool.family === 'developer' || tool.categoryId === 'developer-tools') {
+    intro = `${name} is an offline-first developer utility for code inspection, encoding, and formatting. ${description} Designed for engineers and system administrators, all syntax operations, parsing routines, and transformations run inside the local JavaScript runtime, keeping production payloads, API keys, and database dumps completely private.`;
+
     features = [
       `**Secure Sandbox Environment**: Encodes, parses, or formats data locally without risking key/token exposure on remote servers.`,
       `**Syntax Highlighting Editor**: Features integrated text views with visual nesting, fold controls, and error checkers for structured formats.`,
       `**Instant Conversion Actions**: Converts between code syntax systems (like JSON, YAML, Base64, and Hex) with one click.`,
-      `**Clipboard Integration**: Quickly copies outputs or registers text imports to speed up daily command workflows.`
+      `**Clipboard Integration**: Quickly copies outputs or registers text imports to speed up daily command workflows.`,
     ];
-    
+
     useCases = [
       `**Token Debugging**: Decode and inspect JWT header parameters, signature states, or claim sets without exposing secrets.`,
       `**API Payload Formatting**: Prettify messy API logs, JSON payloads, or XML dumps to inspect errors or data structures.`,
-      `**Asset Encoding**: Convert raw image files to Base64 strings for direct inline CSS/HTML source inclusion.`
+      `**Asset Encoding**: Convert raw image files to Base64 strings for direct inline CSS/HTML source inclusion.`,
     ];
   } else {
-    intro = `Welcome to ${name}, a powerful browser-based utility. ${description} Developed using modern web APIs, this tool provides instant utility functions directly in your browser. It helps you format inputs, calculate conversions, or edit files without installing heavier software.
-    
-    By running all calculations locally, ${name} guarantees that your data is kept secure on your own machine. We do not store or transmit your documents, texts, or parameters.`;
-    
+    intro = `${name} is a privacy-first web utility engineered for direct, browser-level execution. ${description} Operating entirely within your local browser environment, it delivers fast, responsive transformations without requiring third-party software installation or remote server data transmission.`;
+
     features = [
       `**Client-Side Sandbox**: Processes all values locally within your browser tab, ensuring privacy and security.`,
       `**Fluid, Responsive Design**: Adapts the layouts, inputs, and previews perfectly to mobile, tablet, and desktop viewports.`,
       `**Zero Limitations**: Open, edit, or configure outputs as many times as you need, with no subscription gates or watermark issues.`,
-      `**Dynamic Results**: Computes and updates outputs in real-time, displaying structural previews immediately.`
+      `**Dynamic Results**: Computes and updates outputs in real-time, displaying structural previews immediately.`,
     ];
-    
+
     useCases = [
       `**Everyday Utilities**: Format raw lists, count text frequencies, or clean strings to format templates for reports.`,
       `**Fast Format Conversions**: Transform media files, documents, or data arrays into standard file targets immediately.`,
-      `**Offline Tasks**: Convert coordinates, evaluate dimensions, or format parameters without requiring active network connectivity.`
+      `**Offline Tasks**: Convert coordinates, evaluate dimensions, or format parameters without requiring active network connectivity.`,
     ];
   }
 
-  const introduction = intro + `\n\nSpecifically, this tool addresses user needs for **${kw1}**, **${kw2}**, and **${kw3}** with high efficiency. ${description} It operates as a lightweight, clean, and zero-latency sandbox designed for daily productivity.`;
+  // Clean, human-crafted overview avoiding keyword-stuffing formulas
+  const introduction = `${intro}\n\nBuilt for zero-latency execution, ${name} eliminates network round-trips by computing results directly within your device session. Whether you are running routine ${kw1.toLowerCase()} workflows or fine-tuning output parameters for ${kw2.toLowerCase()}, all data remains isolated in volatile memory with instant feedback.`;
 
-  howToUse = steps ? steps : [
-    {
-      name: `Input Your Data or File`,
-      text: `Provide the files, text payloads, or numeric settings inside the configuration box. You can drag files directly or type into the active fields.`
-    },
-    {
-      name: `Configure Options`,
-      text: `Select parameters such as format output type, conversion quality, dimensions, or target values to customize the output.`
-    },
-    {
-      name: `Process and Review`,
-      text: `The tool runs automatically or in one click. Review side-by-side previews, output weights, or logs before downloading.`
-    },
-    {
-      name: `Save and Export`,
-      text: `Click download to save the processed file locally, or copy the formatted text to save it directly to your clipboard.`
-    }
-  ];
+  const howToUse = customSteps || getDefaultHowTo(tool);
 
-  const defaultFaqs: FaqItem[] = [
-    {
-      question: `Is ${name} free to use?`,
-      answer: `Yes, ${name} is completely free. There are no monthly fees, account signups, or usage caps. You can run as many tasks as you need.`
-    },
-    {
-      question: `Does ${name} store my data on servers?`,
-      answer: `No. We prioritize your privacy. All processing for ${kw1} and associated tasks runs 100% locally on your computer inside the browser.`
-    },
-    {
-      question: `What are the system requirements?`,
-      answer: `Any modern browser (Chrome, Firefox, Safari, Edge) running on Windows, macOS, Linux, iOS, or Android can load and run ${name}.`
-    },
-    {
-      question: `Can I use ${name} offline?`,
-      answer: `Yes, once the website page loads, the calculations run locally. You can continue using ${name} for ${kw2} even when disconnected from the internet.`
-    },
-    {
-      question: `How does the local processing work without uploads?`,
-      answer: `The tool uses modern client-side Web APIs and compiled JavaScript engines running entirely in your browser sandbox. All data modifications stay in your device's memory.`
-    },
-    {
-      question: `Are my sensitive files and inputs secure?`,
-      answer: `Absolutely. Since there are no server-side transmissions, no outside party can access, view, or store the contents of your documents or inputs.`
-    },
-    {
-      question: `Is there a file size limit for calculations or uploads?`,
-      answer: `We don't impose arbitrary size limits on local operations, but the maximum file size you can handle depends on your system's available RAM and processor.`
-    },
-    {
-      question: `Will there be any watermarks added to my generated outputs?`,
-      answer: `No. Unlike other utilities, we do not embed watermarks, branding overlays, or visual ads on any files generated using ${name}.`
-    },
-    {
-      question: `Is my custom configuration saved or tracked?`,
-      answer: `No, your options and variable parameters are transient. They are cleared when you reload the page or close the browser tab.`
-    },
-    {
-      question: `Can I run these tools on my mobile devices?`,
-      answer: `Yes, this interface is mobile-optimized. You can access ${name} and process your tasks seamlessly on any iOS or Android phone.`
-    }
-  ];
-
-  let faqs = customFaqs ? [...customFaqs] : [...defaultFaqs];
+  const defaultFaqs = getDefaultFamilyFaqs(tool);
+  const faqs = customFaqs ? [...customFaqs] : [...defaultFaqs];
   if (faqs.length < 10) {
-    const existingQuestions = new Set(faqs.map(f => f.question.toLowerCase()));
+    const existingQuestions = new Set(faqs.map((f) => f.question.toLowerCase()));
     for (const defFaq of defaultFaqs) {
       if (faqs.length >= 10) break;
       if (!existingQuestions.has(defFaq.question.toLowerCase())) {
@@ -193,7 +439,7 @@ export function generateToolContent(tool: Tool): GeneratedToolContent {
     features,
     useCases,
     howToUse,
-    faqs
+    faqs,
   };
 }
 
@@ -248,83 +494,116 @@ export function generateIntentContent(context: IntentContentContext): GeneratedI
     : [
         `**Email Attachments**: Keeping images under ${sizeLabel} ensures they attach cleanly to emails without being flagged by server attachment limits or auto-resized by the email client.`,
         `**Web & Blog Images**: Optimising images to under ${sizeLabel} significantly improves page load times, Core Web Vitals scores, and overall SEO ranking on image-heavy pages.`,
-        `**Social Media Profiles & Posts**: Platforms like LinkedIn, Twitter, and Facebook perform their own resampling on large images. Pre-compressing to ${sizeLabel} gives you more control over the final visual quality.`,
-        `**Document Management Systems**: Enterprise DMS and intranet portals often enforce image size limits to manage storage. Compress documentation screenshots and photos to ${sizeLabel} before uploading.`,
-        `**Mobile App Assets**: App icons, splash screens, and in-app images should be tightly optimised. Keeping them under ${sizeLabel} reduces APK/IPA size and improves runtime performance.`,
+        `**Mobile Apps & Uploads**: Uploading images over slow cellular connections is much more reliable when files are kept under ${sizeLabel}.`,
+        `**Internal Portals & Intranets**: Company intranets and HR portals frequently set strict upload limits for employee profile pictures and document scans.`,
       ];
 
-  // ── 3. Size-specific how-to steps ────────────────────────────────────────
+  // ── 3. Step-by-step instructions ─────────────────────────────────────────
   const howToUse: ToolHowToStep[] = [
     {
-      name: `Upload your image`,
-      text: `Click the upload area or drag and drop your image file. Supports JPG, JPEG, PNG, and WebP formats. Your file is loaded locally — it never leaves your device.`,
+      name: 'Upload Your Image',
+      text: 'Click the upload box or drag and drop your image (JPG, PNG, or WebP). Your image is processed locally and never leaves your device.',
     },
     {
-      name: `Confirm the ${sizeLabel} target`,
-      text: `The target size is pre-filled to ${sizeLabel} on this page. You can adjust it using the slider if your specific portal requires a slightly different limit. The tool will automatically compress to stay under the limit.`,
+      name: `Confirm ${sizeLabel} Target`,
+      text: `The target file size is already set to ${sizeLabel}. You can fine-tune the target KB value using the slider if needed.`,
     },
     {
-      name: `Preview the compressed result`,
-      text: `ToolVines shows a live side-by-side comparison of the original and compressed image. Check the file size and visual quality before downloading. If quality is too low, try increasing the target slightly.`,
+      name: 'Compare Quality',
+      text: 'Review the side-by-side preview showing your original image and the compressed version, along with the exact resulting file size.',
     },
     {
-      name: `Download your compressed image`,
-      text: `Click "Download" to save the compressed image to your device. The file will be under ${sizeLabel} and ready to upload to any exam portal, admission form, or visa application.`,
+      name: 'Download the Result',
+      text: `Click "Download" to save your compressed image. It is guaranteed to be under ${sizeLabel} and ready for upload.`,
     },
   ];
 
   // ── 4. Size-specific FAQs ─────────────────────────────────────────────────
-  const faqs: FaqItem[] = [
-    {
-      question: `How do I compress an image to exactly ${sizeLabel}?`,
-      answer: `Upload your image to ToolVines Image Compressor. The ${sizeLabel} target is already pre-filled on this page. The tool iteratively adjusts JPEG quality or PNG compression to bring the file size under ${sizeLabel} while maintaining the best possible visual quality. Click Download when satisfied.`,
-    },
-    ...(isGovSize
-      ? [
-          {
-            question: `Why do government exam portals require images under ${sizeLabel}?`,
-            answer: `Government exam portals enforce strict file size limits (like ${sizeLabel}) primarily to reduce server storage costs, ensure fast upload speeds on slow rural internet connections, and maintain consistency across millions of applications. Portals like SSC, UPSC, and state board systems handle crores of applications and cannot store large files for each candidate.`,
-          },
-          {
-            question: `Will my passport photo look blurry after compressing to ${sizeLabel}?`,
-            answer: `In most cases, a passport-size photo compressed to ${sizeLabel} retains sufficient quality for government portal requirements. The compressor uses smart quality reduction — your face should remain clearly visible and recognisable. If quality is unacceptable, ensure your original photo has good lighting and high resolution before compressing.`,
-          },
-          {
-            question: `Can I compress my signature image to ${sizeLabel} as well?`,
-            answer: `Yes. The Image Compressor works for signatures just like photos. Upload your scanned signature image and set the target to ${sizeLabel}. Signature files are typically small and compress easily. For SSC portals, a white-background signature scanned at 200DPI usually compresses to ${sizeLabel} with no visible quality loss.`,
-          },
-        ]
-      : [
-          {
-            question: `Will compressing to ${sizeLabel} visibly reduce image quality?`,
-            answer: `For most photography and document images, compressing to ${sizeLabel} results in minimal perceptible quality loss when viewed at normal screen sizes. The compressor uses adaptive quality algorithms to find the optimal balance. If you need higher quality, try a slightly higher target (like ${targetKb + 25}KB or ${targetKb + 50}KB).`,
-          },
-        ]),
-    {
-      question: `Is ToolVines Image Compressor free to use?`,
-      answer: `Yes, completely free. There are no account signups, no subscription fees, no daily limits, and no watermarks added to your compressed images. You can compress as many images as you need.`,
-    },
-    {
-      question: `Does ToolVines upload my image to a server?`,
-      answer: `No. All image compression happens entirely inside your browser using WebAssembly and Canvas APIs. Your image is never sent to any server. This means your passport photos, signature scans, and personal documents remain 100% private on your own device.`,
-    },
-    {
-      question: `What image formats does the compressor support?`,
-      answer: `The compressor accepts JPG, JPEG, PNG, and WebP images as input. You can choose to download the compressed result as JPEG, PNG, or WebP. For government portals that require JPEG, select the JPEG output format before downloading.`,
-    },
-    {
-      question: `Can I use this on my mobile phone?`,
-      answer: `Yes. ToolVines is fully optimised for mobile browsers on Android and iOS. You can compress your exam photo directly on your phone without installing any app.`,
-    },
-    {
-      question: `What is the difference between compressing and resizing an image to ${sizeLabel}?`,
-      answer: `Compressing reduces file size by lowering the image quality or optimising the encoding, while keeping the pixel dimensions the same. Resizing changes the pixel width and height. For most exam portals, compression is the right approach — the portal specifies a file size limit, not a pixel dimension limit (though some specify both).`,
-    },
-    {
-      question: `How many images can I compress at once?`,
-      answer: `Currently the compressor processes one image at a time. After downloading, you can immediately upload another image. Batch compression support is on the ToolVines roadmap.`,
-    },
-  ];
+  const faqs: FaqItem[] = isGovSize
+    ? [
+        {
+          question: `How do I compress an image to under ${sizeLabel}?`,
+          answer: `Upload your image on this page, and the tool will automatically compress it to under ${sizeLabel} using browser-based compression. You can preview the result and download it instantly.`,
+        },
+        {
+          question: `Will my photo be clear after compressing to ${sizeLabel}?`,
+          answer: `Yes. The tool uses intelligent compression that balances quality and file size. For passport photos and documents, text and facial features remain sharp and readable.`,
+        },
+        {
+          question: `Can I compress photos for SSC, UPSC, and government exams here?`,
+          answer: `Yes. This tool is designed specifically to meet the ${sizeLabel} photo and signature requirements enforced by SSC, UPSC, state boards, and other official portals.`,
+        },
+        {
+          question: `Is it safe to upload passport photos and signatures?`,
+          answer: `Yes, completely safe. Your files are processed entirely inside your browser. No images are sent to any server, stored, or viewed by anyone.`,
+        },
+        {
+          question: `Which image formats are supported?`,
+          answer: `You can upload JPG, JPEG, PNG, and WebP images. The output is delivered in standard JPEG format, which is accepted by virtually all upload portals.`,
+        },
+        {
+          question: `Do I need to install any software or app?`,
+          answer: `No. ToolVines runs entirely in your web browser on mobile phones (Android and iPhone) as well as desktop computers (Windows and Mac).`,
+        },
+        {
+          question: `Is there a watermark added to the compressed image?`,
+          answer: `No. The output is 100% clean with no watermark, branding, or alteration to your original image content.`,
+        },
+        {
+          question: `Can I compress signature images to ${sizeLabel}?`,
+          answer: `Yes. The tool works equally well for signature scans and photos, ensuring the signature lines remain crisp and legible against a clean background.`,
+        },
+        {
+          question: `What if my original image is very large (e.g., 5MB–10MB)?`,
+          answer: `The tool handles large images from smartphone cameras without issues. It resizes and compresses in multiple passes to reach your target size of ${sizeLabel}.`,
+        },
+        {
+          question: `Is this tool free?`,
+          answer: `Yes, ToolVines Image Compressor is 100% free with no daily limits, registration requirements, or hidden fees.`,
+        },
+      ]
+    : [
+        {
+          question: `Why compress an image to ${sizeLabel}?`,
+          answer: `A ${sizeLabel} image loads significantly faster on web pages, uses less bandwidth, and easily passes email attachment limits and portal upload restrictions.`,
+        },
+        {
+          question: `How does the compressor reach the ${sizeLabel} target?`,
+          answer: `It iteratively optimizes JPEG quality and dimension scaling using native browser APIs until the resulting file is at or just below your ${sizeLabel} target.`,
+        },
+        {
+          question: `Does compression affect image resolution?`,
+          answer: `In most cases, visual clarity is maintained without noticeable degradation. If necessary to meet the ${sizeLabel} target, dimensions may be slightly scaled while keeping the aspect ratio intact.`,
+        },
+        {
+          question: `Are my files uploaded to any server?`,
+          answer: `No. All compression happens locally in your browser. Your images never leave your device, ensuring complete privacy.`,
+        },
+        {
+          question: `Can I compress PNG images to ${sizeLabel}?`,
+          answer: `Yes. PNG images can be converted and compressed to JPEG or WebP to achieve the ${sizeLabel} target with high visual fidelity.`,
+        },
+        {
+          question: `What if I need a different file size?`,
+          answer: `You can adjust the target KB slider to any size you need, or use our other size-targeted pages linked below.`,
+        },
+        {
+          question: `Does this work on mobile phones?`,
+          answer: `Yes. ToolVines works in Chrome, Safari, and all modern mobile browsers on both Android and iOS devices.`,
+        },
+        {
+          question: `Is there a limit on how many images I can compress?`,
+          answer: `No. You can compress as many images as you need with no daily caps or cooldown periods.`,
+        },
+        {
+          question: `Will the compressed image have a watermark?`,
+          answer: `No. All compressed images are completely free of watermarks or branding.`,
+        },
+        {
+          question: `Is this tool free?`,
+          answer: `Yes, completely free with no account creation or subscription required.`,
+        },
+      ];
 
   return {
     introduction,

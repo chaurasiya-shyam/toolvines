@@ -7,13 +7,9 @@ export function GET() {
   const base = getSiteUrl();
   
   const sitemaps = [
+    '/sitemaps/editorial',
     '/sitemaps/categories',
     '/sitemaps/tools',
-    '/sitemaps/pdf',
-    '/sitemaps/image',
-    '/sitemaps/developer',
-    '/sitemaps/calculators',
-    '/sitemaps/finance',
     '/sitemaps/programmatic'
   ];
 

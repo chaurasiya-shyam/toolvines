@@ -4,7 +4,8 @@
 
 ## Key Developer & Utility Endpoints
 
-- [All Tools](/tools): Comprehensive list of all 500+ client-side browser tools.
+- [Complete Tool Index (All 340+ Tools)](/llms-full.txt): Comprehensive directory of every available browser tool with capabilities and endpoints.
+- [All Tools](/tools): Comprehensive list of all client-side browser tools.
 - [JSON Formatter](/tools/json-formatter): Format and beautify JSON objects dynamically in the browser.
 - [PDF Merger](/tools/pdf-merger): Combine multiple PDF documents securely client-side.
 - [Image Compressor](/tools/image-compressor): Optimize and compress JPG, PNG, and WebP images.

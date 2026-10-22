@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
 import { getSiteUrl } from '@/lib/site-url';
+import { blogPosts } from '@/lib/blog-posts';
 import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
 import type { ToolFamily } from '@/lib/catalog/types';
 
@@ -61,7 +62,7 @@ export function buildToolFamilySitemap(
       return true;
     })
     .map((tool) => ({
-      url: `${base}/tools/${tool.id}`,
+      url: tool.subdomainSlug === 'image-resizer' ? 'https://image-resizer.toolvines.com/' : `${base}/tools/${tool.id}`,
       lastModified: SITEMAP_LAST_BUILD_DATE,
       changeFrequency,
       priority: tool.featured ? Math.min(priority + 0.1, 1.0) : priority,
@@ -71,11 +72,47 @@ export function buildToolFamilySitemap(
 export function buildCategorySitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   return categories.map((cat) => ({
-    url: `${base}/categories/${cat.id}`,
+    url: cat.subdomain ? `https://${cat.subdomain}.toolvines.com/` : `${base}/categories/${cat.id}`,
     lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   }));
+}
+
+export function buildEditorialSitemap(): SitemapEntry[] {
+  const base = getSiteUrl();
+  const staticRoutes: { path: string; priority: number; changeFrequency: SitemapEntry['changeFrequency'] }[] = [
+    { path: '', priority: 1.0, changeFrequency: 'daily' },
+    { path: '/tools', priority: 0.9, changeFrequency: 'daily' },
+    { path: '/categories', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/faq', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },
+    { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/changelog', priority: 0.6, changeFrequency: 'weekly' },
+    { path: '/disclaimer', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/privacy', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/terms', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/cookie-policy', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/ai-usage-policy', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/editorial-policy', priority: 0.5, changeFrequency: 'monthly' },
+  ];
+
+  const editorialEntries: SitemapEntry[] = staticRoutes.map((r) => ({
+    url: `${base}${r.path}`,
+    lastModified: SITEMAP_LAST_BUILD_DATE,
+    changeFrequency: r.changeFrequency,
+    priority: r.priority,
+  }));
+
+  const blogEntries: SitemapEntry[] = blogPosts.map((post) => ({
+    url: `${base}/blog/${post.slug}`,
+    lastModified: formatLastMod(post.date),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+
+  return [...editorialEntries, ...blogEntries];
 }
 
 export function buildIntentPageSitemap(): SitemapEntry[] {

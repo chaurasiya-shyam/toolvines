@@ -105,6 +105,21 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/sitemap_index.xml',
+        destination: '/sitemap.xml',
+        permanent: true,
+      },
+      {
+        source: '/sitemap-index.xml',
+        destination: '/sitemap.xml',
+        permanent: true,
+      },
+      {
+        source: '/wp-sitemap.xml',
+        destination: '/sitemap.xml',
+        permanent: true,
+      },
+      {
         source: '/image-to-:target(\\d+kb)',
         destination: '/image-to/:target',
         permanent: true,
@@ -155,7 +170,9 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-          { key: 'Link', value: '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp-server-card.json>; rel="mcp-server-card"' },
+          { key: 'Vary', value: 'Accept' },
+          { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=no' },
+          { key: 'Link', value: '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/ai-catalog.json>; rel="ai-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp-server-card.json>; rel="mcp-server-card"' },
           {
             key: 'Content-Security-Policy',
             value: [
@@ -182,7 +199,9 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-          { key: 'Link', value: '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp-server-card.json>; rel="mcp-server-card"' },
+          { key: 'Vary', value: 'Accept' },
+          { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=no' },
+          { key: 'Link', value: '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/ai-catalog.json>; rel="ai-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp-server-card.json>; rel="mcp-server-card"' },
           {
             key: 'Content-Security-Policy',
             value: [

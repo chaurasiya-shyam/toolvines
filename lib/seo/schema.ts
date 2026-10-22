@@ -37,15 +37,8 @@ export function buildSoftwareApplicationSchema(
     },
     url: urlOverride ? getAbsoluteUrl(urlOverride) : getAbsoluteUrl(`/tools/${tool.id}`),
     description: tool.description,
-    ...(tool.reviews && tool.reviews > 0 && tool.rating
-      ? {
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: tool.rating,
-            reviewCount: tool.reviews,
-          },
-        }
-      : {}),
+    // Google Review Snippet Policy: aggregateRating requires visible on-page user reviews
+    // to prevent "Spammy Structured Markup" manual actions. Disabled until user reviews UI is live.
   };
 }
 

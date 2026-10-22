@@ -13,6 +13,7 @@ import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid, { type GridPageItem } from './PdfPageGrid';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 async function convertImageToPdfFile(file: File, pdfLib: any): Promise<File> {
   const document = await pdfLib.PDFDocument.create();
@@ -506,19 +507,19 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                       <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600">
                         <Key className="h-3 w-3" /> Password Required
                       </div>
-                      <div className="flex gap-1.5">
-                        <input
-                          type="password"
+                      <div className="flex gap-1.5 items-center">
+                        <PasswordInput
                           placeholder="Password"
                           value={tempPasswords[entry.id] || ''}
                           onChange={(e) => setTempPasswords((prev) => ({ ...prev, [entry.id]: e.target.value }))}
+                          containerClassName="w-32"
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault();
                               handleUnlockFile(entry.id);
                             }
                           }}
-                          className={`tv-input !py-1 !px-2 text-[11px] h-7 w-28 ${hasError ? 'border-red-400 focus:ring-red-200' : ''}`}
+                          className={`tv-input !py-1 !px-2 text-[11px] h-7 w-full ${hasError ? 'border-red-400 focus:ring-red-200' : ''}`}
                         />
                         <button
                           type="button"

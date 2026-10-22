@@ -7,6 +7,7 @@ import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { Download } from 'lucide-react';
 import { SimpleLruCache } from '@/lib/computationCache';
+import { sanitizeHtml } from '@/lib/sanitize-client';
 
 const diffCache = new SimpleLruCache<{ text: string; type: 'add' | 'remove' | 'same' }[]>(30);
 const sortCache = new SimpleLruCache<string>(30);
@@ -150,22 +151,8 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
     'lorem-ipsum-generator': '',
   }), []);
 
-  const [inputText, setInputText] = useState<string>(() => {
-    const initialTab = tool?.id as TextTab || 'case-converter';
-    return defaultExamples[initialTab] || '';
-  });
-
-  const [inputTextB, setInputTextB] = useState<string>('Hello World! This is some changed sample text.'); // For diff checking
-
-  useEffect(() => {
-    const example = defaultExamples[activeTab];
-    if (example !== undefined) {
-      setInputText(example);
-    }
-    if (activeTab === 'text-diff-checker') {
-      setInputTextB('Hello World! This is some changed sample text.');
-    }
-  }, [activeTab, defaultExamples]);
+  const [inputText, setInputText] = useState<string>('');
+  const [inputTextB, setInputTextB] = useState<string>(''); // For diff checking
   const [caseType, setCaseType] = useState<'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake' | 'hindi'>('upper');
   const [hindiText, setHindiText] = useState('');
   const [isTranslatingHindi, setIsTranslatingHindi] = useState(false);
@@ -451,12 +438,42 @@ Text: "${inputText}"`;
             <div className="space-y-4">
               {activeTab !== 'regex-generator' && activeTab !== 'random-text-generator' && activeTab !== 'lorem-ipsum-generator' && (
                 <div>
-                  <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="text-input-field">Input Text</label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300" htmlFor="text-input-field">
+                      Input Text
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const example = defaultExamples[activeTab];
+                          if (example) setInputText(example);
+                          if (activeTab === 'text-diff-checker') setInputTextB('Hello World! This is some changed sample text.');
+                        }}
+                        className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      >
+                        💡 Use Example
+                      </button>
+                      {inputText && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInputText('');
+                            if (activeTab === 'text-diff-checker') setInputTextB('');
+                          }}
+                          className="text-[11px] font-semibold text-slate-400 hover:text-rose-500 cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <textarea
                     id="text-input-field"
                     rows={8}
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
+                    placeholder="Type or paste text here..."
                     className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-3 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition-all"
                   />
                 </div>
@@ -655,7 +672,7 @@ Text: "${inputText}"`;
               ) : activeTab === 'markdown-editor' || activeTab === 'markdown-to-html' ? (
                 <div
                   className="mt-3 bg-white/90 dark:bg-slate-950/70 p-4 border border-slate-200 dark:border-slate-700 rounded-2xl prose prose-sm max-h-[300px] overflow-y-auto dark:prose-invert"
-                  dangerouslySetInnerHTML={{ __html: outputText }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(outputText) }}
                 />
               ) : (
                 <textarea

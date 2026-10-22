@@ -395,25 +395,25 @@ export const developerTools: Tool[] = [
   }),
   createDeveloperTool({
     id: 'demo-minifier',
-    name: 'Demo Minifier',
-    description: 'Demo Minifier in your browser with a fast and reliable workflow.',
+    name: 'Quick Code Minifier',
+    description: 'Minify JavaScript, CSS, and HTML code directly in your browser.',
     fullDescription:
-      'Demo Minifier helps you finish this task quickly with practical defaults, clear controls, and export-ready output directly in your browser.',
+      'Quick Code Minifier helps you strip whitespace, remove comments, and reduce source code payload size with practical defaults and zero server uploads.',
     icon: '🧩',
     rating: 4.7,
     reviews: 0,
-    keywords: ['demo minifier', 'minify simulation', 'code compression demo'],
+    keywords: ['code minifier', 'javascript minifier', 'html minifier', 'minify code'],
   }),
   createDeveloperTool({
     id: 'demo-formatter',
-    name: 'Demo Formatter',
-    description: 'Demo Formatter in your browser with a fast and reliable workflow.',
+    name: 'Quick Code Formatter',
+    description: 'Format and indent source code with custom indentation rules in your browser.',
     fullDescription:
-      'Demo Formatter helps you finish this task quickly with practical defaults, clear controls, and export-ready output directly in your browser.',
+      'Quick Code Formatter helps you structure unindented code with 2-space, 4-space, or tab indentation directly in your browser with zero server uploads.',
     icon: '🧩',
     rating: 4.7,
     reviews: 0,
-    keywords: ['demo formatter', 'format simulation', 'code beautifier demo'],
+    keywords: ['code formatter', 'javascript formatter', 'beautify code', 'indent code'],
   }),
   {
     id: 'base64-encoder-decoder',

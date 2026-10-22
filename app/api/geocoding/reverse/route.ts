@@ -14,8 +14,14 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Latitude and Longitude are required' }, { status: 400 });
     }
 
+    const numLat = parseFloat(lat);
+    const numLon = parseFloat(lon);
+    if (Number.isNaN(numLat) || Number.isNaN(numLon) || numLat < -90 || numLat > 90 || numLon < -180 || numLon > 180) {
+      return NextResponse.json({ error: 'Valid numeric latitude (-90 to 90) and longitude (-180 to 180) required' }, { status: 400 });
+    }
+
     // Round coordinates slightly to improve cache hits
-    const cacheKey = `${parseFloat(lat).toFixed(3)},${parseFloat(lon).toFixed(3)}`;
+    const cacheKey = `${numLat.toFixed(3)},${numLon.toFixed(3)}`;
     const now = Date.now();
     const cached = cache.get(cacheKey);
 
@@ -23,7 +29,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(cached.data);
     }
 
-    const osmUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&zoom=10`;
+    const osmUrl = `https://nominatim.openstreetmap.org/reverse?lat=${numLat}&lon=${numLon}&format=json&zoom=10`;
     
     // Fetch from Nominatim from the server-side with policy compliant User-Agent headers
     const response = await fetch(osmUrl, {

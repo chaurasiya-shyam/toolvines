@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ToolPageView } from '@/components/tool-page-view';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools } from '@/lib/catalog';
-import { buildNotFoundMetadata, buildToolMetadata, buildIntentRouteMetadata } from '@/lib/seo/metadata';
+import { buildToolMetadata, buildIntentRouteMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 import { getWorkflowConfigFromSearchParams } from '@/lib/workflow-query';
 import { getToolIntentAlias } from '@/lib/catalog/tool-intent-aliases';
 

@@ -19,10 +19,12 @@ async function main() {
   assert(firstTool, 'No accessible tools available for smoke test.');
 
   const toolMetadata = await generateToolMetadata({ params: Promise.resolve({ id: firstTool.id }) });
-  const expectedCanonical = `/tools/${firstTool.id}`;
+  const expectedCanonical = firstTool.subdomainSlug === 'image-resizer'
+    ? 'https://image-resizer.toolvines.com/'
+    : `/tools/${firstTool.id}`;
   assert(toolMetadata.alternates?.canonical === expectedCanonical, 'Tool canonical metadata mismatch.');
   assert(
-    toolMetadata.openGraph?.url?.toString().endsWith(expectedCanonical),
+    toolMetadata.openGraph?.url?.toString().includes(firstTool.subdomainSlug === 'image-resizer' ? 'image-resizer.toolvines.com' : expectedCanonical),
     'Tool Open Graph URL mismatch.',
   );
 
@@ -47,9 +49,14 @@ async function main() {
   const firstCategory = categories[0];
   assert(firstCategory, 'No category available for smoke test.');
   const categoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: firstCategory.id }) });
-  const expectedCategoryCanonical = `/categories/${firstCategory.id}`;
+  const expectedCategoryCanonical = firstCategory.subdomain
+    ? `https://${firstCategory.subdomain}.toolvines.com/`
+    : `/categories/${firstCategory.id}`;
   assert(categoryMetadata.alternates?.canonical === expectedCategoryCanonical, 'Category canonical metadata mismatch.');
-  assert(categoryMetadata.openGraph?.url?.toString().endsWith(expectedCategoryCanonical), 'Category Open Graph URL mismatch.');
+  assert(
+    categoryMetadata.openGraph?.url?.toString().includes(firstCategory.subdomain ? `${firstCategory.subdomain}.toolvines.com` : expectedCategoryCanonical),
+    'Category Open Graph URL mismatch.',
+  );
   const unknownCategoryMetadata = await generateCategoryMetadata({ params: Promise.resolve({ id: '__missing-category__' }) });
   assert(unknownCategoryMetadata.title === 'Category Not Found', 'Unknown category metadata should return Category Not Found.');
   assert(typeof unknownCategoryMetadata.robots === 'object' && unknownCategoryMetadata.robots?.index === false, 'Unknown category metadata should be noindex.');

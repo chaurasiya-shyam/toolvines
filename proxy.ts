@@ -3,6 +3,21 @@ import type { NextRequest } from 'next/server';
 import { getSiteUrl } from './lib/site-url-base';
 import { tools, categories } from './lib/catalog/data';
 
+function getValidBaseHost(host: string): string {
+  const hostWithoutPort = host.split(':')[0].toLowerCase();
+  if (hostWithoutPort.includes('localhost') || hostWithoutPort.includes('127.0.0.1')) {
+    const port = host.split(':')[1] ? `:${host.split(':')[1]}` : '';
+    return `localhost${port}`;
+  }
+  if (hostWithoutPort.endsWith('dev.toolvines.com')) {
+    return 'dev.toolvines.com';
+  }
+  if (hostWithoutPort.endsWith('toolvines.com')) {
+    return 'toolvines.com';
+  }
+  return 'www.toolvines.com';
+}
+
 function getSubdomainRedirectUrl(request: NextRequest, subdomain: string, path: string = '/'): URL {
   const host = request.headers.get('host') ?? '';
   const protocol = request.nextUrl.protocol;
@@ -156,7 +171,7 @@ export function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname;
     const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
     const isRsc = isRscRequest(request);
-    
+
     // Redirect /tools/[id] to [subdomainSlug].toolvines.com in production ONLY for allowed tool subdomains (full document navigation)
     if (!isLocal && !isRsc && path.startsWith('/tools/')) {
       const toolId = path.split('/')[2];
@@ -168,7 +183,7 @@ export function proxy(request: NextRequest) {
         }
       }
     }
-    
+
     // Redirect /categories/[id] to [subdomain].toolvines.com in production ONLY for allowed category subdomains (full document navigation)
     if (!isLocal && !isRsc && path.startsWith('/categories/')) {
       const categoryId = path.split('/')[2];
@@ -196,8 +211,7 @@ export function proxy(request: NextRequest) {
     }
     if (incomingPath !== '/') {
       const currentHost = request.headers.get('host') ?? '';
-      const hostParts = currentHost.split('.');
-      const newHost = hostParts.slice(1).join('.');
+      const newHost = getValidBaseHost(currentHost);
       const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
       return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl));
     }
@@ -213,8 +227,7 @@ export function proxy(request: NextRequest) {
     }
     if (incomingPath !== '/') {
       const currentHost = request.headers.get('host') ?? '';
-      const hostParts = currentHost.split('.');
-      const newHost = hostParts.slice(1).join('.');
+      const newHost = getValidBaseHost(currentHost);
       const redirectUrl = new URL(incomingPath + url.search, `${request.nextUrl.protocol}//${newHost}`);
       return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl));
     }

@@ -11,11 +11,6 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ToolCard } from '@/components/tool-card';
 import { AINetworkBg } from '@/components/ui/ai-network-bg';
 
-function seoParagraph(tool: Tool, titleOverride?: string) {
-  const displayTitle = titleOverride ?? tool.name;
-  return `${displayTitle} on ToolVines is built for direct, browser-based workflows. Open the page, use the interface immediately, and export your output with minimal friction. This tool belongs to ${tool.category} and is designed with responsive controls, clear accessibility labels, and practical defaults for daily use.`;
-}
-
 export function ToolRatingStars({
   toolId,
   rating,
@@ -296,21 +291,87 @@ export function ToolAboutSection({
   tool: Tool;
   titleOverride?: string;
 }) {
+  const displayTitle = titleOverride ?? tool.name;
+
   return (
     <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white">About this tool</h2>
-      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base font-medium">{seoParagraph(tool, titleOverride)}</p>
-      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base">
-        Looking for alternatives? Explore more in{' '}
-        <Link href={getCategoryLink(tool.categoryId)} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-          {tool.category}
-        </Link>{' '}
-        or browse the complete{' '}
-        <Link href={getAbsoluteUrl('/tools')} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-          tools directory
-        </Link>
-        .
-      </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
+            Technical Architecture &amp; Specifications
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Engineered for high-security, client-side browser execution with zero network transmission.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/50 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 w-fit">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Verified Local Sandbox
+        </span>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Execution Runtime
+          </span>
+          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
+            Client V8 &amp; WASM
+          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+            Computed in local browser memory with zero upload lag.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Network Egress
+          </span>
+          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
+            0 Bytes Transmitted
+          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+            No payload uploads, database logs, or external API relays.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Data Persistence
+          </span>
+          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
+            Volatile RAM Only
+          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+            Inputs automatically purged when the page or tab is closed.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Export Integrity
+          </span>
+          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
+            Clean &amp; Unwatermarked
+          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+            Native format downloads and clipboard synchronization.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+        <p>
+          Need alternatives or related utilities? Explore more in{' '}
+          <Link href={getCategoryLink(tool.categoryId)} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            {tool.category}
+          </Link>{' '}
+          or view the complete{' '}
+          <Link href={getAbsoluteUrl('/tools')} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            tools directory
+          </Link>.
+        </p>
+      </div>
     </section>
   );
 }

@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, User, ArrowRight } from 'lucide-react';
-import { getSiteUrl } from '@/lib/site-url';
 import { blogPosts } from '@/lib/blog-posts';
-
-const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: 'ToolVines Blog — PDF, Image & Productivity Guides',

@@ -4,7 +4,7 @@ import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools, categories } from '@/lib/catalog';
 import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
 import { getToolIntentAlias } from '@/lib/catalog/tool-intent-aliases';
-import { buildIntentRouteMetadata, buildNotFoundMetadata, buildCategoryMetadata } from '@/lib/seo/metadata';
+import { buildIntentRouteMetadata, buildCategoryMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 import { ToolPageView } from '@/components/tool-page-view';
 import { getWorkflowConfigFromSearchParams } from '@/lib/workflow-query';
 
