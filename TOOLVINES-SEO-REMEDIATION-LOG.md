@@ -115,3 +115,34 @@
 - **Tests Executed:** `.\seo doctor` ran and confirmed `browser_ready: true, ready: true`.
 - **Actual Outcome:** Fixed and verified. One-command convenience for all SEO diagnostics.
 
+---
+
+### Entry REM-10: Image Resizer Subdomain Canonical Test Alignment
+- **Original Finding:** `ImageResizer.test.tsx` failed with `AssertionError: expected 'https://image-resizer.toolvines.com/' to be '/tools/image-resizer'`.
+- **Root Cause:** `test-utils/tool-seo-test.ts` had a hardcoded expectation of `/tools/${toolId}` without checking `tool.subdomainSlug === 'image-resizer'`.
+- **Files Changed:** `test-utils/tool-seo-test.ts`
+- **Implemented Fix:** Updated test expectation to recognize the active `image-resizer.toolvines.com` subdomain canonical URL.
+- **Tests Executed:** `pnpm vitest run components/tools/image/ImageResizer.test.tsx` (11/11 passed).
+- **Actual Outcome:** Fixed and verified. Test passes with zero assertion errors.
+
+---
+
+### Entry REM-11: Three.js / React Fiber DOM Casing Warning Filter
+- **Original Finding:** JSDOM tests emitted React warnings about casing on Three.js fiber primitives (`<boxGeometry />`, `<meshStandardMaterial />`, `<sphereGeometry />`, `<meshBasicMaterial />`).
+- **Root Cause:** In JSDOM test environments, `@react-three/fiber` `Canvas` renders into a DOM `<div>`, prompting React DOM's custom element casing validator to log warnings.
+- **Files Changed:** `test-utils/setup-tests.tsx`
+- **Implemented Fix:** Added console filter to silence non-DOM React 19 fiber element casing warnings during test runs.
+- **Tests Executed:** `pnpm vitest run` verified clean console output.
+- **Actual Outcome:** Fixed and verified. Zero casing warnings during test runs.
+
+---
+
+### Entry REM-12: SEO Render Smoke Subdomain Canonical Alignment
+- **Original Finding:** `pnpm seo-render-smoke` failed on `Tool page canonical tag mismatch` and `Category page canonical tag mismatch`.
+- **Root Cause:** `scripts/seo-render-smoke.ts` asserted strictly on `endsWith('/tools/image-resizer')` and `endsWith('/categories/image-tools')`, not accounting for active subdomains `image-resizer.toolvines.com` and `image.toolvines.com`.
+- **Files Changed:** `scripts/seo-render-smoke.ts`
+- **Implemented Fix:** Allowed canonical match for both standard path and active subdomain hostnames.
+- **Tests Executed:** `pnpm seo-render-smoke` exited with code 0 (`Rendered SEO smoke checks passed`).
+- **Actual Outcome:** Fixed and verified. Production server smoke assertions pass completely.
+
+

@@ -108,6 +108,17 @@ Exit Code: 0
 {'errors': [], 'warnings': [], 'entries': 2}
 ```
 
+### 9. CI Pipeline Step Verification
+- `pnpm typecheck`: Passed (code 0)
+- `pnpm lint`: Passed (`--max-warnings=0`, code 0)
+- `pnpm validate-tools`: Passed (347 tools, 17 categories, code 0)
+- `pnpm audit-tools`: Passed (0 errors, code 0)
+- `pnpm audit-seo`: Passed (100/100, code 0)
+- `pnpm smoke-routes`: Passed (code 0)
+- `pnpm seo-render-smoke`: Passed (code 0)
+- `pnpm vitest run components/tools/image/ImageResizer.test.tsx`: Passed (11/11 tests, code 0)
+- `pnpm exec playwright test test-utils/e2e/seo-metadata.spec.ts`: Passed (3/3 tests, code 0)
+
 ---
 
 ## 3. Deployment Pre-Flight Checklist
