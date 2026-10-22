@@ -13,9 +13,9 @@ import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
 export default function FindReplaceTool() {
-  const [input, setInput] = useState('The quick brown fox jumps over the lazy dog. The quick fox is fast!');
-  const [findText, setFindText] = useState('fox');
-  const [replaceText, setReplaceText] = useState('cat');
+  const [input, setInput] = useState('');
+  const [findText, setFindText] = useState('');
+  const [replaceText, setReplaceText] = useState('');
   const [matchCase, setMatchCase] = useState(false);
   const [useRegex, setUseRegex] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -165,6 +165,17 @@ export default function FindReplaceTool() {
               Raw Source Text
             </span>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setInput('The quick brown fox jumps over the lazy dog. The quick fox is fast!');
+                  setFindText('fox');
+                  setReplaceText('cat');
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                💡 Use Example
+              </button>
               <input ref={fileInputRef} type="file" accept=".txt,.md,.text" onChange={handleFileUpload} className="hidden" />
               <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                 <Upload className="h-3 w-3" /> Upload

@@ -11,6 +11,7 @@ import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { useToast } from '@/lib/hooks/useToast';
 import { formatBytes, exportOutputFile } from '@/lib/tool-utils';
 import { sanitizeDownloadFilename } from '@/lib/validation';
+import { sanitizeHtml } from '@/lib/sanitize-client';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { jsPDF } from 'jspdf';
@@ -93,7 +94,7 @@ export default function WordToPdf({ tool }: ToolRendererProps) {
         }
       }
 
-      setHtmlContent(htmlVal);
+      setHtmlContent(sanitizeHtml(htmlVal));
       setRawText(textVal);
       success('Word document loaded successfully.');
     } catch (err: any) {

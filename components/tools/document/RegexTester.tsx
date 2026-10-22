@@ -116,7 +116,7 @@ export default function RegexTester() {
 
   // Compile regex and search test text
   const matchResult = useMemo(() => {
-    if (!pattern) return { matches: [], highlightedHtml: testText, error: '' };
+    if (!pattern) return { matches: [], highlightedHtml: escapeHtml(testText), error: '' };
     
     try {
       // Create RegExp object
@@ -124,7 +124,7 @@ export default function RegexTester() {
       const matches: RegExpMatchArray[] = [...testText.matchAll(rx)];
 
       if (matches.length === 0) {
-        return { matches: [], highlightedHtml: testText, error: '' };
+        return { matches: [], highlightedHtml: escapeHtml(testText), error: '' };
       }
 
       // Build HTML output highlighting matching sections
@@ -153,7 +153,7 @@ export default function RegexTester() {
     } catch (err: any) {
       return {
         matches: [],
-        highlightedHtml: testText,
+        highlightedHtml: escapeHtml(testText),
         error: err.message || 'Invalid regular expression syntax'
       };
     }

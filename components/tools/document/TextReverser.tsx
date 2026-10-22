@@ -15,7 +15,7 @@ import { triggerDownload } from '@/lib/tool-utils';
 type ReverseMode = 'chars' | 'words' | 'lines' | 'all';
 
 export default function TextReverser() {
-  const [input, setInput] = useState('Hello World!\nThis is a sample document for testing text reversing.');
+  const [input, setInput] = useState('');
   const [mode, setMode] = useState<ReverseMode>('chars');
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -120,6 +120,13 @@ export default function TextReverser() {
               Original Text Input
             </span>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setInput('Hello World!\nThis is a sample document for testing text reversing.')}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                💡 Use Example
+              </button>
               <input ref={fileInputRef} type="file" accept=".txt,.md,.text" onChange={handleFileUpload} className="hidden" />
               <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                 <Upload className="h-3 w-3" /> Upload

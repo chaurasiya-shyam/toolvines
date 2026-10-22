@@ -11,6 +11,7 @@ import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { useToast } from '@/lib/hooks/useToast';
 import { formatBytes } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
+import { sanitizeHtml } from '@/lib/sanitize-client';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 async function loadMammoth(): Promise<any> {
@@ -66,9 +67,10 @@ export default function WordDocumentViewer({ tool }: ToolRendererProps) {
       const textResult = await mammoth.extractRawText({ arrayBuffer });
       setRawText(textResult.value || '');
 
-      // Convert to HTML
+      // Convert to HTML and sanitize against XSS/script injection
       const htmlResult = await mammoth.convertToHtml({ arrayBuffer });
-      setHtmlContent(htmlResult.value || `<p>${textResult.value.replace(/\n/g, '<br/>')}</p>`);
+      const rawHtml = htmlResult.value || `<p>${textResult.value.replace(/\n/g, '<br/>')}</p>`;
+      setHtmlContent(sanitizeHtml(rawHtml));
 
       trackSuccess(toolId, 0);
       success('Word document loaded successfully.');

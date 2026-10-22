@@ -22,10 +22,16 @@ const AceEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-2">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
-          <span className="text-xs text-slate-600">Loading editor…</span>
+      <div className="relative h-full w-full bg-slate-50 dark:bg-slate-900">
+        <textarea
+          readOnly={true}
+          value=""
+          placeholder="Paste or type your JSON here..."
+          className="h-full w-full resize-none p-4 font-mono text-xs text-slate-700 dark:text-slate-300 bg-transparent outline-none"
+        />
+        <div className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-md bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[10px] font-medium text-slate-600 dark:text-slate-400 shadow-xs">
+          <div className="h-3 w-3 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+          <span>Editor readying…</span>
         </div>
       </div>
     ),

@@ -13,6 +13,7 @@ import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/val
 import PdfPageGrid from './PdfPageGrid';
 import { encryptPDF, decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
@@ -3163,12 +3164,14 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 <p className="text-xs text-amber-700 leading-relaxed">
                   This PDF is password-protected. Enter the password to load and preview it.
                 </p>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
+                <div className="flex gap-2 items-center">
+                  <PasswordInput
                     placeholder="Enter PDF password…"
                     value={pdfPassword}
                     onChange={(e) => setPdfPassword(e.target.value)}
+                    containerClassName="flex-1"
+                    className="tv-input py-1.5!"
+                    autoComplete="current-password"
                     onKeyDown={async (e) => {
                       if (e.key === 'Enter' && !running) {
                         e.preventDefault();
@@ -3182,8 +3185,6 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         } finally { setRunning(false); }
                       }
                     }}
-                    className="tv-input py-1.5! flex-1"
-                    autoComplete="current-password"
                   />
                   <ActionBtn
                     onClick={async () => {
@@ -3362,9 +3363,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 <form onSubmit={(e) => { e.preventDefault(); }} autoComplete="off">
                   <div>
                     <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
-                    <input
+                    <PasswordInput
                       id="pdf-password-input"
-                      type="password"
                       value={pdfPassword}
                       onChange={(e) => setPdfPassword(e.target.value)}
                       placeholder={activeTab === 'pdf-unlocker' ? 'Enter the PDF\'s current password' : 'Set a new password'}

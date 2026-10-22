@@ -14,7 +14,7 @@ import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
 export default function TextSorter() {
-  const [input, setInput] = useState('banana\norange\napple\ngrape\npear\nwatermelon\napple');
+  const [input, setInput] = useState('');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [sortType, setSortType] = useState<'alpha' | 'numeric' | 'length'>('alpha');
   const [removeDupes, setRemoveDupes] = useState(false);
@@ -194,6 +194,13 @@ export default function TextSorter() {
               Original Unsorted Text ({totalLines} lines)
             </span>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setInput('banana\norange\napple\ngrape\npear\nwatermelon\napple')}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                💡 Use Example
+              </button>
               <input ref={fileInputRef} type="file" accept=".txt,.md,.text" onChange={handleFileUpload} className="hidden" />
               <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                 <Upload className="h-3 w-3" /> Upload

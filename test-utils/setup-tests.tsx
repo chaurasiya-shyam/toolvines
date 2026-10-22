@@ -233,8 +233,20 @@ vi.mock('@/hooks/useToolAnalytics', () => ({
 
 // Mock @react-three/fiber — the reconciler crashes at module load time in jsdom
 // because react-reconciler cannot find ReactCurrentOwner on the server-side React bundle.
+const originalConsoleError = console.error;
+console.error = (...args: any[]) => {
+  if (
+    typeof args[0] === 'string' &&
+    (args[0].includes('is using incorrect casing. Use PascalCase for React components') ||
+     args[0].includes('Warning: <%s /> is using incorrect casing'))
+  ) {
+    return;
+  }
+  originalConsoleError(...args);
+};
+
 vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: { children: React.ReactNode }) => React.createElement('div', { 'data-testid': 'r3f-canvas' }, children),
+  Canvas: ({ children }: { children?: React.ReactNode }) => React.createElement('div', { 'data-testid': 'r3f-canvas' }, children),
   useThree: () => ({
     camera: { position: { lerp: vi.fn(), set: vi.fn() }, lookAt: vi.fn() },
     gl: { setSize: vi.fn(), render: vi.fn() },

@@ -7,6 +7,7 @@ import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { Download, Trash2, Plus, CheckCircle, AlertCircle, Upload, ShieldAlert, FileText, X, Loader2, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { encryptAES, decryptAES } from '@/lib/aes';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 type SecurityTab =
   | 'base64-encoder-decoder' | 'hash-generator' | 'sha256-generator' | 'md5-generator' | 'uuid-generator'
@@ -317,10 +318,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     'hmac-generator': 'Message payload for HMAC signing.',
   }), []);
 
-  const [inputText, setInputText] = useState<string>(() => {
-    const initialTab = tool?.id as SecurityTab || 'base64-encoder-decoder';
-    return defaultExamples[initialTab] || '';
-  });
+  const [inputText, setInputText] = useState<string>('');
 
   // Checksum File Options
   const [checksumFile, setChecksumFile] = useState<File | null>(null);
@@ -331,11 +329,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
   useEffect(() => {
     setChecksumFile(null);
     setFileHashMode(false);
-    const example = defaultExamples[activeTab];
-    if (example !== undefined) {
-      setInputText(example);
-    }
-  }, [activeTab, defaultExamples]);
+  }, [activeTab]);
 
   const handleDownload = () => {
     if (!outputText) return;
@@ -814,14 +808,36 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
 
                 {!fileHashMode ? (
                   <div>
-                    <label className="tv-label font-bold" htmlFor="source-text-input">Source Payload / String</label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="tv-label font-bold mb-0" htmlFor="source-text-input">Source Payload / String</label>
+                      <div className="flex items-center gap-2">
+                        {defaultExamples[activeTab] && (
+                          <button
+                            type="button"
+                            onClick={() => setInputText(defaultExamples[activeTab])}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                          >
+                            💡 Use Example
+                          </button>
+                        )}
+                        {inputText && (
+                          <button
+                            type="button"
+                            onClick={() => setInputText('')}
+                            className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
                     <textarea
                       id="source-text-input"
                       rows={6}
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       className="tv-textarea font-mono text-xs"
-                      placeholder="e.g. Hello World! This is standard input text for base64 or hash generation."
+                      placeholder="Enter or paste your text here (or click Use Example)..."
                     />
                   </div>
                 ) : (
@@ -923,9 +939,8 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 </div>
                 <div>
                   <label className="tv-label" htmlFor="aes-key-input">Secret Key (Passphrase)</label>
-                  <input
+                  <PasswordInput
                     id="aes-key-input"
-                    type="text"
                     value={aesKey}
                     onChange={(e) => setAesKey(e.target.value)}
                     className="tv-input font-mono"
@@ -965,9 +980,8 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 </div>
                 <div>
                   <label className="tv-label" htmlFor="hmac-key-input">Secret Signing Key</label>
-                  <input
+                  <PasswordInput
                     id="hmac-key-input"
-                    type="text"
                     value={hmacKey}
                     onChange={(e) => setHmacKey(e.target.value)}
                     className="tv-input font-mono"
@@ -1063,9 +1077,8 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 </div>
                 <div>
                   <label className="tv-label" htmlFor="jwt-secret-input">Mock Secret Key</label>
-                  <input
+                  <PasswordInput
                     id="jwt-secret-input"
-                    type="text"
                     value={jwtSecret}
                     onChange={(e) => setJwtSecret(e.target.value)}
                     className="tv-input"

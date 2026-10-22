@@ -14,6 +14,8 @@ import { exportOutputFile, formatBytes } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
+import { PasswordInput } from '@/components/ui/PasswordInput';
+import { sanitizeHtml } from '@/lib/sanitize-client';
 
 const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
 const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -184,7 +186,7 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
       }
 
       setExtractedText(fullText);
-      setHtmlContent(docHtml);
+      setHtmlContent(sanitizeHtml(docHtml));
       setStatus('converted');
       success('PDF text extracted successfully.');
     } catch (err: any) {
@@ -234,7 +236,7 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
         })
         .join('');
 
-      setHtmlContent(newHtml);
+      setHtmlContent(sanitizeHtml(newHtml));
       setExtractedText(cleaned);
       setAiStatus('done');
       success('AI formatting applied — document structure improved!');
@@ -412,9 +414,8 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block" htmlFor="pdf-pwd-input">
                     🔒 PDF Password
                   </label>
-                  <input
+                  <PasswordInput
                     id="pdf-pwd-input"
-                    type="password"
                     value={pdfPassword}
                     onChange={(e) => setPdfPassword(e.target.value)}
                     placeholder="Enter PDF password to decrypt"

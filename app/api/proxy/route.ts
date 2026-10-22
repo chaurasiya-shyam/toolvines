@@ -9,15 +9,27 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Missing url parameter' }, { status: 400 });
     }
 
-    // Safety check: only proxy specific whitelisted domains to prevent SSRF abuse
+    // Safety check: only proxy specific whitelisted domains over HTTPS to prevent SSRF abuse
     const allowedDomains = ['celestrak.org', 'celestrak.com'];
     const parsedUrl = new URL(targetUrl);
     
-    if (!allowedDomains.includes(parsedUrl.hostname)) {
+    if (parsedUrl.protocol !== 'https:') {
+      return NextResponse.json({ error: 'Only HTTPS protocol allowed' }, { status: 403 });
+    }
+
+    if (parsedUrl.port && parsedUrl.port !== '443') {
+      return NextResponse.json({ error: 'Port not allowed' }, { status: 403 });
+    }
+
+    if (parsedUrl.username || parsedUrl.password) {
+      return NextResponse.json({ error: 'Userinfo not allowed' }, { status: 403 });
+    }
+
+    if (!allowedDomains.includes(parsedUrl.hostname.toLowerCase())) {
       return NextResponse.json({ error: 'Domain not allowed' }, { status: 403 });
     }
 
-    const response = await fetch(targetUrl, {
+    const response = await fetch(parsedUrl.toString(), {
       next: { revalidate: 3600 } // Cache results for 1 hour on the server side
     });
 

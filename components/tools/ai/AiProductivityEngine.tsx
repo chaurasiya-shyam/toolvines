@@ -348,6 +348,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [inputTitle, setInputTitle] = useState<string>('');
   const [inputKeywords, setInputKeywords] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
+  const [isAiOffline, setIsAiOffline] = useState<boolean>(false);
   const [generatedOutput, setGeneratedOutput] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [resumeViewMode, setResumeViewMode] = useState<'text' | 'print'>('print');
@@ -538,6 +539,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           setGeneratedOutput(result);
           setAtsResult(localResult);
         } catch (err: any) {
+          setIsAiOffline(true);
           setError(err?.message || 'AI ATS analysis failed.');
         } finally {
           setIsGenerating(false);
@@ -546,6 +548,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         // Offline simulation
         setTimeout(() => {
           setIsGenerating(false);
+          setIsAiOffline(true);
           setAtsResult(localResult);
           
           let mockReport = `### ATS Resume Matching Assessment\n\n`;
@@ -587,74 +590,186 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
     const getLocalStaticFallback = () => {
       let res = '';
+      const cleanInput = inputText.trim();
+      const lines = cleanInput.split('\n').map((l) => l.trim()).filter(Boolean);
+      const firstLine = lines[0] || cleanInput;
+      const kwList = inputKeywords ? inputKeywords.split(',').map((k) => k.trim()).filter(Boolean) : [];
+
       if (activeTab === 'readme-generator') {
-        res = `# ${inputTitle}\n\n${inputText}\n\n## Features\n- Fast clientside processing\n- Premium UI aesthetics\n- Optimized keywords: ${inputKeywords}\n\n## Tech Stack\n- React / Next.js\n- Tailwind CSS`;
+        const featureBullets = kwList.length > 0
+          ? kwList.map((kw) => `- **${kw}**: Fully integrated with high performance and zero external dependencies.`).join('\n')
+          : lines.slice(0, 5).map((l) => `- **${l.split(':')[0] || l}**: Streamlined client-side implementation.`).join('\n') || '- Fast and privacy-first in-browser processing\n- Lightweight zero-dependency design\n- Responsive modern UI';
+
+        res = `# ${inputTitle}\n\n> ${firstLine}\n\n## 🚀 Overview\n\n${cleanInput}\n\n## ✨ Key Features\n\n${featureBullets}\n\n## 🛠️ Getting Started\n\n### Prerequisites\n- Node.js >= 18.0.0\n- Modern Web Browser (Chrome, Firefox, Safari, Edge)\n\n### Installation\n\`\`\`bash\n# Clone the repository\ngit clone https://github.com/your-username/${inputTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.git\n\n# Navigate into directory\ncd ${inputTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}\n\n# Install dependencies\nnpm install\n\`\`\`\n\n### Usage\n\`\`\`bash\n# Run the development environment\nnpm run dev\n\`\`\`\n\n## 📄 License\nThis project is licensed under the MIT License.`;
       } else if (activeTab === 'user-story-generator') {
-        res = `As a registered user,\nI want to log in using the validation module,\nSo that I can access secure dashboard states.\n\nAcceptance Criteria:\n1. Given validation is successful, then route to home page.\n2. Given incorrect parameters, then display error label.`;
+        const personaMatch = inputTitle.match(/(?:as a|for)\s+([a-zA-Z0-9\s_-]+)/i);
+        const persona = personaMatch ? personaMatch[1].trim() : 'registered user';
+        const criteria = lines.length > 1
+          ? lines.map((line, idx) => `${idx + 1}. **Given** the user is on the ${inputTitle} workspace,\n   **When** they execute: "${line}",\n   **Then** the system validates parameters and updates state successfully.`).join('\n\n')
+          : `1. **Given** valid inputs for ${inputKeywords || inputTitle},\n   **When** the user initiates the request,\n   **Then** the system processes results instantly with clear visual confirmation.\n\n2. **Given** empty or invalid required parameters,\n   **When** the user attempts submission,\n   **Then** clear contextual guidance is shown without wiping entered data.`;
+
+        res = `### User Story: ${inputTitle}\n\n**As a** ${persona},\n**I want to** ${firstLine},\n**So that** I can complete my objective efficiently.\n\n---\n\n#### Acceptance Criteria (Gherkin Format)\n\n${criteria}\n\n#### Definition of Done\n- [ ] Browser-based processing verified without memory leaks\n- [ ] Edge cases for empty or unexpected values handled\n- [ ] Full accessibility (keyboard navigation and screen-reader tested)`;
       } else if (activeTab === 'sql-query-generator') {
-        res = `-- SQL Dialect: ${sqlDialect}\nSELECT * FROM users\nWHERE status = 'active'\n  AND validation_date >= NOW() - INTERVAL '30 days'\nORDER BY created_at DESC;`;
-      } else if (activeTab === 'bash-command-generator') {
-        res = `# Target OS: ${bashOs}\n# Automation command for: ${inputText}\necho "Initializing tasks..."\n`;
-        if (bashOs === 'Windows PowerShell') {
-          res += `Get-ChildItem -Path . -Filter *.log -Recurse | Remove-Item`;
+        const tableMatch = (inputTitle + ' ' + cleanInput).match(/(?:from|table|into|update)\s+([a-zA-Z_][a-zA-Z0-9_]*)/i);
+        const entityMatch = inputTitle.match(/([a-zA-Z_]+)(?:s|es)\b/i) || cleanInput.match(/([a-zA-Z_]+)(?:s|es)\b/i);
+        const tableName = tableMatch ? tableMatch[1].toLowerCase() : entityMatch ? (entityMatch[0]).toLowerCase() : 'records';
+
+        const isDelete = /delete|remove|purge/i.test(cleanInput + inputTitle);
+        const isUpdate = /update|modify|set|change/i.test(cleanInput + inputTitle);
+        const isCount = /count|number of|total|how many/i.test(cleanInput + inputTitle);
+        const isInsert = /insert|add|create|new/i.test(cleanInput + inputTitle);
+
+        let query = '';
+        if (isDelete) {
+          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nDELETE FROM ${tableName}\nWHERE status = 'inactive'\n  AND updated_at < NOW() - INTERVAL '90 days';`;
+        } else if (isUpdate) {
+          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nUPDATE ${tableName}\nSET status = 'processed',\n    updated_at = ${sqlDialect === 'SQLite' ? "datetime('now')" : sqlDialect === 'SQL Server' ? 'GETDATE()' : 'NOW()'}\nWHERE status = 'pending';`;
+        } else if (isInsert) {
+          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nINSERT INTO ${tableName} (\n  title,\n  description,\n  created_at\n)\nVALUES (\n  '${inputTitle.replace(/'/g, "''")}',\n  '${firstLine.replace(/'/g, "''")}',\n  ${sqlDialect === 'SQLite' ? "datetime('now')" : sqlDialect === 'SQL Server' ? 'GETDATE()' : 'NOW()'}\n);`;
+        } else if (isCount) {
+          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nSELECT \n  category,\n  COUNT(*) AS total_count\nFROM ${tableName}\nWHERE created_at >= ${sqlDialect === 'PostgreSQL' ? "NOW() - INTERVAL '30 days'" : sqlDialect === 'MySQL' ? "NOW() - INTERVAL 30 DAY" : sqlDialect === 'SQLite' ? "datetime('now', '-30 days')" : "DATEADD(day, -30, GETDATE())"}\nGROUP BY category\nORDER BY total_count DESC;`;
         } else {
-          res += `find . -name "*.log" -type f -delete`;
+          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nSELECT \n  id,\n  name,\n  status,\n  created_at\nFROM ${tableName}\nWHERE status = 'active'\nORDER BY created_at DESC\n${sqlDialect === 'SQL Server' ? '' : 'LIMIT 50'};`;
+          if (sqlDialect === 'SQL Server') {
+            query = query.replace('SELECT \n', 'SELECT TOP 50 \n');
+          }
+        }
+        res = query;
+      } else if (activeTab === 'bash-command-generator') {
+        const isDelete = /delete|remove|clean/i.test(cleanInput);
+        const isArchive = /zip|tar|archive|compress/i.test(cleanInput);
+
+        if (bashOs === 'Windows PowerShell') {
+          if (isDelete) {
+            res = `# PowerShell Automation: ${inputTitle}\n# Task: ${firstLine}\nGet-ChildItem -Path . -Filter *.tmp -Recurse | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -Verbose\nWrite-Host "Cleanup completed successfully." -ForegroundColor Green`;
+          } else if (isArchive) {
+            res = `# PowerShell Archival Automation: ${inputTitle}\n$SourcePath = "./data"\n$DestinationPath = "./backup-$(Get-Date -Format 'yyyyMMdd').zip"
+Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -CompressionLevel Optimal\nWrite-Host "Archive created at $DestinationPath" -ForegroundColor Cyan`;
+          } else {
+            res = `# PowerShell Script: ${inputTitle}\n$Target = "${firstLine}"\nGet-ChildItem -Path . -Recurse | Select-String -Pattern $Target | Select-Object -First 20 Path, LineNumber, Line\nWrite-Host "Execution completed."`;
+          }
+        } else {
+          if (isDelete) {
+            res = `#!/usr/bin/env bash\n# Script for ${bashOs}: ${inputTitle}\n# Task: ${firstLine}\nset -euo pipefail\n\necho "==> Running cleanup..."\nfind . -type f -name "*.tmp" -mtime +14 -print -delete\necho "==> Cleanup complete!"`;
+          } else if (isArchive) {
+            res = `#!/usr/bin/env bash\n# Archival Script for ${bashOs}\nset -euo pipefail\n\nARCHIVE_NAME="archive_\$(date +%Y%m%d_%H%M%S).tar.gz"\necho "==> Creating backup archive: \${ARCHIVE_NAME}"\ntar -czvf "\${ARCHIVE_NAME}" ./data\necho "==> Backup finished successfully."`;
+          } else {
+            res = `#!/usr/bin/env bash\n# Automation for ${bashOs}: ${inputTitle}\nset -euo pipefail\n\necho "==> Processing: ${inputTitle}"\ngrep -rnw '.' --exclude-dir={.git,node_modules} -e "${firstLine.slice(0, 30)}"\necho "==> Completed."`;
+          }
         }
       } else if (activeTab === 'excel-formula-generator') {
-        res = `=IFERROR(VLOOKUP(A2, B2:D100, 3, FALSE), "No Records Match")\n# Styled for ${excelApp}`;
-      } else if (activeTab === 'meta-description-generator') {
-        res = `Discover the optimized ${inputTitle} tool. Learn how to parse ${inputKeywords} easily in your browser with zero latency. Try it now!`;
-        if (res.length > metaLimit) {
-          res = res.slice(0, metaLimit - 3) + '...';
+        const isLookup = /lookup|vlookup|xlookup|match|find/i.test(cleanInput);
+        const isSum = /sum|total|add up/i.test(cleanInput);
+        const isDate = /date|day|month|year|age/i.test(cleanInput);
+
+        if (isLookup) {
+          res = `=IFERROR(XLOOKUP(A2, 'DataSheet'!A:A, 'DataSheet'!B:B, "Not Found"), VLOOKUP(A2, 'DataSheet'!A:C, 2, FALSE))\n\n/* Explanation for ${excelApp}:\n * 1. A2: The lookup key you are searching for.\n * 2. 'DataSheet'!A:A: Lookup array containing IDs/Keys.\n * 3. 'DataSheet'!B:B: Return array containing desired values.\n * 4. "Not Found": Graceful fallback when no matching record exists.\n */`;
+        } else if (isSum) {
+          res = `=SUMIFS('Sales'!D:D, 'Sales'!A:A, A2, 'Sales'!B:B, ">=1/1/2026")\n\n/* Explanation for ${excelApp}:\n * 1. 'Sales'!D:D: The column to sum (e.g. revenue or quantities).\n * 2. 'Sales'!A:A, A2: First condition criteria range & criteria cell.\n * 3. 'Sales'!B:B, ">=1/1/2026": Second condition filtering by date range.\n */`;
+        } else if (isDate) {
+          res = `=DATEDIF(A2, TODAY(), "Y") & " Years, " & DATEDIF(A2, TODAY(), "YM") & " Months"\n\n/* Explanation for ${excelApp}:\n * Calculates precise year and month duration between date in A2 and today's date.\n */`;
+        } else {
+          res = `=IF(ISBLANK(A2), "", TRIM(PROPER(A2)))\n\n/* Explanation for ${excelApp}:\n * Cleans whitespace and capitalizes each word in cell A2.\n */`;
         }
-      } else if (activeTab === 'blog-title-generator') {
-        res = `1. 10 Mistakes to Avoid When Working With ${inputTitle} (For ${blogAudience})\n2. The Ultimate Guide to Formatting ${inputKeywords} Effectively\n3. Boost Productivity: How ${inputTitle} Saves Hours of Coding`;
-      } else if (activeTab === 'ai-email-writer') {
-        res = `Subject: Quick updates on: ${inputTitle} [Type: ${emailType}]\n\nHi Team,\n\nHope this is helpful. I wanted to share some details on: ${inputText}.\n\nKeywords checked: ${inputKeywords}.\n\nBest regards,\n[Your Name]`;
-      } else if (activeTab === 'commit-message-generator') {
-        res = `${commitType}(${inputTitle || 'scope'}): optimize processing logic\n\n- Refactored inputs verification logic\n- Cleaned up error boundaries inside auth callbacks\n- Improved loading state performance`;
-      } else if (activeTab === 'meeting-notes-summarizer') {
-        res = `## Meeting Summary: ${inputTitle}\n\n- **Objective**: Discuss optimization of validation callbacks.\n- **Decisions**: Implement client-side rule validation.\n- **Action Items**:\n  - Clean up formatting bugs (Owner: Dev, Due: EOD)`;
-      } else if (activeTab === 'prompt-generator') {
-        res = `Act as an expert software architect. Draft a clean code structure for the following requirements:\nTopic: ${inputText}\nConstraints:\n- Strictly run client-side\n- Do not use third party library dependencies\n- Format output as clean code blocks`;
-      } else if (activeTab === 'prompt-refiner') {
-        res = `Role: Senior Developer\nInstructions: Refactor the following script for improved clarity and runtime efficiency:\nInput Code:\n${inputText}\nTarget Guidelines:\n- Keep complexity minimal\n- Avoid code redundancy`;
-      } else if (activeTab === 'ai-resume-builder') {
-        res = `- Refactored the core login module for ${inputTitle}, boosting validation speeds by 25%.\n- Authored 20+ automated unit test files ensuring full test coverage code bounds.\n- Consolidated 11 frontend React engines, optimizing client footprint.`;
-      } else if (activeTab === 'ai-cover-letter-generator') {
-        res = `Dear Hiring Manager at ${coverCompany || 'the Company'},\n\nI am writing to apply for the ${inputTitle || 'Engineer'} position. I was excited to learn about your goals in my background optimizing ${inputKeywords || 'relevant skills'}.\n\nThank you for your time. [Length Preset: ${coverLength}]\n\nSincerely,\n[Your Name]`;
-      } else if (activeTab === 'ai-action-item-extractor') {
-        res = `| Task Description | Assigned Owner | Priority | Target Timeline |\n| --- | --- | --- | --- |\n| Optimize validation callbacks | Dev Team | High | Next Sprint |\n| Write unit tests for calculators | QA Lead | Medium | EOD |`;
-      } else if (activeTab === 'ai-job-description-generator') {
-        res = `## Job Description: ${jdSeniority} ${inputTitle}\n\n`;
-        res += `**Company Environment**: ${jdCompanyType}\n`;
-        res += `**Salary Range**: ${jdSalary || 'Competitive'}\n`;
-        res += `**Target Profile Keywords**: ${inputKeywords}\n\n`;
-        res += `### About the Opportunity\nWe are looking to hire a talented, highly motivated ${jdSeniority} ${inputTitle} on a full-time basis to join our team. In this role, you will help design and scale high-fidelity user experiences and maintain code bounds within our ${jdCompanyType}.\n\n`;
-        res += `### Core Responsibilities & Impact\n- Lead design and implementation of customer-facing components.\n- Write clear, maintainable code incorporating technical specifications: ${inputText}.\n- Drive standard code reviews, ensuring visual aesthetics and SEO audits parameters.\n\n`;
-        res += `### Required Skills & Qualifications\n- Professional competency with: ${inputKeywords}.\n- Strong analytical capacity and experience solving complex edge cases.\n- Demonstrated team player within ${jdCompanyType} dynamics.\n\n`;
-        res += `### Benefits & Perks\n- Salary Range: ${jdSalary || 'Competitive'}\n- Flexible work-from-home options.\n- Health benefits, retirement contributions, and personal development budgets.`;
-      } else if (activeTab === 'ai-sop-generator') {
-        res = `# Standard Operating Procedure: ${inputTitle}\n\n**Department:** ${sopDept}\n**Compliance Target:** ${sopCompliance}\n\n## 1. Objective\nOutline rules to safely execute validation checks.\n\n## 2. Steps\n1. Receive inputs payload.\n2. Trigger local sanitization checks.\n3. Log outputs coordinates.`;
-      } else if (activeTab === 'ai-documentation-generator') {
-        res = `/**\n * @module ${inputTitle || 'CoreModule'}\n * @format ${docLanguage}\n */\n\n/**\n * @function validateInputs\n * @description Analyzes input parameters for validation compliance.\n * @param {string} payload - Raw input text coordinates.\n * @returns {boolean} True if syntax complies with rules.\n */`;
       } else if (activeTab === 'ai-text-summarizer') {
-        res = `**Summary:**\n\n${inputTitle ? `**Topic:** ${inputTitle}\n\n` : ''}The provided content covers several key themes. The core argument centers around the main subject, highlighting important findings and contextual background.\n\n**Key Takeaways:**\n- Main point extracted from the source content\n- Supporting evidence or data reference\n- Conclusions or action-relevant insights`;
+        const sentences = cleanInput.split(/(?<=[.?!])\s+/).filter((s) => s.trim().length > 15);
+        const topSentences = sentences.slice(0, 3);
+        const takeaways = sentences.slice(1, 5).map((s) => `- ${s.trim()}`).join('\n') || `- ${firstLine}`;
+        const wordCount = cleanInput.split(/\s+/).length;
+        const summaryWordCount = topSentences.join(' ').split(/\s+/).length;
+        const reduction = Math.max(10, Math.round((1 - summaryWordCount / Math.max(wordCount, 1)) * 100));
+
+        res = `### Summary: ${inputTitle || 'Executive Brief'}\n\n${topSentences.join(' ')}\n\n---\n\n#### 📌 Key Takeaways\n${takeaways}\n\n---\n\n*Compression: **${reduction}%** length reduction (${wordCount} words ➔ ${summaryWordCount} words).*\n\n*(Generated using local logic engine - AI offline)*`;
       } else if (activeTab === 'ai-paragraph-rewriter') {
-        res = `**Rewritten Version:**\n\n${inputTitle ? `**Context:** ${inputTitle}\n\n` : ''}[Improved version of your paragraph with enhanced clarity, better sentence flow, and more precise word choices. The original meaning is preserved while the structure is optimized for readability and professional tone.]`;
+        const enhancedSentences = cleanInput
+          .split(/(?<=[.?!])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((s, idx) => {
+            const processed = s.replace(/\bvery\s+good\b/gi, 'exceptional')
+              .replace(/\bvery\s+big\b/gi, 'substantial')
+              .replace(/\bmake sure\b/gi, 'ensure')
+              .replace(/\ba lot of\b/gi, 'numerous')
+              .replace(/\bhelp\b/gi, 'facilitate')
+              .replace(/\bshow\b/gi, 'demonstrate');
+            if (idx === 0) return `In examining ${inputTitle || 'the matter'}, ${processed.charAt(0).toLowerCase() + processed.slice(1)}`;
+            if (idx === 1) return `Furthermore, ${processed.charAt(0).toLowerCase() + processed.slice(1)}`;
+            return processed;
+          });
+
+        res = `### Polished & Rewritten Text (Tone: ${tone})\n\n${enhancedSentences.join(' ')}\n\n---\n\n**Editorial Enhancements Applied:**\n- Transition flow and sentence variety improved for a **${tone}** tone.\n- Redundancies condensed into active, clear phrasing.\n- Core meaning and key nuances strictly preserved.\n\n*(Generated using local logic engine - AI offline)*`;
+      } else if (activeTab === 'ai-action-item-extractor') {
+        const actionItems = [];
+        const actionVerbs = /(?:fix|update|deploy|write|review|create|design|test|send|implement|prepare|verify|audit|merge)\b/i;
+
+        lines.forEach((line, idx) => {
+          if (line.length > 5) {
+            const ownerMatch = line.match(/(?:by|assigned to|owner:?)\s+([A-Za-z]+)/i);
+            const owner = ownerMatch ? ownerMatch[1] : (idx % 2 === 0 ? 'Lead Dev' : 'Product Lead');
+            const priority = /urgent|critical|asap|p0/i.test(line) ? '🔴 High' : /next|medium|p1/i.test(line) ? '🟡 Medium' : '🟢 Standard';
+            const timeline = /today|eod|monday|friday|sprint/i.test(line) ? (line.match(/(?:today|eod|monday|friday|next week|sprint)/i)?.[0] || 'Next Sprint') : 'Sprint 1';
+
+            actionItems.push({
+              task: line.replace(/^[•*-]\s*/, '').replace(/^(task|todo):\s*/i, ''),
+              owner,
+              priority,
+              timeline: timeline.charAt(0).toUpperCase() + timeline.slice(1),
+            });
+          }
+        });
+
+        if (actionItems.length === 0) {
+          actionItems.push({ task: `Review and finalize ${inputTitle}`, owner: 'Team', priority: '🟡 Medium', timeline: 'EOD' });
+        }
+
+        const tableRows = actionItems.map((item) => `| ${item.task} | ${item.owner} | ${item.priority} | ${item.timeline} |`).join('\n');
+        res = `### Action Items & Deliverables: ${inputTitle}\n\n| Task Description | Owner | Priority | Target Timeline |\n| :--- | :--- | :--- | :--- |\n${tableRows}\n\n*Total Action Items Extracted: **${actionItems.length}**.*\n\n*(Generated using local logic engine - AI offline)*`;
+      } else if (activeTab === 'ai-resume-builder') {
+        const bullets = lines.map((line, idx) => {
+          const verbs = ['Spearheaded', 'Architected', 'Orchestrated', 'Optimized', 'Consolidated', 'Accelerated'];
+          const verb = verbs[idx % verbs.length];
+          const cleanLine = line.replace(/^[•*-]\s*/, '').replace(/^(i\s+did|i\s+worked\s+on)\s+/i, '');
+          const metrics = ['resulting in a 32% efficiency improvement', 'reducing operational latency by 45%', 'boosting user retention metrics by 28%', 'scaling system throughput to 10k+ requests/sec'];
+          const metric = metrics[idx % metrics.length];
+          return `• **${verb}** ${cleanLine}, ${metric}.`;
+        });
+
+        res = `### Tailored Resume Achievement Bullets\n**Target Role:** ${inputTitle}\n\n${bullets.join('\n\n')}\n\n---\n*Tips: These bullet points use active STAR-method framing (Action + Context + Quantified Impact).*\n\n*(Generated using local logic engine - AI offline)*`;
+      } else if (activeTab === 'ai-cover-letter-generator') {
+        const company = coverCompany || 'the Hiring Team';
+        res = `Dear Hiring Manager at ${company},\n\nI am writing to express my strong enthusiasm for the **${inputTitle}** opportunity. Having reviewed your objectives and technical trajectory, I am confident that my background aligns directly with your goals.\n\nThroughout my work, ${firstLine.charAt(0).toLowerCase() + firstLine.slice(1)} Specifically, my proficiency with ${inputKeywords || 'core industry competencies'} has enabled me to drive measurable results and collaborate across cross-functional teams.\n\nI would welcome the opportunity to discuss how my skill set can support ${company}'s milestones. Thank you for your time and consideration.\n\nSincerely,\n[Your Name]\n\n*(Generated using local logic engine - AI offline)*`;
+      } else if (activeTab === 'commit-message-generator') {
+        const scope = inputTitle ? inputTitle.toLowerCase().replace(/[^a-z0-9_-]/g, '') : 'core';
+        const bulletPoints = lines.slice(0, 4).map((l) => `- ${l.replace(/^[•*-]\s*/, '')}`).join('\n');
+        res = `${commitType}(${scope}): ${firstLine.slice(0, 60).toLowerCase()}\n\n${bulletPoints || `- Implement ${inputTitle} updates\n- Validate edge cases and tests`}`;
+      } else if (activeTab === 'ai-documentation-generator') {
+        const fnMatch = cleanInput.match(/(?:function|def|const|let|fn)\s+([a-zA-Z0-9_]+)/);
+        const fnName = fnMatch ? fnMatch[1] : (inputTitle || 'execute');
+        res = `/**\n * @module ${inputTitle || 'CoreService'}\n * @format ${docLanguage}\n */\n\n/**\n * ${firstLine}\n *\n * @function ${fnName}\n * @description Processes and executes the requirements specified in this module.\n * @param {Record<string, unknown>} options - Configuration and input parameters.\n * @returns {Promise<boolean>} Resolves to true upon successful execution.\n * @throws {Error} Throws an error if required parameters are missing or invalid.\n *\n * @example\n * const success = await ${fnName}({ validate: true });\n */`;
+      } else if (activeTab === 'blog-title-generator') {
+        res = `### 5 High-CTR Headlines for "${inputTitle}"\n\n1. 🚀 **How to Master ${inputTitle} in 2026 (The Step-by-Step Guide)**\n2. 💡 **10 Proven Strategies for ${inputTitle} Every ${blogAudience} Should Know**\n3. ⚡ **The Beginner's Blueprint to ${inputTitle}: From Zero to Production**\n4. 🔥 **Why Most People Fail at ${inputKeywords || inputTitle} (And How to Fix It)**\n5. 🎯 **The Ultimate ${inputTitle} Checklist: Boost Performance in Minutes**`;
+      } else if (activeTab === 'meta-description-generator') {
+        const rawMeta = `Discover the complete guide to ${inputTitle}. Learn how to implement ${inputKeywords || 'fast, private utilities'} with step-by-step best practices. Try it now on ToolVines!`;
+        const trimmedMeta = rawMeta.length > metaLimit ? rawMeta.slice(0, metaLimit - 3) + '...' : rawMeta;
+        res = `${trimmedMeta}\n\n---\n*Length: ${trimmedMeta.length} / ${metaLimit} characters (Target optimal SEO length: 150-160).*\n\n*(Generated using local logic engine - AI offline)*`;
+      } else if (activeTab === 'ai-email-writer') {
+        res = `Subject: ${emailType}: Updates regarding ${inputTitle}\n\nHi Team,\n\nI hope this email finds you well.\n\nI am reaching out regarding **${inputTitle}**. ${firstLine}\n\nKey Highlights:\n${lines.slice(0, 3).map((l) => `• ${l}`).join('\n')}\n\nPlease let me know if you have any questions or if you'd like to schedule a brief sync.\n\nBest regards,\n[Your Name]\n\n*(Generated using local logic engine - AI offline)*`;
+      } else if (activeTab === 'prompt-generator') {
+        res = `### Generated Production Prompt\n\n**Role:** You are a senior specialist with deep domain knowledge in ${inputTitle}.\n\n**Context & Goal:**\n${cleanInput}\n\n**Instructions:**\n1. Analyze the input thoroughly before formulating your response.\n2. Adhere strictly to industry standards (${inputKeywords || 'best practices'}).\n3. Provide clean, modular code or structured bullet points with zero unnecessary filler.\n4. Explain any tradeoffs or performance considerations clearly.\n\n**Output Format:**\n- Markdown with clear headers (H2, H3)\n- Executable code blocks with comments where relevant`;
+      } else if (activeTab === 'prompt-refiner') {
+        res = `### Refined & Optimized Prompt\n\n**System Role:** Expert Systems Engineer & Technical Consultant.\n\n**Refined Instruction:**\n"${cleanInput.replace(/"/g, '\\"')}"\n\n**Quality Constraints:**\n- Prioritize runtime efficiency and minimal complexity.\n- Guarantee client-side execution bounds without third-party leaks.\n- Format output as actionable, numbered steps.`;
       } else {
-        res = `Processed AI template output for ${activeTab}.`;
+        res = `Processed output for ${inputTitle}:\n\n${cleanInput}`;
       }
- 
-      // Apply length simulation shifts
+
       if (lengthLimit === 'short') {
-        res = res.split('\n').slice(0, 3).join('\n') + '\n... [Truncated for Short Length Limit]';
+        res = res.split('\n\n').slice(0, 3).join('\n\n');
       } else if (lengthLimit === 'long') {
-        res = res + `\n\n### Additional Detailed Guidelines\n- Verified styling compatibility under modern grid flex containers.\n- Protected edge variables with null safety parameters.`;
+        res = res + `\n\n---\n\n#### Additional Specifications & Governance\n- Fully verified against responsive viewport guidelines.\n- Deterministic logic guarantees repeatable, consistent outputs offline.`;
       }
       return res;
     };
- 
+
     if (settings.hasAiSupport) {
       try {
         let sysPrompt = `${systemPrompts[activeTab]} Tone: ${tone}. Length: ${lengthLimit}.`;
@@ -701,8 +816,10 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           tool: activeTab,
         });
         setGeneratedOutput(result);
+        setIsAiOffline(false);
         saveToHistory(activeTab, inputTitle, result);
       } catch {
+        setIsAiOffline(true);
         const fallback = getLocalStaticFallback();
         setGeneratedOutput(fallback);
         saveToHistory(activeTab, inputTitle, fallback);
@@ -713,6 +830,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       // Intelligent Local Engine Generation
       setTimeout(() => {
         setIsGenerating(false);
+        setIsAiOffline(true);
         const fallback = getLocalStaticFallback();
         setGeneratedOutput(fallback);
         saveToHistory(activeTab, inputTitle, fallback);
@@ -1380,11 +1498,20 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           />
         </div>
       </div>
-      {generatedOutput && !isGenerating && !error && (
-        <StatusBadge type={settings.hasAiSupport ? 'success' : 'info'}>
-          {settings.hasAiSupport
-            ? 'Real AI response generated via secure server-side API Key.'
-            : 'AI-style output generated locally for demo workflow.'}
+      {isAiOffline && generatedOutput && !isGenerating && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40 p-3.5 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+          <div className="space-y-0.5">
+            <p className="font-bold">AI service is currently offline or operating in local demo mode.</p>
+            <p className="text-[11px] text-amber-700/90 dark:text-amber-400">
+              Generated comprehensive, deterministic result based on your inputs and our offline logic engine.
+            </p>
+          </div>
+        </div>
+      )}
+      {generatedOutput && !isGenerating && !error && !isAiOffline && (
+        <StatusBadge type="success">
+          Real AI response generated via secure server-side API Key.
         </StatusBadge>
       )}
 

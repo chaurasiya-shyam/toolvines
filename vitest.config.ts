@@ -13,6 +13,7 @@ export default defineConfig({
     maxWorkers: 2,
     exclude: [
       '**/node_modules/**',
+      '**/claude-seo/**',
       '**/.next/**',
       '**/test-utils/e2e/**',
       '**/scripts/**',

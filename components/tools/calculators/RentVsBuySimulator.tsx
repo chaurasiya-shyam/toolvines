@@ -199,6 +199,52 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
             Financial Variables
           </h3>
 
+          {/* Quick Scenario Presets */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-semibold text-slate-500">Quick Scenarios:</span>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setHomePrice(250000);
+                  setDownPaymentPct(20);
+                  setMonthlyRent(1300);
+                  setMortgageRate(6.5);
+                  handleCalculate();
+                }}
+                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition"
+              >
+                🏡 Starter Home
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setHomePrice(450000);
+                  setDownPaymentPct(20);
+                  setMonthlyRent(2200);
+                  setMortgageRate(6.5);
+                  handleCalculate();
+                }}
+                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition"
+              >
+                🏘️ Suburban Family
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setHomePrice(750000);
+                  setDownPaymentPct(20);
+                  setMonthlyRent(3400);
+                  setMortgageRate(6.5);
+                  handleCalculate();
+                }}
+                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition"
+              >
+                🏙️ Metro Condo
+              </button>
+            </div>
+          </div>
+
           {/* Property Price */}
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
@@ -437,7 +483,12 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                             <YAxis
                               tickLine={false}
                               axisLine={false}
-                              tickFormatter={(v: number) => `${currencySymbol}${v >= 10000000 ? `${(v/10000000).toFixed(0)}Cr` : v >= 100000 ? `${(v/100000).toFixed(0)}L` : `${(v/1000).toFixed(0)}k`}`}
+                              tickFormatter={(v: number) => {
+                                if (currencyCode === 'INR') {
+                                  return `${currencySymbol}${v >= 10000000 ? `${(v / 10000000).toFixed(1)}Cr` : v >= 100000 ? `${(v / 100000).toFixed(0)}L` : `${(v / 1000).toFixed(0)}k`}`;
+                                }
+                                return `${currencySymbol}${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`;
+                              }}
                               tick={{ fontSize: 10, fill: '#64748b' }}
                             />
                             <Tooltip

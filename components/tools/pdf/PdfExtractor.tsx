@@ -13,6 +13,7 @@ import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
 const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -415,11 +416,12 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in">
               <p className="text-xs text-amber-700 font-medium">This PDF is password-protected. Enter the password below to decrypt and load it.</p>
               <div className="flex gap-2">
-                <input
-                  type="password"
+                <PasswordInput
                   placeholder="Enter PDF Password"
                   value={pdfPassword}
                   onChange={(e) => setPdfPassword(e.target.value)}
+                  containerClassName="flex-1"
+                  className="tv-input"
                   onKeyDown={async (e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -436,7 +438,6 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                       }
                     }
                   }}
-                  className="tv-input !py-1.5"
                 />
                 <ActionBtn
                   onClick={async () => {

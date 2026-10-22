@@ -12,7 +12,7 @@ import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
 export default function SlugGenerator() {
-  const [input, setInput] = useState('How to Build a High Performance Web Utility in 2026!');
+  const [input, setInput] = useState('');
   const [separator, setSeparator] = useState<'-' | '_' | '.'>('-');
   const [lowercase, setLowercase] = useState(true);
   const [removeNumbers, setRemoveNumbers] = useState(false);
@@ -157,9 +157,18 @@ export default function SlugGenerator() {
           <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Source Title / Text Input
           </span>
-          <button type="button" onClick={() => setInput('')} disabled={!input} className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-40 cursor-pointer">
-            Clear Text
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setInput('How to Build a High Performance Web Utility in 2026!')}
+              className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+            >
+              💡 Use Example
+            </button>
+            <button type="button" onClick={() => setInput('')} disabled={!input} className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-40 cursor-pointer">
+              Clear Text
+            </button>
+          </div>
         </div>
 
         <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md focus-within:border-indigo-500 transition-all">

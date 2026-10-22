@@ -187,7 +187,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [clicksCount, setClicksCount] = useState<number>(2000);
 
   // 4. Video & Content Details
-  const [ytUrl, setYtUrl] = useState<string>('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  const [ytUrl, setYtUrl] = useState<string>('');
   const [aspectWidth, setAspectWidth] = useState<number>(1920);
   const [aspectHeight, setAspectHeight] = useState<number>(1080);
 
@@ -204,11 +204,33 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [momGrowthPct, setMomGrowthPct] = useState<number>(8);
 
   // 7. Invoice / Quote Generator
-  const [senderName, setSenderName] = useState<string>('My Creator Studio');
-  const [clientName, setClientName] = useState<string>('Acme Corp');
-  const [invoiceItemQty, setInvoiceItemQty] = useState<number>(5);
-  const [invoiceItemRate, setInvoiceItemRate] = useState<number>(150);
-  const [invoiceTaxPct, setInvoiceTaxPct] = useState<number>(8);
+  const [senderName, setSenderName] = useState<string>('');
+  const [clientName, setClientName] = useState<string>('');
+  const [invoiceItemDesc, setInvoiceItemDesc] = useState<string>('');
+  const [invoiceNumber, setInvoiceNumber] = useState<string>('');
+  const [invoiceItemQty, setInvoiceItemQty] = useState<number>(1);
+  const [invoiceItemRate, setInvoiceItemRate] = useState<number>(0);
+  const [invoiceTaxPct, setInvoiceTaxPct] = useState<number>(0);
+
+  const loadInvoiceExample = () => {
+    setSenderName('Acme Digital Studio Ltd');
+    setClientName('Global Ventures Inc.');
+    setInvoiceItemDesc('Software Architecture & UI UX Design');
+    setInvoiceNumber('INV-2026-104');
+    setInvoiceItemQty(10);
+    setInvoiceItemRate(120);
+    setInvoiceTaxPct(10);
+  };
+
+  const clearInvoiceInputs = () => {
+    setSenderName('');
+    setClientName('');
+    setInvoiceItemDesc('');
+    setInvoiceNumber('');
+    setInvoiceItemQty(1);
+    setInvoiceItemRate(0);
+    setInvoiceTaxPct(0);
+  };
 
   // Calculation Results
   const results = useMemo(() => {
@@ -306,12 +328,15 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
         };
       }
       case 'youtube-thumbnail-downloader': {
-        let videoId = 'dQw4w9WgXcQ';
+        let videoId = '';
         if (ytUrl.includes('v=')) {
-          videoId = ytUrl.split('v=')[1]?.split('&')[0] || videoId;
+          videoId = ytUrl.split('v=')[1]?.split('&')[0] || '';
         } else if (ytUrl.includes('youtu.be/')) {
-          videoId = ytUrl.split('youtu.be/')[1]?.split('?')[0] || videoId;
+          videoId = ytUrl.split('youtu.be/')[1]?.split('?')[0] || '';
+        } else if (/^[a-zA-Z0-9_-]{11}$/.test(ytUrl.trim())) {
+          videoId = ytUrl.trim();
         }
+        if (!videoId) return {};
         return {
           videoId: videoId,
           highResolutionUrl: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
@@ -456,8 +481,10 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
         const taxAmount = subtotal * (invoiceTaxPct / 100);
         const grandTotal = subtotal + taxAmount;
         return {
-          billingSender: senderName,
-          billingClient: clientName,
+          invoiceNumber: invoiceNumber || 'INV-2026-001',
+          billingSender: senderName || 'Your Business / Studio',
+          billingClient: clientName || 'Client / Customer',
+          itemDescription: invoiceItemDesc || 'Services rendered',
           itemsCount: invoiceItemQty,
           itemBaseRate: invoiceItemRate,
           subtotalAmount: subtotal,
@@ -500,6 +527,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     momGrowthPct,
     senderName,
     clientName,
+    invoiceItemDesc,
+    invoiceNumber,
     invoiceItemQty,
     invoiceItemRate,
     invoiceTaxPct,
@@ -938,7 +967,29 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
             {/* 6. YT Thumbnail Downloader Url */}
             {activeTab === 'youtube-thumbnail-downloader' && (
               <div>
-                <label htmlFor="yt-url-input" className="block text-xs font-semibold text-slate-500 mb-1">YouTube Video Link</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="yt-url-input" className="block text-xs font-semibold text-slate-500">
+                    YouTube Video Link
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setYtUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')}
+                      className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700"
+                    >
+                      💡 Use Example
+                    </button>
+                    {ytUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setYtUrl('')}
+                        className="text-[11px] font-semibold text-slate-400 hover:text-rose-500"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <input
                   id="yt-url-input"
                   type="text"
@@ -1202,15 +1253,69 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
             {/* 12. Invoice & Quotes Generator inputs */}
             {['invoice-generator', 'quote-generator'].includes(activeTab) && (
               <>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    {activeTab === 'invoice-generator' ? 'Invoice Details' : 'Quotation Details'}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={loadInvoiceExample}
+                      className="px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition"
+                      title="Load sample invoice data"
+                    >
+                      💡 Use Example
+                    </button>
+                    {(senderName || clientName || invoiceItemDesc || invoiceNumber || invoiceItemRate > 0) && (
+                      <button
+                        type="button"
+                        onClick={clearInvoiceInputs}
+                        className="px-2 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition"
+                        title="Clear fields"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="invoice-number-input" className="block text-xs font-semibold text-slate-500 mb-1">
+                      {activeTab === 'invoice-generator' ? 'Invoice #' : 'Quote #'}
+                    </label>
+                    <input
+                      id="invoice-number-input"
+                      type="text"
+                      placeholder="e.g. INV-2026-001"
+                      value={invoiceNumber}
+                      onChange={(e) => setInvoiceNumber(e.target.value)}
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="invoice-desc-input" className="block text-xs font-semibold text-slate-500 mb-1">Item Description</label>
+                    <input
+                      id="invoice-desc-input"
+                      type="text"
+                      placeholder="e.g. Web Design & Development"
+                      value={invoiceItemDesc}
+                      onChange={(e) => setInvoiceItemDesc(e.target.value)}
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="sender-name-input" className="block text-xs font-semibold text-slate-500 mb-1">From (Sender)</label>
                     <input
                       id="sender-name-input"
                       type="text"
+                      placeholder="e.g. Acme Studio / Your Name"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
                   <div>
@@ -1218,21 +1323,24 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <input
                       id="client-name-input"
                       type="text"
+                      placeholder="e.g. Client Company Name"
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
                 </div>
+
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label htmlFor="invoice-qty-input" className="block text-[10px] font-semibold text-slate-500 mb-1">Item Qty</label>
                     <input
                       id="invoice-qty-input"
                       type="number"
+                      min="1"
                       value={invoiceItemQty}
                       onChange={(e) => setInvoiceItemQty(Number(e.target.value))}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
                   <div>
@@ -1240,9 +1348,12 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <input
                       id="invoice-rate-input"
                       type="number"
-                      value={invoiceItemRate}
+                      min="0"
+                      step="5"
+                      placeholder="0.00"
+                      value={invoiceItemRate || ''}
                       onChange={(e) => setInvoiceItemRate(Number(e.target.value))}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
                   <div>
@@ -1250,9 +1361,12 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <input
                       id="invoice-tax-input"
                       type="number"
-                      value={invoiceTaxPct}
+                      min="0"
+                      max="100"
+                      placeholder="0"
+                      value={invoiceTaxPct || ''}
                       onChange={(e) => setInvoiceTaxPct(Number(e.target.value))}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
                 </div>
@@ -1346,7 +1460,92 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 </div>
               )}
 
-              {!['youtube-tag-generator', 'youtube-title-generator', 'hashtag-generator'].includes(activeTab) && (
+              {['invoice-generator', 'quote-generator'].includes(activeTab) ? (
+                <div className="mt-4 space-y-4 font-sans">
+                  {/* Clean Printable Invoice Card */}
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs space-y-4">
+                    <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                      <div>
+                        <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white uppercase">
+                          {activeTab === 'invoice-generator' ? 'INVOICE' : 'QUOTATION'}
+                        </span>
+                        <div className="text-xs text-slate-500 font-mono mt-0.5">
+                          #{invoiceNumber || 'INV-2026-001'}
+                        </div>
+                      </div>
+                      <div className="text-right text-xs text-slate-500 dark:text-slate-400">
+                        <div><span className="font-semibold text-slate-700 dark:text-slate-300">Date:</span> {new Date().toLocaleDateString()}</div>
+                        <div><span className="font-semibold text-slate-700 dark:text-slate-300">Due:</span> On Receipt</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">From</span>
+                        <p className="font-bold text-slate-800 dark:text-slate-200">{senderName || 'Your Business Name'}</p>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Bill To</span>
+                        <p className="font-bold text-slate-800 dark:text-slate-200">{clientName || 'Client Name / Business'}</p>
+                      </div>
+                    </div>
+
+                    {/* Line Items Table */}
+                    <div className="border border-slate-150 dark:border-slate-800 rounded-xl overflow-hidden text-xs">
+                      <table className="w-full text-left">
+                        <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-150 dark:border-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          <tr>
+                            <th className="py-2 px-3">Description</th>
+                            <th className="py-2 px-2 text-center">Qty</th>
+                            <th className="py-2 px-2 text-right">Rate</th>
+                            <th className="py-2 px-3 text-right">Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tr>
+                            <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{invoiceItemDesc || 'Services rendered'}</td>
+                            <td className="py-2.5 px-2 text-center text-slate-600 dark:text-slate-400">{invoiceItemQty}</td>
+                            <td className="py-2.5 px-2 text-right text-slate-600 dark:text-slate-400">{currencySymbol}{invoiceItemRate.toLocaleString()}</td>
+                            <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white">{currencySymbol}{(invoiceItemQty * invoiceItemRate).toLocaleString()}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Totals Summary */}
+                    <div className="space-y-1.5 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <span>Subtotal</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{currencySymbol}{Number(results.subtotalAmount || 0).toLocaleString()}</span>
+                      </div>
+                      {invoiceTaxPct > 0 && (
+                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                          <span>Tax ({invoiceTaxPct}%)</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">{currencySymbol}{Number(results.taxAmountCalculated || 0).toLocaleString()}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-sm font-bold text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700 pt-2">
+                        <span>Grand Total</span>
+                        <span className="text-indigo-600 dark:text-indigo-400 font-black text-base">{currencySymbol}{Number(results.grandTotalPayable || 0).toLocaleString()}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions Bar */}
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                      🖨️ Print / Save PDF
+                    </button>
+                    <CopyBtn
+                      value={`INVOICE #${invoiceNumber || 'INV-2026-001'}\nFrom: ${senderName || 'Your Business'}\nTo: ${clientName || 'Client'}\nDate: ${new Date().toLocaleDateString()}\n\nItem: ${invoiceItemDesc || 'Services'} (Qty: ${invoiceItemQty} @ ${currencySymbol}${invoiceItemRate})\nSubtotal: ${currencySymbol}${results.subtotalAmount}\nTax (${invoiceTaxPct}%): ${currencySymbol}${results.taxAmountCalculated}\nTotal Due: ${currencySymbol}${results.grandTotalPayable}`}
+                    />
+                  </div>
+                </div>
+              ) : !['youtube-tag-generator', 'youtube-title-generator', 'hashtag-generator'].includes(activeTab) && (
                 <div className="mt-4 space-y-3 font-sans text-xs">
                   {Object.entries(results).map(([key, val]) => (
                     <div key={key} className="flex justify-between border-b border-indigo-100/50 pb-2">
@@ -1439,6 +1638,25 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               )}
 
               {/* YouTube Thumbnail Preview Card & Direct Download Bar */}
+            {activeTab === 'youtube-thumbnail-downloader' && !results.videoId && (
+              <div className="mt-5 p-8 rounded-2xl border border-slate-200 bg-white/80 dark:bg-slate-900/60 text-center space-y-2">
+                <span className="text-3xl block">🎬</span>
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+                  No Video Selected Yet
+                </span>
+                <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
+                  Paste any YouTube video link on the left or click &quot;💡 Use Example&quot; to fetch full HD thumbnails.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setYtUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')}
+                  className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition"
+                >
+                  💡 Use Example
+                </button>
+              </div>
+            )}
+
             {activeTab === 'youtube-thumbnail-downloader' && results.videoId && (
               <div className="mt-5 space-y-3 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between">

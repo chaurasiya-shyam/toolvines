@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { triggerDownload, formatBytes } from '@/lib/tool-utils';
 import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 interface ConvertedPage {
   pageNumber: number;
@@ -611,12 +612,13 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   <Key className="h-3.5 w-3.5" /> Password Protected
                 </p>
                 <p className="text-[10px] text-amber-600 leading-normal">Enter the decryption key to unlock PDF content:</p>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
+                <div className="flex gap-2 items-center">
+                  <PasswordInput
                     placeholder="Password"
                     value={pdfPassword}
                     onChange={(e) => setPdfPassword(e.target.value)}
+                    containerClassName="flex-1"
+                    className="tv-input !py-2 text-sm"
                     onKeyDown={async (e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -625,7 +627,6 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                         if (!unlocked) setStatus(errorStatus('Incorrect password. Please try again.'));
                       }
                     }}
-                    className="tv-input flex-1 !py-2 text-sm"
                   />
                   <button
                     type="button"

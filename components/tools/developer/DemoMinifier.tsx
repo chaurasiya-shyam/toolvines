@@ -79,9 +79,9 @@ export default function DemoMinifier({ tool }: ToolRendererProps) {
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-1">
-          <h3 className="text-xl font-bold text-slate-900">{tool?.name ?? 'Demo Minifier'}</h3>
+          <h3 className="text-xl font-bold text-slate-900">{tool?.name ?? 'Quick Code Minifier'}</h3>
           <p className="text-sm text-slate-600">
-            {tool?.description ?? 'Compress and minify your code by removing whitespace and comments.'}
+            {tool?.description ?? 'Minify JavaScript, CSS, and HTML code directly in your browser.'}
           </p>
         </div>
       </section>

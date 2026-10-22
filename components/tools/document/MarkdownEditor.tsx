@@ -13,6 +13,20 @@ import {
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
+const isSafeUrl = (url: string, allowDataImage = false): boolean => {
+  const trimmed = url.trim().toLowerCase();
+  if (trimmed.startsWith('javascript:') || trimmed.startsWith('vbscript:') || trimmed.startsWith('data:text/html')) {
+    return false;
+  }
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('mailto:') || trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return true;
+  }
+  if (allowDataImage && /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(url.trim())) {
+    return true;
+  }
+  return false;
+};
+
 const parseMarkdownToHtml = (md: string, mode: 'clean' | 'styled' | 'preview' = 'clean'): string => {
   if (!md) return '';
 
@@ -102,17 +116,20 @@ const parseMarkdownToHtml = (md: string, mode: 'clean' | 'styled' | 'preview' = 
 
   // Links & Images
   html = html.replace(/!\[(.*?)\]\((.*?)\)/gim, (_, alt, src) => {
+    const safeSrc = isSafeUrl(src, true) ? src.replace(/"/g, '&quot;') : '#';
+    const safeAlt = (alt || '').replace(/"/g, '&quot;');
     if (mode === 'styled' || mode === 'preview') {
-      return `<img src="${src}" alt="${alt}" className="rounded-2xl max-w-full h-auto my-4 shadow-sm border border-slate-200 dark:border-slate-800" />`;
+      return `<img src="${safeSrc}" alt="${safeAlt}" className="rounded-2xl max-w-full h-auto my-4 shadow-sm border border-slate-200 dark:border-slate-800" />`;
     }
-    return `<img src="${src}" alt="${alt}" />`;
+    return `<img src="${safeSrc}" alt="${safeAlt}" />`;
   });
 
   html = html.replace(/\[(.*?)\]\((.*?)\)/gim, (_, text, url) => {
+    const safeUrl = isSafeUrl(url) ? url.replace(/"/g, '&quot;') : '#';
     if (mode === 'styled' || mode === 'preview') {
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-700 transition">${text}</a>`;
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-700 transition">${text}</a>`;
     }
-    return `<a href="${url}">${text}</a>`;
+    return `<a href="${safeUrl}">${text}</a>`;
   });
 
   // Checkbox items

@@ -13,7 +13,7 @@ import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 
 export default function DuplicateLineRemover() {
-  const [input, setInput] = useState('apple\nbanana\napple\norange\nbanana\nApple\nGRAPE');
+  const [input, setInput] = useState('');
   const [matchCase, setMatchCase] = useState(false);
   const [trimLines, setTrimLines] = useState(true);
   const [ignoreEmpty, setIgnoreEmpty] = useState(true);
@@ -198,6 +198,13 @@ export default function DuplicateLineRemover() {
                 onChange={handleFileUpload}
                 className="hidden"
               />
+              <button
+                type="button"
+                onClick={() => setInput('apple\nbanana\napple\norange\nbanana\nApple\nGRAPE')}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                💡 Use Example
+              </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}

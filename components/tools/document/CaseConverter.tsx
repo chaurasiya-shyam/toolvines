@@ -93,7 +93,7 @@ function toUnderline(text: string): string {
 import { useEffect } from 'react';
 
 export default function CaseConverter() {
-  const [inputText, setInputText] = useState('Hello World! Translate this text into different casing standards.');
+  const [inputText, setInputText] = useState('');
   const [caseMode, setCaseMode] = useState<CaseMode>('upper');
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
@@ -245,7 +245,29 @@ Text: "${inputText}"`;
 
           <div className="space-y-4">
             <div>
-              <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="case-input-text">Enter your text</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300" htmlFor="case-input-text">
+                  Enter your text
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInputText('Hello World! Translate this text into different casing standards.')}
+                    className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    💡 Use Example
+                  </button>
+                  {inputText && (
+                    <button
+                      type="button"
+                      onClick={() => setInputText('')}
+                      className="text-[11px] font-semibold text-slate-400 hover:text-rose-500"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
               <textarea
                 id="case-input-text"
                 rows={7}

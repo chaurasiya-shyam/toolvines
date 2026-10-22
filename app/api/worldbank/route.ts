@@ -108,7 +108,19 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Missing cca2 or indicator parameter' }, { status: 400 });
     }
 
-    const url = `https://api.worldbank.org/v2/country/${cca2}/indicator/${indicator}?format=json&date=${dateRange}`;
+    if (!/^[A-Z]{2}$/.test(cca2)) {
+      return NextResponse.json({ error: 'Invalid cca2 country code format' }, { status: 400 });
+    }
+
+    if (!/^[A-Za-z0-9._-]{2,40}$/.test(indicator)) {
+      return NextResponse.json({ error: 'Invalid indicator format' }, { status: 400 });
+    }
+
+    if (!/^[0-9]{4}(:[0-9]{4})?$/.test(dateRange)) {
+      return NextResponse.json({ error: 'Invalid dateRange format' }, { status: 400 });
+    }
+
+    const url = `https://api.worldbank.org/v2/country/${encodeURIComponent(cca2)}/indicator/${encodeURIComponent(indicator)}?format=json&date=${encodeURIComponent(dateRange)}`;
     
     try {
       const res = await fetch(url, {

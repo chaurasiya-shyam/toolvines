@@ -91,6 +91,15 @@ function computeModuleWidth(binaryLength: number, quietModules: number): number 
   return Math.max(3, Math.min(6, Math.ceil(400 / totalModules)));
 }
 
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 /**
  * Render a binary barcode string (1=bar, 0=space) as an SVG.
  * Uses viewBox only (no fixed width/height) → scales perfectly at any CSS size.
@@ -123,12 +132,12 @@ function renderBinaryBarcodeSvg(
 
   let topLabelEl = '';
   if (topLabel) {
-    topLabelEl = `<text x="${totalWidth / 2}" y="18" font-family="monospace,sans-serif" font-size="11" font-weight="bold" fill="#4B5563" text-anchor="middle">${topLabel}</text>`;
+    topLabelEl = `<text x="${totalWidth / 2}" y="18" font-family="monospace,sans-serif" font-size="11" font-weight="bold" fill="#4B5563" text-anchor="middle">${escapeXml(topLabel)}</text>`;
   }
 
   let textEl = '';
   if (showText) {
-    textEl = `<text x="${totalWidth / 2}" y="${startY + height + 15}" font-family="monospace,sans-serif" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="2">${displayCode}</text>`;
+    textEl = `<text x="${totalWidth / 2}" y="${startY + height + 15}" font-family="monospace,sans-serif" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="2">${escapeXml(displayCode)}</text>`;
   }
 
   const svgH = startY + height + (showText ? 20 : 8) + (topLabel ? 0 : 0);
@@ -194,7 +203,7 @@ function buildCode128Svg(text: string, showText = true, height = 80, topLabel = 
     const bgRect = `<rect x="0" y="0" width="${totalWidth}" height="${svgH}" fill="#ffffff"/>`;
     let topLabelEl = '';
     if (topLabel) {
-      topLabelEl = `<text x="${totalWidth / 2}" y="18" font-family="monospace,sans-serif" font-size="11" font-weight="bold" fill="#4B5563" text-anchor="middle">${topLabel}</text>`;
+      topLabelEl = `<text x="${totalWidth / 2}" y="18" font-family="monospace,sans-serif" font-size="11" font-weight="bold" fill="#4B5563" text-anchor="middle">${escapeXml(topLabel)}</text>`;
     }
 
     let x = quietPx;
@@ -209,7 +218,7 @@ function buildCode128Svg(text: string, showText = true, height = 80, topLabel = 
 
     let textEl = '';
     if (showText) {
-      textEl = `<text x="${totalWidth / 2}" y="${startY + height + 15}" font-family="monospace,sans-serif" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="2">${text}</text>`;
+      textEl = `<text x="${totalWidth / 2}" y="${startY + height + 15}" font-family="monospace,sans-serif" font-size="12" fill="#374151" text-anchor="middle" letter-spacing="2">${escapeXml(text)}</text>`;
     }
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${svgH}" role="img" aria-label="Code 128 Barcode">${rects.join('')}${textEl}</svg>`;

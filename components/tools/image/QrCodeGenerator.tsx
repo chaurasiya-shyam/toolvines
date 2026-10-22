@@ -5,6 +5,7 @@ import { Download, Sliders, Trash2, Shield, QrCode, FileText, Info, Check } from
 import dynamic from 'next/dynamic';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
 import { trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
@@ -23,41 +24,108 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   const [qrType, setQrType] = useState<QrType>('url');
 
-  // Input states depending on types
-  const [urlInput, setUrlInput] = useState<string>('https://toolvines.com');
-  const [textInput, setTextInput] = useState<string>('Hello from ToolVines!');
+  // Input states depending on types — initialized clean without dummy defaults
+  const [urlInput, setUrlInput] = useState<string>('');
+  const [textInput, setTextInput] = useState<string>('');
   
   // WiFi
-  const [wifiSsid, setWifiSsid] = useState<string>('ToolVines_Secure_WiFi');
-  const [wifiPassword, setWifiPassword] = useState<string>('CoffeePass99');
+  const [wifiSsid, setWifiSsid] = useState<string>('');
+  const [wifiPassword, setWifiPassword] = useState<string>('');
   const [wifiAuth, setWifiAuth] = useState<string>('WPA');
 
   // Email
-  const [emailAddress, setEmailAddress] = useState<string>('contact@neelstack.com');
-  const [emailSubject, setEmailSubject] = useState<string>('Inquiry from Website');
-  const [emailBody, setEmailBody] = useState<string>('Hi ToolVines Team, I am using your QR code generator...');
+  const [emailAddress, setEmailAddress] = useState<string>('');
+  const [emailSubject, setEmailSubject] = useState<string>('');
+  const [emailBody, setEmailBody] = useState<string>('');
 
   // SMS
-  const [smsPhone, setSmsPhone] = useState<string>('+15550199');
-  const [smsMessage, setSmsMessage] = useState<string>('Hi, please send me the latest brochure!');
+  const [smsPhone, setSmsPhone] = useState<string>('');
+  const [smsMessage, setSmsMessage] = useState<string>('');
 
   // Phone
-  const [phoneInput, setPhoneInput] = useState<string>('+15550199');
+  const [phoneInput, setPhoneInput] = useState<string>('');
 
   // WhatsApp
-  const [waPhone, setWaPhone] = useState<string>('15550199');
-  const [waMessage, setWaMessage] = useState<string>('Hello, I am interested in your browser tools.');
+  const [waPhone, setWaPhone] = useState<string>('');
+  const [waMessage, setWaMessage] = useState<string>('');
 
   // Geo Location
-  const [geoLat, setGeoLat] = useState<string>('12.9716');
-  const [geoLng, setGeoLng] = useState<string>('77.5946');
+  const [geoLat, setGeoLat] = useState<string>('');
+  const [geoLng, setGeoLng] = useState<string>('');
 
   // vCard
-  const [vCardName, setVCardName] = useState<string>('Sarah Connor');
-  const [vCardPhone, setVCardPhone] = useState<string>('+15550199');
-  const [vCardEmail, setVCardEmail] = useState<string>('sarah.c@sky-net.com');
-  const [vCardOrg, setVCardOrg] = useState<string>('Resistance Cell');
-  const [vCardUrl, setVCardUrl] = useState<string>('https://toolvines.com');
+  const [vCardName, setVCardName] = useState<string>('');
+  const [vCardPhone, setVCardPhone] = useState<string>('');
+  const [vCardEmail, setVCardEmail] = useState<string>('');
+  const [vCardOrg, setVCardOrg] = useState<string>('');
+  const [vCardUrl, setVCardUrl] = useState<string>('');
+
+  const applyExample = () => {
+    switch (qrType) {
+      case 'url':
+        setUrlInput('https://toolvines.com');
+        break;
+      case 'text':
+        setTextInput('Welcome to ToolVines — Fast, private in-browser utilities.');
+        break;
+      case 'wifi':
+        setWifiSsid('ToolVines_Secure_5G');
+        setWifiPassword('CoffeePass99');
+        setWifiAuth('WPA');
+        break;
+      case 'email':
+        setEmailAddress('contact@toolvines.com');
+        setEmailSubject('Product Feedback');
+        setEmailBody('Hi ToolVines Team, I am enjoying your privacy-first web utilities.');
+        break;
+      case 'sms':
+        setSmsPhone('+12025550192');
+        setSmsMessage('Hello from ToolVines!');
+        break;
+      case 'phone':
+        setPhoneInput('+12025550192');
+        break;
+      case 'whatsapp':
+        setWaPhone('12025550192');
+        setWaMessage('Hello! I would like more information.');
+        break;
+      case 'geo':
+        setGeoLat('37.7749');
+        setGeoLng('-122.4194');
+        break;
+      case 'vcard':
+        setVCardName('Alex Morgan');
+        setVCardPhone('+12025550192');
+        setVCardEmail('alex.m@example.com');
+        setVCardOrg('ToolVines Platform');
+        setVCardUrl('https://toolvines.com');
+        break;
+    }
+    success('Loaded sample example data.');
+  };
+
+  const clearInputs = () => {
+    setUrlInput('');
+    setTextInput('');
+    setWifiSsid('');
+    setWifiPassword('');
+    setEmailAddress('');
+    setEmailSubject('');
+    setEmailBody('');
+    setSmsPhone('');
+    setSmsMessage('');
+    setPhoneInput('');
+    setWaPhone('');
+    setWaMessage('');
+    setGeoLat('');
+    setGeoLng('');
+    setVCardName('');
+    setVCardPhone('');
+    setVCardEmail('');
+    setVCardOrg('');
+    setVCardUrl('');
+    info('Inputs cleared.');
+  };
 
   // Customization styling
   const [qrColor, setQrColor] = useState<string>('#1e1b4b');
@@ -109,34 +177,41 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
         str = urlInput.trim();
         break;
       case 'text':
-        str = textInput;
+        str = textInput.trim();
         break;
       case 'wifi':
+        if (!wifiSsid.trim()) return '';
         str = `WIFI:T:${wifiAuth};S:${wifiSsid.replace(/([\\;,:])/g, '\\$1')};P:${wifiPassword.replace(/([\\;,:])/g, '\\$1')};;`;
         break;
       case 'email':
+        if (!emailAddress.trim()) return '';
         str = `mailto:${emailAddress}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
         break;
       case 'sms':
+        if (!smsPhone.trim()) return '';
         str = `SMSTO:${smsPhone}:${smsMessage}`;
         break;
       case 'phone':
+        if (!phoneInput.trim()) return '';
         str = `tel:${phoneInput.trim()}`;
         break;
       case 'whatsapp':
+        if (!waPhone.trim()) return '';
         str = `https://wa.me/${waPhone.replace(/\+/g, '')}?text=${encodeURIComponent(waMessage)}`;
         break;
       case 'geo':
+        if (!geoLat.trim() || !geoLng.trim()) return '';
         str = `geo:${geoLat},${geoLng}`;
         break;
       case 'vcard':
+        if (!vCardName.trim()) return '';
         str = `BEGIN:VCARD\nVERSION:3.0\nFN:${vCardName}\nN:${vCardName}\nTEL:${vCardPhone}\nEMAIL:${vCardEmail}\nORG:${vCardOrg}\nURL:${vCardUrl}\nEND:VCARD`;
         break;
       default:
-        str = urlInput;
+        str = urlInput.trim();
         break;
     }
-    return str || ' ';
+    return str;
   }, [qrType, urlInput, textInput, wifiSsid, wifiPassword, wifiAuth, emailAddress, emailSubject, emailBody, smsPhone, smsMessage, phoneInput, waPhone, waMessage, geoLat, geoLng, vCardName, vCardPhone, vCardEmail, vCardOrg, vCardUrl]);
 
   const handleLogoSelected = (files: File[]) => {
@@ -164,6 +239,10 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   // Export as PNG — 2× HiDPI canvas for sharp, scannable download
   const handleExportPng = () => {
+    if (!qrString.trim()) {
+      toastError('Please enter a URL or content to generate and export your QR code.');
+      return;
+    }
     if (!containerRef.current) return;
     const svgElement = containerRef.current.querySelector('svg');
     if (!svgElement) return;
@@ -213,6 +292,10 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   // Export as SVG
   const handleExportSvg = () => {
+    if (!qrString.trim()) {
+      toastError('Please enter a URL or content to generate and export your QR code.');
+      return;
+    }
     if (!containerRef.current) return;
     const svgElement = containerRef.current.querySelector('svg');
     if (!svgElement) return;
@@ -229,6 +312,10 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   // Export as PDF
   const handleExportPdf = async () => {
+    if (!qrString.trim()) {
+      toastError('Please enter a URL or content to generate and export your QR code.');
+      return;
+    }
     if (!containerRef.current) return;
     const svgElement = containerRef.current.querySelector('svg');
     if (!svgElement) return;
@@ -345,6 +432,33 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
             ))}
           </div>
 
+          {/* Quick Action Bar for Example / Reset */}
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[11px] font-medium text-slate-500">
+              Fill in your details below:
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={applyExample}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition"
+                title="Fill sample data for testing"
+              >
+                💡 Use Example
+              </button>
+              {(urlInput || textInput || wifiSsid || emailAddress || smsPhone || phoneInput || waPhone || geoLat || vCardName) && (
+                <button
+                  type="button"
+                  onClick={clearInputs}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition"
+                  title="Clear all fields"
+                >
+                  <Trash2 className="h-3 w-3" /> Clear
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* Input forms depending on active tab type */}
           <div id="qr-content-panel" role="tabpanel" aria-labelledby={`qr-tab-${qrType}`} className="space-y-3 pt-2">
             {qrType === 'url' && (
@@ -390,9 +504,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                 </div>
                 <div>
                   <label className="tv-label" htmlFor="wifi-password-input">SSID Password</label>
-                  <input
+                  <PasswordInput
                     id="wifi-password-input"
-                    type="password"
                     value={wifiPassword}
                     onChange={(e) => setWifiPassword(e.target.value)}
                     className="tv-input mt-1"
@@ -821,48 +934,70 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
               Custom Designed QR Code
             </span>
 
-            {/* Hidden wrapper containing the actual render */}
-            <div
-              ref={containerRef}
-              style={{ backgroundColor: qrBgColor }}
-              className="p-6 rounded-2xl shadow-sm border border-slate-200/50 bg-white"
-              role="img"
-              aria-label={`Generated QR Code containing: ${qrString}`}
-            >
-              <QRCodeSVG
-                value={qrString}
-                size={220}
-                bgColor={qrBgColor}
-                fgColor={qrColor}
-                level={qrEcc}
-                marginSize={qrMargin}
-                title={`QR Code representing ${qrString}`}
-                aria-label={`QR Code representing ${qrString}`}
-                imageSettings={
-                  logoSrc
-                    ? {
-                        src: logoSrc,
-                        x: undefined,
-                        y: undefined,
-                        height: logoSize,
-                        width: logoSize,
-                        excavate: logoPadding,
-                      }
-                    : undefined
-                }
-              />
-            </div>
+            {qrString ? (
+              <>
+                {/* Hidden wrapper containing the actual render */}
+                <div
+                  ref={containerRef}
+                  style={{ backgroundColor: qrBgColor }}
+                  className="p-6 rounded-2xl shadow-sm border border-slate-200/50 bg-white"
+                  role="img"
+                  aria-label={`Generated QR Code containing: ${qrString}`}
+                >
+                  <QRCodeSVG
+                    value={qrString}
+                    size={220}
+                    bgColor={qrBgColor}
+                    fgColor={qrColor}
+                    level={qrEcc}
+                    marginSize={qrMargin}
+                    title={`QR Code representing ${qrString}`}
+                    aria-label={`QR Code representing ${qrString}`}
+                    imageSettings={
+                      logoSrc
+                        ? {
+                            src: logoSrc,
+                            x: undefined,
+                            y: undefined,
+                            height: logoSize,
+                            width: logoSize,
+                            excavate: logoPadding,
+                          }
+                        : undefined
+                    }
+                  />
+                </div>
 
-            <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-xs text-left" aria-live="polite">
-              <span className="font-bold text-slate-700 block mb-1">Encoded Content Text:</span>
-              <p className="font-mono text-slate-800 break-all select-all">{qrString}</p>
-            </div>
+                <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-xs text-left" aria-live="polite">
+                  <span className="font-bold text-slate-700 block mb-1">Encoded Content Text:</span>
+                  <p className="font-mono text-slate-800 break-all select-all">{qrString}</p>
+                </div>
+              </>
+            ) : (
+              <div className="py-12 px-4 text-center flex flex-col items-center justify-center max-w-xs">
+                <div className="h-14 w-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-3">
+                  <QrCode className="h-7 w-7" />
+                </div>
+                <p className="text-sm font-bold text-slate-800">No QR Code Generated Yet</p>
+                <p className="text-xs text-slate-500 mt-1">Enter your details or website on the left, or click Use Example for a quick test.</p>
+                <button
+                  type="button"
+                  onClick={applyExample}
+                  className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs"
+                >
+                  💡 Use Example
+                </button>
+              </div>
+            )}
 
             <div className="mt-6 flex flex-col w-full max-w-xs gap-2">
               <button
                 type="button"
                 onClick={handleExportPng}
-                className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md shadow-indigo-100 hover:bg-indigo-700 transition"
+                disabled={!qrString}
+                className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-md shadow-indigo-100 transition ${
+                  qrString ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-slate-300 cursor-not-allowed opacity-60'
+                }`}
               >
                 <Download className="h-4 w-4" /> Save PNG
               </button>
@@ -870,14 +1005,20 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                 <button
                   type="button"
                   onClick={handleExportSvg}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                  disabled={!qrString}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold transition ${
+                    qrString ? 'text-slate-600 hover:bg-slate-50' : 'text-slate-300 cursor-not-allowed opacity-60'
+                  }`}
                 >
                   Save SVG
                 </button>
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                  disabled={!qrString}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold transition ${
+                    qrString ? 'text-slate-600 hover:bg-slate-50' : 'text-slate-300 cursor-not-allowed opacity-60'
+                  }`}
                 >
                   Save PDF
                 </button>

@@ -384,7 +384,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
 
   // cURL / API Builder options
   const [httpMethod, setHttpMethod] = useState<string>('GET');
-  const [targetUrl, setTargetUrl] = useState<string>('https://api.example.com/data');
+  const [targetUrl, setTargetUrl] = useState<string>('');
   const [headers, setHeaders] = useState<Header[]>([{ key: 'Authorization', value: 'Bearer token123' }, { key: 'Content-Type', value: 'application/json' }]);
   const [requestBody, setRequestBody] = useState<string>('{\n  "key": "value"\n}');
   const [apiOutputType, setApiOutputType] = useState<'fetch' | 'axios'>('fetch');
@@ -609,8 +609,17 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
                     </select>
                   </div>
                   <div className="col-span-2">
-                    <label className="tv-label" htmlFor="target-url">Target URL</label>
-                    <input id="target-url" type="text" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} className="tv-input" />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="tv-label mb-0" htmlFor="target-url">Target URL</label>
+                      <button
+                        type="button"
+                        onClick={() => setTargetUrl('https://api.example.com/data')}
+                        className="text-[10px] font-bold text-indigo-600 hover:underline"
+                      >
+                        💡 Use Example
+                      </button>
+                    </div>
+                    <input id="target-url" type="url" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://api.example.com/data" className="tv-input" />
                   </div>
                 </div>
 

@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: CompressJpgToTargetPageProps)
     title,
     description,
     routePath: `/compress-jpg-to/${value}kb`,
-    canonicalPath: `/compress-jpg-to/${value}kb`,
+    canonicalPath: `/compress-image-to/${value}kb`,
     keywords: [
       `compress jpg to ${value}kb`,
       `reduce jpg to ${value}kb`,

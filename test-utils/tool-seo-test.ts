@@ -17,9 +17,13 @@ export function runToolSeoTests(toolId: string) {
       expect(toolMetadata).toBeDefined();
       expect(toolMetadata.title).toContain(tool.name);
       expect(toolMetadata.description).toBe(tool.fullDescription || tool.description);
-      const expectedCanonical = `/tools/${toolId}`;
+      const expectedCanonical = tool.subdomainSlug === 'image-resizer'
+        ? 'https://image-resizer.toolvines.com/'
+        : `/tools/${toolId}`;
       expect(toolMetadata.alternates?.canonical).toBe(expectedCanonical);
-      expect(toolMetadata.openGraph?.url?.toString()).toContain(expectedCanonical);
+      expect(toolMetadata.openGraph?.url?.toString()).toContain(
+        tool.subdomainSlug === 'image-resizer' ? 'image-resizer.toolvines.com' : expectedCanonical
+      );
     }
   });
 }

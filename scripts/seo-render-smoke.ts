@@ -152,8 +152,9 @@ async function main() {
 
     const toolPage = await fetchHtml('/tools/image-resizer');
     assert(toolPage.response.status === 200, 'Tool page should return 200.');
+    const toolCanonical = extractCanonical(toolPage.html);
     assert(
-      canonicalEndsWith(toolPage.html, '/tools/image-resizer'),
+      Boolean(toolCanonical && (toolCanonical.endsWith('/tools/image-resizer') || toolCanonical.includes('image-resizer.toolvines.com'))),
       'Tool page canonical tag mismatch.'
     );
     assert(extractTitle(toolPage.html)?.includes('Image Resizer'), 'Tool page title mismatch.');
@@ -165,8 +166,9 @@ async function main() {
 
     const categoryPage = await fetchHtml('/categories/image-tools');
     assert(categoryPage.response.status === 200, 'Category page should return 200.');
+    const categoryCanonical = extractCanonical(categoryPage.html);
     assert(
-      canonicalEndsWith(categoryPage.html, '/categories/image-tools'),
+      Boolean(categoryCanonical && (categoryCanonical.endsWith('/categories/image-tools') || categoryCanonical.includes('image.toolvines.com'))),
       'Category page canonical tag mismatch.'
     );
     assert(hasSchemaType(categoryPage.html, 'CollectionPage'), 'Category page should render CollectionPage schema.');
