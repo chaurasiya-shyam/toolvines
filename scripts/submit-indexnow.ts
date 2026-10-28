@@ -5,7 +5,7 @@ import { getPopularIntentRoutes } from '../lib/seo-routes';
 export const INDEXNOW_API_ENDPOINT = 'https://api.indexnow.org/indexnow';
 export const DEFAULT_INDEXNOW_KEY = 'b845ab0089c3413cb5af7261a36c0897';
 export const DEFAULT_HOST = 'www.toolvines.com';
-export const DEFAULT_KEY_LOCATION = `https://${DEFAULT_HOST}/${DEFAULT_INDEXNOW_KEY}.txt`;
+export const APEX_HOST = 'toolvines.com';
 
 const EDITORIAL_ROUTES = [
   '/',
@@ -25,7 +25,7 @@ const EDITORIAL_ROUTES = [
 ];
 
 /**
- * Collects all public, canonical URLs hosted on the primary domain (www.toolvines.com).
+ * Collects all public, canonical URLs hosted on the target domain.
  * Subdomains (e.g. image-resizer.toolvines.com) are excluded because the IndexNow specification
  * requires all URLs in the urlList to match the submitted host.
  */
@@ -75,6 +75,34 @@ export interface IndexNowPayload {
   urlList: string[];
 }
 
+export async function verifyKeyPublished(keyLocation: string, expectedKey: string): Promise<{ ok: boolean; status?: number; error?: string }> {
+  try {
+    const res = await fetch(keyLocation, {
+      headers: {
+        'User-Agent': 'ToolVines-IndexNow-Preflight/1.0',
+      },
+    });
+
+    if (res.status !== 200) {
+      return { ok: false, status: res.status, error: `Key location returned HTTP status ${res.status}` };
+    }
+
+    const body = (await res.text()).trim();
+    if (body !== expectedKey) {
+      return {
+        ok: false,
+        status: 200,
+        error: `Content mismatch. Expected key of length ${expectedKey.length}, received body of length ${body.length}`,
+      };
+    }
+
+    return { ok: true, status: 200 };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: `Network error verifying key location: ${message}` };
+  }
+}
+
 export async function submitToIndexNow(
   urls: string[],
   options: {
@@ -82,15 +110,17 @@ export async function submitToIndexNow(
     key?: string;
     keyLocation?: string;
     dryRun?: boolean;
+    force?: boolean;
   } = {}
 ) {
   const host = options.host || DEFAULT_HOST;
   const key = options.key || process.env.INDEXNOW_KEY || DEFAULT_INDEXNOW_KEY;
   const keyLocation = options.keyLocation || process.env.INDEXNOW_KEY_LOCATION || `https://${host}/${key}.txt`;
   const dryRun = Boolean(options.dryRun);
+  const force = Boolean(options.force);
 
   console.log(`[IndexNow] Preparing submission for host: ${host}`);
-  console.log(`[IndexNow] Total URLs identified: ${urls.length}`);
+  console.log(`[IndexNow] Total URLs to submit: ${urls.length}`);
   console.log(`[IndexNow] Key location: ${keyLocation}`);
 
   if (dryRun) {
@@ -98,6 +128,26 @@ export async function submitToIndexNow(
     console.log(`[IndexNow] Sample URLs (first 10):`);
     urls.slice(0, 10).forEach((u, i) => console.log(`  ${i + 1}. ${u}`));
     return { ok: true, submitted: 0, total: urls.length, dryRun: true };
+  }
+
+  // Preflight check: verify that the key file is publicly live on the website
+  if (!force) {
+    console.log(`[IndexNow] Running preflight check on ${keyLocation}...`);
+    const preflight = await verifyKeyPublished(keyLocation, key);
+    if (!preflight.ok) {
+      console.warn(`\n[IndexNow] ⚠️ PREFLIGHT VERIFICATION NOTICE:`);
+      console.warn(`[IndexNow] The key file is not yet verified live at: ${keyLocation}`);
+      console.warn(`[IndexNow] Details: ${preflight.error}`);
+      console.warn(`\nWhy this happens:`);
+      console.warn(`  1. The PR to 'main' has not been merged yet, or`);
+      console.warn(`  2. Vercel is still in the middle of deploying the production build.`);
+      console.warn(`\nWhat to do:`);
+      console.warn(`  1. Merge your PR into 'main' and wait ~1-2 minutes for Vercel deployment to finish.`);
+      console.warn(`  2. Verify you can view: ${keyLocation} in your browser.`);
+      console.warn(`  3. Re-run 'pnpm indexnow' (or add --force to bypass this check).\n`);
+      return { ok: false, preflightFailed: true, error: preflight.error };
+    }
+    console.log(`[IndexNow] Preflight check PASSED! Key file is live and verified.`);
   }
 
   const payload: IndexNowPayload = {
@@ -138,15 +188,32 @@ export async function submitToIndexNow(
 async function main() {
   const args = process.argv.slice(2);
   const isDryRun = args.includes('--dry-run');
-  const urls = getIndexableUrls();
+  const isForce = args.includes('--force');
+  const bothHosts = args.includes('--both-hosts');
+
+  let targetHost = DEFAULT_HOST;
+  const hostIndex = args.indexOf('--host');
+  if (hostIndex !== -1 && args[hostIndex + 1]) {
+    targetHost = args[hostIndex + 1];
+  }
 
   console.log(`========================================`);
   console.log(` ToolVines IndexNow Submitter`);
   console.log(`========================================`);
 
-  const result = await submitToIndexNow(urls, { dryRun: isDryRun });
-  if (!result.ok && !isDryRun) {
-    process.exitCode = 1;
+  if (bothHosts) {
+    const hosts = [DEFAULT_HOST, APEX_HOST];
+    for (const h of hosts) {
+      console.log(`\n--- Submitting for host: ${h} ---`);
+      const urls = getIndexableUrls(h);
+      await submitToIndexNow(urls, { host: h, dryRun: isDryRun, force: isForce });
+    }
+  } else {
+    const urls = getIndexableUrls(targetHost);
+    const result = await submitToIndexNow(urls, { host: targetHost, dryRun: isDryRun, force: isForce });
+    if (!result.ok && !isDryRun && !result.preflightFailed) {
+      process.exitCode = 1;
+    }
   }
 }
 
@@ -156,4 +223,3 @@ if (require.main === module || (typeof process !== 'undefined' && process.argv[1
     process.exit(1);
   });
 }
-
