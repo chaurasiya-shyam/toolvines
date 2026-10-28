@@ -33,6 +33,9 @@
     "test:e2e": "playwright test",
     "accessibility": "playwright test test-utils/e2e/accessibility.spec.ts",
     "performance": "playwright test test-utils/e2e/performance.spec.ts",
+    "postinstall": "node scripts/patch-next-font.cjs",
+    "indexnow": "tsx scripts/submit-indexnow.ts",
+    "indexnow:dry": "tsx scripts/submit-indexnow.ts --dry-run",
     "build-countries": "node build-countries.js",
     "generate-og": "node scripts/generate-og-image.mjs"
   },
