@@ -136,7 +136,10 @@ export const metadata: Metadata = {
       { url: '/favicon.ico' },
     ],
     shortcut: ['/favicon.ico'],
-    apple: '/icon-512.png',
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
   },
   manifest: '/manifest.webmanifest',
   verification: {

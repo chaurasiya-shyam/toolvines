@@ -88,6 +88,10 @@ switch ($Command.ToLower()) {
         pnpm validate-seo
         pnpm audit-seo
     }
+    "indexnow" {
+        Write-Host "Submitting canonical URLs to IndexNow (Bing, Yandex, Naver, Seznam, Yep, Amazon)..." -ForegroundColor Cyan
+        pnpm tsx scripts/submit-indexnow.ts @ArgsList
+    }
     default {
         # Fallback to runtime.py run <command>
         Write-Host "Dispatching $Command via runtime.py..." -ForegroundColor Cyan
