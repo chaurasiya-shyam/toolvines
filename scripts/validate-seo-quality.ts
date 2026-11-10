@@ -136,7 +136,7 @@ for (const tool of tools) {
 
 // ─── 7. subdomainSlug consistency ─────────────────────────────────────
 // Warn if subdomainSlug doesn't match the tool ID (could cause routing bugs)
-const ALLOWED_SUBDOMAIN_MISMATCHES = new Set(['biodata-maker', 'annotation-viewer']);
+const ALLOWED_SUBDOMAIN_MISMATCHES = new Set(['annotation-viewer']);
 
 for (const tool of tools) {
   if (tool.subdomainSlug && tool.subdomainSlug !== tool.id && !ALLOWED_SUBDOMAIN_MISMATCHES.has(tool.id)) {

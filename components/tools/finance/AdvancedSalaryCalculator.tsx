@@ -329,33 +329,33 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
           {/* Monthly Rent */}
           <div>
             <label className="tv-label">Monthly Rent Paid (₹)</label>
-            <input type="number" value={monthlyRentPaid} onChange={e => setMonthlyRentPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 20000" />
+            <input type="number" value={monthlyRentPaid === 0 ? '' : monthlyRentPaid} onChange={e => setMonthlyRentPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 20000" />
             <p className="text-[10px] text-slate-400 mt-0.5">For HRA exemption calc</p>
           </div>
 
           {/* Meal */}
           <div>
             <label className="tv-label">Meal Allowance (Annual ₹)</label>
-            <input type="number" value={mealAllowance} onChange={e => setMealAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 26400" />
+            <input type="number" value={mealAllowance === 0 ? '' : mealAllowance} onChange={e => setMealAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 26400" />
             <p className="text-[10px] text-slate-400 mt-0.5">Exempt up to ₹26,400/yr</p>
           </div>
 
           {/* LTA */}
           <div>
             <label className="tv-label">LTA (Annual ₹)</label>
-            <input type="number" value={ltaAnnual} onChange={e => setLtaAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 50000" />
+            <input type="number" value={ltaAnnual === 0 ? '' : ltaAnnual} onChange={e => setLtaAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 50000" />
           </div>
 
           {/* Special allowance */}
           <div>
             <label className="tv-label">Special Allowance (Annual ₹)</label>
-            <input type="number" value={specialAllowance} onChange={e => setSpecialAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="Fully taxable" />
+            <input type="number" value={specialAllowance === 0 ? '' : specialAllowance} onChange={e => setSpecialAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="Fully taxable" />
           </div>
 
           {/* Bonus */}
           <div>
             <label className="tv-label">Annual Bonus / ESOP Value (₹)</label>
-            <input type="number" value={bonusAnnual} onChange={e => setBonusAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="Performance bonus" />
+            <input type="number" value={bonusAnnual === 0 ? '' : bonusAnnual} onChange={e => setBonusAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="Performance bonus" />
           </div>
 
           {/* Deductions for old regime */}
@@ -363,15 +363,15 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
             <>
               <div>
                 <label className="tv-label">80C Investments (₹)</label>
-                <input type="number" value={ded80C} onChange={e => setDed80C(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1.5L" />
+                <input type="number" value={ded80C === 0 ? '' : ded80C} onChange={e => setDed80C(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1.5L" />
               </div>
               <div>
                 <label className="tv-label">80D Health Premium (₹)</label>
-                <input type="number" value={ded80D} onChange={e => setDed80D(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1L" />
+                <input type="number" value={ded80D === 0 ? '' : ded80D} onChange={e => setDed80D(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1L" />
               </div>
               <div>
                 <label className="tv-label">NPS 80CCD(1B) (₹)</label>
-                <input type="number" value={dedNps} onChange={e => setDedNps(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹50k" />
+                <input type="number" value={dedNps === 0 ? '' : dedNps} onChange={e => setDedNps(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹50k" />
               </div>
             </>
           )}
@@ -418,7 +418,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span className="text-indigo-600">{fmtK(ctc)}</span>
               </div>
               <input type="range" min="100000" max="10000000" step="50000" value={ctc} onChange={e => setCtc(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={ctc} onChange={e => setCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1200000 (12 LPA)" />
+              <input type="number" value={ctc === 0 ? '' : ctc} onChange={e => setCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1200000 (12 LPA)" />
             </div>
             <p className="text-[10px] text-slate-400">Calculations use FY 2024-25 progressive tax slabs. Standard deduction ₹75,000 (New) / ₹50,000 (Old) applied automatically.</p>
           </div>
@@ -601,7 +601,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span className="text-indigo-600">{fmtIN(targetInHand)}</span>
               </div>
               <input type="range" min="20000" max="500000" step="2000" value={targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 80000 (₹80k / month)" />
+              <input type="number" value={targetInHand === 0 ? '' : targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 80000 (₹80k / month)" />
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-500">
               💡 Uses binary search to compute the exact annual CTC package required to deliver your target take-home under the selected tax regime and salary structure.
@@ -642,7 +642,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span className="text-indigo-600">{fmtK(hikeCtc)}</span>
               </div>
               <input type="range" min="100000" max="10000000" step="50000" value={hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="Current CTC (annual)" />
+              <input type="number" value={hikeCtc === 0 ? '' : hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="Current CTC (annual)" />
             </div>
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1">
@@ -650,7 +650,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span className="text-indigo-600">{hikePct}%</span>
               </div>
               <input type="range" min="0" max="100" step="1" value={hikePct} onChange={e => setHikePct(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={hikePct} onChange={e => setHikePct(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 15 for 15%" />
+              <input type="number" value={hikePct === 0 ? '' : hikePct} onChange={e => setHikePct(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 15 for 15%" />
             </div>
           </div>
 
@@ -712,11 +712,11 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Salary Offer Details</h3>
             <div>
               <label className="tv-label">Offer A — Annual CTC</label>
-              <input type="number" value={ctcA} onChange={e => setCtcA(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1000000 (10 LPA)" />
+              <input type="number" value={ctcA === 0 ? '' : ctcA} onChange={e => setCtcA(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1000000 (10 LPA)" />
             </div>
             <div>
               <label className="tv-label">Offer B — Annual CTC</label>
-              <input type="number" value={ctcB} onChange={e => setCtcB(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1200000 (12 LPA)" />
+              <input type="number" value={ctcB === 0 ? '' : ctcB} onChange={e => setCtcB(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1200000 (12 LPA)" />
             </div>
             <p className="text-[10px] text-slate-400">Both offers use the same salary structure settings configured above.</p>
           </div>

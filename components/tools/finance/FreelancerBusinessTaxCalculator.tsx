@@ -202,7 +202,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
               <input
                 id="act-exp"
                 type="number"
-                value={actualExpenses}
+                value={actualExpenses === 0 ? '' : actualExpenses}
                 onChange={(e) => setActualExpenses(Number(e.target.value))}
                 className="tv-input mt-1"
                 placeholder="Enter Actual expenses"
@@ -287,8 +287,8 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
               <label className="tv-label" htmlFor="gst-val">Invoice base amount</label>
               <input
                 id="gst-val"
-                type="number"
-                value={gstAmount}
+                type="number" placeholder="0"
+                value={gstAmount === 0 ? '' : gstAmount}
                 onChange={(e) => setGstAmount(Number(e.target.value))}
                 className="tv-input mt-1"
               />
@@ -377,8 +377,8 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
               <label className="tv-label" htmlFor="gross-inv">Gross Invoice amount (Bill amount)</label>
               <input
                 id="gross-inv"
-                type="number"
-                value={invoiceAmount}
+                type="number" placeholder="0"
+                value={invoiceAmount === 0 ? '' : invoiceAmount}
                 onChange={(e) => setInvoiceAmount(Number(e.target.value))}
                 className="tv-input mt-1"
               />

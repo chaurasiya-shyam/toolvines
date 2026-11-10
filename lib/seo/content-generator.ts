@@ -104,11 +104,11 @@ function getDefaultFamilyFaqs(tool: Tool): FaqItem[] {
     return [
       {
         question: `Does ${name} transmit my code, API keys, or tokens to an external server?`,
-        answer: `No. All parsing, encoding, and formatting runs 100% locally in your browser's JavaScript V8 engine. No network requests are made.`,
+        answer: `Client-side utilities in ToolVines process your scripts and variables locally within your browser sandbox. For network testing tools, requests are made directly to the specified target endpoints without intermediary data harvesting.`,
       },
       {
         question: `What standards and specifications does ${name} follow?`,
-        answer: `It adheres to official web standards and RFC specifications (such as RFC 8259 for JSON, RFC 4648 for Base64, and ECMAScript regex standards).`,
+        answer: `It implements standard web and developer specifications applicable to its domain, prioritizing deterministic transformations and output consistency.`,
       },
       {
         question: `What is the maximum payload size ${name} can handle?`,

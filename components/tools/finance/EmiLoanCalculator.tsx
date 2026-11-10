@@ -170,7 +170,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={loanAmount}
+                value={loanAmount === 0 ? '' : loanAmount}
                 onChange={(e) => setLoanAmount(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Principal Amount"
@@ -193,7 +193,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={interestRate}
+                value={interestRate === 0 ? '' : interestRate}
                 onChange={(e) => setInterestRate(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Rate (e.g. 8.5)"
@@ -217,7 +217,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={tenureYears}
+                value={tenureYears === 0 ? '' : tenureYears}
                 onChange={(e) => setTenureYears(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Tenure (Years)"
@@ -317,7 +317,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={monthlyIncome}
+                value={monthlyIncome === 0 ? '' : monthlyIncome}
                 onChange={(e) => setMonthlyIncome(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Monthly Income"
@@ -340,7 +340,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={existingEmi}
+                value={existingEmi === 0 ? '' : existingEmi}
                 onChange={(e) => setExistingEmi(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Existing EMIs"
@@ -352,8 +352,8 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="elig-rate">Expected Rate (%)</label>
                 <input
                   id="elig-rate"
-                  type="number"
-                  value={eligRate}
+                  type="number" placeholder="0"
+                  value={eligRate === 0 ? '' : eligRate}
                   onChange={(e) => setEligRate(Number(e.target.value))}
                   className="tv-input"
                   step="0.05"
@@ -363,8 +363,8 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="elig-tenure">Tenure (Years)</label>
                 <input
                   id="elig-tenure"
-                  type="number"
-                  value={eligTenure}
+                  type="number" placeholder="0"
+                  value={eligTenure === 0 ? '' : eligTenure}
                   onChange={(e) => setEligTenure(Number(e.target.value))}
                   className="tv-input"
                 />

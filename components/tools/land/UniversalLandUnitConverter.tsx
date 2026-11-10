@@ -329,7 +329,7 @@ export default function UniversalLandUnitConverter() {
             <input
               id="conv-val"
               type="number"
-              value={value}
+              value={value === 0 ? '' : value}
               onChange={(e) => setValue(Number(e.target.value))}
               className="tv-input"
               placeholder="Enter value"

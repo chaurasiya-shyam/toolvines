@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
         'User-Agent': 'ToolVines/1.0 (contact@neelstack.com) ReverseGeocodingProxy',
         'Accept-Language': 'en-US,en;q=0.9',
       },
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!response.ok) {

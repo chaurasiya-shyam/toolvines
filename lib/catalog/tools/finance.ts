@@ -10,8 +10,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '📊',
-    rating: 4.8,
-    reviews: 210,
     featured: true,
     keywords: ['emi calculator', 'loan emi calculator', 'car loan emi', 'home loan calculator', 'amortization schedule'],
   },
@@ -24,8 +22,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🏦',
-    rating: 4.7,
-    reviews: 115,
     keywords: ['loan eligibility', 'how much loan can i get', 'borrowing power calculator', 'home loan eligibility'],
   },
   {
@@ -37,8 +33,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '📈',
-    rating: 4.9,
-    reviews: 340,
     featured: true,
     keywords: ['sip calculator', 'mutual fund sip calculator', 'wealth calculator', 'systematic investment plan'],
   },
@@ -51,8 +45,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '📉',
-    rating: 4.6,
-    reviews: 80,
     keywords: ['swp calculator', 'systematic withdrawal plan', 'retirement monthly income', 'mutual fund withdrawal'],
   },
   {
@@ -64,8 +56,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🔒',
-    rating: 4.7,
-    reviews: 195,
     keywords: ['fd calculator', 'fixed deposit calculator', 'fd interest calculator', 'bank fd returns'],
   },
   {
@@ -77,8 +67,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🗓️',
-    rating: 4.7,
-    reviews: 140,
     keywords: ['rd calculator', 'recurring deposit calculator', 'rd interest returns', 'bank rd calculator'],
   },
   {
@@ -90,8 +78,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🔗',
-    rating: 4.8,
-    reviews: 165,
     keywords: ['cagr calculator', 'compound annual growth rate', 'investment growth calculator', 'annualised returns'],
   },
   {
@@ -103,8 +89,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '💸',
-    rating: 4.6,
-    reviews: 92,
     keywords: ['inflation calculator', 'purchasing power calculator', 'future value adjusted inflation', 'money worth over time'],
   },
   {
@@ -116,8 +100,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🌀',
-    rating: 4.8,
-    reviews: 230,
     featured: true,
     keywords: ['compound interest calculator', 'compounding calculator', 'interest compounding calculator', 'wealth builder'],
   },
@@ -130,8 +112,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🧾',
-    rating: 4.8,
-    reviews: 280,
     featured: true,
     keywords: ['gst calculator', 'calculate gst online', 'add gst remove gst', 'vat tax calculator'],
   },
@@ -144,8 +124,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '💼',
-    rating: 4.7,
-    reviews: 175,
     keywords: ['salary calculator', 'hourly wage to salary', 'annual salary to hourly', 'monthly take home calculator'],
   },
   {
@@ -157,8 +135,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🏛️',
-    rating: 4.6,
-    reviews: 130,
     keywords: ['tax calculator', 'income tax estimator', 'progressive tax slab', 'annual income tax'],
   },
   {
@@ -170,8 +146,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🏷️',
-    rating: 4.7,
-    reviews: 110,
     keywords: ['margin calculator', 'gross margin calculator', 'markup calculator', 'cost margin revenue'],
   },
   {
@@ -183,8 +157,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '💰',
-    rating: 4.8,
-    reviews: 185,
     keywords: ['profit calculator', 'calculate profit margin', 'selling price cost price profit', 'roi calculator'],
   },
   {
@@ -196,8 +168,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '💸',
-    rating: 4.8,
-    reviews: 150,
     keywords: ['salary calculator', 'ctc to in hand', 'in hand to ctc', 'salary hike calculator', 'salary comparison', 'take home salary'],
   },
   {
@@ -209,8 +179,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '⚖️',
-    rating: 4.9,
-    reviews: 210,
     keywords: ['income tax calculator', 'old vs new tax regime', '80c calculator', '80d calculator', 'nps tax saving', 'advance tax calculator'],
   },
   {
@@ -222,8 +190,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '📊',
-    rating: 4.7,
-    reviews: 98,
     keywords: ['pf calculator', 'epf calculator', 'esi calculator', 'payroll calculator', 'employer cost to company', 'gratuity limit calculator'],
   },
   {
@@ -235,8 +201,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '🔮',
-    rating: 4.8,
-    reviews: 112,
     keywords: ['retirement calculator', 'nps retirement calculator', 'notice buyout calculator', 'job offer comparison', 'esop valuation', 'gratuity calculator'],
   },
   {
@@ -248,8 +212,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '💼',
-    rating: 4.7,
-    reviews: 85,
     keywords: ['freelancer tax calculator', 'tds calculator', 'gst invoice calculator', 'reverse gst calculator', 'presumptive taxation', 'contractor tax'],
   },
   {
@@ -261,8 +223,6 @@ export const financeTools: Tool[] = [
     category: 'Finance Calculators',
     family: 'calculator',
     icon: '📈',
-    rating: 4.8,
-    reviews: 135,
     keywords: ['xirr calculator', 'wealth calculator', 'goal planner', 'lumpsum calculator', 'financial independence', 'mutual fund xirr'],
   },
 ];

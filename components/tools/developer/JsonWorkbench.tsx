@@ -1412,9 +1412,9 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 <div className="flex items-center gap-1 text-xs">
                   <span className="text-[10px] font-bold text-slate-500">Offset:</span>
                   <input
-                    type="number"
+                    type="number" placeholder="0"
                     min="0"
-                    value={arraySliceOffset}
+                    value={arraySliceOffset === 0 ? '' : arraySliceOffset}
                     onChange={(e) => setArraySliceOffset(Number(e.target.value))}
                     className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
                   />
@@ -1422,8 +1422,12 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                   <input
                     type="number"
                     min="1"
-                    value={arraySliceLimit}
-                    onChange={(e) => setArraySliceLimit(Number(e.target.value))}
+                    placeholder="10"
+                    value={arraySliceLimit || ''}
+                    onChange={(e) => setArraySliceLimit(e.target.value === '' ? 0 : Number(e.target.value))}
+                    onBlur={() => {
+                      if (!arraySliceLimit || arraySliceLimit < 1) setArraySliceLimit(10);
+                    }}
                     className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
                   />
                 </div>

@@ -22,22 +22,22 @@ export default function BlogPage() {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: 'ToolVines Blog',
-    url: 'https://www.toolvines.com/blog',
+    url: 'https://toolvines.com/blog',
     description: 'Free guides on merging PDFs, compressing images, converting files, and using online tools.',
     publisher: {
       '@type': 'Organization',
       name: 'ToolVines',
-      url: 'https://www.toolvines.com',
+      url: 'https://toolvines.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.toolvines.com/logo.png',
+        url: 'https://toolvines.com/logo.png',
       },
     },
     blogPost: blogPosts.map((post) => ({
       '@type': 'BlogPosting',
       headline: post.title,
       description: post.excerpt,
-      url: `https://www.toolvines.com/blog/${post.slug}`,
+      url: `https://toolvines.com/blog/${post.slug}`,
       datePublished: new Date(post.date).toISOString(),
       author: {
         '@type': 'Person',

@@ -46,7 +46,7 @@ describe('SEO & Integration Verification', () => {
       expect(meta.openGraph?.title).toBe('All Free Online Tools Directory');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       expect((meta.openGraph?.images as any)?.[0]).toEqual({
-        url: 'https://www.toolvines.com/api/og?title=All%20Free%20Online%20Tools%20Directory',
+        url: 'https://toolvines.com/api/og?title=All%20Free%20Online%20Tools%20Directory',
         width: 1200,
         height: 630,
         alt: 'Alt',

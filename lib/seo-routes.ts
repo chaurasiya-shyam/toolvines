@@ -1,6 +1,6 @@
-import { categories, tools } from '@/lib/catalog';
-import { imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
-import { toolIntentAliasSlugs } from '@/lib/catalog/tool-intent-aliases';
+import { categories, tools } from './catalog/data';
+import { imageConverterAliasSlugs } from './catalog/image-converter-aliases';
+import { toolIntentAliasSlugs } from './catalog/tool-intent-aliases';
 
 /**
  * Sizes used for the legacy `/image-to/[target]` dynamic route.

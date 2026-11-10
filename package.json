@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "my-project",
+  "name": "toolvines",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -36,7 +36,7 @@
     "postinstall": "node scripts/patch-next-font.mjs",
     "indexnow": "tsx scripts/submit-indexnow.ts",
     "indexnow:dry": "tsx scripts/submit-indexnow.ts --dry-run",
-    "build-countries": "node build-countries.js",
+    "build-countries": "node scripts/build-countries.js",
     "generate-og": "node scripts/generate-og-image.mjs"
   },
   "dependencies": {
@@ -53,7 +53,6 @@
     "docx": "^9.5.0",
     "dompurify": "^3.4.17",
     "framer-motion": "^12.42.2",
-    "html2canvas-pro": "^1.5.8",
     "jsondiffpatch": "^0.7.6",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.1",

@@ -20,6 +20,7 @@
     "incremental": true,
     "tsBuildInfoFile": ".next/cache/tsconfig.tsbuildinfo",
     "types": [
+      "node",
       "@react-three/fiber"
     ],
     "plugins": [
@@ -43,7 +44,6 @@
   "exclude": [
     "node_modules",
     "claude-seo",
-    "scripts",
     ".next",
     "coverage"
   ]

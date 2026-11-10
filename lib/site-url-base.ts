@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = 'https://www.toolvines.com';
+const DEFAULT_SITE_URL = 'https://toolvines.com';
 const PRODUCTION_DOMAIN = 'toolvines.com';
 
 function getPreviewSiteUrl() {
@@ -24,16 +24,15 @@ function withProtocol(value: string) {
 }
 
 /**
- * Ensures that the bare toolvines.com domain (without www) is always
- * rewritten to www.toolvines.com. This prevents www/non-www mismatches
- * between canonical tags and JSON-LD / sitemap URLs.
+ * Ensures that www.toolvines.com is always normalized to the canonical apex
+ * toolvines.com domain (matching Vercel's 308 www -> apex redirect).
+ * This prevents canonical/redirect loops between canonical tags, sitemaps, and JSON-LD.
  */
-function forceWww(origin: string): string {
+function normalizeApex(origin: string): string {
   try {
     const parsed = new URL(origin);
-    // Only normalize the exact production domain (not preview/dev subdomains)
-    if (parsed.hostname === PRODUCTION_DOMAIN) {
-      return `${parsed.protocol}//www.${PRODUCTION_DOMAIN}`;
+    if (parsed.hostname === `www.${PRODUCTION_DOMAIN}`) {
+      return `${parsed.protocol}//${PRODUCTION_DOMAIN}`;
     }
     return origin;
   } catch {
@@ -48,7 +47,7 @@ function normalize(value: string) {
       return DEFAULT_SITE_URL;
     }
 
-    return forceWww(parsed.origin);
+    return normalizeApex(parsed.origin);
   } catch {
     return DEFAULT_SITE_URL;
   }

@@ -313,8 +313,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   className="w-full mt-2 accent-indigo-600"
                 />
                 <input
-                  type="number"
-                  value={dailyViews}
+                  type="number" placeholder="0"
+                  value={dailyViews === 0 ? '' : dailyViews}
                   onChange={(e) => setDailyViews(Number(e.target.value))}
                   className="tv-input mt-2"
                 />
@@ -376,8 +376,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="rate-per-unit-input">Utility Cost Rate (per kWh unit)</label>
                 <input
                   id="rate-per-unit-input"
-                  type="number"
-                  value={ratePerUnit}
+                  type="number" placeholder="0"
+                  value={ratePerUnit === 0 ? '' : ratePerUnit}
                   onChange={(e) => setRatePerUnit(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -393,8 +393,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="system-cost-input">Solar Setup Cost</label>
                   <input
                     id="system-cost-input"
-                    type="number"
-                    value={systemCost}
+                    type="number" placeholder="0"
+                    value={systemCost === 0 ? '' : systemCost}
                     onChange={(e) => setSystemCost(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -403,8 +403,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="subsidy-input">Government Subsidy</label>
                   <input
                     id="subsidy-input"
-                    type="number"
-                    value={subsidy}
+                    type="number" placeholder="0"
+                    value={subsidy === 0 ? '' : subsidy}
                     onChange={(e) => setSubsidy(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -416,8 +416,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="current-bill-input">Current Monthly Bill</label>
                   <input
                     id="current-bill-input"
-                    type="number"
-                    value={currentBill}
+                    type="number" placeholder="0"
+                    value={currentBill === 0 ? '' : currentBill}
                     onChange={(e) => setCurrentBill(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -426,8 +426,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="solar-bill-input">Bill with Solar panels</label>
                   <input
                     id="solar-bill-input"
-                    type="number"
-                    value={solarBill}
+                    type="number" placeholder="0"
+                    value={solarBill === 0 ? '' : solarBill}
                     onChange={(e) => setSolarBill(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -460,8 +460,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="mileage-input">Mileage (km/L)</label>
                   <input
                     id="mileage-input"
-                    type="number"
-                    value={fuelEfficiency}
+                    type="number" placeholder="0"
+                    value={fuelEfficiency === 0 ? '' : fuelEfficiency}
                     onChange={(e) => setFuelEfficiency(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -470,8 +470,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="fuel-price-input">Fuel Cost</label>
                   <input
                     id="fuel-price-input"
-                    type="number"
-                    value={fuelPrice}
+                    type="number" placeholder="0"
+                    value={fuelPrice === 0 ? '' : fuelPrice}
                     onChange={(e) => setFuelPrice(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -480,8 +480,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="travelers-input">Travelers</label>
                   <input
                     id="travelers-input"
-                    type="number"
-                    value={travelers}
+                    type="number" placeholder="0"
+                    value={travelers === 0 ? '' : travelers}
                     onChange={(e) => setTravelers(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -497,8 +497,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="cash-balance-input">Current Cash Balance</label>
                 <input
                   id="cash-balance-input"
-                  type="number"
-                  value={cashBalance}
+                  type="number" placeholder="0"
+                  value={cashBalance === 0 ? '' : cashBalance}
                   onChange={(e) => setCashBalance(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -509,8 +509,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="monthly-inflow-input">Monthly Cash Inflow</label>
                   <input
                     id="monthly-inflow-input"
-                    type="number"
-                    value={monthlyInflow}
+                    type="number" placeholder="0"
+                    value={monthlyInflow === 0 ? '' : monthlyInflow}
                     onChange={(e) => setMonthlyInflow(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -519,8 +519,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="monthly-outflow-input">Monthly Cash Outflow</label>
                   <input
                     id="monthly-outflow-input"
-                    type="number"
-                    value={monthlyOutflow}
+                    type="number" placeholder="0"
+                    value={monthlyOutflow === 0 ? '' : monthlyOutflow}
                     onChange={(e) => setMonthlyOutflow(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -537,8 +537,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="sales-spend-input">Sales & Marketing Spend</label>
                   <input
                     id="sales-spend-input"
-                    type="number"
-                    value={marketingSpend}
+                    type="number" placeholder="0"
+                    value={marketingSpend === 0 ? '' : marketingSpend}
                     onChange={(e) => setMarketingSpend(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -547,8 +547,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="acquired-cust-input">New Customers Acquired</label>
                   <input
                     id="acquired-cust-input"
-                    type="number"
-                    value={acquiredCustomers}
+                    type="number" placeholder="0"
+                    value={acquiredCustomers === 0 ? '' : acquiredCustomers}
                     onChange={(e) => setAcquiredCustomers(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -560,8 +560,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="arpu-input">ARPU (Annual)</label>
                   <input
                     id="arpu-input"
-                    type="number"
-                    value={arpu}
+                    type="number" placeholder="0"
+                    value={arpu === 0 ? '' : arpu}
                     onChange={(e) => setArpu(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -570,8 +570,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="churn-rate-input">Annual Churn (%)</label>
                   <input
                     id="churn-rate-input"
-                    type="number"
-                    value={churnRate}
+                    type="number" placeholder="0"
+                    value={churnRate === 0 ? '' : churnRate}
                     onChange={(e) => setChurnRate(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -580,8 +580,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="margin-pct-input">Gross Margin (%)</label>
                   <input
                     id="margin-pct-input"
-                    type="number"
-                    value={marginPct}
+                    type="number" placeholder="0"
+                    value={marginPct === 0 ? '' : marginPct}
                     onChange={(e) => setMarginPct(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -614,8 +614,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="price-seat-input">Price Per Seat ({currencySymbol})</label>
                   <input
                     id="price-seat-input"
-                    type="number"
-                    value={pricePerSeat}
+                    type="number" placeholder="0"
+                    value={pricePerSeat === 0 ? '' : pricePerSeat}
                     onChange={(e) => setPricePerSeat(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -624,8 +624,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="annual-churn-input">Annual Churn (%)</label>
                   <input
                     id="annual-churn-input"
-                    type="number"
-                    value={annualChurn}
+                    type="number" placeholder="0"
+                    value={annualChurn === 0 ? '' : annualChurn}
                     onChange={(e) => setAnnualChurn(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -641,8 +641,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="annual-revenue-input">Annual Revenue</label>
                 <input
                   id="annual-revenue-input"
-                  type="number"
-                  value={annualRevenue}
+                  type="number" placeholder="0"
+                  value={annualRevenue === 0 ? '' : annualRevenue}
                   onChange={(e) => setAnnualRevenue(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -653,8 +653,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="ebitda-margin-input">EBITDA Margin (%)</label>
                   <input
                     id="ebitda-margin-input"
-                    type="number"
-                    value={ebitdaMargin}
+                    type="number" placeholder="0"
+                    value={ebitdaMargin === 0 ? '' : ebitdaMargin}
                     onChange={(e) => setEbitdaMargin(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -663,8 +663,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="ind-multiple-input">Industry EBITDA Multiple</label>
                   <input
                     id="ind-multiple-input"
-                    type="number"
-                    value={industryMultiple}
+                    type="number" placeholder="0"
+                    value={industryMultiple === 0 ? '' : industryMultiple}
                     onChange={(e) => setIndustryMultiple(Number(e.target.value))}
                     className="tv-input"
                   />

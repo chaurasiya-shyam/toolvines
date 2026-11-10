@@ -119,8 +119,15 @@ export default function DemoMinifier({ tool }: ToolRendererProps) {
               <input
                 id="maxLength"
                 type="number"
-                value={maxLengthLimit}
-                onChange={(e) => setMaxLengthLimit(Math.max(100, Number(e.target.value)))}
+                min={100}
+                value={maxLengthLimit === 0 ? '' : maxLengthLimit}
+                onChange={(e) => setMaxLengthLimit(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))}
+                onBlur={() => {
+                  if (!maxLengthLimit || maxLengthLimit < 100) {
+                    setMaxLengthLimit(100);
+                  }
+                }}
+                placeholder="100"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               />
             </div>

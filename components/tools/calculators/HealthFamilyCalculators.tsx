@@ -405,8 +405,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                     className="w-full mt-2 accent-indigo-600"
                   />
                   <input
-                    type="number"
-                    value={age}
+                    type="number" placeholder="0"
+                    value={age === 0 ? '' : age}
                     onChange={(e) => setAge(Number(e.target.value))}
                     className="tv-input mt-2"
                   />
@@ -430,8 +430,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                   className="w-full mt-2 accent-indigo-600"
                 />
                 <input
-                  type="number"
-                  value={height}
+                  type="number" placeholder="0"
+                  value={height === 0 ? '' : height}
                   onChange={(e) => setHeight(Number(e.target.value))}
                   className="tv-input mt-2"
                 />
@@ -455,8 +455,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                     className="w-full mt-2 accent-indigo-600"
                   />
                   <input
-                    type="number"
-                    value={weight}
+                    type="number" placeholder="0"
+                    value={weight === 0 ? '' : weight}
                     onChange={(e) => setWeight(Number(e.target.value))}
                     className="tv-input mt-2"
                   />

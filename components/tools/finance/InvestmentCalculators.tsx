@@ -263,7 +263,7 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={monthlyInvest}
+                value={monthlyInvest === 0 ? '' : monthlyInvest}
                 onChange={(e) => setMonthlyInvest(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Monthly Payout"
@@ -286,7 +286,7 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={returnRate}
+                value={returnRate === 0 ? '' : returnRate}
                 onChange={(e) => setReturnRate(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Expected returns %"
@@ -309,7 +309,7 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={tenureYears}
+                value={tenureYears === 0 ? '' : tenureYears}
                 onChange={(e) => setTenureYears(Number(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Tenure Years"
@@ -392,7 +392,7 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               <input
                 id="swp-init"
                 type="number"
-                value={initialInvestment}
+                value={initialInvestment === 0 ? '' : initialInvestment}
                 onChange={(e) => setInitialInvestment(Number(e.target.value))}
                 className="tv-input"
                 placeholder="e.g. 5,000,000"
@@ -404,7 +404,7 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               <input
                 id="swp-with"
                 type="number"
-                value={monthlyWithdrawal}
+                value={monthlyWithdrawal === 0 ? '' : monthlyWithdrawal}
                 onChange={(e) => setMonthlyWithdrawal(Number(e.target.value))}
                 className="tv-input"
                 placeholder="e.g. 30,000"
@@ -416,8 +416,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="swp-rate">Expected Return (%)</label>
                 <input
                   id="swp-rate"
-                  type="number"
-                  value={swpReturnRate}
+                  type="number" placeholder="0"
+                  value={swpReturnRate === 0 ? '' : swpReturnRate}
                   onChange={(e) => setSwpReturnRate(Number(e.target.value))}
                   className="tv-input"
                   step="0.1"
@@ -427,8 +427,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="swp-years">Tenure (Years)</label>
                 <input
                   id="swp-years"
-                  type="number"
-                  value={swpTenureYears}
+                  type="number" placeholder="0"
+                  value={swpTenureYears === 0 ? '' : swpTenureYears}
                   onChange={(e) => setSwpTenureYears(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -496,8 +496,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="fd-p">FD Principal Amount</label>
               <input
                 id="fd-p"
-                type="number"
-                value={fdPrincipal}
+                type="number" placeholder="0"
+                value={fdPrincipal === 0 ? '' : fdPrincipal}
                 onChange={(e) => setFdPrincipal(Number(e.target.value))}
                 className="tv-input"
               />
@@ -508,8 +508,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="fd-r">Rate of Interest (%)</label>
                 <input
                   id="fd-r"
-                  type="number"
-                  value={fdRate}
+                  type="number" placeholder="0"
+                  value={fdRate === 0 ? '' : fdRate}
                   onChange={(e) => setFdRate(Number(e.target.value))}
                   className="tv-input"
                   step="0.05"
@@ -519,8 +519,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="fd-t">Tenure (Years)</label>
                 <input
                   id="fd-t"
-                  type="number"
-                  value={fdYears}
+                  type="number" placeholder="0"
+                  value={fdYears === 0 ? '' : fdYears}
                   onChange={(e) => setFdYears(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -592,8 +592,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="rd-m">Monthly Savings Deposit</label>
               <input
                 id="rd-m"
-                type="number"
-                value={rdMonthly}
+                type="number" placeholder="0"
+                value={rdMonthly === 0 ? '' : rdMonthly}
                 onChange={(e) => setRdMonthly(Number(e.target.value))}
                 className="tv-input"
               />
@@ -604,8 +604,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="rd-r">Rate of Interest (%)</label>
                 <input
                   id="rd-r"
-                  type="number"
-                  value={rdRate}
+                  type="number" placeholder="0"
+                  value={rdRate === 0 ? '' : rdRate}
                   onChange={(e) => setRdRate(Number(e.target.value))}
                   className="tv-input"
                   step="0.05"
@@ -615,8 +615,8 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="rd-t">Tenure (Years)</label>
                 <input
                   id="rd-t"
-                  type="number"
-                  value={rdYears}
+                  type="number" placeholder="0"
+                  value={rdYears === 0 ? '' : rdYears}
                   onChange={(e) => setRdYears(Number(e.target.value))}
                   className="tv-input"
                 />

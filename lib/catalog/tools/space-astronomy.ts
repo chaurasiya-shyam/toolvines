@@ -11,8 +11,6 @@ export const spaceAstronomyTools: Tool[] = [
     category: 'Space & Astronomy Tools',
     family: 'utility',
     icon: '🛰️',
-    rating: 4.9,
-    reviews: 120,
     featured: true,
     available: true,
     tags: ['new', 'popular'],
@@ -38,8 +36,6 @@ export const spaceAstronomyTools: Tool[] = [
     category: 'Space & Astronomy Tools',
     family: 'utility',
     icon: '🌍',
-    rating: 4.9,
-    reviews: 198,
     featured: true,
     available: true,
     howToSteps: [
@@ -95,8 +91,6 @@ export const spaceAstronomyTools: Tool[] = [
     category: 'Space & Astronomy Tools',
     family: 'utility',
     icon: '🌌',
-    rating: 4.8,
-    reviews: 110,
     featured: false,
     available: true,
     howToSteps: [
@@ -150,8 +144,6 @@ export const spaceAstronomyTools: Tool[] = [
     category: 'Space & Astronomy Tools',
     family: 'utility',
     icon: '☀️',
-    rating: 4.9,
-    reviews: 135,
     featured: true,
     available: true,
     howToSteps: [
@@ -205,8 +197,6 @@ export const spaceAstronomyTools: Tool[] = [
     category: 'Space & Astronomy Tools',
     family: 'utility',
     icon: '🚀',
-    rating: 4.8,
-    reviews: 87,
     featured: false,
     available: true,
     howToSteps: [

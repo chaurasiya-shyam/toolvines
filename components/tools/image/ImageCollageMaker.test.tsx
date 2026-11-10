@@ -20,8 +20,6 @@ const mockTool: Tool = {
   category: 'Image Tools',
   family: 'image',
   icon: '🎨',
-  rating: 4.8,
-  reviews: 120,
   keywords: ['collage'],
 };
 

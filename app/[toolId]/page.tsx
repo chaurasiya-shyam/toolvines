@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
     });
   }
 
-  return buildNotFoundMetadata('Tool Not Found', 'The requested route is unavailable on ToolVines.');
+  notFound();
 }
 
 function toQueryString(searchParams?: Record<string, string | string[] | undefined>) {

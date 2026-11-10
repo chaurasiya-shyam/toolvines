@@ -17,7 +17,6 @@ import { imageToTextManifest } from '@/lib/catalog/manifests/image-to-text.manif
 import { svgToPngManifest } from '@/lib/catalog/manifests/svg-to-png.manifest';
 import { batchImageCompressorManifest } from '@/lib/catalog/manifests/batch-image-compressor.manifest';
 import { imageUpscalerManifest } from '@/lib/catalog/manifests/image-upscaler.manifest';
-import { videoEditorManifest } from '@/lib/catalog/manifests/video-editor.manifest';
 import { screenshotMockupSuiteManifest } from '@/lib/catalog/manifests/screenshot-mockup-suite.manifest';
 import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
 import { instagramResizerManifest } from '@/lib/catalog/manifests/instagram-resizer.manifest';
@@ -243,7 +242,6 @@ import { meetingNotesSummarizerManifest } from '@/lib/catalog/manifests/meeting-
 import { promptGeneratorManifest } from '@/lib/catalog/manifests/prompt-generator.manifest';
 import { promptRefinerManifest } from '@/lib/catalog/manifests/prompt-refiner.manifest';
 import { aiEmailWriterManifest } from '@/lib/catalog/manifests/ai-email-writer.manifest';
-import { aiResumeBuilderManifest } from '@/lib/catalog/manifests/ai-resume-builder.manifest';
 import { aiCoverLetterGeneratorManifest } from '@/lib/catalog/manifests/ai-cover-letter-generator.manifest';
 import { aiActionItemExtractorManifest } from '@/lib/catalog/manifests/ai-action-item-extractor.manifest';
 import { aiJobDescriptionGeneratorManifest } from '@/lib/catalog/manifests/ai-job-description-generator.manifest';
@@ -346,8 +344,6 @@ import {
 } from '@/lib/catalog/manifests/what-if-scenarios.manifest';
 import { humanBodyExplorerManifest } from '@/lib/catalog/manifests/human-body-explorer.manifest';
 import { earthHistoryTimelineManifest } from '@/lib/catalog/manifests/earth-history-timeline.manifest';
-import { biodataMakerManifest } from '@/lib/catalog/manifests/biodata-maker.manifest';
-import { resumeBuilderManifest } from '@/lib/catalog/manifests/resume-builder.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -378,7 +374,6 @@ const manifests: ToolManifest[] = [
   imageCollageMakerManifest,
   imageCompressorManifest,
   imageResizerManifest,
-  videoEditorManifest,
   socialMediaResizerManifest,
   instagramResizerManifest,
   facebookResizerManifest,
@@ -599,7 +594,6 @@ const manifests: ToolManifest[] = [
   promptGeneratorManifest,
   promptRefinerManifest,
   aiEmailWriterManifest,
-  aiResumeBuilderManifest,
   aiCoverLetterGeneratorManifest,
   aiActionItemExtractorManifest,
   aiJobDescriptionGeneratorManifest,
@@ -700,8 +694,6 @@ const manifests: ToolManifest[] = [
   whatIfDinosaursNeverWentExtinctManifest,
   humanBodyExplorerManifest,
   earthHistoryTimelineManifest,
-  biodataMakerManifest,
-  resumeBuilderManifest,
   screenshotMockupSuiteManifest,
   wordDocumentViewerManifest,
   imageDiffViewerManifest,

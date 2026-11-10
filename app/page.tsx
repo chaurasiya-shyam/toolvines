@@ -49,12 +49,12 @@ export const metadata: Metadata = {
     title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
     description:
       'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
-    url: 'https://www.toolvines.com',
+    url: 'https://toolvines.com',
     siteName: 'ToolVines',
     type: 'website',
     images: [
       {
-        url: 'https://www.toolvines.com/og-image.png',
+        url: 'https://toolvines.com/og-image.png',
         width: 1200,
         height: 630,
         alt: 'ToolVines — Free Online Tools Suite',
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
     description:
       'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
-    images: ['https://www.toolvines.com/og-image.png'],
+    images: ['https://toolvines.com/og-image.png'],
   },
 };
 
@@ -97,7 +97,6 @@ const CATEGORY_TOP_TOOLS: Record<string, string[]> = {
   'developer-tools': ['JSON Format', 'Base64', 'JWT Decode'],
   'document-tools': ['Word Counter', 'Case Convert', 'Text Diff'],
   'finance-calculators': ['EMI Calc', 'SIP Calc', 'GST Calc'],
-  'design-studio': ['Biodata Maker', 'Resume Builder'],
   'annotation-tools': ['Image Markup', 'Draw & Note'],
   'space-astronomy-tools': ['Planet Scale', 'Orbit View'],
   'earth-simulation-tools': ['Geo Maps', 'Earth Sim'],
@@ -328,7 +327,6 @@ export default function Home() {
               { id: 'document-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-orange-200/90 dark:border-orange-900/50 hover:border-orange-400 hover:shadow-[0_12px_30px_-8px_rgba(249,115,22,0.3)]', accent: 'text-orange-600 dark:text-orange-400', arrowAccent: 'text-orange-500 dark:text-orange-400' },
               { id: 'health-family-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.3)]', accent: 'text-emerald-600 dark:text-emerald-400', arrowAccent: 'text-emerald-500 dark:text-emerald-400' },
               { id: 'finance-calculators', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-green-200/90 dark:border-green-900/50 hover:border-green-400 hover:shadow-[0_12px_30px_-8px_rgba(34,197,94,0.3)]', accent: 'text-green-600 dark:text-green-400', arrowAccent: 'text-green-500 dark:text-green-400' },
-              { id: 'design-studio', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-pink-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:shadow-[0_12px_30px_-8px_rgba(236,72,153,0.3)]', accent: 'text-pink-600 dark:text-pink-400', arrowAccent: 'text-pink-500 dark:text-pink-400' },
               { id: 'annotation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-purple-200/90 dark:border-purple-900/50 hover:border-purple-400 hover:shadow-[0_12px_30px_-8px_rgba(168,85,247,0.3)]', accent: 'text-purple-600 dark:text-purple-400', arrowAccent: 'text-purple-500 dark:text-purple-400' },
               { id: 'space-astronomy-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-indigo-200/90 dark:border-indigo-900/50 hover:border-indigo-400 hover:shadow-[0_12px_30px_-8px_rgba(99,102,241,0.3)]', accent: 'text-indigo-600 dark:text-indigo-400', arrowAccent: 'text-indigo-500 dark:text-indigo-400' },
               { id: 'earth-simulation-tools', bg: 'backdrop-blur-md bg-white/80 dark:bg-slate-900/70', border: 'border-teal-200/90 dark:border-teal-900/50 hover:border-teal-400 hover:shadow-[0_12px_30px_-8px_rgba(20,184,166,0.3)]', accent: 'text-teal-600 dark:text-teal-400', arrowAccent: 'text-teal-500 dark:text-teal-400' },

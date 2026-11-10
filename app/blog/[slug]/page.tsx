@@ -82,22 +82,22 @@ export default async function BlogPostPage({ params }: Props) {
     author: {
       '@type': 'Person',
       name: post.author,
-      url: 'https://www.toolvines.com/team',
+      url: 'https://toolvines.com/team',
     },
     publisher: {
       '@type': 'Organization',
       name: 'ToolVines',
-      url: 'https://www.toolvines.com',
+      url: 'https://toolvines.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.toolvines.com/logo.png',
+        url: 'https://toolvines.com/logo.png',
       },
     },
-    url: `https://www.toolvines.com/blog/${slug}`,
-    image: `https://www.toolvines.com/og-image.png`,
+    url: `https://toolvines.com/blog/${slug}`,
+    image: `https://toolvines.com/og-image.png`,
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://www.toolvines.com/blog/${slug}`,
+      '@id': `https://toolvines.com/blog/${slug}`,
     },
   };
 

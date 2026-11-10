@@ -1737,13 +1737,26 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       type="number"
                       min={1}
                       max={8}
-                      value={rows}
+                      value={rows === 0 ? '' : rows}
                       onChange={(e) => {
-                        const v = Math.max(1, Math.min(8, Number(e.target.value) || 1));
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setRows(0);
+                          return;
+                        }
+                        const v = Math.max(1, Math.min(8, Number(raw) || 1));
                         setRows(v);
                         setRowHeights(Array(v).fill(1));
                         triggerStateChange();
                       }}
+                      onBlur={() => {
+                        if (!rows || rows < 1) {
+                          setRows(2);
+                          setRowHeights(Array(2).fill(1));
+                          triggerStateChange();
+                        }
+                      }}
+                      placeholder="2"
                       className="tv-input"
                     />
                   </div>
@@ -1753,13 +1766,26 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       type="number"
                       min={1}
                       max={8}
-                      value={cols}
+                      value={cols === 0 ? '' : cols}
                       onChange={(e) => {
-                        const v = Math.max(1, Math.min(8, Number(e.target.value) || 1));
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setCols(0);
+                          return;
+                        }
+                        const v = Math.max(1, Math.min(8, Number(raw) || 1));
                         setCols(v);
                         setColWidths(Array(v).fill(1));
                         triggerStateChange();
                       }}
+                      onBlur={() => {
+                        if (!cols || cols < 1) {
+                          setCols(2);
+                          setColWidths(Array(2).fill(1));
+                          triggerStateChange();
+                        }
+                      }}
+                      placeholder="2"
                       className="tv-input"
                     />
                   </div>
@@ -2006,7 +2032,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] text-slate-400">Border Width</span>
                     <input
-                      type="number" min={0} max={20} value={borderWidth}
+                      type="number" placeholder="0" min={0} max={20} value={borderWidth === 0 ? '' : borderWidth}
                       onChange={(e) => { setBorderWidth(Number(e.target.value)); triggerStateChange(); }}
                       className="tv-input text-xs py-1"
                     />

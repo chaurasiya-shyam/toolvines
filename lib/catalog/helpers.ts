@@ -197,10 +197,6 @@ export function getToolsByCategory(categoryId: string) {
  * Add new entries as the catalog grows.
  */
 export const strategicCrossLinks: Record<string, string[]> = {
-  // Design cluster
-  'biodata-maker':                ['resume-builder', 'word-counter-pro', 'doc-text-cleaner'],
-  'resume-builder':               ['biodata-maker', 'word-counter-pro', 'doc-text-cleaner'],
-
   // Health cluster
   'bmi-calculator':      ['calorie-calculator', 'bmr-calculator', 'body-fat-calculator', 'ideal-weight-calculator'],
   'calorie-calculator':  ['bmi-calculator', 'bmr-calculator', 'protein-calculator', 'water-intake-calculator'],

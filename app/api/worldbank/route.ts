@@ -124,6 +124,7 @@ export async function GET(request: Request) {
     
     try {
       const res = await fetch(url, {
+        signal: AbortSignal.timeout(6000),
         next: { revalidate: 86400 } // Cache server-side for 24 hours
       });
 

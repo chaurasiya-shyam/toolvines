@@ -201,7 +201,7 @@ async function registerToolInCatalog(config: FamilyConfig, input: CreateToolInpu
   ensureContains(source, 'export const', `${config.catalogToolsFile} format is unsupported.`);
   ensureContains(source, '];', `${config.catalogToolsFile} format is unsupported.`);
 
-  const entry = `  {\n    id: '${input.id}',\n    name: '${input.name.replace(/'/g, "\\'")}',\n    description: '${input.description.replace(/'/g, "\\'")}',\n    fullDescription:\n      '${input.fullDescription.replace(/'/g, "\\'")}',\n    categoryId: '${input.categoryId}',\n    category: '${input.categoryLabel.replace(/'/g, "\\'")}',\n    family: '${input.family}',\n    icon: '🧩',\n    rating: 4.7,\n    reviews: 0,\n    available: false,\n    keywords: [${input.keywords.map((keyword) => `'${keyword.replace(/'/g, "\\'")}'`).join(', ')}],\n  },\n`;
+  const entry = `  {\n    id: '${input.id}',\n    name: '${input.name.replace(/'/g, "\\'")}',\n    description: '${input.description.replace(/'/g, "\\'")}',\n    fullDescription:\n      '${input.fullDescription.replace(/'/g, "\\'")}',\n    categoryId: '${input.categoryId}',\n    category: '${input.categoryLabel.replace(/'/g, "\\'")}',\n    family: '${input.family}',\n    icon: '🧩',\n    available: false,\n    keywords: [${input.keywords.map((keyword) => `'${keyword.replace(/'/g, "\\'")}'`).join(', ')}],\n  },\n`;
 
   let next: string;
   if (input.family === 'developer') {

@@ -461,7 +461,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                   <span className="text-indigo-600 font-bold">{fmtW(loanAmount)}</span>
                 </div>
                 <input id="emi-loan-slider" type="range" min="100000" max="100000000" step="50000" value={loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Loan amount slider" />
-                <input id="emi-loan-amt" type="number" value={loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))} className="tv-input" min="0" placeholder="e.g. 5000000" />
+                <input id="emi-loan-amt" type="number" value={loanAmount === 0 ? '' : loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))} className="tv-input" min="0" placeholder="e.g. 5000000" />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -471,7 +471,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-indigo-600 font-bold">{interestRate}%</span>
                   </div>
                   <input id="emi-rate-slider" type="range" min="1" max="25" step="0.05" value={interestRate} onChange={(e) => setInterestRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Interest rate slider" />
-                  <input id="emi-rate" type="number" value={interestRate} onChange={(e) => setInterestRate(Number(e.target.value))} className="tv-input" step="0.05" min="0" placeholder="e.g. 8.5" />
+                  <input id="emi-rate" type="number" value={interestRate === 0 ? '' : interestRate} onChange={(e) => setInterestRate(Number(e.target.value))} className="tv-input" step="0.05" min="0" placeholder="e.g. 8.5" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-semibold text-slate-600">
@@ -479,7 +479,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-indigo-600 font-bold">{tenureYears} Yrs</span>
                   </div>
                   <input id="emi-tenure-slider" type="range" min="1" max="40" step="1" value={tenureYears} onChange={(e) => setTenureYears(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Tenure slider" />
-                  <input id="emi-tenure" type="number" value={tenureYears} onChange={(e) => setTenureYears(Number(e.target.value))} className="tv-input" min="1" placeholder="e.g. 20" />
+                  <input id="emi-tenure" type="number" value={tenureYears === 0 ? '' : tenureYears} onChange={(e) => setTenureYears(Number(e.target.value))} className="tv-input" min="1" placeholder="e.g. 20" />
                 </div>
               </div>
 
@@ -503,7 +503,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                       <input
                         id="monthly-income"
                         type="number"
-                        value={monthlyIncome}
+                        value={monthlyIncome === 0 ? '' : monthlyIncome}
                         onChange={(e) => setMonthlyIncome(Number(e.target.value))}
                         className="tv-input bg-white"
                         min="0"
@@ -744,7 +744,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                   <span className="text-emerald-600 font-bold">{fmtW(prepayAmount)}</span>
                 </div>
                 <input type="range" min="10000" max="2000000" step="10000" value={prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Prepayment amount slider" />
-                <input type="number" value={prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="tv-input" placeholder="Extra payment amount" />
+                <input type="number" value={prepayAmount === 0 ? '' : prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="tv-input" placeholder="Extra payment amount" />
               </div>
               {prepayFrequency === 'one-time' && (
                 <div className="space-y-2">
@@ -752,8 +752,24 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <label className="tv-label font-bold">Prepay at End of Year</label>
                     <span className="text-emerald-600 font-bold">Year {prepayYear}</span>
                   </div>
-                  <input type="range" min="1" max={tenureYears} step="1" value={prepayYear} onChange={(e) => setPrepayYear(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Year to prepay slider" />
-                  <input type="number" value={prepayYear} onChange={(e) => setPrepayYear(Math.min(tenureYears, Math.max(1, Number(e.target.value))))} className="tv-input" min={1} max={tenureYears} />
+                  <input type="range" min="1" max={tenureYears} step="1" value={prepayYear || 1} onChange={(e) => setPrepayYear(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Year to prepay slider" />
+                  <input
+                    type="number"
+                    value={prepayYear === 0 ? '' : prepayYear}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setPrepayYear(raw === '' ? 0 : Math.min(tenureYears, Math.max(0, Number(raw))));
+                    }}
+                    onBlur={() => {
+                      if (!prepayYear || prepayYear < 1) {
+                        setPrepayYear(1);
+                      }
+                    }}
+                    className="tv-input"
+                    min={1}
+                    max={tenureYears}
+                    placeholder="1"
+                  />
                 </div>
               )}
             </div>
@@ -839,7 +855,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-red-500 font-bold">{btCurrentRate}%</span>
                   </div>
                   <input id="bt-current-rate-slider" type="range" min="5" max="25" step="0.1" value={btCurrentRate} onChange={(e) => setBtCurrentRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-red-500 cursor-pointer" aria-label="Current bank rate slider" />
-                  <input id="bt-current-rate" type="number" value={btCurrentRate} onChange={(e) => setBtCurrentRate(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
+                  <input id="bt-current-rate" type="number" placeholder="0" value={btCurrentRate === 0 ? '' : btCurrentRate} onChange={(e) => setBtCurrentRate(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-semibold text-slate-600">
@@ -847,7 +863,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-emerald-600 font-bold">{btNewRate}%</span>
                   </div>
                   <input id="bt-new-rate-slider" type="range" min="5" max="25" step="0.1" value={btNewRate} onChange={(e) => setBtNewRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-500 cursor-pointer" aria-label="New bank rate slider" />
-                  <input id="bt-new-rate" type="number" value={btNewRate} onChange={(e) => setBtNewRate(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
+                  <input id="bt-new-rate" type="number" placeholder="0" value={btNewRate === 0 ? '' : btNewRate} onChange={(e) => setBtNewRate(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
               </div>
 
@@ -858,7 +874,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-violet-600 font-bold">{btRemainingTenure} Yrs</span>
                   </div>
                   <input id="bt-remaining-slider" type="range" min="1" max="40" step="1" value={btRemainingTenure} onChange={(e) => setBtRemainingTenure(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer" aria-label="Remaining tenure slider" />
-                  <input id="bt-remaining" type="number" value={btRemainingTenure} onChange={(e) => setBtRemainingTenure(Number(e.target.value))} className="tv-input" min="1" />
+                  <input id="bt-remaining" type="number" placeholder="0" value={btRemainingTenure === 0 ? '' : btRemainingTenure} onChange={(e) => setBtRemainingTenure(Number(e.target.value))} className="tv-input" min="1" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-semibold text-slate-600">
@@ -866,7 +882,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-violet-600 font-bold">{btProcessingFee}%</span>
                   </div>
                   <input id="bt-fee-slider" type="range" min="0" max="3" step="0.1" value={btProcessingFee} onChange={(e) => setBtProcessingFee(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer" aria-label="Processing fee percentage slider" />
-                  <input id="bt-fee" type="number" value={btProcessingFee} onChange={(e) => setBtProcessingFee(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
+                  <input id="bt-fee" type="number" placeholder="0" value={btProcessingFee === 0 ? '' : btProcessingFee} onChange={(e) => setBtProcessingFee(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
               </div>
             </div>

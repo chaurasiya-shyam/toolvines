@@ -14,8 +14,6 @@ export interface Tool {
   category: string;
   family: ToolFamily;
   icon: string;
-  rating?: number;
-  reviews?: number;
   featured?: boolean;
   available?: boolean;
   beta?: boolean;

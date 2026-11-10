@@ -93,16 +93,6 @@ function validateTools() {
       addIssue(issues, 'missing-metadata', `Tool ${tool.id} has no icon`);
     }
 
-    const rating = tool.rating ?? 0;
-    if (rating < 0 || rating > 5) {
-      addIssue(issues, 'invalid-metadata', `Tool ${tool.id} has invalid rating ${tool.rating}`);
-    }
-
-    const reviews = tool.reviews ?? 0;
-    if (!Number.isInteger(reviews) || reviews < 0) {
-      addIssue(issues, 'invalid-metadata', `Tool ${tool.id} has invalid reviews ${tool.reviews}`);
-    }
-
     const titleLength = tool.name.trim().length;
     if (titleLength < 10 || titleLength > 60) {
       addIssue(

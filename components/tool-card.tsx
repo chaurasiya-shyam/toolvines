@@ -72,13 +72,6 @@ const categoryConfig: Record<string, {
     arrowColor: 'text-blue-500 dark:text-blue-400',
     dotColor: 'text-blue-500',
   },
-  'design-studio': {
-    glowClass: 'cat-glow-design',
-    badge: 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/30 dark:text-pink-400 dark:border-pink-900/50',
-    accentBorder: 'group-hover:border-t-pink-500',
-    arrowColor: 'text-pink-500 dark:text-pink-400',
-    dotColor: 'text-pink-500',
-  },
   'finance-calculators': {
     glowClass: 'cat-glow-finance',
     badge: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-400 dark:border-green-900/50',
@@ -142,13 +135,6 @@ const categoryConfig: Record<string, {
     arrowColor: 'text-purple-500 dark:text-purple-400',
     dotColor: 'text-purple-500',
   },
-  'video-tools': {
-    glowClass: 'cat-glow-video',
-    badge: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/30 dark:text-orange-400 dark:border-orange-900/50',
-    accentBorder: 'group-hover:border-t-orange-500',
-    arrowColor: 'text-orange-500 dark:text-orange-400',
-    dotColor: 'text-orange-500',
-  },
 };
 
 const defaultConfig = {
@@ -166,7 +152,6 @@ const focusConfig: Record<string, string> = {
   calculators: 'focus-visible:ring-amber-500',
   'developer-tools': 'focus-visible:ring-cyan-500',
   'document-tools': 'focus-visible:ring-blue-500',
-  'design-studio': 'focus-visible:ring-pink-500',
   'finance-calculators': 'focus-visible:ring-green-600',
   'land-measurement-tools': 'focus-visible:ring-yellow-700',
   'marketing-tools': 'focus-visible:ring-fuchsia-600',
@@ -176,7 +161,6 @@ const focusConfig: Record<string, string> = {
   utilities: 'focus-visible:ring-slate-500',
   explainers: 'focus-visible:ring-orange-600',
   'annotation-tools': 'focus-visible:ring-purple-500',
-  'video-tools': 'focus-visible:ring-orange-500',
 };
 
 const TAG_CONFIG: Record<ToolTag, { label: string; className: string }> = {

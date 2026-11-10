@@ -88,19 +88,50 @@ export default function InternetRouteSimulator() {
     }
 
     // Resolve location
-    let target = PRESET_DOMAINS[domain.toLowerCase().trim()];
+    const cleanInput = domain.toLowerCase().trim().replace(/^https?:\/\//, '').split('/')[0];
+    let target = PRESET_DOMAINS[cleanInput];
     if (!target) {
-      // Fallback geolocate via public API or fallback mock
+      // Resolve custom domain IP via DNS-over-HTTPS and geolocate via ipwho.is (with ipapi.co fallback)
       try {
-        const res = await fetch(`https://ipapi.co/8.8.8.8/json/`); // demo standard lookup
+        let resolvedIp = cleanInput;
+        const isIpAddress = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(cleanInput);
+        if (!isIpAddress) {
+          try {
+            const dnsRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanInput)}&type=A`);
+            if (dnsRes.ok) {
+              const dnsData = await dnsRes.json();
+              const aRecord = Array.isArray(dnsData?.Answer)
+                ? dnsData.Answer.find((ans: any) => ans.type === 1 && ans.data)
+                : null;
+              if (aRecord?.data) resolvedIp = aRecord.data;
+            }
+          } catch {
+            // Keep default if DNS lookup fails
+          }
+        }
+
+        const lookupIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(resolvedIp) ? resolvedIp : '8.8.8.8';
+        const res = await fetch(`https://ipwho.is/${encodeURIComponent(lookupIp)}`);
         if (!res.ok) throw new Error(`API returned status ${res.status}`);
         const data = await res.json();
-        target = {
-          ip: data.ip || '8.8.8.8',
-          city: `${data.city || 'Chicago'}, ${data.country_name || 'USA'}`,
-          lat: data.latitude || 41.8781,
-          lon: data.longitude || -87.6298,
-        };
+        if (data && data.success !== false && typeof data.latitude === 'number') {
+          target = {
+            ip: data.ip || lookupIp,
+            city: `${data.city || 'Mountain View'}, ${data.country || 'USA'}`,
+            lat: data.latitude,
+            lon: data.longitude,
+          };
+        } else {
+          const fallbackRes = await fetch(`https://ipapi.co/${encodeURIComponent(lookupIp)}/json/`);
+          if (!fallbackRes.ok) throw new Error(`API returned status ${fallbackRes.status}`);
+          const fallbackData = await fallbackRes.json();
+          target = {
+            ip: fallbackData.ip || lookupIp,
+            city: `${fallbackData.city || 'Chicago'}, ${fallbackData.country_name || 'USA'}`,
+            lat: fallbackData.latitude || 41.8781,
+            lon: fallbackData.longitude || -87.6298,
+          };
+        }
       } catch (err: any) {
         setLookupWarning(`Failed to geolocate domain IP (${err?.message || 'Network error'}). Defaulting to Google DNS coordinates.`);
         target = PRESET_DOMAINS['google.com'];

@@ -185,8 +185,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="curr-age">Current Age</label>
                 <input
                   id="curr-age"
-                  type="number"
-                  value={currentAge}
+                  type="number" placeholder="0"
+                  value={currentAge === 0 ? '' : currentAge}
                   onChange={(e) => setCurrentAge(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -195,8 +195,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="ret-age">Retirement Target</label>
                 <input
                   id="ret-age"
-                  type="number"
-                  value={retireAge}
+                  type="number" placeholder="0"
+                  value={retireAge === 0 ? '' : retireAge}
                   onChange={(e) => setRetireAge(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -224,8 +224,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="infl-rate">Inflation (%)</label>
                 <input
                   id="infl-rate"
-                  type="number"
-                  value={inflationRate}
+                  type="number" placeholder="0"
+                  value={inflationRate === 0 ? '' : inflationRate}
                   onChange={(e) => setInflationRate(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -234,8 +234,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="pre-ret">Pre-Ret. Return</label>
                 <input
                   id="pre-ret"
-                  type="number"
-                  value={preRetireReturn}
+                  type="number" placeholder="0"
+                  value={preRetireReturn === 0 ? '' : preRetireReturn}
                   onChange={(e) => setPreRetireReturn(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -244,8 +244,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="post-ret">Post-Ret. Return</label>
                 <input
                   id="post-ret"
-                  type="number"
-                  value={postRetireReturn}
+                  type="number" placeholder="0"
+                  value={postRetireReturn === 0 ? '' : postRetireReturn}
                   onChange={(e) => setPostRetireReturn(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -329,8 +329,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="notice-days">Total Notice Period (Days)</label>
                 <input
                   id="notice-days"
-                  type="number"
-                  value={noticeDays}
+                  type="number" placeholder="0"
+                  value={noticeDays === 0 ? '' : noticeDays}
                   onChange={(e) => setNoticeDays(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -339,8 +339,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="served-days">Days Served</label>
                 <input
                   id="served-days"
-                  type="number"
-                  value={servedDays}
+                  type="number" placeholder="0"
+                  value={servedDays === 0 ? '' : servedDays}
                   onChange={(e) => setServedDays(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -351,8 +351,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
               <label className="tv-label" htmlFor="gross-switch">Current Monthly Gross Salary</label>
               <input
                 id="gross-switch"
-                type="number"
-                value={monthlyGross}
+                type="number" placeholder="0"
+                value={monthlyGross === 0 ? '' : monthlyGross}
                 onChange={(e) => setMonthlyGross(Number(e.target.value))}
                 className="tv-input mt-1"
               />
@@ -364,7 +364,7 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <input
                   id="buyout-reimb"
                   type="number"
-                  value={buyoutReimburse}
+                  value={buyoutReimburse === 0 ? '' : buyoutReimburse}
                   onChange={(e) => setBuyoutReimburse(Number(e.target.value))}
                   className="tv-input mt-1"
                   placeholder="reimbursed by new co"
@@ -374,8 +374,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="join-bonus">Joining Bonus</label>
                 <input
                   id="join-bonus"
-                  type="number"
-                  value={joiningBonus}
+                  type="number" placeholder="0"
+                  value={joiningBonus === 0 ? '' : joiningBonus}
                   onChange={(e) => setJoiningBonus(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -438,8 +438,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
               <label className="tv-label" htmlFor="esop-gtd">Options / Shares Granted</label>
               <input
                 id="esop-gtd"
-                type="number"
-                value={esopGranted}
+                type="number" placeholder="0"
+                value={esopGranted === 0 ? '' : esopGranted}
                 onChange={(e) => setEsopGranted(Number(e.target.value))}
                 className="tv-input mt-1"
               />
@@ -449,8 +449,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="strike-pr">Strike Price (Grant Price)</label>
                 <input
                   id="strike-pr"
-                  type="number"
-                  value={strikePrice}
+                  type="number" placeholder="0"
+                  value={strikePrice === 0 ? '' : strikePrice}
                   onChange={(e) => setStrikePrice(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -459,8 +459,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="fmv-pr">Current Share Value (FMV)</label>
                 <input
                   id="fmv-pr"
-                  type="number"
-                  value={fmvPrice}
+                  type="number" placeholder="0"
+                  value={fmvPrice === 0 ? '' : fmvPrice}
                   onChange={(e) => setFmvPrice(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -472,8 +472,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="vest-yrs">Vesting Period (Years)</label>
                 <input
                   id="vest-yrs"
-                  type="number"
-                  value={vestingYrs}
+                  type="number" placeholder="0"
+                  value={vestingYrs === 0 ? '' : vestingYrs}
                   onChange={(e) => setVestingYrs(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -482,8 +482,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 <label className="tv-label" htmlFor="tax-slab">Expected Tax Slab (%)</label>
                 <input
                   id="tax-slab"
-                  type="number"
-                  value={taxSlabPct}
+                  type="number" placeholder="0"
+                  value={taxSlabPct === 0 ? '' : taxSlabPct}
                   onChange={(e) => setTaxSlabPct(Number(e.target.value))}
                   className="tv-input mt-1"
                 />

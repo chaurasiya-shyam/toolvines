@@ -11,8 +11,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '⚡',
-    rating: 4.6,
-    reviews: 468,
     keywords: [
       'ai summarizer',
       'text summary',
@@ -35,8 +33,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '✍️',
-    rating: 4.5,
-    reviews: 255,
     available: true,
     keywords: [
       'rewrite text',
@@ -59,8 +55,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '💻',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'commit message generator',
@@ -83,8 +77,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📖',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'readme generator',
@@ -107,8 +99,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '🙋',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'user story generator',
@@ -131,8 +121,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📊',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'sql query generator',
@@ -155,8 +143,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '🐚',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'bash command generator',
@@ -179,8 +165,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📈',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'excel formula generator',
@@ -203,8 +187,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '🏷️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'meta description generator',
@@ -227,8 +209,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📰',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'blog title generator',
@@ -251,8 +231,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📝',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'meeting summarizer',
@@ -275,8 +253,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '🧠',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'prompt generator',
@@ -299,8 +275,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '🎛️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'prompt refiner',
@@ -323,8 +297,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '✍️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'ai email writer',
@@ -338,30 +310,6 @@ export const aiTools: Tool[] = [
     ],
   },
   {
-    id: 'ai-resume-builder',
-    name: 'AI Resume Section Builder',
-    description: 'Draft professional bullet points for your resume based on your achievements.',
-    fullDescription: 'AI Resume Section Builder structures work achievement summaries, translating raw descriptions into action-oriented statements.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '💼',
-    rating: 4.8,
-    reviews: 0,
-    available: true,
-    keywords: [
-      'resume builder',
-      'resume bullet points',
-      'ai resume writer',
-      'career achievements builder',
-      'resume bullet points generator',
-      'write resume achievement bullets',
-      'cv bullet points writer',
-      'ai resume builder free',
-      'career achievements helper',
-    ],
-  },
-  {
     id: 'ai-cover-letter-generator',
     name: 'AI Cover Letter Generator',
     description: 'Draft customized cover letters matching job descriptions and resumes.',
@@ -370,8 +318,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '✉️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'cover letter generator',
@@ -393,8 +339,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📋',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'action item extractor',
@@ -416,8 +360,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '🏢',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'job description generator',
@@ -439,8 +381,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📚',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'sop generator',
@@ -462,8 +402,6 @@ export const aiTools: Tool[] = [
     category: 'AI Tools',
     family: 'ai',
     icon: '📄',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'code documentation generator',

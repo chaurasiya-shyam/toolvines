@@ -6,8 +6,6 @@ const WordCounter = dynamic(() => import('@/components/tools/document/WordCounte
 const CaseConverter = dynamic(() => import('@/components/tools/document/CaseConverter'));
 const TextUtilitiesEngine = dynamic(() => import('@/components/tools/document/TextUtilitiesEngine'));
 const RegexTester = dynamic(() => import('@/components/tools/document/RegexTester'));
-const BiodataMaker = dynamic(() => import('@/components/tools/document/BiodataMaker'));
-const ResumeBuilder = dynamic(() => import('@/components/tools/document/ResumeBuilder'));
 const WordDocumentViewer = dynamic(() => import('@/components/tools/document/WordDocumentViewer'));
 const DuplicateLineRemover = dynamic(() => import('@/components/tools/document/DuplicateLineRemover'));
 const TextSorter = dynamic(() => import('@/components/tools/document/TextSorter'));
@@ -21,8 +19,6 @@ const MarkdownEditor = dynamic(() => import('@/components/tools/document/Markdow
 const LoremIpsumGenerator = dynamic(() => import('@/components/tools/document/LoremIpsumGenerator'));
 
 export const documentToolRenderers: ToolRendererMap = {
-  'biodata-maker': () => <BiodataMaker />,
-  'resume-builder': () => <ResumeBuilder />,
   'word-document-viewer': (props) => <WordDocumentViewer {...props} />,
   'doc-text-cleaner': () => <TextCleaner />,
   'word-counter-pro': () => <WordCounter />,

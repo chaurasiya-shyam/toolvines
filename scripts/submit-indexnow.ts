@@ -1,11 +1,20 @@
-import { tools, categories } from '../lib/catalog';
+import { tools, categories } from '../lib/catalog/data';
 import { blogPosts } from '../lib/blog-posts';
 import { getPopularIntentRoutes } from '../lib/seo-routes';
 
 export const INDEXNOW_API_ENDPOINT = 'https://api.indexnow.org/indexnow';
-export const DEFAULT_INDEXNOW_KEY = 'b845ab0089c3413cb5af7261a36c0897';
-export const DEFAULT_HOST = 'www.toolvines.com';
+export const DEFAULT_INDEXNOW_KEY = '739ffa9e9af344ebb8bd675accc45aa4';
+export const DEFAULT_HOST = 'toolvines.com';
 export const APEX_HOST = 'toolvines.com';
+export const WWW_HOST = 'www.toolvines.com';
+export const SUBDOMAIN_HOSTS = [
+  'pdf.toolvines.com',
+  'image.toolvines.com',
+  'developer.toolvines.com',
+  'finance.toolvines.com',
+  'space.toolvines.com',
+  'image-resizer.toolvines.com',
+] as const;
 
 const EDITORIAL_ROUTES = [
   '/',
@@ -202,10 +211,12 @@ async function main() {
   console.log(`========================================`);
 
   if (bothHosts) {
-    const hosts = [DEFAULT_HOST, APEX_HOST];
+    const hosts = [DEFAULT_HOST, ...SUBDOMAIN_HOSTS];
     for (const h of hosts) {
       console.log(`\n--- Submitting for host: ${h} ---`);
-      const urls = getIndexableUrls(h);
+      const urls = SUBDOMAIN_HOSTS.includes(h as (typeof SUBDOMAIN_HOSTS)[number])
+        ? [`https://${h}/`]
+        : getIndexableUrls(h);
       await submitToIndexNow(urls, { host: h, dryRun: isDryRun, force: isForce });
     }
   } else {

@@ -15,7 +15,7 @@ function getValidBaseHost(host: string): string {
   if (hostWithoutPort.endsWith('toolvines.com')) {
     return 'toolvines.com';
   }
-  return 'www.toolvines.com';
+  return 'toolvines.com';
 }
 
 function getSubdomainRedirectUrl(request: NextRequest, subdomain: string, path: string = '/'): URL {
@@ -146,6 +146,10 @@ function withCorsAndCurrency(request: NextRequest, response: NextResponse): Next
   response.headers.set('Access-Control-Allow-Origin', '*');
   response.headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS, HEAD, POST, PUT, DELETE, PATCH');
   response.headers.set('Access-Control-Allow-Headers', CORS_ALLOW_HEADERS);
+  const host = (request.headers.get('host') ?? '').split(':')[0].toLowerCase();
+  if (host.endsWith('.vercel.app') || host.includes('dev.toolvines.com')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
   return withCurrencyCookie(request, response);
 }
 
@@ -236,13 +240,13 @@ export function proxy(request: NextRequest) {
   }
 
   // Check if incoming request is on an unconfigured subdomain (e.g. age-calculator.toolvines.com)
-  // Cleanly redirect to main site (e.g. www.toolvines.com/tools/age-calculator)
+  // Cleanly redirect to main site (e.g. toolvines.com/tools/age-calculator)
   const unconfiguredTool = tools.find((t) => t.id === subdomain);
   if (unconfiguredTool) {
     const protocol = request.nextUrl.protocol;
     const hostParts = host.split(':')[0].split('.');
     const baseHost = hostParts.length >= 3 ? hostParts.slice(-2).join('.') : 'toolvines.com';
-    const mainHost = baseHost === 'toolvines.com' ? 'www.toolvines.com' : baseHost;
+    const mainHost = baseHost === 'toolvines.com' ? 'toolvines.com' : baseHost;
     const pathSuffix = incomingPath === '/' ? '' : incomingPath;
     const redirectUrl = new URL(`/tools/${unconfiguredTool.id}${pathSuffix}${url.search}`, `${protocol}//${mainHost}`);
     return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));

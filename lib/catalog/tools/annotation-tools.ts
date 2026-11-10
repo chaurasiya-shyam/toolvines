@@ -11,8 +11,6 @@ export const annotationTools: Tool[] = [
     category: 'Annotation Tools',
     family: 'developer',
     icon: '🎨',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     tags: ['ai', 'new'],
     keywords: [

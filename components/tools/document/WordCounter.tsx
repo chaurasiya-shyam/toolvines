@@ -382,8 +382,17 @@ export default function WordCounter() {
             <input
               type="number"
               min="1"
-              value={targetWordCount}
-              onChange={(e) => setTargetWordCount(Math.max(1, parseInt(e.target.value) || 1))}
+              value={targetWordCount === 0 ? '' : targetWordCount}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setTargetWordCount(raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0));
+              }}
+              onBlur={() => {
+                if (!targetWordCount || targetWordCount < 1) {
+                  setTargetWordCount(500);
+                }
+              }}
+              placeholder="500"
               className="w-16 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-800 dark:text-slate-200 text-center"
             />
           </div>

@@ -188,8 +188,8 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="petrol-price-in"
-                type="number"
-                value={petrolPrice}
+                type="number" placeholder="0"
+                value={petrolPrice === 0 ? '' : petrolPrice}
                 onChange={(e) => {
                   setPetrolPrice(Number(e.target.value));
                   handleCalculate();
@@ -203,8 +203,8 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="ev-price-in"
-                type="number"
-                value={evPrice}
+                type="number" placeholder="0"
+                value={evPrice === 0 ? '' : evPrice}
                 onChange={(e) => {
                   setEvPrice(Number(e.target.value));
                   handleCalculate();
@@ -222,9 +222,9 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="fuel-price-in"
-                type="number"
+                type="number" placeholder="0"
                 step="0.1"
-                value={fuelPricePerLiter}
+                value={fuelPricePerLiter === 0 ? '' : fuelPricePerLiter}
                 onChange={(e) => {
                   setFuelPricePerLiter(Number(e.target.value));
                   handleCalculate();
@@ -238,9 +238,9 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="elec-price-in"
-                type="number"
+                type="number" placeholder="0"
                 step="0.1"
-                value={elecRatePerKwh}
+                value={elecRatePerKwh === 0 ? '' : elecRatePerKwh}
                 onChange={(e) => {
                   setElecRatePerKwh(Number(e.target.value));
                   handleCalculate();
@@ -258,8 +258,8 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="petrol-mileage-in"
-                type="number"
-                value={petrolMileage}
+                type="number" placeholder="0"
+                value={petrolMileage === 0 ? '' : petrolMileage}
                 onChange={(e) => {
                   setPetrolMileage(Number(e.target.value));
                   handleCalculate();
@@ -273,8 +273,8 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="ev-range-in"
-                type="number"
-                value={evRange}
+                type="number" placeholder="0"
+                value={evRange === 0 ? '' : evRange}
                 onChange={(e) => {
                   setEvRange(Number(e.target.value));
                   handleCalculate();

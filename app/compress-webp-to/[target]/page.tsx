@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: CompressWebpToTargetPageProps
     title,
     description,
     routePath: `/compress-webp-to/${value}kb`,
-    canonicalPath: `/compress-image-to/${value}kb`,
+    canonicalPath: `/compress-webp-to/${value}kb`,
     keywords: [
       `compress webp to ${value}kb`,
       `reduce webp to ${value}kb`,

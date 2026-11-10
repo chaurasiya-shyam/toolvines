@@ -10,8 +10,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🎂",
-    "rating": 4.9,
-    "reviews": 990,
     "featured": true,
     "available": true,
     "keywords": [
@@ -76,8 +74,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⚖️",
-    "rating": 4.7,
-    "reviews": 344,
     "available": true,
     "keywords": [
       "bmi calculator",
@@ -141,8 +137,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔥",
-    "rating": 4.8,
-    "reviews": 145,
     "available": true,
     "keywords": [
       "calorie calculator",
@@ -206,8 +200,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "💓",
-    "rating": 4.7,
-    "reviews": 98,
     "available": true,
     "keywords": [
       "bmr calculator",
@@ -271,8 +263,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "📏",
-    "rating": 4.6,
-    "reviews": 112,
     "available": true,
     "keywords": [
       "body fat calculator",
@@ -336,8 +326,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🏃",
-    "rating": 4.8,
-    "reviews": 167,
     "available": true,
     "keywords": [
       "ideal weight calculator",
@@ -401,8 +389,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "👶",
-    "rating": 4.9,
-    "reviews": 210,
     "available": true,
     "keywords": [
       "pregnancy due date",
@@ -466,8 +452,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "📅",
-    "rating": 4.8,
-    "reviews": 184,
     "available": true,
     "keywords": [
       "ovulation calculator",
@@ -531,8 +515,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "💧",
-    "rating": 4.7,
-    "reviews": 130,
     "available": true,
     "keywords": [
       "water intake calculator",
@@ -596,8 +578,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🎓",
-    "rating": 4.9,
-    "reviews": 312,
     "available": true,
     "keywords": [
       "gpa calculator",
@@ -661,8 +641,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🏫",
-    "rating": 4.8,
-    "reviews": 289,
     "available": true,
     "keywords": [
       "cgpa calculator",
@@ -726,8 +704,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "✖️",
-    "rating": 4.7,
-    "reviews": 215,
     "available": true,
     "keywords": [
       "percentage calculator",
@@ -791,8 +767,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "📝",
-    "rating": 4.8,
-    "reviews": 154,
     "available": true,
     "keywords": [
       "grade calculator",
@@ -856,8 +830,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🙋",
-    "rating": 4.9,
-    "reviews": 198,
     "available": true,
     "keywords": [
       "attendance calculator",
@@ -921,8 +893,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🎥",
-    "rating": 4.7,
-    "reviews": 204,
     "available": true,
     "keywords": [
       "youtube money calculator",
@@ -986,8 +956,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⚡",
-    "rating": 4.6,
-    "reviews": 87,
     "available": true,
     "keywords": [
       "electricity bill calculator",
@@ -1051,8 +1019,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "☀️",
-    "rating": 4.8,
-    "reviews": 73,
     "available": true,
     "keywords": [
       "solar roi calculator",
@@ -1116,8 +1082,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🚗",
-    "rating": 4.8,
-    "reviews": 142,
     "available": true,
     "keywords": [
       "fuel cost calculator",
@@ -1181,8 +1145,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🚀",
-    "rating": 4.9,
-    "reviews": 65,
     "available": true,
     "keywords": [
       "startup runway calculator",
@@ -1246,8 +1208,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "📈",
-    "rating": 4.8,
-    "reviews": 51,
     "available": true,
     "keywords": [
       "cac ltv calculator",
@@ -1311,8 +1271,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "💻",
-    "rating": 4.7,
-    "reviews": 43,
     "available": true,
     "keywords": [
       "saas pricing calculator",
@@ -1376,8 +1334,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🏢",
-    "rating": 4.6,
-    "reviews": 38,
     "available": true,
     "keywords": [
       "business valuation calculator",
@@ -1441,8 +1397,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🏠",
-    "rating": 4.8,
-    "reviews": 195,
     "available": true,
     "keywords": [
       "home loan emi",
@@ -1506,8 +1460,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🏛️",
-    "rating": 4.8,
-    "reviews": 212,
     "available": true,
     "keywords": [
       "property tax calculator",
@@ -1571,8 +1523,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "⚖️",
-    "rating": 4.8,
-    "reviews": 211,
     "available": true,
     "keywords": [
       "rent vs buy calculator",
@@ -1636,8 +1586,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "💰",
-    "rating": 4.8,
-    "reviews": 176,
     "available": true,
     "keywords": [
       "down payment calculator",
@@ -1701,8 +1649,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🏦",
-    "rating": 4.8,
-    "reviews": 175,
     "available": true,
     "keywords": [
       "mortgage calculator",
@@ -1766,8 +1712,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "📈",
-    "rating": 4.8,
-    "reviews": 218,
     "available": true,
     "keywords": [
       "rental yield calculator",
@@ -1831,8 +1775,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "📈",
-    "rating": 4.8,
-    "reviews": 275,
     "available": true,
     "keywords": [
       "property appreciation",
@@ -1896,8 +1838,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🏗️",
-    "rating": 4.8,
-    "reviews": 208,
     "available": true,
     "keywords": [
       "construction cost calculator",
@@ -1961,8 +1901,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🛠️",
-    "rating": 4.8,
-    "reviews": 209,
     "available": true,
     "keywords": [
       "home renovation cost",
@@ -2026,8 +1964,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🛋️",
-    "rating": 4.8,
-    "reviews": 198,
     "available": true,
     "keywords": [
       "interior cost calculator",
@@ -2091,8 +2027,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🧱",
-    "rating": 4.8,
-    "reviews": 145,
     "available": true,
     "keywords": [
       "concrete calculator",
@@ -2156,8 +2090,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🧱",
-    "rating": 4.8,
-    "reviews": 131,
     "available": true,
     "keywords": [
       "cement calculator",
@@ -2221,8 +2153,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🏜️",
-    "rating": 4.8,
-    "reviews": 165,
     "available": true,
     "keywords": [
       "sand calculator",
@@ -2286,8 +2216,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🧱",
-    "rating": 4.8,
-    "reviews": 121,
     "available": true,
     "keywords": [
       "brick calculator",
@@ -2351,8 +2279,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "⏹️",
-    "rating": 4.8,
-    "reviews": 168,
     "available": true,
     "keywords": [
       "tile calculator",
@@ -2416,8 +2342,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🎨",
-    "rating": 4.8,
-    "reviews": 163,
     "available": true,
     "keywords": [
       "paint calculator",
@@ -2481,8 +2405,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "⛓️",
-    "rating": 4.8,
-    "reviews": 221,
     "available": true,
     "keywords": [
       "steel weight calculator",
@@ -2546,8 +2468,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🚜",
-    "rating": 4.8,
-    "reviews": 165,
     "available": true,
     "keywords": [
       "excavation calculator",
@@ -2611,8 +2531,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "🧱",
-    "rating": 4.8,
-    "reviews": 177,
     "available": true,
     "keywords": [
       "plaster calculator",
@@ -2676,8 +2594,6 @@ export const calculatorTools: Tool[] = [
     "category": "Land & Property Tools",
     "family": "calculator",
     "icon": "💎",
-    "rating": 4.8,
-    "reviews": 146,
     "available": true,
     "keywords": [
       "aggregate calculator",
@@ -2741,8 +2657,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "☀️",
-    "rating": 4.8,
-    "reviews": 214,
     "available": true,
     "keywords": [
       "solar panel calculator",
@@ -2806,8 +2720,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔋",
-    "rating": 4.8,
-    "reviews": 184,
     "available": true,
     "keywords": [
       "battery backup calculator",
@@ -2871,8 +2783,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔌",
-    "rating": 4.8,
-    "reviews": 164,
     "available": true,
     "keywords": [
       "ups calculator",
@@ -2936,8 +2846,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔌",
-    "rating": 4.8,
-    "reviews": 163,
     "available": true,
     "keywords": [
       "inverter calculator",
@@ -3001,8 +2909,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔌",
-    "rating": 4.8,
-    "reviews": 247,
     "available": true,
     "keywords": [
       "power consumption calculator",
@@ -3066,8 +2972,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⚙️",
-    "rating": 4.8,
-    "reviews": 162,
     "available": true,
     "keywords": [
       "kw to hp converter",
@@ -3131,8 +3035,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "💵",
-    "rating": 4.8,
-    "reviews": 172,
     "available": true,
     "keywords": [
       "energy cost calculator",
@@ -3196,8 +3098,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🚗",
-    "rating": 4.8,
-    "reviews": 207,
     "available": true,
     "keywords": [
       "ev charging cost",
@@ -3261,8 +3161,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⛽",
-    "rating": 4.8,
-    "reviews": 168,
     "available": true,
     "keywords": [
       "mileage calculator",
@@ -3326,8 +3224,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🗺️",
-    "rating": 4.8,
-    "reviews": 203,
     "available": true,
     "keywords": [
       "trip cost calculator",
@@ -3391,8 +3287,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🚗",
-    "rating": 4.8,
-    "reviews": 145,
     "available": true,
     "keywords": [
       "car loan calculator",
@@ -3456,8 +3350,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🏍️",
-    "rating": 4.8,
-    "reviews": 149,
     "available": true,
     "keywords": [
       "bike loan calculator",
@@ -3521,8 +3413,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "📉",
-    "rating": 4.8,
-    "reviews": 286,
     "available": true,
     "keywords": [
       "vehicle depreciation",
@@ -3586,8 +3476,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔋",
-    "rating": 4.8,
-    "reviews": 165,
     "available": true,
     "keywords": [
       "ev savings calculator",
@@ -3651,8 +3539,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🗺️",
-    "rating": 4.8,
-    "reviews": 253,
     "available": true,
     "keywords": [
       "road trip planner",
@@ -3716,8 +3602,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⛽",
-    "rating": 4.8,
-    "reviews": 196,
     "available": true,
     "keywords": [
       "fuel efficiency converter",
@@ -3781,8 +3665,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🚗",
-    "rating": 4.8,
-    "reviews": 208,
     "available": true,
     "keywords": [
       "car affordability",
@@ -3846,8 +3728,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "📦",
-    "rating": 4.8,
-    "reviews": 153,
     "available": true,
     "keywords": [
       "amazon fee calculator",
@@ -3911,8 +3791,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🛍️",
-    "rating": 4.8,
-    "reviews": 182,
     "available": true,
     "keywords": [
       "flipkart fee calculator",
@@ -3976,8 +3854,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🛍️",
-    "rating": 4.8,
-    "reviews": 235,
     "available": true,
     "keywords": [
       "shopify profit calculator",
@@ -4041,8 +3917,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "📈",
-    "rating": 4.8,
-    "reviews": 226,
     "available": true,
     "keywords": [
       "product margin calculator",
@@ -4106,8 +3980,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "⚖️",
-    "rating": 4.8,
-    "reviews": 156,
     "available": true,
     "keywords": [
       "break even calculator",
@@ -4171,8 +4043,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "💰",
-    "rating": 4.8,
-    "reviews": 155,
     "available": true,
     "keywords": [
       "roi calculator",
@@ -4236,8 +4106,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🏷️",
-    "rating": 4.8,
-    "reviews": 228,
     "available": true,
     "keywords": [
       "selling price calculator",
@@ -4301,8 +4169,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "💸",
-    "rating": 4.8,
-    "reviews": 159,
     "available": true,
     "keywords": [
       "commission calculator",
@@ -4366,8 +4232,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🚚",
-    "rating": 4.8,
-    "reviews": 228,
     "available": true,
     "keywords": [
       "shipping cost calculator",
@@ -4431,8 +4295,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "📊",
-    "rating": 4.8,
-    "reviews": 224,
     "available": true,
     "keywords": [
       "marketplace fee comparison",
@@ -4496,8 +4358,6 @@ export const calculatorTools: Tool[] = [
     "category": "Utilities",
     "family": "utility",
     "icon": "🖼️",
-    "rating": 4.8,
-    "reviews": 274,
     "available": true,
     "keywords": [
       "youtube thumbnail downloader",
@@ -4557,12 +4417,10 @@ export const calculatorTools: Tool[] = [
     "name": "YouTube Tag & Keyword Generator",
     "description": "Generate video tags and keywords based on topic descriptions.",
     "fullDescription": "YouTube Tag & Keyword Generator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model generate video tags and keywords based on topic descriptions in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "social-media-tools",
+    "category": "Social Media Tools",
     "family": "calculator",
     "icon": "🏷️",
-    "rating": 4.8,
-    "reviews": 225,
     "available": true,
     "keywords": [
       "youtube tag generator",
@@ -4622,12 +4480,10 @@ export const calculatorTools: Tool[] = [
     "name": "YouTube Title Pattern Creator",
     "description": "Create video title ideas based on keywords and target niches.",
     "fullDescription": "YouTube Title Pattern Creator is an advanced, free online tool that provides precise calculations for your needs. It helps you analyze, compute, and model create video title ideas based on keywords and target niches in real-time. Designed to be 100% secure, all inputs are processed locally on your device with no server uploads.",
-    "categoryId": "calculators",
-    "category": "Calculators",
+    "categoryId": "social-media-tools",
+    "category": "Social Media Tools",
     "family": "calculator",
     "icon": "📝",
-    "rating": 4.8,
-    "reviews": 239,
     "available": true,
     "keywords": [
       "youtube title generator",
@@ -4691,8 +4547,6 @@ export const calculatorTools: Tool[] = [
     "category": "Social Media Tools",
     "family": "calculator",
     "icon": "📸",
-    "rating": 4.8,
-    "reviews": 247,
     "available": true,
     "keywords": [
       "instagram engagement",
@@ -4756,8 +4610,6 @@ export const calculatorTools: Tool[] = [
     "category": "Social Media Tools",
     "family": "calculator",
     "icon": "🎵",
-    "rating": 4.8,
-    "reviews": 259,
     "available": true,
     "keywords": [
       "tiktok engagement",
@@ -4821,8 +4673,6 @@ export const calculatorTools: Tool[] = [
     "category": "Social Media Tools",
     "family": "calculator",
     "icon": "#",
-    "rating": 4.8,
-    "reviews": 146,
     "available": true,
     "keywords": [
       "hashtag generator",
@@ -4886,8 +4736,6 @@ export const calculatorTools: Tool[] = [
     "category": "Social Media Tools",
     "family": "calculator",
     "icon": "📐",
-    "rating": 4.8,
-    "reviews": 294,
     "available": true,
     "keywords": [
       "aspect ratio calculator",
@@ -4951,8 +4799,6 @@ export const calculatorTools: Tool[] = [
     "category": "Marketing Tools",
     "family": "calculator",
     "icon": "💸",
-    "rating": 4.8,
-    "reviews": 212,
     "available": true,
     "keywords": [
       "influencer rate calculator",
@@ -5016,8 +4862,6 @@ export const calculatorTools: Tool[] = [
     "category": "Marketing Tools",
     "family": "calculator",
     "icon": "📊",
-    "rating": 4.8,
-    "reviews": 110,
     "available": true,
     "keywords": [
       "cpm calculator",
@@ -5081,8 +4925,6 @@ export const calculatorTools: Tool[] = [
     "category": "Marketing Tools",
     "family": "calculator",
     "icon": "📈",
-    "rating": 4.8,
-    "reviews": 85,
     "available": true,
     "keywords": [
       "ctr calculator",
@@ -5132,8 +4974,6 @@ export const calculatorTools: Tool[] = [
     "category": "Marketing Tools",
     "family": "calculator",
     "icon": "💸",
-    "rating": 4.8,
-    "reviews": 92,
     "available": true,
     "keywords": [
       "roas calculator",
@@ -5183,8 +5023,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🔥",
-    "rating": 4.8,
-    "reviews": 149,
     "available": true,
     "keywords": [
       "burn rate calculator",
@@ -5248,8 +5086,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "📈",
-    "rating": 4.8,
-    "reviews": 233,
     "available": true,
     "keywords": [
       "profit forecast modeler",
@@ -5313,8 +5149,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "🧾",
-    "rating": 4.8,
-    "reviews": 149,
     "available": true,
     "keywords": [
       "invoice generator",
@@ -5378,8 +5212,6 @@ export const calculatorTools: Tool[] = [
     "category": "Finance Calculators",
     "family": "calculator",
     "icon": "📝",
-    "rating": 4.8,
-    "reviews": 159,
     "available": true,
     "keywords": [
       "quote generator",
@@ -5443,8 +5275,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "📊",
-    "rating": 4.8,
-    "reviews": 231,
     "available": true,
     "keywords": [
       "marks percentage calculator",
@@ -5508,8 +5338,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⏱️",
-    "rating": 4.8,
-    "reviews": 214,
     "available": true,
     "keywords": [
       "study hours calculator",
@@ -5573,8 +5401,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🔮",
-    "rating": 4.8,
-    "reviews": 158,
     "available": true,
     "keywords": [
       "exam score predictor",
@@ -5638,8 +5464,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🏆",
-    "rating": 4.8,
-    "reviews": 155,
     "available": true,
     "keywords": [
       "rank predictor",
@@ -5703,8 +5527,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "🥩",
-    "rating": 4.8,
-    "reviews": 226,
     "available": true,
     "keywords": [
       "protein intake calculator",
@@ -5768,8 +5590,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "👶",
-    "rating": 4.8,
-    "reviews": 226,
     "available": true,
     "keywords": [
       "pregnancy week calculator",
@@ -5833,8 +5653,6 @@ export const calculatorTools: Tool[] = [
     "category": "Calculators",
     "family": "calculator",
     "icon": "⏳",
-    "rating": 4.9,
-    "reviews": 200,
     "available": true,
     "keywords": [
       "life timeline calculator",

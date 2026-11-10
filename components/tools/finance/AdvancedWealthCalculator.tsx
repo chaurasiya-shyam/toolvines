@@ -217,7 +217,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                   />
                   <input
                     type="number"
-                    value={row.amount}
+                    value={row.amount === 0 ? '' : row.amount}
                     onChange={(e) => {
                       const val = Number(e.target.value);
                       setCashFlows(prev => prev.map(item => item.id === row.id ? { ...item, amount: val } : item));
@@ -247,7 +247,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 />
                 <input
                   type="number"
-                  value={newAmount}
+                  value={newAmount === 0 ? '' : newAmount}
                   onChange={(e) => setNewAmount(Number(e.target.value))}
                   className="tv-input py-1 text-xs font-mono"
                   placeholder="amount"
@@ -301,8 +301,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 className="w-full mt-2 accent-indigo-600"
               />
               <input
-                type="number"
-                value={lumpsumPrincipal}
+                type="number" placeholder="0"
+                value={lumpsumPrincipal === 0 ? '' : lumpsumPrincipal}
                 onChange={(e) => setLumpsumPrincipal(Number(e.target.value))}
                 className="tv-input mt-2"
               />
@@ -313,9 +313,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="lump-rate">Expected Return (%)</label>
                 <input
                   id="lump-rate"
-                  type="number"
+                  type="number" placeholder="0"
                   step="0.1"
-                  value={lumpsumRate}
+                  value={lumpsumRate === 0 ? '' : lumpsumRate}
                   onChange={(e) => setLumpsumRate(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -324,8 +324,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="lump-yrs">Duration (Years)</label>
                 <input
                   id="lump-yrs"
-                  type="number"
-                  value={lumpsumYears}
+                  type="number" placeholder="0"
+                  value={lumpsumYears === 0 ? '' : lumpsumYears}
                   onChange={(e) => setLumpsumYears(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -399,8 +399,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 className="w-full mt-2 accent-indigo-600"
               />
               <input
-                type="number"
-                value={targetAmount}
+                type="number" placeholder="0"
+                value={targetAmount === 0 ? '' : targetAmount}
                 onChange={(e) => setTargetAmount(Number(e.target.value))}
                 className="tv-input mt-2"
               />
@@ -411,8 +411,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="goal-yrs">Time Horizon (Years)</label>
                 <input
                   id="goal-yrs"
-                  type="number"
-                  value={goalYears}
+                  type="number" placeholder="0"
+                  value={goalYears === 0 ? '' : goalYears}
                   onChange={(e) => setGoalYears(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -421,8 +421,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="goal-rate">Expected Return (%)</label>
                 <input
                   id="goal-rate"
-                  type="number"
-                  value={goalRate}
+                  type="number" placeholder="0"
+                  value={goalRate === 0 ? '' : goalRate}
                   onChange={(e) => setGoalRate(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -446,8 +446,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                   <label className="tv-label" htmlFor="infl-pct">Annual Inflation Rate (%)</label>
                   <input
                     id="infl-pct"
-                    type="number"
-                    value={goalInflation}
+                    type="number" placeholder="0"
+                    value={goalInflation === 0 ? '' : goalInflation}
                     onChange={(e) => setGoalInflation(Number(e.target.value))}
                     className="tv-input mt-1"
                   />

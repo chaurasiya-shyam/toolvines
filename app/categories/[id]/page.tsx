@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const category = categories.find((item) => item.id === id);
 
   if (!category) {
-    return buildNotFoundMetadata('Category Not Found', 'The requested category page is unavailable on ToolVines.');
+    notFound();
   }
 
   const generated = generateCategoryContent(id, category.name, category.description);

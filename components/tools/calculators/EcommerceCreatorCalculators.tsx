@@ -934,8 +934,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <label htmlFor="length-input" className="block text-[10px] font-semibold text-slate-500 mb-1">Length (in)</label>
                     <input
                       id="length-input"
-                      type="number"
-                      value={packageLength}
+                      type="number" placeholder="0"
+                      value={packageLength === 0 ? '' : packageLength}
                       onChange={(e) => setPackageLength(Number(e.target.value))}
                       className="w-full text-xs border border-slate-200 rounded-lg p-2"
                     />
@@ -944,8 +944,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <label htmlFor="width-input" className="block text-[10px] font-semibold text-slate-500 mb-1">Width (in)</label>
                     <input
                       id="width-input"
-                      type="number"
-                      value={packageWidth}
+                      type="number" placeholder="0"
+                      value={packageWidth === 0 ? '' : packageWidth}
                       onChange={(e) => setPackageWidth(Number(e.target.value))}
                       className="w-full text-xs border border-slate-200 rounded-lg p-2"
                     />
@@ -954,8 +954,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <label htmlFor="height-input" className="block text-[10px] font-semibold text-slate-500 mb-1">Height (in)</label>
                     <input
                       id="height-input"
-                      type="number"
-                      value={packageHeight}
+                      type="number" placeholder="0"
+                      value={packageHeight === 0 ? '' : packageHeight}
                       onChange={(e) => setPackageHeight(Number(e.target.value))}
                       className="w-full text-xs border border-slate-200 rounded-lg p-2"
                     />
@@ -1025,8 +1025,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   <label htmlFor="aspect-width-input" className="block text-xs font-semibold text-slate-500 mb-1">Width (px)</label>
                   <input
                     id="aspect-width-input"
-                    type="number"
-                    value={aspectWidth}
+                    type="number" placeholder="0"
+                    value={aspectWidth === 0 ? '' : aspectWidth}
                     onChange={(e) => setAspectWidth(Number(e.target.value))}
                     className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-indigo-500"
                   />
@@ -1035,8 +1035,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   <label htmlFor="aspect-height-input" className="block text-xs font-semibold text-slate-500 mb-1">Height (px)</label>
                   <input
                     id="aspect-height-input"
-                    type="number"
-                    value={aspectHeight}
+                    type="number" placeholder="0"
+                    value={aspectHeight === 0 ? '' : aspectHeight}
                     onChange={(e) => setAspectHeight(Number(e.target.value))}
                     className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-indigo-500"
                   />
@@ -1338,8 +1338,12 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                       id="invoice-qty-input"
                       type="number"
                       min="1"
-                      value={invoiceItemQty}
-                      onChange={(e) => setInvoiceItemQty(Number(e.target.value))}
+                      placeholder="1"
+                      value={invoiceItemQty || ''}
+                      onChange={(e) => setInvoiceItemQty(e.target.value === '' ? 0 : Number(e.target.value))}
+                      onBlur={() => {
+                        if (!invoiceItemQty || invoiceItemQty < 1) setInvoiceItemQty(1);
+                      }}
                       className="w-full text-xs border border-slate-200 rounded-lg p-2 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                   </div>

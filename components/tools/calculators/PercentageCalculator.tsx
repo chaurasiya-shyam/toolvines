@@ -86,8 +86,8 @@ export default function PercentageCalculator() {
             </label>
             <input
               id="pct-val-a-input"
-              type="number"
-              value={pctValA}
+              type="number" placeholder="0"
+              value={pctValA === 0 ? '' : pctValA}
               onChange={(e) => setPctValA(Number(e.target.value))}
               className="tv-input"
             />
@@ -96,8 +96,8 @@ export default function PercentageCalculator() {
             <label className="tv-label" htmlFor="pct-val-b-input">Value Y</label>
             <input
               id="pct-val-b-input"
-              type="number"
-              value={pctValB}
+              type="number" placeholder="0"
+              value={pctValB === 0 ? '' : pctValB}
               onChange={(e) => setPctValB(Number(e.target.value))}
               className="tv-input"
             />

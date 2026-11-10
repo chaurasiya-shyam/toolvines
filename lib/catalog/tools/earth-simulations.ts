@@ -10,8 +10,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🌓',
-    rating: 4.9,
-    reviews: 142,
     featured: true,
     available: true,
     howToSteps: [
@@ -34,8 +32,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🌀',
-    rating: 4.8,
-    reviews: 198,
     featured: false,
     available: true,
     howToSteps: [
@@ -58,8 +54,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🌐',
-    rating: 4.9,
-    reviews: 154,
     featured: true,
     available: true,
     howToSteps: [
@@ -82,8 +76,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🌊',
-    rating: 4.9,
-    reviews: 215,
     featured: true,
     available: true,
     howToSteps: [
@@ -106,8 +98,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '📊',
-    rating: 4.8,
-    reviews: 130,
     featured: false,
     available: true,
     howToSteps: [
@@ -131,8 +121,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🛑',
-    rating: 4.9,
-    reviews: 231,
     featured: true,
     available: true,
     howToSteps: [
@@ -155,8 +143,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🌑',
-    rating: 4.8,
-    reviews: 144,
     featured: false,
     available: true,
     howToSteps: [
@@ -179,8 +165,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '⚖️',
-    rating: 4.9,
-    reviews: 187,
     featured: false,
     available: true,
     howToSteps: [
@@ -203,8 +187,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🪐',
-    rating: 4.8,
-    reviews: 120,
     featured: false,
     available: true,
     howToSteps: [
@@ -227,8 +209,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '⏳',
-    rating: 4.9,
-    reviews: 167,
     featured: false,
     available: true,
     howToSteps: [
@@ -251,8 +231,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🦖',
-    rating: 4.8,
-    reviews: 201,
     featured: false,
     available: true,
     howToSteps: [
@@ -275,8 +253,6 @@ export const earthSimulationTools: Tool[] = [
     category: 'Earth, Geography & Simulation Tools',
     family: 'utility',
     icon: '🌍',
-    rating: 4.9,
-    reviews: 84,
     featured: true,
     available: true,
     howToSteps: [

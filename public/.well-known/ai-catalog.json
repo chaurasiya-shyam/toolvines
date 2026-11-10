@@ -5,7 +5,7 @@
       "identifier": "urn:air:toolvines:agent:web-tools",
       "displayName": "ToolVines Web Tools Agent",
       "type": "application/agent-card+json",
-      "url": "https://www.toolvines.com/.well-known/agent-card.json",
+      "url": "https://toolvines.com/.well-known/agent-card.json",
       "representativeQueries": [
         "compress image to 50kb",
         "calculate loan emi",
@@ -16,7 +16,7 @@
       "identifier": "urn:air:toolvines:mcp:developer-tools",
       "displayName": "ToolVines Developer Tools MCP",
       "type": "application/mcp-server-card+json",
-      "url": "https://www.toolvines.com/.well-known/mcp-server-card.json",
+      "url": "https://toolvines.com/.well-known/mcp-server-card.json",
       "representativeQueries": [
         "generate uuid v4",
         "convert yaml to json",

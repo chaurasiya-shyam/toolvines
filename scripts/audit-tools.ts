@@ -34,17 +34,7 @@ function auditTools() {
         return true;
       }
 
-      if (!tool.icon || !Array.isArray(tool.keywords) || tool.keywords.length === 0) {
-        return true;
-      }
-
-      const rating = tool.rating ?? 0;
-      if (rating < 0 || rating > 5) {
-        return true;
-      }
-
-      const reviews = tool.reviews ?? 0;
-      return !Number.isInteger(reviews) || reviews < 0;
+      return !tool.icon || !Array.isArray(tool.keywords) || tool.keywords.length === 0;
     })
     .map((tool) => tool.id);
 
