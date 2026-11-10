@@ -1298,7 +1298,7 @@ function processData(items) {
                 <div>
                   <label className="block text-xs text-slate-400 mb-1">Font Size</label>
                   <input 
-                    type="number" value={codeFontSize} 
+                    type="number" placeholder="0" value={codeFontSize === 0 ? '' : codeFontSize} 
                     onChange={e => setCodeFontSize(Number(e.target.value))}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100"
                   />

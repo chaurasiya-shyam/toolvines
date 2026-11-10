@@ -11,8 +11,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '📎',
-    rating: 4.7,
-    reviews: 551,
     featured: true,
     tags: ['popular'],
     keywords: [
@@ -40,8 +38,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '📤',
-    rating: 4.6,
-    reviews: 301,
     keywords: [
       'extract pdf pages',
       'split pdf',
@@ -64,8 +60,6 @@ export const pdfTools: Tool[] = [
     category: 'Image Tools',
     family: 'pdf',
     icon: '🖼️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'image to pdf',
@@ -93,8 +87,6 @@ export const pdfTools: Tool[] = [
     category: 'Image Tools',
     family: 'pdf',
     icon: '🗂️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf to images',
@@ -121,8 +113,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🗜️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf compressor',
@@ -151,8 +141,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '📑',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf splitter',
@@ -175,8 +163,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔓',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf password remover',
@@ -249,8 +235,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔄',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf rotator',
@@ -271,8 +255,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🗑️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'remove pdf pages',
@@ -293,8 +275,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔓',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf unlocker',
@@ -319,8 +299,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔒',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf protector',
@@ -344,8 +322,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🏷️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf watermark tool',
@@ -367,8 +343,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔢',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf page numbers',
@@ -389,8 +363,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: 'ℹ️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf metadata viewer',
@@ -411,8 +383,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '👁️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf ocr tool',
@@ -436,8 +406,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔏',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'verify pdf signature',
@@ -457,8 +425,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '✍️',
-    rating: 4.9,
-    reviews: 0,
     available: true,
     keywords: [
       'sign pdf',
@@ -479,8 +445,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '📄',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'word to pdf',
@@ -505,8 +469,6 @@ export const pdfTools: Tool[] = [
     category: 'PDF Tools',
     family: 'pdf',
     icon: '📝',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'pdf to word',

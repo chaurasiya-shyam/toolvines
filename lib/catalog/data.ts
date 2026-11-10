@@ -139,22 +139,6 @@ export const categories: Category[] = [
     isCore: true,
     type: 'core',
   },
-  {
-    id: 'video-tools',
-    name: 'Video Tools',
-    icon: '🎬',
-    description: 'Edit, trim, crop, reframe, and add overlays or captions to videos in your browser.',
-    isCore: true,
-    type: 'core',
-  },
-  {
-    id: 'design-studio',
-    name: 'Design Studio',
-    icon: '🎨',
-    description: 'Design and customize professional document layouts, resumes, and biodatas using drag-and-drop canvas tools.',
-    isCore: true,
-    type: 'core',
-  },
 ];
 
 export const tools: Tool[] = [

@@ -11,8 +11,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'utility',
     icon: '📐',
-    rating: 4.8,
-    reviews: 142,
     featured: true,
     keywords: [
       'land unit converter',
@@ -39,8 +37,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'utility',
     icon: '🇮🇳',
-    rating: 4.7,
-    reviews: 98,
     keywords: [
       'state bigha converter',
       'up bigha in sq ft',
@@ -65,8 +61,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'calculator',
     icon: '🏡',
-    rating: 4.9,
-    reviews: 215,
     featured: true,
     keywords: [
       'land area calculator',
@@ -91,8 +85,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'calculator',
     icon: '🏢',
-    rating: 4.8,
-    reviews: 184,
     keywords: [
       'far calculator',
       'fsi calculator',
@@ -117,8 +109,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'utility',
     icon: '🛰️',
-    rating: 4.6,
-    reviews: 73,
     keywords: [
       'gps coordinate converter',
       'latitude longitude converter',
@@ -141,8 +131,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'calculator',
     icon: '🏛️',
-    rating: 4.7,
-    reviews: 112,
     keywords: [
       'stamp duty calculator',
       'property registration fee',
@@ -165,8 +153,6 @@ export const landTools: Tool[] = [
     category: 'Land & Property Tools',
     family: 'calculator',
     icon: '🧱',
-    rating: 4.8,
-    reviews: 130,
     keywords: [
       'concrete volume calculator',
       'fence bricks calculator',

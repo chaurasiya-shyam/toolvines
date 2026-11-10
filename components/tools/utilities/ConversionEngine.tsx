@@ -402,8 +402,8 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
               <label className="tv-label" htmlFor="convert-value">Value to Convert</label>
               <input
                 id="convert-value"
-                type="number"
-                value={value}
+                type="number" placeholder="0"
+                value={value === 0 ? '' : value}
                 onChange={(e) => setValue(Number(e.target.value))}
                 className="tv-input"
               />

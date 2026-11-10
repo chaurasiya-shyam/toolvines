@@ -362,8 +362,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="gst-val">Base Price Amount</label>
               <input
                 id="gst-val"
-                type="number"
-                value={gstAmount}
+                type="number" placeholder="0"
+                value={gstAmount === 0 ? '' : gstAmount}
                 onChange={(e) => setGstAmount(Number(e.target.value))}
                 className="tv-input"
               />
@@ -447,8 +447,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="tax-inc">Gross Annual Income</label>
               <input
                 id="tax-inc"
-                type="number"
-                value={taxIncome}
+                type="number" placeholder="0"
+                value={taxIncome === 0 ? '' : taxIncome}
                 onChange={(e) => setTaxIncome(Number(e.target.value))}
                 className="tv-input"
               />
@@ -459,8 +459,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
                 <label className="tv-label font-bold" htmlFor="tax-ded">Investment Deductions (80C, etc.)</label>
                 <input
                   id="tax-ded"
-                  type="number"
-                  value={taxDeductions}
+                  type="number" placeholder="0"
+                  value={taxDeductions === 0 ? '' : taxDeductions}
                   onChange={(e) => setTaxDeductions(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -575,8 +575,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="sal-val">Pay Amount</label>
               <input
                 id="sal-val"
-                type="number"
-                value={salaryValue}
+                type="number" placeholder="0"
+                value={salaryValue === 0 ? '' : salaryValue}
                 onChange={(e) => setSalaryValue(Number(e.target.value))}
                 className="tv-input"
               />
@@ -601,8 +601,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="sal-w">Hours Worked Per Week</label>
               <input
                 id="sal-w"
-                type="number"
-                value={workHoursWeek}
+                type="number" placeholder="0"
+                value={workHoursWeek === 0 ? '' : workHoursWeek}
                 onChange={(e) => setWorkHoursWeek(Number(e.target.value))}
                 className="tv-input"
               />
@@ -654,8 +654,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="marg-c">Cost Price</label>
               <input
                 id="marg-c"
-                type="number"
-                value={marginCost}
+                type="number" placeholder="0"
+                value={marginCost === 0 ? '' : marginCost}
                 onChange={(e) => setMarginCost(Number(e.target.value))}
                 className="tv-input"
               />
@@ -665,8 +665,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="marg-r">Revenue (Selling Price)</label>
               <input
                 id="marg-r"
-                type="number"
-                value={marginRevenue}
+                type="number" placeholder="0"
+                value={marginRevenue === 0 ? '' : marginRevenue}
                 onChange={(e) => setMarginRevenue(Number(e.target.value))}
                 className="tv-input"
               />
@@ -710,8 +710,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="prof-c">Cost Price of Goods</label>
               <input
                 id="prof-c"
-                type="number"
-                value={profitCost}
+                type="number" placeholder="0"
+                value={profitCost === 0 ? '' : profitCost}
                 onChange={(e) => setProfitCost(Number(e.target.value))}
                 className="tv-input"
               />
@@ -721,8 +721,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="prof-s">Selling Price (Revenue)</label>
               <input
                 id="prof-s"
-                type="number"
-                value={profitSelling}
+                type="number" placeholder="0"
+                value={profitSelling === 0 ? '' : profitSelling}
                 onChange={(e) => setProfitSelling(Number(e.target.value))}
                 className="tv-input"
               />
@@ -732,8 +732,8 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <label className="tv-label font-bold" htmlFor="prof-o">Business Overheads / Costs</label>
               <input
                 id="prof-o"
-                type="number"
-                value={profitOverheads}
+                type="number" placeholder="0"
+                value={profitOverheads === 0 ? '' : profitOverheads}
                 onChange={(e) => setProfitOverheads(Number(e.target.value))}
                 className="tv-input"
               />

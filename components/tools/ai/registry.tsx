@@ -19,7 +19,6 @@ export const aiToolRenderers: ToolRendererMap = {
   'prompt-generator': (props) => <AiProductivityEngine {...props} />,
   'prompt-refiner': (props) => <AiProductivityEngine {...props} />,
   'ai-email-writer': (props) => <AiProductivityEngine {...props} />,
-  'ai-resume-builder': (props) => <AiProductivityEngine {...props} />,
   'ai-cover-letter-generator': (props) => <AiProductivityEngine {...props} />,
   'ai-action-item-extractor': (props) => <AiProductivityEngine {...props} />,
   'ai-job-description-generator': (props) => <AiProductivityEngine {...props} />,

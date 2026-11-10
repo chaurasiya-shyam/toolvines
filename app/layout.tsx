@@ -29,23 +29,23 @@ const jakartaFont = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['l
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
-const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? ''
+const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? '739ffa9e9af344ebb8bd675accc45aa4'
 const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
-// getSiteUrl() now always returns https://www.toolvines.com in production
-// thanks to the forceWww() normalization in site-url-base.ts
+// getSiteUrl() always returns https://toolvines.com in production
+// thanks to the normalizeApex() normalization in site-url-base.ts
 const SITE_URL = getSiteUrl()
-const WWW_SITE_URL = SITE_URL.includes('localhost') ? SITE_URL : 'https://www.toolvines.com'
-const IS_PRIMARY_SITE = SITE_URL === 'https://www.toolvines.com'
+const WWW_SITE_URL = SITE_URL.includes('localhost') ? SITE_URL : 'https://toolvines.com'
+const IS_PRIMARY_SITE = SITE_URL === 'https://toolvines.com'
 const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production'
 
 function getMetadataBaseUrl(siteUrl: string) {
   if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) {
-    return new URL('https://www.toolvines.com')
+    return new URL('https://toolvines.com')
   }
   try {
     return new URL(siteUrl)
   } catch {
-    return new URL('https://www.toolvines.com')
+    return new URL('https://toolvines.com')
   }
 }
 
@@ -249,6 +249,19 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="alternate" type="text/markdown" href="/llms.txt" />
         <link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" />
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              prefetch: [
+                {
+                  source: 'list',
+                  urls: ['/tools', '/categories', '/tools/image-resizer', '/tools/pdf-merger'],
+                },
+              ],
+            }),
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `

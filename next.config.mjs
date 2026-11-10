@@ -134,6 +134,87 @@ const nextConfig = {
         destination: '/tools/ai-email-writer',
         permanent: true,
       },
+      {
+        source: '/routes',
+        destination: '/tools',
+        permanent: true,
+      },
+      // Permanent 301 redirects for decommissioned tools and categories
+      {
+        source: '/tools/video-editor',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/tools/biodata-maker',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/tools/resume-builder',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/tools/ai-resume-builder',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/categories/video-tools',
+        destination: '/categories',
+        permanent: true,
+      },
+      {
+        source: '/categories/design-studio',
+        destination: '/categories',
+        permanent: true,
+      },
+      {
+        source: '/studio',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/studio/:path*',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/free-biodata-maker',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/marriage-biodata-maker-free',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/free-resume-builder',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/trim-video-online-free',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/crop-video-online',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/video-to-mp3',
+        destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/extract-audio-from-video',
+        destination: '/tools',
+        permanent: true,
+      },
     ];
   },
 
@@ -161,6 +242,12 @@ const nextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
+      {
+        source: '/.well-known/api-catalog',
+        headers: [
+          { key: 'Content-Type', value: 'application/linkset+json; charset=utf-8' },
+        ],
+      },
       // Security headers for standard routes (excluding embeds)
       {
         source: '/((?!embed).*)',
@@ -185,7 +272,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com",
+              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://inputtools.google.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
               "frame-ancestors 'self'",
             ].join('; '),
           },
@@ -212,7 +299,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com",
+              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://inputtools.google.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
               "frame-ancestors *",
             ].join('; '),
           },

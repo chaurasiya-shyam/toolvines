@@ -76,22 +76,6 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['utilities', 'document-tools'],
     featuredToolIds: ['image-resizer', 'image-compressor'],
   },
-  'video-tools': {
-    intro: 'Edit, cut, trim, and reframe videos directly in your browser. Add subtitles, record voiceovers, and auto-generate shorts.',
-    seoDescription: 'Explore free online video tools. Slice and reframe clips, apply custom styled overlays, record screen and audio, and download watermark-free outputs.',
-    faq: [
-      {
-        question: 'Does the video editor support watermark-free downloads?',
-        answer: 'Yes. ToolVines Studio Video Editor processes all projects directly in your browser without adding any watermarks.',
-      },
-      {
-        question: 'Can I generate vertical formats for TikTok or YouTube Shorts?',
-        answer: 'Yes. You can switch aspects (16:9, 9:16, 1:1) and use the AI Shorts scanner to extract crop boundaries instantly.',
-      },
-    ],
-    relatedCategoryIds: ['image-tools', 'design-studio'],
-    featuredToolIds: ['video-editor'],
-  },
   'annotation-tools': {
     intro: 'Draw, edit, and export image annotations for machine learning datasets—including window, door, facade, and architectural annotation targets.',
     seoDescription: 'Explore free online image annotation tools. Generate bounding boxes and polygons for machine learning datasets and computer vision models completely locally in your browser.',
@@ -131,22 +115,6 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     ],
     relatedCategoryIds: ['pdf-tools', 'utilities'],
     featuredToolIds: ['doc-text-cleaner', 'word-counter-pro'],
-  },
-  'design-studio': {
-    intro: 'Unlock premium, watermark-free document design. Craft professional resumes and beautiful marriage biodatas directly on our interactive digital canvas.',
-    seoDescription: 'Create beautiful, print-ready documents online. Use our design studio tools to format marriage biodatas, professional resumes, and CVs with zero watermarks.',
-    faq: [
-      {
-        question: 'Are the templates editable?',
-        answer: 'Yes. All templates inside the Design Studio are fully customizable, letting you modify text, reorder sections, and adjust layouts directly on the canvas.',
-      },
-      {
-        question: 'Can I download the output as PDF?',
-        answer: 'Yes, you can export your customized layouts as high-quality PDFs with zero watermark and no account required.',
-      },
-    ],
-    relatedCategoryIds: ['document-tools', 'utilities'],
-    featuredToolIds: ['resume-builder', 'biodata-maker'],
   },
   'ai-tools': {
     intro: 'AI-assisted writing and productivity workflows powered by OpenAI integrations.',

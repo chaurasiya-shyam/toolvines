@@ -72,12 +72,72 @@ function getRelevantTutorials(tool: Tool) {
     .slice(0, 2);
 }
 
-function PrivacySecurityBadge() {
+function PrivacySecurityBadge({ tool }: { tool: Tool }) {
+  const isAiTool = tool.categoryId === 'ai-tools';
+  const isTelemetryTool =
+    tool.categoryId === 'space-astronomy-tools' ||
+    tool.categoryId === 'earth-simulation-tools' ||
+    tool.id === 'currency-converter';
+
+  if (isAiTool) {
+    return (
+      <div className="rounded-2xl border border-violet-100 dark:border-violet-950 bg-gradient-to-br from-violet-50/30 to-white dark:from-violet-950/20 dark:to-slate-900 p-5 shadow-xs">
+        <div className="flex items-center gap-2 text-violet-800 dark:text-violet-400">
+          <ShieldCheck className="h-5 w-5 text-violet-700 dark:text-violet-500" />
+          <h3 className="font-bold text-sm text-violet-950 dark:text-violet-300">Cloud AI Privacy & Transit Security</h3>
+        </div>
+        <p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-300">
+          AI prompts are transmitted over encrypted TLS connections to AI inference providers. Your inputs are never stored permanently, logged for profiling, or used to train third-party models.
+        </p>
+        <div className="mt-4 flex items-center justify-between border-t border-violet-50 dark:border-violet-900/50 pt-3">
+          <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-violet-800 dark:text-violet-400">
+            <Lock className="h-3 w-3" />
+            Encrypted Transit
+          </div>
+          <Link
+            href="/privacy"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+          >
+            Privacy Policy
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isTelemetryTool) {
+    return (
+      <div className="rounded-2xl border border-sky-100 dark:border-sky-950 bg-gradient-to-br from-sky-50/30 to-white dark:from-sky-950/20 dark:to-slate-900 p-5 shadow-xs">
+        <div className="flex items-center gap-2 text-sky-800 dark:text-sky-400">
+          <ShieldCheck className="h-5 w-5 text-sky-700 dark:text-sky-500" />
+          <h3 className="font-bold text-sm text-sky-950 dark:text-sky-300">Live Telemetry & Public Data</h3>
+        </div>
+        <p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-300">
+          This tool queries live open telemetry or exchange rate APIs over secure HTTPS connections. No personal files or sensitive client data are ever transmitted or tracked.
+        </p>
+        <div className="mt-4 flex items-center justify-between border-t border-sky-50 dark:border-sky-900/50 pt-3">
+          <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sky-800 dark:text-sky-400">
+            <Lock className="h-3 w-3" />
+            Public Data Feed
+          </div>
+          <Link
+            href="/privacy"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+          >
+            Privacy Policy
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-teal-100 dark:border-teal-950 bg-gradient-to-br from-teal-50/30 to-white dark:from-teal-950/20 dark:to-slate-900 p-5 shadow-xs">
       <div className="flex items-center gap-2 text-teal-800 dark:text-teal-400">
         <ShieldCheck className="h-5 w-5 text-teal-700 dark:text-teal-500" />
-        <h3 className="font-bold text-sm text-teal-950 dark:text-teal-300">Privacy & Security</h3>
+        <h3 className="font-bold text-sm text-teal-950 dark:text-teal-300">100% Local Privacy & Security</h3>
       </div>
       <p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-300">
         This tool processes all inputs <strong>locally in your browser</strong>. Your files and data are never uploaded to our servers, keeping them 100% private.
@@ -406,7 +466,6 @@ export function ToolPageView({
   );
   const howToSchema = buildHowToSchema(tool, activeContent.howToUse);
 
-  const isDesignStudio = tool.categoryId === 'design-studio';
   const tutorials = getRelevantTutorials(tool);
   const hasTutorials = tutorials.length > 0;
 
@@ -425,89 +484,50 @@ export function ToolPageView({
           descriptionOverride={activeDescription}
         />
 
-        {isDesignStudio ? (
-          <div className="mt-6 sm:mt-8 space-y-8">
-            <ErrorBoundary toolId={tool.id}>
-              <ToolPageInteractive
-                tool={tool}
-                initialWorkflowConfig={initialWorkflowConfig}
-                assistantConfig={assistantConfig}
-                toolPresets={toolPresets}
-              />
-            </ErrorBoundary>
+        <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
+          <ErrorBoundary toolId={tool.id}>
+            <ToolPageInteractive
+              tool={tool}
+              initialWorkflowConfig={initialWorkflowConfig}
+              assistantConfig={assistantConfig}
+              toolPresets={toolPresets}
+            />
+          </ErrorBoundary>
 
-            <div className="space-y-6 sm:space-y-8 pt-4">
-              <ToolIntroductionSection introduction={activeContent.introduction} />
-              <ToolFeaturesSection features={activeContent.features} />
-              {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
-              <ToolUseCasesSection useCases={activeContent.useCases} />
-              <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
-              <ToolFaqSection faqs={activeContent.faqs} />
-              <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
-              <CategoryComparisonSection categoryId={tool.categoryId} />
-              {[
-                { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
-                { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
-                { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
-                { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
-              ].map((section) => (
-                <ToolLinkSection
-                  key={section.id}
-                  sectionId={section.id}
-                  sourceTool={tool}
-                  title={section.title}
-                  items={section.items}
-                />
-              ))}
-              <ToolAboutSection tool={tool} titleOverride={activeTitle} />
-            </div>
-          </div>
-        ) : (
-          <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
-            <ErrorBoundary toolId={tool.id}>
-              <ToolPageInteractive
-                tool={tool}
-                initialWorkflowConfig={initialWorkflowConfig}
-                assistantConfig={assistantConfig}
-                toolPresets={toolPresets}
-              />
-            </ErrorBoundary>
-
-            <ToolIntroductionSection introduction={activeContent.introduction} />
-            <ToolFeaturesSection features={activeContent.features} />
-            {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
-            <ToolUseCasesSection useCases={activeContent.useCases} />
-            <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
-            <ToolFaqSection faqs={activeContent.faqs} />
-            <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
-            <CategoryComparisonSection categoryId={tool.categoryId} />
-            {[
-              { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
-              { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
-              { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
-              { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
-            ].map((section) => (
-              <ToolLinkSection
-                key={section.id}
-                sectionId={section.id}
-                sourceTool={tool}
-                title={section.title}
-                items={section.items}
-              />
-            ))}
-            <ToolAboutSection tool={tool} titleOverride={activeTitle} />
-          </div>
-        )}
+          <ToolIntroductionSection introduction={activeContent.introduction} />
+          <ToolFeaturesSection features={activeContent.features} />
+          {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
+          <ToolUseCasesSection useCases={activeContent.useCases} />
+          <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
+          <ToolFaqSection faqs={activeContent.faqs} />
+          <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
+          <CategoryComparisonSection categoryId={tool.categoryId} />
+          {[
+            { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
+            { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
+            { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
+            { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
+          ].map((section) => (
+            <ToolLinkSection
+              key={section.id}
+              sectionId={section.id}
+              sourceTool={tool}
+              title={section.title}
+              items={section.items}
+            />
+          ))}
+          <ToolAboutSection tool={tool} titleOverride={activeTitle} />
+        </div>
 
         <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">
           {hasTutorials ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-              <PrivacySecurityBadge />
+              <PrivacySecurityBadge tool={tool} />
               <RelevantTutorials tool={tool} />
             </div>
           ) : (
             <div className="max-w-3xl mx-auto">
-              <PrivacySecurityBadge />
+              <PrivacySecurityBadge tool={tool} />
             </div>
           )}
         </div>

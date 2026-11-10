@@ -354,7 +354,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             />
             <input
               type="number"
-              value={monthlyInvest}
+              value={monthlyInvest === 0 ? '' : monthlyInvest}
               onChange={(e) => setMonthlyInvest(Number(e.target.value))}
               className="tv-input"
               min="0"
@@ -381,7 +381,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               />
               <input
                 type="number"
-                value={stepUpPct}
+                value={stepUpPct === 0 ? '' : stepUpPct}
                 onChange={(e) => setStepUpPct(Number(e.target.value))}
                 className="tv-input"
                 step="1"
@@ -409,7 +409,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             />
             <input
               type="number"
-              value={returnRate}
+              value={returnRate === 0 ? '' : returnRate}
               onChange={(e) => setReturnRate(Number(e.target.value))}
               className="tv-input"
               step="0.1"
@@ -436,7 +436,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             />
             <input
               type="number"
-              value={tenureYears}
+              value={tenureYears === 0 ? '' : tenureYears}
               onChange={(e) => setTenureYears(Number(e.target.value))}
               className="tv-input"
               min="1"
@@ -496,7 +496,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
                   <span className="text-amber-600 font-bold">{inflationRate}%</span>
                 </div>
                 <input id="inflation-rate" type="range" min="1" max="15" step="0.5" value={inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-amber-500 cursor-pointer" aria-label="Inflation rate slider" />
-                <input type="number" value={inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="tv-input" step="0.5" min="0" />
+                <input type="number" placeholder="0" value={inflationRate === 0 ? '' : inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="tv-input" step="0.5" min="0" />
               </div>
             )}
             <div className="flex items-baseline gap-2">
@@ -558,7 +558,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             <span className="text-violet-700 font-bold">{fmtINR(goalAmount)}</span>
           </div>
           <input id="goal-slider" type="range" min="100000" max="100000000" step="100000" value={goalAmount} onChange={(e) => setGoalAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-violet-100 accent-violet-600 cursor-pointer" aria-label="Goal corpus slider" />
-          <input id="goal-amount" type="number" value={goalAmount} onChange={(e) => setGoalAmount(Number(e.target.value))} className="tv-input" min="0" placeholder="Target corpus amount" />
+          <input id="goal-amount" type="number" value={goalAmount === 0 ? '' : goalAmount} onChange={(e) => setGoalAmount(Number(e.target.value))} className="tv-input" min="0" placeholder="Target corpus amount" />
         </div>
         <p className="text-[10px] text-slate-400">At {returnRate}% return over {tenureYears} years to reach {fmtINR(goalAmount)}:</p>
         <div className="grid grid-cols-2 gap-4">

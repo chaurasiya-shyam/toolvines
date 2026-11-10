@@ -33,6 +33,31 @@ export async function POST(request: Request) {
   let requestedPrompt = '';
 
   try {
+    // Check Origin to protect AI quota from external site abuse
+    const origin = request.headers.get('origin');
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        const originHost = originUrl.hostname.toLowerCase();
+        const isAllowed =
+          originHost === 'toolvines.com' ||
+          originHost.endsWith('.toolvines.com') ||
+          originHost === 'localhost' ||
+          originHost === '127.0.0.1';
+        if (!isAllowed) {
+          return NextResponse.json(
+            { success: false, message: 'Forbidden origin.' },
+            { status: 403 }
+          );
+        }
+      } catch {
+        return NextResponse.json(
+          { success: false, message: 'Invalid origin header.' },
+          { status: 403 }
+        );
+      }
+    }
+
     // 1. Resolve client IP securely
     const xForwardedFor = request.headers.get('x-forwarded-for');
     if (xForwardedFor) {

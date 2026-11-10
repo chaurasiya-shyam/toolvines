@@ -103,6 +103,12 @@ export default function CurrencyConverter() {
         if (!res.ok) throw new Error(`API returned status ${res.status}`);
         return res.json();
       })
+      .catch(async () => {
+        const fallbackRes = await fetch('https://api.frankfurter.app/latest?from=USD');
+        if (!fallbackRes.ok) throw new Error(`Fallback API returned status ${fallbackRes.status}`);
+        const fbData = await fallbackRes.json();
+        return { rates: { USD: 1, ...(fbData?.rates || {}) } };
+      })
       .then((data) => {
         if (active && data && data.rates) {
           const nextRates = { ...CURRENCY_CONVERSION };
@@ -212,8 +218,8 @@ export default function CurrencyConverter() {
             <label className="tv-label" htmlFor="convert-value">Value to Convert</label>
             <input
               id="convert-value"
-              type="number"
-              value={value}
+              type="number" placeholder="0"
+              value={value === 0 ? '' : value}
               onChange={(e) => setValue(Number(e.target.value))}
               className="tv-input"
             />

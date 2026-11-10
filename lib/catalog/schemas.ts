@@ -29,8 +29,6 @@ export const toolSchema = z.object({
   category: z.string().min(1),
   family: toolFamilySchema,
   icon: z.string().min(1),
-  rating: z.number().min(0).max(5).optional(),
-  reviews: z.number().int().nonnegative().optional(),
   featured: z.boolean().optional(),
   available: z.boolean().optional(),
   beta: z.boolean().optional(),

@@ -79,25 +79,11 @@ const ICON_CONFIG: Record<
     border: 'border-amber-400/30',
     color: 'text-white',
   },
-  'design-studio': {
-    icon: Palette,
-    gradient: 'from-pink-500 via-rose-500 to-pink-600',
-    shadow: 'shadow-pink-500/25',
-    border: 'border-pink-400/30',
-    color: 'text-white',
-  },
   'annotation-tools': {
     icon: Crop,
     gradient: 'from-fuchsia-500 via-purple-500 to-violet-600',
     shadow: 'shadow-fuchsia-500/25',
     border: 'border-fuchsia-400/30',
-    color: 'text-white',
-  },
-  'video-tools': {
-    icon: Video,
-    gradient: 'from-orange-500 via-amber-500 to-rose-500',
-    shadow: 'shadow-orange-500/25',
-    border: 'border-orange-400/30',
     color: 'text-white',
   },
   'finance-calculators': {

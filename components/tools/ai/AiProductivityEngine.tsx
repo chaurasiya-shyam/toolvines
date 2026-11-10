@@ -17,7 +17,7 @@ type AiTab =
   | 'bash-command-generator' | 'excel-formula-generator' | 'meta-description-generator' | 'blog-title-generator'
   | 'ai-text-summarizer' | 'ai-paragraph-rewriter' | 'commit-message-generator'
   | 'meeting-notes-summarizer' | 'prompt-generator' | 'prompt-refiner'
-  | 'ai-email-writer' | 'ai-resume-builder' | 'ai-cover-letter-generator' | 'ai-action-item-extractor'
+  | 'ai-email-writer' | 'ai-cover-letter-generator' | 'ai-action-item-extractor'
   | 'ai-job-description-generator' | 'ai-sop-generator' | 'ai-documentation-generator';
 
 const systemPrompts: Record<AiTab, string> = {
@@ -35,7 +35,6 @@ const systemPrompts: Record<AiTab, string> = {
   'prompt-generator': 'You are a prompt engineering expert. Generate a highly structured, effective prompt (including roles, instructions, and output format) based on the user\'s requirements.',
   'prompt-refiner': 'You are a prompt optimizer. Refine the user\'s raw prompt into a structured, highly clear, and optimized version.',
   'ai-email-writer': 'You are a professional business writer. Draft a polished, structured email based on the user\'s topic and details.',
-  'ai-resume-builder': 'You are a professional career coach. Write 3-4 high-impact resume achievement bullet points (using active verbs and metrics if possible) based on the candidate\'s achievements.',
   'ai-cover-letter-generator': 'You are a career consultant. Write a professional, personalized cover letter based on the candidate\'s achievements, job title, and details.',
   'ai-action-item-extractor': 'You are a project manager. Extract all action items, owners, and due dates from the text. Format them as a clean Markdown table with columns: Task, Owner, Priority, Timeline.',
   'ai-job-description-generator': 'You are a recruiting specialist. Write a comprehensive job description (including roles, responsibilities, and requirements) based on the title and skills.',
@@ -150,12 +149,6 @@ const tabMetadata: Record<AiTab, TabMetadata> = {
     detailsLabel: 'Raw Prompt to Optimize',
     detailsPlaceholder: 'e.g. Write a nodejs server that reads a file and serves it on port 3000. Make it fast and handle errors.',
   },
-  'ai-resume-builder': {
-    titleLabel: 'Job Title / Target Role',
-    titlePlaceholder: 'e.g. Senior React Developer',
-    detailsLabel: 'Raw Experience / Accomplishments',
-    detailsPlaceholder: 'e.g. Led a team of 4 to migrate the legacy portal to Next.js. Sped up page loading and improved SEO.',
-  },
   'ai-cover-letter-generator': {
     titleLabel: 'Target Job Title',
     titlePlaceholder: 'e.g. Lead Software Engineer',
@@ -210,7 +203,6 @@ const TAB_CATEGORIES: Record<AiTab, 'dev' | 'writing' | 'business'> = {
   'prompt-refiner': 'writing',
   'user-story-generator': 'business',
   'meeting-notes-summarizer': 'business',
-  'ai-resume-builder': 'business',
   'ai-cover-letter-generator': 'business',
   'ai-action-item-extractor': 'business',
   'ai-job-description-generator': 'business',
@@ -301,7 +293,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
         ['meeting-notes-summarizer', '📝 Notes Summary'],
         ['prompt-generator', '🧠 Prompt Pro'],
         ['prompt-refiner', '🎛️ Refine Prompt'],
-        ['ai-resume-builder', '💼 Resume Builder'],
         ['ai-cover-letter-generator', '✉️ Cover Letter'],
         ['ai-action-item-extractor', '📋 Action Tasks'],
         ['ai-job-description-generator', '🏢 Job Post'],
@@ -351,7 +342,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [isAiOffline, setIsAiOffline] = useState<boolean>(false);
   const [generatedOutput, setGeneratedOutput] = useState<string>('');
   const [error, setError] = useState<string>('');
-  const [resumeViewMode, setResumeViewMode] = useState<'text' | 'print'>('print');
   const [jdSeniority, setJdSeniority] = useState<string>('Senior');
   const [jdCompanyType, setJdCompanyType] = useState<string>('Fast-growing Startup');
 
@@ -374,11 +364,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [sopCompliance, setSopCompliance] = useState<string>('None');
   const [jdSalary, setJdSalary] = useState<string>('');
 
-  // ATS Resume Analyzer specific states
-  const [resumeSubTab, setResumeSubTab] = useState<'points' | 'ats'>('points');
-  const [jobDescription, setJobDescription] = useState<string>('');
-  const [atsResult, setAtsResult] = useState<{ score: number; matched: string[]; missing: string[] } | null>(null);
-
   if (tool?.id && tool.id !== prevToolId) {
     setPrevToolId(tool.id);
     setActiveTab(tool.id as AiTab);
@@ -387,7 +372,6 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     setInputKeywords('');
     setGeneratedOutput('');
     setError('');
-    setAtsResult(null);
     setSqlDialect('PostgreSQL');
     setBashOs('Linux');
     setExcelApp('Excel');
@@ -434,7 +418,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
       ['ai-email-writer', '✉️ Smart Email'], ['ai-text-summarizer', '⚡ Text Summary'],
       ['ai-paragraph-rewriter', '✍️ Rewriter'], ['meeting-notes-summarizer', '📝 Notes Summary'],
       ['prompt-generator', '🧠 Prompt Pro'], ['prompt-refiner', '🎛️ Refine Prompt'],
-      ['ai-resume-builder', '💼 Resume Builder'], ['ai-cover-letter-generator', '✉️ Cover Letter'],
+      ['ai-cover-letter-generator', '✉️ Cover Letter'],
       ['ai-action-item-extractor', '📋 Action Tasks'], ['ai-job-description-generator', '🏢 Job Post'],
       ['ai-sop-generator', '📚 SOP Template'],
     ] as const).find(([t]) => t === tab);
@@ -477,104 +461,9 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     };
   }, [activeTab]);
 
-  // Local ATS scoring fallback algorithm
-  const localAtsAnalyze = (resume: string, jobDesc: string) => {
-    const cleanWords = (text: string) => {
-      return text
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length > 3 && !['with', 'this', 'that', 'from', 'your', 'about', 'their', 'will', 'have'].includes(w));
-    };
-
-    const resumeWords = new Set(cleanWords(resume));
-    const jobWords = Array.from(new Set(cleanWords(jobDesc)));
-
-    if (jobWords.length === 0) {
-      return { score: 0, matched: [], missing: [] };
-    }
-
-    const matched = jobWords.filter((w) => resumeWords.has(w));
-    const missing = jobWords.filter((w) => !resumeWords.has(w));
-    const score = Math.round((matched.length / jobWords.length) * 100);
-
-    return {
-      score: Math.min(100, Math.max(15, score)), // floor at 15% for mock sanity
-      matched: matched.slice(0, 15),
-      missing: missing.slice(0, 15),
-    };
-  };
-
   const generateOutput = async () => {
     setError('');
     setGeneratedOutput('');
-    setAtsResult(null);
-
-    // ATS mode verification
-    if (activeTab === 'ai-resume-builder' && resumeSubTab === 'ats') {
-      if (!inputText.trim()) {
-        setError('Resume Details required: Please paste your current resume text.');
-        return;
-      }
-      if (!jobDescription.trim()) {
-        setError('Job Description required: Please paste the target job description.');
-        return;
-      }
-
-      setIsGenerating(true);
-      const localResult = localAtsAnalyze(inputText, jobDescription);
-
-      if (settings.hasAiSupport) {
-        try {
-          const sysPrompt = `ATS optimizer. Match resume to job description. Show match score (${localResult.score}%), matched skills list, missing keywords list, and 3 improvements.`;
-          const usrPrompt = `Resume:\n${inputText}\n\nJob:\n${jobDescription}`;
-          const result = await callOpenAi({
-            apiKey: settings.effectiveApiKey || undefined,
-            model: settings.model,
-            temperature: settings.temperature,
-            systemPrompt: sysPrompt,
-            userPrompt: usrPrompt,
-            tool: 'ai-resume-builder',
-          });
-          setGeneratedOutput(result);
-          setAtsResult(localResult);
-        } catch (err: any) {
-          setIsAiOffline(true);
-          setError(err?.message || 'AI ATS analysis failed.');
-        } finally {
-          setIsGenerating(false);
-        }
-      } else {
-        // Offline simulation
-        setTimeout(() => {
-          setIsGenerating(false);
-          setIsAiOffline(true);
-          setAtsResult(localResult);
-          
-          let mockReport = `### ATS Resume Matching Assessment\n\n`;
-          mockReport += `**Overall Compatibility Score**: ${localResult.score}%\n\n`;
-          mockReport += `#### 1. Matched Keywords & Competencies\n`;
-          if (localResult.matched.length > 0) {
-            mockReport += localResult.matched.map((w) => `- ✅ **${w}**`).join('\n') + '\n\n';
-          } else {
-            mockReport += `- No direct skill matches identified. Consider revising terminology.\n\n`;
-          }
-          mockReport += `#### 2. Missing Key Terms (Recommendation Checklist)\n`;
-          if (localResult.missing.length > 0) {
-            mockReport += localResult.missing.map((w) => `- ❌ *${w}*`).join('\n') + '\n\n';
-          } else {
-            mockReport += `- Excellent! Standard keywords match closely.\n\n`;
-          }
-          mockReport += `#### 3. Actionable Improvement Tips\n`;
-          mockReport += `1. Add missing key terms like ${localResult.missing.slice(0, 3).map((w) => `"${w}"`).join(', ')} directly into your professional experience headers.\n`;
-          mockReport += `2. Quantify achievement bullets (e.g. use metrics like "optimized latency by 20%").\n`;
-          mockReport += `3. Structure descriptions using active verb qualifiers (designed, consolidated, spearheaded).`;
-
-          setGeneratedOutput(mockReport);
-        }, 10);
-      }
-      return;
-    }
 
     // Default variable validation
     if (!inputTitle.trim()) {
@@ -724,17 +613,6 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
 
         const tableRows = actionItems.map((item) => `| ${item.task} | ${item.owner} | ${item.priority} | ${item.timeline} |`).join('\n');
         res = `### Action Items & Deliverables: ${inputTitle}\n\n| Task Description | Owner | Priority | Target Timeline |\n| :--- | :--- | :--- | :--- |\n${tableRows}\n\n*Total Action Items Extracted: **${actionItems.length}**.*\n\n*(Generated using local logic engine - AI offline)*`;
-      } else if (activeTab === 'ai-resume-builder') {
-        const bullets = lines.map((line, idx) => {
-          const verbs = ['Spearheaded', 'Architected', 'Orchestrated', 'Optimized', 'Consolidated', 'Accelerated'];
-          const verb = verbs[idx % verbs.length];
-          const cleanLine = line.replace(/^[•*-]\s*/, '').replace(/^(i\s+did|i\s+worked\s+on)\s+/i, '');
-          const metrics = ['resulting in a 32% efficiency improvement', 'reducing operational latency by 45%', 'boosting user retention metrics by 28%', 'scaling system throughput to 10k+ requests/sec'];
-          const metric = metrics[idx % metrics.length];
-          return `• **${verb}** ${cleanLine}, ${metric}.`;
-        });
-
-        res = `### Tailored Resume Achievement Bullets\n**Target Role:** ${inputTitle}\n\n${bullets.join('\n\n')}\n\n---\n*Tips: These bullet points use active STAR-method framing (Action + Context + Quantified Impact).*\n\n*(Generated using local logic engine - AI offline)*`;
       } else if (activeTab === 'ai-cover-letter-generator') {
         const company = coverCompany || 'the Hiring Team';
         res = `Dear Hiring Manager at ${company},\n\nI am writing to express my strong enthusiasm for the **${inputTitle}** opportunity. Having reviewed your objectives and technical trajectory, I am confident that my background aligns directly with your goals.\n\nThroughout my work, ${firstLine.charAt(0).toLowerCase() + firstLine.slice(1)} Specifically, my proficiency with ${inputKeywords || 'core industry competencies'} has enabled me to drive measurable results and collaborate across cross-functional teams.\n\nI would welcome the opportunity to discuss how my skill set can support ${company}'s milestones. Thank you for your time and consideration.\n\nSincerely,\n[Your Name]\n\n*(Generated using local logic engine - AI offline)*`;
@@ -875,7 +753,6 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
               router.push(`/tools/${tab}`);
               setGeneratedOutput('');
               setError('');
-              setAtsResult(null);
             }}
             className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
               activeTab === tab
@@ -928,66 +805,12 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-              {activeTab === 'ai-resume-builder' ? 'Resume Builder Settings' : 'Generator Variables'}
+              Generator Variables
             </h3>
-
-            {/* Resume Mode Toggles */}
-            {activeTab === 'ai-resume-builder' && (
-              <div className="flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[10px] font-bold">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResumeSubTab('points');
-                    setGeneratedOutput('');
-                  }}
-                  className={`px-2 py-1 rounded transition ${resumeSubTab === 'points' ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}
-                >
-                  Bullet Points
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResumeSubTab('ats');
-                    setGeneratedOutput('');
-                  }}
-                  className={`px-2 py-1 rounded transition ${resumeSubTab === 'ats' ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}
-                >
-                  ATS Analyzer
-                </button>
-              </div>
-            )}
           </div>
 
           <div className="space-y-4">
-            {activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? (
-              // ATS Form Mode
-              <div className="space-y-4">
-                <div>
-                  <label className="tv-label" htmlFor="ats-resume-input">Paste Resume Text</label>
-                  <textarea
-                    id="ats-resume-input"
-                    rows={6}
-                    value={inputText}
-                    onChange={(e) => setInputText(e.target.value)}
-                    className="tv-textarea mt-1 font-sans text-xs"
-                    placeholder="Paste your plain text resume details..."
-                    disabled={isGenerating}
-                  />
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="ats-job-input">Paste Target Job Description</label>
-                  <textarea
-                    id="ats-job-input"
-                    rows={6}
-                    value={jobDescription}
-                    onChange={(e) => setJobDescription(e.target.value)}
-                    className="tv-textarea mt-1 font-sans text-xs"
-                    placeholder="Paste the target job details or qualifications..."
-                    disabled={isGenerating}
-                  />
-                </div>
-              </div>
-            ) : activeTab === 'ai-job-description-generator' ? (
+            {activeTab === 'ai-job-description-generator' ? (
               // Custom Job Description Generator Mode
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
@@ -1482,7 +1305,7 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                 className="group inline-flex items-center justify-center gap-2 rounded-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white border-2 border-[#1e3a8a] dark:border-[#38bdf8] shadow-[4px_4px_0px_0px_#172554] dark:shadow-[4px_4px_0px_0px_#0369a1,0_0_20px_rgba(6,182,212,0.45)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#172554] dark:hover:shadow-[6px_6px_0px_0px_#0369a1,0_0_28px_rgba(6,182,212,0.65)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#172554] dark:active:shadow-[1px_1px_0px_0px_#0369a1] transition-all duration-150 py-3 px-7 text-sm w-full sm:w-auto cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               >
                 <Sparkles className="h-4 w-4 animate-pulse" />
-                <span>{isGenerating ? 'Generating Draft...' : activeTab === 'ai-resume-builder' && resumeSubTab === 'ats' ? 'Analyze Resume with AI' : 'Generate AI Draft'}</span>
+                <span>{isGenerating ? 'Generating Draft...' : 'Generate AI Draft'}</span>
               </button>
             </div>
           </div>

@@ -119,7 +119,7 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
             <input
               id="gst-val"
               type="number"
-              value={gstAmount}
+              value={gstAmount === 0 ? '' : gstAmount}
               onChange={(e) => setGstAmount(Number(e.target.value))}
               className="tv-input"
               min="0"
@@ -165,7 +165,7 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
             <input
               id="gst-rate"
               type="number"
-              value={gstRate}
+              value={gstRate === 0 ? '' : gstRate}
               onChange={(e) => setGstRate(Number(e.target.value))}
               className="tv-input"
               step="0.1"

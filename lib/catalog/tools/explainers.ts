@@ -11,8 +11,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '🌐',
-    rating: 4.9,
-    reviews: 142,
     featured: true,
     available: true,
     howToSteps: [
@@ -66,8 +64,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '🔒',
-    rating: 4.8,
-    reviews: 95,
     featured: true,
     available: true,
     howToSteps: [
@@ -121,8 +117,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '🛰️',
-    rating: 4.9,
-    reviews: 167,
     featured: true,
     available: true,
     howToSteps: [
@@ -176,8 +170,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '💳',
-    rating: 4.9,
-    reviews: 211,
     featured: true,
     available: true,
     howToSteps: [
@@ -231,8 +223,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '☁️',
-    rating: 4.8,
-    reviews: 118,
     featured: true,
     available: true,
     howToSteps: [
@@ -286,8 +276,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '🏦',
-    rating: 4.8,
-    reviews: 104,
     featured: true,
     available: true,
     howToSteps: [
@@ -340,8 +328,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '👤',
-    rating: 4.9,
-    reviews: 167,
     featured: true,
     available: true,
     howToSteps: [
@@ -364,8 +350,6 @@ export const explainersTools: Tool[] = [
     category: 'How It Works Explainers',
     family: 'utility',
     icon: '⏳',
-    rating: 4.9,
-    reviews: 182,
     featured: true,
     available: true,
     howToSteps: [

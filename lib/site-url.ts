@@ -45,10 +45,10 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
           if (host.includes('dev.toolvines.com')) {
             return `${protocol}//dev.toolvines.com${path}`;
           }
-          return `${protocol}//www.toolvines.com${path}`;
+          return `${protocol}//toolvines.com${path}`;
         }
       }
-      // If already on root domain (www.toolvines.com or localhost), return clean relative path
+      // If already on root domain (toolvines.com or localhost), return clean relative path
       return path;
     }
   }
@@ -83,7 +83,7 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
         const hostParts = url.hostname.split('.');
         const baseHost = hostParts.slice(-2).join('.');
         if (baseHost === 'toolvines.com') {
-          return `${url.protocol}//www.toolvines.com${path}`;
+          return `${url.protocol}//toolvines.com${path}`;
         }
         return `${url.protocol}//${url.host}${path}`;
       }
@@ -92,7 +92,7 @@ export function getAbsoluteUrl(path: string, subdomain?: string, isClient = fals
     if (subdomain) {
       return `https://${subdomain}.toolvines.com${path}`;
     }
-    return `https://www.toolvines.com${path}`;
+    return `https://toolvines.com${path}`;
   }
 }
 
@@ -122,9 +122,4 @@ export function getToolLink(toolId: string, isClient = false): string {
     }
   }
   return `/tools/${toolId}`;
-}
-
-export function getStudioEditorLink(toolId: string, isClient = false): string {
-  const targetId = toolId === 'marriage-biodata-maker' ? 'biodata-maker' : toolId;
-  return `/studio/${targetId}`;
 }

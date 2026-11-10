@@ -226,12 +226,20 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                   type="number"
                   min="1"
                   max={hitCount}
-                  value={currentMatchIndex + 1}
+                  placeholder="1"
+                  value={currentMatchIndex < 0 ? '' : currentMatchIndex + 1}
                   onChange={(e) => {
+                    if (e.target.value === '') {
+                      setCurrentMatchIndex(-1);
+                      return;
+                    }
                     const num = parseInt(e.target.value, 10);
                     if (!isNaN(num)) {
                       goToMatch(num - 1);
                     }
+                  }}
+                  onBlur={() => {
+                    if (currentMatchIndex < 0) setCurrentMatchIndex(0);
                   }}
                   className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200"
                   title="Jump to match"

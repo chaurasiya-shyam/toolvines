@@ -165,15 +165,51 @@ export default function RocketLaunchSimulator() {
       }
 
       try {
-        const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
-        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-        const data = await res.json();
-        if (!data || !Array.isArray(data.launches)) throw new Error('Invalid response format');
+        let launchList: any[] | null = null;
+        try {
+          const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data?.result)
+              ? data.result
+              : Array.isArray(data?.launches)
+                ? data.launches
+                : null;
+            if (list && list.length > 0) {
+              launchList = list;
+            }
+          }
+        } catch {
+          // Try secondary live feed below
+        }
+
+        // Secondary live fallback: Launch Library 2 (TheSpaceDevs)
+        if (!launchList) {
+          const fallbackRes = await fetch('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=5');
+          if (!fallbackRes.ok) throw new Error(`HTTP error ${fallbackRes.status}`);
+          const fallbackData = await fallbackRes.json();
+          if (Array.isArray(fallbackData?.results) && fallbackData.results.length > 0) {
+            launchList = fallbackData.results.map((item: any) => ({
+              id: item.id,
+              name: item.mission?.name || item.name || 'Orbital Mission',
+              provider: { name: item.launch_service_provider?.name || 'Space Agency' },
+              vehicle: { name: item.rocket?.configuration?.name || 'Launch Vehicle' },
+              pad: { location: { name: item.pad?.location?.name || item.pad?.name || 'Launch Complex' } },
+              launch_description: item.mission?.description || `${item.name} scheduled from ${item.pad?.name || 'orbital pad'}.`,
+              t0: item.net || null,
+              slug: item.slug || '',
+            }));
+          }
+        }
+
+        if (!launchList || launchList.length === 0) {
+          throw new Error('Invalid response format');
+        }
 
         // Write to cache
-        writeCache(TV_CACHE_KEYS.ROCKET_LAUNCHES, data.launches);
+        writeCache(TV_CACHE_KEYS.ROCKET_LAUNCHES, launchList);
 
-        if (active) setLaunches(data.launches);
+        if (active) setLaunches(launchList);
       } catch (err: any) {
         console.warn('[RocketLaunches] API failed:', err);
 

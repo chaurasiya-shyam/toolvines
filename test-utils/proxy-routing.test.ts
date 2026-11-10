@@ -5,10 +5,10 @@ import { getCategoryLink, getToolLink } from '../lib/site-url';
 
 describe('Proxy & CORS Routing Contract', () => {
   it('returns 204 No Content with CORS headers for OPTIONS preflight requests', () => {
-    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools', {
+    const req = new NextRequest('https://toolvines.com/categories/developer-tools', {
       method: 'OPTIONS',
       headers: {
-        'Origin': 'https://www.toolvines.com',
+        'Origin': 'https://toolvines.com',
         'Access-Control-Request-Method': 'GET',
         'Access-Control-Request-Headers': 'rsc, next-router-state-tree, next-router-prefetch',
       },
@@ -21,10 +21,10 @@ describe('Proxy & CORS Routing Contract', () => {
     expect(res.headers.get('Access-Control-Allow-Headers')).toContain('rsc');
   });
 
-  it('does not redirect internal Next.js RSC prefetch requests across subdomains on www.toolvines.com', () => {
-    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools?_rsc=abc123xyz', {
+  it('does not redirect internal Next.js RSC prefetch requests across subdomains on toolvines.com', () => {
+    const req = new NextRequest('https://toolvines.com/categories/developer-tools?_rsc=abc123xyz', {
       headers: {
-        host: 'www.toolvines.com',
+        host: 'toolvines.com',
         rsc: '1',
       },
     });
@@ -36,9 +36,9 @@ describe('Proxy & CORS Routing Contract', () => {
   });
 
   it('handles Next.js 16 next-router-segment-prefetch requests without redirecting', () => {
-    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools?_rsc=sz3D4VP6vsMIDDqG', {
+    const req = new NextRequest('https://toolvines.com/categories/developer-tools?_rsc=sz3D4VP6vsMIDDqG', {
       headers: {
-        host: 'www.toolvines.com',
+        host: 'toolvines.com',
         'next-router-segment-prefetch': '1',
       },
     });
@@ -50,9 +50,9 @@ describe('Proxy & CORS Routing Contract', () => {
   });
 
   it('redirects full-page browser document navigation to dedicated subdomain in production', () => {
-    const req = new NextRequest('https://www.toolvines.com/categories/developer-tools', {
+    const req = new NextRequest('https://toolvines.com/categories/developer-tools', {
       headers: {
-        host: 'www.toolvines.com',
+        host: 'toolvines.com',
       },
     });
 
@@ -63,9 +63,9 @@ describe('Proxy & CORS Routing Contract', () => {
   });
 
   it('redirects allowed tool paths to tool subdomain for full document requests', () => {
-    const req = new NextRequest('https://www.toolvines.com/tools/image-resizer', {
+    const req = new NextRequest('https://toolvines.com/tools/image-resizer', {
       headers: {
-        host: 'www.toolvines.com',
+        host: 'toolvines.com',
       },
     });
 

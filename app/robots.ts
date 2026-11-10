@@ -19,22 +19,27 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: 'GPTBot',       // ChatGPT browsing & ChatGPT search
         allow: '/',
+        disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
       },
       {
         userAgent: 'OAI-SearchBot', // OpenAI SearchBot (different from GPTBot)
         allow: '/',
+        disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
       },
       {
         userAgent: 'ClaudeBot',    // Anthropic Claude
         allow: '/',
+        disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
       },
       {
         userAgent: 'PerplexityBot', // Perplexity AI
         allow: '/',
+        disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
       },
       {
         userAgent: 'Meta-ExternalAgent', // Meta AI (Llama)
         allow: '/',
+        disallow: ['/api/', '/admin/', '/dashboard/', '/auth/'],
       },
 
       // ── AI Training scrapers (BLOCKED) ────────────────────────────────────

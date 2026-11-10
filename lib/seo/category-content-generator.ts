@@ -50,22 +50,6 @@ export function generateCategoryContent(categoryId: string, name: string, descri
     faq[12] = { question: 'Is my camera feed recorded when scanning QR codes?', answer: 'No. The QR Code Scanner accesses the webcam stream strictly locally to decode parameters and never records or streams feeds.' };
     faq[13] = { question: 'Can I customize QR code colors?', answer: 'Yes. The Dynamic QR Code Generator allows customizing foreground colors, background colors, and quiet zone parameters.' };
     faq[14] = { question: 'Does ToolVines compress files offline?', answer: 'Yes. Once the image tools page is loaded, all operations occur offline inside your browser sandbox.' };
-  } else if (categoryId === 'design-studio') {
-    faq[0] = { question: 'Are the design templates completely free to use?', answer: 'Yes. All templates for resumes, CVs, and marriage biodatas in our Design Studio are 100% free and have zero watermarks.' };
-    faq[1] = { question: 'Does Design Studio support custom background images?', answer: 'Yes. You can upload custom images, photos, and graphic assets directly into your canvas layouts.' };
-    faq[2] = { question: 'Is my personal data saved when building a resume or biodata?', answer: 'No. All details you enter are stored locally in your browser memory and are compiled into a PDF on your device. We do not store or track any of your personal information.' };
-    faq[3] = { question: 'Can I export my designs in high-resolution formats?', answer: 'Yes. The canvas exporter generates high-DPI, print-ready PDF documents perfect for physical printing or digital sharing.' };
-    faq[4] = { question: 'Can I translate or customize text labels into regional languages?', answer: 'Yes. The marriage biodata maker supports Hindi, English, and bilingual formats, allowing you to edit all section headers and text values.' };
-    faq[5] = { question: 'Is there an auto-save feature?', answer: 'Yes, your active design progress is saved locally in your browser storage so you can resume editing if you refresh the page or return later.' };
-    faq[6] = { question: 'Can I use these tools on my phone?', answer: 'Yes, the Design Studio features a responsive editing mode, making it easy to input details and customize layout bounds on mobile and tablet screens.' };
-    faq[7] = { question: 'How do I add or remove sections in the resume builder?', answer: 'The sidebar controls let you toggle individual sections (such as education, experience, or custom headers) and drag items to reorder them on the canvas.' };
-    faq[8] = { question: 'What font styles are supported in the canvas tools?', answer: 'We support standard, highly-readable web fonts including Inter, Roboto, Outfit, and traditional serif options for formal documents.' };
-    faq[9] = { question: 'Can I use custom icons in my biodata layout?', answer: 'Yes, the editor provides a set of curated decorative borders, icons, and dividers designed specifically for Indian marriage biodatas.' };
-    faq[10] = { question: 'Are the resumes ATS-compliant?', answer: 'Yes, our resume templates use structured text hierarchies and standard layout flows that are easily parsed by Applicant Tracking Systems (ATS).' };
-    faq[11] = { question: 'How long does it take to compile a PDF?', answer: 'PDF compilation happens instantaneously inside your browser as soon as you click the download or print button.' };
-    faq[12] = { question: 'Can I create a biodata without adding a photo?', answer: 'Yes. The photo frame is completely optional, and the layout will automatically adjust if no photo is uploaded.' };
-    faq[13] = { question: 'Do I need to sign up to save my progress?', answer: 'No sign up is required. All state updates are saved locally in your browser cache.' };
-    faq[14] = { question: 'How do I reset the canvas to start over?', answer: 'You can use the reset button in the editor panel to clear all custom inputs and restore the default template values.' };
   } else {
     // Populate detailed FAQs dynamically for other categories to keep code volume clean but comprehensive
     const topics = [

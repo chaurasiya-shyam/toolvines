@@ -344,8 +344,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
               <label className="tv-label font-bold" htmlFor="cagr-i">Initial Investment Value</label>
               <input
                 id="cagr-i"
-                type="number"
-                value={cagrInitial}
+                type="number" placeholder="0"
+                value={cagrInitial === 0 ? '' : cagrInitial}
                 onChange={(e) => setCagrInitial(Number(e.target.value))}
                 className="tv-input"
               />
@@ -355,8 +355,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
               <label className="tv-label font-bold" htmlFor="cagr-f">Final Investment Value</label>
               <input
                 id="cagr-f"
-                type="number"
-                value={cagrFinal}
+                type="number" placeholder="0"
+                value={cagrFinal === 0 ? '' : cagrFinal}
                 onChange={(e) => setCagrFinal(Number(e.target.value))}
                 className="tv-input"
               />
@@ -366,8 +366,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
               <label className="tv-label font-bold" htmlFor="cagr-y">Duration in Years</label>
               <input
                 id="cagr-y"
-                type="number"
-                value={cagrYears}
+                type="number" placeholder="0"
+                value={cagrYears === 0 ? '' : cagrYears}
                 onChange={(e) => setCagrYears(Number(e.target.value))}
                 className="tv-input"
               />
@@ -428,8 +428,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
               <label className="tv-label font-bold" htmlFor="inf-val">Baseline Amount</label>
               <input
                 id="inf-val"
-                type="number"
-                value={inflationAmount}
+                type="number" placeholder="0"
+                value={inflationAmount === 0 ? '' : inflationAmount}
                 onChange={(e) => setInflationAmount(Number(e.target.value))}
                 className="tv-input"
               />
@@ -440,8 +440,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 <label className="tv-label" htmlFor="inf-rate">Avg Annual Rate (%)</label>
                 <input
                   id="inf-rate"
-                  type="number"
-                  value={inflationRate}
+                  type="number" placeholder="0"
+                  value={inflationRate === 0 ? '' : inflationRate}
                   onChange={(e) => setInflationRate(Number(e.target.value))}
                   className="tv-input"
                   step="0.01"
@@ -451,8 +451,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 <label className="tv-label" htmlFor="inf-y">Tenure (Years)</label>
                 <input
                   id="inf-y"
-                  type="number"
-                  value={inflationYears}
+                  type="number" placeholder="0"
+                  value={inflationYears === 0 ? '' : inflationYears}
                   onChange={(e) => setInflationYears(Number(e.target.value))}
                   className="tv-input"
                 />
@@ -587,8 +587,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
               <label className="tv-label font-bold" htmlFor="comp-p">Principal Deposit</label>
               <input
                 id="comp-p"
-                type="number"
-                value={compPrincipal}
+                type="number" placeholder="0"
+                value={compPrincipal === 0 ? '' : compPrincipal}
                 onChange={(e) => setCompPrincipal(Number(e.target.value))}
                 className="tv-input"
               />
@@ -598,8 +598,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
               <label className="tv-label font-bold" htmlFor="comp-add">Monthly Regular Addition</label>
               <input
                 id="comp-add"
-                type="number"
-                value={compMonthlyAdd}
+                type="number" placeholder="0"
+                value={compMonthlyAdd === 0 ? '' : compMonthlyAdd}
                 onChange={(e) => setCompMonthlyAdd(Number(e.target.value))}
                 className="tv-input"
               />
@@ -610,8 +610,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 <label className="tv-label" htmlFor="comp-rate">Interest Rate (%)</label>
                 <input
                   id="comp-rate"
-                  type="number"
-                  value={compRate}
+                  type="number" placeholder="0"
+                  value={compRate === 0 ? '' : compRate}
                   onChange={(e) => setCompRate(Number(e.target.value))}
                   className="tv-input"
                   step="0.1"
@@ -621,8 +621,8 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 <label className="tv-label" htmlFor="comp-t">Tenure (Years)</label>
                 <input
                   id="comp-t"
-                  type="number"
-                  value={compYears}
+                  type="number" placeholder="0"
+                  value={compYears === 0 ? '' : compYears}
                   onChange={(e) => setCompYears(Number(e.target.value))}
                   className="tv-input"
                 />

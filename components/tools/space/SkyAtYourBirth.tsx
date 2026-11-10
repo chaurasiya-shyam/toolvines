@@ -366,8 +366,9 @@ export default function SkyAtYourBirth() {
                           min="-90"
                           max="90"
                           step="0.0001"
-                          value={customLat}
-                          onChange={(e) => setCustomLat(parseFloat(e.target.value) || 0)}
+                          placeholder="0"
+                          value={customLat === 0 ? '' : customLat}
+                          onChange={(e) => setCustomLat(e.target.value === '' ? 0 : parseFloat(e.target.value))}
                           className="w-full bg-slate-950 border border-slate-850 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-cyan-500"
                         />
                       </div>
@@ -378,8 +379,9 @@ export default function SkyAtYourBirth() {
                           min="-180"
                           max="180"
                           step="0.0001"
-                          value={customLon}
-                          onChange={(e) => setCustomLon(parseFloat(e.target.value) || 0)}
+                          placeholder="0"
+                          value={customLon === 0 ? '' : customLon}
+                          onChange={(e) => setCustomLon(e.target.value === '' ? 0 : parseFloat(e.target.value))}
                           className="w-full bg-slate-950 border border-slate-850 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-cyan-500"
                         />
                       </div>

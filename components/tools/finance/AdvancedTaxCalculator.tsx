@@ -336,7 +336,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
                 <span className="text-indigo-600">{fmtK(grossIncome)}</span>
               </div>
               <input type="range" min="100000" max="10000000" step="50000" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1500000 (15 Lakhs)" />
+              <input type="number" value={grossIncome === 0 ? '' : grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1500000 (15 Lakhs)" />
             </div>
 
             <div className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2">
@@ -347,25 +347,25 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="tv-label" htmlFor="other-income">Other Income (₹)</label>
-                <input id="other-income" type="number" value={otherIncome} onChange={e => setOtherIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Business, freelance" />
+                <input id="other-income" type="number" value={otherIncome === 0 ? '' : otherIncome} onChange={e => setOtherIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Business, freelance" />
               </div>
               <div>
                 <label className="tv-label" htmlFor="interest-income">Interest Income (₹)</label>
-                <input id="interest-income" type="number" value={interestIncome} onChange={e => setInterestIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="FD, savings bank" />
+                <input id="interest-income" type="number" value={interestIncome === 0 ? '' : interestIncome} onChange={e => setInterestIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="FD, savings bank" />
               </div>
               <div>
                 <label className="tv-label" htmlFor="rental-income">Gross Rental Income (₹)</label>
-                <input id="rental-income" type="number" value={rentalIncome} onChange={e => setRentalIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Annual rent received" />
+                <input id="rental-income" type="number" value={rentalIncome === 0 ? '' : rentalIncome} onChange={e => setRentalIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Annual rent received" />
                 <p className="text-[10px] text-slate-400 mt-0.5">30% standard deduction applied</p>
               </div>
               <div>
                 <label className="tv-label" htmlFor="stcg-income">STCG (Equity, ₹)</label>
-                <input id="stcg-income" type="number" value={stcgIncome} onChange={e => setStcgIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Short-term gains" />
+                <input id="stcg-income" type="number" value={stcgIncome === 0 ? '' : stcgIncome} onChange={e => setStcgIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Short-term gains" />
                 <p className="text-[10px] text-slate-400 mt-0.5">Taxed at flat 20%</p>
               </div>
               <div className="sm:col-span-2">
                 <label className="tv-label" htmlFor="ltcg-income">LTCG — Equity/MF (₹)</label>
-                <input id="ltcg-income" type="number" value={ltcgIncome} onChange={e => setLtcgIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Long-term gains (₹1.25L exempt)" />
+                <input id="ltcg-income" type="number" value={ltcgIncome === 0 ? '' : ltcgIncome} onChange={e => setLtcgIncome(Number(e.target.value))} className="tv-input mt-1" placeholder="Long-term gains (₹1.25L exempt)" />
                 <p className="text-[10px] text-slate-400 mt-0.5">First ₹1.25L exempt; balance at 12.5%</p>
               </div>
             </div>
@@ -484,7 +484,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
                   <span className="text-indigo-600 whitespace-nowrap ml-2">{fmtIN(Math.min(value, max))}</span>
                 </div>
                 <input type="range" min="0" max={max} step={max >= 100000 ? 5000 : 1000} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-indigo-600" />
-                <input type="number" value={value} onChange={e => onChange(Number(e.target.value))} className="tv-input mt-1" placeholder={`Enter amount (${note})`} />
+                <input type="number" value={value === 0 ? '' : value} onChange={e => onChange(Number(e.target.value))} className="tv-input mt-1" placeholder={`Enter amount (${note})`} />
                 <p className="text-[10px] text-slate-400 mt-0.5">{note}</p>
               </div>
             ))}
@@ -549,12 +549,12 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
             <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">TDS & Taxes Paid</h4>
             <div>
               <label className="tv-label" htmlFor="tds-paid">TDS Deducted (by Employer / Banks / Clients)</label>
-              <input id="tds-paid" type="number" value={tdsPaid} onChange={e => setTdsPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total TDS for the year" />
+              <input id="tds-paid" type="number" value={tdsPaid === 0 ? '' : tdsPaid} onChange={e => setTdsPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total TDS for the year" />
               <p className="text-[10px] text-slate-400 mt-1">Check your Form 26AS or AIS on the Income Tax portal</p>
             </div>
             <div>
               <label className="tv-label" htmlFor="adv-tax-paid">Advance Tax Already Deposited</label>
-              <input id="adv-tax-paid" type="number" value={advanceTaxPaid} onChange={e => setAdvanceTaxPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total advance tax paid so far" />
+              <input id="adv-tax-paid" type="number" value={advanceTaxPaid === 0 ? '' : advanceTaxPaid} onChange={e => setAdvanceTaxPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total advance tax paid so far" />
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-600 leading-relaxed">
               ℹ️ Advance tax is required if net tax liability (Tax − TDS) exceeds <strong>₹10,000</strong>. Missing installments attract interest under <strong>Sec 234B (1% p.m.)</strong> and <strong>Sec 234C (1% p.m.)</strong>.

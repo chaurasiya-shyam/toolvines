@@ -207,8 +207,8 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 className="w-full mt-2 accent-indigo-600"
               />
               <input
-                type="number"
-                value={monthlyGross}
+                type="number" placeholder="0"
+                value={monthlyGross === 0 ? '' : monthlyGross}
                 onChange={(e) => setMonthlyGross(Number(e.target.value))}
                 className="tv-input mt-2"
               />
@@ -241,9 +241,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="gratuity-pct">Gratuity Accrual (%)</label>
                 <input
                   id="gratuity-pct"
-                  type="number"
+                  type="number" placeholder="0"
                   step="0.01"
-                  value={gratuityPct}
+                  value={gratuityPct === 0 ? '' : gratuityPct}
                   onChange={(e) => setGratuityPct(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -252,8 +252,8 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="other-perks">Other Perks / Allowances</label>
                 <input
                   id="other-perks"
-                  type="number"
-                  value={otherPerksMonthly}
+                  type="number" placeholder="0"
+                  value={otherPerksMonthly === 0 ? '' : otherPerksMonthly}
                   onChange={(e) => setOtherPerksMonthly(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -355,8 +355,8 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
               <label className="tv-label" htmlFor="op-bal">Opening EPF Balance</label>
               <input
                 id="op-bal"
-                type="number"
-                value={openingBalance}
+                type="number" placeholder="0"
+                value={openingBalance === 0 ? '' : openingBalance}
                 onChange={(e) => setOpeningBalance(Number(e.target.value))}
                 className="tv-input mt-1"
               />
@@ -365,8 +365,8 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
               <label className="tv-label" htmlFor="basic-mo">Monthly Basic Salary</label>
               <input
                 id="basic-mo"
-                type="number"
-                value={basicMonthly}
+                type="number" placeholder="0"
+                value={basicMonthly === 0 ? '' : basicMonthly}
                 onChange={(e) => setBasicMonthly(Number(e.target.value))}
                 className="tv-input mt-1"
               />
@@ -376,9 +376,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="pf-rate">EPF Interest Rate (%)</label>
                 <input
                   id="pf-rate"
-                  type="number"
+                  type="number" placeholder="0"
                   step="0.05"
-                  value={interestRate}
+                  value={interestRate === 0 ? '' : interestRate}
                   onChange={(e) => setInterestRate(Number(e.target.value))}
                   className="tv-input mt-1"
                 />
@@ -387,8 +387,8 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 <label className="tv-label" htmlFor="pf-yrs">Duration (Years)</label>
                 <input
                   id="pf-yrs"
-                  type="number"
-                  value={epfYears}
+                  type="number" placeholder="0"
+                  value={epfYears === 0 ? '' : epfYears}
                   onChange={(e) => setEpfYears(Number(e.target.value))}
                   className="tv-input mt-1"
                 />

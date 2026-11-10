@@ -11,8 +11,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🧽',
-    rating: 4.8,
-    reviews: 389,
     featured: true,
     keywords: [
       'clean document text',
@@ -35,8 +33,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '📏',
-    rating: 4.7,
-    reviews: 277,
     keywords: [
       'word counter',
       'character counter',
@@ -57,8 +53,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🔤',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'case converter',
@@ -87,8 +81,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🗂️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'remove duplicate lines',
@@ -110,8 +102,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🔀',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'text sorter',
@@ -133,8 +123,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '◀️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'text reverser',
@@ -156,8 +144,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🔗',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'slug generator',
@@ -179,8 +165,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🔢',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'character counter',
@@ -203,8 +187,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '↕️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'line counter',
@@ -226,8 +208,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '⏱️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'reading time calculator',
@@ -249,8 +229,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '📊',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'keyword density',
@@ -272,8 +250,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🌓',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'text diff checker',
@@ -295,8 +271,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🔍',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'find and replace text',
@@ -318,8 +292,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🔬',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'regex tester',
@@ -342,8 +314,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🧠',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'regex generator',
@@ -366,8 +336,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '📝',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'markdown editor',
@@ -390,8 +358,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🌐',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'markdown to html',
@@ -414,8 +380,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '📄',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'html to markdown',
@@ -438,8 +402,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '⬜',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'remove extra spaces',
@@ -461,8 +423,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '⏹️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'remove empty lines',
@@ -484,8 +444,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '🎲',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'random text generator',
@@ -507,8 +465,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '✍️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'lorem ipsum generator',
@@ -522,143 +478,6 @@ export const documentTools: Tool[] = [
     ],
   },
   {
-    id: 'biodata-maker',
-    name: 'Marriage Biodata Maker',
-    description: 'Create beautiful, print-ready Indian marriage biodata documents instantly with zero watermark.',
-    fullDescription: 'Marriage Biodata Maker generates structured marriage biodata formats with details like family backgrounds, education, horoscope, and custom layouts. Export to PDF watermark-free.',
-    categoryId: 'design-studio',
-    category: 'Design Studio',
-    family: 'document',
-    icon: '🌺',
-    rating: 4.9,
-    reviews: 0,
-    available: true,
-    keywords: [
-      'biodata maker',
-      'free biodata maker',
-      'best free biodata maker',
-      'marriage biodata maker',
-      'online biodata maker',
-      'wedding biodata generator',
-      'marriage biodata format',
-      'indian marriage biodata',
-      'marriage biodata template',
-      'free biodata maker without watermark',
-      'wedding biodata format pdf',
-      'biodata maker online free',
-    ],
-    faq: [
-      {
-        question: 'What is a marriage biodata and why do I need one?',
-        answer: 'A marriage biodata is a structured document used in Indian matrimonial culture to present personal, family, educational, and astrological details of a prospective bride or groom. It is shared with potential matches and their families to initiate compatibility discussions.'
-      },
-      {
-        question: 'How do I download my biodata as a PDF?',
-        answer: 'After filling in your details and selecting a template, click the Download PDF button in the top toolbar. The document is exported at high resolution with no watermarks, completely free.'
-      },
-      {
-        question: 'Is the biodata maker completely free to use?',
-        answer: 'Yes, 100% free. There are no subscriptions, no sign-ups, no account required, and absolutely no watermarks on your exported PDF documents.'
-      },
-      {
-        question: 'How many biodata templates are available?',
-        answer: 'Over 24 professionally designed templates are available, covering Traditional, Modern, Family-Oriented, and Mobile-Friendly categories — including themes like Ganesha Premium, Royal Indian, WhatsApp Biodata, and Corporate Style.'
-      },
-      {
-        question: 'Can I add my photo to the biodata?',
-        answer: 'Yes. You can upload up to three photos — a main candidate photo and two additional photos for the lower photo grid. Photos are processed entirely in your browser and never uploaded to any server.'
-      },
-      {
-        question: 'How do I translate my biodata to Hindi?',
-        answer: 'Each text field has a translate button (🌐) next to it. Clicking it will AI-translate the field value to Hindi and display it in a bilingual format like "English / हिंदी". This works for names, addresses, occupations, and more.'
-      },
-      {
-        question: 'Can I add custom fields or sections not listed in the form?',
-        answer: 'Yes. Click "Add Section" to create a new section, then click "+" within it to add custom fields. These fields will appear on the canvas as editable text elements that you can drag and position freely.'
-      },
-      {
-        question: 'Is my personal data safe? Is it stored on your servers?',
-        answer: 'Your data is 100% private. All form data and images are processed entirely in your browser using client-side technology. Nothing is sent to or stored on any server. You can use the tool offline once the page has loaded.'
-      },
-      {
-        question: 'Can I use this on my mobile phone?',
-        answer: 'Yes. There is a dedicated "WhatsApp Biodata" and "Matrimony Profile" template optimized for mobile-sized formats (600px wide). On mobile devices, the editor switches to a preview-friendly layout for easier viewing.'
-      },
-      {
-        question: 'Can I change the color theme of my biodata?',
-        answer: 'Yes. In the Style tab of the sidebar, you can apply a custom color theme to instantly recolor all headings, borders, and dividers. You can also change the font family and font size globally with one click.'
-      }
-    ]
-  },
-  {
-    id: 'resume-builder',
-    name: 'ATS Resume Builder',
-    description: 'Create ATS-friendly resumes and professional CVs with dynamic visual templates.',
-    fullDescription: 'ATS Resume Builder generates industry-approved resumes and CV structures customized for software developer, corporate management, and creative designer roles. Export high-DPI PDFs watermark-free.',
-    categoryId: 'design-studio',
-    category: 'Design Studio',
-    family: 'document',
-    icon: '📄',
-    rating: 4.9,
-    reviews: 0,
-    available: true,
-    keywords: [
-      'resume builder',
-      'free resume builder',
-      'best resume builder',
-      'cv maker online',
-      'ats resume generator',
-      'resume creator',
-      'ats friendly resume template',
-      'professional CV format',
-      'free resume builder without watermark',
-      'software engineer resume template',
-      'ats compliant resume format pdf',
-    ],
-    faq: [
-      {
-        question: 'What does ATS-friendly mean and why does it matter?',
-        answer: 'ATS stands for Applicant Tracking System — software used by companies to screen resumes before a human reads them. An ATS-friendly resume uses clear section headings, simple formatting, and keyword-rich content that the software can parse correctly, improving your chance of reaching the interview stage.'
-      },
-      {
-        question: 'How does the ATS score work?',
-        answer: 'The ATS Compatibility Score tab analyzes your resume structure — checking for required section headers (Experience, Education, Skills), and matching your resume content against keywords extracted from a job description you paste in. Scores above 80 indicate strong compatibility.'
-      },
-      {
-        question: 'Can I import my existing resume?',
-        answer: 'Yes. Click the Import Resume button to upload a PDF, DOCX, or TXT file. AI will automatically parse the document and populate all the form fields — name, title, experience, skills, education, and more — saving you time.'
-      },
-      {
-        question: 'Is this resume builder free and watermark-free?',
-        answer: 'Yes, completely free with zero watermarks. No account registration required. Your PDF is exported at full quality directly from the browser canvas.'
-      },
-      {
-        question: 'How many resume templates are available?',
-        answer: 'Over 30 professional templates are available across 5 categories: ATS Friendly (6 templates), Developer (7 templates), Business (6 templates), Creative (6 templates), and Executive (5 templates).'
-      },
-      {
-        question: 'What does the AI text enhancer do?',
-        answer: 'The AI text enhancer rewrites your summary, experience bullet points, or any text to make it more professional, impactful, and action-oriented. It preserves the original length and structure while improving grammar and clarity.'
-      },
-      {
-        question: 'Is my resume data saved or stored anywhere?',
-        answer: 'Your data is processed locally in your browser. We do not store your personal information on any server. Session data may be temporarily cached in your browser\'s local storage to preserve your work across page refreshes.'
-      },
-      {
-        question: 'What makes a resume ATS-friendly?',
-        answer: 'Key factors include: using standard section headings (Experience, Education, Skills), avoiding tables and multi-column layouts for critical content, including relevant keywords from the job description, using standard fonts, and keeping formatting clean without decorative graphics.'
-      },
-      {
-        question: 'Can I add custom sections to my resume?',
-        answer: 'Yes. Click "Add Section" to create a new section like Certifications, Awards, or Volunteering, then add individual fields within it. The canvas will auto-update to include the new elements which you can drag and position freely.'
-      },
-      {
-        question: 'What is the Smart Autofit feature?',
-        answer: 'Smart Autofit automatically scales your font size and line spacing to fit all content onto a single page. It iterates through size combinations to find the best fit while keeping text readable, then applies those settings with one click.'
-      }
-    ]
-  },
-  {
     id: 'word-document-viewer',
     name: 'Open Word / Docs Online',
     description: 'View Microsoft Word (.docx, .doc) files online directly in your browser. Totally free, secure, and private.',
@@ -667,8 +486,6 @@ export const documentTools: Tool[] = [
     category: 'Document Tools',
     family: 'document',
     icon: '👁️',
-    rating: 4.8,
-    reviews: 0,
     available: true,
     keywords: [
       'word document viewer',

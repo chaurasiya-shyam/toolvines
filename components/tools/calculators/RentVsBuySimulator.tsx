@@ -316,9 +316,9 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="mortgage-rate"
-                type="number"
+                type="number" placeholder="0"
                 step="0.1"
-                value={mortgageRate}
+                value={mortgageRate === 0 ? '' : mortgageRate}
                 onChange={(e) => {
                   setMortgageRate(Number(e.target.value));
                   handleCalculate();
@@ -332,8 +332,8 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
               </label>
               <input
                 id="loan-term"
-                type="number"
-                value={loanTerm}
+                type="number" placeholder="0"
+                value={loanTerm === 0 ? '' : loanTerm}
                 onChange={(e) => {
                   setLoanTerm(Number(e.target.value));
                   handleCalculate();
@@ -396,9 +396,9 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 </label>
                 <input
                   id="rent-inf"
-                  type="number"
+                  type="number" placeholder="0"
                   step="0.1"
-                  value={rentInflation}
+                  value={rentInflation === 0 ? '' : rentInflation}
                   onChange={(e) => {
                     setRentInflation(Number(e.target.value));
                     handleCalculate();
@@ -412,9 +412,9 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 </label>
                 <input
                   id="tax-maint"
-                  type="number"
+                  type="number" placeholder="0"
                   step="0.1"
-                  value={taxAndMaint}
+                  value={taxAndMaint === 0 ? '' : taxAndMaint}
                   onChange={(e) => {
                     setTaxAndMaint(Number(e.target.value));
                     handleCalculate();

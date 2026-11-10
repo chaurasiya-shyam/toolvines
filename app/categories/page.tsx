@@ -21,7 +21,6 @@ const CATEGORY_GLOW_MAP: Record<string, string> = {
   calculators: 'cat-glow-calc',
   'developer-tools': 'cat-glow-dev',
   'document-tools': 'cat-glow-doc',
-  'design-studio': 'cat-glow-design',
   'finance-calculators': 'cat-glow-finance',
   'land-measurement-tools': 'cat-glow-land',
   'marketing-tools': 'cat-glow-marketing',
@@ -31,7 +30,6 @@ const CATEGORY_GLOW_MAP: Record<string, string> = {
   utilities: 'cat-glow-utils',
   explainers: 'cat-glow-explain',
   'annotation-tools': 'cat-glow-annot',
-  'video-tools': 'cat-glow-video',
 };
 
 const CATEGORY_TOKEN_MAP: Record<string, string> = {
@@ -41,7 +39,6 @@ const CATEGORY_TOKEN_MAP: Record<string, string> = {
   calculators: 'calc',
   'developer-tools': 'dev',
   'document-tools': 'doc',
-  'design-studio': 'design',
   'finance-calculators': 'finance',
   'land-measurement-tools': 'land',
   'marketing-tools': 'marketing',
@@ -51,7 +48,6 @@ const CATEGORY_TOKEN_MAP: Record<string, string> = {
   utilities: 'utils',
   explainers: 'explain',
   'annotation-tools': 'annot',
-  'video-tools': 'video',
 };
 
 export default function CategoriesPage() {

@@ -9,7 +9,6 @@ describe('Workflow Query Param Parser', () => {
     description: 'Mock',
     category: 'image-tools',
     family: 'image',
-    reviews: 5,
     featured: true,
   } as Tool;
 
@@ -19,7 +18,6 @@ describe('Workflow Query Param Parser', () => {
     description: 'Mock',
     category: 'pdf-tools',
     family: 'pdf',
-    reviews: 5,
     featured: false,
   } as Tool;
 

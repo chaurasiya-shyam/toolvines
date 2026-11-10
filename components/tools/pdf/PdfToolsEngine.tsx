@@ -1582,8 +1582,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   const [compressLevel, setCompressLevel] = useState<'low' | 'medium' | 'high' | 'custom' | 'target'>('medium');
   const [compressQuality, setCompressQuality] = useState<number>(75);
   const [compressScale, setCompressScale] = useState<number>(1.5);
-  const [targetSizeVal, setTargetSizeVal] = useState<number>(1.0);
-  const [targetSizeUnit, setTargetSizeUnit] = useState<'MB' | 'KB'>('MB');
+  const [targetSizeVal, setTargetSizeVal] = useState<string>('200');
+  const [targetSizeUnit, setTargetSizeUnit] = useState<'MB' | 'KB'>('KB');
 
   // Splitter/Remover range inputs
   const [pageRange, setPageRange] = useState<string>('');
@@ -2177,7 +2177,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           outputDoc.setCreator('');
           outputDoc.setProducer('');
         } else if (compressLevel === 'target') {
-          const targetBytes = targetSizeVal * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
+          const parsedTarget = Math.max(0.1, parseFloat(String(targetSizeVal)) || (targetSizeUnit === 'MB' ? 1 : 200));
+          const targetBytes = parsedTarget * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
 
           const runCompressionPass = async (s: number, q: number) => {
             const tempDoc = await pdfLib.PDFDocument.create();
@@ -2979,8 +2980,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         <button type="button" onClick={() => setSignaturePage(p => Math.max(1, (p||1)-1))} disabled={(signaturePage||1)<=1}
                           className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold disabled:opacity-40 flex items-center justify-center">-</button>
                         <input type="text" inputMode="numeric" value={signaturePage===0||Number.isNaN(signaturePage)?'':signaturePage}
-                          onChange={e => { const v=e.target.value; if(v==='') setSignaturePage(0); else { const n=parseInt(v,10); if(!isNaN(n)) setSignaturePage(Math.max(1,Math.min(pdfPagesCount||1,n))); }}}
-                          onBlur={() => { if(!signaturePage||signaturePage<1) setSignaturePage(1); }}
+                          onChange={e => { const v=e.target.value.replace(/\D/g, ''); if(v==='') setSignaturePage(0); else { const n=parseInt(v,10); if(!isNaN(n)) setSignaturePage(n); }}}
+                          onBlur={() => { if(!signaturePage||signaturePage<1) setSignaturePage(1); else if(pdfPagesCount>0&&signaturePage>pdfPagesCount) setSignaturePage(pdfPagesCount); }}
                           className="flex-1 text-center bg-slate-800 border border-slate-700 rounded-xl py-1.5 text-white font-mono font-bold text-sm" placeholder="#" />
                         <button type="button" onClick={() => setSignaturePage(p => Math.min(pdfPagesCount||1,(p||1)+1))} disabled={(signaturePage||1)>=(pdfPagesCount||1)}
                           className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold disabled:opacity-40 flex items-center justify-center">+</button>
@@ -3257,28 +3258,71 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                   {compressLevel === 'target' && (
                     <div className="space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 animate-fade-in text-slate-800">
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Target Size Limit</label>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { label: '100 KB', val: '100', unit: 'KB' as const },
+                            { label: '200 KB', val: '200', unit: 'KB' as const },
+                            { label: '300 KB', val: '300', unit: 'KB' as const },
+                            { label: '500 KB', val: '500', unit: 'KB' as const },
+                            { label: '1 MB', val: '1', unit: 'MB' as const },
+                            { label: '2 MB', val: '2', unit: 'MB' as const },
+                          ].map((preset) => {
+                            const isSelected = targetSizeVal === preset.val && targetSizeUnit === preset.unit;
+                            return (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() => {
+                                  setTargetSizeVal(preset.val);
+                                  setTargetSizeUnit(preset.unit);
+                                }}
+                                className={`rounded-lg border py-1.5 px-2 text-[11px] font-bold transition-all ${
+                                  isSelected
+                                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                         <div className="flex gap-2">
                           <input
-                            type="number"
-                            min={1}
-                            step={1}
+                            type="text"
+                            inputMode="decimal"
+                            placeholder={targetSizeUnit === 'MB' ? 'e.g. 1.5' : 'e.g. 200'}
                             value={targetSizeVal}
-                            onChange={(e) => setTargetSizeVal(Math.max(1, Number(e.target.value)))}
-                            className="tv-input flex-1"
+                            onChange={(e) => setTargetSizeVal(e.target.value.replace(/[^0-9.]/g, ''))}
+                            onBlur={() => {
+                              const num = parseFloat(targetSizeVal);
+                              if (Number.isNaN(num) || num <= 0) {
+                                setTargetSizeVal(targetSizeUnit === 'MB' ? '1' : '200');
+                              }
+                            }}
+                            className="tv-input flex-1 font-bold"
                           />
                           <select
                             value={targetSizeUnit}
-                            onChange={(e) => setTargetSizeUnit(e.target.value as 'MB' | 'KB')}
-                            className="tv-input w-24"
+                            onChange={(e) => {
+                              const nextUnit = e.target.value as 'MB' | 'KB';
+                              setTargetSizeUnit(nextUnit);
+                              if (nextUnit === 'KB' && (targetSizeVal === '1' || targetSizeVal === '1.0' || targetSizeVal === '2')) {
+                                setTargetSizeVal('200');
+                              } else if (nextUnit === 'MB' && (targetSizeVal === '200' || targetSizeVal === '100' || targetSizeVal === '500')) {
+                                setTargetSizeVal('1');
+                              }
+                            }}
+                            className="tv-input w-24 font-bold"
                           >
                             <option value="KB">KB</option>
                             <option value="MB">MB</option>
                           </select>
                         </div>
                         <p className="text-[10px] text-slate-500 leading-relaxed">
-                          The compressor will automatically tune parameters (quality & resolution) to compress the file under this limit.
+                          Pick a quick preset or type any custom size. The compressor automatically tunes quality &amp; resolution to fit under your limit.
                         </p>
                       </div>
                     </div>
@@ -3789,19 +3833,21 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           pattern="[0-9]*"
                           value={signaturePage === 0 || Number.isNaN(signaturePage) ? '' : signaturePage}
                           onChange={(e) => {
-                            const val = e.target.value;
+                            const val = e.target.value.replace(/\D/g, '');
                             if (val === '') {
                               setSignaturePage(0); // clearable
                             } else {
                               const num = parseInt(val, 10);
                               if (!Number.isNaN(num)) {
-                                setSignaturePage(Math.max(1, Math.min(pdfPagesCount || 1, num)));
+                                setSignaturePage(num);
                               }
                             }
                           }}
                           onBlur={() => {
                             if (!signaturePage || signaturePage < 1) {
                               setSignaturePage(1);
+                            } else if (pdfPagesCount > 0 && signaturePage > pdfPagesCount) {
+                              setSignaturePage(pdfPagesCount);
                             }
                           }}
                           className="tv-input text-center font-mono text-sm font-bold flex-1"

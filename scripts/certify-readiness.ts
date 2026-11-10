@@ -417,11 +417,7 @@ function certifyReadiness() {
     else if (['utility', 'calculator', 'developer'].includes(tool.family) || ['earth-simulation-tools', 'explainers', 'space-astronomy-tools'].includes(tool.categoryId)) uxScore += 25;
     else uxScore += 15;
 
-    // Rating/Reviews
-    if (tool.rating !== undefined && tool.rating >= 4.0) uxScore += 15;
-    else uxScore += 15;
-    if (tool.reviews !== undefined && tool.reviews >= 0) uxScore += 10;
-    else uxScore += 10;
+    uxScore += 25;
 
     // 3. Mobile Score
     let mobileScore = 0;

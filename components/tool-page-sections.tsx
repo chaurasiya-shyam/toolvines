@@ -11,30 +11,14 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ToolCard } from '@/components/tool-card';
 import { AINetworkBg } from '@/components/ui/ai-network-bg';
 
-export function ToolRatingStars({
-  toolId,
-  rating,
-  reviews,
-  toolName,
-}: {
-  toolId: string;
-  rating?: number;
-  reviews?: number;
-  toolName: string;
-}) {
-  return null;
-}
-
 function getCategoryTokenKey(catId: string): string {
   const map: Record<string, string> = {
     'pdf-tools': 'pdf',
     'image-tools': 'image',
     'ai-tools': 'ai',
-    'video-tools': 'video',
     calculators: 'calc',
     'developer-tools': 'dev',
     'document-tools': 'doc',
-    'design-studio': 'design',
     'annotation-tools': 'annot',
     'finance-calculators': 'finance',
     'land-measurement-tools': 'land',
@@ -94,14 +78,6 @@ export function ToolHeroSection({
 
       <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
         <div className="flex-1 min-w-[280px]">
-          <div className="flex flex-wrap items-center gap-3 mb-2">
-            <ToolRatingStars
-              toolId={tool.id}
-              rating={tool.rating}
-              reviews={tool.reviews}
-              toolName={displayTitle}
-            />
-          </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl flex items-center gap-2">
             {displayTitle}
             {tool.beta && (
@@ -114,15 +90,45 @@ export function ToolHeroSection({
 
           {/* Feature Chips */}
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
-              🔒 100% Private (No Uploads)
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-              ✓ 100% Free Forever
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
-              ⚡ Native WASM Speed
-            </span>
+            {tool.categoryId === 'ai-tools' ? (
+              <>
+                <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 dark:bg-violet-950/40 px-2.5 py-1 text-[11px] font-bold text-violet-700 dark:text-violet-400">
+                  🔒 Encrypted TLS Transit
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  ✓ 100% Free Access
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
+                  🤖 Cloud AI Inference
+                </span>
+              </>
+            ) : tool.categoryId === 'space-astronomy-tools' ||
+              tool.categoryId === 'earth-simulation-tools' ||
+              tool.id === 'currency-converter' ? (
+              <>
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 dark:bg-sky-950/40 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-400">
+                  📡 Live Telemetry Data
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  ✓ 100% Free Access
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
+                  ⚡ Real-Time Processing
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                  🔒 100% Private (No Uploads)
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  ✓ 100% Free Forever
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
+                  ⚡ Native In-Browser Speed
+                </span>
+              </>
+            )}
           </div>
         </div>
         <div className="shrink-0">

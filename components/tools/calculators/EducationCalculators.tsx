@@ -486,8 +486,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     </div>
                     <div className="col-span-2">
                       <input
-                        type="number"
-                        value={row.credits}
+                        type="number" placeholder="0"
+                        value={row.credits === 0 ? '' : row.credits}
                         aria-label={`Credits ${row.id}`}
                         onChange={(e) => updateGpaRow(row.id, 'credits', Number(e.target.value))}
                         className="tv-input"
@@ -549,9 +549,9 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Custom Multiplier</label>
                   <input
-                    type="number"
+                    type="number" placeholder="0"
                     step="0.1"
-                    value={customMultiplier}
+                    value={customMultiplier === 0 ? '' : customMultiplier}
                     onChange={(e) => setCustomMultiplier(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -572,9 +572,9 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     </div>
                     <div className="col-span-3">
                       <input
-                        type="number"
+                        type="number" placeholder="0"
                         step="0.01"
-                        value={row.gpa}
+                        value={row.gpa === 0 ? '' : row.gpa}
                         aria-label={`GPA ${row.id}`}
                         onChange={(e) => updateCgpaRow(row.id, 'gpa', Number(e.target.value))}
                         className="tv-input"
@@ -582,8 +582,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     </div>
                     <div className="col-span-2">
                       <input
-                        type="number"
-                        value={row.credits}
+                        type="number" placeholder="0"
+                        value={row.credits === 0 ? '' : row.credits}
                         aria-label={`Credits ${row.id}`}
                         onChange={(e) => updateCgpaRow(row.id, 'credits', Number(e.target.value))}
                         className="tv-input"
@@ -653,8 +653,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Value X</label>
                   <input
-                    type="number"
-                    value={pctValA}
+                    type="number" placeholder="0"
+                    value={pctValA === 0 ? '' : pctValA}
                     onChange={(e) => setPctValA(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -662,8 +662,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Value Y</label>
                   <input
-                    type="number"
-                    value={pctValB}
+                    type="number" placeholder="0"
+                    value={pctValB === 0 ? '' : pctValB}
                     onChange={(e) => setPctValB(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -678,8 +678,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Current Grade (%)</label>
                   <input
-                    type="number"
-                    value={currentGrade}
+                    type="number" placeholder="0"
+                    value={currentGrade === 0 ? '' : currentGrade}
                     onChange={(e) => setCurrentGrade(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -687,8 +687,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Target Grade (%)</label>
                   <input
-                    type="number"
-                    value={targetGrade}
+                    type="number" placeholder="0"
+                    value={targetGrade === 0 ? '' : targetGrade}
                     onChange={(e) => setTargetGrade(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -696,8 +696,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Final Exam Weight (%)</label>
                   <input
-                    type="number"
-                    value={finalWeight}
+                    type="number" placeholder="0"
+                    value={finalWeight === 0 ? '' : finalWeight}
                     onChange={(e) => setFinalWeight(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -712,8 +712,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Total Classes</label>
                   <input
-                    type="number"
-                    value={totalClasses}
+                    type="number" placeholder="0"
+                    value={totalClasses === 0 ? '' : totalClasses}
                     onChange={(e) => setTotalClasses(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -721,8 +721,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Attended Classes</label>
                   <input
-                    type="number"
-                    value={attendedClasses}
+                    type="number" placeholder="0"
+                    value={attendedClasses === 0 ? '' : attendedClasses}
                     onChange={(e) => setAttendedClasses(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -730,8 +730,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Target Attendance (%)</label>
                   <input
-                    type="number"
-                    value={targetAttendance}
+                    type="number" placeholder="0"
+                    value={targetAttendance === 0 ? '' : targetAttendance}
                     onChange={(e) => setTargetAttendance(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -808,7 +808,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                       <div className="col-span-2.5">
                         <input
                           type="number"
-                          value={row.obtained}
+                          value={row.obtained === 0 ? '' : row.obtained}
                           aria-label={`Marks Obtained ${row.id}`}
                           onChange={(e) => updateMarksRow(row.id, 'obtained', Number(e.target.value))}
                           className="tv-input bg-white h-9 text-center text-xs"
@@ -818,7 +818,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                       <div className="col-span-2.5">
                         <input
                           type="number"
-                          value={row.max}
+                          value={row.max === 0 ? '' : row.max}
                           aria-label={`Max Marks ${row.id}`}
                           onChange={(e) => updateMarksRow(row.id, 'max', Number(e.target.value))}
                           className="tv-input bg-white h-9 text-center text-xs"
@@ -829,7 +829,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                         <div className="col-span-2">
                           <input
                             type="number"
-                            value={row.weight}
+                            value={row.weight === 0 ? '' : row.weight}
                             aria-label={`Weight ${row.id}`}
                             onChange={(e) => updateMarksRow(row.id, 'weight', Number(e.target.value))}
                             className="tv-input bg-white h-9 text-center text-xs"
@@ -867,8 +867,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Daily Study Target (hours)</label>
                   <input
-                    type="number"
-                    value={studyTarget}
+                    type="number" placeholder="0"
+                    value={studyTarget === 0 ? '' : studyTarget}
                     onChange={(e) => setStudyTarget(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -876,8 +876,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Weekly Class Hours</label>
                   <input
-                    type="number"
-                    value={classHours}
+                    type="number" placeholder="0"
+                    value={classHours === 0 ? '' : classHours}
                     onChange={(e) => setClassHours(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -885,8 +885,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Daily Sleep Hours</label>
                   <input
-                    type="number"
-                    value={sleepHours}
+                    type="number" placeholder="0"
+                    value={sleepHours === 0 ? '' : sleepHours}
                     onChange={(e) => setSleepHours(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -894,8 +894,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Daily Leisure/Other (hours)</label>
                   <input
-                    type="number"
-                    value={otherHours}
+                    type="number" placeholder="0"
+                    value={otherHours === 0 ? '' : otherHours}
                     onChange={(e) => setOtherHours(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -910,8 +910,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Mock Test Score (%)</label>
                   <input
-                    type="number"
-                    value={currentMockScore}
+                    type="number" placeholder="0"
+                    value={currentMockScore === 0 ? '' : currentMockScore}
                     onChange={(e) => setCurrentMockScore(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -919,8 +919,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Weekly Study Hours</label>
                   <input
-                    type="number"
-                    value={studyHoursWeek}
+                    type="number" placeholder="0"
+                    value={studyHoursWeek === 0 ? '' : studyHoursWeek}
                     onChange={(e) => setStudyHoursWeek(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -928,8 +928,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Previous Exam Avg (%)</label>
                   <input
-                    type="number"
-                    value={previousExamsAvg}
+                    type="number" placeholder="0"
+                    value={previousExamsAvg === 0 ? '' : previousExamsAvg}
                     onChange={(e) => setPreviousExamsAvg(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -944,8 +944,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Entrance Score / raw mark</label>
                   <input
-                    type="number"
-                    value={entranceScore}
+                    type="number" placeholder="0"
+                    value={entranceScore === 0 ? '' : entranceScore}
                     onChange={(e) => setEntranceScore(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -953,8 +953,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Expected Percentile</label>
                   <input
-                    type="number"
-                    value={expectedPercentile}
+                    type="number" placeholder="0"
+                    value={expectedPercentile === 0 ? '' : expectedPercentile}
                     onChange={(e) => setExpectedPercentile(Number(e.target.value))}
                     className="tv-input"
                   />
@@ -962,8 +962,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label">Total Candidates</label>
                   <input
-                    type="number"
-                    value={totalCandidates}
+                    type="number" placeholder="0"
+                    value={totalCandidates === 0 ? '' : totalCandidates}
                     onChange={(e) => setTotalCandidates(Number(e.target.value))}
                     className="tv-input"
                   />

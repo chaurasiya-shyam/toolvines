@@ -20,8 +20,6 @@ const mockTool: Tool = {
   category: 'Image Tools',
   family: 'image',
   icon: '📸',
-  rating: 4.9,
-  reviews: 150,
   keywords: ['resize'],
 };
 

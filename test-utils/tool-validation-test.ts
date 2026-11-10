@@ -21,9 +21,6 @@ export function runToolValidationTests(toolId: string) {
         expect(tool.category).toBe(category.name);
       }
 
-      expect(tool.rating).toBeGreaterThanOrEqual(0);
-      expect(tool.rating).toBeLessThanOrEqual(5);
-      expect(Number.isInteger(tool.reviews)).toBe(true);
       expect(tool.keywords.length).toBeGreaterThan(0);
     }
   });

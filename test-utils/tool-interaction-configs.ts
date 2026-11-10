@@ -1963,17 +1963,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'ai-resume-builder': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'ai-cover-letter-generator': {
     validPresets: [
       {
@@ -3032,23 +3021,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'earth-history-timeline': {
-    validPresets: [
-      {
-        inputs: [],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'biodata-maker': {
-    validPresets: [],
-    invalidPresets: [],
-  },
-  'resume-builder': {
-    validPresets: [],
-    invalidPresets: [],
-  },
-  'video-editor': {
     validPresets: [
       {
         inputs: [],

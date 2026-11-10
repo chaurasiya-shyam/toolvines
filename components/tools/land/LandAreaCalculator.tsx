@@ -562,14 +562,14 @@ export default function LandAreaCalculator() {
                     <div key={index} className="flex gap-2 items-center">
                       <span className="text-xs font-bold text-slate-500 shrink-0 w-6">P{index + 1}</span>
                       <input
-                        type="number" step="any" placeholder="Latitude" value={coord.lat}
-                        onChange={(e) => { const next = [...coordinates]; next[index] = { ...next[index], lat: parseFloat(e.target.value) }; setCoordinates(next); }}
+                        type="number" step="any" placeholder="Latitude" value={coord.lat === 0 ? '' : coord.lat}
+                        onChange={(e) => { const next = [...coordinates]; next[index] = { ...next[index], lat: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }; setCoordinates(next); }}
                         className="tv-input text-xs w-full bg-white h-9"
                         aria-label={`Point ${index + 1} latitude`}
                       />
                       <input
-                        type="number" step="any" placeholder="Longitude" value={coord.lng}
-                        onChange={(e) => { const next = [...coordinates]; next[index] = { ...next[index], lng: parseFloat(e.target.value) }; setCoordinates(next); }}
+                        type="number" step="any" placeholder="Longitude" value={coord.lng === 0 ? '' : coord.lng}
+                        onChange={(e) => { const next = [...coordinates]; next[index] = { ...next[index], lng: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }; setCoordinates(next); }}
                         className="tv-input text-xs w-full bg-white h-9"
                         aria-label={`Point ${index + 1} longitude`}
                       />
