@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const category = categories.find((item) => item.id === id);
 
   if (!category) {
-    notFound();
+    return buildNotFoundMetadata('Category Not Found', 'The requested category is unavailable.');
   }
 
   const generated = generateCategoryContent(id, category.name, category.description);

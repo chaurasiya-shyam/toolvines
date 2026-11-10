@@ -29,7 +29,9 @@
   - Test run: `pnpm indexnow:dry`
   - Live submission: `pnpm indexnow`
   - Subdomain / multi-host submission: `pnpm indexnow:all`
-- **Soft-404 Prevention**: Any dynamic route (`[toolId]`, `categories/[id]`, etc.) must throw `notFound()` inside `generateMetadata()` if the tool or category does not exist. Never return fallback metadata for invalid IDs, as that emits an HTTP 200 soft-404.
+- **404 Handling & Smoke Routes Contract**:
+  - In `generateMetadata()`, return `buildNotFoundMetadata('Tool Not Found', ...)` for missing tools or categories. This returns `<title>Tool Not Found</title>` and `robots: { index: false, follow: false }`, ensuring metadata inspection and `pnpm smoke-routes` pass without throwing unhandled exceptions.
+  - In the page component (`export default async function ...`), invoke `notFound()` so Next.js renders `app/not-found.tsx` and emits an HTTP 404 response.
 
 ---
 
@@ -42,7 +44,11 @@ pnpm typecheck       # Must pass with 0 TypeScript errors
 pnpm lint            # Must pass with 0 warnings (--max-warnings=0)
 pnpm validate-tools  # Validates all tools, categories, manifests, and renderers
 pnpm validate-seo    # Validates SEO metadata, title lengths, descriptions
+pnpm audit-tools     # Audits tool health, manifests, renderers
 pnpm audit-seo       # Audits sitemaps, robots.txt, and canonical coverage (100/100)
+pnpm smoke-routes    # Verifies route metadata and static params
+pnpm build           # Next.js production build must compile and prerender cleanly
+```
 pnpm build           # Next.js production build must compile and prerender cleanly
 ```
 

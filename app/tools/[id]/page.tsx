@@ -20,7 +20,7 @@ export async function generateMetadata({ params, searchParams }: ToolDetailPageP
   const tool = getToolById(id);
 
   if (!isToolAccessible(tool)) {
-    notFound();
+    return buildNotFoundMetadata('Tool Not Found', 'The requested tool page is unavailable on ToolVines.');
   }
 
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
