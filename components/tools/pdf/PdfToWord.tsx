@@ -17,8 +17,8 @@ import { decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { sanitizeHtml } from '@/lib/sanitize-client';
 
-const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
-const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
+const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
 
 async function loadPdfJs() {
   if (typeof window === 'undefined') return null;
@@ -197,8 +197,8 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
   };
 
   /**
-   * Calls the server-side AI orchestrator to clean up and improve
-   * the extracted text formatting before packaging into .docx.
+   * Calls the shared chunked AI formatter to clean up multi-page extracted text
+   * formatting cleanly before packaging into .docx.
    */
   const handleAiFormat = async () => {
     if (!extractedText.trim()) return;
@@ -206,29 +206,23 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
     setAiError('');
 
     try {
-      const res = await fetch('/api/ai/process', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tool: 'pdf-ocr-tool',
-          prompt: extractedText.slice(0, 12000), // respect token limits
-        }),
-      });
+      const { formatExtractedTextChunked } = await import('@/lib/ai-service');
+      const { formattedText, providerLabel, chunksProcessed } = await formatExtractedTextChunked(
+        extractedText,
+        {
+          onProgress: (current, total) => {
+            if (total > 1) {
+              setProgressMsg(`AI formatting section ${current} of ${total}...`);
+            }
+          },
+        },
+      );
 
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        throw new Error(json.message || 'AI formatting failed.');
-      }
-
-      // Replace htmlContent with AI-cleaned version wrapped in paragraphs
-      const cleaned: string = json.data || '';
-      const newHtml = cleaned
+      const newHtml = formattedText
         .split('\n')
         .map((line: string) => line.trim())
         .filter((line: string) => line.length > 0)
         .map((line: string) => {
-          // Detect heading-like lines (ALL CAPS, short lines, ends without period)
           if (line.length < 80 && line === line.toUpperCase() && /[A-Z]/.test(line)) {
             return `<h2>${line}</h2>`;
           }
@@ -237,11 +231,13 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
         .join('');
 
       setHtmlContent(sanitizeHtml(newHtml));
-      setExtractedText(cleaned);
+      setExtractedText(formattedText);
       setAiStatus('done');
-      success('AI formatting applied — document structure improved!');
+      setProgressMsg('');
+      success(`Document structure improved (${providerLabel}, ${chunksProcessed} section${chunksProcessed === 1 ? '' : 's'}).`);
     } catch (err: any) {
       setAiStatus('error');
+      setProgressMsg('');
       setAiError(err.message || 'AI formatting unavailable.');
     }
   };

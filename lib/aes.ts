@@ -188,8 +188,18 @@ function pad(data: Uint8Array): Uint8Array {
 }
 
 function unpad(data: Uint8Array): Uint8Array {
+  if (data.length === 0 || data.length % 16 !== 0) {
+    throw new Error('Ciphertext length must be a non-empty multiple of 16 bytes.');
+  }
   const padding = data[data.length - 1];
-  if (padding < 1 || padding > 16) return data;
+  if (padding < 1 || padding > 16) {
+    throw new Error('Invalid PKCS7 padding byte (wrong key, IV, or corrupted ciphertext).');
+  }
+  for (let i = data.length - padding; i < data.length; i++) {
+    if (data[i] !== padding) {
+      throw new Error('Invalid PKCS7 padding block (wrong key, IV, or corrupted ciphertext).');
+    }
+  }
   return data.subarray(0, data.length - padding);
 }
 

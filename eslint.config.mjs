@@ -8,6 +8,12 @@ const eslintConfig = [
       'coverage/**',
       'test-results/**',
       '.next/**',
+      'out/**',
+      '.aws-build-parked/**',
+      'infra/cdk.out/**',
+      'infra/node_modules/**',
+      'infra/generated/**',
+      'services/api/dist/**',
       'node_modules/**',
       'dist/**',
       'public/**'

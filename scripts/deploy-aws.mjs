@@ -1,0 +1,290 @@
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, '..');
+const infraDir = resolve(repoRoot, 'infra');
+const cdkBin = resolve(infraDir, 'node_modules', 'aws-cdk', 'bin', 'cdk');
+const outDir = resolve(repoRoot, 'out');
+
+const region = process.env.AWS_REGION || 'ap-south-1';
+const profile = process.env.AWS_PROFILE || 'toolvines';
+const acmCertArn = (process.env.TV_ACM_CERT_ARN || '').trim();
+const budgetEmail = (process.env.TV_BUDGET_EMAIL || '').trim();
+
+function runOrThrow(cmd, args, opts = {}) {
+  const res = spawnSync(cmd, args, {
+    cwd: opts.cwd || repoRoot,
+    encoding: 'utf8',
+    shell: false,
+    stdio: opts.capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+    env: { ...process.env, AWS_PROFILE: profile, AWS_REGION: region, ...(opts.env || {}) },
+  });
+  if (res.status !== 0) {
+    if (res.error) console.error(res.error);
+    if (opts.capture && (res.stderr || res.stdout)) {
+      console.error(res.stderr || res.stdout);
+    }
+    throw new Error(`Command failed: ${cmd} ${args.join(' ')}`);
+  }
+  return res.stdout || '';
+}
+
+function runCdk(args, env) {
+  return runOrThrow(process.execPath, [cdkBin, ...args], {
+    cwd: infraDir,
+    env,
+  });
+}
+
+function aws(args, opts = {}) {
+  const fullArgs = ['--profile', profile, '--region', region, ...args];
+  return runOrThrow('aws', fullArgs, { capture: true, ...opts });
+}
+
+function getOrCreateOriginSecret() {
+  const paramName = '/toolvines/prod/origin-verify-secret';
+  try {
+    const existing = aws(['ssm', 'get-parameter', '--name', paramName, '--with-decryption', '--query', 'Parameter.Value', '--output', 'text']).trim();
+    if (existing) {
+      console.log(`Loaded existing origin verify secret from SSM ${paramName}.`);
+      return existing;
+    }
+  } catch {
+    // Parameter does not exist yet
+  }
+  const secret = randomBytes(32).toString('hex');
+  aws(['ssm', 'put-parameter', '--name', paramName, '--type', 'SecureString', '--value', secret, '--overwrite']);
+  console.log(`Created new origin verify secret in SSM ${paramName}.`);
+  return secret;
+}
+
+function getStackOutputs(stackName) {
+  const raw = aws(['cloudformation', 'describe-stacks', '--stack-name', stackName, '--query', 'Stacks[0].Outputs', '--output', 'json']);
+  const list = JSON.parse(raw);
+  const map = {};
+  for (const item of list || []) {
+    map[item.OutputKey] = item.OutputValue;
+  }
+  return map;
+}
+
+function ensureAcmCertificate() {
+  const certsRaw = aws(['--region', 'us-east-1', 'acm', 'list-certificates', '--query', 'CertificateSummaryList', '--output', 'json']);
+  const certs = JSON.parse(certsRaw);
+  const existing = certs.find((c) => c.DomainName === 'toolvines.com');
+  let certArn = existing?.CertificateArn;
+
+  if (!certArn) {
+    const reqRaw = aws([
+      '--region',
+      'us-east-1',
+      'acm',
+      'request-certificate',
+      '--domain-name',
+      'toolvines.com',
+      '--subject-alternative-names',
+      '*.toolvines.com',
+      '--validation-method',
+      'DNS',
+      '--output',
+      'json',
+    ]);
+    certArn = JSON.parse(reqRaw).CertificateArn;
+    console.log(`Requested new us-east-1 ACM certificate: ${certArn}`);
+  }
+
+  // Wait briefly for AWS ACM to populate DomainValidationOptions CNAMEs
+  let options = [];
+  for (let i = 0; i < 6; i++) {
+    const descRaw = aws(['--region', 'us-east-1', 'acm', 'describe-certificate', '--certificate-arn', certArn, '--output', 'json']);
+    const cert = JSON.parse(descRaw).Certificate;
+    options = cert.DomainValidationOptions || [];
+    if (options.some((o) => o.ResourceRecord)) {
+      return { certArn, status: cert.Status, options };
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000);
+  }
+  return { certArn, status: 'PENDING_VALIDATION', options };
+}
+
+async function main() {
+  const identity = JSON.parse(aws(['sts', 'get-caller-identity', '--output', 'json']));
+  const accountId = identity.Account;
+  console.log(`Deploying ToolVines to AWS Account ${accountId} (profile=${profile}, region=${region})`);
+
+  // 1. Get or create origin verification secret in SSM (needed by CDK synth even during bootstrap)
+  const originVerifySecret = getOrCreateOriginSecret();
+
+  const baseCdkEnv = {
+    CDK_DEFAULT_ACCOUNT: accountId,
+    CDK_DEFAULT_REGION: region,
+    TV_ORIGIN_VERIFY_SECRET: originVerifySecret,
+    ...(acmCertArn ? { TV_ACM_CERT_ARN: acmCertArn } : {}),
+    ...(budgetEmail ? { TV_BUDGET_EMAIL: budgetEmail } : {}),
+  };
+
+  // 2. Check/bootstrap CDKToolkit
+  try {
+    aws(['cloudformation', 'describe-stacks', '--stack-name', 'CDKToolkit', '--query', 'Stacks[0].StackStatus', '--output', 'text']);
+    console.log('CDKToolkit already bootstrapped.');
+  } catch {
+    console.log(`Bootstrapping CDK in aws://${accountId}/${region}...`);
+    runCdk(['bootstrap', `aws://${accountId}/${region}`, '--profile', profile], baseCdkEnv);
+  }
+
+  // 3. Deploy BackendStack & EdgeStack
+  console.log('Deploying ToolVinesBackendStack and ToolVinesEdgeStack...');
+  runCdk(
+    ['deploy', 'ToolVinesBackendStack', 'ToolVinesEdgeStack', '--require-approval', 'never', '--profile', profile],
+    baseCdkEnv,
+  );
+
+  const edgeOutputs = getStackOutputs('ToolVinesEdgeStack');
+  const bucketName = edgeOutputs.StaticBucketName;
+  const distId = edgeOutputs.CloudFrontDistributionId;
+  const cfDomain = edgeOutputs.CloudFrontDomainName;
+
+  // 4. Sync CloudFront staging domain into Lambda ALLOWED_AI_HOSTS via BackendStack update
+  console.log(`Allowing staging CloudFront origin host (${cfDomain}) in Lambda API...`);
+  runCdk(
+    ['deploy', 'ToolVinesBackendStack', '--require-approval', 'never', '--exclusively', '--profile', profile],
+    {
+      ...baseCdkEnv,
+      TV_ALLOWED_AI_HOSTS: cfDomain,
+    },
+  );
+
+  // 5. Sync static export to private S3 bucket with tailored cache headers and MIME types
+  console.log(`Syncing static files from ${outDir} to s3://${bucketName}...`);
+
+  // Pass A: long-lived immutable bundles (exclude *.wasm so Pass C sets application/wasm explicitly)
+  for (const dir of ['_next/static', 'libs', 'fonts', 'icons']) {
+    const localDir = resolve(outDir, dir);
+    if (!existsSync(localDir)) continue;
+    runOrThrow('aws', [
+      '--profile',
+      profile,
+      '--region',
+      region,
+      's3',
+      'sync',
+      localDir,
+      `s3://${bucketName}/${dir}`,
+      '--delete',
+      '--exclude',
+      '*.wasm',
+      '--cache-control',
+      'public, max-age=31536000, immutable',
+    ]);
+  }
+
+  // Pass B: HTML/JSON/robots/root assets (short client cache, 24h CDN edge cache)
+  runOrThrow('aws', [
+    '--profile',
+    profile,
+    '--region',
+    region,
+    's3',
+    'sync',
+    outDir,
+    `s3://${bucketName}/`,
+    '--delete',
+    '--exclude',
+    '_next/static/*',
+    '--exclude',
+    'libs/*',
+    '--exclude',
+    'fonts/*',
+    '--exclude',
+    'icons/*',
+    '--exclude',
+    'sitemaps/*',
+    '--exclude',
+    '*.xml',
+    '--exclude',
+    '*.webmanifest',
+    '--cache-control',
+    'public, max-age=0, s-maxage=86400, must-revalidate',
+  ]);
+
+  // Pass C: explicit MIME types for extensionless sitemaps, XML, WASM, and webmanifest
+  const sitemapsDir = resolve(outDir, 'sitemaps');
+  if (existsSync(sitemapsDir)) {
+    runOrThrow('aws', [
+      '--profile',
+      profile,
+      '--region',
+      region,
+      's3',
+      'sync',
+      sitemapsDir,
+      `s3://${bucketName}/sitemaps`,
+      '--delete',
+      '--content-type',
+      'application/xml; charset=utf-8',
+      '--metadata-directive',
+      'REPLACE',
+      '--cache-control',
+      'public, max-age=0, s-maxage=86400, must-revalidate',
+    ]);
+  }
+
+  const typedMimeRules = [
+    { glob: '*.wasm', contentType: 'application/wasm', cacheControl: 'public, max-age=31536000, immutable' },
+    { glob: '*.xml', contentType: 'application/xml; charset=utf-8', cacheControl: 'public, max-age=0, s-maxage=86400, must-revalidate' },
+    { glob: '*.webmanifest', contentType: 'application/manifest+json; charset=utf-8', cacheControl: 'public, max-age=0, s-maxage=86400, must-revalidate' },
+  ];
+  for (const rule of typedMimeRules) {
+    runOrThrow('aws', [
+      '--profile',
+      profile,
+      '--region',
+      region,
+      's3',
+      'sync',
+      outDir,
+      `s3://${bucketName}/`,
+      '--exclude',
+      '*',
+      '--include',
+      rule.glob,
+      '--content-type',
+      rule.contentType,
+      '--metadata-directive',
+      'REPLACE',
+      '--cache-control',
+      rule.cacheControl,
+    ]);
+  }
+
+  // 6. Request / check us-east-1 ACM cert for custom domain cutover
+  const certInfo = ensureAcmCertificate();
+
+  // 7. Invalidate CloudFront edge cache
+  aws(['cloudfront', 'create-invalidation', '--distribution-id', distId, '--paths', '/*']);
+
+  const backendOutputs = getStackOutputs('ToolVinesBackendStack');
+  console.log('\n=== ToolVines AWS Deployment Complete ===');
+  console.log(`Account:            ${accountId}`);
+  console.log(`CloudFront Staging: https://${cfDomain}`);
+  console.log(`CloudFront Dist ID: ${distId}`);
+  console.log(`S3 Static Bucket:   ${bucketName}`);
+  console.log(`DynamoDB Table:     ${backendOutputs.AiStateTableName}`);
+  console.log(`Bedrock Guardrail:  ${backendOutputs.BedrockGuardrailId} (v${backendOutputs.BedrockGuardrailVersion})`);
+  console.log(`Lambda FunctionURL: ${backendOutputs.ApiFunctionUrl}`);
+  console.log(`ACM Cert (us-east-1): ${certInfo.certArn} (${certInfo.status})`);
+  for (const opt of certInfo.options) {
+    if (opt.ResourceRecord) {
+      console.log(`  DNS CNAME [${opt.DomainName}]: ${opt.ResourceRecord.Name} -> ${opt.ResourceRecord.Value}`);
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

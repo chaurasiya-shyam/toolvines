@@ -12,7 +12,28 @@ export function generateHeuristicFallback(toolId: string, prompt: string): strin
     case 'ai-action-item-extractor': {
       // Extract tasks, dates, and potential owners from input text
       const taskList: { task: string; owner: string; priority: string; timeline: string }[] = [];
-      const keywords = ['need to', 'must', 'action', 'todo', 'will', 'assigned', 'should', 'fix', 'implement', 'deliver', 'prepare'];
+      const keywords = [
+        'need to',
+        'must',
+        'action',
+        'todo',
+        'will',
+        'assigned',
+        'should',
+        'fix',
+        'implement',
+        'deliver',
+        'prepare',
+        'schedule',
+        'send',
+        'review',
+        'update',
+        'create',
+        'verify',
+        'test',
+        'deploy',
+        'follow up',
+      ];
 
       lines.forEach((line) => {
         const lower = line.toLowerCase();
@@ -142,6 +163,26 @@ We are seeking a talented and driven **${roleTitle}** to join our growing team. 
     }
 
     case 'ai-documentation-generator': {
+      const isPython = /^\s*(def |class .*:|import |from .* import )/m.test(clean);
+      const isGoOrRust = /^\s*(func |fn |pub fn |package )/m.test(clean);
+      if (isPython) {
+        return `"""Module docstring auto-generated offline.
+
+Args:
+    input_data (dict): Configuration parameters and payload fields.
+
+Returns:
+    dict: Processed output result.
+
+Raises:
+    ValueError: If required inputs fail validation.
+"""
+
+${clean}`;
+      }
+      if (isGoOrRust) {
+        return `// Documented routine: validates inputs and executes the target operation safely.\n// Returns the processed output or a structured error on invalid state.\n\n${clean}`;
+      }
       return `/**
  * @fileoverview Auto-generated documentation for input code module.
  * Conforms to standard JSDoc / TSDoc specifications.
@@ -181,12 +222,21 @@ ${bulletPoints || '- Core parameters and instructions successfully processed.\n-
     }
 
     case 'ai-paragraph-rewriter': {
-      return `### ✨ Polished Version:
+      const tightened = clean
+        .replace(/\b(in order to)\b/gi, 'to')
+        .replace(/\b(due to the fact that)\b/gi, 'because')
+        .replace(/\b(at this point in time)\b/gi, 'now')
+        .replace(/\b(very|really|quite|basically|literally|actually)\b/gi, '')
+        .replace(/\s+([.,!?;:])/g, '$1')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      const polished = tightened.replace(/^(.)/, (m) => m.toUpperCase());
+      return `### Rewritten Draft
 
-${clean.replace(/\b(very|really|quite|basically|literally)\b/gi, '').replace(/\s+/g, ' ').trim()}
+${polished}
 
 ---
-*Optimized for clarity, conciseness, and professional tone.*`;
+*Refined offline for conciseness and active phrasing.*`;
     }
 
     case 'ai-sop-generator': {
@@ -221,26 +271,30 @@ If unexpected anomalies arise, escalate to the Engineering Lead immediately.`;
 
     case 'readme-generator': {
       const projName = clean.split('\n')[0] || 'My Project';
+      const lower = clean.toLowerCase();
+      const installCmd = /\b(python|pip|uv|django|flask|fastapi)\b/.test(lower)
+        ? 'pip install -r requirements.txt\npython main.py'
+        : /\b(rust|cargo)\b/.test(lower)
+          ? 'cargo build\ncargo run'
+          : /\b(go|golang)\b/.test(lower)
+            ? 'go mod tidy\ngo run .'
+            : 'npm install\nnpm run dev';
       return `# ${projName}
 
-> A modern, high-performance web utility built with speed, privacy, and precision.
+> ${clean.slice(0, 140)}
 
-## 🚀 Features
-- ⚡ **Ultra Fast**: Zero latency client-side execution.
-- 🔒 **Privacy-First**: Operates directly in-browser with zero data leakage.
-- 🎨 **Modern Interface**: Designed with 3D glassmorphism and rich interactive aesthetics.
+## Key Capabilities
+- **Focused Architecture**: Built around clear, modular components and predictable inputs.
+- **Fast Iteration**: Designed for quick local setup, testing, and repeatable builds.
+- **Production Ready**: Structured error handling and environment-driven configuration.
 
-## 📦 Getting Started
+## Getting Started
 \`\`\`bash
-# Install dependencies
-pnpm install
-
-# Run local development server
-pnpm dev
+${installCmd}
 \`\`\`
 
-## 📄 License
-MIT © ToolVines`;
+## License
+MIT`;
     }
 
     case 'sql-query-generator': {
@@ -260,6 +314,19 @@ LIMIT 50;`;
     }
 
     case 'excel-formula-generator': {
+      const lower = clean.toLowerCase();
+      if (/\b(sum|total|revenue|amount|invoice|sales)\b/.test(lower)) {
+        return `\`\`\`excel
+=IFERROR(SUMIFS(B:B, C:C, "Completed"), 0)
+\`\`\`
+*Explanation: Sums values in column B where column C matches "Completed", wrapped in \`IFERROR\` to safely return \`0\` if no matching rows exist.*`;
+      }
+      if (/\b(count|how many|orders|rows)\b/.test(lower)) {
+        return `\`\`\`excel
+=COUNTIFS(C:C, "Completed")
+\`\`\`
+*Explanation: Counts all rows where column C equals "Completed".*`;
+      }
       return `\`\`\`excel
 =IFERROR(VLOOKUP(A2, Sheet2!A:D, 4, FALSE), "Not Found")
 \`\`\`
@@ -267,7 +334,20 @@ LIMIT 50;`;
     }
 
     case 'meta-description-generator': {
-      return `Discover free, fast, and secure tools with ToolVines. 100% client-side processing for PDFs, images, calculators, and developers — private and instant.`;
+      const topic = (clean.split('\n')[0] || 'your product').slice(0, 60).trim();
+      const clampMeta = (s: string) => (s.length > 158 ? `${s.slice(0, 155).trimEnd()}...` : s);
+      const opt1 = clampMeta(
+        `Explore ${topic} with clear workflows, practical examples, and reliable benchmarks built for faster daily execution.`,
+      );
+      const opt2 = clampMeta(
+        `Discover how ${topic} streamlines setup, improves team accuracy, and delivers measurable results from day one.`,
+      );
+      const opt3 = clampMeta(
+        `Compare ${topic} essentials, key features, and step-by-step guidance to pick the right solution quickly.`,
+      );
+      return `1. (${opt1.length} chars) ${opt1}
+2. (${opt2.length} chars) ${opt2}
+3. (${opt3.length} chars) ${opt3}`;
     }
 
     case 'blog-title-generator': {
@@ -279,13 +359,120 @@ LIMIT 50;`;
 5. Top Best Practices for Maximizing ${keyword}`;
     }
 
+    case 'user-story-generator': {
+      const titleLine = clean.split('\n')[0] || 'New Product Capability';
+      return `### User Story: ${titleLine}
+
+**As a** user,
+**I want to** ${clean.slice(0, 140)},
+**So that** I can complete the task accurately and reliably.
+
+#### Acceptance Criteria
+1. **Given** valid inputs are provided,
+   **When** the user submits the workflow,
+   **Then** the system processes the request and displays clear feedback.
+2. **Given** required fields are missing or malformed,
+   **When** submission is attempted,
+   **Then** an inline validation message highlights the issue without clearing inputs.`;
+    }
+
+    case 'bash-command-generator': {
+      return `\`\`\`bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Task: ${clean.slice(0, 80)}
+echo "==> Running workflow..."
+find . -maxdepth 2 -type f -name "*.log" -mtime +7 -print
+echo "==> Done."
+\`\`\``;
+    }
+
+    case 'meeting-notes-summarizer': {
+      const points = lines.slice(0, 5).map((l) => `- ${l}`).join('\n') || `- ${clean.slice(0, 120)}`;
+      return `### Meeting Summary
+
+#### Key Discussion Points
+${points}
+
+#### Action Items
+| Task | Owner | Priority | Target Date |
+| :--- | :--- | :--- | :--- |
+| Review notes & confirm next owners | Team Lead | High | This Week |`;
+    }
+
+    case 'prompt-generator': {
+      const summary = clean.split('\n')[0]?.slice(0, 120) || 'the task';
+      return `### Generated Production Prompt
+
+[Role]
+You are a senior domain specialist focused on ${summary}.
+
+[Objective]
+${clean}
+
+[Instructions]
+- Think step-by-step internally before emitting the final deliverable.
+- Call out missing prerequisites, edge cases, and assumptions explicitly.
+- Keep naming concrete and cite verifiable examples rather than vague prose.
+
+[Output Format]
+Return structured Markdown with clear headings, scannable bullets, and code/tables where helpful.`;
+    }
+
+    case 'prompt-refiner': {
+      const summary = clean.split('\n')[0]?.slice(0, 120) || 'the task';
+      return `### Refined Prompt
+
+[Role]
+You are a senior domain specialist focused on ${summary}.
+
+[Objective]
+${clean}
+
+[Instructions]
+- Think step-by-step internally before emitting the final deliverable.
+- Call out missing prerequisites, edge cases, and assumptions explicitly.
+- Keep naming concrete and cite verifiable examples rather than vague prose.
+
+[Output Format]
+Return structured Markdown with clear headings, scannable bullets, and code/tables where helpful.`;
+    }
+
+    case 'hashtag-generator': {
+      const slug = clean.replace(/[^a-zA-Z0-9]+/g, '').toLowerCase() || 'productivity';
+      return `#${slug} #${slug}tips #${slug}guide #workflow #tools #creator #trends #efficiency #2026`;
+    }
+
+    case 'youtube-tag-generator': {
+      const topic = clean.split('\n')[0].slice(0, 40) || 'tutorial';
+      return `${topic}, ${topic} tutorial, ${topic} guide, best ${topic}, ${topic} 2026, how to ${topic}, ${topic} tips`;
+    }
+
+    case 'youtube-title-generator': {
+      const topic = clean.split('\n')[0].slice(0, 45) || 'Productivity';
+      return `1. How to Master ${topic} Step by Step (2026 Guide)
+2. 7 ${topic} Mistakes Everyone Makes (And How to Fix Them)
+3. The Fastest Way to Learn ${topic} From Scratch
+4. Complete ${topic} Workflow: Real Examples
+5. ${topic} Checklist for Better Results`;
+    }
+
+    case 'case-converter': {
+      return clean;
+    }
+
+    case 'pdf-ocr-tool': {
+      return lines.join('\n\n');
+    }
+
     default: {
-      return `### 💡 Generated Response
+      return `### Generated Response
 
 ${clean}
 
 ---
-*Processed successfully by ToolVines Intelligent Engine.*`;
+*Processed deterministically by ToolVines Offline Engine.*`;
     }
   }
 }

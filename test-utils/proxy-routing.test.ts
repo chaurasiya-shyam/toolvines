@@ -86,6 +86,31 @@ describe('Proxy & CORS Routing Contract', () => {
     expect(res.headers.get('x-middleware-rewrite')).toContain('/categories/developer-tools');
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
   });
+
+  it('reads CloudFront geo header for currency cookie and adds noindex to raw cloudfront.net hosts', () => {
+    const req = new NextRequest('https://d123456abcdef.cloudfront.net/tools', {
+      headers: {
+        host: 'd123456abcdef.cloudfront.net',
+        'cloudfront-viewer-country': 'IN',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    expect(res.cookies.get('tv_currency')?.value).toContain('INR');
+  });
+
+  it('301 redirects top-level tool shorthand paths to canonical /tools/<id> instead of duplicate 200', () => {
+    const req = new NextRequest('https://toolvines.com/pdf-merger', {
+      headers: {
+        host: 'toolvines.com',
+      },
+    });
+
+    const res = proxy(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('https://toolvines.com/tools/pdf-merger');
+  });
 });
 
 describe('Site URL Link Generation', () => {

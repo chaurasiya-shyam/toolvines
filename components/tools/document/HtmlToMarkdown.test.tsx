@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import MarkdownEditor from './MarkdownEditor';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: MarkdownEditor,
   toolId: 'html-to-markdown',
 });

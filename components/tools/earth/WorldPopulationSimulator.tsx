@@ -356,7 +356,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       reportApiError(
         'WORLDBANK_BATCH_FAIL',
         e.message || String(e),
-        `https://api.worldbank.org/v2/country/${countryObj.cca2}/`
+        `/api/worldbank?cca2=${countryObj.cca2}`
       );
     } finally {
       setIsLoadingStats(false);

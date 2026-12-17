@@ -27,7 +27,7 @@ async function loadJSQR(): Promise<any> {
     }
 
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+    script.src = '/libs/jsqr/jsQR.min.js';
     script.onload = () => resolve((window as any).jsQR);
     script.onerror = () => reject(new Error('Failed to load QR scanner decoder.'));
     document.head.appendChild(script);

@@ -82,25 +82,53 @@ const COUNTRY_CURRENCY_MAP: Record<string, { symbol: string; code: string }> = {
   AU: { symbol: '$', code: 'AUD' },
 };
 
-/** Attach a currency cookie to a response if the user has no preference yet */
+/** Attach a currency cookie to a response if the user has no preference yet and CDN geo header is available */
 function withCurrencyCookie(request: NextRequest, response: NextResponse): NextResponse {
   if (request.cookies.has('tv_currency')) return response;
-  const country = request.headers.get('x-vercel-ip-country') || 'US';
+  const country =
+    request.headers.get('cloudfront-viewer-country') ||
+    request.headers.get('cf-ipcountry') ||
+    request.headers.get('x-vercel-ip-country');
+  if (!country) return response;
   const currencyInfo = COUNTRY_CURRENCY_MAP[country.toUpperCase()] ?? { symbol: '$', code: 'USD' };
   response.cookies.set('tv_currency', JSON.stringify(currencyInfo), {
     path: '/',
     maxAge: 31536000, // 365 days
     sameSite: 'lax',
+    secure: request.nextUrl.protocol === 'https:',
   });
   return response;
+}
+
+const TOP_LEVEL_TOOL_REDIRECT_MAP = new Map<string, (typeof tools)[number]>(
+  tools
+    .filter((t) => t.available !== false && t.hidden !== true)
+    .map((t) => [t.id, t]),
+);
+
+const TOP_LEVEL_CATEGORY_REDIRECT_MAP = new Map<string, (typeof categories)[number]>(
+  categories.map((c) => [c.id, c]),
+);
+
+function isPreviewOrOriginHost(hostWithoutPort: string): boolean {
+  return (
+    hostWithoutPort.endsWith('.vercel.app') ||
+    hostWithoutPort.endsWith('.cloudfront.net') ||
+    hostWithoutPort.endsWith('.amazonaws.com') ||
+    hostWithoutPort.includes('dev.toolvines.com')
+  );
 }
 
 function extractSubdomain(host: string): string {
   // Strip port for local dev (e.g. bmi-calculator.localhost:3000)
   const hostWithoutPort = host.split(':')[0];
 
-  // Do not process subdomains for Vercel preview deployments
-  if (hostWithoutPort.endsWith('.vercel.app')) {
+  // Do not process subdomains for preview or raw cloud origin domains
+  if (
+    hostWithoutPort.endsWith('.vercel.app') ||
+    hostWithoutPort.endsWith('.cloudfront.net') ||
+    hostWithoutPort.endsWith('.amazonaws.com')
+  ) {
     return '';
   }
 
@@ -147,7 +175,7 @@ function withCorsAndCurrency(request: NextRequest, response: NextResponse): Next
   response.headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS, HEAD, POST, PUT, DELETE, PATCH');
   response.headers.set('Access-Control-Allow-Headers', CORS_ALLOW_HEADERS);
   const host = (request.headers.get('host') ?? '').split(':')[0].toLowerCase();
-  if (host.endsWith('.vercel.app') || host.includes('dev.toolvines.com')) {
+  if (isPreviewOrOriginHost(host)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   return withCurrencyCookie(request, response);
@@ -196,6 +224,32 @@ export function proxy(request: NextRequest) {
         if (category && category.subdomain && category.subdomain in CATEGORY_SUBDOMAINS) {
           const redirectUrl = getSubdomainRedirectUrl(request, category.subdomain, '/');
           return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+        }
+      }
+    }
+
+    // Redirect top-level /<tool-id> or /<category-id> cleanly via HTTP 301 instead of serving a duplicate 200 HTML shell
+    if (!isRsc && path.length > 1) {
+      const segments = path.slice(1).split('/');
+      if (segments.length === 1) {
+        const slug = segments[0];
+        const topTool = TOP_LEVEL_TOOL_REDIRECT_MAP.get(slug);
+        if (topTool) {
+          if (!isLocal && topTool.subdomainSlug && ALLOWED_TOOL_SUBDOMAINS.has(topTool.subdomainSlug)) {
+            const redirectUrl = getSubdomainRedirectUrl(request, topTool.subdomainSlug, '/');
+            return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+          }
+          const target = new URL(`/tools/${topTool.id}${request.nextUrl.search}`, request.url);
+          return withCorsAndCurrency(request, NextResponse.redirect(target, { status: 301 }));
+        }
+        const topCategory = TOP_LEVEL_CATEGORY_REDIRECT_MAP.get(slug);
+        if (topCategory) {
+          if (!isLocal && topCategory.subdomain && topCategory.subdomain in CATEGORY_SUBDOMAINS) {
+            const redirectUrl = getSubdomainRedirectUrl(request, topCategory.subdomain, '/');
+            return withCorsAndCurrency(request, NextResponse.redirect(redirectUrl, { status: 301 }));
+          }
+          const target = new URL(`/categories/${topCategory.id}${request.nextUrl.search}`, request.url);
+          return withCorsAndCurrency(request, NextResponse.redirect(target, { status: 301 }));
         }
       }
     }

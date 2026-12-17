@@ -1,0 +1,248 @@
+import * as path from 'node:path';
+import * as cdk from 'aws-cdk-lib';
+import * as bedrock from 'aws-cdk-lib/aws-bedrock';
+import * as budgets from 'aws-cdk-lib/aws-budgets';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as logs from 'aws-cdk-lib/aws-logs';
+import * as ssm from 'aws-cdk-lib/aws-ssm';
+import { Construct } from 'constructs';
+
+export interface ToolVinesBackendStackProps extends cdk.StackProps {
+  originVerifySecret: string;
+  allowedAiHosts?: string[];
+  budgetAlertEmail?: string;
+  dailyAiBudgetUsd?: number;
+  dailyAwsAlertUsd?: number;
+  monthlyBudgetUsd?: number;
+  reservedConcurrentExecutions?: number;
+}
+
+export class ToolVinesBackendStack extends cdk.Stack {
+  public readonly apiDomainName: string;
+  public readonly apiFunctionUrl: string;
+  public readonly tableName: string;
+  public readonly guardrailId: string;
+  public readonly guardrailVersion: string;
+
+  constructor(scope: Construct, id: string, props: ToolVinesBackendStackProps) {
+    super(scope, id, props);
+
+    // 1. DynamoDB Table for AI daily quotas and 24h semantic/response cache
+    const aiStateTable = new dynamodb.Table(this, 'AiStateTable', {
+      tableName: 'tv-ai-state',
+      partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      timeToLiveAttribute: 'expiresAt',
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: false },
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+    this.tableName = aiStateTable.tableName;
+
+    // 2. Amazon Bedrock Guardrail + immutable Version
+    const guardrail = new bedrock.CfnGuardrail(this, 'ToolVinesGuardrail', {
+      name: 'tv-prod-guardrail',
+      description: 'Content safety and prompt injection protection for ToolVines Bedrock AI tools.',
+      blockedInputMessaging: 'Sorry, this request cannot be processed under ToolVines AI usage policies.',
+      blockedOutputsMessaging: 'Sorry, this response could not be generated safely.',
+      contentPolicyConfig: {
+        filtersConfig: [
+          { type: 'HATE', inputStrength: 'HIGH', outputStrength: 'HIGH' },
+          { type: 'VIOLENCE', inputStrength: 'HIGH', outputStrength: 'HIGH' },
+          { type: 'INSULTS', inputStrength: 'MEDIUM', outputStrength: 'MEDIUM' },
+          { type: 'SEXUAL', inputStrength: 'HIGH', outputStrength: 'HIGH' },
+          { type: 'MISCONDUCT', inputStrength: 'MEDIUM', outputStrength: 'MEDIUM' },
+          { type: 'PROMPT_ATTACK', inputStrength: 'HIGH', outputStrength: 'NONE' },
+        ],
+      },
+    });
+
+    const guardrailVersion = new bedrock.CfnGuardrailVersion(this, 'ToolVinesGuardrailVersion', {
+      guardrailIdentifier: guardrail.attrGuardrailId,
+      description: 'Production guardrail v1',
+    });
+
+    this.guardrailId = guardrail.attrGuardrailId;
+    this.guardrailVersion = guardrailVersion.attrVersion;
+
+    // 3. Hono Streaming API Lambda (Node 22 ARM64, RESPONSE_STREAM)
+    const allowedHosts = props.allowedAiHosts?.length
+      ? props.allowedAiHosts.join(',')
+      : '';
+
+    const apiLogGroup = new logs.LogGroup(this, 'ApiLogGroup', {
+      logGroupName: '/aws/lambda/tv-api',
+      retention: logs.RetentionDays.ONE_MONTH,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
+    const dailyAiBudgetUsd =
+      typeof props.dailyAiBudgetUsd === 'number' && props.dailyAiBudgetUsd > 0
+        ? props.dailyAiBudgetUsd
+        : 12.0;
+    const dailyAwsAlertUsd =
+      typeof props.dailyAwsAlertUsd === 'number' && props.dailyAwsAlertUsd > 0
+        ? props.dailyAwsAlertUsd
+        : 14.0;
+    const monthlyBudgetUsd =
+      typeof props.monthlyBudgetUsd === 'number' && props.monthlyBudgetUsd > 0
+        ? props.monthlyBudgetUsd
+        : Math.max(150, Math.round(dailyAiBudgetUsd * 30));
+
+    const apiFn = new lambda.Function(this, 'ApiFunction', {
+      functionName: 'tv-api',
+      description: 'ToolVines Hono API with Amazon Bedrock SSE streaming & DynamoDB quotas',
+      runtime: lambda.Runtime.NODEJS_22_X,
+      architecture: lambda.Architecture.ARM_64,
+      handler: 'index.handler',
+      code: lambda.Code.fromAsset(path.resolve(__dirname, '../../services/api/dist')),
+      memorySize: 1024,
+      timeout: cdk.Duration.seconds(60),
+      ...(typeof props.reservedConcurrentExecutions === 'number' && props.reservedConcurrentExecutions > 0
+        ? { reservedConcurrentExecutions: Math.round(props.reservedConcurrentExecutions) }
+        : {}),
+      logGroup: apiLogGroup,
+      environment: {
+        NODE_ENV: 'production',
+        APP_ENV: 'production',
+        TOOLVINES_ENV: 'production',
+        BEDROCK_ENABLED: 'true',
+        BEDROCK_REGION: this.region,
+        BEDROCK_MODEL_MICRO: 'apac.amazon.nova-micro-v1:0',
+        BEDROCK_MODEL_LITE: 'apac.amazon.nova-lite-v1:0',
+        BEDROCK_MODEL_HAIKU: 'global.anthropic.claude-haiku-4-5-20251001-v1:0',
+        BEDROCK_MODEL_PRO: 'apac.amazon.nova-pro-v1:0',
+        DYNAMODB_AI_TABLE: aiStateTable.tableName,
+        DYNAMODB_REGION: this.region,
+        BEDROCK_GUARDRAIL_ID: guardrail.attrGuardrailId,
+        BEDROCK_GUARDRAIL_VERSION: guardrailVersion.attrVersion,
+        ORIGIN_VERIFY_SECRET: props.originVerifySecret,
+        AI_SESSION_SECRET: props.originVerifySecret,
+        AI_DAILY_LIMIT: '20',
+        AI_DAILY_USER_LIMIT: '20',
+        AI_BURST_LIMIT_PER_MIN: '5',
+        AI_SUBNET_DAILY_LIMIT: '100',
+        AI_GLOBAL_DAILY_USD_CAP: dailyAiBudgetUsd.toFixed(2),
+        AI_GLOBAL_DAILY_REQ_CAP: '8000',
+        ...(allowedHosts ? { ALLOWED_AI_HOSTS: allowedHosts } : {}),
+      },
+    });
+
+    // Least-privilege IAM permissions
+    aiStateTable.grantReadWriteData(apiFn);
+
+    apiFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        sid: 'AllowBedrockApprovedTiersAndGuardrails',
+        actions: [
+          'bedrock:InvokeModel',
+          'bedrock:InvokeModelWithResponseStream',
+          'bedrock:ApplyGuardrail',
+        ],
+        resources: [
+          `arn:aws:bedrock:*:${this.account}:inference-profile/*.amazon.nova-micro-*`,
+          `arn:aws:bedrock:*:${this.account}:inference-profile/*.amazon.nova-lite-*`,
+          `arn:aws:bedrock:*:${this.account}:inference-profile/*.amazon.nova-pro-*`,
+          `arn:aws:bedrock:*:${this.account}:inference-profile/*.anthropic.claude-*haiku*`,
+          'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-*',
+          'arn:aws:bedrock:*::foundation-model/amazon.nova-lite-*',
+          'arn:aws:bedrock:*::foundation-model/amazon.nova-pro-*',
+          'arn:aws:bedrock:*::foundation-model/anthropic.claude-*haiku*',
+          guardrail.attrGuardrailArn,
+        ],
+      }),
+    );
+
+    const fnUrl = apiFn.addFunctionUrl({
+      authType: lambda.FunctionUrlAuthType.NONE,
+      invokeMode: lambda.InvokeMode.RESPONSE_STREAM,
+    });
+
+    this.apiFunctionUrl = fnUrl.url;
+    this.apiDomainName = cdk.Fn.select(2, cdk.Fn.split('/', fnUrl.url));
+
+    // 4. SSM Parameter configuration reference
+    new ssm.StringParameter(this, 'DynamoTableParam', {
+      parameterName: '/toolvines/prod/dynamodb-ai-table',
+      stringValue: aiStateTable.tableName,
+    });
+
+    new ssm.StringParameter(this, 'GuardrailIdParam', {
+      parameterName: '/toolvines/prod/bedrock-guardrail-id',
+      stringValue: guardrail.attrGuardrailId,
+    });
+
+    new ssm.StringParameter(this, 'ApiUrlParam', {
+      parameterName: '/toolvines/prod/api-function-url',
+      stringValue: fnUrl.url,
+    });
+
+    // 5. Daily & Monthly Cost Budgets (AWS-side billing alarms aligned to $10-$15/day ceiling)
+    if (props.budgetAlertEmail) {
+      new budgets.CfnBudget(this, 'DailyAiCostBudget', {
+        budget: {
+          budgetName: 'toolvines-daily-cost-budget',
+          budgetType: 'COST',
+          timeUnit: 'DAILY',
+          budgetLimit: { amount: dailyAwsAlertUsd, unit: 'USD' },
+        },
+        notificationsWithSubscribers: [
+          {
+            notification: {
+              notificationType: 'ACTUAL',
+              comparisonOperator: 'GREATER_THAN',
+              threshold: 80,
+              thresholdType: 'PERCENTAGE',
+            },
+            subscribers: [{ subscriptionType: 'EMAIL', address: props.budgetAlertEmail }],
+          },
+          {
+            notification: {
+              notificationType: 'ACTUAL',
+              comparisonOperator: 'GREATER_THAN',
+              threshold: 100,
+              thresholdType: 'PERCENTAGE',
+            },
+            subscribers: [{ subscriptionType: 'EMAIL', address: props.budgetAlertEmail }],
+          },
+        ],
+      });
+
+      new budgets.CfnBudget(this, 'MonthlyBudget', {
+        budget: {
+          budgetName: 'toolvines-monthly-cost-budget',
+          budgetType: 'COST',
+          timeUnit: 'MONTHLY',
+          budgetLimit: { amount: monthlyBudgetUsd, unit: 'USD' },
+        },
+        notificationsWithSubscribers: [
+          {
+            notification: {
+              notificationType: 'ACTUAL',
+              comparisonOperator: 'GREATER_THAN',
+              threshold: 80,
+              thresholdType: 'PERCENTAGE',
+            },
+            subscribers: [{ subscriptionType: 'EMAIL', address: props.budgetAlertEmail }],
+          },
+          {
+            notification: {
+              notificationType: 'FORECASTED',
+              comparisonOperator: 'GREATER_THAN',
+              threshold: 100,
+              thresholdType: 'PERCENTAGE',
+            },
+            subscribers: [{ subscriptionType: 'EMAIL', address: props.budgetAlertEmail }],
+          },
+        ],
+      });
+    }
+
+    new cdk.CfnOutput(this, 'AiStateTableName', { value: aiStateTable.tableName });
+    new cdk.CfnOutput(this, 'BedrockGuardrailId', { value: guardrail.attrGuardrailId });
+    new cdk.CfnOutput(this, 'BedrockGuardrailVersion', { value: guardrailVersion.attrVersion });
+    new cdk.CfnOutput(this, 'ApiFunctionUrl', { value: fnUrl.url });
+    new cdk.CfnOutput(this, 'DailyAiUsdCap', { value: dailyAiBudgetUsd.toFixed(2) });
+  }
+}

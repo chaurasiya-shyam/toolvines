@@ -28,11 +28,29 @@ interface CleaningRule {
 
 const CLEANING_RULES: CleaningRule[] = [
   {
+    id: 'windows-endings',
+    label: 'Normalize Windows Line Endings',
+    desc: 'Convert \\r\\n to Unix standard \\n',
+    icon: '🪟',
+    transform: (val) => val.replace(/\r\n/g, '\n').replace(/\r/g, '\n'),
+  },
+  {
     id: 'extra-spaces',
     label: 'Remove Extra Spaces',
     desc: 'Collapse multiple spaces/tabs into a single space',
     icon: '🧹',
     transform: (val) => val.replace(/[ \t]{2,}/g, ' '),
+  },
+  {
+    id: 'empty-lines',
+    label: 'Remove All Empty Lines',
+    desc: 'Strip every blank or whitespace-only line',
+    icon: '➖',
+    transform: (val) =>
+      val
+        .split('\n')
+        .filter((l) => l.trim().length > 0)
+        .join('\n'),
   },
   {
     id: 'line-breaks',
@@ -110,13 +128,6 @@ const CLEANING_RULES: CleaningRule[] = [
     desc: 'Remove symbols (. , ! ? : ; " \' - _ () [] {})',
     icon: '💬',
     transform: (val) => val.replace(/[.,/#!$%^&*;:{}=\-_`~()?"']/g, ''),
-  },
-  {
-    id: 'windows-endings',
-    label: 'Normalize Windows Line Endings',
-    desc: 'Convert \\r\\n to Unix standard \\n',
-    icon: '🪟',
-    transform: (val) => val.replace(/\r\n/g, '\n').replace(/\r/g, '\n'),
   },
   {
     id: 'non-ascii',

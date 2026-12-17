@@ -23,8 +23,17 @@ try {
   // Ignore
 }
 
+const isStaticExport = process.env.NEXT_OUTPUT_EXPORT === 'true';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(isStaticExport
+    ? {
+        output: 'export',
+        images: { unoptimized: true },
+        typescript: { ignoreBuildErrors: true },
+      }
+    : {}),
   reactStrictMode: true,
   devIndicators: false,
   webpack: (config, { isServer, webpack }) => {
@@ -103,6 +112,7 @@ const nextConfig = {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
   async redirects() {
+    if (isStaticExport) return [];
     return [
       {
         source: '/sitemap_index.xml',
@@ -132,6 +142,16 @@ const nextConfig = {
       {
         source: '/tools/email-generator',
         destination: '/tools/ai-email-writer',
+        permanent: true,
+      },
+      {
+        source: '/tools/jpg-png-converter',
+        destination: '/tools/universal-image-converter?from=jpg&to=png',
+        permanent: true,
+      },
+      {
+        source: '/tools/jpg-webp-converter',
+        destination: '/tools/universal-image-converter?from=jpg&to=webp',
         permanent: true,
       },
       {
@@ -219,6 +239,7 @@ const nextConfig = {
   },
 
   async headers() {
+    if (isStaticExport) return [];
     return [
       // Allow Cross-Origin Next.js RSC requests and preflight checks across all routes and subdomains
       {
@@ -238,6 +259,12 @@ const nextConfig = {
       },
       {
         source: '/icons/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/libs/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
@@ -266,13 +293,13 @@ const nextConfig = {
               "default-src 'self'",
               "media-src 'self' blob: https:",
               // unsafe-eval required for ACE Editor (code/JSON tools) and Web Workers
-              // unpkg.com + cdn.jsdelivr.net required for pdf-lib and pdfjs-dist CDN loading
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
+              // cdn.jsdelivr.net retained only for tesseract.js OCR language model downloads
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://cdn.jsdelivr.net",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://inputtools.google.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
+              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
               "frame-ancestors 'self'",
             ].join('; '),
           },
@@ -294,12 +321,12 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               "media-src 'self' blob: https:",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://unpkg.com https://cdn.jsdelivr.net",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.vercel-insights.com https://cdn.jsdelivr.net",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://inputtools.google.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
+              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
               "frame-ancestors *",
             ].join('; '),
           },

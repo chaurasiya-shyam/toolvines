@@ -1,8 +1,20 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AIServiceOrchestrator, normalizePrompt, generateCacheKey } from './orchestrator';
 import { redisClient } from './redis';
-import { GeminiProvider } from './providers/gemini-provider';
-import { GroqProvider } from './providers/groq-provider';
+
+vi.mock('./providers/bedrock-provider', () => {
+  return {
+    isBedrockConfigured: vi.fn(() => process.env.AWS_BEDROCK_ENABLED === 'true'),
+    getBedrockRegion: vi.fn(() => 'ap-south-1'),
+    BedrockProvider: vi.fn().mockImplementation(function () {
+      return {
+        generate: vi.fn(),
+        invokeConverse: vi.fn(),
+        invokeConverseStream: vi.fn(),
+      };
+    }),
+  };
+});
 
 // Mock the providers
 vi.mock('./providers/gemini-provider', () => {
@@ -27,14 +39,15 @@ vi.mock('./providers/groq-provider', () => {
 
 describe('AI Service Orchestrator', () => {
   let orchestrator: AIServiceOrchestrator;
+  let originalBedrockEnabled: string | undefined;
   let originalGeminiKey: string | undefined;
   let originalGroqKey: string | undefined;
 
   beforeEach(() => {
-    // Stub API keys so the constructor marks both providers as available.
-    // The actual network calls are fully mocked via vi.mock above.
+    originalBedrockEnabled = process.env.AWS_BEDROCK_ENABLED;
     originalGeminiKey = process.env.GEMINI_API_KEY;
     originalGroqKey = process.env.GROQ_API_KEY;
+    delete process.env.AWS_BEDROCK_ENABLED;
     process.env.GEMINI_API_KEY = 'test-gemini-key';
     process.env.GROQ_API_KEY = 'test-groq-key';
 
@@ -44,7 +57,11 @@ describe('AI Service Orchestrator', () => {
   });
 
   afterEach(() => {
-    // Restore original env values
+    if (originalBedrockEnabled === undefined) {
+      delete process.env.AWS_BEDROCK_ENABLED;
+    } else {
+      process.env.AWS_BEDROCK_ENABLED = originalBedrockEnabled;
+    }
     if (originalGeminiKey === undefined) {
       delete process.env.GEMINI_API_KEY;
     } else {
@@ -154,6 +171,7 @@ describe('AI Service Orchestrator', () => {
   });
 
   test('generates heuristic response instantly if no provider keys are configured', async () => {
+    delete process.env.AWS_BEDROCK_ENABLED;
     delete process.env.GEMINI_API_KEY;
     delete process.env.GROQ_API_KEY;
     const noKeyOrchestrator = new AIServiceOrchestrator();
@@ -162,6 +180,81 @@ describe('AI Service Orchestrator', () => {
 
     expect(res.success).toBe(true);
     expect(res.provider).toBe('heuristic_engine');
+    expect(res.providerType).toBe('heuristic');
     expect(res.data).toContain('Subject:');
+  });
+
+  test('prioritizes Amazon Bedrock with tier routing when enabled and passes options cleanly', async () => {
+    process.env.AWS_BEDROCK_ENABLED = 'true';
+    const bedrockOrchestrator = new AIServiceOrchestrator();
+    vi.spyOn(redisClient, 'get').mockResolvedValue(null);
+    const setSpy = vi.spyOn(redisClient, 'set').mockResolvedValue(true);
+
+    const bedrockMock = bedrockOrchestrator['bedrockProvider'] as any;
+    bedrockMock.invokeConverse.mockResolvedValue({
+      text: 'SELECT id FROM orders LIMIT 10;',
+      modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
+      usage: { inputTokens: 80, outputTokens: 15 },
+    });
+
+    const res = await bedrockOrchestrator.processRequest({
+      tool: 'sql-query-generator',
+      prompt: 'Get latest orders',
+      options: { sqlDialect: 'PostgreSQL' },
+    });
+
+    expect(res.success).toBe(true);
+    expect(res.provider).toBe('bedrock');
+    expect(res.providerType).toBe('bedrock');
+    expect(res.model).toBe('in.anthropic.claude-haiku-4-5-20251001-v1:0');
+    expect(res.data).toContain('SELECT');
+    expect(bedrockMock.invokeConverse).toHaveBeenCalledWith(
+      expect.objectContaining({
+        modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
+        systemPrompt: expect.stringContaining('PostgreSQL'),
+      }),
+    );
+    expect(setSpy).toHaveBeenCalled();
+  });
+
+  test('does not read or write shared cache for non-cacheable PII tools or multi-turn chats', async () => {
+    process.env.AWS_BEDROCK_ENABLED = 'true';
+    const bedrockOrchestrator = new AIServiceOrchestrator();
+    const getSpy = vi.spyOn(redisClient, 'get').mockResolvedValue(null);
+    const setSpy = vi.spyOn(redisClient, 'set').mockResolvedValue(true);
+
+    const bedrockMock = bedrockOrchestrator['bedrockProvider'] as any;
+    bedrockMock.invokeConverse.mockResolvedValue({
+      text: 'Confidential draft email',
+      modelId: 'apac.amazon.nova-lite-v1:0',
+    });
+
+    await bedrockOrchestrator.processRequest({
+      tool: 'ai-email-writer',
+      prompt: 'Draft salary negotiation email for John Doe',
+    });
+
+    await bedrockOrchestrator.processRequest({
+      tool: 'sql-query-generator',
+      prompt: 'Make it MySQL',
+      messages: [
+        { role: 'user', content: 'Get active users' },
+        { role: 'assistant', content: 'SELECT * FROM users;' },
+        { role: 'user', content: 'Filter by active=true' },
+      ],
+    });
+
+    expect(getSpy).not.toHaveBeenCalled();
+    expect(setSpy).not.toHaveBeenCalled();
+  });
+
+  test('cache keys vary cleanly when tool options differ', async () => {
+    const pgKey = await generateCacheKey('sql-query-generator', 'top 10 orders', {
+      sqlDialect: 'PostgreSQL',
+    });
+    const mysqlKey = await generateCacheKey('sql-query-generator', 'top 10 orders', {
+      sqlDialect: 'MySQL',
+    });
+    expect(pgKey).not.toBe(mysqlKey);
   });
 });

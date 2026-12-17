@@ -27,7 +27,7 @@ import { Hero3DCanvas } from '@/components/hero/Hero3DCanvas';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 export const metadata: Metadata = {
-  title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
+  title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
   description:
     'ToolVines provides 100% free, private online tools for PDFs, image compression, developer utilities, calculators, and document conversions. No sign-up required.',
   keywords: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
+    title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
     description:
       'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
     url: 'https://toolvines.com',
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ToolVines: Free Online PDF, Image, Developer & Productivity Tools',
+    title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
     description:
       'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
     images: ['https://toolvines.com/og-image.png'],
@@ -207,7 +207,7 @@ export default function Home() {
                   ToolVines:
                 </span>
                 100% Free Online{' '}
-                <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDF &amp; Image</span>{' '}
+                <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDF, Image &amp; AI</span>{' '}
                 Tools
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-400 sm:text-lg font-medium">

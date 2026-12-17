@@ -106,6 +106,9 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
   const [annualRevenue, setAnnualRevenue] = useState<number>(12000000); // 1.2 Crore
   const [ebitdaMargin, setEbitdaMargin] = useState<number>(20); // 20%
   const [industryMultiple, setIndustryMultiple] = useState<number>(6); // EBITDA multiple
+  const [valuationGrowthPct, setValuationGrowthPct] = useState<number>(5);
+  const [valuationDiscountPct, setValuationDiscountPct] = useState<number>(10);
+  const [terminalGrowthPct, setTerminalGrowthPct] = useState<number>(3);
 
   // 1. YouTube Earnings
   const youtubeResults = useMemo(() => {
@@ -121,13 +124,17 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
 
   // 2. Electricity Bill
   const electricityResults = useMemo(() => {
-    const dailyKwh = (powerWatts * usageHours) / 1000;
+    const safeWatts = Math.max(0, powerWatts);
+    const safeHours = Math.max(0, usageHours);
+    const safeRate = Math.max(0, ratePerUnit);
+    const dailyKwh = (safeWatts * safeHours) / 1000;
     const monthlyKwh = dailyKwh * 30;
-    const monthlyBill = monthlyKwh * ratePerUnit;
+    const monthlyBill = monthlyKwh * safeRate;
     return {
       dailyUnits: parseFloat(dailyKwh.toFixed(2)),
       monthlyUnits: parseFloat(monthlyKwh.toFixed(1)),
       monthlyBill: Math.round(monthlyBill),
+      annualBill: Math.round(monthlyBill * 12),
     };
   }, [powerWatts, usageHours, ratePerUnit]);
 
@@ -160,11 +167,23 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
 
   // 5. Startup Runway
   const runwayResults = useMemo(() => {
-    const netBurn = Math.max(0, monthlyOutflow - monthlyInflow);
+    const diff = monthlyInflow - monthlyOutflow;
+    const cashFlowPositive = diff >= 0;
+    const netBurn = Math.max(0, -diff);
+    const surplus = Math.max(0, diff);
     const runwayMonths = netBurn > 0 ? cashBalance / netBurn : Infinity;
+    let zeroCashMonth = 'Cash-Flow Positive (Sustainable)';
+    if (runwayMonths !== Infinity) {
+      const targetDate = new Date();
+      targetDate.setMonth(targetDate.getMonth() + Math.round(runwayMonths));
+      zeroCashMonth = targetDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
     return {
+      cashFlowPositive,
       netBurn,
+      surplus,
       runway: runwayMonths === Infinity ? 'Infinite' : parseFloat(runwayMonths.toFixed(1)),
+      zeroCashMonth,
     };
   }, [cashBalance, monthlyInflow, monthlyOutflow]);
 
@@ -172,8 +191,11 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
   const cacLtvResults = useMemo(() => {
     const cac = acquiredCustomers > 0 ? marketingSpend / acquiredCustomers : 0;
     const customerLifespan = churnRate > 0 ? 100 / churnRate : 0; // in years
-    const ltv = arpu * customerLifespan * (marginPct / 100);
+    const grossFraction = Math.max(0, Math.min(100, marginPct)) / 100;
+    const ltv = arpu * customerLifespan * grossFraction;
     const ratio = cac > 0 ? ltv / cac : 0;
+    const monthlyGrossProfitPerUser = (arpu / 12) * grossFraction;
+    const paybackMonths = monthlyGrossProfitPerUser > 0 ? cac / monthlyGrossProfitPerUser : 0;
 
     let health = 'Unhealthy';
     if (ratio >= 3) health = 'Very Healthy';
@@ -183,19 +205,22 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
       cac: Math.round(cac),
       ltv: Math.round(ltv),
       ratio: parseFloat(ratio.toFixed(2)),
+      paybackMonths: parseFloat(paybackMonths.toFixed(1)),
       health,
     };
   }, [marketingSpend, acquiredCustomers, arpu, churnRate, marginPct]);
 
-  // 7. SaaS Pricing
+  // 7. SaaS Pricing (Monthly pricePerSeat * 12 months * 100/annualChurn)
   const saasResults = useMemo(() => {
     const mrr = saasSubscribers * pricePerSeat;
     const arr = mrr * 12;
-    const ltv = annualChurn > 0 ? pricePerSeat * (100 / annualChurn) : 0;
+    const lifespanMonths = annualChurn > 0 ? (100 / annualChurn) * 12 : 0;
+    const ltv = annualChurn > 0 ? pricePerSeat * lifespanMonths : 0;
     return {
       mrr: Math.round(mrr),
       arr: Math.round(arr),
       ltv: Math.round(ltv),
+      monthlyChurnPct: parseFloat((annualChurn / 12).toFixed(2)),
     };
   }, [saasSubscribers, pricePerSeat, annualChurn]);
 
@@ -204,42 +229,45 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
     const ebitda = annualRevenue * (ebitdaMargin / 100);
     const multipleValuation = ebitda * industryMultiple;
 
-    // Simple DCF with 10% discount rate, 5-year project, 3% terminal growth
-    const discountRate = 0.1;
+    const discountRate = Math.max(0.02, valuationDiscountPct / 100);
+    const growthRate = valuationGrowthPct / 100;
+    const safeTerminalGrowth = Math.min(discountRate - 0.01, terminalGrowthPct / 100);
+
     let dcfValuation = 0;
     let cf = ebitda;
     for (let i = 1; i <= 5; i++) {
-      cf = cf * 1.05; // 5% growth
+      cf = cf * (1 + growthRate);
       dcfValuation += cf / Math.pow(1 + discountRate, i);
     }
-    const terminalValue = (cf * 1.03) / (discountRate - 0.03);
+    const terminalValue = (cf * (1 + safeTerminalGrowth)) / (discountRate - safeTerminalGrowth);
     dcfValuation += terminalValue / Math.pow(1 + discountRate, 5);
 
     return {
       ebitda: Math.round(ebitda),
       multipleValuation: Math.round(multipleValuation),
       dcfValuation: Math.round(dcfValuation),
+      effectiveTerminalPct: parseFloat((safeTerminalGrowth * 100).toFixed(1)),
     };
-  }, [annualRevenue, ebitdaMargin, industryMultiple]);
+  }, [annualRevenue, ebitdaMargin, industryMultiple, valuationGrowthPct, valuationDiscountPct, terminalGrowthPct]);
 
   const copyText = useMemo(() => {
     switch (activeTab) {
       case 'youtube':
         return `YouTube Earnings Estimation\nDaily Income: ${currencySymbol}${youtubeResults.daily}\nMonthly Income: ${currencySymbol}${youtubeResults.monthly}\nAnnual Income: ${currencySymbol}${youtubeResults.annual}`;
       case 'electricity':
-        return `Electricity Bill Estimate\nDaily Consumption: ${electricityResults.dailyUnits} kWh\nMonthly Bill: ${electricityResults.monthlyBill}`;
+        return `Electricity Bill Estimate\nDaily Consumption: ${electricityResults.dailyUnits} kWh\nMonthly Bill: ${currencySymbol}${electricityResults.monthlyBill}\nAnnual Bill: ${currencySymbol}${electricityResults.annualBill}`;
       case 'solar':
-        return `Solar ROI Analysis\nNet Setup Cost: ${solarResults.netCost}\nMonthly bill Savings: ${solarResults.monthlySavings}\nPayback period: ${solarResults.paybackYears} Years\n25-Year Cumulative Savings: ${solarResults.savings25Years}`;
+        return `Solar ROI Analysis\nNet Setup Cost: ${currencySymbol}${solarResults.netCost}\nMonthly Bill Savings: ${currencySymbol}${solarResults.monthlySavings}\nPayback Period: ${solarResults.paybackYears} Years\n25-Year Cumulative Savings: ${currencySymbol}${solarResults.savings25Years}`;
       case 'fuel':
-        return `Fuel Cost Breakup\nTrip Distance: ${tripDistance} km\nTotal Fuel Needed: ${fuelResults.fuelNeeded} L\nTotal Trip Cost: ${fuelResults.totalCost}\nSplit Cost per traveler: ${fuelResults.splitCost}`;
+        return `Fuel Cost Breakup\nTrip Distance: ${tripDistance} km\nTotal Fuel Needed: ${fuelResults.fuelNeeded} L\nTotal Trip Cost: ${currencySymbol}${fuelResults.totalCost}\nSplit Cost per traveler: ${currencySymbol}${fuelResults.splitCost}`;
       case 'runway':
-        return `Startup Runway Projection\nNet Monthly Cash Burn: ${runwayResults.netBurn}\nProjected Runway: ${runwayResults.runway} Months`;
+        return `Startup Runway Projection\nNet Monthly Cash Burn: ${currencySymbol}${runwayResults.netBurn}\nProjected Runway: ${runwayResults.runway} Months (${runwayResults.zeroCashMonth})`;
       case 'cac-ltv':
-        return `LTV:CAC Metrics Dashboard\nCAC: ${cacLtvResults.cac}\nCustomer LTV: ${cacLtvResults.ltv}\nLTV:CAC Ratio: ${cacLtvResults.ratio}x (${cacLtvResults.health})`;
+        return `LTV:CAC Metrics Dashboard\nCAC: ${currencySymbol}${cacLtvResults.cac}\nCustomer LTV: ${currencySymbol}${cacLtvResults.ltv}\nPayback: ${cacLtvResults.paybackMonths} months\nLTV:CAC Ratio: ${cacLtvResults.ratio}x (${cacLtvResults.health})`;
       case 'saas':
         return `SaaS Revenue Projections\nMRR: ${currencySymbol}${saasResults.mrr}\nARR: ${currencySymbol}${saasResults.arr}\nAvg Customer LTV: ${currencySymbol}${saasResults.ltv}`;
       case 'valuation':
-        return `Business Valuation Projections\nEBITDA: ${valuationResults.ebitda}\nMultiple Valuation: ${valuationResults.multipleValuation}\nDCF Valuation: ${valuationResults.dcfValuation}`;
+        return `Business Valuation Projections\nEBITDA: ${currencySymbol}${valuationResults.ebitda}\nMultiple Valuation: ${currencySymbol}${valuationResults.multipleValuation}\nDCF Valuation: ${currencySymbol}${valuationResults.dcfValuation}`;
     }
   }, [
     activeTab,
@@ -300,10 +328,11 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             <div className="space-y-4">
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <span>Daily Video Views</span>
+                  <label htmlFor="yt-views-input">Daily Video Views</label>
                   <span className="text-indigo-600 font-bold">{dailyViews.toLocaleString()} Views</span>
                 </div>
                 <input
+                  aria-label="Daily views slider"
                   type="range"
                   min="1000"
                   max="1000000"
@@ -313,26 +342,38 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   className="w-full mt-2 accent-indigo-600"
                 />
                 <input
-                  type="number" placeholder="0"
+                  id="yt-views-input"
+                  type="number"
+                  placeholder="0"
                   value={dailyViews === 0 ? '' : dailyViews}
-                  onChange={(e) => setDailyViews(Number(e.target.value))}
+                  onChange={(e) => setDailyViews(Math.max(0, Number(e.target.value)))}
                   className="tv-input mt-2"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <span>Expected RPM (per 1,000 views)</span>
+                  <label htmlFor="yt-rpm-input">Expected RPM ({currencySymbol} per 1,000 views)</label>
                   <span className="text-indigo-600 font-bold">{currencySymbol}{rpm}</span>
                 </div>
                 <input
+                  aria-label="Expected RPM slider"
                   type="range"
                   min="0.5"
-                  max="20"
-                  step="0.1"
-                  value={rpm}
+                  max="100"
+                  step="0.5"
+                  value={Math.min(100, rpm)}
                   onChange={(e) => setRpm(Number(e.target.value))}
                   className="w-full mt-2 accent-indigo-600"
+                />
+                <input
+                  id="yt-rpm-input"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  value={rpm === 0 ? '' : rpm}
+                  onChange={(e) => setRpm(Math.max(0, Number(e.target.value)))}
+                  className="tv-input mt-2"
                 />
               </div>
             </div>
@@ -342,43 +383,94 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
           {activeTab === 'electricity' && (
             <div className="space-y-4">
               <div>
+                <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                  <span>Quick Appliance Presets</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    ['LED Bulb (12W)', 12, 8],
+                    ['Ceiling Fan (75W)', 75, 10],
+                    ['Laptop + Monitor (120W)', 120, 8],
+                    ['1.5T Inverter AC (1500W)', 1500, 8],
+                    ['Geyser / Heater (2000W)', 2000, 2],
+                  ].map(([lbl, w, h]) => (
+                    <button
+                      key={lbl as string}
+                      type="button"
+                      onClick={() => {
+                        setPowerWatts(w as number);
+                        setUsageHours(h as number);
+                      }}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer"
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <span>Appliance Power (Watts)</span>
+                  <label htmlFor="elec-watts-input">Appliance Power (Watts)</label>
                   <span className="text-indigo-600 font-bold">{powerWatts} W</span>
                 </div>
                 <input
+                  aria-label="Appliance watts slider"
                   type="range"
-                  min="10"
+                  min="5"
                   max="10000"
-                  step="50"
-                  value={powerWatts}
+                  step="25"
+                  value={Math.min(10000, powerWatts)}
                   onChange={(e) => setPowerWatts(Number(e.target.value))}
                   className="w-full mt-2 accent-indigo-600"
+                />
+                <input
+                  id="elec-watts-input"
+                  type="number"
+                  min="1"
+                  value={powerWatts === 0 ? '' : powerWatts}
+                  onChange={(e) => setPowerWatts(Math.max(0, Number(e.target.value)))}
+                  className="tv-input mt-2"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <span>Daily Usage Duration</span>
+                  <label htmlFor="elec-hours-input">Daily Usage Duration (Hours)</label>
                   <span className="text-indigo-600 font-bold">{usageHours} Hours/day</span>
                 </div>
                 <input
+                  aria-label="Daily usage hours slider"
                   type="range"
-                  min="1"
+                  min="0.5"
                   max="24"
+                  step="0.5"
                   value={usageHours}
                   onChange={(e) => setUsageHours(Number(e.target.value))}
                   className="w-full mt-2 accent-indigo-600"
                 />
+                <input
+                  id="elec-hours-input"
+                  type="number"
+                  min="0"
+                  max="24"
+                  step="0.5"
+                  value={usageHours === 0 ? '' : usageHours}
+                  onChange={(e) => setUsageHours(Math.min(24, Math.max(0, Number(e.target.value))))}
+                  className="tv-input mt-2"
+                />
               </div>
 
               <div>
-                <label className="tv-label" htmlFor="rate-per-unit-input">Utility Cost Rate (per kWh unit)</label>
+                <label className="tv-label" htmlFor="rate-per-unit-input">
+                  Utility Cost Rate ({currencySymbol} per kWh unit)
+                </label>
                 <input
                   id="rate-per-unit-input"
-                  type="number" placeholder="0"
+                  type="number"
+                  step="0.1"
+                  placeholder="0"
                   value={ratePerUnit === 0 ? '' : ratePerUnit}
-                  onChange={(e) => setRatePerUnit(Number(e.target.value))}
+                  onChange={(e) => setRatePerUnit(Math.max(0, Number(e.target.value)))}
                   className="tv-input"
                 />
               </div>
@@ -638,12 +730,13 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
           {activeTab === 'valuation' && (
             <div className="space-y-4">
               <div>
-                <label className="tv-label" htmlFor="annual-revenue-input">Annual Revenue</label>
+                <label className="tv-label" htmlFor="annual-revenue-input">Annual Revenue ({currencySymbol})</label>
                 <input
                   id="annual-revenue-input"
-                  type="number" placeholder="0"
+                  type="number"
+                  placeholder="0"
                   value={annualRevenue === 0 ? '' : annualRevenue}
-                  onChange={(e) => setAnnualRevenue(Number(e.target.value))}
+                  onChange={(e) => setAnnualRevenue(Math.max(0, Number(e.target.value)))}
                   className="tv-input"
                 />
               </div>
@@ -653,7 +746,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="ebitda-margin-input">EBITDA Margin (%)</label>
                   <input
                     id="ebitda-margin-input"
-                    type="number" placeholder="0"
+                    type="number"
+                    placeholder="0"
                     value={ebitdaMargin === 0 ? '' : ebitdaMargin}
                     onChange={(e) => setEbitdaMargin(Number(e.target.value))}
                     className="tv-input"
@@ -663,9 +757,48 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <label className="tv-label" htmlFor="ind-multiple-input">Industry EBITDA Multiple</label>
                   <input
                     id="ind-multiple-input"
-                    type="number" placeholder="0"
+                    type="number"
+                    placeholder="0"
+                    step="0.5"
                     value={industryMultiple === 0 ? '' : industryMultiple}
-                    onChange={(e) => setIndustryMultiple(Number(e.target.value))}
+                    onChange={(e) => setIndustryMultiple(Math.max(0, Number(e.target.value)))}
+                    className="tv-input"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3 border-t border-slate-100 pt-3">
+                <div>
+                  <label className="tv-label" htmlFor="val-growth-input">5Y Growth (%)</label>
+                  <input
+                    id="val-growth-input"
+                    type="number"
+                    step="0.5"
+                    value={valuationGrowthPct}
+                    onChange={(e) => setValuationGrowthPct(Number(e.target.value))}
+                    className="tv-input"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="val-discount-input">WACC / Discount (%)</label>
+                  <input
+                    id="val-discount-input"
+                    type="number"
+                    min="2"
+                    step="0.5"
+                    value={valuationDiscountPct}
+                    onChange={(e) => setValuationDiscountPct(Math.max(2, Number(e.target.value)))}
+                    className="tv-input"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="val-terminal-input">Terminal Growth (%)</label>
+                  <input
+                    id="val-terminal-input"
+                    type="number"
+                    step="0.5"
+                    value={terminalGrowthPct}
+                    onChange={(e) => setTerminalGrowthPct(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
@@ -712,21 +845,27 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Estimated Monthly Power Cost
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    ₹ {electricityResults.monthlyBill.toLocaleString()}
+                    {currencySymbol} {electricityResults.monthlyBill.toLocaleString()}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
+                <div className="grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 text-xs">
                   <div>
-                    <span className="block text-slate-500 font-sans">Daily Consumed Units</span>
+                    <span className="block text-slate-500 font-sans">Daily Units</span>
                     <span className="text-sm font-bold text-slate-800">
                       {electricityResults.dailyUnits} kWh
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">Monthly Units Consumed</span>
+                    <span className="block text-slate-500 font-sans">Monthly Units</span>
                     <span className="text-sm font-bold text-slate-800">
                       {electricityResults.monthlyUnits} kWh
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-500 font-sans">Annual Bill</span>
+                    <span className="text-sm font-bold text-slate-800">
+                      {currencySymbol} {electricityResults.annualBill.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -748,19 +887,19 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Net Installation Cost</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ₹ {solarResults.netCost.toLocaleString()}
+                      {currencySymbol} {solarResults.netCost.toLocaleString()}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Monthly Bills Saved</span>
                     <span className="text-sm font-bold text-emerald-700">
-                      ₹ {solarResults.monthlySavings.toLocaleString()}
+                      {currencySymbol} {solarResults.monthlySavings.toLocaleString()}
                     </span>
                   </div>
                   <div className="col-span-2">
                     <span className="block text-slate-500 font-sans">Cumulative 25-Year Clean Savings</span>
                     <span className="text-sm font-bold text-indigo-700">
-                      ₹ {solarResults.savings25Years.toLocaleString()}
+                      {currencySymbol} {solarResults.savings25Years.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -774,7 +913,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Split Cost Per Traveler
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    ₹ {fuelResults.splitCost.toLocaleString()}
+                    {currencySymbol} {fuelResults.splitCost.toLocaleString()}
                   </span>
                 </div>
 
@@ -788,7 +927,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Total Fuel Bill</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ₹ {fuelResults.totalCost.toLocaleString()}
+                      {currencySymbol} {fuelResults.totalCost.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -806,18 +945,30 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                       ? `${runwayResults.runway} Months`
                       : runwayResults.runway}
                   </span>
+                  <span className="block text-xs font-semibold text-slate-600 mt-1">
+                    {runwayResults.cashFlowPositive
+                      ? 'Profitable / Zero Burn'
+                      : `Projected zero-cash month: ${runwayResults.zeroCashMonth}`}
+                  </span>
                 </div>
 
                 <div className="border-t border-indigo-100 pt-4 text-xs space-y-2">
                   <div>
-                    <span className="block text-slate-500 font-sans">Net Monthly Cash Burn Rate</span>
-                    <span className="text-sm font-bold text-red-600">
-                      ₹ {runwayResults.netBurn.toLocaleString()} / month
+                    <span className="block text-slate-500 font-sans">
+                      {runwayResults.cashFlowPositive ? 'Monthly Net Surplus' : 'Net Monthly Cash Burn Rate'}
+                    </span>
+                    <span
+                      className={`text-sm font-bold ${
+                        runwayResults.cashFlowPositive ? 'text-emerald-600' : 'text-red-600'
+                      }`}
+                    >
+                      {runwayResults.cashFlowPositive
+                        ? `+${currencySymbol} ${runwayResults.surplus.toLocaleString()} / month`
+                        : `${currencySymbol} ${runwayResults.netBurn.toLocaleString()} / month`}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed pt-2">
-                    💡 Runway calculates the amount of time in months your startup has before running
-                    out of cash reserves, assuming a constant inflow and outflow.
+                    💡 Runway estimates how long cash reserves last based on monthly net burn (outflow minus inflow).
                   </p>
                 </div>
               </div>
@@ -838,17 +989,23 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">CAC Cost per User</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ₹ {cacLtvResults.cac.toLocaleString()}
+                      {currencySymbol} {cacLtvResults.cac.toLocaleString()}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Projected Customer LTV</span>
                     <span className="text-sm font-bold text-emerald-700">
-                      ₹ {cacLtvResults.ltv.toLocaleString()}
+                      {currencySymbol} {cacLtvResults.ltv.toLocaleString()}
                     </span>
                   </div>
-                  <div className="col-span-2">
-                    <span className="block text-slate-500 font-sans">LTV:CAC Health Evaluation</span>
+                  <div>
+                    <span className="block text-slate-500 font-sans">CAC Payback Period</span>
+                    <span className="text-sm font-bold text-slate-800">
+                      {cacLtvResults.paybackMonths} Months
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-500 font-sans">Health Evaluation</span>
                     <span className="text-sm font-bold text-indigo-700">
                       {cacLtvResults.health}
                     </span>
@@ -868,17 +1025,23 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
+                <div className="grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 text-xs">
                   <div>
-                    <span className="block text-slate-500 font-sans">Annual Recurring Revenue (ARR)</span>
+                    <span className="block text-slate-500 font-sans">Annual ARR</span>
                     <span className="text-sm font-bold text-slate-800">
                       {currencySymbol}{saasResults.arr.toLocaleString()}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">Customer Lifetime Value (LTV)</span>
+                    <span className="block text-slate-500 font-sans">Customer LTV</span>
                     <span className="text-sm font-bold text-emerald-700">
                       {currencySymbol}{saasResults.ltv.toLocaleString()}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-500 font-sans">Monthly Churn</span>
+                    <span className="text-sm font-bold text-slate-800">
+                      {saasResults.monthlyChurnPct}%
                     </span>
                   </div>
                 </div>
@@ -892,7 +1055,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     EBITDA Multiplier Valuation
                   </span>
                   <span className="text-4xl font-black text-indigo-700">
-                    ₹ {valuationResults.multipleValuation.toLocaleString()}
+                    {currencySymbol} {valuationResults.multipleValuation.toLocaleString()}
                   </span>
                 </div>
 
@@ -900,13 +1063,15 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Annual EBITDA Earnings</span>
                     <span className="text-sm font-bold text-slate-800">
-                      ₹ {valuationResults.ebitda.toLocaleString()}
+                      {currencySymbol} {valuationResults.ebitda.toLocaleString()}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">DCF Valued Enterprise Cost</span>
+                    <span className="block text-slate-500 font-sans">
+                      5Y DCF Valuation ({valuationDiscountPct}% WACC / {valuationResults.effectiveTerminalPct}% Term)
+                    </span>
                     <span className="text-sm font-bold text-indigo-700">
-                      ₹ {valuationResults.dcfValuation.toLocaleString()}
+                      {currencySymbol} {valuationResults.dcfValuation.toLocaleString()}
                     </span>
                   </div>
                 </div>

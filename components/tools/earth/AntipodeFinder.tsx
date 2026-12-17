@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MapPin, Info, Compass, HelpCircle, Navigation, Globe, Loader2, Map as MapIcon, BookOpen, ChevronDown } from 'lucide-react';
 import { getCoordinatesForTimezone } from '@/components/tools/utilities/timezone-coordinates';
 import { toast } from '@/lib/toast';
+import { createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 const CITY_PRESETS = [
   { name: 'New York, USA', lat: 40.7128, lon: -74.0060 },
@@ -43,7 +44,7 @@ export default function AntipodeFinder() {
     if (typeof window !== 'undefined') {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.href = '/libs/leaflet/leaflet.css';
       link.onload = () => {
         import('leaflet').then((L) => {
           LRef.current = L;
@@ -217,10 +218,10 @@ export default function AntipodeFinder() {
     if (!map1Ref.current) {
       const map1 = L.map(map1ContainerRef.current, {
         zoomControl: true,
-        attributionControl: false
+        attributionControl: true
       }).setView([baseLat, baseLon], 3);
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map1);
+      createResilientTileLayer(L, map1, 'voyager', 'satellite');
 
       // Click handler
       map1.on('click', (e: any) => {
@@ -240,10 +241,10 @@ export default function AntipodeFinder() {
     if (!map2Ref.current) {
       const map2 = L.map(map2ContainerRef.current, {
         zoomControl: true,
-        attributionControl: false
+        attributionControl: true
       }).setView([antipode.lat, antipode.lon], 3);
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map2);
+      createResilientTileLayer(L, map2, 'voyager', 'satellite');
 
       map2Ref.current = map2;
       setTimeout(() => {

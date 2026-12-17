@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { AlertTriangle, Shield, Droplets, Compass, BookOpen, ChevronDown } from 'lucide-react';
+import { createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 interface ElevationPoint {
   name: string;
@@ -114,7 +115,7 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
     if (typeof window !== 'undefined') {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.href = '/libs/leaflet/leaflet.css';
       link.onload = () => {
         import('leaflet').then((L) => {
           LRef.current = L;
@@ -169,10 +170,10 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
     if (!mapRef.current) {
       const map = L.map(mapContainerRef.current, {
         zoomControl: true,
-        attributionControl: false
+        attributionControl: true
       }).setView(city.center, city.zoom);
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+      createResilientTileLayer(L, map, 'voyager', 'satellite');
 
       mapRef.current = map;
       setTimeout(() => {

@@ -45,6 +45,9 @@
     "node_modules",
     "claude-seo",
     ".next",
-    "coverage"
+    "coverage",
+    "infra",
+    "out",
+    ".aws-build-parked"
   ]
 }

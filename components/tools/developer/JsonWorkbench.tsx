@@ -26,7 +26,14 @@ import { csvToJson, jsonToCsv } from '@/lib/json/csv';
 import { jsonToXml, xmlToJson } from '@/lib/json/xml';
 import { jsonToYaml, yamlToJson } from '@/lib/json/yaml';
 import { cocoToYolo, validateCocoDataset } from '@/lib/json/coco';
-import { mergeDatasetObjects } from '@/lib/json/dataset';
+import { mergeDatasetObjects, type MergeStrategy } from '@/lib/json/dataset';
+import {
+  buildTabularExportRows,
+  jsonToXlsxWorkbook,
+  parseXlsxWorkbook,
+  spreadsheetTextToJson,
+  type ParsedExcelSheet,
+} from '@/lib/json/excel';
 import { diffJson, toJsonPatch } from '@/lib/json/diff';
 import { validateLabelMe, yoloToLabelMe } from '@/lib/json/labelme';
 import { labelmeToYolo, validateYoloLabels, yoloToCoco } from '@/lib/json/yolo';
@@ -546,10 +553,18 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [status, setStatus] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [showValidationPanel, setShowValidationPanel] = useState(false);
   const [secondaryPanel, setSecondaryPanel] = useState<string | null>(() => {
+    if (mode === 'viewer') return 'tree';
     if (mode === 'schema') return 'schema';
     if (mode === 'typescript' || mode === 'zod') return 'types';
     return null;
   });
+  const [excelSheets, setExcelSheets] = useState<Record<string, ParsedExcelSheet>>({});
+  const [activeSheetName, setActiveSheetName] = useState<string>('');
+  const [excelPreviewTable, setExcelPreviewTable] = useState<{
+    headers: string[];
+    rows: Record<string, unknown>[];
+    blob: Blob | null;
+  }>({ headers: [], rows: [], blob: null });
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [indentation, setIndentation] = useState<2 | 4 | 'tab'>(2);
   const [loading, setLoading] = useState(false);
@@ -647,7 +662,8 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   }, [mode]);
 
   const inputAriaLabel = useMemo(() => {
-    if (mode === 'csv-to-json' || mode === 'excel-to-json') return 'CSV Input';
+    if (mode === 'csv-to-json') return 'CSV Input';
+    if (mode === 'excel-to-json') return 'Excel / Spreadsheet Input';
     if (mode === 'yaml-to-json') return 'YAML Input';
     if (mode === 'xml-to-json') return 'XML Input';
     if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') return 'YOLO Input';
@@ -655,7 +671,8 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   }, [mode]);
 
   const inputUploadLabel = useMemo(() => {
-    if (mode === 'csv-to-json' || mode === 'excel-to-json') return 'Upload CSV';
+    if (mode === 'csv-to-json') return 'Upload CSV';
+    if (mode === 'excel-to-json') return 'Upload Excel (.xlsx / .csv)';
     if (mode === 'yaml-to-json') return 'Upload YAML';
     if (mode === 'xml-to-json') return 'Upload XML';
     if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') return 'Upload YOLO Annotations';
@@ -663,8 +680,11 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   }, [mode]);
 
   const inputPlaceholder = useMemo(() => {
-    if (mode === 'csv-to-json' || mode === 'excel-to-json') {
+    if (mode === 'csv-to-json') {
       return 'Paste CSV here — Ctrl+V or use the upload button…';
+    }
+    if (mode === 'excel-to-json') {
+      return 'Upload an .xlsx spreadsheet above, or paste CSV / TSV tabular rows here…';
     }
     if (mode === 'yaml-to-json') {
       return 'Paste YAML here — Ctrl+V or use the upload button…';
@@ -742,6 +762,18 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       setSuccess(
         `Diff ready: ${compared.summary.added} added, ${compared.summary.removed} removed, ${compared.summary.modified} modified.`,
       );
+      return;
+    }
+
+    if (mode === 'viewer') {
+      const formatted = formatJson(input, { indentation, sortKeys });
+      if (!formatted.ok) {
+        setError(formatted.error);
+        return;
+      }
+      setOutput(formatted.value);
+      setSecondaryPanel((prev) => prev ?? 'tree');
+      setSuccess('JSON tree and structure inspected.');
       return;
     }
 
@@ -1031,7 +1063,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       return;
     }
 
-    if (mode === 'json-to-csv' || mode === 'json-to-excel') {
+    if (mode === 'json-to-csv') {
       const converted = jsonToCsv(input);
       if (!converted.ok) {
         setError(converted.error);
@@ -1039,11 +1071,28 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       }
 
       setOutput(converted.output);
-      setSuccess(mode === 'json-to-csv' ? 'JSON converted to CSV.' : 'JSON converted to spreadsheet-safe CSV.');
+      setSuccess('JSON converted to CSV.');
       return;
     }
 
-    if (mode === 'csv-to-json' || mode === 'excel-to-json') {
+    if (mode === 'json-to-excel') {
+      const table = buildTabularExportRows(input);
+      if (!table.ok) {
+        setError(table.error);
+        return;
+      }
+      setExcelPreviewTable({ headers: table.headers, rows: table.rows, blob: null });
+      setOutput(table.csv);
+      setSuccess(`Generated spreadsheet (${table.rows.length} rows × ${table.headers.length} columns).`);
+      void jsonToXlsxWorkbook(input, 'Export').then((res) => {
+        if (res.ok) {
+          setExcelPreviewTable({ headers: res.headers, rows: res.rows, blob: res.blob });
+        }
+      });
+      return;
+    }
+
+    if (mode === 'csv-to-json') {
       const converted = csvToJson(input);
       if (!converted.ok) {
         setError(converted.error);
@@ -1051,14 +1100,36 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       }
 
       setOutput(converted.output);
-      setSuccess(mode === 'csv-to-json' ? 'CSV converted to JSON.' : 'Spreadsheet CSV converted to JSON.');
+      setSuccess('CSV converted to JSON.');
+      return;
+    }
+
+    if (mode === 'excel-to-json') {
+      if (activeSheetName && excelSheets[activeSheetName] && !input.trim()) {
+        const sheet = excelSheets[activeSheetName];
+        setOutput(JSON.stringify(sheet.rows, null, 2));
+        setSuccess(`Converted worksheet "${activeSheetName}" (${sheet.rows.length} rows) to JSON.`);
+        return;
+      }
+      const converted = spreadsheetTextToJson(input);
+      if (!converted.ok) {
+        setError(converted.error);
+        return;
+      }
+
+      setOutput(converted.output);
+      setSuccess('Spreadsheet data converted to JSON.');
       return;
     }
 
     if (mode === 'merge') {
-      const merged = mergeDatasetObjects([input, secondaryInput]);
+      const merged = mergeDatasetObjects([input, secondaryInput], mergeStrategy);
+      if (!merged.ok) {
+        setError(merged.error);
+        return;
+      }
       setOutput(merged.output);
-      setSuccess('JSON documents merged.');
+      setSuccess(`JSON documents merged (${mergeStrategy} strategy).`);
       return;
     }
 
@@ -1156,9 +1227,13 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'dataset-merger') {
-      const merged = mergeDatasetObjects([input, secondaryInput]);
+      const merged = mergeDatasetObjects([input, secondaryInput], mergeStrategy);
+      if (!merged.ok) {
+        setError(merged.error);
+        return;
+      }
       setOutput(merged.output);
-      setSuccess('Datasets merged successfully.');
+      setSuccess(`Datasets merged successfully (${mergeStrategy} strategy).`);
       return;
     }
 
@@ -1275,7 +1350,19 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             aria-label="Load Sample JSON"
             onChange={(e) => {
               if (!e.target.value) return;
-              if (e.target.value === 'object') {
+              if (e.target.value === 'mode-sample') {
+                if (mode === 'yaml-to-json') {
+                  handleInputChange(`service:\n  name: toolvines\n  version: 2\nfeatures:\n  - fast\n  - private`);
+                } else if (mode === 'xml-to-json') {
+                  handleInputChange(`<catalog>\n  <book id="1"><title>Clean Code</title><price>39</price></book>\n  <book id="2"><title>Refactoring</title><price>44</price></book>\n</catalog>`);
+                } else if (mode === 'csv-to-json' || mode === 'excel-to-json') {
+                  handleInputChange(`Name,Department,"City, State",Salary\n"Doe, Alice",Engineering,"Austin, TX",185000\n"Chen, Maya",Product,"Seattle, WA",168000`);
+                } else if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') {
+                  handleInputChange(`0 0.500000 0.500000 0.250000 0.300000\n1 0.250000 0.350000 0.150000 0.200000`);
+                } else {
+                  handleInputChange(SAMPLE_JSON);
+                }
+              } else if (e.target.value === 'object') {
                 handleInputChange(`{\n  "user": {\n    "id": 101,\n    "name": "NeelStack ToolVines",\n    "email": "contact@neelstack.com",\n    "roles": ["admin", "developer"],\n    "active": true\n  }\n}`);
               } else if (e.target.value === 'array') {
                 handleInputChange(`[\n  { "id": 1, "product": "MacBook Pro M3", "price": 1999, "category": "Laptops", "stock": 42 },\n  { "id": 2, "product": "Sony WH-1000XM5", "price": 399, "category": "Audio", "stock": 18 },\n  { "id": 3, "product": "LG UltraGear 27\\"", "price": 549, "category": "Monitors", "stock": 9 },\n  { "id": 4, "product": "Keychron K2 V2", "price": 99, "category": "Keyboards", "stock": 64 }\n]`);
@@ -1287,6 +1374,9 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none outline-none focus:border-indigo-500"
           >
             <option value="">💡 Load Sample...</option>
+            {['yaml-to-json', 'xml-to-json', 'csv-to-json', 'excel-to-json', 'yolo-to-coco', 'yolo-to-labelme', 'yolo-validator'].includes(mode) && (
+              <option value="mode-sample">✨ Format-Specific Sample ({mode})</option>
+            )}
             <option value="object">💡 User Object</option>
             <option value="array">📊 Products Array (4 items)</option>
             <option value="nested">🏢 Nested API Response</option>
@@ -1305,7 +1395,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           >
             Clear
           </button>
-          {mode === 'formatter' && (
+          {(mode === 'formatter' || mode === 'viewer') && (
             <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
               {/* Indent Dropdown */}
               <div className="flex items-center gap-1.5">
@@ -1336,6 +1426,50 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 />
                 Sort Keys
               </label>
+            </div>
+          )}
+
+          {isMergeMode && (
+            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Strategy:</span>
+              <select
+                aria-label="Merge Strategy"
+                value={mergeStrategy}
+                onChange={(e) => setMergeStrategy(e.target.value as MergeStrategy)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+              >
+                <option value="deep">Deep Merge</option>
+                <option value="shallow">Shallow Override</option>
+                <option value="concat">Concat Arrays</option>
+                <option value="replace">Replace A with B</option>
+              </select>
+            </div>
+          )}
+
+          {mode === 'excel-to-json' && Object.keys(excelSheets).length > 0 && (
+            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Worksheet:</span>
+              <select
+                aria-label="Select Excel Worksheet"
+                value={activeSheetName}
+                onChange={(e) => {
+                  const name = e.target.value;
+                  setActiveSheetName(name);
+                  const sheet = excelSheets[name];
+                  if (sheet) {
+                    setInput(sheet.csvPreview);
+                    setOutput(JSON.stringify(sheet.rows, null, 2));
+                    setSuccess(`Loaded sheet "${name}" (${sheet.rows.length} rows).`);
+                  }
+                }}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-indigo-700"
+              >
+                {Object.keys(excelSheets).map((sheetName) => (
+                  <option key={sheetName} value={sheetName}>
+                    {sheetName} ({excelSheets[sheetName].rows.length} rows)
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 
@@ -1473,9 +1607,9 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           )}
         </div>
 
-        {/* Right Side: View Selector Tabs (for formatter mode) & Utility Actions */}
+        {/* Right Side: View Selector Tabs (for formatter/viewer/excel modes) & Utility Actions */}
         <div className="flex flex-wrap items-center gap-2">
-          {mode === 'formatter' && (
+          {(mode === 'formatter' || mode === 'viewer') && (
             <div className="flex items-center gap-1">
               {([
                 { id: null, label: 'Output', icon: <FileJson className="h-3.5 w-3.5" /> },
@@ -1502,11 +1636,63 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             </div>
           )}
 
-          {output && (
-            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+          {mode === 'json-to-excel' && excelPreviewTable.headers.length > 0 && (
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => downloadText(output, `${tool?.id || 'json'}-output.txt`)}
+                onClick={() => setSecondaryPanel(secondaryPanel === 'excel-table' ? null : 'excel-table')}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition cursor-pointer ${
+                  secondaryPanel === 'excel-table'
+                    ? 'border-indigo-500 bg-indigo-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                }`}
+              >
+                {secondaryPanel === 'excel-table' ? 'View CSV Text' : 'Spreadsheet Table'}
+              </button>
+            </div>
+          )}
+
+          {output && (
+            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+              {mode === 'json-to-excel' && excelPreviewTable.blob && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!excelPreviewTable.blob) return;
+                    const url = URL.createObjectURL(excelPreviewTable.blob);
+                    const anchor = document.createElement('a');
+                    anchor.href = url;
+                    anchor.download = `${tool?.id || 'export'}.xlsx`;
+                    anchor.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex h-9 items-center justify-center rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer select-none"
+                  title="Download Excel .xlsx Workbook"
+                >
+                  Download .xlsx
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const extByMode: Partial<Record<JsonWorkbenchMode, string>> = {
+                    'json-to-yaml': 'yaml',
+                    'json-to-xml': 'xml',
+                    'json-to-csv': 'csv',
+                    'json-to-excel': 'csv',
+                    typescript: 'ts',
+                    zod: 'ts',
+                    python: 'py',
+                    go: 'go',
+                    rust: 'rs',
+                    java: 'java',
+                    csharp: 'cs',
+                    graphql: 'graphql',
+                    prisma: 'prisma',
+                  };
+                  const ext = extByMode[mode] || 'json';
+                  downloadText(output, `${tool?.id || 'json'}-output.${ext}`);
+                }}
                 className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none"
                 title="Download Output"
               >
@@ -1579,6 +1765,34 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               value={input}
               onChange={handleInputChange}
               onUpload={handleInputChange}
+              onUploadFile={
+                mode === 'excel-to-json'
+                  ? async (file) => {
+                      if (/\.xlsx$/i.test(file.name)) {
+                        try {
+                          const wb = await parseXlsxWorkbook(await file.arrayBuffer());
+                          const firstSheet = wb.sheetNames[0];
+                          setExcelSheets(wb.sheets);
+                          setActiveSheetName(firstSheet || '');
+                          if (firstSheet && wb.sheets[firstSheet]) {
+                            setInput(wb.sheets[firstSheet].csvPreview);
+                            setOutput(JSON.stringify(wb.sheets[firstSheet].rows, null, 2));
+                            setSuccess(
+                              `Parsed ${wb.sheetNames.length} worksheet(s) from ${file.name} (active: ${firstSheet}, ${wb.sheets[firstSheet].rows.length} rows).`
+                            );
+                          }
+                        } catch (err) {
+                          setError(
+                            err instanceof Error ? err.message : 'Unable to parse .xlsx workbook.'
+                          );
+                        }
+                      } else {
+                        const text = await file.text();
+                        handleInputChange(text);
+                      }
+                    }
+                  : undefined
+              }
               uploadLabel={inputUploadLabel}
               placeholder={inputPlaceholder}
               language={inputLanguage}
@@ -1617,21 +1831,46 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 ariaLabel="JSON Schema (Rules)"
                 theme={editorTheme}
               />
-            ) : mode === 'formatter' && secondaryPanel === 'tree' ? (
+            ) : (mode === 'formatter' || mode === 'viewer') && secondaryPanel === 'tree' ? (
               <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <JsonTreeView input={computedOutput} />
+                <JsonTreeView input={computedOutput || input} />
               </div>
-            ) : mode === 'formatter' && secondaryPanel === 'schema' ? (
+            ) : (mode === 'formatter' || mode === 'viewer') && secondaryPanel === 'schema' ? (
               <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <JsonSchemaView input={computedOutput} />
+                <JsonSchemaView input={computedOutput || input} />
               </div>
-            ) : (mode === 'formatter' || mode === 'typescript' || mode === 'zod') && secondaryPanel === 'types' ? (
+            ) : (mode === 'formatter' || mode === 'viewer' || mode === 'typescript' || mode === 'zod') && secondaryPanel === 'types' ? (
               <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <JsonTypeGenerator
                   key="formatter-types"
-                  input={mode === 'formatter' ? computedOutput : input}
+                  input={mode === 'formatter' || mode === 'viewer' ? (computedOutput || input) : input}
                   defaultTarget={mode === 'zod' ? 'zod' : 'typescript'}
                 />
+              </div>
+            ) : mode === 'json-to-excel' && secondaryPanel === 'excel-table' && excelPreviewTable.headers.length > 0 ? (
+              <div className="min-h-96 overflow-auto rounded-2xl border border-slate-200 bg-white">
+                <table className="min-w-full divide-y divide-slate-200 text-xs">
+                  <thead className="bg-indigo-50">
+                    <tr>
+                      {excelPreviewTable.headers.map((h) => (
+                        <th key={h} className="px-3 py-2 text-left font-bold text-slate-800 whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {excelPreviewTable.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-slate-50/50' : ''}>
+                        {excelPreviewTable.headers.map((h) => (
+                          <td key={h} className="px-3 py-2 whitespace-nowrap text-slate-700">
+                            {String(row[h] ?? '')}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             ) : (
               <JsonEditor

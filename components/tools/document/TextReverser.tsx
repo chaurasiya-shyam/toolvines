@@ -25,7 +25,7 @@ export default function TextReverser() {
 
     switch (mode) {
       case 'chars':
-        return input.split('').reverse().join('');
+        return Array.from(input).reverse().join('');
       case 'words':
         return input
           .split('\n')
@@ -37,7 +37,7 @@ export default function TextReverser() {
         return input
           .split(/\r?\n/)
           .reverse()
-          .map((line) => line.split('').reverse().join(''))
+          .map((line) => Array.from(line).reverse().join(''))
           .join('\n');
       default:
         return input;

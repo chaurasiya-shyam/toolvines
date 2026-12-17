@@ -1,283 +1,417 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { ArrowLeftRight, RefreshCw } from 'lucide-react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
-const CURRENCY_RATES: Record<string, string> = {
-  USD: 'US Dollar ($)',
-  EUR: 'Euro (€)',
-  GBP: 'British Pound (£)',
-  INR: 'Indian Rupee (₹)',
-  JPY: 'Japanese Yen (¥)',
-  CAD: 'Canadian Dollar (C$)',
-  AUD: 'Australian Dollar (A$)',
-  CNY: 'Chinese Yuan (¥)',
-};
-
-const CURRENCY_CONVERSION: Record<string, number> = {
+const STATIC_RATES: Record<string, number> = {
   USD: 1.0,
   EUR: 0.92,
   GBP: 0.78,
   INR: 83.5,
   JPY: 157.2,
   CAD: 1.37,
-  AUD: 1.50,
+  AUD: 1.5,
   CNY: 7.25,
+  CHF: 0.89,
+  SGD: 1.35,
+  HKD: 7.81,
+  AED: 3.6725,
+  SAR: 3.75,
+  KRW: 1380.0,
+  BRL: 5.45,
+  MXN: 18.2,
+  ZAR: 18.1,
+  SEK: 10.6,
+  NOK: 10.7,
+  DKK: 6.88,
+  NZD: 1.64,
+  TRY: 32.8,
+  PLN: 4.02,
+  THB: 36.7,
+  IDR: 16250.0,
+  MYR: 4.71,
+  PHP: 58.6,
+  VND: 25450.0,
+  EGP: 47.8,
+  NGN: 1500.0,
+  KES: 129.0,
+  PKR: 278.5,
+  BDT: 117.5,
+  LKR: 304.0,
+  NPR: 133.6,
+  ILS: 3.74,
+  CZK: 23.2,
+  HUF: 368.0,
+  RON: 4.59,
+  TWD: 32.4,
+  QAR: 3.64,
+  KWD: 0.307,
 };
 
+const COMPARE_CODES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'CAD', 'AUD', 'AED', 'SGD'];
+
 export default function CurrencyConverter() {
-  const [value, setValue] = useState<number>(1);
-  
+  const [rawAmount, setRawAmount] = useState<string>('100');
+  const [fxSpreadPct, setFxSpreadPct] = useState<string>('0');
+  const [customRate, setCustomRate] = useState<string>('');
+
   const [fromUnit, setFromUnit] = useState<string>(() => {
     if (typeof window === 'undefined') return 'USD';
     try {
-      const locale = navigator.language;
-      const country = locale.split('-')[1]?.toUpperCase();
+      const country = navigator.language.split('-')[1]?.toUpperCase() || '';
       if (country === 'IN') return 'INR';
       if (country === 'GB') return 'GBP';
       const euroCountries = ['AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'HR', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES'];
       if (euroCountries.includes(country)) return 'EUR';
-      
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
       if (tz.includes('Kolkata')) return 'INR';
       if (tz.includes('London')) return 'GBP';
-      if (tz.includes('Europe')) return 'EUR';
-    } catch {}
+    } catch {
+      // fallback
+    }
     return 'USD';
   });
 
   const [toUnit, setToUnit] = useState<string>(() => {
     if (typeof window === 'undefined') return 'EUR';
     try {
-      const locale = navigator.language;
-      const country = locale.split('-')[1]?.toUpperCase();
-      const defaultFrom = (country === 'IN') ? 'INR' : (country === 'GB') ? 'GBP' : 'USD';
+      const country = navigator.language.split('-')[1]?.toUpperCase() || '';
+      const defaultFrom = country === 'IN' ? 'INR' : country === 'GB' ? 'GBP' : 'USD';
       return defaultFrom === 'USD' ? 'EUR' : 'USD';
-    } catch {}
-    return 'EUR';
+    } catch {
+      return 'EUR';
+    }
   });
 
-  const [rates, setRates] = useState<Record<string, number>>(CURRENCY_CONVERSION);
+  const [rates, setRates] = useState<Record<string, number>>(STATIC_RATES);
   const [ratesStatus, setRatesStatus] = useState<'static' | 'live' | 'error'>('static');
   const [ratesError, setRatesError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  const currencyNames = useMemo(() => {
+    try {
+      return new Intl.DisplayNames(['en'], { type: 'currency' });
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const getCurrencyLabel = useCallback(
+    (code: string) => {
+      try {
+        const name = currencyNames?.of(code);
+        return name ? `${code} — ${name}` : code;
+      } catch {
+        return code;
+      }
+    },
+    [currencyNames]
+  );
 
   useEffect(() => {
     let active = true;
-    const CACHE_DURATION = 12 * 60 * 60 * 1000; // 12 hours (twice a day)
+    const CACHE_DURATION = 12 * 60 * 60 * 1000;
+    const forceFetch = refreshTick > 0;
 
-    const getCachedData = () => {
-      try {
-        const cachedRatesStr = localStorage.getItem('tv_currency_rates_cache');
-        const cachedTimeStr = localStorage.getItem('tv_currency_rates_timestamp');
-        if (cachedRatesStr && cachedTimeStr) {
-          const cachedRates = JSON.parse(cachedRatesStr);
-          const cachedTime = parseInt(cachedTimeStr, 10);
-          if (cachedRates && !isNaN(cachedTime)) {
-            return { rates: cachedRates, timestamp: cachedTime };
-          }
+    let cached: { rates: Record<string, number>; timestamp: number } | null = null;
+    try {
+      const cachedRatesStr = localStorage.getItem('tv_currency_rates_cache_v2');
+      const cachedTimeStr = localStorage.getItem('tv_currency_rates_timestamp_v2');
+      if (cachedRatesStr && cachedTimeStr) {
+        const parsedRates = JSON.parse(cachedRatesStr);
+        const parsedTime = parseInt(cachedTimeStr, 10);
+        if (parsedRates && !isNaN(parsedTime)) {
+          cached = { rates: parsedRates, timestamp: parsedTime };
         }
-      } catch (e) {
-        console.error('Failed to parse cached currency rates', e);
       }
-      return null;
-    };
+    } catch {
+      // ignore
+    }
 
-    const cache = getCachedData();
-    const now = Date.now();
-
-    if (cache && now - cache.timestamp < CACHE_DURATION) {
+    if (!forceFetch && cached && Date.now() - cached.timestamp < CACHE_DURATION) {
       setTimeout(() => {
-        if (active) {
-          setRates(cache.rates);
-          setRatesStatus('live');
-          setRatesError(null);
-          setLastUpdated(cache.timestamp);
-        }
+        if (!active) return;
+        setRates({ ...STATIC_RATES, ...cached!.rates });
+        setRatesStatus('live');
+        setRatesError(null);
+        setLastUpdated(cached!.timestamp);
       }, 0);
-      return;
+      return () => {
+        active = false;
+      };
     }
 
     fetch('https://open.er-api.com/v6/latest/USD')
       .then((res) => {
-        if (!res.ok) throw new Error(`API returned status ${res.status}`);
+        if (!res.ok) throw new Error(`API status ${res.status}`);
         return res.json();
       })
       .catch(async () => {
-        const fallbackRes = await fetch('https://api.frankfurter.app/latest?from=USD');
-        if (!fallbackRes.ok) throw new Error(`Fallback API returned status ${fallbackRes.status}`);
-        const fbData = await fallbackRes.json();
+        const fb = await fetch('https://api.frankfurter.app/latest?from=USD');
+        if (!fb.ok) throw new Error(`Fallback API status ${fb.status}`);
+        const fbData = await fb.json();
         return { rates: { USD: 1, ...(fbData?.rates || {}) } };
       })
       .then((data) => {
-        if (active && data && data.rates) {
-          const nextRates = { ...CURRENCY_CONVERSION };
-          Object.keys(CURRENCY_CONVERSION).forEach((code) => {
-            if (data.rates[code] !== undefined) {
-              nextRates[code] = data.rates[code];
-            }
-          });
-          
-          try {
-            localStorage.setItem('tv_currency_rates_cache', JSON.stringify(nextRates));
-            localStorage.setItem('tv_currency_rates_timestamp', Date.now().toString());
-          } catch (e) {
-            console.error('Failed to write currency rates cache', e);
+        if (!active || !data?.rates) return;
+        const nextRates: Record<string, number> = { ...STATIC_RATES };
+        Object.entries(data.rates).forEach(([code, val]) => {
+          if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+            nextRates[code] = val;
           }
-
-          setRates(nextRates);
-          setRatesStatus('live');
-          setRatesError(null);
-          setLastUpdated(Date.now());
+        });
+        const ts = Date.now();
+        try {
+          localStorage.setItem('tv_currency_rates_cache_v2', JSON.stringify(nextRates));
+          localStorage.setItem('tv_currency_rates_timestamp_v2', String(ts));
+        } catch {
+          // ignore
         }
+        setRates(nextRates);
+        setRatesStatus('live');
+        setRatesError(null);
+        setLastUpdated(ts);
       })
-      .catch((err: any) => {
-        if (active) {
-          if (cache) {
-            setRates(cache.rates);
-            setRatesStatus('live');
-            setRatesError(`Failed to update live rates: ${err?.message || 'Network error'}. Using cached rates.`);
-            setLastUpdated(cache.timestamp);
-          } else {
-            setRatesStatus('error');
-            setRatesError(err?.message || 'Network error');
-          }
+      .catch((err: unknown) => {
+        if (!active) return;
+        if (cached) {
+          setRates({ ...STATIC_RATES, ...cached.rates });
+          setRatesStatus('live');
+          setRatesError('Network unreachable — using cached exchange rates.');
+          setLastUpdated(cached.timestamp);
+        } else {
+          setRatesStatus('error');
+          setRatesError(err instanceof Error ? err.message : 'Network error');
         }
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshTick]);
 
-  const conversionResult = useMemo(() => {
-    if (isNaN(value)) return 0;
-    const fromRate = rates[fromUnit] || 1;
-    const toRate = rates[toUnit] || 1;
-    const baseUSD = value / fromRate;
-    return parseFloat((baseUSD * toRate).toFixed(4));
-  }, [value, fromUnit, toUnit, rates]);
+  const sortedCodes = useMemo(() => Object.keys(rates).sort(), [rates]);
+  const numericAmount = rawAmount.trim() === '' ? 0 : Number(rawAmount);
+  const spread = Math.max(0, Math.min(25, Number(fxSpreadPct) || 0));
 
-  const explanationText = useMemo(() => {
-    const fromRate = rates[fromUnit] || 1;
-    const toRate = rates[toUnit] || 1;
-    return `💡 1 ${fromUnit} = ${(toRate / fromRate).toFixed(4)} ${toUnit}`;
-  }, [fromUnit, toUnit, rates]);
+  const effectiveUnitRate = useMemo(() => {
+    const manual = parseFloat(customRate);
+    if (!isNaN(manual) && manual > 0) {
+      return manual;
+    }
+    const fromR = rates[fromUnit] || 1;
+    const toR = rates[toUnit] || 1;
+    return toR / fromR;
+  }, [customRate, rates, fromUnit, toUnit]);
 
-  const copyText = useMemo(() => {
-    return `${value} ${fromUnit} = ${conversionResult} ${toUnit}\n${explanationText}`;
-  }, [value, fromUnit, conversionResult, toUnit, explanationText]);
+  const convertedAfterSpread = useMemo(() => {
+    if (!Number.isFinite(numericAmount)) return 0;
+    const gross = numericAmount * effectiveUnitRate;
+    return gross * (1 - spread / 100);
+  }, [numericAmount, effectiveUnitRate, spread]);
+
+  const formattedOutput = useMemo(() => {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: toUnit,
+        maximumFractionDigits: convertedAfterSpread < 1 ? 6 : 2,
+      }).format(convertedAfterSpread);
+    } catch {
+      return `${convertedAfterSpread.toFixed(2)} ${toUnit}`;
+    }
+  }, [convertedAfterSpread, toUnit]);
+
+  const multiRates = useMemo(() => {
+    if (!Number.isFinite(numericAmount)) return [];
+    const fromR = rates[fromUnit] || 1;
+    const usdVal = numericAmount / fromR;
+    return COMPARE_CODES.filter((c) => c !== fromUnit).map((code) => {
+      const r = rates[code] || 1;
+      const val = usdVal * r * (1 - spread / 100);
+      return { code, val };
+    });
+  }, [numericAmount, rates, fromUnit, spread]);
+
+  const copyText = `${numericAmount} ${fromUnit} = ${formattedOutput} (Rate: 1 ${fromUnit} = ${effectiveUnitRate.toFixed(4)} ${toUnit}${spread > 0 ? `, ${spread}% FX spread` : ''})`;
+
+  const swapCurrencies = () => {
+    setFromUnit(toUnit);
+    setToUnit(fromUnit);
+    setCustomRate('');
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      {/* Left Inputs Panel */}
       <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="space-y-0.5">
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-              Currency Converter
+              Currency Converter ({sortedCodes.length} Currencies)
             </h3>
             {ratesStatus === 'live' && lastUpdated && (
-              <p className="text-[10px] text-slate-400 font-sans">
-                Rates cached: {new Date(lastUpdated).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+              <p className="text-[10px] text-slate-400">
+                Rates updated: {new Date(lastUpdated).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
               </p>
             )}
           </div>
-          <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
-            {ratesStatus === 'live' ? (
-              <span className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Rates
-              </span>
-            ) : ratesStatus === 'error' ? (
-              <span className="text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
-                Offline (Static Fallback)
-              </span>
-            ) : (
-              <span className="text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full">
-                Connecting...
-              </span>
-            )}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setRefreshTick((t) => t + 1)}
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              aria-label="Refresh exchange rates"
+            >
+              <RefreshCw className="h-3 w-3" /> Refresh
+            </button>
+            <span
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                ratesStatus === 'live'
+                  ? 'text-emerald-700 bg-emerald-50'
+                  : ratesStatus === 'error'
+                    ? 'text-rose-700 bg-rose-50'
+                    : 'text-slate-500 bg-slate-100'
+              }`}
+            >
+              {ratesStatus === 'live' ? 'Live Rates' : ratesStatus === 'error' ? 'Offline Fallback' : 'Static / Syncing'}
+            </span>
           </div>
         </div>
 
-        {ratesStatus === 'live' && ratesError && (
-          <div className="rounded-xl bg-amber-50 border border-amber-100 p-3.5 text-xs text-amber-800 font-sans">
+        {ratesError && (
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
             Notice: {ratesError}
-          </div>
-        )}
-
-        {ratesStatus === 'error' && ratesError && (
-          <div className="rounded-xl bg-rose-50 border border-rose-100 p-3.5 text-xs text-rose-700 font-sans">
-            Warning: Failed to fetch live exchange rates ({ratesError}). Operating with static fallback rates.
           </div>
         )}
 
         <div className="space-y-4">
           <div>
-            <label className="tv-label" htmlFor="convert-value">Value to Convert</label>
+            <label className="tv-label" htmlFor="convert-value">Amount to Convert</label>
             <input
               id="convert-value"
-              type="number" placeholder="0"
-              value={value === 0 ? '' : value}
-              onChange={(e) => setValue(Number(e.target.value))}
-              className="tv-input"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="0"
+              value={rawAmount}
+              onChange={(e) => setRawAmount(e.target.value)}
+              className="tv-input font-mono text-lg font-bold"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+          <div className="flex flex-col sm:flex-row sm:items-end gap-2">
+            <div className="flex-1">
               <label className="tv-label" htmlFor="from-unit-select">From Currency</label>
               <select
                 id="from-unit-select"
                 value={fromUnit}
-                onChange={(e) => setFromUnit(e.target.value)}
-                className="tv-input"
+                onChange={(e) => {
+                  setFromUnit(e.target.value);
+                  setCustomRate('');
+                }}
+                className="tv-input text-xs"
               >
-                {Object.entries(CURRENCY_RATES).map(([code, label]) => (
-                  <option key={code} value={code}>
-                    {label}
-                  </option>
+                {sortedCodes.map((code) => (
+                  <option key={code} value={code}>{getCurrencyLabel(code)}</option>
                 ))}
               </select>
             </div>
 
-            <div>
+            <button
+              type="button"
+              onClick={swapCurrencies}
+              aria-label="Swap currencies"
+              className="self-center sm:mb-0.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shrink-0"
+            >
+              <ArrowLeftRight className="h-4 w-4" />
+            </button>
+
+            <div className="flex-1">
               <label className="tv-label" htmlFor="to-unit-select">To Currency</label>
               <select
                 id="to-unit-select"
                 value={toUnit}
-                onChange={(e) => setToUnit(e.target.value)}
-                className="tv-input"
+                onChange={(e) => {
+                  setToUnit(e.target.value);
+                  setCustomRate('');
+                }}
+                className="tv-input text-xs"
               >
-                {Object.entries(CURRENCY_RATES).map(([code, label]) => (
-                  <option key={code} value={code}>
-                    {label}
-                  </option>
+                {sortedCodes.map((code) => (
+                  <option key={code} value={code}>{getCurrencyLabel(code)}</option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className="tv-label text-[11px]" htmlFor="fx-spread-input">Bank / Card FX Spread (%)</label>
+              <input
+                id="fx-spread-input"
+                type="number"
+                min="0"
+                max="25"
+                step="0.1"
+                value={fxSpreadPct}
+                onChange={(e) => setFxSpreadPct(e.target.value)}
+                className="tv-input text-xs font-mono"
+                placeholder="0"
+              />
+            </div>
+            <div>
+              <label className="tv-label text-[11px]" htmlFor="custom-fx-rate">Manual Rate Override (Optional)</label>
+              <input
+                id="custom-fx-rate"
+                type="number"
+                min="0"
+                step="any"
+                value={customRate}
+                onChange={(e) => setCustomRate(e.target.value)}
+                className="tv-input text-xs font-mono"
+                placeholder={effectiveUnitRate.toFixed(4)}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Right Output Panel */}
-      <div className="lg:col-span-5 space-y-6">
-        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs">
+      <div className="lg:col-span-5 space-y-5">
+        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs space-y-4">
           <div>
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
-              Converted Output
+            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+              Converted Amount
             </span>
-            <span className="text-4xl font-black text-indigo-700 block mt-2 break-all">
-              {conversionResult} <span className="text-lg font-medium text-indigo-500">{toUnit}</span>
+            <span className="text-3xl sm:text-4xl font-black text-indigo-700 block mt-2 break-all">
+              {formattedOutput}
             </span>
+            <p className="text-xs text-slate-600 mt-2 font-mono">
+              1 {fromUnit} = {effectiveUnitRate.toFixed(4)} {toUnit} · 1 {toUnit} = {(1 / effectiveUnitRate).toFixed(4)} {fromUnit}
+            </p>
           </div>
 
-          <div className="border-t border-indigo-100 pt-4 mt-4 text-[11px] text-slate-500 font-sans leading-relaxed">
-            {explanationText}
+          <div className="border-t border-indigo-100 pt-3">
+            <span className="text-[10px] font-bold text-slate-500 uppercase block mb-2">
+              Quick Multi-Currency Matrix ({numericAmount} {fromUnit})
+            </span>
+            <div className="grid grid-cols-2 gap-1.5 text-xs">
+              {multiRates.slice(0, 6).map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setToUnit(item.code)}
+                  className="flex justify-between rounded-lg bg-white/80 border border-indigo-100 px-2.5 py-1.5 hover:border-indigo-300 cursor-pointer text-left"
+                >
+                  <span className="font-bold text-slate-700">{item.code}</span>
+                  <span className="font-mono text-indigo-700">{item.val.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+          <div className="flex justify-end border-t border-indigo-100/50 pt-3">
             <CopyBtn value={copyText} />
           </div>
         </div>

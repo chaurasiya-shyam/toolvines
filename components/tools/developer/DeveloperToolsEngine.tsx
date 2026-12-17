@@ -2,11 +2,64 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useMemo, useState, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { Download, X, Plus, Trash2 } from 'lucide-react';
 import ToolChainPipeline from '@/components/tools/developer/ToolChainPipeline';
+import { triggerDownload } from '@/lib/tool-utils';
+import {
+  csvToMarkdownTable,
+  formatCssCode,
+  formatCsvAlignedTable,
+  formatJsCode,
+  formatSqlCode,
+  parseCsvRfc4180,
+  serializeCsvRfc4180,
+  validateAndParseYaml,
+  type FormatterMode,
+  type SqlDialect,
+  type SqlKeywordCase,
+} from '@/lib/developer/dev-formatters';
+import {
+  beautifyHtml,
+  beautifyXml,
+  buildApiCodeSnippet,
+  buildCurlSnippet,
+  getColorHarmonies,
+  getContrastReport,
+  getTailwindShadeScale,
+  hexToCmyk,
+  hexToHsl,
+  hexToHsv,
+  hexToOklch,
+  hexToRgb,
+  hslToHex,
+  minifyHtml,
+  minifyXml,
+  normalizeFullHex,
+  parseCurlSnippet,
+  parseHttpHeadersAndAudit,
+  parseUserAgentStructured,
+  rgbToHex,
+  suggestAccessibleForeground,
+  validateXmlDoc,
+  type QueryParamItem,
+} from '@/lib/developer/dev-web-utils';
+import {
+  ArrowLeftRight,
+  ArrowUpDown,
+  Download,
+  Eye,
+  MonitorSmartphone,
+  Play,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 
 type DevTab =
   | 'html-formatter' | 'css-formatter' | 'js-formatter' | 'sql-formatter' | 'xml-formatter'
@@ -16,344 +69,27 @@ type DevTab =
 
 interface Header { key: string; value: string }
 
-// ─── Color Helpers ────────────────────────────────────────────────────────────
-
-function hexToRgb(hex: string): [number, number, number] {
-  return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
-}
-
-function hexToHsl(hex: string): [number, number, number] {
-  let [r, g, b] = hexToRgb(hex).map((v) => v / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  let h = 0, s = 0;
-  const l = (max + min) / 2;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-      case g: h = ((b - r) / d + 2) / 6; break;
-      case b: h = ((r - g) / d + 4) / 6; break;
-    }
-  }
-  return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
-}
-
-function hexToCmyk(hex: string): [number, number, number, number] {
-  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
-  const k = 1 - Math.max(r, g, b);
-  if (k >= 1) return [0, 0, 0, 100];
-  return [
-    Math.round(((1 - r - k) / (1 - k)) * 100),
-    Math.round(((1 - g - k) / (1 - k)) * 100),
-    Math.round(((1 - b - k) / (1 - k)) * 100),
-    Math.round(k * 100),
-  ];
-}
-
-function hexToHsv(hex: string): [number, number, number] {
-  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  const d = max - min;
-  let h = 0;
-  const s = max === 0 ? 0 : d / max;
-  const v = max;
-  if (max !== min) {
-    switch (max) {
-      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-      case g: h = ((b - r) / d + 2) / 6; break;
-      case b: h = ((r - g) / d + 4) / 6; break;
-    }
-  }
-  return [Math.round(h * 360), Math.round(s * 100), Math.round(v * 100)];
-}
-
-function getLuminance(hex: string): number {
-  const [r, g, b] = hexToRgb(hex).map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-// ─── Formatters ───────────────────────────────────────────────────────────────
-
-const beautifyHtml = (html: string, indent: number) => {
-  const ind = ' '.repeat(indent);
-  let formatted = '', pad = 0;
-  const voidEls = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
-  const clean = html.replace(/\s+/g, ' ').replace(/>\s+</g, '><');
-  const lines = clean.replace(/(<\/?[^>]+>)/g, '\n$1\n').split('\n').map(l => l.trim()).filter(Boolean);
-  lines.forEach((line) => {
-    if (line.startsWith('</')) pad = Math.max(0, pad - 1);
-    formatted += ind.repeat(pad) + line + '\n';
-    if (line.startsWith('<') && !line.startsWith('</') && !line.endsWith('/>')) {
-      const tag = line.match(/^<([a-zA-Z0-9:-]+)/)?.[1]?.toLowerCase();
-      if (tag && !voidEls.has(tag)) pad++;
-    }
-  });
-  return formatted.trim();
-};
-
-const minifyHtml = (html: string) =>
-  html.replace(/\s+/g, ' ').replace(/>\s+</g, '><').replace(/<!--[\s\S]*?-->/g, '').trim();
-
-const formatCss = (code: string, tab: number) => {
-  const ind = ' '.repeat(tab);
-  let formatted = '', depth = 0;
-  const lines = code.replace(/([{}])/g, '\n$1\n').split('\n').filter(Boolean);
-  lines.forEach((line) => {
-    line = line.trim();
-    if (line === '}') depth = Math.max(0, depth - 1);
-    formatted += ind.repeat(depth) + line + '\n';
-    if (line === '{') depth++;
-  });
-  return formatted.trim();
-};
-
-// String-aware JS formatter — much better than regex
-const formatJs = (code: string, tab: number) => {
-  const ind = ' '.repeat(tab);
-  let out = '', depth = 0, inString = false, strChar = '', i = 0;
-  const push = (s: string) => { out += s; };
-
-  while (i < code.length) {
-    const ch = code[i];
-    const next = code[i + 1] || '';
-
-    if (inString) {
-      push(ch);
-      if (ch === '\\') { push(next); i += 2; continue; }
-      if (ch === strChar) inString = false;
-      i++; continue;
-    }
-
-    // Line comment
-    if (ch === '/' && next === '/') {
-      let j = i;
-      while (j < code.length && code[j] !== '\n') { push(code[j]); j++; }
-      push('\n' + ind.repeat(depth));
-      i = j + 1; continue;
-    }
-
-    // Block comment
-    if (ch === '/' && next === '*') {
-      push(ch + next); i += 2;
-      while (i < code.length) {
-        const c = code[i], cn = code[i + 1] || '';
-        push(c);
-        if (c === '*' && cn === '/') { push(cn); i += 2; break; }
-        i++;
-      }
-      continue;
-    }
-
-    // String start
-    if (ch === '"' || ch === "'" || ch === '`') {
-      inString = true; strChar = ch; push(ch); i++; continue;
-    }
-
-    if (ch === '{') {
-      // trim trailing space, add { then newline+indent
-      out = out.trimEnd();
-      push(' {\n' + ind.repeat(depth + 1));
-      depth++; i++; continue;
-    }
-
-    if (ch === '}') {
-      depth = Math.max(0, depth - 1);
-      out = out.trimEnd();
-      push('\n' + ind.repeat(depth) + '}');
-      // Peek: if next non-ws is not } or ;, add newline
-      let j = i + 1;
-      while (j < code.length && (code[j] === ' ' || code[j] === '\t')) j++;
-      if (j < code.length && code[j] !== '}' && code[j] !== ';' && code[j] !== ')' && code[j] !== ',') {
-        push('\n' + ind.repeat(depth));
-      }
-      i++; continue;
-    }
-
-    if (ch === ';') {
-      out = out.trimEnd();
-      push(';\n' + ind.repeat(depth));
-      i++;
-      // Skip following whitespace/newlines
-      while (i < code.length && (code[i] === ' ' || code[i] === '\n' || code[i] === '\r' || code[i] === '\t')) i++;
-      continue;
-    }
-
-    // Normalize whitespace
-    if (ch === '\n' || ch === '\r') { i++; continue; }
-    if (ch === '\t') { push(' '); i++; continue; }
-    if (ch === ' ' && (out.endsWith(' ') || out.endsWith('\n'))) { i++; continue; }
-
-    push(ch); i++;
-  }
-  return out.trim();
-};
-
-const formatSql = (code: string, dialect: string) => {
-  const keywords = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN',
-    'FULL OUTER JOIN', 'JOIN', 'ON', 'GROUP BY', 'HAVING', 'ORDER BY', 'LIMIT', 'OFFSET',
-    'INSERT INTO', 'VALUES', 'UPDATE', 'DELETE FROM', 'SET', 'UNION ALL', 'UNION', 'CREATE TABLE', 'ALTER TABLE'];
-  let sql = code.trim();
-
-  // Uppercase keywords
-  keywords.forEach((kw) => {
-    sql = sql.replace(new RegExp(`\\b${kw}\\b`, 'gi'), kw);
-  });
-
-  // Break before major clauses
-  ['SELECT', 'FROM', 'WHERE', 'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN', 'JOIN', 'ON', 'GROUP BY',
-    'HAVING', 'ORDER BY', 'LIMIT', 'OFFSET', 'UNION ALL', 'UNION'].forEach((kw) => {
-    sql = sql.replace(new RegExp(`\\b${kw}\\b`, 'g'), `\n${kw}`);
-  });
-
-  // Format SELECT columns — each on own line
-  sql = sql.replace(/SELECT\s+(.+?)\s+\nFROM/i, (_, cols) => {
-    const colList = cols.split(',').map((c: string) => '  ' + c.trim()).join(',\n');
-    return `SELECT\n${colList}\nFROM`;
-  });
-
-  // AND / OR on new line with indent
-  sql = sql.replace(/\b(AND|OR)\b/g, '\n  $1');
-
-  return sql.split('\n').map((l) => l.trimEnd()).filter(Boolean).join('\n');
-};
-
-const validateXml = (code: string) => {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(code, 'application/xml');
-  const err = doc.querySelector('parsererror');
-  return err ? `XML Invalid:\n${err.textContent}` : 'XML Valid ✅ — No syntax errors detected.';
-};
-
-const validateYaml = (code: string) => {
-  const lines = code.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes('\t'))
-      return `YAML Invalid ❌\nLine ${i + 1} contains a tab character. YAML must use space indentation.`;
-  }
-  return 'YAML syntax check passed ✅ (checks tabs and simple structure).';
-};
-
-const parseCsv = (text: string, delim: string) =>
-  text.split('\n').filter(Boolean).map((line) =>
-    line.split(delim).map((cell) => cell.replace(/^["']|["']$/g, '').trim())
-  );
-
-// Full User-Agent parser with version extraction
-const parseUserAgent = (ua: string): string => {
-  const u = ua.toLowerCase();
-  let os = 'Unknown OS', browser = 'Unknown Browser', engine = '', device = 'Desktop';
-
-  if (u.includes('windows nt')) {
-    const m = ua.match(/Windows NT ([\d.]+)/i);
-    const ver: Record<string, string> = { '10.0': '10 / 11', '6.3': '8.1', '6.2': '8', '6.1': '7', '6.0': 'Vista', '5.1': 'XP' };
-    os = `Windows ${ver[m?.[1] || ''] || m?.[1] || ''}`;
-  } else if (u.includes('iphone')) {
-    const m = ua.match(/CPU iPhone OS ([\d_]+)/i);
-    os = `iOS ${m ? m[1].replace(/_/g, '.') : ''}`;
-    device = 'iPhone';
-  } else if (u.includes('ipad')) {
-    const m = ua.match(/CPU OS ([\d_]+)/i);
-    os = `iPadOS ${m ? m[1].replace(/_/g, '.') : ''}`;
-    device = 'iPad';
-  } else if (u.includes('android')) {
-    const m = ua.match(/Android ([\d.]+)/i);
-    os = `Android ${m ? m[1] : ''}`;
-    device = u.includes('mobile') ? 'Mobile' : 'Tablet';
-  } else if (u.includes('mac os x') || u.includes('macintosh')) {
-    const m = ua.match(/Mac OS X ([\d_]+)/i);
-    os = `macOS ${m ? m[1].replace(/_/g, '.') : ''}`;
-  } else if (u.includes('linux')) {
-    os = 'Linux';
-  } else if (u.includes('cros')) {
-    os = 'ChromeOS';
-  }
-
-  if (u.includes('edg/') || u.includes('edga/') || u.includes('edge/')) {
-    const m = ua.match(/Edg(?:e|A)?\/?([\d.]+)/i);
-    browser = `Edge ${m?.[1] || ''}`.trim(); engine = 'Blink';
-  } else if (u.includes('opr/') || u.includes('opera')) {
-    const m = ua.match(/(?:OPR|Opera)\/([\d.]+)/i);
-    browser = `Opera ${m?.[1] || ''}`.trim(); engine = 'Blink';
-  } else if (u.includes('samsungbrowser')) {
-    const m = ua.match(/SamsungBrowser\/([\d.]+)/i);
-    browser = `Samsung Browser ${m?.[1] || ''}`.trim(); engine = 'Blink';
-  } else if (u.includes('firefox/')) {
-    const m = ua.match(/Firefox\/([\d.]+)/i);
-    browser = `Firefox ${m?.[1] || ''}`.trim(); engine = 'Gecko';
-  } else if (u.includes('chrome/') && !u.includes('chromium')) {
-    const m = ua.match(/Chrome\/([\d.]+)/i);
-    browser = `Chrome ${m?.[1] || ''}`.trim(); engine = 'Blink';
-  } else if (u.includes('chromium/')) {
-    const m = ua.match(/Chromium\/([\d.]+)/i);
-    browser = `Chromium ${m?.[1] || ''}`.trim(); engine = 'Blink';
-  } else if ((u.includes('safari/') || u.includes('iphone') || u.includes('ipad')) && !u.includes('chrome')) {
-    const m = ua.match(/Version\/([\d.]+)/i);
-    browser = `Safari ${m?.[1] || ''}`.trim(); engine = 'WebKit';
-  }
-
-  const arch = u.includes('x64') || u.includes('x86_64') || u.includes('wow64') || u.includes('aarch64') ? '64-bit'
-    : u.includes('x86') || u.includes('i686') ? '32-bit' : 'Unknown';
-  const mobile = u.includes('mobile') && device === 'Desktop' ? 'Mobile' : device;
-
-  return [
-    `Operating System : ${os}`,
-    `Browser          : ${browser}`,
-    `Rendering Engine : ${engine || 'Unknown'}`,
-    `Device Type      : ${mobile}`,
-    `Architecture     : ${arch}`,
-    ``,
-    `Raw String       : ${ua}`,
-  ].join('\n');
-};
-
-// HTTP Header Parser — returns structured data
-const parseHeaders = (text: string): { key: string; value: string; known: string }[] => {
-  const KNOWN: Record<string, string> = {
-    'host': 'The domain name of the server being accessed',
-    'user-agent': 'The browser / client making the request',
-    'accept': 'Media types the client can process',
-    'accept-language': 'Preferred natural languages for response',
-    'accept-encoding': 'Compression methods the client supports',
-    'authorization': 'Authentication credentials for the request',
-    'content-type': 'Media type of the request body',
-    'content-length': 'Size of the request body in bytes',
-    'cache-control': 'Caching directives for the request/response',
-    'cookie': 'HTTP cookies previously sent by the server',
-    'referer': 'URL of the previous web page (referrer)',
-    'origin': 'The origin of the cross-site request',
-    'connection': 'Controls whether connection stays open',
-    'x-forwarded-for': 'IP addresses of proxies the request passed through',
-    'x-request-id': 'Unique identifier for this request',
-  };
-  return text.split('\n').filter((l) => l.includes(':')).map((line) => {
-    const idx = line.indexOf(':');
-    const key = line.substring(0, idx).trim();
-    const value = line.substring(idx + 1).trim();
-    return { key, value, known: KNOWN[key.toLowerCase()] || '' };
-  });
-};
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
   const initialTab = (tool?.id || 'html-formatter') as DevTab;
-  const [activeTab, setActiveTab] = useState<DevTab>(initialTab);
-  const didInitRef = useRef<Partial<Record<DevTab, boolean>>>({ [initialTab]: true });
+  const [activeTab] = useState<DevTab>(initialTab);
 
   const defaultExamples: Record<DevTab, string> = {
     'html-formatter': '<div>\n<p>Hello World!</p>\n</div>',
-    'css-formatter': 'body {background-color: #ffffff;color: #333;margin: 0;} h1 {font-size: 2rem;}',
-    'js-formatter': 'function greet(name) {const msg = "Hello, " + name + "!"; console.log(msg); return msg; } const result = greet("World");',
-    'sql-formatter': 'SELECT id, name, email, created_at FROM users WHERE active = 1 AND role = "admin" ORDER BY created_at DESC LIMIT 10;',
+    'css-formatter':
+      '/* Primary card theme */\nbody { background-color: #ffffff; color: #1e293b; margin: 0; font-family: "Inter", sans-serif; }\n@media (min-width: 768px) { .card { padding: 1.5rem; border: 1px solid #e2e8f0; } }',
+    'js-formatter': 'function greet(name) { const msg = "Hello, " + name + "!"; console.log(msg); return msg; } const result = greet("World");',
+    'sql-formatter':
+      "SELECT u.id, u.name, u.email, COUNT(o.id) AS total_orders FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE u.active = 1 AND u.role = 'select from admin' GROUP BY u.id, u.name, u.email ORDER BY total_orders DESC LIMIT 25;",
     'xml-formatter': '<?xml version="1.0" encoding="UTF-8"?><note><to>Tove</to><from>Jani</from><heading>Reminder</heading><body>Don\'t forget me!</body></note>',
     'xml-validator': '<?xml version="1.0" encoding="UTF-8"?><note><to>Tove</to><from>Jani</from><heading>Reminder</heading><body>Don\'t forget me!</body></note>',
-    'yaml-validator': 'title: ToolVines\nfeatures:\n  - Fast\n  - Free\n  - Clean UX',
-    'csv-viewer': 'Name,Email,Role\nUser One,user1@example.com,Admin\nUser Two,user2@example.com,User',
-    'csv-formatter': 'Name,Email,Role\nUser One,user1@example.com,Admin\nUser Two,user2@example.com,User',
+    'yaml-validator':
+      'service:\n  name: toolvines-api\n  replicas: 3\n  enabled: true\nroutes:\n  - path: /api/health\n    method: GET\n  - path: /api/ai/process\n    method: POST',
+    'csv-viewer':
+      'Name,Role,Department,"City, State",Revenue\n"Doe, Alice",Staff Engineer,Platform,"Austin, TX",185000\n"Singh, Aarav",Product Lead,Growth,"Bengaluru, KA",142000\n"Chen, Maya",Data Scientist,AI,"San Jose, CA",198000',
+    'csv-formatter':
+      'Name,Email,Location,Plan\n"Alice, A",alice@example.com,"New York, NY",Pro\n"Bob, B",bob@example.com,"Austin, TX",Starter',
     'curl-generator': '',
     'api-request-builder': '',
     'http-header-parser': 'Host: localhost:3000\nUser-Agent: Mozilla/5.0\nAccept: text/html\nAuthorization: Bearer token123\nContent-Type: application/json',
@@ -364,140 +100,279 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
   };
 
   const [inputText, setInputText] = useState<string>(defaultExamples[initialTab] || '');
-
-  // When switching tabs, only set default once (don't reset user edits)
-  const handleTabSwitch = (tab: DevTab) => {
-    setActiveTab(tab);
-    if (!didInitRef.current[tab]) {
-      didInitRef.current[tab] = true;
-      setInputText(defaultExamples[tab] || '');
-    }
-  };
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Format options
   const [indentSize, setIndentSize] = useState<number>(2);
-  const [htmlMode, setHtmlMode] = useState<'beautify' | 'minify'>('beautify');
-  const [sqlDialect, setSqlDialect] = useState<string>('generic');
+  const [formatMode, setFormatMode] = useState<FormatterMode>('beautify');
+  const [sortCssProps, setSortCssProps] = useState<boolean>(false);
+  const [sqlDialect, setSqlDialect] = useState<SqlDialect>('generic');
+  const [sqlKeywordCase, setSqlKeywordCase] = useState<SqlKeywordCase>('upper');
+
+  // YAML options
+  const [yamlViewMode, setYamlViewMode] = useState<'report' | 'json'>('report');
 
   // CSV options
-  const [csvDelimiter, setCsvDelimiter] = useState<string>(',');
+  const [csvDelimiter, setCsvDelimiter] = useState<string>('auto');
+  const [csvHasHeader, setCsvHasHeader] = useState<boolean>(true);
+  const [csvSearch, setCsvSearch] = useState<string>('');
+  const [csvSortCol, setCsvSortCol] = useState<number | null>(null);
+  const [csvSortDir, setCsvSortDir] = useState<'asc' | 'desc'>('asc');
+  const [csvFormatStyle, setCsvFormatStyle] = useState<'rfc4180' | 'aligned' | 'markdown'>('rfc4180');
 
   // cURL / API Builder options
   const [httpMethod, setHttpMethod] = useState<string>('GET');
-  const [targetUrl, setTargetUrl] = useState<string>('');
-  const [headers, setHeaders] = useState<Header[]>([{ key: 'Authorization', value: 'Bearer token123' }, { key: 'Content-Type', value: 'application/json' }]);
+  const [targetUrl, setTargetUrl] = useState<string>('https://api.example.com/data');
+  const [queryParams, setQueryParams] = useState<QueryParamItem[]>([]);
+  const [headers, setHeaders] = useState<Header[]>([
+    { key: 'Authorization', value: 'Bearer token123' },
+    { key: 'Content-Type', value: 'application/json' },
+  ]);
   const [requestBody, setRequestBody] = useState<string>('{\n  "key": "value"\n}');
-  const [apiOutputType, setApiOutputType] = useState<'fetch' | 'axios'>('fetch');
+  const [apiOutputType, setApiOutputType] = useState<'fetch' | 'axios' | 'node' | 'python' | 'go'>('fetch');
+  const [curlFollowRedirects, setCurlFollowRedirects] = useState<boolean>(true);
+  const [curlIncludeHeaders, setCurlIncludeHeaders] = useState<boolean>(false);
+  const [curlInsecure, setCurlInsecure] = useState<boolean>(false);
+  const [curlImportText, setCurlImportText] = useState<string>('');
+  const [showCurlImport, setShowCurlImport] = useState<boolean>(false);
+  const [liveResponse, setLiveResponse] = useState<{ status: string; timeMs: number; body: string } | null>(null);
+  const [isSendingReq, setIsSendingReq] = useState<boolean>(false);
   const showBody = ['POST', 'PUT', 'PATCH'].includes(httpMethod);
 
   const addHeader = () => setHeaders((h) => [...h, { key: '', value: '' }]);
   const removeHeader = (i: number) => setHeaders((h) => h.filter((_, idx) => idx !== i));
   const updateHeader = (i: number, field: 'key' | 'value', val: string) =>
-    setHeaders((h) => h.map((hdr, idx) => idx === i ? { ...hdr, [field]: val } : hdr));
+    setHeaders((h) => h.map((hdr, idx) => (idx === i ? { ...hdr, [field]: val } : hdr)));
+
+  const addParam = () => setQueryParams((p) => [...p, { key: '', value: '' }]);
+  const removeParam = (i: number) => setQueryParams((p) => p.filter((_, idx) => idx !== i));
+  const updateParam = (i: number, field: 'key' | 'value', val: string) =>
+    setQueryParams((p) => p.map((item, idx) => (idx === i ? { ...item, [field]: val } : item)));
+
+  // HTML / XML extra states
+  const [htmlPreviewMode, setHtmlPreviewMode] = useState<boolean>(false);
 
   // Color options
   const [colorFg, setColorFg] = useState<string>('#4f46e5');
   const [colorBg, setColorBg] = useState<string>('#ffffff');
+  const validColorFg = normalizeFullHex(colorFg) ?? '#4f46e5';
+  const validColorBg = normalizeFullHex(colorBg) ?? '#ffffff';
 
-  const contrastRatio = useMemo(() => {
-    const l1 = getLuminance(colorFg), l2 = getLuminance(colorBg);
-    return parseFloat(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2));
-  }, [colorFg, colorBg]);
+  const contrastReport = useMemo(
+    () => getContrastReport(colorFg, colorBg),
+    [colorFg, colorBg]
+  );
+
+  const cssResult = useMemo(() => {
+    if (activeTab !== 'css-formatter') return null;
+    return formatCssCode(inputText, { mode: formatMode, indentSize, sortProperties: sortCssProps });
+  }, [activeTab, inputText, formatMode, indentSize, sortCssProps]);
+
+  const yamlResult = useMemo(() => {
+    if (activeTab !== 'yaml-validator') return null;
+    return validateAndParseYaml(inputText);
+  }, [activeTab, inputText]);
+
+  const csvParsed = useMemo(() => {
+    if (activeTab !== 'csv-viewer' && activeTab !== 'csv-formatter') return null;
+    return parseCsvRfc4180(
+      inputText,
+      csvDelimiter === 'auto' ? ',' : csvDelimiter,
+      csvDelimiter === 'auto'
+    );
+  }, [activeTab, inputText, csvDelimiter]);
+
+  const csvViewerRows = useMemo(() => {
+    if (!csvParsed || activeTab !== 'csv-viewer') return { header: [] as string[], rows: [] as string[][] };
+    const allRows = csvParsed.rows;
+    if (allRows.length === 0) return { header: [], rows: [] };
+    const header = csvHasHeader
+      ? allRows[0]
+      : Array.from({ length: csvParsed.maxColumns }, (_, idx) => `Column ${idx + 1}`);
+    const body = csvHasHeader ? allRows.slice(1) : allRows;
+    const q = csvSearch.trim().toLowerCase();
+    const filtered = q
+      ? body.filter((r) => r.some((cell) => cell.toLowerCase().includes(q)))
+      : body;
+
+    if (csvSortCol === null) return { header, rows: filtered };
+    const colIdx = csvSortCol;
+    const sorted = [...filtered].sort((a, b) => {
+      const av = a[colIdx] ?? '';
+      const bv = b[colIdx] ?? '';
+      const an = Number(av);
+      const bn = Number(bv);
+      const cmp =
+        av !== '' && bv !== '' && Number.isFinite(an) && Number.isFinite(bn)
+          ? an - bn
+          : av.localeCompare(bv, undefined, { numeric: true, sensitivity: 'base' });
+      return csvSortDir === 'asc' ? cmp : -cmp;
+    });
+    return { header, rows: sorted };
+  }, [csvParsed, activeTab, csvHasHeader, csvSearch, csvSortCol, csvSortDir]);
 
   // ─── Computed Outputs ─────────────────────────────────────────────────────
 
-  const curlOutput = useMemo(() => {
-    const hdrLines = headers.filter((h) => h.key).map((h) => `  -H "${h.key}: ${h.value}"`).join(' \\\n');
-    const bodyLine = showBody ? ` \\\n  -d '${requestBody.replace(/\n/g, ' ')}'` : '';
-    return `curl -X ${httpMethod} "${targetUrl}" \\\n${hdrLines}${bodyLine}`;
-  }, [httpMethod, targetUrl, headers, requestBody, showBody]);
+  const curlOutput = useMemo(
+    () =>
+      buildCurlSnippet({
+        method: httpMethod,
+        url: targetUrl,
+        params: queryParams,
+        headers,
+        body: requestBody,
+        showBody,
+        followRedirects: curlFollowRedirects,
+        includeResponseHeaders: curlIncludeHeaders,
+        insecureTls: curlInsecure,
+      }),
+    [httpMethod, targetUrl, queryParams, headers, requestBody, showBody, curlFollowRedirects, curlIncludeHeaders, curlInsecure]
+  );
 
-  const fetchOutput = useMemo(() => {
-    const hdrsObj = headers.filter((h) => h.key).reduce((acc: Record<string, string>, h) => { acc[h.key] = h.value; return acc; }, {});
-    const bodyPart = showBody ? `,\n  body: JSON.stringify(${requestBody})` : '';
-    return `fetch("${targetUrl}", {\n  method: "${httpMethod}",\n  headers: ${JSON.stringify(hdrsObj, null, 4).replace(/\n/g, '\n  ')}${bodyPart}\n})\n.then((res) => res.json())\n.then((data) => console.log(data))\n.catch((err) => console.error(err));`;
-  }, [httpMethod, targetUrl, headers, requestBody, showBody]);
+  const apiSnippetResult = useMemo(
+    () =>
+      buildApiCodeSnippet(apiOutputType, {
+        method: httpMethod,
+        url: targetUrl,
+        params: queryParams,
+        headers,
+        body: requestBody,
+        showBody,
+      }),
+    [apiOutputType, httpMethod, targetUrl, queryParams, headers, requestBody, showBody]
+  );
 
-  const axiosOutput = useMemo(() => {
-    const hdrsObj = headers.filter((h) => h.key).reduce((acc: Record<string, string>, h) => { acc[h.key] = h.value; return acc; }, {});
-    const bodyPart = showBody ? `,\n  data: ${requestBody}` : '';
-    return `axios({\n  method: "${httpMethod.toLowerCase()}",\n  url: "${targetUrl}",\n  headers: ${JSON.stringify(hdrsObj, null, 4).replace(/\n/g, '\n  ')}${bodyPart}\n})\n.then(({ data }) => console.log(data))\n.catch((err) => console.error(err));`;
-  }, [httpMethod, targetUrl, headers, requestBody, showBody]);
+  const headerAudit = useMemo(() => {
+    if (activeTab !== 'http-header-parser') return null;
+    return parseHttpHeadersAndAudit(inputText);
+  }, [activeTab, inputText]);
 
-  const parsedHeaders = useMemo(() => {
-    if (activeTab !== 'http-header-parser') return [];
-    return parseHeaders(inputText);
+  const parsedHeaders = headerAudit?.headers ?? [];
+
+  const xmlReport = useMemo(() => {
+    if (activeTab !== 'xml-validator' && activeTab !== 'xml-formatter') return null;
+    return validateXmlDoc(inputText);
+  }, [activeTab, inputText]);
+
+  const uaInfo = useMemo(() => {
+    if (activeTab !== 'user-agent-parser') return null;
+    return parseUserAgentStructured(inputText);
   }, [activeTab, inputText]);
 
   const colorOutput = useMemo(() => {
-    if (!colorFg || colorFg.length < 7) return '';
-    const [r, g, b] = hexToRgb(colorFg);
-    const [h, s, l] = hexToHsl(colorFg);
-    const [hh, sv, v] = hexToHsv(colorFg);
-    const [c, m, y, k] = hexToCmyk(colorFg);
+    const hex = validColorFg;
+    const [r, g, b] = hexToRgb(hex);
+    const [h, s, l] = hexToHsl(hex);
+    const [hh, sv, v] = hexToHsv(hex);
+    const [c, m, y, k] = hexToCmyk(hex);
+    const [ol, oc, oh] = hexToOklch(hex);
     return [
-      `HEX  : ${colorFg.toUpperCase()}`,
-      `RGB  : rgb(${r}, ${g}, ${b})`,
-      `HSL  : hsl(${h}, ${s}%, ${l}%)`,
-      `HSB  : hsb(${hh}, ${sv}%, ${v}%)`,
-      `CMYK : cmyk(${c}%, ${m}%, ${y}%, ${k}%)`,
+      `HEX   : ${hex.toUpperCase()}`,
+      `RGB   : rgb(${r}, ${g}, ${b})`,
+      `HSL   : hsl(${h}, ${s}%, ${l}%)`,
+      `OKLCH : oklch(${ol}% ${oc} ${oh})`,
+      `HSB   : hsb(${hh}, ${sv}%, ${v}%)`,
+      `CMYK  : cmyk(${c}%, ${m}%, ${y}%, ${k}%)`,
     ].join('\n');
-  }, [colorFg]);
+  }, [validColorFg]);
 
   const outputText = useMemo(() => {
     switch (activeTab) {
       case 'html-formatter':
-        return htmlMode === 'minify' ? minifyHtml(inputText) : beautifyHtml(inputText, indentSize);
+        return formatMode === 'minify' ? minifyHtml(inputText) : beautifyHtml(inputText, indentSize);
       case 'xml-formatter':
-        return beautifyHtml(inputText, indentSize);
+        return formatMode === 'minify' ? minifyXml(inputText) : beautifyXml(inputText, indentSize);
       case 'css-formatter':
-        return formatCss(inputText, indentSize);
+        return cssResult?.formatted ?? '';
       case 'js-formatter':
-        return formatJs(inputText, indentSize);
+        return formatJsCode(inputText, { mode: formatMode, indentSize });
       case 'sql-formatter':
-        return formatSql(inputText, sqlDialect);
+        return formatSqlCode(inputText, {
+          dialect: sqlDialect,
+          mode: formatMode,
+          keywordCase: sqlKeywordCase,
+          indentSize,
+        });
       case 'xml-validator':
-        return validateXml(inputText);
+        return xmlReport ? `${xmlReport.summary}\n${xmlReport.detail}` : '';
       case 'yaml-validator':
-        return validateYaml(inputText);
+        if (!yamlResult) return '';
+        if (yamlViewMode === 'json') return yamlResult.jsonPreview;
+        return yamlResult.valid
+          ? `YAML Valid — ${yamlResult.stats.keys} keys, ${yamlResult.stats.listItems} sequence items across ${yamlResult.stats.lines} lines.`
+          : `YAML Invalid (${yamlResult.errors.length} issue${yamlResult.errors.length > 1 ? 's' : ''})\n\n` +
+              yamlResult.errors.map((e) => `Line ${e.line}:${e.column} — ${e.message}`).join('\n');
+      case 'csv-viewer':
+        return serializeCsvRfc4180(csvParsed?.rows ?? [], csvParsed?.delimiter || ',');
       case 'csv-formatter': {
-        const rows = parseCsv(inputText, csvDelimiter);
-        const colWidths = rows[0]?.map((_, ci) => Math.max(...rows.map((r) => (r[ci] || '').length))) || [];
-        return rows.map((r) => r.map((cell, ci) => cell.padEnd(colWidths[ci] || 0)).join(' | ')).join('\n');
+        const rows = csvParsed?.rows ?? [];
+        if (csvFormatStyle === 'aligned') return formatCsvAlignedTable(rows);
+        if (csvFormatStyle === 'markdown') return csvToMarkdownTable(rows);
+        return serializeCsvRfc4180(rows, csvParsed?.delimiter || ',');
       }
       case 'curl-generator':
         return curlOutput;
       case 'api-request-builder':
-        return apiOutputType === 'fetch' ? fetchOutput : axiosOutput;
+        return apiSnippetResult.code;
       case 'http-header-parser':
-        return parsedHeaders.map((h) => `${h.key}: ${h.value}`).join('\n');
+        return JSON.stringify(headerAudit, null, 2);
       case 'user-agent-parser':
-        return parseUserAgent(inputText);
+        return uaInfo ? JSON.stringify(uaInfo, null, 2) : '';
       case 'color-picker':
         return colorOutput;
-      case 'color-contrast-checker': {
-        const passAA = contrastRatio >= 4.5;
-        const passAA_large = contrastRatio >= 3.0;
-        const passAAA = contrastRatio >= 7.0;
-        return [
-          `Contrast Ratio   : ${contrastRatio}:1`,
-          `WCAG AA (normal) : ${passAA ? 'PASS ✅' : 'FAIL ❌'} (needs ≥ 4.5:1)`,
-          `WCAG AA (large)  : ${passAA_large ? 'PASS ✅' : 'FAIL ❌'} (needs ≥ 3:1)`,
-          `WCAG AAA         : ${passAAA ? 'PASS ✅' : 'FAIL ❌'} (needs ≥ 7:1)`,
-        ].join('\n');
-      }
+      case 'color-contrast-checker':
+        return contrastReport.valid
+          ? [
+              `Contrast Ratio   : ${contrastReport.ratio}:1`,
+              `WCAG AA (normal) : ${contrastReport.aaNormal ? 'PASS' : 'FAIL'} (>= 4.5:1)`,
+              `WCAG AA (large)  : ${contrastReport.aaLarge ? 'PASS' : 'FAIL'} (>= 3.0:1)`,
+              `UI Components    : ${contrastReport.uiComponent ? 'PASS' : 'FAIL'} (>= 3.0:1)`,
+              `WCAG AAA (normal): ${contrastReport.aaaNormal ? 'PASS' : 'FAIL'} (>= 7.0:1)`,
+              `WCAG AAA (large) : ${contrastReport.aaaLarge ? 'PASS' : 'FAIL'} (>= 4.5:1)`,
+            ].join('\n')
+          : 'Enter full 3- or 6-digit hex codes to compute contrast.';
       default:
         return inputText;
     }
-  }, [activeTab, inputText, indentSize, htmlMode, sqlDialect, csvDelimiter, curlOutput, fetchOutput, axiosOutput, apiOutputType, parsedHeaders, colorOutput, contrastRatio]);
+  }, [
+    activeTab,
+    inputText,
+    indentSize,
+    formatMode,
+    cssResult,
+    sqlDialect,
+    sqlKeywordCase,
+    yamlResult,
+    yamlViewMode,
+    csvParsed,
+    csvFormatStyle,
+    curlOutput,
+    apiSnippetResult,
+    headerAudit,
+    xmlReport,
+    uaInfo,
+    colorOutput,
+    contrastReport,
+  ]);
 
-  const csvTableData = useMemo(() => {
-    if (activeTab !== 'csv-viewer') return [];
-    return parseCsv(inputText, csvDelimiter);
-  }, [inputText, csvDelimiter, activeTab]);
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return;
+    const text = await file.text();
+    setInputText(text);
+    e.target.value = '';
+  };
 
   const handleDownload = () => {
-    if (!outputText) return;
+    let content = outputText;
+    if (activeTab === 'yaml-validator' && yamlViewMode === 'report') {
+      content = inputText;
+    } else if (activeTab === 'xml-validator') {
+      content = beautifyXml(inputText, indentSize);
+    }
+    if (!content) return;
+
     const extMap: Partial<Record<DevTab, [string, string]>> = {
       'html-formatter': ['html', 'text/html'],
       'css-formatter': ['css', 'text/css'],
@@ -505,297 +380,996 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
       'sql-formatter': ['sql', 'application/sql'],
       'xml-formatter': ['xml', 'application/xml'],
       'xml-validator': ['xml', 'application/xml'],
-      'yaml-validator': ['yaml', 'text/yaml'],
+      'yaml-validator': yamlViewMode === 'json' ? ['json', 'application/json'] : ['yaml', 'text/yaml'],
       'csv-viewer': ['csv', 'text/csv'],
-      'csv-formatter': ['csv', 'text/csv'],
+      'csv-formatter': csvFormatStyle === 'markdown' ? ['md', 'text/markdown'] : ['csv', 'text/csv'],
       'curl-generator': ['sh', 'application/x-sh'],
-      'api-request-builder': ['js', 'application/javascript'],
+      'api-request-builder': [apiOutputType === 'python' ? 'py' : apiOutputType === 'go' ? 'go' : 'js', 'text/plain'],
+      'http-header-parser': ['json', 'application/json'],
+      'user-agent-parser': ['json', 'application/json'],
     };
     const [ext, mime] = extMap[activeTab] || ['txt', 'text/plain'];
-    const blob = new Blob([outputText], { type: `${mime};charset=utf-8` });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `output.${ext}`;
-    document.body.appendChild(a); a.click();
-    document.body.removeChild(a); URL.revokeObjectURL(url);
+    triggerDownload(new Blob([content], { type: `${mime};charset=utf-8` }), `output.${ext}`);
+  };
+
+  const handleRunCurlImport = () => {
+    const parsed = parseCurlSnippet(curlImportText);
+    setHttpMethod(parsed.method);
+    if (parsed.url) setTargetUrl(parsed.url);
+    setHeaders(parsed.headers);
+    if (parsed.body) setRequestBody(parsed.body);
+    setCurlFollowRedirects(parsed.followRedirects);
+    setCurlIncludeHeaders(parsed.includeResponseHeaders);
+    setCurlInsecure(parsed.insecureTls);
+    setShowCurlImport(false);
+    setCurlImportText('');
+  };
+
+  const handleSendTestRequest = async () => {
+    if (!targetUrl.trim()) return;
+    setIsSendingReq(true);
+    const start = performance.now();
+    try {
+      const hdrs: Record<string, string> = {};
+      headers.forEach((h) => {
+        if (h.key.trim()) hdrs[h.key.trim()] = h.value;
+      });
+      const res = await fetch(targetUrl, {
+        method: httpMethod,
+        headers: hdrs,
+        body: showBody && requestBody.trim() ? requestBody : undefined,
+      });
+      const text = await res.text();
+      setLiveResponse({
+        status: `${res.status} ${res.statusText}`,
+        timeMs: Math.round(performance.now() - start),
+        body: text.slice(0, 6000),
+      });
+    } catch (err) {
+      setLiveResponse({
+        status: 'Request Blocked / Network Error (check CORS or URL)',
+        timeMs: Math.round(performance.now() - start),
+        body: err instanceof Error ? err.message : 'Unable to reach URL from browser.',
+      });
+    } finally {
+      setIsSendingReq(false);
+    }
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
+  const isFormatterTab = ['html-formatter', 'css-formatter', 'js-formatter', 'xml-formatter', 'sql-formatter'].includes(activeTab);
   const isBuilderTab = ['curl-generator', 'api-request-builder'].includes(activeTab);
   const isColorTab = ['color-picker', 'color-contrast-checker'].includes(activeTab);
 
   return (
     <div className="space-y-6">
-
-
       {activeTab === 'pipeline' ? (
         <ToolChainPipeline />
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Input Panel */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-              Configuration Panel
-            </h3>
+          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+                Configuration &amp; Input
+              </h3>
+              {!isColorTab && !isBuilderTab && (
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".css,.html,.xml,.js,.ts,.sql,.yaml,.yml,.csv,.tsv,.txt"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="dev-file-upload"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg px-2 py-1 transition cursor-pointer"
+                  >
+                    <Upload className="h-3 w-3" /> Upload
+                  </button>
+                </div>
+              )}
+            </div>
 
-          <div className="space-y-4">
-            {/* Formatters: indent + mode */}
-            {['html-formatter', 'css-formatter', 'js-formatter', 'xml-formatter'].includes(activeTab) && (
-              <div className="space-y-4">
-                {activeTab === 'html-formatter' && (
+            <div className="space-y-4">
+              {/* Formatters: Beautify/Minify + Indent */}
+              {isFormatterTab && (
+                <div className="space-y-4">
                   <div>
-                    <label className="tv-label">Formatter Mode</label>
-                    <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 mt-1 border border-slate-200">
+                    <span className="tv-label block mb-1">Formatter Mode</span>
+                    <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 gap-0.5 border border-slate-200 dark:border-slate-700">
                       {(['beautify', 'minify'] as const).map((m) => (
-                        <button key={m} type="button" onClick={() => setHtmlMode(m)}
-                          className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${htmlMode === m ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                          {m === 'beautify' ? 'Beautify / Format' : 'Minify HTML'}
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setFormatMode(m)}
+                          className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all cursor-pointer ${
+                            formatMode === m
+                              ? 'bg-white dark:bg-slate-950 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                              : 'text-slate-500 hover:text-slate-700'
+                          }`}
+                        >
+                          {m === 'beautify' ? 'Beautify / Format' : 'Minify'}
                         </button>
                       ))}
                     </div>
                   </div>
-                )}
-                {!(activeTab === 'html-formatter' && htmlMode === 'minify') && (
-                  <div>
-                    <label className="tv-label" htmlFor="indent-size">Indentation</label>
-                    <select id="indent-size" value={indentSize} onChange={(e) => setIndentSize(Number(e.target.value))} className="tv-input">
-                      <option value="2">2 Spaces</option>
-                      <option value="4">4 Spaces</option>
-                      <option value="8">8 Spaces</option>
-                    </select>
-                  </div>
-                )}
-              </div>
-            )}
 
-            {/* SQL Dialect */}
-            {activeTab === 'sql-formatter' && (
-              <div>
-                <label className="tv-label" htmlFor="sql-dialect">SQL Dialect</label>
-                <select id="sql-dialect" value={sqlDialect} onChange={(e) => setSqlDialect(e.target.value)} className="tv-input">
-                  <option value="generic">Generic SQL</option>
-                  <option value="mysql">MySQL</option>
-                  <option value="postgresql">PostgreSQL</option>
-                  <option value="sqlite">SQLite</option>
-                  <option value="mssql">MS SQL Server</option>
-                </select>
-              </div>
-            )}
-
-            {/* CSV Delimiter */}
-            {['csv-viewer', 'csv-formatter'].includes(activeTab) && (
-              <div>
-                <label className="tv-label" htmlFor="csv-delim">CSV Separator</label>
-                <select id="csv-delim" value={csvDelimiter} onChange={(e) => setCsvDelimiter(e.target.value)} className="tv-input">
-                  <option value=",">Comma (,)</option>
-                  <option value=";">Semicolon (;)</option>
-                  <option value="\t">Tab</option>
-                  <option value="|">Pipe (|)</option>
-                </select>
-              </div>
-            )}
-
-            {/* cURL / API Builder */}
-            {isBuilderTab && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="tv-label" htmlFor="http-method">Method</label>
-                    <select id="http-method" value={httpMethod} onChange={(e) => setHttpMethod(e.target.value)} className="tv-input">
-                      {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => (
-                        <option key={m} value={m}>{m}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-span-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="tv-label mb-0" htmlFor="target-url">Target URL</label>
-                      <button
-                        type="button"
-                        onClick={() => setTargetUrl('https://api.example.com/data')}
-                        className="text-[10px] font-bold text-indigo-600 hover:underline"
+                  {formatMode === 'beautify' && (
+                    <div>
+                      <label className="tv-label" htmlFor="indent-size">Indentation</label>
+                      <select
+                        id="indent-size"
+                        value={indentSize}
+                        onChange={(e) => setIndentSize(Number(e.target.value))}
+                        className="tv-input"
                       >
-                        💡 Use Example
-                      </button>
+                        <option value="2">2 Spaces</option>
+                        <option value="4">4 Spaces</option>
+                        <option value="8">8 Spaces</option>
+                      </select>
                     </div>
-                    <input id="target-url" type="url" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://api.example.com/data" className="tv-input" />
+                  )}
+
+                  {activeTab === 'css-formatter' && formatMode === 'beautify' && (
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={sortCssProps}
+                        onChange={(e) => setSortCssProps(e.target.checked)}
+                        className="rounded border-slate-300"
+                      />
+                      Sort CSS declarations alphabetically within blocks
+                    </label>
+                  )}
+                </div>
+              )}
+
+              {/* SQL Dialect & Casing */}
+              {activeTab === 'sql-formatter' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="tv-label" htmlFor="sql-dialect">SQL Dialect</label>
+                    <select
+                      id="sql-dialect"
+                      value={sqlDialect}
+                      onChange={(e) => setSqlDialect(e.target.value as SqlDialect)}
+                      className="tv-input"
+                    >
+                      <option value="generic">Generic ANSI SQL</option>
+                      <option value="postgresql">PostgreSQL</option>
+                      <option value="mysql">MySQL / MariaDB</option>
+                      <option value="sqlite">SQLite</option>
+                      <option value="mssql">MS SQL Server (T-SQL)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="sql-keyword-case">Keyword Case</label>
+                    <select
+                      id="sql-keyword-case"
+                      value={sqlKeywordCase}
+                      onChange={(e) => setSqlKeywordCase(e.target.value as SqlKeywordCase)}
+                      className="tv-input"
+                    >
+                      <option value="upper">UPPERCASE</option>
+                      <option value="lower">lowercase</option>
+                      <option value="preserve">Preserve Original</option>
+                    </select>
                   </div>
                 </div>
+              )}
 
-                {/* Dynamic headers */}
+              {/* YAML Options */}
+              {activeTab === 'yaml-validator' && (
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="tv-label mb-0">Headers</label>
-                    <button type="button" onClick={addHeader}
-                      className="flex items-center gap-1 text-[10px] font-bold text-indigo-600 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-2 py-1 transition cursor-pointer">
-                      <Plus className="h-3 w-3" /> Add
-                    </button>
-                  </div>
-                  <div className="space-y-2">
-                    {headers.map((h, i) => (
-                      <div key={i} className="flex gap-1.5 items-center">
-                        <input type="text" value={h.key} onChange={(e) => updateHeader(i, 'key', e.target.value)}
-                          className="w-2/5 tv-input py-1 text-xs" placeholder="Header key" />
-                        <input type="text" value={h.value} onChange={(e) => updateHeader(i, 'value', e.target.value)}
-                          className="flex-1 tv-input py-1 text-xs" placeholder="Value" />
-                        <button type="button" onClick={() => removeHeader(i)}
-                          aria-label="Remove header"
-                          className="p-1.5 border border-red-200 text-red-400 hover:bg-red-50 rounded-lg transition cursor-pointer shrink-0">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                  <span className="tv-label block mb-1">Output View</span>
+                  <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 gap-0.5 border border-slate-200 dark:border-slate-700">
+                    {(['report', 'json'] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setYamlViewMode(m)}
+                        className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all cursor-pointer ${
+                          yamlViewMode === m
+                            ? 'bg-white dark:bg-slate-950 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        {m === 'report' ? 'Validation Diagnostics' : 'Parsed JSON Output'}
+                      </button>
                     ))}
                   </div>
                 </div>
+              )}
 
-                {/* Request body (POST/PUT/PATCH) */}
-                {showBody && (
-                  <div>
-                    <label className="tv-label" htmlFor="req-body">Request Body (JSON)</label>
-                    <textarea id="req-body" rows={4} value={requestBody} onChange={(e) => setRequestBody(e.target.value)} className="tv-textarea font-mono text-xs" />
-                  </div>
-                )}
-
-                {/* API Builder: fetch/axios toggle */}
-                {activeTab === 'api-request-builder' && (
-                  <div>
-                    <label className="tv-label">Output Format</label>
-                    <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 mt-1">
-                      {(['fetch', 'axios'] as const).map((t) => (
-                        <button key={t} type="button" onClick={() => setApiOutputType(t)}
-                          className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition ${apiOutputType === t ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                          {t === 'fetch' ? 'Fetch API' : 'Axios'}
-                        </button>
-                      ))}
+              {/* CSV Delimiter & Options */}
+              {['csv-viewer', 'csv-formatter'].includes(activeTab) && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="tv-label" htmlFor="csv-delim">CSV Separator</label>
+                      <select
+                        id="csv-delim"
+                        value={csvDelimiter}
+                        onChange={(e) => setCsvDelimiter(e.target.value)}
+                        className="tv-input"
+                      >
+                        <option value="auto">Auto-detect ({csvParsed?.delimiter === '\t' ? 'Tab' : csvParsed?.delimiter || ','})</option>
+                        <option value=",">Comma (,)</option>
+                        <option value=";">Semicolon (;)</option>
+                        <option value={'\t'}>Tab (\t)</option>
+                        <option value="|">Pipe (|)</option>
+                      </select>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
 
-            {/* Color Tools */}
-            {isColorTab && (
-              <div className="space-y-4">
-                <div>
-                  <label className="tv-label" htmlFor="color-fg">
-                    {activeTab === 'color-contrast-checker' ? 'Foreground / Text Color' : 'Pick Color'}
-                  </label>
-                  <div className="flex gap-2 mt-1">
-                    <input id="color-fg" type="color" value={colorFg} onChange={(e) => setColorFg(e.target.value)} className="h-9 w-12 border rounded-lg cursor-pointer shrink-0" />
-                    <input type="text" value={colorFg} onChange={(e) => { if (/^#[0-9a-fA-F]{0,6}$/.test(e.target.value)) setColorFg(e.target.value); }} maxLength={7} className="tv-input font-mono text-xs flex-1" placeholder="#000000" />
+                    {activeTab === 'csv-formatter' && (
+                      <div>
+                        <label className="tv-label" htmlFor="csv-style">Output Format</label>
+                        <select
+                          id="csv-style"
+                          value={csvFormatStyle}
+                          onChange={(e) => setCsvFormatStyle(e.target.value as 'rfc4180' | 'aligned' | 'markdown')}
+                          className="tv-input"
+                        >
+                          <option value="rfc4180">Clean RFC-4180 CSV</option>
+                          <option value="aligned">Aligned Columns View</option>
+                          <option value="markdown">Markdown Table</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
-                </div>
-                {activeTab === 'color-contrast-checker' && (
-                  <div>
-                    <label className="tv-label" htmlFor="color-bg">Background Color</label>
-                    <div className="flex gap-2 mt-1">
-                      <input id="color-bg" type="color" value={colorBg} onChange={(e) => setColorBg(e.target.value)} className="h-9 w-12 border rounded-lg cursor-pointer shrink-0" />
-                      <input type="text" value={colorBg} onChange={(e) => { if (/^#[0-9a-fA-F]{0,6}$/.test(e.target.value)) setColorBg(e.target.value); }} maxLength={7} className="tv-input font-mono text-xs flex-1" placeholder="#ffffff" />
+
+                  {activeTab === 'csv-viewer' && (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={csvHasHeader}
+                          onChange={(e) => setCsvHasHeader(e.target.checked)}
+                          className="rounded border-slate-300"
+                        />
+                        First row is table header
+                      </label>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Standard textarea */}
-            {!isColorTab && !isBuilderTab && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="tv-label mb-0" htmlFor="dev-input">Input Code / Payload</label>
-                  {inputText && (
-                    <button type="button" onClick={() => setInputText('')}
-                      className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-red-500 border border-slate-200 hover:border-red-200 rounded-lg px-2 py-0.5 transition cursor-pointer">
-                      <X className="h-3 w-3" /> Clear
-                    </button>
                   )}
                 </div>
-                <textarea id="dev-input" rows={16} value={inputText} onChange={(e) => setInputText(e.target.value)} className="tv-textarea font-mono text-xs" />
-              </div>
-            )}
-          </div>
-        </div>
+              )}
 
-        {/* Right Output Panel */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col">
-            <div className="flex-1">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
-                Output / Result
-              </span>
-
-              {/* Color Contrast: visual preview */}
-              {activeTab === 'color-contrast-checker' && (
-                <div className="mt-3 space-y-3">
-                  <div className="rounded-xl p-4 text-center" style={{ backgroundColor: colorBg }}>
-                    <p className="text-sm font-bold" style={{ color: colorFg }}>Normal Text Sample</p>
-                    <p className="text-xl font-bold mt-1" style={{ color: colorFg }}>Large Text Sample</p>
-                    <p className="text-[10px] mt-1" style={{ color: colorFg }}>Contrast: {contrastRatio}:1</p>
+              {/* cURL / API Builder */}
+              {isBuilderTab && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowCurlImport((v) => !v)}
+                      className="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                    >
+                      {showCurlImport ? 'Hide Import' : 'Paste cURL Command'}
+                    </button>
+                    {activeTab === 'api-request-builder' && (
+                      <button
+                        type="button"
+                        onClick={handleSendTestRequest}
+                        disabled={isSendingReq}
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white transition cursor-pointer disabled:opacity-60"
+                      >
+                        <Play className="h-3 w-3" /> {isSendingReq ? 'Sending...' : 'Send Live Request'}
+                      </button>
+                    )}
                   </div>
-                  <textarea aria-label="Contrast output" readOnly rows={5} value={outputText} className="tv-textarea mt-1 font-mono text-xs bg-white/70 cursor-default" />
+
+                  {showCurlImport && (
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2">
+                      <label htmlFor="curl-import-box" className="text-[11px] font-bold text-indigo-700 block">
+                        Paste cURL Command to Import
+                      </label>
+                      <textarea
+                        id="curl-import-box"
+                        rows={3}
+                        value={curlImportText}
+                        onChange={(e) => setCurlImportText(e.target.value)}
+                        placeholder={`curl -X POST https://api.example.com -H "Authorization: Bearer x" -d '{"ok":true}'`}
+                        className="tv-textarea font-mono text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRunCurlImport}
+                        className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer"
+                      >
+                        Import into Builder
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="tv-label" htmlFor="http-method">Method</label>
+                      <select id="http-method" value={httpMethod} onChange={(e) => setHttpMethod(e.target.value)} className="tv-input">
+                        {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => (
+                          <option key={m} value={m}>{m}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-span-2">
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="tv-label mb-0" htmlFor="target-url">Target URL</label>
+                        <button
+                          type="button"
+                          onClick={() => setTargetUrl('https://jsonplaceholder.typicode.com/todos/1')}
+                          className="text-[10px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                        >
+                          Live API Sample
+                        </button>
+                      </div>
+                      <input id="target-url" type="url" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://api.example.com/data" className="tv-input font-mono text-xs" />
+                    </div>
+                  </div>
+
+                  {/* Query Params */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="tv-label mb-0">Query Parameters</span>
+                      <button
+                        type="button"
+                        onClick={addParam}
+                        className="flex items-center gap-1 text-[10px] font-bold text-indigo-600 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-2 py-0.5 transition cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" /> Add Param
+                      </button>
+                    </div>
+                    {queryParams.length > 0 && (
+                      <div className="space-y-1.5">
+                        {queryParams.map((p, idx) => (
+                          <div key={idx} className="flex gap-1.5 items-center">
+                            <input
+                              type="text"
+                              aria-label={`Query key ${idx + 1}`}
+                              value={p.key}
+                              onChange={(e) => updateParam(idx, 'key', e.target.value)}
+                              className="w-2/5 tv-input py-1 text-xs"
+                              placeholder="key"
+                            />
+                            <input
+                              type="text"
+                              aria-label={`Query value ${idx + 1}`}
+                              value={p.value}
+                              onChange={(e) => updateParam(idx, 'value', e.target.value)}
+                              className="flex-1 tv-input py-1 text-xs"
+                              placeholder="value"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeParam(idx)}
+                              aria-label="Remove query parameter"
+                              className="p-1.5 border border-red-200 text-red-400 hover:bg-red-50 rounded-lg cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Dynamic headers */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="tv-label mb-0">Headers</span>
+                      <button type="button" onClick={addHeader}
+                        className="flex items-center gap-1 text-[10px] font-bold text-indigo-600 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-2 py-1 transition cursor-pointer">
+                        <Plus className="h-3 w-3" /> Add
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {headers.map((h, i) => (
+                        <div key={i} className="flex gap-1.5 items-center">
+                          <input type="text" aria-label={`Header key ${i + 1}`} value={h.key} onChange={(e) => updateHeader(i, 'key', e.target.value)}
+                            className="w-2/5 tv-input py-1 text-xs" placeholder="Header key" />
+                          <input type="text" aria-label={`Header value ${i + 1}`} value={h.value} onChange={(e) => updateHeader(i, 'value', e.target.value)}
+                            className="flex-1 tv-input py-1 text-xs" placeholder="Value" />
+                          <button type="button" onClick={() => removeHeader(i)}
+                            aria-label="Remove header"
+                            className="p-1.5 border border-red-200 text-red-400 hover:bg-red-50 rounded-lg transition cursor-pointer shrink-0">
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {activeTab === 'curl-generator' && (
+                    <div className="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" checked={curlFollowRedirects} onChange={(e) => setCurlFollowRedirects(e.target.checked)} className="rounded" />
+                        <code>-L</code> Follow redirects
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" checked={curlIncludeHeaders} onChange={(e) => setCurlIncludeHeaders(e.target.checked)} className="rounded" />
+                        <code>-i</code> Include headers
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" checked={curlInsecure} onChange={(e) => setCurlInsecure(e.target.checked)} className="rounded" />
+                        <code>-k</code> Allow self-signed TLS
+                      </label>
+                    </div>
+                  )}
+
+                  {showBody && (
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="tv-label mb-0" htmlFor="req-body">Request Body (JSON)</label>
+                        {apiSnippetResult.bodyError && (
+                          <span className="text-[10px] font-semibold text-amber-600">Invalid JSON (sent raw)</span>
+                        )}
+                      </div>
+                      <textarea id="req-body" rows={4} value={requestBody} onChange={(e) => setRequestBody(e.target.value)} className="tv-textarea font-mono text-xs" />
+                    </div>
+                  )}
+
+                  {activeTab === 'api-request-builder' && (
+                    <div>
+                      <span className="tv-label block mb-1">Client Codegen Language</span>
+                      <div className="flex flex-wrap rounded-xl bg-slate-100 p-0.5 gap-0.5 mt-1">
+                        {(
+                          [
+                            { id: 'fetch', label: 'Fetch API' },
+                            { id: 'axios', label: 'Axios' },
+                            { id: 'node', label: 'Node Fetch' },
+                            { id: 'python', label: 'Python' },
+                            { id: 'go', label: 'Go HTTP' },
+                          ] as const
+                        ).map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setApiOutputType(t.id)}
+                            className={`flex-1 py-1.5 px-2 text-[11px] font-bold rounded-[10px] transition cursor-pointer ${
+                              apiOutputType === t.id ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                            }`}
+                          >
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* HTTP Header Parser: structured table */}
-              {activeTab === 'http-header-parser' && parsedHeaders.length > 0 ? (
-                <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                  <table className="min-w-full text-xs divide-y divide-slate-100">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        <th className="px-3 py-2 text-left font-bold text-slate-600 w-1/3">Header</th>
-                        <th className="px-3 py-2 text-left font-bold text-slate-600 w-1/3">Value</th>
-                        <th className="px-3 py-2 text-left font-bold text-slate-600">Description</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-50">
-                      {parsedHeaders.map((h, i) => (
-                        <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
-                          <td className="px-3 py-2 font-mono font-bold text-indigo-700">{h.key}</td>
-                          <td className="px-3 py-2 font-mono text-slate-700 break-all">{h.value}</td>
-                          <td className="px-3 py-2 text-slate-400 italic">{h.known || '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              {/* Color Tools */}
+              {isColorTab && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="tv-label" htmlFor="color-fg">
+                      {activeTab === 'color-contrast-checker' ? 'Foreground / Text Color' : 'Pick Color'}
+                    </label>
+                    <div className="flex gap-2 mt-1">
+                      <input id="color-fg" type="color" value={validColorFg} onChange={(e) => setColorFg(e.target.value)} className="h-9 w-12 border rounded-lg cursor-pointer shrink-0" />
+                      <input
+                        type="text"
+                        aria-label="Foreground hex code"
+                        value={colorFg}
+                        onChange={(e) => {
+                          if (/^#?[0-9a-fA-F]{0,6}$/.test(e.target.value)) {
+                            setColorFg(e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`);
+                          }
+                        }}
+                        maxLength={7}
+                        className="tv-input font-mono text-xs flex-1"
+                        placeholder="#4f46e5"
+                      />
+                    </div>
+                  </div>
+
+                  {activeTab === 'color-picker' && (
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['R', 'G', 'B'] as const).map((chan, idx) => {
+                        const rgb = hexToRgb(validColorFg);
+                        return (
+                          <div key={chan}>
+                            <label htmlFor={`rgb-${chan}`} className="tv-label text-[10px]">
+                              RGB {chan}
+                            </label>
+                            <input
+                              id={`rgb-${chan}`}
+                              type="number"
+                              min={0}
+                              max={255}
+                              value={rgb[idx]}
+                              onChange={(e) => {
+                                const next = [...rgb] as [number, number, number];
+                                next[idx] = Number(e.target.value || 0);
+                                setColorFg(rgbToHex(next[0], next[1], next[2]));
+                              }}
+                              className="tv-input font-mono text-xs py-1"
+                            />
+                          </div>
+                        );
+                      })}
+                      {(['H', 'S%', 'L%'] as const).map((chan, idx) => {
+                        const hsl = hexToHsl(validColorFg);
+                        return (
+                          <div key={chan}>
+                            <label htmlFor={`hsl-${chan}`} className="tv-label text-[10px]">
+                              HSL {chan}
+                            </label>
+                            <input
+                              id={`hsl-${chan}`}
+                              type="number"
+                              min={0}
+                              max={idx === 0 ? 360 : 100}
+                              value={hsl[idx]}
+                              onChange={(e) => {
+                                const next = [...hsl] as [number, number, number];
+                                next[idx] = Number(e.target.value || 0);
+                                setColorFg(hslToHex(next[0], next[1], next[2]));
+                              }}
+                              className="tv-input font-mono text-xs py-1"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {activeTab === 'color-contrast-checker' && (
+                    <div className="space-y-3">
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const prevFg = validColorFg;
+                            setColorFg(validColorBg);
+                            setColorBg(prevFg);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                        >
+                          <ArrowLeftRight className="h-3 w-3" /> Swap Colors
+                        </button>
+                      </div>
+                      <div>
+                        <label className="tv-label" htmlFor="color-bg">Background Color</label>
+                        <div className="flex gap-2 mt-1">
+                          <input id="color-bg" type="color" value={validColorBg} onChange={(e) => setColorBg(e.target.value)} className="h-9 w-12 border rounded-lg cursor-pointer shrink-0" />
+                          <input
+                            type="text"
+                            aria-label="Background hex code"
+                            value={colorBg}
+                            onChange={(e) => {
+                              if (/^#?[0-9a-fA-F]{0,6}$/.test(e.target.value)) {
+                                setColorBg(e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`);
+                              }
+                            }}
+                            maxLength={7}
+                            className="tv-input font-mono text-xs flex-1"
+                            placeholder="#ffffff"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setColorFg(suggestAccessibleForeground(colorFg, colorBg, 4.5))}
+                          className="rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                        >
+                          <Sparkles className="h-3 w-3 inline mr-1" /> Fix for AA (4.5:1)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setColorFg(suggestAccessibleForeground(colorFg, colorBg, 7.0))}
+                          className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                        >
+                          Fix for AAA (7.0:1)
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ) : activeTab === 'csv-viewer' ? (
-                <div className="mt-3 overflow-x-auto max-h-[350px] border border-slate-200 rounded-xl bg-white">
-                  <table className="min-w-full divide-y divide-slate-200 text-xs">
-                    <tbody className="divide-y divide-slate-100">
-                      {csvTableData.map((row, rIdx) => (
-                        <tr key={rIdx} className={rIdx === 0 ? 'bg-indigo-50 font-bold' : ''}>
-                          {row.map((cell, cIdx) => (
-                            <td key={cIdx} className="px-3 py-2 whitespace-nowrap text-slate-800">{cell}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              )}
+
+              {/* Standard textarea */}
+              {!isColorTab && !isBuilderTab && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <label className="tv-label mb-0" htmlFor="dev-input">Input Code / Payload</label>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {activeTab === 'user-agent-parser' && (
+                        <button
+                          type="button"
+                          onClick={() => setInputText(typeof navigator !== 'undefined' ? navigator.userAgent : '')}
+                          className="text-[10px] font-bold text-emerald-700 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-lg px-2 py-0.5 transition cursor-pointer"
+                        >
+                          <MonitorSmartphone className="h-3 w-3 inline mr-1" /> My Browser
+                        </button>
+                      )}
+                      {activeTab === 'http-header-parser' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputText(
+                              'HTTP/1.1 200 OK\nContent-Type: application/json\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nX-Content-Type-Options: nosniff\nSet-Cookie: session=xyz; Path=/; HttpOnly'
+                            )
+                          }
+                          className="text-[10px] font-bold text-emerald-700 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-lg px-2 py-0.5 transition cursor-pointer"
+                        >
+                          Response Sample
+                        </button>
+                      )}
+                      {activeTab === 'xml-validator' && (
+                        <button
+                          type="button"
+                          onClick={() => setInputText(beautifyXml(inputText, indentSize))}
+                          className="text-[10px] font-bold text-emerald-700 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-lg px-2 py-0.5 transition cursor-pointer"
+                        >
+                          Auto-Beautify XML
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setInputText(defaultExamples[activeTab] || '')}
+                        className="text-[10px] font-bold text-indigo-600 border border-indigo-200 hover:bg-indigo-50 rounded-lg px-2 py-0.5 transition cursor-pointer"
+                      >
+                        Sample
+                      </button>
+                      {inputText && (
+                        <button type="button" onClick={() => setInputText('')}
+                          className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-red-500 border border-slate-200 hover:border-red-200 rounded-lg px-2 py-0.5 transition cursor-pointer">
+                          <X className="h-3 w-3" /> Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <textarea id="dev-input" rows={14} value={inputText} onChange={(e) => setInputText(e.target.value)} className="tv-textarea font-mono text-xs" />
                 </div>
-              ) : activeTab !== 'color-contrast-checker' ? (
-                <textarea
-                  aria-label="Output code"
-                  readOnly
-                  rows={16}
-                  value={outputText}
-                  className="tv-textarea mt-3 font-mono text-xs bg-slate-50/50 cursor-default"
-                />
-              ) : null}
+              )}
             </div>
+          </div>
 
-            <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
-              {!isColorTab && (
-                <button type="button" onClick={handleDownload}
-                  className="py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-                  <Download className="h-3.5 w-3.5 text-slate-500" />
-                  Download
-                </button>
-              )}
-              <CopyBtn value={outputText} />
+          {/* Right Output Panel */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xs h-full flex flex-col">
+              <div className="flex-1 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                    Output / Result
+                  </span>
+
+                  {/* Status / Diagnostics Badges */}
+                  {activeTab === 'css-formatter' && cssResult && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <StatusBadge type={cssResult.valid ? 'success' : 'error'}>{cssResult.valid ? 'Valid CSS' : `${cssResult.diagnostics.length} Warning`}</StatusBadge>
+                      <StatusBadge type="info">{cssResult.stats.rules} rules · {cssResult.stats.declarations} props</StatusBadge>
+                      <StatusBadge type="info">{cssResult.stats.outputBytes} B</StatusBadge>
+                    </div>
+                  )}
+
+                  {(activeTab === 'xml-validator' || activeTab === 'xml-formatter') && xmlReport && (
+                    <StatusBadge type={xmlReport.valid ? 'success' : 'error'}>
+                      {xmlReport.summary}
+                    </StatusBadge>
+                  )}
+
+                  {activeTab === 'html-formatter' && (
+                    <button
+                      type="button"
+                      onClick={() => setHtmlPreviewMode((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      <Eye className="h-3 w-3" /> {htmlPreviewMode ? 'Code View' : 'Sandboxed Preview'}
+                    </button>
+                  )}
+
+                  {activeTab === 'yaml-validator' && yamlResult && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <StatusBadge type={yamlResult.valid ? 'success' : 'error'}>
+                        {yamlResult.valid ? 'Valid YAML 1.2' : `${yamlResult.errors.length} Syntax Error`}
+                      </StatusBadge>
+                      <StatusBadge type="info">{yamlResult.stats.keys} keys · {yamlResult.stats.listItems} items</StatusBadge>
+                    </div>
+                  )}
+
+                  {(activeTab === 'csv-viewer' || activeTab === 'csv-formatter') && csvParsed && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <StatusBadge type={csvParsed.consistentColumns ? 'success' : 'info'}>{csvParsed.rows.length} rows × {csvParsed.maxColumns} cols</StatusBadge>
+                    </div>
+                  )}
+                </div>
+
+                {/* CSS / YAML / XML Diagnostic Warnings */}
+                {activeTab === 'css-formatter' && cssResult && cssResult.diagnostics.length > 0 && (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 space-y-0.5">
+                    {cssResult.diagnostics.map((d, idx) => (
+                      <div key={idx}>{d}</div>
+                    ))}
+                  </div>
+                )}
+
+                {activeTab === 'yaml-validator' && yamlResult && !yamlResult.valid && yamlViewMode === 'report' && (
+                  <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800 space-y-1 max-h-40 overflow-y-auto">
+                    {yamlResult.errors.map((err, idx) => (
+                      <div key={idx} className="font-mono">
+                        Line {err.line}, Col {err.column}: {err.message}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Color Picker Enhanced Readout, Harmonies & Tailwind Shades */}
+                {activeTab === 'color-picker' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+                      <div
+                        className="h-14 w-14 rounded-lg border border-slate-200 shrink-0 shadow-inner"
+                        style={{ backgroundColor: validColorFg }}
+                      />
+                      <div className="space-y-0.5">
+                        <p className="font-mono text-sm font-black text-slate-900">{validColorFg.toUpperCase()}</p>
+                        <p className="text-[11px] text-slate-500">Click any swatch below to pick</p>
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Color Harmonies</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {getColorHarmonies(validColorFg).map((h) => (
+                          <div key={h.label} className="space-y-1">
+                            <span className="text-[10px] font-semibold text-slate-600">{h.label}</span>
+                            <div className="flex gap-1">
+                              {h.colors.map((c, idx) => (
+                                <button
+                                  key={`${h.label}-${idx}`}
+                                  type="button"
+                                  onClick={() => setColorFg(c)}
+                                  className="h-6 flex-1 rounded border border-slate-200 cursor-pointer"
+                                  style={{ backgroundColor: c }}
+                                  aria-label={`Select harmony color ${c}`}
+                                  title={c}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Tailwind Shade Scale (50–950)</span>
+                      <div className="grid grid-cols-11 gap-1">
+                        {getTailwindShadeScale(validColorFg).map((s) => (
+                          <button
+                            key={s.step}
+                            type="button"
+                            onClick={() => setColorFg(s.hex)}
+                            className="flex flex-col items-center cursor-pointer group"
+                            aria-label={`Shade ${s.step} ${s.hex}`}
+                            title={`${s.step}: ${s.hex}`}
+                          >
+                            <span className="w-full h-6 rounded border border-slate-200" style={{ backgroundColor: s.hex }} />
+                            <span className="text-[9px] text-slate-500 font-mono mt-0.5">{s.step}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <textarea aria-label="Color conversions output" readOnly rows={6} value={outputText} className="tv-textarea font-mono text-xs bg-white/80 cursor-default" />
+                  </div>
+                )}
+
+                {/* Color Contrast: visual preview */}
+                {activeTab === 'color-contrast-checker' && (
+                  <div className="space-y-3">
+                    <div className="rounded-xl p-4 text-center border border-slate-200" style={{ backgroundColor: validColorBg }}>
+                      <p className="text-sm font-bold" style={{ color: validColorFg }}>Normal Text Sample (16px bold)</p>
+                      <p className="text-xl font-bold mt-1" style={{ color: validColorFg }}>Large Text Sample (20px+)</p>
+                      <p className="text-xs font-mono font-bold mt-2" style={{ color: validColorFg }}>
+                        Contrast: {contrastReport.valid ? `${contrastReport.ratio}:1` : 'Enter valid #Hex'}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-bold">
+                      {[
+                        { label: 'AA Normal (4.5:1)', pass: contrastReport.aaNormal },
+                        { label: 'AA Large (3.0:1)', pass: contrastReport.aaLarge },
+                        { label: 'UI Border (3.0:1)', pass: contrastReport.uiComponent },
+                        { label: 'AAA Normal (7.0:1)', pass: contrastReport.aaaNormal },
+                        { label: 'AAA Large (4.5:1)', pass: contrastReport.aaaLarge },
+                      ].map((item) => (
+                        <div
+                          key={item.label}
+                          className={`rounded-lg px-2.5 py-1.5 border ${
+                            item.pass
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-rose-50 border-rose-200 text-rose-700'
+                          }`}
+                        >
+                          {item.label}: {item.pass ? 'PASS' : 'FAIL'}
+                        </div>
+                      ))}
+                    </div>
+                    <textarea aria-label="Contrast output" readOnly rows={5} value={outputText} className="tv-textarea mt-1 font-mono text-xs bg-white/70 cursor-default" />
+                  </div>
+                )}
+
+                {/* User-Agent Visual Cards */}
+                {activeTab === 'user-agent-parser' && uaInfo && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {[
+                        { label: 'Browser / Client', value: uaInfo.browser },
+                        { label: 'Operating System', value: uaInfo.os },
+                        { label: 'Engine', value: uaInfo.engine },
+                        { label: 'Device Type', value: uaInfo.deviceType },
+                        { label: 'Architecture', value: uaInfo.architecture },
+                        { label: 'Bot / Automation', value: uaInfo.isBot ? 'Yes (Bot / CLI)' : 'No (Human Browser)' },
+                      ].map((card) => (
+                        <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-2.5">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase block">{card.label}</span>
+                          <span className="text-xs font-bold text-slate-800">{card.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <textarea aria-label="User agent JSON" readOnly rows={8} value={outputText} className="tv-textarea font-mono text-xs bg-white/80 cursor-default" />
+                  </div>
+                )}
+
+                {/* Live API Response Sandbox */}
+                {activeTab === 'api-request-builder' && liveResponse && (
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                    <div className="flex justify-between text-[11px] font-bold">
+                      <span className="text-indigo-700">Live Status: {liveResponse.status}</span>
+                      <span className="text-slate-500">{liveResponse.timeMs} ms</span>
+                    </div>
+                    <pre className="max-h-36 overflow-auto rounded bg-slate-50 p-2 font-mono text-[11px] text-slate-700 whitespace-pre-wrap">
+                      {liveResponse.body}
+                    </pre>
+                  </div>
+                )}
+
+                {/* HTTP Header Parser: structured table + security findings */}
+                {activeTab === 'http-header-parser' && headerAudit && headerAudit.headers.length > 0 ? (
+                  <div className="space-y-3">
+                    {headerAudit.startLine && (
+                      <div className="rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs px-3 py-1.5">
+                        {headerAudit.startLine}
+                      </div>
+                    )}
+                    {headerAudit.findings.length > 0 && (
+                      <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Security &amp; Header Audit</span>
+                        {headerAudit.findings.map((f, idx) => (
+                          <div
+                            key={idx}
+                            className={`text-[11px] font-semibold px-2 py-1 rounded ${
+                              f.level === 'pass' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            {f.level === 'pass' ? 'PASS: ' : 'WARN: '}
+                            {f.text}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                      <table className="min-w-full text-xs divide-y divide-slate-100">
+                        <thead className="bg-slate-50">
+                          <tr>
+                            <th className="px-3 py-2 text-left font-bold text-slate-600 w-1/3">Header</th>
+                            <th className="px-3 py-2 text-left font-bold text-slate-600 w-1/3">Value</th>
+                            <th className="px-3 py-2 text-left font-bold text-slate-600">Description</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-50">
+                          {parsedHeaders.map((h, i) => (
+                            <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
+                              <td className="px-3 py-2 font-mono font-bold text-indigo-700">{h.key}</td>
+                              <td className="px-3 py-2 font-mono text-slate-700 break-all">{h.value}</td>
+                              <td className="px-3 py-2 text-slate-400 italic">{h.known || '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ) : activeTab === 'csv-viewer' ? (
+                  <div className="space-y-3">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="search"
+                        aria-label="Filter CSV rows"
+                        value={csvSearch}
+                        onChange={(e) => setCsvSearch(e.target.value)}
+                        placeholder="Filter rows by keyword..."
+                        className="tv-input pl-8 py-1.5 text-xs bg-white"
+                      />
+                    </div>
+                    {csvParsed && csvParsed.warnings.length > 0 && (
+                      <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                        {csvParsed.warnings.join(' · ')}
+                      </div>
+                    )}
+                    <div className="overflow-x-auto max-h-[340px] border border-slate-200 rounded-xl bg-white">
+                      <table className="min-w-full divide-y divide-slate-200 text-xs">
+                        {csvViewerRows.header.length > 0 && (
+                          <thead className="bg-indigo-50/90 sticky top-0">
+                            <tr>
+                              {csvViewerRows.header.map((col, cIdx) => (
+                                <th key={cIdx} className="px-3 py-2 text-left font-bold text-slate-800 whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (csvSortCol === cIdx) {
+                                        setCsvSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+                                      } else {
+                                        setCsvSortCol(cIdx);
+                                        setCsvSortDir('asc');
+                                      }
+                                    }}
+                                    className="inline-flex items-center gap-1 hover:text-indigo-700 cursor-pointer font-bold"
+                                  >
+                                    <span>{col || `Col ${cIdx + 1}`}</span>
+                                    <ArrowUpDown className="w-3 h-3 opacity-60" />
+                                  </button>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                        )}
+                        <tbody className="divide-y divide-slate-100">
+                          {csvViewerRows.rows.map((row, rIdx) => (
+                            <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-slate-50/50' : 'bg-white'}>
+                              {csvViewerRows.header.map((_, cIdx) => (
+                                <td key={cIdx} className="px-3 py-2 whitespace-nowrap text-slate-800">
+                                  {row[cIdx] ?? ''}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                          {csvViewerRows.rows.length === 0 && (
+                            <tr>
+                              <td colSpan={Math.max(1, csvViewerRows.header.length)} className="px-3 py-6 text-center text-slate-400">
+                                No matching rows found.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ) : activeTab === 'html-formatter' && htmlPreviewMode ? (
+                  <iframe
+                    title="Sandboxed HTML preview"
+                    sandbox=""
+                    srcDoc={inputText}
+                    className="w-full h-72 rounded-xl border border-slate-200 bg-white"
+                  />
+                ) : !isColorTab && activeTab !== 'user-agent-parser' ? (
+                  <textarea
+                    aria-label="Output code"
+                    readOnly
+                    rows={14}
+                    value={outputText}
+                    className="tv-textarea font-mono text-xs bg-white/80 dark:bg-slate-950/70 cursor-default"
+                  />
+                ) : null}
+              </div>
+
+              <div className="mt-5 flex justify-end gap-3 border-t border-indigo-100/50 dark:border-slate-800 pt-4">
+                {!isColorTab && (
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    className="py-1.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5 text-slate-500" />
+                    Download
+                  </button>
+                )}
+                <CopyBtn value={outputText} />
+              </div>
             </div>
           </div>
         </div>
-      </div>
       )}
     </div>
   );

@@ -167,38 +167,51 @@ export default function RocketLaunchSimulator() {
       try {
         let launchList: any[] | null = null;
         try {
-          const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
-          if (res.ok) {
-            const data = await res.json();
-            const list = Array.isArray(data?.result)
-              ? data.result
-              : Array.isArray(data?.launches)
-                ? data.launches
-                : null;
-            if (list && list.length > 0) {
-              launchList = list;
+          const proxyRes = await fetch('/api/space/launches');
+          if (proxyRes.ok) {
+            const proxyData = await proxyRes.json();
+            if (Array.isArray(proxyData?.launches) && proxyData.launches.length > 0) {
+              launchList = proxyData.launches;
             }
           }
         } catch {
-          // Try secondary live feed below
+          // Try direct live feeds below
         }
 
-        // Secondary live fallback: Launch Library 2 (TheSpaceDevs)
         if (!launchList) {
-          const fallbackRes = await fetch('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=5');
-          if (!fallbackRes.ok) throw new Error(`HTTP error ${fallbackRes.status}`);
-          const fallbackData = await fallbackRes.json();
-          if (Array.isArray(fallbackData?.results) && fallbackData.results.length > 0) {
-            launchList = fallbackData.results.map((item: any) => ({
-              id: item.id,
-              name: item.mission?.name || item.name || 'Orbital Mission',
-              provider: { name: item.launch_service_provider?.name || 'Space Agency' },
-              vehicle: { name: item.rocket?.configuration?.name || 'Launch Vehicle' },
-              pad: { location: { name: item.pad?.location?.name || item.pad?.name || 'Launch Complex' } },
-              launch_description: item.mission?.description || `${item.name} scheduled from ${item.pad?.name || 'orbital pad'}.`,
-              t0: item.net || null,
-              slug: item.slug || '',
-            }));
+          try {
+            const fallbackRes = await fetch('https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=5&mode=normal');
+            if (fallbackRes.ok) {
+              const fallbackData = await fallbackRes.json();
+              if (Array.isArray(fallbackData?.results) && fallbackData.results.length > 0) {
+                launchList = fallbackData.results.map((item: any) => ({
+                  id: item.id,
+                  name: item.mission?.name || item.name || 'Orbital Mission',
+                  provider: { name: item.launch_service_provider?.name || 'Space Agency' },
+                  vehicle: { name: item.rocket?.configuration?.name || 'Launch Vehicle' },
+                  pad: { location: { name: item.pad?.location?.name || item.pad?.name || 'Launch Complex' } },
+                  launch_description: item.mission?.description || `${item.name} scheduled from ${item.pad?.name || 'orbital pad'}.`,
+                  t0: item.net || null,
+                  slug: item.slug || '',
+                }));
+              }
+            }
+          } catch {
+            // Try secondary live feed below
+          }
+        }
+
+        if (!launchList) {
+          const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
+          if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+          const data = await res.json();
+          const list = Array.isArray(data?.result)
+            ? data.result
+            : Array.isArray(data?.launches)
+              ? data.launches
+              : null;
+          if (list && list.length > 0) {
+            launchList = list;
           }
         }
 

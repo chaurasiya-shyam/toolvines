@@ -2,9 +2,11 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { EXAM_PRESETS, predictExamRank, type ExamPreset } from '@/lib/calculators/education-rank-math';
 import Link from 'next/link';
 
 type EducationTab =
@@ -98,12 +100,20 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     }
   }, [tool?.id, prevToolId]);
 
+  const nextIdRef = useRef<number>(100);
+  const allocateRowId = () => {
+    nextIdRef.current += 1;
+    return String(nextIdRef.current);
+  };
+
   // GPA State
   const [gpaRows, setGpaRows] = useState<GpaRow[]>([
     { id: '1', course: 'Course 1', grade: 'A', credits: 3 },
     { id: '2', course: 'Course 2', grade: 'B+', credits: 4 },
     { id: '3', course: 'Course 3', grade: 'A-', credits: 3 },
   ]);
+  const [priorGpa, setPriorGpa] = useState<number>(0);
+  const [priorCredits, setPriorCredits] = useState<number>(0);
 
   // CGPA State
   const [cgpaRows, setCgpaRows] = useState<CgpaRow[]>([
@@ -115,7 +125,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
   const [customMultiplier, setCustomMultiplier] = useState<number>(9.5);
 
   // Percentage State
-  const [pctType, setPctType] = useState<'of' | 'what' | 'change'>('of');
+  const [pctType, setPctType] = useState<'of' | 'what' | 'change' | 'adjust'>('of');
   const [pctValA, setPctValA] = useState<number>(15);
   const [pctValB, setPctValB] = useState<number>(200);
 
@@ -150,94 +160,146 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
   const [previousExamsAvg, setPreviousExamsAvg] = useState<number>(80);
 
   // Rank Predictor State
-  const [entranceScore, setEntranceScore] = useState<number>(92);
-  const [totalCandidates, setTotalCandidates] = useState<number>(150000);
+  const [rankExam, setRankExam] = useState<ExamPreset>('jee_main');
+  const [rankInputMode, setRankInputMode] = useState<'score' | 'percentile'>('score');
+  const [entranceScore, setEntranceScore] = useState<number>(155);
+  const [totalCandidates, setTotalCandidates] = useState<number>(1400000);
   const [expectedPercentile, setExpectedPercentile] = useState<number>(95);
 
-  // 1. Calculate GPA
+  // 1. Calculate GPA (Term + Optional Prior Cumulative)
   const gpaResult = useMemo(() => {
     let totalCredits = 0;
     let totalPoints = 0;
     for (const row of gpaRows) {
       const pts = GRADE_POINTS[row.grade] ?? 0;
-      totalCredits += row.credits;
-      totalPoints += pts * row.credits;
+      const cred = Math.max(0, Number(row.credits) || 0);
+      totalCredits += cred;
+      totalPoints += pts * cred;
     }
-    const gpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+    const termGpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+    const safePriorCredits = Math.max(0, Number(priorCredits) || 0);
+    const safePriorGpa = Math.min(4, Math.max(0, Number(priorGpa) || 0));
+    const cumulativeCredits = totalCredits + safePriorCredits;
+    const cumulativeGpa =
+      cumulativeCredits > 0
+        ? (totalPoints + safePriorGpa * safePriorCredits) / cumulativeCredits
+        : 0;
     return {
-      gpa: parseFloat(gpa.toFixed(2)),
+      gpa: parseFloat(termGpa.toFixed(2)),
       totalCredits,
+      cumulativeGpa: parseFloat(cumulativeGpa.toFixed(2)),
+      cumulativeCredits,
     };
-  }, [gpaRows]);
+  }, [gpaRows, priorGpa, priorCredits]);
 
   // 2. Calculate CGPA & Percentage
   const cgpaResult = useMemo(() => {
     let totalCredits = 0;
     let totalPoints = 0;
+    let outOfRange = false;
     for (const row of cgpaRows) {
-      totalCredits += row.credits;
-      totalPoints += row.gpa * row.credits;
+      const gpaVal = Number(row.gpa) || 0;
+      const credVal = Math.max(0, Number(row.credits) || 0);
+      if (gpaVal < 0 || gpaVal > cgpaScale) outOfRange = true;
+      totalCredits += credVal;
+      totalPoints += gpaVal * credVal;
     }
     const cgpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
 
     let percentage = 0;
-    if (conversionFormula === 'cbse') {
-      percentage = cgpa * 9.5;
-    } else if (conversionFormula === 'mumbai') {
-      percentage = cgpa * 7.1 + 12;
-    } else {
+    if (conversionFormula === 'custom') {
       percentage = cgpa * customMultiplier;
+    } else if (cgpaScale === 4) {
+      percentage = (cgpa / 4) * 100;
+    } else if (conversionFormula === 'cbse') {
+      percentage = cgpa * 9.5;
+    } else {
+      percentage = cgpa * 7.1 + 12;
     }
 
     return {
       cgpa: parseFloat(cgpa.toFixed(2)),
       percentage: parseFloat(Math.min(100, Math.max(0, percentage)).toFixed(1)),
       totalCredits,
+      outOfRange,
     };
-  }, [cgpaRows, conversionFormula, customMultiplier]);
+  }, [cgpaRows, cgpaScale, conversionFormula, customMultiplier]);
 
   // 3. Calculate Percentage tasks
   const percentageResult = useMemo(() => {
     let answer = 0;
+    let zeroDenominator = false;
     if (pctType === 'of') {
       answer = (pctValA * pctValB) / 100;
     } else if (pctType === 'what') {
-      answer = pctValB > 0 ? (pctValA / pctValB) * 100 : 0;
+      if (pctValB === 0) zeroDenominator = true;
+      else answer = (pctValA / pctValB) * 100;
+    } else if (pctType === 'change') {
+      if (pctValA === 0) zeroDenominator = true;
+      else answer = ((pctValB - pctValA) / Math.abs(pctValA)) * 100;
     } else {
-      answer = pctValA > 0 ? ((pctValB - pctValA) / pctValA) * 100 : 0;
+      answer = pctValB * (1 + pctValA / 100);
     }
-    return parseFloat(answer.toFixed(2));
+    const subtracted = pctValB * (1 - pctValA / 100);
+    return {
+      value: parseFloat(answer.toFixed(2)),
+      subtracted: parseFloat(subtracted.toFixed(2)),
+      zeroDenominator,
+    };
   }, [pctType, pctValA, pctValB]);
 
   // 4. Calculate Final Grade needed
   const gradeResult = useMemo(() => {
+    if (finalWeight <= 0 || finalWeight > 100) {
+      return { valid: false, required: 0 };
+    }
     const w = finalWeight / 100;
-    if (w <= 0 || w > 1) return 0;
     const required = (targetGrade - currentGrade * (1 - w)) / w;
-    return parseFloat(required.toFixed(1));
+    return { valid: true, required: parseFloat(required.toFixed(1)) };
   }, [currentGrade, targetGrade, finalWeight]);
 
   // 5. Calculate Attendance requirements
   const attendanceResult = useMemo(() => {
-    if (totalClasses <= 0) return { percentage: 0, status: 'invalid', classes: 0 };
+    if (totalClasses <= 0 || attendedClasses < 0 || attendedClasses > totalClasses) {
+      return {
+        percentage: 0,
+        status: 'invalid' as const,
+        classes: 0,
+        message:
+          totalClasses <= 0
+            ? 'Total classes must be greater than 0.'
+            : 'Attended classes cannot exceed total classes or be negative.',
+      };
+    }
     const currentPct = (attendedClasses / totalClasses) * 100;
-    const target = targetAttendance / 100;
+    const safeTarget = Math.min(100, Math.max(1, targetAttendance));
+    const target = safeTarget / 100;
 
-    if (currentPct < targetAttendance) {
+    if (currentPct < safeTarget) {
+      if (target >= 1) {
+        return {
+          percentage: parseFloat(currentPct.toFixed(1)),
+          status: 'unreachable' as const,
+          classes: 0,
+          message: '100% attendance is unreachable once a class has been missed.',
+        };
+      }
       const needed = Math.ceil((target * totalClasses - attendedClasses) / (1 - target));
       return {
         percentage: parseFloat(currentPct.toFixed(1)),
-        status: 'short',
+        status: 'short' as const,
         classes: Math.max(0, needed),
-      };
-    } else {
-      const miss = Math.floor((attendedClasses - target * totalClasses) / target);
-      return {
-        percentage: parseFloat(currentPct.toFixed(1)),
-        status: 'safe',
-        classes: Math.max(0, miss),
+        message: '',
       };
     }
+
+    const miss = Math.floor((attendedClasses - target * totalClasses) / target);
+    return {
+      percentage: parseFloat(currentPct.toFixed(1)),
+      status: 'safe' as const,
+      classes: Math.max(0, miss),
+      message: '',
+    };
   }, [totalClasses, attendedClasses, targetAttendance]);
 
   // 6. Calculate Marks Percentage
@@ -300,15 +362,17 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
   // 7. Calculate Study Hours
   const studyHoursResult = useMemo(() => {
-    const weeklyStudy = studyTarget * 7;
-    const weeklySleep = sleepHours * 7;
-    const weeklyOther = otherHours * 7;
-    const allocated = weeklyStudy + weeklySleep + weeklyOther + classHours;
-    const freeTime = Math.max(0, 168 - allocated);
+    const weeklyStudy = Math.max(0, studyTarget) * 7;
+    const weeklySleep = Math.max(0, sleepHours) * 7;
+    const weeklyOther = Math.max(0, otherHours) * 7;
+    const allocated = weeklyStudy + weeklySleep + weeklyOther + Math.max(0, classHours);
+    const overbookedHours = Math.max(0, parseFloat((allocated - 168).toFixed(1)));
+    const freeTime = Math.max(0, parseFloat((168 - allocated).toFixed(1)));
     return {
       weeklyStudy,
       freeTime,
-      totalAllocated: Math.min(168, allocated),
+      overbookedHours,
+      totalAllocated: parseFloat(allocated.toFixed(1)),
     };
   }, [studyTarget, classHours, sleepHours, otherHours]);
 
@@ -322,31 +386,44 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     return parseFloat(Math.min(100, Math.max(0, score)).toFixed(1));
   }, [currentMockScore, studyHoursWeek, previousExamsAvg]);
 
-  // 9. Predict student rank
-  const predictedRank = useMemo(() => {
-    const percentile = expectedPercentile;
-    const total = totalCandidates;
-    const rank = Math.round((1 - percentile / 100) * total);
-    return Math.max(1, rank);
-  }, [expectedPercentile, totalCandidates]);
+  // 9. Predict student rank (Score-to-percentile + bounds validation)
+  const rankPrediction = useMemo(
+    () =>
+      predictExamRank({
+        exam: rankExam,
+        inputMode: rankInputMode,
+        rawScore: entranceScore,
+        manualPercentile: expectedPercentile,
+        totalCandidates,
+      }),
+    [rankExam, rankInputMode, entranceScore, expectedPercentile, totalCandidates],
+  );
+  const predictedRank = rankPrediction.estimatedRank;
 
   const copyText = useMemo(() => {
     switch (activeTab) {
       case 'gpa':
-        return `GPA Calculation\nGPA: ${gpaResult.gpa}\nTotal Credits: ${gpaResult.totalCredits}`;
+        return `GPA Calculation\nTerm GPA: ${gpaResult.gpa} (${gpaResult.totalCredits} credits)${
+          priorCredits > 0 ? `\nCumulative GPA: ${gpaResult.cumulativeGpa} (${gpaResult.cumulativeCredits} total credits)` : ''
+        }`;
       case 'cgpa':
         return `CGPA Calculation\nCGPA: ${cgpaResult.cgpa} / ${cgpaScale}\nEquivalent Percentage: ${cgpaResult.percentage}%\nTotal Credits: ${cgpaResult.totalCredits}`;
       case 'percentage':
-        if (pctType === 'of') return `${pctValA}% of ${pctValB} is ${percentageResult}`;
-        if (pctType === 'what') return `${pctValA} is ${percentageResult}% of ${pctValB}`;
-        return `Percentage change from ${pctValA} to ${pctValB} is ${percentageResult}%`;
+        if (pctType === 'of') return `${pctValA}% of ${pctValB} is ${percentageResult.value}`;
+        if (pctType === 'what') return `${pctValA} is ${percentageResult.value}% of ${pctValB}`;
+        if (pctType === 'adjust') {
+          return `${pctValB} + ${pctValA}% = ${percentageResult.value} | ${pctValB} - ${pctValA}% = ${percentageResult.subtracted}`;
+        }
+        return `Percentage change from ${pctValA} to ${pctValB} is ${percentageResult.value}%`;
       case 'grade':
-        return `Grade Planning\nCurrent Grade: ${currentGrade}%\nTarget Grade: ${targetGrade}%\nWeight of Final Exam: ${finalWeight}%\nRequired Final Exam Score: ${gradeResult}%`;
+        return `Grade Planning\nCurrent Grade: ${currentGrade}%\nTarget Grade: ${targetGrade}%\nWeight of Final Exam: ${finalWeight}%\nRequired Final Exam Score: ${gradeResult.valid ? `${gradeResult.required}%` : 'Invalid exam weight'}`;
       case 'attendance':
         return `Attendance Tracking\nCurrent Attendance: ${attendanceResult.percentage}%\nTarget: ${targetAttendance}%\nStatus: ${
-          attendanceResult.status === 'short'
-            ? `Need to attend ${attendanceResult.classes} more classes`
-            : `Can safely miss ${attendanceResult.classes} classes`
+          attendanceResult.status === 'invalid' || attendanceResult.status === 'unreachable'
+            ? attendanceResult.message
+            : attendanceResult.status === 'short'
+              ? `Need to attend ${attendanceResult.classes} more classes`
+              : `Can safely miss ${attendanceResult.classes} classes`
         }`;
       case 'marks-percentage':
         return `Academic Marks Percentage\nObtained: ${marksResult.sumObtained}/${marksResult.sumMax} marks\nPercentage: ${marksResult.percentage}%\nGrade: ${marksResult.grade}\nDivision: ${marksResult.division}\nPassed: ${marksResult.passedSubjects}/${marksResult.totalSubjects} subjects`;
@@ -377,44 +454,45 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     predictedScore,
     predictedRank,
     totalCandidates,
+    priorCredits,
   ]);
 
   const addGpaRow = () => {
-    const id = (gpaRows.length + 1).toString();
-    setGpaRows([...gpaRows, { id, course: `Course ${id}`, grade: 'A', credits: 3 }]);
+    const id = allocateRowId();
+    setGpaRows([...gpaRows, { id, course: `Course ${gpaRows.length + 1}`, grade: 'A', credits: 3 }]);
   };
 
   const removeGpaRow = (id: string) => {
     setGpaRows(gpaRows.filter((r) => r.id !== id));
   };
 
-  const updateGpaRow = (id: string, field: keyof GpaRow, value: any) => {
+  const updateGpaRow = (id: string, field: keyof GpaRow, value: string | number) => {
     setGpaRows(gpaRows.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
   };
 
   const addCgpaRow = () => {
-    const id = (cgpaRows.length + 1).toString();
-    setCgpaRows([...cgpaRows, { id, semester: `Semester ${id}`, gpa: 8.0, credits: 20 }]);
+    const id = allocateRowId();
+    setCgpaRows([...cgpaRows, { id, semester: `Semester ${cgpaRows.length + 1}`, gpa: cgpaScale === 4 ? 3.5 : 8.0, credits: 20 }]);
   };
 
   const removeCgpaRow = (id: string) => {
     setCgpaRows(cgpaRows.filter((r) => r.id !== id));
   };
 
-  const updateCgpaRow = (id: string, field: keyof CgpaRow, value: any) => {
+  const updateCgpaRow = (id: string, field: keyof CgpaRow, value: string | number) => {
     setCgpaRows(cgpaRows.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
   };
 
   const addMarksRow = () => {
-    const id = (marksRows.length + 1).toString();
-    setMarksRows([...marksRows, { id, subject: `Subject ${id}`, obtained: 80, max: 100, weight: 3 }]);
+    const id = allocateRowId();
+    setMarksRows([...marksRows, { id, subject: `Subject ${marksRows.length + 1}`, obtained: 80, max: 100, weight: 3 }]);
   };
 
   const removeMarksRow = (id: string) => {
     setMarksRows(marksRows.filter((r) => r.id !== id));
   };
 
-  const updateMarksRow = (id: string, field: keyof MarksRow, value: any) => {
+  const updateMarksRow = (id: string, field: keyof MarksRow, value: string | number) => {
     setMarksRows(marksRows.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
   };
 
@@ -458,6 +536,12 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
           {activeTab === 'gpa' && (
             <div className="space-y-4">
+              <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 px-1">
+                <div className="col-span-6">Course Name</div>
+                <div className="col-span-3">Grade</div>
+                <div className="col-span-2">Credits</div>
+                <div className="col-span-1"></div>
+              </div>
               <div className="max-h-[300px] overflow-y-auto space-y-3 pr-1">
                 {gpaRows.map((row) => (
                   <div key={row.id} className="grid grid-cols-12 gap-2 items-center">
@@ -486,10 +570,12 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     </div>
                     <div className="col-span-2">
                       <input
-                        type="number" placeholder="0"
+                        type="number"
+                        min={0}
+                        placeholder="0"
                         value={row.credits === 0 ? '' : row.credits}
                         aria-label={`Credits ${row.id}`}
-                        onChange={(e) => updateGpaRow(row.id, 'credits', Number(e.target.value))}
+                        onChange={(e) => updateGpaRow(row.id, 'credits', Math.max(0, Number(e.target.value)))}
                         className="tv-input"
                       />
                     </div>
@@ -497,7 +583,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                       <button
                         type="button"
                         onClick={() => removeGpaRow(row.id)}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-bold"
+                        aria-label={`Remove course ${row.course}`}
+                        className="text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer"
                       >
                         ✕
                       </button>
@@ -512,6 +599,34 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               >
                 + Add Course Row
               </button>
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+                <div>
+                  <label htmlFor="gpa-prior-gpa" className="tv-label">Prior GPA (optional)</label>
+                  <input
+                    id="gpa-prior-gpa"
+                    type="number"
+                    min={0}
+                    max={4}
+                    step="0.01"
+                    value={priorGpa === 0 ? '' : priorGpa}
+                    onChange={(e) => setPriorGpa(Math.min(4, Math.max(0, Number(e.target.value))))}
+                    placeholder="e.g. 3.6"
+                    className="tv-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="gpa-prior-credits" className="tv-label">Prior Credits (optional)</label>
+                  <input
+                    id="gpa-prior-credits"
+                    type="number"
+                    min={0}
+                    value={priorCredits === 0 ? '' : priorCredits}
+                    onChange={(e) => setPriorCredits(Math.max(0, Number(e.target.value)))}
+                    placeholder="e.g. 45"
+                    className="tv-input"
+                  />
+                </div>
+              </div>
             </div>
           )}
 
@@ -519,8 +634,9 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="tv-label">GPA Scale</label>
+                  <label htmlFor="cgpa-scale-select" className="tv-label">GPA Scale</label>
                   <select
+                    id="cgpa-scale-select"
                     value={cgpaScale}
                     onChange={(e) => setCgpaScale(Number(e.target.value))}
                     className="tv-input"
@@ -530,15 +646,16 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="tv-label">Conversion Formula</label>
+                  <label htmlFor="cgpa-formula-select" className="tv-label">Conversion Formula</label>
                   <select
+                    id="cgpa-formula-select"
                     value={conversionFormula}
                     onChange={(e) =>
                       setConversionFormula(e.target.value as 'cbse' | 'mumbai' | 'custom')
                     }
                     className="tv-input"
                   >
-                    <option value="cbse">CBSE (CGPA * 9.5)</option>
+                    <option value="cbse">{cgpaScale === 4 ? 'US 4.0 Scale (GPA / 4 × 100)' : 'CBSE (CGPA * 9.5)'}</option>
                     <option value="mumbai">Mumbai University (CGPA * 7.1 + 12)</option>
                     <option value="custom">Custom Multiplier</option>
                   </select>
@@ -547,17 +664,25 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
               {conversionFormula === 'custom' && (
                 <div>
-                  <label className="tv-label">Custom Multiplier</label>
+                  <label htmlFor="cgpa-custom-mult" className="tv-label">Custom Multiplier</label>
                   <input
-                    type="number" placeholder="0"
+                    id="cgpa-custom-mult"
+                    type="number"
+                    placeholder="0"
                     step="0.1"
                     value={customMultiplier === 0 ? '' : customMultiplier}
-                    onChange={(e) => setCustomMultiplier(Number(e.target.value))}
+                    onChange={(e) => setCustomMultiplier(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
               )}
 
+              <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 px-1">
+                <div className="col-span-6">Semester</div>
+                <div className="col-span-3">GPA (/{cgpaScale})</div>
+                <div className="col-span-2">Credits</div>
+                <div className="col-span-1"></div>
+              </div>
               <div className="max-h-[250px] overflow-y-auto space-y-3 pr-1">
                 {cgpaRows.map((row) => (
                   <div key={row.id} className="grid grid-cols-12 gap-2 items-center">
@@ -572,7 +697,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     </div>
                     <div className="col-span-3">
                       <input
-                        type="number" placeholder="0"
+                        type="number"
+                        placeholder="0"
+                        min={0}
+                        max={cgpaScale}
                         step="0.01"
                         value={row.gpa === 0 ? '' : row.gpa}
                         aria-label={`GPA ${row.id}`}
@@ -582,10 +710,12 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     </div>
                     <div className="col-span-2">
                       <input
-                        type="number" placeholder="0"
+                        type="number"
+                        min={0}
+                        placeholder="0"
                         value={row.credits === 0 ? '' : row.credits}
                         aria-label={`Credits ${row.id}`}
-                        onChange={(e) => updateCgpaRow(row.id, 'credits', Number(e.target.value))}
+                        onChange={(e) => updateCgpaRow(row.id, 'credits', Math.max(0, Number(e.target.value)))}
                         className="tv-input"
                       />
                     </div>
@@ -593,7 +723,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                       <button
                         type="button"
                         onClick={() => removeCgpaRow(row.id)}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-bold"
+                        aria-label={`Remove semester ${row.semester}`}
+                        className="text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer"
                       >
                         ✕
                       </button>
@@ -601,6 +732,11 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   </div>
                 ))}
               </div>
+              {cgpaResult.outOfRange && (
+                <StatusBadge type="error">
+                  One or more semester GPAs exceed the selected {cgpaScale}-point scale or are negative.
+                </StatusBadge>
+              )}
               <button
                 type="button"
                 onClick={addCgpaRow}
@@ -614,61 +750,70 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
           {activeTab === 'percentage' && (
             <div className="space-y-4">
               <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1">
-                <button
-                  type="button"
-                  onClick={() => setPctType('of')}
-                  className={`flex-1 py-2 rounded-lg text-center cursor-pointer transition-all ${
-                    pctType === 'of'
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  X% of Y
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPctType('what')}
-                  className={`flex-1 py-2 rounded-lg text-center cursor-pointer transition-all ${
-                    pctType === 'what'
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  X is what % of Y
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPctType('change')}
-                  className={`flex-1 py-2 rounded-lg text-center cursor-pointer transition-all ${
-                    pctType === 'change'
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  % Change
-                </button>
+                {(
+                  [
+                    ['of', 'X% of Y'],
+                    ['what', 'X is ?% of Y'],
+                    ['change', '% Change'],
+                    ['adjust', '± X% Adjust'],
+                  ] as const
+                ).map(([modeKey, modeLabel]) => (
+                  <button
+                    key={modeKey}
+                    type="button"
+                    onClick={() => setPctType(modeKey)}
+                    className={`flex-1 py-2 rounded-lg text-center cursor-pointer transition-all ${
+                      pctType === modeKey
+                        ? 'bg-white text-indigo-700 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {modeLabel}
+                  </button>
+                ))}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="tv-label">Value X</label>
+                  <label htmlFor="pct-val-a" className="tv-label">
+                    {pctType === 'change' ? 'Initial Value X' : pctType === 'adjust' ? 'Rate X (%)' : 'Value X'}
+                  </label>
                   <input
-                    type="number" placeholder="0"
-                    value={pctValA === 0 ? '' : pctValA}
+                    id="pct-val-a"
+                    type="number"
+                    placeholder="0"
+                    value={pctValA}
                     onChange={(e) => setPctValA(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Value Y</label>
+                  <label htmlFor="pct-val-b" className="tv-label">
+                    {pctType === 'change' ? 'Final Value Y' : pctType === 'adjust' ? 'Base Amount Y' : 'Value Y'}
+                  </label>
                   <input
-                    type="number" placeholder="0"
-                    value={pctValB === 0 ? '' : pctValB}
+                    id="pct-val-b"
+                    type="number"
+                    placeholder="0"
+                    value={pctValB}
                     onChange={(e) => setPctValB(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPctValA(pctValB);
+                  setPctValB(pctValA);
+                }}
+                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+              >
+                ⇄ Swap X &amp; Y
+              </button>
+              {percentageResult.zeroDenominator && (
+                <StatusBadge type="error">Divisor cannot be zero for percentage calculation.</StatusBadge>
+              )}
             </div>
           )}
 
@@ -676,33 +821,44 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="tv-label">Current Grade (%)</label>
+                  <label htmlFor="grade-current-input" className="tv-label">Current Grade (%)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={currentGrade === 0 ? '' : currentGrade}
+                    id="grade-current-input"
+                    type="number"
+                    placeholder="0"
+                    value={currentGrade}
                     onChange={(e) => setCurrentGrade(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Target Grade (%)</label>
+                  <label htmlFor="grade-target-input" className="tv-label">Target Grade (%)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={targetGrade === 0 ? '' : targetGrade}
+                    id="grade-target-input"
+                    type="number"
+                    placeholder="0"
+                    value={targetGrade}
                     onChange={(e) => setTargetGrade(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Final Exam Weight (%)</label>
+                  <label htmlFor="grade-final-weight" className="tv-label">Final Exam Weight (%)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={finalWeight === 0 ? '' : finalWeight}
+                    id="grade-final-weight"
+                    type="number"
+                    min={1}
+                    max={100}
+                    placeholder="0"
+                    value={finalWeight}
                     onChange={(e) => setFinalWeight(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
               </div>
+              {!gradeResult.valid && (
+                <StatusBadge type="error">Final exam weight must be between 1% and 100%.</StatusBadge>
+              )}
             </div>
           )}
 
@@ -710,33 +866,46 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="tv-label">Total Classes</label>
+                  <label htmlFor="att-total-classes" className="tv-label">Total Classes</label>
                   <input
-                    type="number" placeholder="0"
-                    value={totalClasses === 0 ? '' : totalClasses}
-                    onChange={(e) => setTotalClasses(Number(e.target.value))}
+                    id="att-total-classes"
+                    type="number"
+                    min={1}
+                    placeholder="0"
+                    value={totalClasses}
+                    onChange={(e) => setTotalClasses(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Attended Classes</label>
+                  <label htmlFor="att-attended-classes" className="tv-label">Attended Classes</label>
                   <input
-                    type="number" placeholder="0"
-                    value={attendedClasses === 0 ? '' : attendedClasses}
-                    onChange={(e) => setAttendedClasses(Number(e.target.value))}
+                    id="att-attended-classes"
+                    type="number"
+                    min={0}
+                    placeholder="0"
+                    value={attendedClasses}
+                    onChange={(e) => setAttendedClasses(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Target Attendance (%)</label>
+                  <label htmlFor="att-target-pct" className="tv-label">Target Attendance (%)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={targetAttendance === 0 ? '' : targetAttendance}
-                    onChange={(e) => setTargetAttendance(Number(e.target.value))}
+                    id="att-target-pct"
+                    type="number"
+                    min={1}
+                    max={100}
+                    placeholder="75"
+                    value={targetAttendance}
+                    onChange={(e) => setTargetAttendance(Math.min(100, Math.max(1, Number(e.target.value))))}
                     className="tv-input"
                   />
                 </div>
               </div>
+              {attendanceResult.status === 'invalid' && (
+                <StatusBadge type="error">{attendanceResult.message}</StatusBadge>
+              )}
             </div>
           )}
 
@@ -865,42 +1034,63 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="tv-label">Daily Study Target (hours)</label>
+                  <label htmlFor="study-daily-target" className="tv-label">Daily Study Target (hours)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={studyTarget === 0 ? '' : studyTarget}
-                    onChange={(e) => setStudyTarget(Number(e.target.value))}
+                    id="study-daily-target"
+                    type="number"
+                    min={0}
+                    max={24}
+                    placeholder="0"
+                    value={studyTarget}
+                    onChange={(e) => setStudyTarget(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Weekly Class Hours</label>
+                  <label htmlFor="study-class-hours" className="tv-label">Weekly Class Hours</label>
                   <input
-                    type="number" placeholder="0"
-                    value={classHours === 0 ? '' : classHours}
-                    onChange={(e) => setClassHours(Number(e.target.value))}
+                    id="study-class-hours"
+                    type="number"
+                    min={0}
+                    max={168}
+                    placeholder="0"
+                    value={classHours}
+                    onChange={(e) => setClassHours(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Daily Sleep Hours</label>
+                  <label htmlFor="study-sleep-hours" className="tv-label">Daily Sleep Hours</label>
                   <input
-                    type="number" placeholder="0"
-                    value={sleepHours === 0 ? '' : sleepHours}
-                    onChange={(e) => setSleepHours(Number(e.target.value))}
+                    id="study-sleep-hours"
+                    type="number"
+                    min={0}
+                    max={24}
+                    placeholder="0"
+                    value={sleepHours}
+                    onChange={(e) => setSleepHours(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Daily Leisure/Other (hours)</label>
+                  <label htmlFor="study-other-hours" className="tv-label">Daily Leisure/Other (hours)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={otherHours === 0 ? '' : otherHours}
-                    onChange={(e) => setOtherHours(Number(e.target.value))}
+                    id="study-other-hours"
+                    type="number"
+                    min={0}
+                    max={24}
+                    placeholder="0"
+                    value={otherHours}
+                    onChange={(e) => setOtherHours(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
               </div>
+              {studyHoursResult.overbookedHours > 0 && (
+                <StatusBadge type="error">
+                  Overbooked by {studyHoursResult.overbookedHours} hrs/week ({studyHoursResult.totalAllocated} hrs exceeds 168 hrs in a week).
+                </StatusBadge>
+              )}
             </div>
           )}
 
@@ -908,29 +1098,41 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="tv-label">Mock Test Score (%)</label>
+                  <label htmlFor="exam-mock-score" className="tv-label">Mock Test Score (%)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={currentMockScore === 0 ? '' : currentMockScore}
-                    onChange={(e) => setCurrentMockScore(Number(e.target.value))}
+                    id="exam-mock-score"
+                    type="number"
+                    min={0}
+                    max={100}
+                    placeholder="0"
+                    value={currentMockScore}
+                    onChange={(e) => setCurrentMockScore(Math.min(100, Math.max(0, Number(e.target.value))))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Weekly Study Hours</label>
+                  <label htmlFor="exam-study-hours" className="tv-label">Weekly Study Hours</label>
                   <input
-                    type="number" placeholder="0"
-                    value={studyHoursWeek === 0 ? '' : studyHoursWeek}
-                    onChange={(e) => setStudyHoursWeek(Number(e.target.value))}
+                    id="exam-study-hours"
+                    type="number"
+                    min={0}
+                    max={112}
+                    placeholder="0"
+                    value={studyHoursWeek}
+                    onChange={(e) => setStudyHoursWeek(Math.max(0, Number(e.target.value)))}
                     className="tv-input"
                   />
                 </div>
                 <div>
-                  <label className="tv-label">Previous Exam Avg (%)</label>
+                  <label htmlFor="exam-prev-avg" className="tv-label">Previous Exam Avg (%)</label>
                   <input
-                    type="number" placeholder="0"
-                    value={previousExamsAvg === 0 ? '' : previousExamsAvg}
-                    onChange={(e) => setPreviousExamsAvg(Number(e.target.value))}
+                    id="exam-prev-avg"
+                    type="number"
+                    min={0}
+                    max={100}
+                    placeholder="0"
+                    value={previousExamsAvg}
+                    onChange={(e) => setPreviousExamsAvg(Math.min(100, Math.max(0, Number(e.target.value))))}
                     className="tv-input"
                   />
                 </div>
@@ -940,35 +1142,85 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
           {activeTab === 'rank-predictor' && (
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="tv-label">Entrance Score / raw mark</label>
-                  <input
-                    type="number" placeholder="0"
-                    value={entranceScore === 0 ? '' : entranceScore}
-                    onChange={(e) => setEntranceScore(Number(e.target.value))}
+                  <label htmlFor="rank-exam-select" className="tv-label">Exam Preset / Scoring Curve</label>
+                  <select
+                    id="rank-exam-select"
+                    value={rankExam}
+                    onChange={(e) => {
+                      const nextExam = (e.target.value in EXAM_PRESETS ? e.target.value : 'custom') as ExamPreset;
+                      setRankExam(nextExam);
+                      setTotalCandidates(EXAM_PRESETS[nextExam].defaultCandidates);
+                      if (nextExam === 'jee_main') setEntranceScore(155);
+                      else if (nextExam === 'neet_ug') setEntranceScore(560);
+                      else if (nextExam === 'gate') setEntranceScore(52);
+                      else if (nextExam === 'cat') setEntranceScore(78);
+                      else setEntranceScore(92);
+                    }}
                     className="tv-input"
-                  />
+                  >
+                    {Object.entries(EXAM_PRESETS).map(([k, cfg]) => (
+                      <option key={k} value={k}>{cfg.label}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <label className="tv-label">Expected Percentile</label>
-                  <input
-                    type="number" placeholder="0"
-                    value={expectedPercentile === 0 ? '' : expectedPercentile}
-                    onChange={(e) => setExpectedPercentile(Number(e.target.value))}
+                  <label htmlFor="rank-mode-select" className="tv-label">Input Prediction Basis</label>
+                  <select
+                    id="rank-mode-select"
+                    value={rankInputMode}
+                    onChange={(e) => setRankInputMode(e.target.value as 'score' | 'percentile')}
                     className="tv-input"
-                  />
+                  >
+                    <option value="score">Estimate from Expected Raw Score</option>
+                    <option value="percentile">Calculate from Direct Percentile</option>
+                  </select>
                 </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {rankInputMode === 'score' ? (
+                  <div>
+                    <label htmlFor="rank-score-input" className="tv-label">{EXAM_PRESETS[rankExam].scoreLabel}</label>
+                    <input
+                      id="rank-score-input"
+                      type="number"
+                      min={0}
+                      max={EXAM_PRESETS[rankExam].maxMarks}
+                      value={entranceScore}
+                      onChange={(e) => setEntranceScore(Number(e.target.value))}
+                      className="tv-input"
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label htmlFor="rank-percentile-input" className="tv-label">Expected Percentile (0–100)</label>
+                    <input
+                      id="rank-percentile-input"
+                      type="number"
+                      min={0}
+                      max={100}
+                      step="0.01"
+                      value={expectedPercentile}
+                      onChange={(e) => setExpectedPercentile(Number(e.target.value))}
+                      className="tv-input"
+                    />
+                  </div>
+                )}
                 <div>
-                  <label className="tv-label">Total Candidates</label>
+                  <label htmlFor="rank-candidates-input" className="tv-label">Total Appearing Candidates</label>
                   <input
-                    type="number" placeholder="0"
-                    value={totalCandidates === 0 ? '' : totalCandidates}
+                    id="rank-candidates-input"
+                    type="number"
+                    min={1}
+                    value={totalCandidates}
                     onChange={(e) => setTotalCandidates(Number(e.target.value))}
                     className="tv-input"
                   />
                 </div>
               </div>
+              {rankPrediction.warning && <StatusBadge type="error">{rankPrediction.warning}</StatusBadge>}
             </div>
           )}
         </div>
@@ -980,14 +1232,20 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 <div>
                   <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Calculated GPA
+                    Term GPA
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
                     {gpaResult.gpa}
                   </span>
                 </div>
+                {priorCredits > 0 && (
+                  <div className="rounded-xl bg-white/70 p-3 border border-indigo-100 text-xs">
+                    <span className="text-slate-500 block">Cumulative GPA ({gpaResult.cumulativeCredits} credits)</span>
+                    <strong className="text-lg text-indigo-700">{gpaResult.cumulativeGpa} / 4.0</strong>
+                  </div>
+                )}
                 <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500">
-                  Based on {gpaResult.totalCredits} total credit hours.
+                  Based on {gpaResult.totalCredits} term credit hours.
                 </div>
               </div>
             )}
@@ -1015,17 +1273,24 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 <div>
                   <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Calculated Percentage
+                    {pctType === 'adjust' ? `+${pctValA}% Markup / Tax Result` : 'Calculated Percentage'}
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {percentageResult}
-                    {pctType === 'what' || pctType === 'change' ? '%' : ''}
+                    {percentageResult.zeroDenominator ? 'N/A' : percentageResult.value}
+                    {!percentageResult.zeroDenominator && (pctType === 'what' || pctType === 'change') ? '%' : ''}
                   </span>
                 </div>
+                {pctType === 'adjust' && (
+                  <div className="rounded-xl bg-white/70 p-3 border border-indigo-100 text-xs flex justify-between">
+                    <span className="text-slate-500">-{pctValA}% Discount Result:</span>
+                    <strong className="text-emerald-700">{percentageResult.subtracted}</strong>
+                  </div>
+                )}
                 <div className="border-t border-indigo-100 pt-4 text-[11px] text-slate-500 leading-relaxed">
-                  {pctType === 'of' && `💡 ${pctValA}% of ${pctValB} is calculated as (${pctValA} / 100) * ${pctValB}.`}
-                  {pctType === 'what' && `💡 ${pctValA} as a percentage of ${pctValB} is (${pctValA} / ${pctValB}) * 100.`}
-                  {pctType === 'change' && `💡 The percentage change from ${pctValA} to ${pctValB} is ((${pctValB} - ${pctValA}) / ${pctValA}) * 100.`}
+                  {pctType === 'of' && `💡 ${pctValA}% of ${pctValB} = (${pctValA} / 100) × ${pctValB}.`}
+                  {pctType === 'what' && `💡 ${pctValA} as a percentage of ${pctValB} = (${pctValA} / ${pctValB}) × 100.`}
+                  {pctType === 'change' && `💡 % Change from ${pctValA} to ${pctValB} = ((${pctValB} - ${pctValA}) / |${pctValA}|) × 100.`}
+                  {pctType === 'adjust' && `💡 Markup/Tax (+${pctValA}%) and Discount (-${pctValA}%) applied to ${pctValB}.`}
                 </div>
               </div>
             )}
@@ -1037,9 +1302,15 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     Required Final Exam Score
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {gradeResult}%
+                    {gradeResult.valid ? `${gradeResult.required}%` : 'N/A'}
                   </span>
                 </div>
+                {gradeResult.valid && gradeResult.required > 100 && (
+                  <StatusBadge type="error">Requires extra credit (&gt;100% needed on final).</StatusBadge>
+                )}
+                {gradeResult.valid && gradeResult.required <= 0 && (
+                  <StatusBadge type="success">Target already guaranteed even with a 0% on the final.</StatusBadge>
+                )}
                 <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 leading-relaxed">
                   To get a target class grade of {targetGrade}%, with final exam holding {finalWeight}% weight.
                 </div>
@@ -1053,11 +1324,13 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     Current Attendance Ratio
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {attendanceResult.percentage} %
+                    {attendanceResult.status === 'invalid' ? 'N/A' : `${attendanceResult.percentage} %`}
                   </span>
                 </div>
                 <div className="border-t border-indigo-100 pt-4 text-xs">
-                  {attendanceResult.status === 'short' ? (
+                  {attendanceResult.status === 'invalid' || attendanceResult.status === 'unreachable' ? (
+                    <StatusBadge type="error">{attendanceResult.message}</StatusBadge>
+                  ) : attendanceResult.status === 'short' ? (
                     <div className="space-y-2">
                       <span className="block text-red-500 font-bold">⚠️ Below Target Attendance</span>
                       <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -1218,14 +1491,24 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 <div>
                   <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Estimated Entrance Rank
+                    Estimated Entrance Rank ({EXAM_PRESETS[rankExam].label.split(' (')[0]})
                   </span>
                   <span className="text-5xl font-black text-indigo-700 block">
-                    # {predictedRank.toLocaleString()}
+                    # {rankPrediction.estimatedRank.toLocaleString()}
+                  </span>
+                  <span className="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">
+                    {rankPrediction.tierLabel}
                   </span>
                 </div>
-                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 leading-relaxed">
-                  Based on expected percentile {expectedPercentile}% among {totalCandidates.toLocaleString()} total competing candidates.
+                <div className="border-t border-indigo-100 pt-3 grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <span className="text-slate-500 block">Derived Percentile</span>
+                    <strong>{rankPrediction.effectivePercentile}%</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">Expected Rank Band (±12%)</span>
+                    <strong>#{rankPrediction.optimisticRank.toLocaleString()} – #{rankPrediction.conservativeRank.toLocaleString()}</strong>
+                  </div>
                 </div>
               </div>
             )}

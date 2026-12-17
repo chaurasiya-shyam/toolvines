@@ -34,13 +34,11 @@ declare global {
 }
 
 const PDF_LIB_SRC = '/libs/pdf/pdf-lib.min.js';
-const PDF_LIB_FALLBACK_SRC = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
-const PDF_LIB_FALLBACK2_SRC = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 const PDF_LOAD_TIMEOUT_MS = 20000;
 
-/** Remove all pdf-lib script tags (for retries and fallback) */
+/** Remove all pdf-lib script tags (for retries) */
 function removeAllPdfScripts() {
-  document.querySelectorAll(`script[src="${PDF_LIB_SRC}"], script[src="${PDF_LIB_FALLBACK_SRC}"], script[src="${PDF_LIB_FALLBACK2_SRC}"]`).forEach((s) => s.remove());
+  document.querySelectorAll(`script[src="${PDF_LIB_SRC}"]`).forEach((s) => s.remove());
 }
 
 // Module-level singleton promise so concurrent callers share one load attempt
@@ -81,27 +79,12 @@ function buildLoadPromise(): Promise<PdfLibApi> {
       document.head.appendChild(script);
     }
 
-    // Try local script first, then fallbacks
     injectScript(
       PDF_LIB_SRC,
       () => done(() => resolve(window.PDFLib!)),
       () => {
-        // Local failed / not found (shouldn't happen) — try unpkg fallback
-        injectScript(
-          PDF_LIB_FALLBACK_SRC,
-          () => done(() => resolve(window.PDFLib!)),
-          () => {
-            // Unpkg failed — try jsDelivr fallback
-            injectScript(
-              PDF_LIB_FALLBACK2_SRC,
-              () => done(() => resolve(window.PDFLib!)),
-              () => {
-                loadPromise = null;
-                done(() => reject(new Error('Failed to load PDF tools. Check your internet connection and try again.')));
-              }
-            );
-          },
-        );
+        loadPromise = null;
+        done(() => reject(new Error('Failed to load PDF tools. Check your internet connection and try again.')));
       },
     );
   });

@@ -11,8 +11,8 @@
  * 4. Handles both sync and ASYNCIFY (Promise-returning) callMain builds.
  */
 
-const QPDF_JS_URL   = 'https://unpkg.com/@neslinesli93/qpdf-wasm@0.3.0/dist/qpdf.js';
-const QPDF_WASM_URL = 'https://unpkg.com/@neslinesli93/qpdf-wasm@0.3.0/dist/qpdf.wasm';
+const QPDF_JS_URL   = '/libs/qpdf/qpdf.js';
+const QPDF_WASM_URL = '/libs/qpdf/qpdf.wasm';
 
 /** Emscripten factory cached after first script load. */
 let qpdfFactory: ((opts: any) => Promise<any>) | null = null;

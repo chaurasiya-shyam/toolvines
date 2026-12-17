@@ -21,7 +21,7 @@ async function loadMammoth(): Promise<any> {
   if ((window as any).mammoth) return (window as any).mammoth;
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js';
+    script.src = '/libs/mammoth/mammoth.browser.min.js';
     script.onload = () => resolve((window as any).mammoth);
     script.onerror = () => reject(new Error('Failed to load mammoth.js'));
     document.head.appendChild(script);

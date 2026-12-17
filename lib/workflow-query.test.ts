@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getWorkflowConfigFromSearchParams } from './workflow-query';
+import {
+  getWorkflowConfigFromSearchParams,
+  getWorkflowConfigFromSearchString,
+  mergeWorkflowConfigs,
+} from './workflow-query';
 import type { Tool } from '@/lib/catalog';
 
 describe('Workflow Query Param Parser', () => {
@@ -104,5 +108,23 @@ describe('Workflow Query Param Parser', () => {
       format: undefined,
       universalFormat: 'avif',
     });
+  });
+
+  it('parses workflow config from raw URL search string and merges overrides cleanly', () => {
+    const base = getWorkflowConfigFromSearchParams(mockImageTool, {
+      from: 'jpg',
+      format: 'png',
+      quality: '80',
+    });
+    const urlOverride = getWorkflowConfigFromSearchString(
+      mockImageTool,
+      '?quality=92&width=640'
+    );
+    const merged = mergeWorkflowConfigs(base, urlOverride);
+
+    expect(merged?.from).toBe('jpg');
+    expect(merged?.format).toBe('png');
+    expect(merged?.quality).toBe(92);
+    expect(merged?.width).toBe(640);
   });
 });

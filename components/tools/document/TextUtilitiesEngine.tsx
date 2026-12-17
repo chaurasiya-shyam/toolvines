@@ -2,12 +2,16 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { Download } from 'lucide-react';
 import { SimpleLruCache } from '@/lib/computationCache';
 import { sanitizeHtml } from '@/lib/sanitize-client';
+import {
+  htmlToMarkdown,
+  markdownToHtml,
+} from '@/lib/document/markdown-html-converter';
 
 const diffCache = new SimpleLruCache<{ text: string; type: 'add' | 'remove' | 'same' }[]>(30);
 const sortCache = new SimpleLruCache<string>(30);
@@ -81,46 +85,9 @@ const generateSlug = (text: string) => {
     .replace(/^-+|-+$/g, '');
 };
 
-// Markdown Parser
-const parseMarkdown = (md: string) => {
-  let html = md
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-  
-  // Headings
-  html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-  html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
-  
-  // Bold & Italic
-  html = html.replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>');
-  html = html.replace(/\*(.*)\*/gim, '<em>$1</em>');
-  
-  // Lists
-  html = html.replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>');
-  html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
-  
-  // Code blocks
-  html = html.replace(/`(.*?)`/gim, '<code>$1</code>');
-  
-  // Paragraphs
-  html = html.replace(/\r?\n\r?\n/g, '</p><p>');
-  return `<p>${html}</p>`;
-};
+const parseMarkdown = (md: string) => markdownToHtml(md);
 
-const parseHtmlToMarkdown = (html: string) => {
-  let md = html;
-  md = md.replace(/<h1>(.*?)<\/h1>/gim, '# $1\n');
-  md = md.replace(/<h2>(.*?)<\/h2>/gim, '## $1\n');
-  md = md.replace(/<h3>(.*?)<\/h3>/gim, '### $1\n');
-  md = md.replace(/<strong>(.*?)<\/strong>/gim, '**$1**');
-  md = md.replace(/<em>(.*?)<\/em>/gim, '*$1*');
-  md = md.replace(/<li>(.*?)<\/li>/gim, '- $1');
-  md = md.replace(/<p>(.*?)<\/p>/gim, '$1\n\n');
-  md = md.replace(/<br\s*\/?>/gim, '\n');
-  return md.replace(/<[^>]*>/g, ''); // strip remaining tags
-};
+const parseHtmlToMarkdown = (html: string) => htmlToMarkdown(html);
 
 export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<TextTab>(() => {
@@ -156,59 +123,78 @@ export default function TextUtilitiesEngine({ tool }: ToolRendererProps) {
   const [caseType, setCaseType] = useState<'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake' | 'hindi'>('upper');
   const [hindiText, setHindiText] = useState('');
   const [isTranslatingHindi, setIsTranslatingHindi] = useState(false);
+  const hindiCacheRef = useRef<Map<string, string>>(new Map());
 
   useEffect(() => {
-    if (activeTab !== 'case-converter' || caseType !== 'hindi' || !inputText) {
+    if (activeTab !== 'case-converter' || caseType !== 'hindi') {
+      return;
+    }
+
+    const trimmed = inputText.trim();
+    if (!trimmed) {
+      setHindiText('');
+      setIsTranslatingHindi(false);
+      return;
+    }
+
+    const cached = hindiCacheRef.current.get(trimmed);
+    if (cached) {
+      setHindiText(cached);
+      setIsTranslatingHindi(false);
       return;
     }
 
     let active = true;
-    const translateToHindi = async () => {
+    const runLocalFallback = async () => {
+      const { transliterateToDevanagari } = await import('@/lib/text/devanagari-transliterate');
+      if (active) {
+        setHindiText(transliterateToDevanagari(inputText));
+      }
+    };
+
+    if (trimmed.length < 2) {
+      void runLocalFallback();
+      return () => {
+        active = false;
+      };
+    }
+
+    const timer = setTimeout(async () => {
+      if (!active) return;
       setIsTranslatingHindi(true);
       try {
-        const { callOpenAi } = await import('@/lib/ai-service');
-        const prompt = `Translate the following text to Hindi. If it contains names or phonetic sounds, transliterate them appropriately (e.g., "Rajesh" becomes "राजेश"). Make it sound natural.
-CRITICAL: Return ONLY the translated/transliterated Hindi text. No notes, no explanation, no English quotes.
-Text: "${inputText}"`;
-        const translation = await callOpenAi({
-          systemPrompt: 'You are a professional Hindi translator and transliterator. Respond with the translated text only.',
-          userPrompt: prompt,
-          tool: 'case-converter'
+        const { callAi } = await import('@/lib/ai-service');
+        const result = await callAi({
+          systemPrompt: 'Translate and transliterate text to Hindi.',
+          userPrompt: trimmed,
+          mode: 'generate',
+          tool: 'case-converter',
         });
-        if (active) {
-          setHindiText(translation || '');
+        if (result.providerType === 'heuristic' || !result.text?.trim()) {
+          await runLocalFallback();
+          return;
         }
-      } catch (err) {
-        // Fallback to Google Transliteration if AI fails / is unconfigured
-        try {
-          const response = await fetch(
-            `https://inputtools.google.com/request?text=${encodeURIComponent(inputText)}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage`
-          );
-          if (response.ok) {
-            const data = await response.json();
-            if (data[0] === 'SUCCESS') {
-              const words = data[1].map((item: any) => item[1][0]);
-              if (active) {
-                setHindiText(words.join(' '));
-              }
-              return;
-            }
-          }
-        } catch {}
-        if (active) {
-          setHindiText('Translation failed. Please check your API keys or network connection.');
+        const translated = result.text.trim();
+        hindiCacheRef.current.set(trimmed, translated);
+        if (hindiCacheRef.current.size > 50) {
+          const oldest = hindiCacheRef.current.keys().next().value;
+          if (oldest) hindiCacheRef.current.delete(oldest);
         }
+        if (active) {
+          setHindiText(translated);
+        }
+      } catch {
+        await runLocalFallback();
       } finally {
         if (active) {
           setIsTranslatingHindi(false);
         }
       }
-    };
-
-    translateToHindi();
+    }, 600);
 
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [activeTab, caseType, inputText]);
 

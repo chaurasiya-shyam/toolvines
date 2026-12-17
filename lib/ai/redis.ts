@@ -101,6 +101,13 @@ export class UpstashRedis {
   }
 
   /**
+   * Indicates whether Redis URL + token credentials are configured.
+   */
+  hasConfig(): boolean {
+    return this.isConfigured;
+  }
+
+  /**
    * Set TTL on a key (in seconds).
    */
   async expire(key: string, seconds: number): Promise<boolean> {

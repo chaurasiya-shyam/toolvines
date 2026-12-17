@@ -22,9 +22,6 @@ type PdfTab =
 const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
 const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
 
-const PDF_JS_FALLBACK_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
-const PDF_JS_WORKER_FALLBACK_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-
 async function loadPdfJs() {
   if (typeof window === 'undefined') return null;
   if ((window as any).pdfjsLib) {
@@ -48,18 +45,8 @@ async function loadPdfJs() {
       pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
       return pdfjs;
     }
-  } catch (_) {
-    // Local failed / not found — fallback to unpkg CDN
-    try {
-      await loadScript(PDF_JS_FALLBACK_SRC);
-      const pdfjs = (window as any).pdfjsLib;
-      if (pdfjs) {
-        pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_FALLBACK_SRC;
-        return pdfjs;
-      }
-    } catch (err: any) {
-      throw new Error('Failed to load PDF engine. Check your connection.');
-    }
+  } catch {
+    throw new Error('Failed to load PDF engine. Check your connection.');
   }
   throw new Error('Could not initialize PDF rendering engine.');
 }
@@ -4435,18 +4422,23 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                               try {
                                 setIsFormattingAi(true);
                                 setStatus(infoStatus('AI is formatting the text... Please wait.'));
-                                const { callOpenAi } = await import('@/lib/ai-service');
-                                const result = await callOpenAi({
-                                  tool: 'pdf-ocr-tool',
-                                  systemPrompt: 'Format the following extracted text cleanly. Fix spacing, line breaks, paragraph alignments, and OCR noise. CRITICAL: Do not change, rewrite, summarize, omit, or add any text. The content must remain exactly the same as the original text, only formatted nicely for readability. Return ONLY the formatted text, no commentary or formatting wrapper (like triple backticks) unless they were in the original.',
-                                  userPrompt: ocrText,
-                                });
-                                if (!result) {
+                                const { formatExtractedTextChunked } = await import('@/lib/ai-service');
+                                const { formattedText, providerLabel, chunksProcessed } = await formatExtractedTextChunked(
+                                  ocrText,
+                                  {
+                                    onProgress: (current, total) => {
+                                      if (total > 1) {
+                                        setStatus(infoStatus(`Formatting section ${current} of ${total}...`));
+                                      }
+                                    },
+                                  },
+                                );
+                                if (!formattedText) {
                                   throw new Error('AI returned empty response.');
                                 }
-                                setFormattedOcrText(result);
+                                setFormattedOcrText(formattedText);
                                 setShowFormatted(true);
-                                setStatus(successStatus('Text formatted successfully using AI!'));
+                                setStatus(successStatus(`Formatted cleanly (${providerLabel}, ${chunksProcessed} section${chunksProcessed === 1 ? '' : 's'})!`));
                               } catch (err: any) {
                                 setStatus(errorStatus(err.message || 'AI formatting failed.'));
                               } finally {

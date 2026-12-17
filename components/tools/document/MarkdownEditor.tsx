@@ -1,368 +1,602 @@
 'use client';
 
-import { useMemo, useState, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
-  FileText,
-  Copy,
-  Upload,
+  ArrowLeftRight,
+  Bold,
+  Code2,
   Download,
   Eye,
-  Code,
-  Sparkles,
+  FileCode,
+  FileText,
+  Heading1,
+  Heading2,
+  Italic,
+  Link2,
+  List,
+  ListChecks,
+  Quote,
+  RotateCcw,
+  Table2,
+  Trash2,
+  Upload,
 } from 'lucide-react';
-import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
+import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { sanitizeHtml } from '@/lib/sanitize-client';
 import { triggerDownload } from '@/lib/tool-utils';
+import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
+import {
+  analyzeMarkdownMetrics,
+  htmlToMarkdown,
+  markdownToHtml,
+  wrapFullHtmlDocument,
+} from '@/lib/document/markdown-html-converter';
 
-const isSafeUrl = (url: string, allowDataImage = false): boolean => {
-  const trimmed = url.trim().toLowerCase();
-  if (trimmed.startsWith('javascript:') || trimmed.startsWith('vbscript:') || trimmed.startsWith('data:text/html')) {
-    return false;
-  }
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('mailto:') || trimmed.startsWith('/') || trimmed.startsWith('#')) {
-    return true;
-  }
-  if (allowDataImage && /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(url.trim())) {
-    return true;
-  }
-  return false;
-};
+type ConverterMode = 'md-to-html' | 'html-to-md';
+type OutputTab = 'preview' | 'code';
 
-const parseMarkdownToHtml = (md: string, mode: 'clean' | 'styled' | 'preview' = 'clean'): string => {
-  if (!md) return '';
+const SAMPLE_MARKDOWN = `# ToolVines Release Notes & Architecture
 
-  let html = md
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+Convert **GitHub-Flavored Markdown** into clean semantic HTML or edit rich documentation with live preview.
 
-  // Fenced Code blocks
-  html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gim, (_, lang, code) => {
-    const cleanCode = code.trim();
-    if (mode === 'styled' || mode === 'preview') {
-      return `<pre className="bg-slate-950 text-slate-100 p-4 rounded-2xl font-mono text-xs my-4 overflow-x-auto border border-slate-800"><code className="language-${lang || 'text'}">${cleanCode}</code></pre>`;
-    }
-    return `<pre><code class="language-${lang || 'text'}">${cleanCode}</code></pre>`;
-  });
+## Core Highlights
 
-  // Inline Code
-  html = html.replace(/`([^`]+)`/gim, (_, code) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<code className="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-mono text-xs px-1.5 py-0.5 rounded-md border border-indigo-200/50 dark:border-indigo-800/50">${code}</code>`;
-    }
-    return `<code>${code}</code>`;
-  });
+- [x] Zero-server browser conversion with XSS sanitization
+- [x] Full GFM tables, fenced syntax blocks, and task checklists
+- [ ] Export standalone HTML5 or clean Markdown files
 
-  // Blockquotes
-  html = html.replace(/^\&gt;\s+(.*$)/gim, (_, quote) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<blockquote className="border-l-4 border-indigo-500 pl-4 py-1.5 my-3 italic text-slate-600 dark:text-slate-300 bg-indigo-50/40 dark:bg-indigo-950/20 rounded-r-xl">${quote}</blockquote>`;
-    }
-    return `<blockquote>${quote}</blockquote>`;
-  });
+### Performance Benchmark
 
-  // Horizontal Rules
-  html = html.replace(/^(?:---|[*]{3}|_{3})$/gim, () => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<hr className="my-6 border-t border-slate-200 dark:border-slate-800" />`;
-    }
-    return `<hr />`;
-  });
+| Engine | Cold Start | Memory Footprint | Fidelity |
+| :--- | :---: | ---: | :--- |
+| Native AST | 1.2 ms | 420 KB | 100% |
+| Regex Legacy | 9.4 ms | 1.8 MB | Partial |
 
-  // Headings
-  html = html.replace(/^#### (.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<h4 className="text-sm font-bold text-slate-900 dark:text-white mt-4 mb-2">${text}</h4>`;
-    }
-    return `<h4>${text}</h4>`;
-  });
+\`\`\`typescript
+export function greet(product: string): string {
+  return \`Hello from \${product}!\`;
+}
+\`\`\`
 
-  html = html.replace(/^### (.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white mt-5 mb-2">${text}</h3>`;
-    }
-    return `<h3>${text}</h3>`;
-  });
+> Tip: Switch between **Markdown → HTML** and **HTML → Markdown** anytime using the direction toggle above.
+`;
 
-  html = html.replace(/^## (.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white mt-6 mb-2 border-b border-slate-100 dark:border-slate-800 pb-1">${text}</h2>`;
-    }
-    return `<h2>${text}</h2>`;
-  });
+const SAMPLE_HTML = `<article>
+  <h1>HTML to Markdown Studio</h1>
+  <p>Convert <strong>semantic HTML</strong> articles, CMS exports, tables, and documentation directly into clean <em>GitHub-Flavored Markdown</em>.</p>
+  <h2>Key Capabilities</h2>
+  <ul>
+    <li>Preserves nested lists, headings (<code>h1</code>–<code>h6</code>), and inline code</li>
+    <li>Converts multi-column <strong>HTML tables</strong> with header alignments</li>
+    <li>Safely strips executable <code>&lt;script&gt;</code> and <code>&lt;style&gt;</code> tags</li>
+  </ul>
+  <table>
+    <thead>
+      <tr>
+        <th align="left">Element</th>
+        <th align="center">Markdown Output</th>
+        <th align="right">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Headings &amp; Links</td>
+        <td align="center">ATX + Inline</td>
+        <td align="right">Supported</td>
+      </tr>
+      <tr>
+        <td>Code Fences</td>
+        <td align="center">Fenced Language</td>
+        <td align="right">Supported</td>
+      </tr>
+    </tbody>
+  </table>
+  <blockquote>Blockquotes, images, and multi-paragraph HTML transform cleanly without leftover tags.</blockquote>
+  <pre><code class="language-json">{ "tool": "html-to-markdown", "fidelity": "high" }</code></pre>
+</article>`;
 
-  html = html.replace(/^# (.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-6 mb-3">${text}</h1>`;
-    }
-    return `<h1>${text}</h1>`;
-  });
+export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}) {
+  const initialMode: ConverterMode =
+    tool?.id === 'html-to-markdown' ? 'html-to-md' : 'md-to-html';
+  const initialTab: OutputTab =
+    tool?.id === 'markdown-to-html' || tool?.id === 'html-to-markdown' ? 'code' : 'preview';
 
-  // Bold & Italic & Strikethrough
-  html = html.replace(/\*\*\*(.*?)\*\*\*/gim, '<strong><em>$1</em></strong>');
-  html = html.replace(/\*\*(.*?)\*\*/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<strong className="font-extrabold text-slate-900 dark:text-slate-100">${text}</strong>`;
-    }
-    return `<strong>${text}</strong>`;
-  });
-
-  html = html.replace(/\*(.*?)\*/gim, (_, text) => {
-    return `<em>${text}</em>`;
-  });
-
-  html = html.replace(/~~(.*?)~~/gim, (_, text) => {
-    return `<del>${text}</del>`;
-  });
-
-  // Links & Images
-  html = html.replace(/!\[(.*?)\]\((.*?)\)/gim, (_, alt, src) => {
-    const safeSrc = isSafeUrl(src, true) ? src.replace(/"/g, '&quot;') : '#';
-    const safeAlt = (alt || '').replace(/"/g, '&quot;');
-    if (mode === 'styled' || mode === 'preview') {
-      return `<img src="${safeSrc}" alt="${safeAlt}" className="rounded-2xl max-w-full h-auto my-4 shadow-sm border border-slate-200 dark:border-slate-800" />`;
-    }
-    return `<img src="${safeSrc}" alt="${safeAlt}" />`;
-  });
-
-  html = html.replace(/\[(.*?)\]\((.*?)\)/gim, (_, text, url) => {
-    const safeUrl = isSafeUrl(url) ? url.replace(/"/g, '&quot;') : '#';
-    if (mode === 'styled' || mode === 'preview') {
-      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-700 transition">${text}</a>`;
-    }
-    return `<a href="${safeUrl}">${text}</a>`;
-  });
-
-  // Checkbox items
-  html = html.replace(/^\s*-\s+\[x\]\s+(.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<div className="flex items-center gap-2 my-1 text-slate-700 dark:text-slate-300 text-xs"><input type="checkbox" checked disabled className="rounded accent-indigo-600" /> <span className="line-through text-slate-400">${text}</span></div>`;
-    }
-    return `<p><input type="checkbox" checked disabled /> ${text}</p>`;
-  });
-
-  html = html.replace(/^\s*-\s+\[ \]\s+(.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<div className="flex items-center gap-2 my-1 text-slate-700 dark:text-slate-300 text-xs"><input type="checkbox" disabled className="rounded" /> <span>${text}</span></div>`;
-    }
-    return `<p><input type="checkbox" disabled /> ${text}</p>`;
-  });
-
-  // Unordered Lists
-  html = html.replace(/^\s*[-*]\s+(.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<li className="ml-4 list-disc text-slate-700 dark:text-slate-300 my-1 text-xs">${text}</li>`;
-    }
-    return `<li>${text}</li>`;
-  });
-
-  // Ordered Lists
-  html = html.replace(/^\s*\d+\.\s+(.*$)/gim, (_, text) => {
-    if (mode === 'styled' || mode === 'preview') {
-      return `<li className="ml-4 list-decimal text-slate-700 dark:text-slate-300 my-1 text-xs">${text}</li>`;
-    }
-    return `<li>${text}</li>`;
-  });
-
-  // Tables simple parse
-  html = html.replace(/^\|(.+)\|$/gim, (_, rowStr) => {
-    const cells = rowStr.split('|').map((c: string) => c.trim());
-    if (cells.every((c: string) => /^:?-+:?$/.test(c))) {
-      return ''; // table header divider row
-    }
-    const cellTags = cells.map((c: string) => `<td class="p-2 border border-slate-200 dark:border-slate-800">${c}</td>`).join('');
-    return `<tr>${cellTags}</tr>`;
-  });
-
-  html = html.replace(/(<tr>[\s\S]*?<\/tr>)/gim, '<table class="w-full my-4 border-collapse text-xs"><tbody>$1</tbody></table>');
-
-  // Wrap non-tagged lines in paragraphs
-  const lines = html.split('\n');
-  const processedLines = lines.map((line) => {
-    const trimmed = line.trim();
-    if (!trimmed) return '';
-    if (/^<(h[1-6]|p|div|ul|ol|li|blockquote|pre|hr|table|tr|td|img)/i.test(trimmed)) {
-      return line;
-    }
-    if (mode === 'styled' || mode === 'preview') {
-      return `<p className="my-2 leading-relaxed text-slate-700 dark:text-slate-300 text-xs">${line}</p>`;
-    }
-    return `<p>${line}</p>`;
-  });
-
-  return processedLines.filter(Boolean).join('\n');
-};
-
-export default function MarkdownEditor() {
-  const [markdownText, setMarkdownText] = useState(
-    `# Welcome to Markdown Live Editor\n\nThis is a **live split-screen** Markdown editor built for ToolVines.\n\n## Features\n- **Bold**, *Italic*, and ~~Strikethrough~~ formatting\n- Dynamic [Links](https://toolvines.com)\n- \`Inline Code\` & Code Blocks\n- Bullet list items and task lists:\n  - [x] Create rich markdown editor\n  - [ ] Generate clean standard HTML\n\n> "Clean HTML output matches standard web specifications."\n\n| Feature | Status |\n| --- | --- |\n| Standard HTML | Ready |\n| Tailwind Styled | Ready |`
+  const [mode, setMode] = useState<ConverterMode>(initialMode);
+  const [sourceText, setSourceText] = useState<string>(
+    initialMode === 'html-to-md' ? SAMPLE_HTML : SAMPLE_MARKDOWN
   );
-  const [outputTab, setOutputTab] = useState<'preview' | 'clean' | 'styled'>('preview');
-  const [copiedMd, setCopiedMd] = useState(false);
-  const [copiedHtml, setCopiedHtml] = useState(false);
+  const [outputTab, setOutputTab] = useState<OutputTab>(initialTab);
+  const [wrapHtmlDoc, setWrapHtmlDoc] = useState<boolean>(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const previewHtml = useMemo(() => parseMarkdownToHtml(markdownText, 'preview'), [markdownText]);
-  const cleanHtml = useMemo(() => parseMarkdownToHtml(markdownText, 'clean'), [markdownText]);
-  const styledHtml = useMemo(() => parseMarkdownToHtml(markdownText, 'styled'), [markdownText]);
+  const convertedOutput = useMemo(() => {
+    if (!sourceText.trim()) return '';
+    if (mode === 'html-to-md') {
+      return htmlToMarkdown(sourceText);
+    }
+    const fragment = markdownToHtml(sourceText);
+    return wrapHtmlDoc ? wrapFullHtmlDocument(fragment, tool?.name || 'Markdown Export') : fragment;
+  }, [mode, sourceText, wrapHtmlDoc, tool?.name]);
 
-  const activeHtmlOutput = useMemo(() => {
-    if (outputTab === 'styled') return styledHtml;
-    return cleanHtml;
-  }, [outputTab, cleanHtml, styledHtml]);
+  const sanitizedPreviewHtml = useMemo(() => {
+    if (mode === 'md-to-html') {
+      return sanitizeHtml(markdownToHtml(sourceText));
+    }
+    return sanitizeHtml(sourceText);
+  }, [mode, sourceText]);
 
-  const handleCopyMd = () => {
-    navigator.clipboard.writeText(markdownText);
-    setCopiedMd(true);
-    setTimeout(() => setCopiedMd(false), 2000);
+  const metrics = useMemo(() => {
+    const mdTarget = mode === 'md-to-html' ? sourceText : convertedOutput;
+    return analyzeMarkdownMetrics(mdTarget);
+  }, [mode, sourceText, convertedOutput]);
+
+  const handleSwapDirection = () => {
+    const nextMode: ConverterMode = mode === 'md-to-html' ? 'html-to-md' : 'md-to-html';
+    const nextInput =
+      nextMode === 'html-to-md'
+        ? markdownToHtml(sourceText) || SAMPLE_HTML
+        : htmlToMarkdown(sourceText) || SAMPLE_MARKDOWN;
+    setMode(nextMode);
+    setSourceText(nextInput);
+    setStatusMsg(
+      nextMode === 'html-to-md' ? 'Switched to HTML → Markdown' : 'Switched to Markdown → HTML'
+    );
   };
 
-  const handleCopyHtml = () => {
-    navigator.clipboard.writeText(activeHtmlOutput);
-    setCopiedHtml(true);
-    setTimeout(() => setCopiedHtml(false), 2000);
+  const insertSnippet = (before: string, after = '', placeholder = '') => {
+    const el = textareaRef.current;
+    if (!el) {
+      setSourceText((prev) => `${prev}${before}${placeholder}${after}`);
+      return;
+    }
+    const start = el.selectionStart ?? sourceText.length;
+    const end = el.selectionEnd ?? sourceText.length;
+    const selected = sourceText.slice(start, end) || placeholder;
+    const next = `${sourceText.slice(0, start)}${before}${selected}${after}${sourceText.slice(end)}`;
+    setSourceText(sanitizeUserText(next, TEXT_LIMITS.maxInputChars));
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + before.length + selected.length;
+      el.setSelectionRange(cursor, cursor);
+    });
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      const text = evt.target?.result as string;
-      if (text) setMarkdownText(sanitizeUserText(text, TEXT_LIMITS.maxInputChars));
-    };
-    reader.readAsText(file);
+    if (file.size > 2 * 1024 * 1024) {
+      setStatusMsg('File exceeds 2 MB limit.');
+      return;
+    }
+    const text = await file.text();
+    const isHtmlFile = /\.html?$/i.test(file.name);
+    if (isHtmlFile && mode !== 'html-to-md') {
+      setMode('html-to-md');
+    } else if (!isHtmlFile && /\.(md|markdown)$/i.test(file.name) && mode !== 'md-to-html') {
+      setMode('md-to-html');
+    }
+    setSourceText(sanitizeUserText(text, TEXT_LIMITS.maxInputChars));
+    setStatusMsg(`Loaded ${file.name}`);
+    e.target.value = '';
+  };
+
+  const handleDownloadOutput = () => {
+    if (!convertedOutput) return;
+    if (mode === 'html-to-md') {
+      triggerDownload(
+        new Blob([convertedOutput], { type: 'text/markdown;charset=utf-8' }),
+        'converted.md'
+      );
+    } else {
+      triggerDownload(
+        new Blob([convertedOutput], { type: 'text/html;charset=utf-8' }),
+        'converted.html'
+      );
+    }
+  };
+
+  const handleDownloadSource = () => {
+    if (!sourceText) return;
+    if (mode === 'html-to-md') {
+      triggerDownload(
+        new Blob([sourceText], { type: 'text/html;charset=utf-8' }),
+        'source.html'
+      );
+    } else {
+      triggerDownload(
+        new Blob([sourceText], { type: 'text/markdown;charset=utf-8' }),
+        'document.md'
+      );
+    }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Action Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-purple-950/20 dark:to-cyan-950/30 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-            <FileText className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <span className="text-xs font-black text-slate-900 dark:text-white">
-              Markdown to HTML Live Studio
-            </span>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Type Markdown on the left to generate clean, standard HTML code or visual preview on the right.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
+    <div className="space-y-4">
+      {/* Mode Switcher & Global Actions Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Conversion direction">
           <button
             type="button"
-            onClick={handleCopyMd}
-            className="inline-flex items-center gap-1 min-h-9 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold hover:border-indigo-400 transition cursor-pointer"
+            onClick={() => {
+              if (mode !== 'md-to-html') handleSwapDirection();
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              mode === 'md-to-html'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }`}
           >
-            <Copy className="h-3.5 w-3.5" /> {copiedMd ? 'Copied MD!' : 'Copy .md'}
+            Markdown → HTML
           </button>
           <button
             type="button"
-            onClick={handleCopyHtml}
-            className="inline-flex items-center gap-1.5 min-h-9 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 text-xs font-extrabold shadow-sm hover:scale-105 transition cursor-pointer"
+            onClick={() => {
+              if (mode !== 'html-to-md') handleSwapDirection();
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              mode === 'html-to-md'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }`}
           >
-            <Code className="h-3.5 w-3.5" /> {copiedHtml ? 'Copied HTML!' : 'Copy HTML'}
+            HTML → Markdown
+          </button>
+          <button
+            type="button"
+            onClick={handleSwapDirection}
+            title="Swap direction using current output"
+            aria-label="Swap conversion direction"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            Swap
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".md,.markdown,.html,.htm,.txt"
+            onChange={handleFileUpload}
+            className="hidden"
+            id="md-html-file-upload"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Import File
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSourceText(mode === 'html-to-md' ? SAMPLE_HTML : SAMPLE_MARKDOWN);
+              setStatusMsg('Restored sample document');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Sample
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSourceText('');
+              setStatusMsg('Cleared editor');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/50 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Clear
           </button>
         </div>
       </div>
 
-      {/* 2-Column Split View: MD Editor vs Rendered HTML */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Left Column: Markdown Input */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <FileText className="h-3.5 w-3.5 text-indigo-500" /> Markdown Input (.md)
-            </span>
-            <div className="flex items-center gap-2">
-              <input ref={fileInputRef} type="file" accept=".md,.txt" onChange={handleFileUpload} className="hidden" />
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
-                <Upload className="h-3 w-3" /> Upload .md
-              </button>
-              <button type="button" onClick={() => setMarkdownText('')} disabled={!markdownText} className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-40 cursor-pointer">
-                Clear
-              </button>
-            </div>
-          </div>
-
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md min-h-[420px]">
-            <textarea
-              value={markdownText}
-              onChange={(e) => setMarkdownText(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
-              maxLength={TEXT_LIMITS.maxInputChars}
-              rows={16}
-              className="w-full resize-y bg-transparent text-xs leading-relaxed font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
-              placeholder="Type markdown code here..."
-            />
-          </div>
+      {statusMsg && (
+        <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50 text-xs text-indigo-800 dark:text-indigo-200">
+          <span>{statusMsg}</span>
+          <button
+            type="button"
+            onClick={() => setStatusMsg(null)}
+            className="font-bold hover:underline cursor-pointer"
+            aria-label="Dismiss status message"
+          >
+            Dismiss
+          </button>
         </div>
+      )}
 
-        {/* Right Column: Rendered HTML / Code Output */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
-            {/* Tab Switchers */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-              <button
-                type="button"
-                onClick={() => setOutputTab('preview')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  outputTab === 'preview'
-                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Eye className="h-3 w-3" /> Live Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => setOutputTab('clean')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  outputTab === 'clean'
-                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Code className="h-3 w-3" /> Standard HTML
-              </button>
-              <button
-                type="button"
-                onClick={() => setOutputTab('styled')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  outputTab === 'styled'
-                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Sparkles className="h-3 w-3" /> Styled HTML
-              </button>
+      {/* Main Split Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Input Editor Card */}
+        <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+            <label
+              htmlFor="md-html-source-input"
+              className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5"
+            >
+              {mode === 'html-to-md' ? (
+                <>
+                  <FileCode className="w-3.5 h-3.5 text-amber-500" />
+                  HTML Input
+                </>
+              ) : (
+                <>
+                  <FileText className="w-3.5 h-3.5 text-indigo-500" />
+                  Markdown Input
+                </>
+              )}
+            </label>
+
+            {/* Quick formatting snippet bar */}
+            <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Formatting snippets">
+              {mode === 'md-to-html' ? (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Insert H1 heading"
+                    onClick={() => insertSnippet('# ', '', 'Heading')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Heading 1"
+                  >
+                    <Heading1 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert H2 heading"
+                    onClick={() => insertSnippet('## ', '', 'Section')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Heading 2"
+                  >
+                    <Heading2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert bold"
+                    onClick={() => insertSnippet('**', '**', 'bold')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Bold"
+                  >
+                    <Bold className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert italic"
+                    onClick={() => insertSnippet('*', '*', 'italic')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Italic"
+                  >
+                    <Italic className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert code block"
+                    onClick={() => insertSnippet('\n```ts\n', '\n```\n', 'const x = 1;')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Fenced Code Block"
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert quote"
+                    onClick={() => insertSnippet('> ', '', 'Quote')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Blockquote"
+                  >
+                    <Quote className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert bullet list"
+                    onClick={() => insertSnippet('- ', '', 'List item')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Bullet List"
+                  >
+                    <List className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert checklist"
+                    onClick={() => insertSnippet('- [ ] ', '', 'Task')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Task List"
+                  >
+                    <ListChecks className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert link"
+                    onClick={() => insertSnippet('[', '](https://toolvines.com)', 'Link Label')}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Link"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Insert table"
+                    onClick={() =>
+                      insertSnippet(
+                        '\n| Feature | Value |\n| :--- | :--- |\n| Speed | Fast |\n',
+                        '',
+                        ''
+                      )
+                    }
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    title="Markdown Table"
+                  >
+                    <Table2 className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('<h2>', '</h2>', 'Section Heading')}
+                    className="px-2 py-1 rounded text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    &lt;h2&gt;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('<p>', '</p>', 'Paragraph text')}
+                    className="px-2 py-1 rounded text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    &lt;p&gt;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('<strong>', '</strong>', 'bold')}
+                    className="px-2 py-1 rounded text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    &lt;strong&gt;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('<ul>\n  <li>', '</li>\n</ul>', 'Item')}
+                    className="px-2 py-1 rounded text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    &lt;ul&gt;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      insertSnippet('<a href="https://toolvines.com">', '</a>', 'Anchor text')
+                    }
+                    className="px-2 py-1 rounded text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    &lt;a&gt;
+                  </button>
+                </>
+              )}
             </div>
+          </div>
 
+          <textarea
+            ref={textareaRef}
+            id="md-html-source-input"
+            value={sourceText}
+            onChange={(e) => setSourceText(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
+            spellCheck={false}
+            placeholder={
+              mode === 'html-to-md'
+                ? 'Paste HTML markup here...'
+                : 'Write Markdown or paste formatted text here...'
+            }
+            className="w-full min-h-[380px] flex-1 p-4 font-mono text-xs sm:text-sm leading-relaxed bg-transparent text-slate-900 dark:text-slate-100 resize-y focus:outline-none"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-xs text-slate-500">
+            <span>{sourceText.length.toLocaleString()} source chars</span>
             <button
               type="button"
-              onClick={() => triggerDownload(new Blob([activeHtmlOutput], { type: 'text/html;charset=utf-8' }), 'converted-page.html')}
-              disabled={!activeHtmlOutput}
-              className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              onClick={handleDownloadSource}
+              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
             >
-              <Download className="h-3 w-3" /> Download .html
+              <Download className="w-3 h-3" />
+              Save {mode === 'html-to-md' ? '.html' : '.md'}
             </button>
           </div>
+        </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-5 shadow-md min-h-[420px] max-h-[520px] overflow-y-auto">
-            {outputTab === 'preview' ? (
-              <div
-                className="prose prose-sm dark:prose-invert max-w-none text-slate-800 dark:text-slate-200"
-                dangerouslySetInnerHTML={{ __html: previewHtml || '<p className="text-slate-400">Preview will render here...</p>' }}
-              />
-            ) : (
-              <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-all selection:bg-indigo-500 selection:text-white">
-                {outputTab === 'styled' ? styledHtml : cleanHtml}
-              </pre>
+        {/* Output / Preview Card */}
+        <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Output view mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === 'code'}
+                onClick={() => setOutputTab('code')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                  outputTab === 'code'
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                {mode === 'html-to-md' ? 'Markdown Output' : 'HTML Output'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === 'preview'}
+                onClick={() => setOutputTab('preview')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                  outputTab === 'preview'
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Live Preview
+              </button>
+            </div>
+
+            {mode === 'md-to-html' && (
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={wrapHtmlDoc}
+                  onChange={(e) => setWrapHtmlDoc(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Full HTML5 Page
+              </label>
             )}
           </div>
+
+          {outputTab === 'code' ? (
+            <textarea
+              aria-label={mode === 'html-to-md' ? 'Converted Markdown output' : 'Converted HTML output'}
+              readOnly
+              value={convertedOutput}
+              spellCheck={false}
+              className="w-full min-h-[380px] flex-1 p-4 font-mono text-xs sm:text-sm leading-relaxed bg-slate-50/40 dark:bg-slate-950/50 text-slate-900 dark:text-slate-100 resize-y focus:outline-none"
+            />
+          ) : (
+            <div
+              className="min-h-[380px] max-h-[520px] flex-1 overflow-y-auto p-5 prose prose-sm sm:prose-base dark:prose-invert max-w-none
+                prose-headings:font-extrabold prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl
+                prose-table:border-collapse prose-th:border prose-th:border-slate-300 dark:prose-th:border-slate-700 prose-th:px-3 prose-th:py-1.5 prose-th:bg-slate-100 dark:prose-th:bg-slate-800
+                prose-td:border prose-td:border-slate-300 dark:prose-td:border-slate-700 prose-td:px-3 prose-td:py-1.5
+                prose-blockquote:border-l-4 prose-blockquote:border-indigo-500 prose-blockquote:pl-4 prose-blockquote:italic"
+              dangerouslySetInnerHTML={{ __html: sanitizedPreviewHtml }}
+            />
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60">
+            <CopyBtn value={convertedOutput} />
+            <button
+              type="button"
+              onClick={handleDownloadOutput}
+              disabled={!convertedOutput}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-extrabold hover:opacity-90 disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download {mode === 'html-to-md' ? '.md' : '.html'}
+            </button>
+          </div>
         </div>
+      </div>
+
+      {/* Document Telemetry Bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusBadge type="info">{metrics.words.toLocaleString()} words</StatusBadge>
+        <StatusBadge type="info">{metrics.lines.toLocaleString()} lines</StatusBadge>
+        <StatusBadge type="info">~{metrics.readingTimeMinutes} min read</StatusBadge>
+        <StatusBadge type="info">{metrics.headings} headings</StatusBadge>
+        <StatusBadge type="info">{metrics.codeBlocks} code blocks</StatusBadge>
+        <StatusBadge type="info">{metrics.tables} tables</StatusBadge>
       </div>
     </div>
   );

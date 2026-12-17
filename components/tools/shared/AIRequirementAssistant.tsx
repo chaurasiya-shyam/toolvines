@@ -3,7 +3,7 @@ import React from 'react';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { useAiSettings } from '@/hooks/useAiSettings';
-import { callOpenAi } from '@/lib/ai-service';
+import { callAi } from '@/lib/ai-service';
 import { extractJsonFromAiResponse } from '@/lib/ai/json-extractor';
 
 type Props = {
@@ -59,11 +59,6 @@ function getSystemPromptAndSchema(toolId: string, toolFamily: string): { systemP
       "watermarkSize (number or null), " +
       "watermarkOpacity (5-100 or null), " +
       "watermarkPosition (one of: 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'center' or null), " +
-      "notes (string or null). ";
-  } else if (toolFamily === 'video' || toolId.includes('video')) {
-    prompt += "Extract fields as JSON: " +
-      "aspectRatio (one of '16:9', '9:16', '1:1', '4:5', '21:9' or null), " +
-      "format (one of 'mp4', 'webm', 'gif', 'mov', 'mkv', 'mp3', 'wav', 'm4a', 'ogg' or null), " +
       "notes (string or null). ";
   } else {
     prompt += "Extract fields as JSON: " +
@@ -205,27 +200,6 @@ function parsePrompt(prompt: string, toolId: string): ToolAssistantSuggestion {
     }
   }
 
-  // Video-specific local fallback parsing
-  if (toolId.includes('video')) {
-    if (normalized.includes('9:16') || normalized.includes('vertical') || normalized.includes('shorts')) {
-      suggestion.aspectRatio = '9:16';
-    } else if (normalized.includes('16:9') || normalized.includes('horizontal') || normalized.includes('widescreen')) {
-      suggestion.aspectRatio = '16:9';
-    } else if (normalized.includes('1:1') || normalized.includes('square')) {
-      suggestion.aspectRatio = '1:1';
-    } else if (normalized.includes('4:5')) {
-      suggestion.aspectRatio = '4:5';
-    } else if (normalized.includes('21:9')) {
-      suggestion.aspectRatio = '21:9';
-    }
-
-    if (normalized.includes('mp4')) suggestion.format = 'mp4' as any;
-    else if (normalized.includes('webm')) suggestion.format = 'webm' as any;
-    else if (normalized.includes('gif')) suggestion.format = 'gif' as any;
-    else if (normalized.includes('mov')) suggestion.format = 'mov' as any;
-    else if (normalized.includes('mkv')) suggestion.format = 'mkv' as any;
-  }
-
   if (!suggestion.width && !suggestion.height && !suggestion.maxKb && !suggestion.quality && !suggestion.format &&
       !suggestion.watermarkText && !suggestion.pageRange && !suggestion.password && !suggestion.rotation && !suggestion.searchQuery && !suggestion.colorCount && !suggestion.aspectRatio) {
     suggestion.notes = 'No structured values found. Try custom values matching the settings.';
@@ -272,19 +246,31 @@ export function AIRequirementAssistant({
       setLoading(true);
       try {
         const { systemPrompt, processJson } = getSystemPromptAndSchema(toolId, toolFamily);
-        const responseText = await callOpenAi({
+        const result = await callAi({
           apiKey: settings.effectiveApiKey || undefined,
           model: settings.model,
           temperature: 0.1,
           systemPrompt,
           userPrompt: prompt,
+          options: {
+            toolIdContext: toolId,
+            toolFamilyContext: toolFamily,
+          },
+          mode: 'json',
           tool: 'requirement-parser',
         });
 
-        const data = extractJsonFromAiResponse(responseText);
+        const data =
+          result.structuredData ??
+          (result.providerType === 'heuristic'
+            ? parsePrompt(prompt, toolId)
+            : extractJsonFromAiResponse(result.text));
+
         suggestion = {
-          ...processJson(data),
-          isFallback: false,
+          ...(result.providerType === 'heuristic'
+            ? (data as ToolAssistantSuggestion)
+            : processJson(data)),
+          isFallback: result.providerType === 'heuristic',
         };
       } catch (err: any) {
         console.error('AI parsing failed, falling back to local parsing:', err);

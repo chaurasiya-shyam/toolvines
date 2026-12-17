@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { Download } from 'lucide-react';
@@ -90,7 +90,25 @@ function toUnderline(text: string): string {
   }).join('');
 }
 
-import { useEffect } from 'react';
+function applyUnicodeStyle(
+  rawText: string,
+  isBold: boolean,
+  isItalic: boolean,
+  isUnderline: boolean,
+): string {
+  let output = rawText;
+  if (isBold && isItalic) {
+    output = toBoldItalic(output);
+  } else if (isBold) {
+    output = toBold(output);
+  } else if (isItalic) {
+    output = toItalic(output);
+  }
+  if (isUnderline) {
+    output = toUnderline(output);
+  }
+  return output;
+}
 
 export default function CaseConverter() {
   const [inputText, setInputText] = useState('');
@@ -98,8 +116,9 @@ export default function CaseConverter() {
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
-  const [convertedText, setConvertedText] = useState('');
+  const [hindiResult, setHindiResult] = useState<{ source: string; text: string } | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
+  const hindiCacheRef = useRef<Map<string, string>>(new Map());
 
   const handleDownload = () => {
     if (!convertedText) return;
@@ -114,99 +133,89 @@ export default function CaseConverter() {
     URL.revokeObjectURL(url);
   };
 
+  // Debounce & cache cloud Hindi translations so rapid typing or formatting toggles never burn AI credits.
   useEffect(() => {
+    if (caseMode !== 'hindi') return;
+
+    const trimmed = inputText.trim();
+    if (!trimmed) return;
+
     let active = true;
-
-    const runConversion = async () => {
-      if (!inputText) {
-        setConvertedText('');
-        return;
-      }
-
-      if (caseMode === 'hindi') {
-        setIsTranslating(true);
-        try {
-          const { callOpenAi } = await import('@/lib/ai-service');
-          const prompt = `Translate the following text to Hindi. If it contains names or phonetic sounds, transliterate them appropriately (e.g., "Rajesh" becomes "राजेश"). Make it sound natural.
-CRITICAL: Return ONLY the translated/transliterated Hindi text. No notes, no explanation, no English quotes.
-Text: "${inputText}"`;
-          const translation = await callOpenAi({
-            systemPrompt: 'You are a professional Hindi translator and transliterator. Respond with the translated text only.',
-            userPrompt: prompt,
-            tool: 'case-converter'
-          });
-          if (active) {
-            let output = translation || '';
-            if (isBold && isItalic) {
-              output = toBoldItalic(output);
-            } else if (isBold) {
-              output = toBold(output);
-            } else if (isItalic) {
-              output = toItalic(output);
-            }
-            if (isUnderline) {
-              output = toUnderline(output);
-            }
-            setConvertedText(output);
-          }
-        } catch (err) {
-          // Fallback to Google Transliteration if AI fails / is unconfigured
-          try {
-            const response = await fetch(
-              `https://inputtools.google.com/request?text=${encodeURIComponent(inputText)}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage`
-            );
-            if (response.ok) {
-              const data = await response.json();
-              if (data[0] === 'SUCCESS') {
-                const words = data[1].map((item: any) => item[1][0]);
-                let output = words.join(' ');
-                if (isBold && isItalic) {
-                  output = toBoldItalic(output);
-                } else if (isBold) {
-                  output = toBold(output);
-                } else if (isItalic) {
-                  output = toItalic(output);
-                }
-                if (isUnderline) {
-                  output = toUnderline(output);
-                }
-                if (active) {
-                  setConvertedText(output);
-                }
-                return;
-              }
-            }
-          } catch {}
-          if (active) {
-            setConvertedText('Translation failed. Please check your API keys or network connection.');
-          }
-        } finally {
-          if (active) {
-            setIsTranslating(false);
-          }
-        }
-      } else {
-        let output = convertCase(inputText, caseMode);
-        if (isBold && isItalic) {
-          output = toBoldItalic(output);
-        } else if (isBold) {
-          output = toBold(output);
-        } else if (isItalic) {
-          output = toItalic(output);
-        }
-        if (isUnderline) {
-          output = toUnderline(output);
-        }
-        setConvertedText(output);
+    const resolveLocal = async () => {
+      const { transliterateToDevanagari } = await import('@/lib/text/devanagari-transliterate');
+      if (active) {
+        setHindiResult({ source: trimmed, text: transliterateToDevanagari(inputText) });
       }
     };
 
-    runConversion();
+    const cached = hindiCacheRef.current.get(trimmed);
+    if (cached) {
+      const t = setTimeout(() => {
+        if (active) setHindiResult({ source: trimmed, text: cached });
+      }, 0);
+      return () => {
+        active = false;
+        clearTimeout(t);
+      };
+    }
+
+    if (trimmed.length < 2) {
+      void resolveLocal();
+      return () => {
+        active = false;
+      };
+    }
+
+    const timer = setTimeout(async () => {
+      if (!active) return;
+      setIsTranslating(true);
+      try {
+        const { callAi } = await import('@/lib/ai-service');
+        const result = await callAi({
+          systemPrompt: 'Translate and transliterate text to Hindi.',
+          userPrompt: trimmed,
+          mode: 'generate',
+          tool: 'case-converter',
+        });
+        if (result.providerType === 'heuristic' || !result.text?.trim()) {
+          await resolveLocal();
+          return;
+        }
+        const translated = result.text.trim();
+        hindiCacheRef.current.set(trimmed, translated);
+        if (hindiCacheRef.current.size > 50) {
+          const oldest = hindiCacheRef.current.keys().next().value;
+          if (oldest) hindiCacheRef.current.delete(oldest);
+        }
+        if (active) {
+          setHindiResult({ source: trimmed, text: translated });
+        }
+      } catch {
+        await resolveLocal();
+      } finally {
+        if (active) {
+          setIsTranslating(false);
+        }
+      }
+    }, 600);
 
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [inputText, caseMode, isBold, isItalic, isUnderline]);
+  }, [inputText, caseMode]);
+
+  const trimmedInput = inputText.trim();
+  const baseOutput = !inputText
+    ? ''
+    : caseMode === 'hindi'
+      ? hindiResult?.source === trimmedInput
+        ? hindiResult.text
+        : ''
+      : convertCase(inputText, caseMode);
+  const convertedText = baseOutput
+    ? applyUnicodeStyle(baseOutput, isBold, isItalic, isUnderline)
+    : '';
 
   const stats = useMemo(() => {
     const trimmed = inputText.trim();

@@ -2,15 +2,18 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { callOpenAi } from '@/lib/ai-service';
+import { formatAiProviderLabel, streamAi } from '@/lib/ai-service';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import { useToast } from '@/lib/hooks/useToast';
-import { FileText, Award, CheckCircle2, AlertTriangle, Sparkles, Copy, Download, Eye, Code2, History, RotateCcw, MessageSquare } from 'lucide-react';
+import { AlertTriangle, Download, FileUp, History, RotateCcw, ShieldAlert, Sparkles, Copy, Terminal } from 'lucide-react';
 import AiChatThread from '@/components/tools/ai/AiChatThread';
+import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
 import { triggerNavigationProgress } from '@/components/navigation-progress';
+import { generateHeuristicFallback } from '@/lib/ai/heuristics';
+import { triggerDownload } from '@/lib/tool-utils';
+import type { AiGenerateOptions } from '@/lib/ai/types';
 
 type AiTab =
   | 'readme-generator' | 'user-story-generator' | 'sql-query-generator'
@@ -216,12 +219,92 @@ const CATEGORIES = [
   { id: 'business', label: '💼 Business & PM' },
 ];
 
-// Tabs that produce markdown output — eligible for preview mode
-const MARKDOWN_OUTPUT_TABS: AiTab[] = [
-  'readme-generator', 'user-story-generator', 'meeting-notes-summarizer',
-  'prompt-generator', 'ai-cover-letter-generator', 'ai-action-item-extractor',
-  'ai-job-description-generator', 'ai-sop-generator', 'ai-text-summarizer',
+const OPTIONAL_TITLE_TABS = new Set<AiTab>([
+  'ai-text-summarizer',
   'ai-paragraph-rewriter',
+  'ai-action-item-extractor',
+  'meeting-notes-summarizer',
+  'sql-query-generator',
+  'bash-command-generator',
+  'excel-formula-generator',
+  'commit-message-generator',
+  'ai-documentation-generator',
+  'prompt-refiner',
+]);
+
+const CODE_ONLY_TABS = new Set<AiTab>([
+  'sql-query-generator',
+  'bash-command-generator',
+  'excel-formula-generator',
+  'commit-message-generator',
+  'ai-documentation-generator',
+]);
+
+function stripTranscriptTimestamps(raw: string): string {
+  const lines = raw.split(/\r?\n/);
+  const cleaned: string[] = [];
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t || /^WEBVTT\b/i.test(t) || /^\d+$/.test(t) || /-->/.test(t)) continue;
+    const voiceFormatted = t.replace(/<v\s+([^>]+)>(.*?)(<\/v>)?/gi, '$1: $2').replace(/<[^>]+>/g, '');
+    cleaned.push(voiceFormatted.trim());
+  }
+  return cleaned.join('\n');
+}
+
+function detectDestructiveSql(output: string): string | null {
+  const trimmed = output.trim();
+  if (/\b(DROP\s+(?:TABLE|DATABASE|SCHEMA)|TRUNCATE\s+TABLE)\b/i.test(trimmed)) {
+    return 'Destructive DDL statement detected (DROP / TRUNCATE). Verify target environment and backup before running.';
+  }
+  if (/\bDELETE\s+FROM\b/i.test(trimmed) && !/\bWHERE\b/i.test(trimmed)) {
+    return 'Unfiltered DELETE FROM statement detected without a WHERE clause.';
+  }
+  if (/\bUPDATE\b[\s\S]+\bSET\b/i.test(trimmed) && !/\bWHERE\b/i.test(trimmed)) {
+    return 'Unfiltered UPDATE statement detected without a WHERE clause.';
+  }
+  return null;
+}
+
+function detectUnsafeBash(output: string): string | null {
+  if (/\brm\s+-[a-z]*[rf]{2}[a-z]*\s+[/$*~]/i.test(output) || /\b(mkfs|dd\s+if=|chmod\s+-R\s+777)\b/i.test(output)) {
+    return 'Potentially destructive shell command detected (rm -rf / mkfs / dd / chmod 777). Review paths carefully before executing.';
+  }
+  return null;
+}
+
+function extractMetaSnippet(output: string): string {
+  const firstCandidate = output
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l && !l.startsWith('---') && !l.startsWith('*Length:') && !l.startsWith('*('));
+  if (!firstCandidate) return '';
+  return firstCandidate
+    .replace(/^\d+\.\s*(?:\(\d+\s*chars\)\s*)?/i, '')
+    .replace(/^["'`]|["'`]$/g, '')
+    .trim();
+}
+
+const AI_TAB_ITEMS: readonly (readonly [AiTab, string])[] = [
+  ['readme-generator', '📖 README Gen'],
+  ['user-story-generator', '🙋 User Story'],
+  ['sql-query-generator', '📊 SQL Query'],
+  ['bash-command-generator', '🐚 Bash Script'],
+  ['excel-formula-generator', '📈 Excel Formula'],
+  ['commit-message-generator', '💾 Commit Msg'],
+  ['ai-documentation-generator', '📄 Code Doc'],
+  ['meta-description-generator', '🏷️ Meta Desc'],
+  ['blog-title-generator', '📰 Blog Headline'],
+  ['ai-email-writer', '✉️ Smart Email'],
+  ['ai-text-summarizer', '⚡ Text Summary'],
+  ['ai-paragraph-rewriter', '✍️ Rewriter'],
+  ['meeting-notes-summarizer', '📝 Notes Summary'],
+  ['prompt-generator', '🧠 Prompt Pro'],
+  ['prompt-refiner', '🎛️ Refine Prompt'],
+  ['ai-cover-letter-generator', '✉️ Cover Letter'],
+  ['ai-action-item-extractor', '📋 Action Tasks'],
+  ['ai-job-description-generator', '🏢 Job Post'],
+  ['ai-sop-generator', '📚 SOP Template'],
 ];
 
 const HIST_KEY = 'tv_ai_history';
@@ -231,35 +314,11 @@ interface HistoryEntry {
   tab: AiTab;
   tabLabel: string;
   title: string;
+  inputText?: string;
+  inputKeywords?: string;
   output: string;
+  providerLabel?: string;
   timestamp: number;
-}
-
-// Minimal regex-based markdown renderer (no external deps)
-function renderMarkdown(text: string): string {
-  return text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    // Headers
-    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-bold text-slate-800 mt-3 mb-1">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-base font-bold text-slate-900 mt-4 mb-1 border-b border-slate-200 pb-1">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="text-lg font-black text-slate-900 mt-4 mb-2">$1</h1>')
-    // Bold & italic
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em class="italic text-slate-700">$1</em>')
-    // Tables (basic)
-    .replace(/^\|(.+)\|$/gm, (line) => {
-      const cells = line.split('|').filter(Boolean);
-      if (cells.every(c => /^[-:\s]+$/.test(c))) return '';
-      const tag = 'td';
-      return '<tr>' + cells.map(c => `<${tag} class="px-3 py-1.5 border border-slate-200 text-xs">${c.trim()}</${tag}>`).join('') + '</tr>';
-    })
-    // Lists
-    .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc text-sm text-slate-700">$1</li>')
-    .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal text-sm text-slate-700">$1</li>')
-    // Inline code
-    .replace(/`([^`]+)`/g, '<code class="bg-slate-100 text-indigo-700 text-xs px-1 py-0.5 rounded font-mono">$1</code>')
-    // Line breaks
-    .replace(/\n/g, '<br/>');
 }
 
 export default function AiProductivityEngine({ tool }: ToolRendererProps) {
@@ -276,29 +335,9 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [tabPage, setTabPage] = useState(1);
 
   const filteredTabs = useMemo(() => {
-    return (
-      [
-        ['readme-generator', '📖 README Gen'],
-        ['user-story-generator', '🙋 User Story'],
-        ['sql-query-generator', '📊 SQL Query'],
-        ['bash-command-generator', '🐚 Bash Script'],
-        ['excel-formula-generator', '📈 Excel Formula'],
-        ['commit-message-generator', '💾 Commit Msg'],
-        ['ai-documentation-generator', '📄 Code Doc'],
-        ['meta-description-generator', '🏷️ Meta Desc'],
-        ['blog-title-generator', '📰 Blog Headline'],
-        ['ai-email-writer', '✉️ Smart Email'],
-        ['ai-text-summarizer', '⚡ Text Summary'],
-        ['ai-paragraph-rewriter', '✍️ Rewriter'],
-        ['meeting-notes-summarizer', '📝 Notes Summary'],
-        ['prompt-generator', '🧠 Prompt Pro'],
-        ['prompt-refiner', '🎛️ Refine Prompt'],
-        ['ai-cover-letter-generator', '✉️ Cover Letter'],
-        ['ai-action-item-extractor', '📋 Action Tasks'],
-        ['ai-job-description-generator', '🏢 Job Post'],
-        ['ai-sop-generator', '📚 SOP Template'],
-      ] as const
-    ).filter(([tab]) => selectedCategory === 'all' || TAB_CATEGORIES[tab] === selectedCategory);
+    return AI_TAB_ITEMS.filter(
+      ([tab]) => selectedCategory === 'all' || TAB_CATEGORIES[tab] === selectedCategory,
+    );
   }, [selectedCategory]);
 
   const pageSize = 9;
@@ -341,6 +380,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [isAiOffline, setIsAiOffline] = useState<boolean>(false);
   const [generatedOutput, setGeneratedOutput] = useState<string>('');
+  const [streamingDraft, setStreamingDraft] = useState<string>('');
+  const [providerLabel, setProviderLabel] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [jdSeniority, setJdSeniority] = useState<string>('Senior');
   const [jdCompanyType, setJdCompanyType] = useState<string>('Fast-growing Startup');
@@ -351,18 +392,27 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
 
   // Per-tool enhancement states
   const [sqlDialect, setSqlDialect] = useState<string>('PostgreSQL');
+  const [sqlSchema, setSqlSchema] = useState<string>('');
   const [bashOs, setBashOs] = useState<string>('Linux');
   const [excelApp, setExcelApp] = useState<string>('Excel');
+  const [excelVersion, setExcelVersion] = useState<string>('Microsoft 365 (XLOOKUP)');
   const [docLanguage, setDocLanguage] = useState<string>('JSDoc');
   const [commitType, setCommitType] = useState<string>('feat');
+  const [breakingChange, setBreakingChange] = useState<boolean>(false);
+  const [commitFooter, setCommitFooter] = useState<string>('');
   const [metaLimit, setMetaLimit] = useState<number>(160);
   const [blogAudience, setBlogAudience] = useState<string>('General Public');
+  const [blogAngle, setBlogAngle] = useState<string>('How-To Guide');
+  const [summaryStyle, setSummaryStyle] = useState<string>('Executive Bullets');
+  const [promptTarget, setPromptTarget] = useState<string>('Claude / Bedrock XML');
   const [emailType, setEmailType] = useState<string>('Inquiry');
   const [coverCompany, setCoverCompany] = useState<string>('');
   const [coverLength, setCoverLength] = useState<string>('Standard');
   const [sopDept, setSopDept] = useState<string>('Engineering');
   const [sopCompliance, setSopCompliance] = useState<string>('None');
   const [jdSalary, setJdSalary] = useState<string>('');
+  const [jobWorkMode, setJobWorkMode] = useState<string>('Hybrid');
+  const [jobLocation, setJobLocation] = useState<string>('');
 
   if (tool?.id && tool.id !== prevToolId) {
     setPrevToolId(tool.id);
@@ -371,26 +421,34 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     setInputTitle('');
     setInputKeywords('');
     setGeneratedOutput('');
+    setStreamingDraft('');
+    setProviderLabel('');
     setError('');
     setSqlDialect('PostgreSQL');
+    setSqlSchema('');
     setBashOs('Linux');
     setExcelApp('Excel');
+    setExcelVersion('Microsoft 365 (XLOOKUP)');
     setDocLanguage('JSDoc');
     setCommitType('feat');
+    setBreakingChange(false);
+    setCommitFooter('');
     setMetaLimit(160);
     setBlogAudience('General Public');
+    setBlogAngle('How-To Guide');
+    setSummaryStyle('Executive Bullets');
+    setPromptTarget('Claude / Bedrock XML');
     setEmailType('Inquiry');
     setCoverCompany('');
     setCoverLength('Standard');
     setSopDept('Engineering');
     setSopCompliance('None');
     setJdSalary('');
+    setJobWorkMode('Hybrid');
+    setJobLocation('');
   }
 
   const settings = useAiSettings();
-
-  // Output view mode (raw text vs markdown preview)
-  const [outputViewMode, setOutputViewMode] = useState<'raw' | 'preview'>('raw');
 
   // Generation history
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -408,48 +466,91 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     } catch { /* ignore */ }
   }, []);
 
+  const currentAiOptions = useMemo<AiGenerateOptions>(
+    () => ({
+      tone,
+      length: lengthLimit as 'short' | 'medium' | 'long',
+      sqlDialect,
+      ...(sqlSchema.trim() ? { sqlSchema: sqlSchema.trim() } : {}),
+      bashOs,
+      excelApp,
+      excelVersion,
+      docLanguage,
+      commitType,
+      breakingChange,
+      ...(commitFooter.trim() ? { commitFooter: commitFooter.trim() } : {}),
+      metaLimit,
+      blogAudience,
+      blogAngle,
+      summaryStyle,
+      promptTarget,
+      emailType,
+      ...(coverCompany ? { coverCompany } : {}),
+      coverLength,
+      sopDept,
+      sopCompliance,
+      jdSeniority,
+      jdCompanyType,
+      ...(jdSalary ? { jdSalary } : {}),
+      jobWorkMode,
+      ...(jobLocation.trim() ? { jobLocation: jobLocation.trim() } : {}),
+    }),
+    [
+      tone,
+      lengthLimit,
+      sqlDialect,
+      sqlSchema,
+      bashOs,
+      excelApp,
+      excelVersion,
+      docLanguage,
+      commitType,
+      breakingChange,
+      commitFooter,
+      metaLimit,
+      blogAudience,
+      blogAngle,
+      summaryStyle,
+      promptTarget,
+      emailType,
+      coverCompany,
+      coverLength,
+      sopDept,
+      sopCompliance,
+      jdSeniority,
+      jdCompanyType,
+      jdSalary,
+      jobWorkMode,
+      jobLocation,
+    ],
+  );
 
-  const saveToHistory = useCallback((tab: AiTab, title: string, output: string) => {
-    const tabInfo = ([
-      ['readme-generator', '📖 README Gen'], ['user-story-generator', '🙋 User Story'],
-      ['sql-query-generator', '📊 SQL Query'], ['bash-command-generator', '🐚 Bash Script'],
-      ['excel-formula-generator', '📈 Excel Formula'], ['ai-documentation-generator', '📄 Code Doc'],
-      ['meta-description-generator', '🏷️ Meta Desc'], ['blog-title-generator', '📰 Blog Headline'],
-      ['ai-email-writer', '✉️ Smart Email'], ['ai-text-summarizer', '⚡ Text Summary'],
-      ['ai-paragraph-rewriter', '✍️ Rewriter'], ['meeting-notes-summarizer', '📝 Notes Summary'],
-      ['prompt-generator', '🧠 Prompt Pro'], ['prompt-refiner', '🎛️ Refine Prompt'],
-      ['ai-cover-letter-generator', '✉️ Cover Letter'],
-      ['ai-action-item-extractor', '📋 Action Tasks'], ['ai-job-description-generator', '🏢 Job Post'],
-      ['ai-sop-generator', '📚 SOP Template'],
-    ] as const).find(([t]) => t === tab);
-    const entry: HistoryEntry = {
-      id: Date.now().toString(),
-      tab,
-      tabLabel: tabInfo?.[1] ?? tab,
-      title: title || tab,
-      output,
-      timestamp: Date.now(),
-    };
-    setHistory(prev => {
-      const next = [entry, ...prev].slice(0, 10);
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
-  }, []);
-
-  const handleDownload = useCallback((format: 'txt' | 'md') => {
-    if (!generatedOutput) return;
-    const blob = new Blob([generatedOutput], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeTab}-output.${format}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    success(`Downloaded as ${activeTab}-output.${format}`);
-  }, [activeTab, generatedOutput, success]);
+  const saveToHistory = useCallback(
+    (tab: AiTab, title: string, output: string, label?: string, details?: string, keywords?: string) => {
+      const tabInfo = AI_TAB_ITEMS.find(([t]) => t === tab);
+      const entry: HistoryEntry = {
+        id: Date.now().toString(),
+        tab,
+        tabLabel: tabInfo?.[1] ?? tab,
+        title: title || tab,
+        inputText: details,
+        inputKeywords: keywords,
+        output,
+        providerLabel: label,
+        timestamp: Date.now(),
+      };
+      setHistory((prev) => {
+        const next = [entry, ...prev].slice(0, 10);
+        try {
+          localStorage.setItem(HIST_KEY, JSON.stringify(next));
+        } catch {
+          /* ignore */
+        }
+        return next;
+      });
+    },
+    [],
+  );
 
 
   const meta = useMemo(() => {
@@ -464,9 +565,11 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const generateOutput = async () => {
     setError('');
     setGeneratedOutput('');
+    setStreamingDraft('');
+    setProviderLabel('');
 
-    // Default variable validation
-    if (!inputTitle.trim()) {
+    const isTitleOptional = OPTIONAL_TITLE_TABS.has(activeTab);
+    if (!isTitleOptional && !inputTitle.trim()) {
       setError(`${meta.titleLabel} required: Please enter a subject or title to guide the AI generation.`);
       return;
     }
@@ -478,172 +581,25 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
     setIsGenerating(true);
 
     const getLocalStaticFallback = () => {
-      let res = '';
-      const cleanInput = inputText.trim();
-      const lines = cleanInput.split('\n').map((l) => l.trim()).filter(Boolean);
-      const firstLine = lines[0] || cleanInput;
-      const kwList = inputKeywords ? inputKeywords.split(',').map((k) => k.trim()).filter(Boolean) : [];
-
-      if (activeTab === 'readme-generator') {
-        const featureBullets = kwList.length > 0
-          ? kwList.map((kw) => `- **${kw}**: Fully integrated with high performance and zero external dependencies.`).join('\n')
-          : lines.slice(0, 5).map((l) => `- **${l.split(':')[0] || l}**: Streamlined client-side implementation.`).join('\n') || '- Fast and privacy-first in-browser processing\n- Lightweight zero-dependency design\n- Responsive modern UI';
-
-        res = `# ${inputTitle}\n\n> ${firstLine}\n\n## 🚀 Overview\n\n${cleanInput}\n\n## ✨ Key Features\n\n${featureBullets}\n\n## 🛠️ Getting Started\n\n### Prerequisites\n- Node.js >= 18.0.0\n- Modern Web Browser (Chrome, Firefox, Safari, Edge)\n\n### Installation\n\`\`\`bash\n# Clone the repository\ngit clone https://github.com/your-username/${inputTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.git\n\n# Navigate into directory\ncd ${inputTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}\n\n# Install dependencies\nnpm install\n\`\`\`\n\n### Usage\n\`\`\`bash\n# Run the development environment\nnpm run dev\n\`\`\`\n\n## 📄 License\nThis project is licensed under the MIT License.`;
-      } else if (activeTab === 'user-story-generator') {
-        const personaMatch = inputTitle.match(/(?:as a|for)\s+([a-zA-Z0-9\s_-]+)/i);
-        const persona = personaMatch ? personaMatch[1].trim() : 'registered user';
-        const criteria = lines.length > 1
-          ? lines.map((line, idx) => `${idx + 1}. **Given** the user is on the ${inputTitle} workspace,\n   **When** they execute: "${line}",\n   **Then** the system validates parameters and updates state successfully.`).join('\n\n')
-          : `1. **Given** valid inputs for ${inputKeywords || inputTitle},\n   **When** the user initiates the request,\n   **Then** the system processes results instantly with clear visual confirmation.\n\n2. **Given** empty or invalid required parameters,\n   **When** the user attempts submission,\n   **Then** clear contextual guidance is shown without wiping entered data.`;
-
-        res = `### User Story: ${inputTitle}\n\n**As a** ${persona},\n**I want to** ${firstLine},\n**So that** I can complete my objective efficiently.\n\n---\n\n#### Acceptance Criteria (Gherkin Format)\n\n${criteria}\n\n#### Definition of Done\n- [ ] Browser-based processing verified without memory leaks\n- [ ] Edge cases for empty or unexpected values handled\n- [ ] Full accessibility (keyboard navigation and screen-reader tested)`;
-      } else if (activeTab === 'sql-query-generator') {
-        const tableMatch = (inputTitle + ' ' + cleanInput).match(/(?:from|table|into|update)\s+([a-zA-Z_][a-zA-Z0-9_]*)/i);
-        const entityMatch = inputTitle.match(/([a-zA-Z_]+)(?:s|es)\b/i) || cleanInput.match(/([a-zA-Z_]+)(?:s|es)\b/i);
-        const tableName = tableMatch ? tableMatch[1].toLowerCase() : entityMatch ? (entityMatch[0]).toLowerCase() : 'records';
-
-        const isDelete = /delete|remove|purge/i.test(cleanInput + inputTitle);
-        const isUpdate = /update|modify|set|change/i.test(cleanInput + inputTitle);
-        const isCount = /count|number of|total|how many/i.test(cleanInput + inputTitle);
-        const isInsert = /insert|add|create|new/i.test(cleanInput + inputTitle);
-
-        let query = '';
-        if (isDelete) {
-          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nDELETE FROM ${tableName}\nWHERE status = 'inactive'\n  AND updated_at < NOW() - INTERVAL '90 days';`;
-        } else if (isUpdate) {
-          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nUPDATE ${tableName}\nSET status = 'processed',\n    updated_at = ${sqlDialect === 'SQLite' ? "datetime('now')" : sqlDialect === 'SQL Server' ? 'GETDATE()' : 'NOW()'}\nWHERE status = 'pending';`;
-        } else if (isInsert) {
-          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nINSERT INTO ${tableName} (\n  title,\n  description,\n  created_at\n)\nVALUES (\n  '${inputTitle.replace(/'/g, "''")}',\n  '${firstLine.replace(/'/g, "''")}',\n  ${sqlDialect === 'SQLite' ? "datetime('now')" : sqlDialect === 'SQL Server' ? 'GETDATE()' : 'NOW()'}\n);`;
-        } else if (isCount) {
-          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nSELECT \n  category,\n  COUNT(*) AS total_count\nFROM ${tableName}\nWHERE created_at >= ${sqlDialect === 'PostgreSQL' ? "NOW() - INTERVAL '30 days'" : sqlDialect === 'MySQL' ? "NOW() - INTERVAL 30 DAY" : sqlDialect === 'SQLite' ? "datetime('now', '-30 days')" : "DATEADD(day, -30, GETDATE())"}\nGROUP BY category\nORDER BY total_count DESC;`;
-        } else {
-          query = `-- SQL Dialect: ${sqlDialect}\n-- Target Task: ${inputTitle}\nSELECT \n  id,\n  name,\n  status,\n  created_at\nFROM ${tableName}\nWHERE status = 'active'\nORDER BY created_at DESC\n${sqlDialect === 'SQL Server' ? '' : 'LIMIT 50'};`;
-          if (sqlDialect === 'SQL Server') {
-            query = query.replace('SELECT \n', 'SELECT TOP 50 \n');
-          }
-        }
-        res = query;
-      } else if (activeTab === 'bash-command-generator') {
-        const isDelete = /delete|remove|clean/i.test(cleanInput);
-        const isArchive = /zip|tar|archive|compress/i.test(cleanInput);
-
-        if (bashOs === 'Windows PowerShell') {
-          if (isDelete) {
-            res = `# PowerShell Automation: ${inputTitle}\n# Task: ${firstLine}\nGet-ChildItem -Path . -Filter *.tmp -Recurse | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -Verbose\nWrite-Host "Cleanup completed successfully." -ForegroundColor Green`;
-          } else if (isArchive) {
-            res = `# PowerShell Archival Automation: ${inputTitle}\n$SourcePath = "./data"\n$DestinationPath = "./backup-$(Get-Date -Format 'yyyyMMdd').zip"
-Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -CompressionLevel Optimal\nWrite-Host "Archive created at $DestinationPath" -ForegroundColor Cyan`;
-          } else {
-            res = `# PowerShell Script: ${inputTitle}\n$Target = "${firstLine}"\nGet-ChildItem -Path . -Recurse | Select-String -Pattern $Target | Select-Object -First 20 Path, LineNumber, Line\nWrite-Host "Execution completed."`;
-          }
-        } else {
-          if (isDelete) {
-            res = `#!/usr/bin/env bash\n# Script for ${bashOs}: ${inputTitle}\n# Task: ${firstLine}\nset -euo pipefail\n\necho "==> Running cleanup..."\nfind . -type f -name "*.tmp" -mtime +14 -print -delete\necho "==> Cleanup complete!"`;
-          } else if (isArchive) {
-            res = `#!/usr/bin/env bash\n# Archival Script for ${bashOs}\nset -euo pipefail\n\nARCHIVE_NAME="archive_\$(date +%Y%m%d_%H%M%S).tar.gz"\necho "==> Creating backup archive: \${ARCHIVE_NAME}"\ntar -czvf "\${ARCHIVE_NAME}" ./data\necho "==> Backup finished successfully."`;
-          } else {
-            res = `#!/usr/bin/env bash\n# Automation for ${bashOs}: ${inputTitle}\nset -euo pipefail\n\necho "==> Processing: ${inputTitle}"\ngrep -rnw '.' --exclude-dir={.git,node_modules} -e "${firstLine.slice(0, 30)}"\necho "==> Completed."`;
-          }
-        }
-      } else if (activeTab === 'excel-formula-generator') {
-        const isLookup = /lookup|vlookup|xlookup|match|find/i.test(cleanInput);
-        const isSum = /sum|total|add up/i.test(cleanInput);
-        const isDate = /date|day|month|year|age/i.test(cleanInput);
-
-        if (isLookup) {
-          res = `=IFERROR(XLOOKUP(A2, 'DataSheet'!A:A, 'DataSheet'!B:B, "Not Found"), VLOOKUP(A2, 'DataSheet'!A:C, 2, FALSE))\n\n/* Explanation for ${excelApp}:\n * 1. A2: The lookup key you are searching for.\n * 2. 'DataSheet'!A:A: Lookup array containing IDs/Keys.\n * 3. 'DataSheet'!B:B: Return array containing desired values.\n * 4. "Not Found": Graceful fallback when no matching record exists.\n */`;
-        } else if (isSum) {
-          res = `=SUMIFS('Sales'!D:D, 'Sales'!A:A, A2, 'Sales'!B:B, ">=1/1/2026")\n\n/* Explanation for ${excelApp}:\n * 1. 'Sales'!D:D: The column to sum (e.g. revenue or quantities).\n * 2. 'Sales'!A:A, A2: First condition criteria range & criteria cell.\n * 3. 'Sales'!B:B, ">=1/1/2026": Second condition filtering by date range.\n */`;
-        } else if (isDate) {
-          res = `=DATEDIF(A2, TODAY(), "Y") & " Years, " & DATEDIF(A2, TODAY(), "YM") & " Months"\n\n/* Explanation for ${excelApp}:\n * Calculates precise year and month duration between date in A2 and today's date.\n */`;
-        } else {
-          res = `=IF(ISBLANK(A2), "", TRIM(PROPER(A2)))\n\n/* Explanation for ${excelApp}:\n * Cleans whitespace and capitalizes each word in cell A2.\n */`;
-        }
-      } else if (activeTab === 'ai-text-summarizer') {
-        const sentences = cleanInput.split(/(?<=[.?!])\s+/).filter((s) => s.trim().length > 15);
-        const topSentences = sentences.slice(0, 3);
-        const takeaways = sentences.slice(1, 5).map((s) => `- ${s.trim()}`).join('\n') || `- ${firstLine}`;
-        const wordCount = cleanInput.split(/\s+/).length;
-        const summaryWordCount = topSentences.join(' ').split(/\s+/).length;
-        const reduction = Math.max(10, Math.round((1 - summaryWordCount / Math.max(wordCount, 1)) * 100));
-
-        res = `### Summary: ${inputTitle || 'Executive Brief'}\n\n${topSentences.join(' ')}\n\n---\n\n#### 📌 Key Takeaways\n${takeaways}\n\n---\n\n*Compression: **${reduction}%** length reduction (${wordCount} words ➔ ${summaryWordCount} words).*\n\n*(Generated using local logic engine - AI offline)*`;
-      } else if (activeTab === 'ai-paragraph-rewriter') {
-        const enhancedSentences = cleanInput
-          .split(/(?<=[.?!])\s+/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map((s, idx) => {
-            const processed = s.replace(/\bvery\s+good\b/gi, 'exceptional')
-              .replace(/\bvery\s+big\b/gi, 'substantial')
-              .replace(/\bmake sure\b/gi, 'ensure')
-              .replace(/\ba lot of\b/gi, 'numerous')
-              .replace(/\bhelp\b/gi, 'facilitate')
-              .replace(/\bshow\b/gi, 'demonstrate');
-            if (idx === 0) return `In examining ${inputTitle || 'the matter'}, ${processed.charAt(0).toLowerCase() + processed.slice(1)}`;
-            if (idx === 1) return `Furthermore, ${processed.charAt(0).toLowerCase() + processed.slice(1)}`;
-            return processed;
-          });
-
-        res = `### Polished & Rewritten Text (Tone: ${tone})\n\n${enhancedSentences.join(' ')}\n\n---\n\n**Editorial Enhancements Applied:**\n- Transition flow and sentence variety improved for a **${tone}** tone.\n- Redundancies condensed into active, clear phrasing.\n- Core meaning and key nuances strictly preserved.\n\n*(Generated using local logic engine - AI offline)*`;
-      } else if (activeTab === 'ai-action-item-extractor') {
-        const actionItems = [];
-        const actionVerbs = /(?:fix|update|deploy|write|review|create|design|test|send|implement|prepare|verify|audit|merge)\b/i;
-
-        lines.forEach((line, idx) => {
-          if (line.length > 5) {
-            const ownerMatch = line.match(/(?:by|assigned to|owner:?)\s+([A-Za-z]+)/i);
-            const owner = ownerMatch ? ownerMatch[1] : (idx % 2 === 0 ? 'Lead Dev' : 'Product Lead');
-            const priority = /urgent|critical|asap|p0/i.test(line) ? '🔴 High' : /next|medium|p1/i.test(line) ? '🟡 Medium' : '🟢 Standard';
-            const timeline = /today|eod|monday|friday|sprint/i.test(line) ? (line.match(/(?:today|eod|monday|friday|next week|sprint)/i)?.[0] || 'Next Sprint') : 'Sprint 1';
-
-            actionItems.push({
-              task: line.replace(/^[•*-]\s*/, '').replace(/^(task|todo):\s*/i, ''),
-              owner,
-              priority,
-              timeline: timeline.charAt(0).toUpperCase() + timeline.slice(1),
-            });
-          }
-        });
-
-        if (actionItems.length === 0) {
-          actionItems.push({ task: `Review and finalize ${inputTitle}`, owner: 'Team', priority: '🟡 Medium', timeline: 'EOD' });
-        }
-
-        const tableRows = actionItems.map((item) => `| ${item.task} | ${item.owner} | ${item.priority} | ${item.timeline} |`).join('\n');
-        res = `### Action Items & Deliverables: ${inputTitle}\n\n| Task Description | Owner | Priority | Target Timeline |\n| :--- | :--- | :--- | :--- |\n${tableRows}\n\n*Total Action Items Extracted: **${actionItems.length}**.*\n\n*(Generated using local logic engine - AI offline)*`;
-      } else if (activeTab === 'ai-cover-letter-generator') {
-        const company = coverCompany || 'the Hiring Team';
-        res = `Dear Hiring Manager at ${company},\n\nI am writing to express my strong enthusiasm for the **${inputTitle}** opportunity. Having reviewed your objectives and technical trajectory, I am confident that my background aligns directly with your goals.\n\nThroughout my work, ${firstLine.charAt(0).toLowerCase() + firstLine.slice(1)} Specifically, my proficiency with ${inputKeywords || 'core industry competencies'} has enabled me to drive measurable results and collaborate across cross-functional teams.\n\nI would welcome the opportunity to discuss how my skill set can support ${company}'s milestones. Thank you for your time and consideration.\n\nSincerely,\n[Your Name]\n\n*(Generated using local logic engine - AI offline)*`;
+      const compositeInput = [inputTitle.trim(), inputKeywords.trim(), inputText.trim()]
+        .filter(Boolean)
+        .join('\n');
+      let res = generateHeuristicFallback(activeTab, compositeInput);
+      if (activeTab === 'sql-query-generator') {
+        res = `-- SQL Dialect: ${sqlDialect}\n${res}`;
       } else if (activeTab === 'commit-message-generator') {
-        const scope = inputTitle ? inputTitle.toLowerCase().replace(/[^a-z0-9_-]/g, '') : 'core';
-        const bulletPoints = lines.slice(0, 4).map((l) => `- ${l.replace(/^[•*-]\s*/, '')}`).join('\n');
-        res = `${commitType}(${scope}): ${firstLine.slice(0, 60).toLowerCase()}\n\n${bulletPoints || `- Implement ${inputTitle} updates\n- Validate edge cases and tests`}`;
-      } else if (activeTab === 'ai-documentation-generator') {
-        const fnMatch = cleanInput.match(/(?:function|def|const|let|fn)\s+([a-zA-Z0-9_]+)/);
-        const fnName = fnMatch ? fnMatch[1] : (inputTitle || 'execute');
-        res = `/**\n * @module ${inputTitle || 'CoreService'}\n * @format ${docLanguage}\n */\n\n/**\n * ${firstLine}\n *\n * @function ${fnName}\n * @description Processes and executes the requirements specified in this module.\n * @param {Record<string, unknown>} options - Configuration and input parameters.\n * @returns {Promise<boolean>} Resolves to true upon successful execution.\n * @throws {Error} Throws an error if required parameters are missing or invalid.\n *\n * @example\n * const success = await ${fnName}({ validate: true });\n */`;
-      } else if (activeTab === 'blog-title-generator') {
-        res = `### 5 High-CTR Headlines for "${inputTitle}"\n\n1. 🚀 **How to Master ${inputTitle} in 2026 (The Step-by-Step Guide)**\n2. 💡 **10 Proven Strategies for ${inputTitle} Every ${blogAudience} Should Know**\n3. ⚡ **The Beginner's Blueprint to ${inputTitle}: From Zero to Production**\n4. 🔥 **Why Most People Fail at ${inputKeywords || inputTitle} (And How to Fix It)**\n5. 🎯 **The Ultimate ${inputTitle} Checklist: Boost Performance in Minutes**`;
-      } else if (activeTab === 'meta-description-generator') {
-        const rawMeta = `Discover the complete guide to ${inputTitle}. Learn how to implement ${inputKeywords || 'fast, private utilities'} with step-by-step best practices. Try it now on ToolVines!`;
-        const trimmedMeta = rawMeta.length > metaLimit ? rawMeta.slice(0, metaLimit - 3) + '...' : rawMeta;
-        res = `${trimmedMeta}\n\n---\n*Length: ${trimmedMeta.length} / ${metaLimit} characters (Target optimal SEO length: 150-160).*\n\n*(Generated using local logic engine - AI offline)*`;
-      } else if (activeTab === 'ai-email-writer') {
-        res = `Subject: ${emailType}: Updates regarding ${inputTitle}\n\nHi Team,\n\nI hope this email finds you well.\n\nI am reaching out regarding **${inputTitle}**. ${firstLine}\n\nKey Highlights:\n${lines.slice(0, 3).map((l) => `• ${l}`).join('\n')}\n\nPlease let me know if you have any questions or if you'd like to schedule a brief sync.\n\nBest regards,\n[Your Name]\n\n*(Generated using local logic engine - AI offline)*`;
-      } else if (activeTab === 'prompt-generator') {
-        res = `### Generated Production Prompt\n\n**Role:** You are a senior specialist with deep domain knowledge in ${inputTitle}.\n\n**Context & Goal:**\n${cleanInput}\n\n**Instructions:**\n1. Analyze the input thoroughly before formulating your response.\n2. Adhere strictly to industry standards (${inputKeywords || 'best practices'}).\n3. Provide clean, modular code or structured bullet points with zero unnecessary filler.\n4. Explain any tradeoffs or performance considerations clearly.\n\n**Output Format:**\n- Markdown with clear headers (H2, H3)\n- Executable code blocks with comments where relevant`;
-      } else if (activeTab === 'prompt-refiner') {
-        res = `### Refined & Optimized Prompt\n\n**System Role:** Expert Systems Engineer & Technical Consultant.\n\n**Refined Instruction:**\n"${cleanInput.replace(/"/g, '\\"')}"\n\n**Quality Constraints:**\n- Prioritize runtime efficiency and minimal complexity.\n- Guarantee client-side execution bounds without third-party leaks.\n- Format output as actionable, numbered steps.`;
-      } else {
-        res = `Processed output for ${inputTitle}:\n\n${cleanInput}`;
-      }
-
-      if (lengthLimit === 'short') {
-        res = res.split('\n\n').slice(0, 3).join('\n\n');
-      } else if (lengthLimit === 'long') {
-        res = res + `\n\n---\n\n#### Additional Specifications & Governance\n- Fully verified against responsive viewport guidelines.\n- Deterministic logic guarantees repeatable, consistent outputs offline.`;
+        const scope = inputTitle.trim()
+          ? `(${inputTitle.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '')})`
+          : '(core)';
+        const bang = breakingChange ? '!' : '';
+        const headline =
+          inputText.trim().split('\n')[0]?.slice(0, 64).toLowerCase() || 'update module';
+        const footerPart = commitFooter.trim() ? `\n\n${commitFooter.trim()}` : '';
+        res = `${commitType}${scope}${bang}: ${headline}\n\n- ${inputText
+          .trim()
+          .split('\n')
+          .slice(0, 3)
+          .join('\n- ')}${footerPart}`;
       }
       return res;
     };
@@ -652,55 +608,102 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
       try {
         let sysPrompt = `${systemPrompts[activeTab]} Tone: ${tone}. Length: ${lengthLimit}.`;
         let usrPrompt = `Title: ${inputTitle}\nKeywords: ${inputKeywords}\nTone: ${tone}\nLength: ${lengthLimit}\nInput:\n${inputText}`;
-        
+
         if (activeTab === 'sql-query-generator') {
-          sysPrompt = `You are an expert database administrator. Translate the user's natural language request into a clean SQL query using the ${sqlDialect} database dialect. Return ONLY SQL.`;
-          usrPrompt = `Request: ${inputText}\nContext / Keywords: ${inputKeywords}`;
+          sysPrompt = `You are an expert database administrator. Translate the user's natural language request into a clean SQL query using the ${sqlDialect} database dialect. Return SQL directly.`;
+          usrPrompt = `Request: ${inputText}\n${sqlSchema.trim() ? `Schema / DDL:\n${sqlSchema.trim()}\n` : ''}Context / Keywords: ${inputKeywords}`;
         } else if (activeTab === 'bash-command-generator') {
           sysPrompt = `You are a Linux and terminal shell command expert. Generate clean script commands for the target OS: ${bashOs}.`;
           usrPrompt = `Objective: ${inputText}\nTitle Context: ${inputTitle}`;
         } else if (activeTab === 'excel-formula-generator') {
-          sysPrompt = `You are a spreadsheet formula assistant. Generate a clean formula for the ${excelApp} application.`;
+          sysPrompt = `You are a spreadsheet formula assistant. Generate a clean formula for ${excelApp} (${excelVersion}).`;
           usrPrompt = `Goal: ${inputText}`;
         } else if (activeTab === 'ai-documentation-generator') {
           sysPrompt = `You are a senior engineer. Generate professional inline code documentation in the ${docLanguage} standard format.`;
           usrPrompt = `Module Name: ${inputTitle}\nCode Snippet:\n${inputText}`;
         } else if (activeTab === 'commit-message-generator') {
-          sysPrompt = `You are a conventional git commit generator. Draft a clean message using prefix: ${commitType}.`;
-          usrPrompt = `Affected Scope: ${inputTitle}\nKeywords: ${inputKeywords}\nDiff Changes:\n${inputText}`;
+          sysPrompt = `You are a conventional git commit generator. Draft a clean message using prefix: ${commitType}${breakingChange ? '!' : ''}.`;
+          usrPrompt = `Affected Scope: ${inputTitle}\n${commitFooter.trim() ? `Footer: ${commitFooter.trim()}\n` : ''}Keywords: ${inputKeywords}\nDiff Changes:\n${inputText}`;
         } else if (activeTab === 'blog-title-generator') {
-          sysPrompt = `You are a content writer. Generate 5 catch titles targeting: ${blogAudience}.`;
-          usrPrompt = `Niche: ${inputTitle}\nKeywords: ${inputKeywords}`;
+          sysPrompt = `You are a content writer. Generate 5 high-CTR ${blogAngle} titles targeting: ${blogAudience}.`;
+          usrPrompt = `Niche: ${inputTitle}\nKeywords: ${inputKeywords}\nContext:\n${inputText}`;
+        } else if (activeTab === 'ai-text-summarizer') {
+          sysPrompt = `You are a professional summarizer. Format output as ${summaryStyle}.`;
+          usrPrompt = `Topic: ${inputTitle}\nText:\n${inputText}`;
+        } else if (activeTab === 'prompt-generator' || activeTab === 'prompt-refiner') {
+          sysPrompt = `You are a prompt architect. Output structured prompt formatted for ${promptTarget}.`;
+          usrPrompt = `Goal: ${inputTitle}\nRequirements:\n${inputText}`;
         } else if (activeTab === 'ai-email-writer') {
           sysPrompt = `You are a business communicator. Write a professional email of type: ${emailType}.`;
           usrPrompt = `Subject: ${inputTitle}\nDetails Context:\n${inputText}`;
         } else if (activeTab === 'ai-cover-letter-generator') {
-          sysPrompt = `You are a career consultant. Write a professional, personalized cover letter for the hiring company ${coverCompany || 'the hiring company'} at a ${coverLength} length.`;
+          sysPrompt = `You are a career consultant. Write a professional, personalized cover letter for ${coverCompany || 'the hiring company'} at a ${coverLength} length.`;
           usrPrompt = `Job Title: ${inputTitle}\nCandidate Experience Highlights:\n${inputText}\nKeywords: ${inputKeywords}`;
         } else if (activeTab === 'ai-sop-generator') {
           sysPrompt = `Write a detailed Standard Operating Procedure (SOP) for the ${sopDept} department complying with ${sopCompliance} guidelines.`;
           usrPrompt = `Goal: ${inputTitle}\nSteps: ${inputText}`;
         } else if (activeTab === 'ai-job-description-generator') {
-          sysPrompt = `You are an expert recruitment and talent advisor. Generate a highly detailed, professional, and well-structured Job Description in markdown. Integrate role seniority level, company type, salary range (${jdSalary || 'Competitive'}), required skills, and key responsibilities/objectives. Tone: ${tone}. Length: ${lengthLimit}.`;
-          usrPrompt = `Job Title: ${inputTitle}\nSeniority Level: ${jdSeniority}\nCompany Type: ${jdCompanyType}\nSalary Range: ${jdSalary || 'Competitive'}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications & Detail Context:\n${inputText}`;
+          sysPrompt = `You are an expert recruitment advisor. Generate a structured Job Description in markdown. Seniority: ${jdSeniority}, Company Type: ${jdCompanyType}, Work Mode: ${jobWorkMode}, Location: ${jobLocation || 'Flexible'}, Salary: ${jdSalary || 'Competitive'}. Tone: ${tone}. Length: ${lengthLimit}.`;
+          usrPrompt = `Job Title: ${inputTitle}\nSeniority: ${jdSeniority}\nCompany Type: ${jdCompanyType}\nWork Mode: ${jobWorkMode}\nLocation: ${jobLocation || 'Flexible'}\nSalary Range: ${jdSalary || 'Competitive'}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications:\n${inputText}`;
         }
 
-        const result = await callOpenAi({
-          apiKey: settings.effectiveApiKey || undefined,
-          model: settings.model,
-          temperature: settings.temperature,
-          systemPrompt: sysPrompt,
-          userPrompt: usrPrompt,
-          tool: activeTab,
-        });
-        setGeneratedOutput(result);
-        setIsAiOffline(false);
-        saveToHistory(activeTab, inputTitle, result);
-      } catch {
-        setIsAiOffline(true);
+        let liveModelLabel = 'AWS Bedrock';
+        const result = await streamAi(
+          {
+            apiKey: settings.effectiveApiKey || undefined,
+            model: settings.model,
+            temperature: settings.temperature,
+            systemPrompt: sysPrompt,
+            userPrompt: usrPrompt,
+            options: currentAiOptions,
+            mode: 'generate',
+            tool: activeTab,
+          },
+          {
+            onMeta: (meta) => {
+              liveModelLabel = formatAiProviderLabel(meta);
+              setProviderLabel(liveModelLabel);
+              settings.updateQuotaRemaining(
+                meta.quotaRemaining,
+                meta.quotaLimit,
+                meta.budgetShieldActive,
+              );
+            },
+            onDelta: (partial) => {
+              setStreamingDraft(partial);
+            },
+          },
+        );
+
+        const resolvedLabel = formatAiProviderLabel(result);
+        const offline = result.providerType === 'heuristic';
+        setStreamingDraft('');
+        setGeneratedOutput(result.text);
+        setProviderLabel(resolvedLabel);
+        setIsAiOffline(offline);
+        settings.updateQuotaRemaining(
+          result.quotaRemaining,
+          result.quotaLimit,
+          result.budgetShieldActive,
+        );
+        saveToHistory(activeTab, inputTitle, result.text, resolvedLabel, inputText, inputKeywords);
+      } catch (caughtError: unknown) {
+        setStreamingDraft('');
         const fallback = getLocalStaticFallback();
+        setIsAiOffline(true);
+        setProviderLabel('Offline Deterministic Engine');
         setGeneratedOutput(fallback);
-        saveToHistory(activeTab, inputTitle, fallback);
+        saveToHistory(
+          activeTab,
+          inputTitle,
+          fallback,
+          'Offline Deterministic Engine',
+          inputText,
+          inputKeywords,
+        );
+        if (caughtError instanceof Error && /limit|busy|large|quota|429/i.test(caughtError.message)) {
+          setError(caughtError.message);
+        }
       } finally {
         setIsGenerating(false);
       }
@@ -709,14 +712,23 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
       setTimeout(() => {
         setIsGenerating(false);
         setIsAiOffline(true);
+        setProviderLabel('Offline Deterministic Engine');
         const fallback = getLocalStaticFallback();
         setGeneratedOutput(fallback);
-        saveToHistory(activeTab, inputTitle, fallback);
+        saveToHistory(
+          activeTab,
+          inputTitle,
+          fallback,
+          'Offline Deterministic Engine',
+          inputText,
+          inputKeywords,
+        );
       }, 150);
     }
   };
 
-  const handleSelectTemplate = (templatePrompt: string) => {
+  const handleSelectTemplate = (templateTitle: string, templatePrompt: string) => {
+    setInputTitle(templateTitle);
     setInputText(templatePrompt);
   };
 
@@ -800,6 +812,8 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
 
 
 
+      <AiSettingsPanel settings={settings} />
+
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
@@ -840,53 +854,81 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="tv-label" htmlFor="jd-seniority-select">Seniority Level</label>
-                    <select
-                      id="jd-seniority-select"
-                      value={jdSeniority}
-                      onChange={(e) => setJdSeniority(e.target.value)}
-                      className="tv-input mt-1"
-                      disabled={isGenerating}
-                    >
-                      <option value="Junior">Junior (1-2 years exp)</option>
-                      <option value="Mid-Level">Mid-Level (3-5 years exp)</option>
-                      <option value="Senior">Senior (5-8 years exp)</option>
-                      <option value="Lead / Principal">Lead / Principal (8+ years exp)</option>
-                      <option value="Manager / Director">Manager / Director</option>
-                    </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="tv-label" htmlFor="jd-seniority-select">Seniority Level</label>
+                      <select
+                        id="jd-seniority-select"
+                        value={jdSeniority}
+                        onChange={(e) => setJdSeniority(e.target.value)}
+                        className="tv-input mt-1"
+                        disabled={isGenerating}
+                      >
+                        <option value="Junior">Junior (1-2 years exp)</option>
+                        <option value="Mid-Level">Mid-Level (3-5 years exp)</option>
+                        <option value="Senior">Senior (5-8 years exp)</option>
+                        <option value="Lead / Principal">Lead / Principal (8+ years exp)</option>
+                        <option value="Manager / Director">Manager / Director</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="tv-label" htmlFor="jd-company-select">Company Type</label>
+                      <select
+                        id="jd-company-select"
+                        value={jdCompanyType}
+                        onChange={(e) => setJdCompanyType(e.target.value)}
+                        className="tv-input mt-1"
+                        disabled={isGenerating}
+                      >
+                        <option value="Fast-growing Startup">Fast-growing Startup</option>
+                        <option value="Venture-Backed Business">Venture-Backed Business</option>
+                        <option value="Mid-Sized Enterprise">Mid-Sized Enterprise</option>
+                        <option value="Fortune 500 Corporation">Fortune 500 Corporation</option>
+                        <option value="Creative / Tech Agency">Creative / Tech Agency</option>
+                        <option value="Non-Profit Organization">Non-Profit Organization</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="tv-label" htmlFor="jd-work-mode-select">Work Mode</label>
+                      <select
+                        id="jd-work-mode-select"
+                        value={jobWorkMode}
+                        onChange={(e) => setJobWorkMode(e.target.value)}
+                        className="tv-input mt-1"
+                        disabled={isGenerating}
+                      >
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="Remote">Remote</option>
+                        <option value="On-site">On-site</option>
+                      </select>
+                    </div>
                   </div>
-                  <div>
-                    <label className="tv-label" htmlFor="jd-company-select">Company Type</label>
-                    <select
-                      id="jd-company-select"
-                      value={jdCompanyType}
-                      onChange={(e) => setJdCompanyType(e.target.value)}
-                      className="tv-input mt-1"
-                      disabled={isGenerating}
-                    >
-                      <option value="Fast-growing Startup">Fast-growing Startup</option>
-                      <option value="Venture-Backed Business">Venture-Backed Business</option>
-                      <option value="Mid-Sized Enterprise">Mid-Sized Enterprise</option>
-                      <option value="Fortune 500 Corporation">Fortune 500 Corporation</option>
-                      <option value="Creative / Tech Agency">Creative / Tech Agency</option>
-                      <option value="Non-Profit Organization">Non-Profit Organization</option>
-                    </select>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="tv-label" htmlFor="jd-location-input">Location (optional)</label>
+                      <input
+                        id="jd-location-input"
+                        type="text"
+                        value={jobLocation}
+                        onChange={(e) => setJobLocation(e.target.value)}
+                        className="tv-input mt-1"
+                        placeholder="e.g. Bengaluru / US Remote"
+                        disabled={isGenerating}
+                      />
+                    </div>
+                    <div>
+                      <label className="tv-label" htmlFor="jd-salary-input">Salary Range (optional)</label>
+                      <input
+                        id="jd-salary-input"
+                        type="text"
+                        value={jdSalary}
+                        onChange={(e) => setJdSalary(e.target.value)}
+                        className="tv-input mt-1"
+                        placeholder="e.g. $100k - $120k"
+                        disabled={isGenerating}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="tv-label" htmlFor="jd-salary-input">Salary Range (optional)</label>
-                    <input
-                      id="jd-salary-input"
-                      type="text"
-                      value={jdSalary}
-                      onChange={(e) => setJdSalary(e.target.value)}
-                      className="tv-input mt-1"
-                      placeholder="e.g. $100k - $120k"
-                      disabled={isGenerating}
-                    />
-                  </div>
-                </div>
 
                 <div>
                   <label className="tv-label" htmlFor="jd-details-input">Key Responsibilities / Role Context</label>
@@ -927,7 +969,12 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
               <>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="tv-label" htmlFor="project-title-input">{meta.titleLabel}</label>
+                    <label className="tv-label" htmlFor="project-title-input">
+                      {meta.titleLabel}{' '}
+                      {OPTIONAL_TITLE_TABS.has(activeTab) && (
+                        <span className="font-normal text-slate-400">(optional)</span>
+                      )}
+                    </label>
                     <input
                       id="project-title-input"
                       type="text"
@@ -959,29 +1006,48 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                   activeTab === 'ai-documentation-generator' ||
                   activeTab === 'commit-message-generator' ||
                   activeTab === 'blog-title-generator' ||
+                  activeTab === 'ai-text-summarizer' ||
+                  activeTab === 'prompt-generator' ||
+                  activeTab === 'prompt-refiner' ||
                   activeTab === 'ai-email-writer' ||
                   activeTab === 'ai-cover-letter-generator' ||
                   activeTab === 'meta-description-generator' ||
                   activeTab === 'ai-sop-generator') && (
                   <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
                     {activeTab === 'sql-query-generator' && (
-                      <div className="col-span-2 sm:col-span-1">
-                        <label className="tv-label" htmlFor="sql-dialect-select">SQL Dialect</label>
-                        <select
-                          id="sql-dialect-select"
-                          value={sqlDialect}
-                          onChange={(e) => setSqlDialect(e.target.value)}
-                          className="tv-input mt-1"
-                          disabled={isGenerating}
-                        >
-                          <option value="PostgreSQL">PostgreSQL</option>
-                          <option value="MySQL">MySQL</option>
-                          <option value="SQLite">SQLite</option>
-                          <option value="Microsoft SQL Server">Microsoft SQL Server</option>
-                          <option value="Oracle">Oracle</option>
-                          <option value="BigQuery">BigQuery</option>
-                        </select>
-                      </div>
+                      <>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="sql-dialect-select">SQL Dialect</label>
+                          <select
+                            id="sql-dialect-select"
+                            value={sqlDialect}
+                            onChange={(e) => setSqlDialect(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="PostgreSQL">PostgreSQL</option>
+                            <option value="MySQL">MySQL</option>
+                            <option value="SQLite">SQLite</option>
+                            <option value="Microsoft SQL Server">Microsoft SQL Server</option>
+                            <option value="Oracle">Oracle</option>
+                            <option value="BigQuery">BigQuery</option>
+                          </select>
+                        </div>
+                        <div className="col-span-2">
+                          <label className="tv-label" htmlFor="sql-schema-input">
+                            Table Schema / DDL <span className="font-normal text-slate-400">(optional)</span>
+                          </label>
+                          <textarea
+                            id="sql-schema-input"
+                            rows={2}
+                            value={sqlSchema}
+                            onChange={(e) => setSqlSchema(e.target.value)}
+                            className="tv-textarea mt-1 font-mono text-[11px]"
+                            placeholder="e.g. users(id, email, created_at), orders(id, user_id, total_cents, status)"
+                            disabled={isGenerating}
+                          />
+                        </div>
+                      </>
                     )}
 
                     {activeTab === 'bash-command-generator' && (
@@ -1002,19 +1068,34 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                     )}
 
                     {activeTab === 'excel-formula-generator' && (
-                      <div className="col-span-2 sm:col-span-1">
-                        <label className="tv-label" htmlFor="excel-app-select">Spreadsheet Application</label>
-                        <select
-                          id="excel-app-select"
-                          value={excelApp}
-                          onChange={(e) => setExcelApp(e.target.value)}
-                          className="tv-input mt-1"
-                          disabled={isGenerating}
-                        >
-                          <option value="Excel">Microsoft Excel</option>
-                          <option value="Google Sheets">Google Sheets</option>
-                        </select>
-                      </div>
+                      <>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="excel-app-select">Spreadsheet Application</label>
+                          <select
+                            id="excel-app-select"
+                            value={excelApp}
+                            onChange={(e) => setExcelApp(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="Excel">Microsoft Excel</option>
+                            <option value="Google Sheets">Google Sheets</option>
+                          </select>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="excel-version-select">Compatibility Mode</label>
+                          <select
+                            id="excel-version-select"
+                            value={excelVersion}
+                            onChange={(e) => setExcelVersion(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="Microsoft 365 (XLOOKUP)">Excel 365 (XLOOKUP / Dynamic Arrays)</option>
+                            <option value="Legacy Excel 2016 (INDEX/MATCH)">Legacy Excel (INDEX / MATCH / VLOOKUP)</option>
+                          </select>
+                        </div>
+                      </>
                     )}
 
                     {activeTab === 'ai-documentation-generator' && (
@@ -1038,42 +1119,121 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                     )}
 
                     {activeTab === 'commit-message-generator' && (
+                      <>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="commit-type-select">Commit Type</label>
+                          <select
+                            id="commit-type-select"
+                            value={commitType}
+                            onChange={(e) => setCommitType(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="feat">feat (New Feature)</option>
+                            <option value="fix">fix (Bug Fix)</option>
+                            <option value="docs">docs (Documentation)</option>
+                            <option value="style">style (Formatting/Clean)</option>
+                            <option value="refactor">refactor (Code Restructure)</option>
+                            <option value="perf">perf (Performance)</option>
+                            <option value="test">test (Testing Suite)</option>
+                            <option value="chore">chore (Build/Tooling)</option>
+                          </select>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="commit-footer-input">Issue / Ticket Footer</label>
+                          <input
+                            id="commit-footer-input"
+                            type="text"
+                            value={commitFooter}
+                            onChange={(e) => setCommitFooter(e.target.value)}
+                            className="tv-input mt-1"
+                            placeholder="e.g. Closes #142"
+                            disabled={isGenerating}
+                          />
+                        </div>
+                        <div className="col-span-2 flex items-center gap-2">
+                          <input
+                            id="commit-breaking-check"
+                            type="checkbox"
+                            checked={breakingChange}
+                            onChange={(e) => setBreakingChange(e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            disabled={isGenerating}
+                          />
+                          <label htmlFor="commit-breaking-check" className="text-xs font-semibold text-slate-700 cursor-pointer">
+                            Mark as BREAKING CHANGE (`!`)
+                          </label>
+                        </div>
+                      </>
+                    )}
+
+                    {activeTab === 'blog-title-generator' && (
+                      <>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="blog-audience-select">Target Audience</label>
+                          <select
+                            id="blog-audience-select"
+                            value={blogAudience}
+                            onChange={(e) => setBlogAudience(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="General Public">General Public</option>
+                            <option value="Developers">Developers</option>
+                            <option value="Business Leaders">Business Leaders</option>
+                            <option value="Marketers">Marketers</option>
+                            <option value="Students">Students</option>
+                          </select>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="tv-label" htmlFor="blog-angle-select">Headline Angle</label>
+                          <select
+                            id="blog-angle-select"
+                            value={blogAngle}
+                            onChange={(e) => setBlogAngle(e.target.value)}
+                            className="tv-input mt-1"
+                            disabled={isGenerating}
+                          >
+                            <option value="How-To Guide">How-To Guide</option>
+                            <option value="Listicle">Numbered Listicle</option>
+                            <option value="Case Study">Case Study / Metrics</option>
+                            <option value="Contrarian">Contrarian Take</option>
+                            <option value="Comparison">Comparison / Vs</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
+
+                    {activeTab === 'ai-text-summarizer' && (
                       <div className="col-span-2 sm:col-span-1">
-                        <label className="tv-label" htmlFor="commit-type-select">Commit Type</label>
+                        <label className="tv-label" htmlFor="summary-style-select">Summary Structure</label>
                         <select
-                          id="commit-type-select"
-                          value={commitType}
-                          onChange={(e) => setCommitType(e.target.value)}
+                          id="summary-style-select"
+                          value={summaryStyle}
+                          onChange={(e) => setSummaryStyle(e.target.value)}
                           className="tv-input mt-1"
                           disabled={isGenerating}
                         >
-                          <option value="feat">feat (New Feature)</option>
-                          <option value="fix">fix (Bug Fix)</option>
-                          <option value="docs">docs (Documentation)</option>
-                          <option value="style">style (Formatting/Clean)</option>
-                          <option value="refactor">refactor (Code Restructure)</option>
-                          <option value="perf">perf (Performance)</option>
-                          <option value="test">test (Testing Suite)</option>
-                          <option value="chore">chore (Build/Tooling)</option>
+                          <option value="Executive Bullets">Executive Bullets</option>
+                          <option value="Single TL;DR Paragraph">Single TL;DR Paragraph</option>
+                          <option value="Key Insights & Risks">Key Insights &amp; Risks</option>
                         </select>
                       </div>
                     )}
 
-                    {activeTab === 'blog-title-generator' && (
+                    {(activeTab === 'prompt-generator' || activeTab === 'prompt-refiner') && (
                       <div className="col-span-2 sm:col-span-1">
-                        <label className="tv-label" htmlFor="blog-audience-select">Target Audience</label>
+                        <label className="tv-label" htmlFor="prompt-target-select">Target Model Syntax</label>
                         <select
-                          id="blog-audience-select"
-                          value={blogAudience}
-                          onChange={(e) => setBlogAudience(e.target.value)}
+                          id="prompt-target-select"
+                          value={promptTarget}
+                          onChange={(e) => setPromptTarget(e.target.value)}
                           className="tv-input mt-1"
                           disabled={isGenerating}
                         >
-                          <option value="General Public">General Public</option>
-                          <option value="Developers">Developers</option>
-                          <option value="Business Leaders">Business Leaders</option>
-                          <option value="Marketers">Marketers</option>
-                          <option value="Students">Students</option>
+                          <option value="Claude / Bedrock XML">Claude / Bedrock (XML Tags)</option>
+                          <option value="OpenAI Markdown / JSON">OpenAI GPT (Markdown + Schema)</option>
+                          <option value="Universal Portable">Universal Portable</option>
                         </select>
                       </div>
                     )}
@@ -1187,7 +1347,32 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
 
 
                 <div>
-                  <label className="tv-label" htmlFor="project-details-input">{meta.detailsLabel}</label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="tv-label" htmlFor="project-details-input">{meta.detailsLabel}</label>
+                    {(activeTab === 'meeting-notes-summarizer' || activeTab === 'ai-action-item-extractor') && (
+                      <label className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer">
+                        <FileUp className="h-3.5 w-3.5" />
+                        <span>Upload .txt/.vtt/.srt</span>
+                        <input
+                          type="file"
+                          accept=".txt,.vtt,.srt,.md"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const raw = await file.text();
+                            const cleaned = stripTranscriptTimestamps(raw).slice(0, 12000);
+                            if (!inputTitle.trim()) {
+                              setInputTitle(file.name.replace(/\.[^.]+$/, ''));
+                            }
+                            setInputText(cleaned);
+                            success(`Loaded transcript from ${file.name}`);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
                   <textarea
                     id="project-details-input"
                     rows={6}
@@ -1222,38 +1407,42 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
               </>
             )}
 
-            {/* Global configurations dropdowns */}
-            <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
-              <div>
-                <label className="tv-label" htmlFor="ai-tone-select">Tone Preference</label>
-                <select
-                  id="ai-tone-select"
-                  value={tone}
-                  onChange={(e) => setTone(e.target.value)}
-                  className="tv-input mt-1"
-                  disabled={isGenerating}
-                >
-                  <option value="professional">Professional</option>
-                  <option value="casual">Casual</option>
-                  <option value="creative">Creative</option>
-                  <option value="technical">Technical</option>
-                </select>
+            {/* Global configurations dropdowns (omitted on strict code syntax tools and duplicate length tabs) */}
+            {!CODE_ONLY_TABS.has(activeTab) && (
+              <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
+                <div>
+                  <label className="tv-label" htmlFor="ai-tone-select">Tone Preference</label>
+                  <select
+                    id="ai-tone-select"
+                    value={tone}
+                    onChange={(e) => setTone(e.target.value)}
+                    className="tv-input mt-1"
+                    disabled={isGenerating}
+                  >
+                    <option value="professional">Professional</option>
+                    <option value="casual">Casual</option>
+                    <option value="creative">Creative</option>
+                    <option value="technical">Technical</option>
+                  </select>
+                </div>
+                {activeTab !== 'ai-cover-letter-generator' && activeTab !== 'meta-description-generator' && (
+                  <div>
+                    <label className="tv-label" htmlFor="ai-length-select">Target Length</label>
+                    <select
+                      id="ai-length-select"
+                      value={lengthLimit}
+                      onChange={(e) => setLengthLimit(e.target.value)}
+                      className="tv-input mt-1"
+                      disabled={isGenerating}
+                    >
+                      <option value="short">Short</option>
+                      <option value="medium">Medium</option>
+                      <option value="long">Long</option>
+                    </select>
+                  </div>
+                )}
               </div>
-              <div>
-                <label className="tv-label" htmlFor="ai-length-select">Target Length</label>
-                <select
-                  id="ai-length-select"
-                  value={lengthLimit}
-                  onChange={(e) => setLengthLimit(e.target.value)}
-                  className="tv-input mt-1"
-                  disabled={isGenerating}
-                >
-                  <option value="short">Short</option>
-                  <option value="medium">Medium</option>
-                  <option value="long">Long</option>
-                </select>
-              </div>
-            </div>
+            )}
 
             {/* Prompt Builder Presets layout cards */}
             {(activeTab === 'prompt-generator' || activeTab === 'prompt-refiner') && (
@@ -1274,7 +1463,7 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                       <div className="flex gap-2 justify-end mt-1">
                         <button
                           type="button"
-                          onClick={() => handleSelectTemplate(tmpl.prompt)}
+                          onClick={() => handleSelectTemplate(tmpl.title, tmpl.prompt)}
                           className="px-2.5 py-1 bg-white border border-slate-200 text-slate-600 rounded-lg font-bold hover:bg-slate-100 flex items-center gap-1 transition"
                         >
                           Use Preset
@@ -1297,6 +1486,16 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                 </div>
               </div>
             )}
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+              >
+                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
             {/* Main execution button located at the bottom of input section */}
             <div className="pt-4 border-t border-slate-100 flex justify-end no-print">
               <button
@@ -1312,29 +1511,134 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
         </div>
 
         {/* Right Output Panel */}
-        <div className="lg:col-span-6 space-y-6">
+        <div className="lg:col-span-6 space-y-4">
           <AiChatThread
             systemPrompt={systemPrompts[activeTab] || 'You are a helpful assistant.'}
             toolName={activeTab}
             initialDraft={generatedOutput}
+            externalStreamingText={streamingDraft}
+            options={currentAiOptions}
+            providerLabel={providerLabel}
+            onQuotaUpdate={settings.updateQuotaRemaining}
             placeholder={`Ask follow-up questions or requests regarding your draft...`}
           />
+          {activeTab === 'sql-query-generator' && generatedOutput && (
+            <div className="space-y-2">
+              {detectDestructiveSql(generatedOutput) && (
+                <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+                  <span>{detectDestructiveSql(generatedOutput)}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  triggerDownload(
+                    new Blob([generatedOutput], { type: 'application/sql;charset=utf-8' }),
+                    'query.sql',
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" /> Download query.sql
+              </button>
+            </div>
+          )}
+          {activeTab === 'bash-command-generator' && generatedOutput && (
+            <div className="space-y-2">
+              {detectUnsafeBash(generatedOutput) && (
+                <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+                  <span>{detectUnsafeBash(generatedOutput)}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const ext = bashOs === 'Windows PowerShell' ? 'ps1' : 'sh';
+                  triggerDownload(
+                    new Blob([generatedOutput], { type: 'text/plain;charset=utf-8' }),
+                    `automation.${ext}`,
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" /> Download{' '}
+                {bashOs === 'Windows PowerShell' ? 'automation.ps1' : 'automation.sh'}
+              </button>
+            </div>
+          )}
+          {activeTab === 'commit-message-generator' && generatedOutput && (
+            <button
+              type="button"
+              onClick={() => {
+                const escaped = generatedOutput.trim().replace(/"/g, '\\"');
+                navigator.clipboard?.writeText(`git commit -m "${escaped}"`).catch(() => {});
+                success('Copied git commit command');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <Terminal className="h-3.5 w-3.5" /> Copy `git commit -m` command
+            </button>
+          )}
+          {activeTab === 'meta-description-generator' && generatedOutput && (() => {
+            const snippet = extractMetaSnippet(generatedOutput);
+            const charLen = snippet.length;
+            const withinBudget = charLen > 0 && charLen <= metaLimit;
+            return (
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-700">Live Google SERP Preview</span>
+                  <span
+                    className={`font-mono font-bold px-2 py-0.5 rounded-full text-[11px] ${
+                      withinBudget ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                    }`}
+                  >
+                    {charLen} / {metaLimit} chars
+                  </span>
+                </div>
+                <div className="rounded-lg bg-slate-50 p-3 border border-slate-100 space-y-0.5">
+                  <p className="text-[11px] text-slate-500 truncate">
+                    https://toolvines.com › tools › {(inputTitle || 'page').toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                  </p>
+                  <p className="text-sm font-medium text-blue-700 truncate">
+                    {inputTitle || 'Your Page Title'}
+                  </p>
+                  <p className="text-xs text-slate-600 leading-snug line-clamp-2">
+                    {snippet || 'Preview snippet will appear here.'}
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
-      {isAiOffline && generatedOutput && !isGenerating && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40 p-3.5 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-          <div className="space-y-0.5">
-            <p className="font-bold">AI service is currently offline or operating in local demo mode.</p>
-            <p className="text-[11px] text-amber-700/90 dark:text-amber-400">
-              Generated comprehensive, deterministic result based on your inputs and our offline logic engine.
-            </p>
+      {isAiOffline && generatedOutput && !isGenerating && (() => {
+        const isQuotaOrPoolFull = Boolean(
+          settings.serverStatus?.budgetShieldActive ||
+          (settings.serverStatus?.quota && settings.serverStatus.quota.remaining <= 0),
+        );
+        return (
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40 p-3.5 text-xs text-amber-900 dark:text-amber-300 animate-in fade-in">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-bold">
+                {isQuotaOrPoolFull
+                  ? 'Thank you for using ToolVines AI today!'
+                  : 'Operating in offline deterministic engine mode.'}
+              </p>
+              <p className="text-[11px] text-amber-800/90 dark:text-amber-400 leading-relaxed">
+                {isQuotaOrPoolFull
+                  ? "Our free daily cloud AI capacity is full right now and resets at 00:00 UTC. You're still all set with the instant offline draft above — please come back tomorrow for cloud AI or enter your own OpenAI key in AI Runtime above."
+                  : 'Generated structured output instantly in your browser without cloud credits. Add a custom OpenAI key in AI Runtime above anytime for personal cloud runs.'}
+              </p>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
       {generatedOutput && !isGenerating && !error && !isAiOffline && (
         <StatusBadge type="success">
-          Real AI response generated via secure server-side API Key.
+          Generated via {providerLabel || 'AWS Bedrock'}.
         </StatusBadge>
       )}
 
@@ -1369,8 +1673,13 @@ Compress-Archive -Path $SourcePath -DestinationPath $DestinationPath -Compressio
                   <button
                     type="button"
                     onClick={() => {
+                      setActiveTab(entry.tab);
+                      if (entry.title) setInputTitle(entry.title);
+                      if (entry.inputText !== undefined) setInputText(entry.inputText);
+                      if (entry.inputKeywords !== undefined) setInputKeywords(entry.inputKeywords);
                       setGeneratedOutput(entry.output);
-                      success('Output restored from history');
+                      if (entry.providerLabel) setProviderLabel(entry.providerLabel);
+                      success('Generation restored from history');
                     }}
                     className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 transition"
                     aria-label="Restore generation"

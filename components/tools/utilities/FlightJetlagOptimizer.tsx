@@ -3,49 +3,9 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { ArrowLeftRight } from 'lucide-react';
+import { getTimezoneOffsetHours, wrapCircadianShift } from '@/lib/utilities/utility-helpers';
 
-// Get IANA offset in hours for a timezone
-function getOffsetHours(tz: string, date: Date): number {
-  try {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz,
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      second: 'numeric',
-      hour12: false,
-    });
-    const parts = formatter.formatToParts(date);
-    const getVal = (type: string) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
-
-    const year = getVal('year');
-    const month = getVal('month');
-    const day = getVal('day');
-    let hour = getVal('hour');
-    const minute = getVal('minute');
-    const second = getVal('second');
-
-    if (hour === 24) hour = 0;
-
-    const localUtc = Date.UTC(year, month - 1, day, hour, minute, second);
-    const actualUtc = Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      date.getUTCHours(),
-      date.getUTCMinutes(),
-      date.getUTCSeconds()
-    );
-
-    return (localUtc - actualUtc) / 3600000;
-  } catch {
-    return 0;
-  }
-}
-
-// Fallback timezones list if supportedValuesOf is unavailable
 const FALLBACK_TIMEZONES = [
   'America/New_York',
   'America/Chicago',
@@ -69,12 +29,26 @@ const FALLBACK_TIMEZONES = [
   'Pacific/Honolulu',
 ];
 
-function sleep_emoji(hour: number): { emoji: string; label: string; color: string } {
-  if (hour >= 0 && hour < 6) return { emoji: '😴', label: 'Sleeping', color: 'rose' };
-  if (hour >= 6 && hour < 9) return { emoji: '🌅', label: 'Early morning', color: 'amber' };
-  if (hour >= 9 && hour < 18) return { emoji: '💼', label: 'Work hours', color: 'emerald' };
+const BADGE_CLASSES: Record<'rose' | 'amber' | 'emerald' | 'indigo', string> = {
+  rose: 'bg-rose-100 text-rose-700',
+  amber: 'bg-amber-100 text-amber-700',
+  emerald: 'bg-emerald-100 text-emerald-700',
+  indigo: 'bg-indigo-100 text-indigo-700',
+};
+
+function sleepPhase(hour: number): { emoji: string; label: string; color: keyof typeof BADGE_CLASSES } {
+  if (hour >= 0 && hour < 6) return { emoji: '😴', label: 'Deep Sleep', color: 'rose' };
+  if (hour >= 6 && hour < 9) return { emoji: '🌅', label: 'Early Morning', color: 'amber' };
+  if (hour >= 9 && hour < 18) return { emoji: '💼', label: 'Active Daytime', color: 'emerald' };
   if (hour >= 18 && hour < 21) return { emoji: '🌆', label: 'Evening', color: 'amber' };
-  return { emoji: '🌙', label: 'Night', color: 'indigo' };
+  return { emoji: '🌙', label: 'Wind-Down Night', color: 'indigo' };
+}
+
+function fmtHM(totalMins: number): string {
+  const mod = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+  const h = Math.floor(mod / 60);
+  const m = mod % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
 export default function FlightJetlagOptimizer() {
@@ -89,6 +63,7 @@ export default function FlightJetlagOptimizer() {
   const [toTz, setToTz] = useState('Asia/Tokyo');
   const [flightHours, setFlightHours] = useState('13');
   const [departureTime, setDepartureTime] = useState('10:00');
+  const [habitualWake, setHabitualWake] = useState('07:00');
 
   const allTimezones = useMemo(() => {
     try {
@@ -104,49 +79,108 @@ export default function FlightJetlagOptimizer() {
     if (!departureTime) return null;
     const [dh, dm] = departureTime.split(':').map(Number);
     if (isNaN(dh) || isNaN(dm)) return null;
+    const [wh, wm] = habitualWake.split(':').map(Number);
+    const wakeMinsHome = (isNaN(wh) ? 7 : wh) * 60 + (isNaN(wm) ? 0 : wm);
 
     const now = new Date();
-    const fromOffset = getOffsetHours(fromTz, now);
-    const toOffset = getOffsetHours(toTz, now);
-    const shift = toOffset - fromOffset;
+    const fromOffset = getTimezoneOffsetHours(fromTz, now);
+    const toOffset = getTimezoneOffsetHours(toTz, now);
+    const civilShift = Number((toOffset - fromOffset).toFixed(2));
+    const circadianShift = wrapCircadianShift(civilShift);
 
     const departureMinutes = dh * 60 + dm;
-    const arrivalLocalMinutes = departureMinutes + fh * 60 + shift * 60;
-    const arrivalHour = Math.floor(((arrivalLocalMinutes % 1440) + 1440) % 1440 / 60);
-    const arrivalMin = Math.floor(((arrivalLocalMinutes % 1440) + 1440) % 1440 % 60);
+    const flightMins = Math.round(fh * 60);
+    const arrivalLocalTotal = departureMinutes + flightMins + civilShift * 60;
+    const dayDiff = Math.floor(arrivalLocalTotal / 1440);
+    const arrivalMod = ((arrivalLocalTotal % 1440) + 1440) % 1440;
+    const arrivalHour = Math.floor(arrivalMod / 60);
+    const arrivalMin = Math.floor(arrivalMod % 60);
 
-    const bodyClockArrivalHour = Math.floor(((departureMinutes + fh * 60) % 1440) / 60);
+    const bodyTotal = departureMinutes + flightMins;
+    const bodyMod = ((bodyTotal % 1440) + 1440) % 1440;
+    const bodyClockHour = Math.floor(bodyMod / 60);
+    const bodyClockMin = Math.floor(bodyMod % 60);
 
-    const shiftAbs = Math.abs(shift);
-    const direction = shift > 0 ? 'east' : shift < 0 ? 'west' : 'same';
+    const shiftAbs = Math.abs(circadianShift);
+    const direction = circadianShift > 0 ? 'east' : circadianShift < 0 ? 'west' : 'same';
 
-    const arrivalInfo = sleep_emoji(arrivalHour);
-    const bodyClockInfo = sleep_emoji(bodyClockArrivalHour);
+    const arrivalInfo = sleepPhase(arrivalHour);
+    const bodyClockInfo = sleepPhase(bodyClockHour);
 
-    const tips = [];
-    if (shiftAbs >= 5) tips.push('Start adjusting your sleep by 1 hour/day 3 days before departure.');
-    if (direction === 'east') tips.push('Go to sleep earlier than usual at your destination.');
-    if (direction === 'west') tips.push('Stay up later than usual for the first few nights.');
-    if (shiftAbs >= 8) tips.push('Avoid naps longer than 20 minutes on arrival day.');
-    tips.push('Drink plenty of water — hydration speeds up circadian adjustment.');
-    
-    const destName = toTz.split('/').pop()?.replace(/_/g, ' ') || 'destination';
-    if (shift > 0) tips.push(`Seek morning sunlight in ${destName} to advance your clock.`);
-    else if (shift < 0) tips.push(`Seek evening sunlight at destination to delay your clock.`);
+    const recoveryDays = Math.max(0, Math.min(7, Math.ceil(shiftAbs / (direction === 'east' ? 1 : 1.5))));
+    const schedule: { day: string; lightWindow: string; caffeineCutoff: string; targetBed: string }[] = [];
+    const totalDays = Math.max(1, recoveryDays);
+    for (let d = 0; d <= Math.min(5, totalDays); d++) {
+      const progress = totalDays > 0 ? d / totalDays : 1;
+      const bodyShiftProgress = circadianShift * (1 - progress);
+      const targetWakeDest = wakeMinsHome + bodyShiftProgress * 60;
+      const lightStart = direction === 'east' ? targetWakeDest + 30 : targetWakeDest + 480;
+      const lightEnd = lightStart + 150;
+      const bedTime = targetWakeDest + 16 * 60;
+      schedule.push({
+        day: d === 0 ? 'Arrival Day' : `Day +${d}`,
+        lightWindow: `${fmtHM(lightStart)}–${fmtHM(lightEnd)}`,
+        caffeineCutoff: fmtHM(bedTime - 8 * 60),
+        targetBed: fmtHM(bedTime),
+      });
+    }
+
+    const tips: string[] = [];
+    if (shiftAbs >= 5) tips.push('Shift sleep by 1 hour/day starting 2–3 days before departure.');
+    if (direction === 'east') {
+      tips.push('Eastward advance: seek bright morning light after landing and dim screens 2 hours before local bedtime.');
+    } else if (direction === 'west') {
+      tips.push('Westward delay: seek late afternoon/early evening light and stay awake until local dusk.');
+    }
+    if (shiftAbs >= 8) tips.push('Cap any arrival-day recovery nap to 20–30 minutes before mid-afternoon.');
+    tips.push('Skip alcohol and heavy caffeine within 8 hours of your target destination bedtime.');
+
+    const summaryText = [
+      `Flight: ${fromTz} -> ${toTz} (${fh}h flight)`,
+      `Civil Clock Difference: ${civilShift >= 0 ? `+${civilShift}h` : `${civilShift}h`} · Shortest Circadian Shift: ${shiftAbs}h (${direction})`,
+      `Local Arrival Time: ${fmtHM(arrivalMod)}${dayDiff !== 0 ? ` (${dayDiff > 0 ? `+${dayDiff}` : dayDiff}d)` : ''}`,
+      `Body Clock Perceives: ${fmtHM(bodyMod)} (${bodyClockInfo.label})`,
+      `Schedule:\n${schedule.map((s) => `- ${s.day}: Seek light ${s.lightWindow}, Caffeine cutoff ${s.caffeineCutoff}, Target bed ${s.targetBed}`).join('\n')}`,
+    ].join('\n');
 
     return {
-      shift, shiftAbs, direction,
-      arrivalHour, arrivalMin,
-      bodyClockArrivalHour,
-      arrivalInfo, bodyClockInfo,
-      tips, fromOffset, toOffset,
+      civilShift,
+      circadianShift,
+      shiftAbs,
+      direction,
+      arrivalHour,
+      arrivalMin,
+      dayDiff,
+      bodyClockHour,
+      bodyClockMin,
+      arrivalInfo,
+      bodyClockInfo,
+      recoveryDays,
+      schedule,
+      tips,
+      summaryText,
     };
-  }, [fromTz, toTz, flightHours, departureTime]);
+  }, [fromTz, toTz, flightHours, departureTime, habitualWake]);
 
+  const swapTimezones = () => {
+    setFromTz(toTz);
+    setToTz(fromTz);
+  };
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Flight &amp; Circadian Parameters</p>
+          <button
+            type="button"
+            onClick={swapTimezones}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" /> Swap Timezones
+          </button>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="tv-label" htmlFor="from-tz">Departure Timezone</label>
@@ -160,9 +194,15 @@ export default function FlightJetlagOptimizer() {
               {allTimezones.map((tz) => <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
-          <div>
-            <label className="tv-label" htmlFor="dep-time">Departure Local Time</label>
-            <input id="dep-time" type="time" value={departureTime} onChange={(e) => setDepartureTime(e.target.value)} className="tv-input" />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="tv-label" htmlFor="dep-time">Departure Local Time</label>
+              <input id="dep-time" type="time" value={departureTime} onChange={(e) => setDepartureTime(e.target.value)} className="tv-input" />
+            </div>
+            <div>
+              <label className="tv-label" htmlFor="wake-time">Normal Wake Time</label>
+              <input id="wake-time" type="time" value={habitualWake} onChange={(e) => setHabitualWake(e.target.value)} className="tv-input" />
+            </div>
           </div>
           <div>
             <label className="tv-label" htmlFor="flight-hrs">Flight Duration (hours)</label>
@@ -183,53 +223,81 @@ export default function FlightJetlagOptimizer() {
 
       {result && (
         <>
-          {/* Shift summary */}
           <div className={`rounded-2xl border p-5 ${result.shiftAbs === 0 ? 'border-slate-200 bg-slate-50' : result.shiftAbs <= 3 ? 'border-amber-100 bg-amber-50' : 'border-rose-100 bg-rose-50'}`}>
-            <div className="flex items-center gap-3">
-              <span className="text-4xl">{result.shiftAbs === 0 ? '✅' : result.shiftAbs <= 3 ? '⚠️' : '🔴'}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-lg font-black text-slate-800">
-                  {result.shiftAbs === 0 ? 'No Timezone Shift' : `${result.shiftAbs}h Shift ${result.direction === 'east' ? '→ East' : '← West'}`}
-                </p>
-                <p className="text-sm text-slate-500">
                   {result.shiftAbs === 0
-                    ? 'Same timezone — no jet lag!'
-                    : result.shiftAbs <= 3
-                    ? 'Mild jet lag — adjustment usually takes 2–3 days'
-                    : 'Significant jet lag — allow up to 1 day per hour of shift'}
+                    ? 'No Circadian Shift'
+                    : `${result.shiftAbs}h Circadian Shift (${result.direction === 'east' ? 'Advance East' : 'Delay West'})`}
+                </p>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Civil clock difference: {result.civilShift >= 0 ? `+${result.civilShift}h` : `${result.civilShift}h`} · Estimated adaptation: {result.recoveryDays} days
                 </p>
               </div>
+              <CopyBtn value={result.summaryText} />
             </div>
           </div>
 
-          {/* Clock comparison */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
               <p className="text-xs font-semibold text-slate-400 uppercase">Local Arrival Time</p>
-              <p className="mt-1 text-4xl font-black text-slate-800">
-                {String(result.arrivalHour).padStart(2, '0')}:{String(result.arrivalMin).padStart(2, '0')}
-              </p>
-              <div className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-${result.arrivalInfo.color}-100 text-${result.arrivalInfo.color}-700`}>
+              <div className="mt-1 flex items-baseline gap-2">
+                <p className="text-4xl font-black text-slate-800">
+                  {String(result.arrivalHour).padStart(2, '0')}:{String(result.arrivalMin).padStart(2, '0')}
+                </p>
+                {result.dayDiff !== 0 && (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
+                    {result.dayDiff > 0 ? `+${result.dayDiff} day` : `${result.dayDiff} day`}
+                  </span>
+                )}
+              </div>
+              <div className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${BADGE_CLASSES[result.arrivalInfo.color]}`}>
                 {result.arrivalInfo.emoji} {result.arrivalInfo.label}
               </div>
-              <p className="mt-1 text-xs text-slate-400">At destination</p>
+              <p className="mt-1 text-xs text-slate-400">At {toTz.replace(/_/g, ' ')}</p>
             </div>
 
             <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
               <p className="text-xs font-semibold text-indigo-400 uppercase">Your Body Clock Says</p>
               <p className="mt-1 text-4xl font-black text-indigo-700">
-                {String(result.bodyClockArrivalHour).padStart(2, '0')}:00
+                {String(result.bodyClockHour).padStart(2, '0')}:{String(result.bodyClockMin).padStart(2, '0')}
               </p>
-              <div className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-${result.bodyClockInfo.color}-100 text-${result.bodyClockInfo.color}-700`}>
+              <div className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${BADGE_CLASSES[result.bodyClockInfo.color]}`}>
                 {result.bodyClockInfo.emoji} {result.bodyClockInfo.label}
               </div>
-              <p className="mt-1 text-xs text-indigo-400">How your body perceives it</p>
+              <p className="mt-1 text-xs text-indigo-500">Home biological rhythm at landing</p>
             </div>
           </div>
 
-          {/* Tips */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="mb-3 text-sm font-semibold text-slate-700">✈️ Jet Lag Recovery Tips</p>
+            <p className="mb-3 text-sm font-semibold text-slate-700">Day-by-Day Circadian Schedule (Destination Time)</p>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs divide-y divide-slate-100">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="px-3 py-2 text-left font-bold text-slate-600">Day</th>
+                    <th className="px-3 py-2 text-left font-bold text-slate-600">Bright Light Window</th>
+                    <th className="px-3 py-2 text-left font-bold text-slate-600">Caffeine Cutoff</th>
+                    <th className="px-3 py-2 text-left font-bold text-slate-600">Target Sleep</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {result.schedule.map((row) => (
+                    <tr key={row.day}>
+                      <td className="px-3 py-2 font-bold text-slate-800">{row.day}</td>
+                      <td className="px-3 py-2 font-mono text-amber-700">{row.lightWindow}</td>
+                      <td className="px-3 py-2 font-mono text-slate-600">{row.caffeineCutoff}</td>
+                      <td className="px-3 py-2 font-mono font-bold text-indigo-700">{row.targetBed}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <p className="mb-3 text-sm font-semibold text-slate-700">Jet Lag Recovery Strategy</p>
             <ul className="space-y-2">
               {result.tips.map((tip, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
