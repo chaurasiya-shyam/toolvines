@@ -3,17 +3,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getToolById, tools } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
-import { ToolInterface } from '@/components/tool-interface';
-import { ErrorBoundary } from '@/components/tools/shared/ErrorBoundary';
-import { getWorkflowConfigFromSearchParams } from '@/lib/workflow-query';
+import { EmbedToolInteractive } from '@/components/embed-tool-interactive';
 
 interface EmbedPageProps {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export const dynamicParams = false;
-export const revalidate = 86400; // 24h ISR
 
 export async function generateMetadata({ params }: EmbedPageProps): Promise<Metadata> {
   const { id } = await params;
@@ -42,7 +38,7 @@ export async function generateMetadata({ params }: EmbedPageProps): Promise<Meta
   };
 }
 
-export default async function EmbedPage({ params, searchParams }: EmbedPageProps) {
+export default async function EmbedPage({ params }: EmbedPageProps) {
   const { id } = await params;
   const tool = getToolById(id);
 
@@ -50,18 +46,10 @@ export default async function EmbedPage({ params, searchParams }: EmbedPageProps
     notFound();
   }
 
-  const resolvedSearchParams = searchParams ? await searchParams : undefined;
-  const initialWorkflowConfig = getWorkflowConfigFromSearchParams(tool, resolvedSearchParams);
-
   return (
     <div className="min-h-screen bg-transparent flex flex-col justify-between p-4 sm:p-5 relative select-none">
       <div className="flex-1 min-w-0">
-        <ErrorBoundary key={tool.id}>
-          <ToolInterface
-            tool={tool}
-            workflowConfig={initialWorkflowConfig}
-          />
-        </ErrorBoundary>
+        <EmbedToolInteractive tool={tool} />
       </div>
 
       {/* Attribution Footer */}

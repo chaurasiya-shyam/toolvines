@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { checkServerAiStatus } from '@/lib/ai-service';
+import { fetchServerAiStatus, type ServerAiStatus } from '@/lib/ai-service';
 
 export function useAiSettings(options?: { lazy?: boolean }) {
   const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState('gpt-4o-mini');
   const [temperature, setTemperature] = useState(0.7);
   const [isServerActive, setIsServerActive] = useState(false);
+  const [serverStatus, setServerStatus] = useState<ServerAiStatus | null>(null);
   const [hasCheckedStatus, setHasCheckedStatus] = useState(false);
   const [showApiKeyInput, setShowApiKeyInput] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -16,7 +17,9 @@ export function useAiSettings(options?: { lazy?: boolean }) {
   const triggerServerCheck = async () => {
     if (hasCheckedStatus) return isServerActive;
     try {
-      const active = await checkServerAiStatus();
+      const status = await fetchServerAiStatus();
+      const active = Boolean(status?.ok && status.configured);
+      setServerStatus(status);
       setIsServerActive(active);
       setHasCheckedStatus(true);
       return active;
@@ -33,7 +36,7 @@ export function useAiSettings(options?: { lazy?: boolean }) {
       setApiKey(localStorage.getItem('toolvines_openai_api_key') ?? '');
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setModel(localStorage.getItem('toolvines_openai_model') ?? 'gpt-4o-mini');
-      
+
       const savedTemp = localStorage.getItem('toolvines_openai_temperature');
       if (savedTemp) {
         const parsed = parseFloat(savedTemp);
@@ -46,10 +49,13 @@ export function useAiSettings(options?: { lazy?: boolean }) {
 
     const isTest = typeof process !== 'undefined' && process.env.NODE_ENV === 'test';
     if (!options?.lazy && !isTest) {
-      checkServerAiStatus().then((active) => {
-        setIsServerActive(active);
-        setHasCheckedStatus(true);
-      }).catch(() => {});
+      fetchServerAiStatus()
+        .then((status) => {
+          setServerStatus(status);
+          setIsServerActive(Boolean(status?.ok && status.configured));
+          setHasCheckedStatus(true);
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -81,6 +87,35 @@ export function useAiSettings(options?: { lazy?: boolean }) {
     }
   };
 
+  const updateQuotaRemaining = (
+    remaining?: number,
+    limit?: number,
+    budgetShieldActive?: boolean,
+  ) => {
+    setServerStatus((prev) => {
+      if (!prev) return prev;
+      const nextQuota =
+        typeof remaining === 'number' && prev.quota
+          ? {
+              ...prev.quota,
+              remaining,
+              limit: typeof limit === 'number' ? limit : prev.quota.limit,
+              allowed: remaining > 0,
+            }
+          : prev.quota;
+      return {
+        ...prev,
+        quota: nextQuota,
+        ...(typeof budgetShieldActive === 'boolean'
+          ? {
+              budgetShieldActive,
+              configured: budgetShieldActive ? false : prev.configured,
+            }
+          : {}),
+      };
+    });
+  };
+
   const effectiveApiKey = apiKey || process.env.NEXT_PUBLIC_OPENAI_API_KEY || '';
   const hasAiSupport = Boolean(effectiveApiKey || isServerActive);
 
@@ -89,6 +124,7 @@ export function useAiSettings(options?: { lazy?: boolean }) {
     model,
     temperature,
     isServerActive,
+    serverStatus,
     hasCheckedStatus,
     showApiKeyInput,
     setShowApiKeyInput,
@@ -99,8 +135,9 @@ export function useAiSettings(options?: { lazy?: boolean }) {
     saveModel,
     saveTemperature,
     clearApiKey,
+    triggerServerCheck,
+    updateQuotaRemaining,
     effectiveApiKey,
     hasAiSupport,
-    triggerServerCheck,
   };
 }

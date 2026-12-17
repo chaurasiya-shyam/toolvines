@@ -1,4 +1,15 @@
 import type { Tool } from '@/lib/catalog/types';
+import { UTILITIES_DEV_SEO_MAP } from '@/lib/catalog/tools/utilities-seo';
+
+function withSeoEnrichment(tool: Tool): Tool {
+  const extra = UTILITIES_DEV_SEO_MAP[tool.id];
+  if (!extra) return tool;
+  return {
+    ...tool,
+    howToSteps: tool.howToSteps?.length ? tool.howToSteps : extra.howToSteps,
+    faq: tool.faq?.length ? tool.faq : extra.faq,
+  };
+}
 
 function createDeveloperTool(config: {
   id: string;
@@ -10,6 +21,8 @@ function createDeveloperTool(config: {
   reviews?: number;
   featured?: boolean;
   keywords: string[];
+  howToSteps?: Tool['howToSteps'];
+  faq?: Tool['faq'];
 }): Tool {
   return {
     id: config.id,
@@ -22,10 +35,12 @@ function createDeveloperTool(config: {
     icon: config.icon,
     featured: config.featured,
     keywords: config.keywords,
+    howToSteps: config.howToSteps,
+    faq: config.faq,
   };
 }
 
-export const developerTools: Tool[] = [
+const rawDeveloperTools: Tool[] = [
   createDeveloperTool({
     id: 'json-formatter',
     name: 'JSON Formatter',
@@ -62,6 +77,16 @@ export const developerTools: Tool[] = [
       'Inspect nested JSON objects and arrays in a structured tree interface, search nodes quickly, and review path-level details for debugging and data analysis.',
     icon: '🌳',
     keywords: ['json viewer', 'json tree view', 'inspect json structure'],
+    howToSteps: [
+      { name: 'Paste or Upload JSON', text: 'Paste a JSON API payload, pick a preset sample, or upload a .json file.' },
+      { name: 'Inspect Collapsible Tree', text: 'Click Inspect or switch directly to Tree view to expand/collapse nodes and copy exact JSON paths.' },
+      { name: 'Switch to Schema or Types', text: 'Use Output, Tree, Schema, and Types tabs to inspect normalized formatting, JSON Schema, or TypeScript interfaces.' },
+    ],
+    faq: [
+      { question: 'Can I search and copy deep JSON paths in the tree view?', answer: 'Yes. Each collapsible node includes path labels and quick path-copy actions alongside type badges.' },
+      { question: 'What indentation and key ordering options are available?', answer: 'You can switch between 2 spaces, 4 spaces, or tab indentation and toggle alphabetical key sorting.' },
+      { question: 'Does my JSON payload stay private?', answer: 'Yes. All JSON parsing, tree rendering, schema inference, and code generation run 100% locally in your browser.' },
+    ],
   }),
   createDeveloperTool({
     id: 'json-compare',
@@ -300,20 +325,40 @@ export const developerTools: Tool[] = [
   createDeveloperTool({
     id: 'json-to-excel',
     name: 'JSON to Excel',
-    description: 'Convert JSON records into spreadsheet-ready tabular output for Excel style workflows.',
+    description: 'Convert JSON records into real binary Excel (.xlsx) workbooks and spreadsheet-ready CSV.',
     fullDescription:
-      'Prepare JSON data for spreadsheet workflows by generating table-style output that can be opened directly in Excel-compatible tools.',
+      'Transform JSON objects or arrays into downloadable OOXML Excel (.xlsx) spreadsheets with styled headers and auto-sized columns, plus live table preview and CSV export.',
     icon: '📗',
     keywords: ['json to excel', 'json xlsx converter', 'json spreadsheet export'],
+    howToSteps: [
+      { name: 'Enter or Upload JSON Data', text: 'Paste a JSON object or array of objects, or load a sample product dataset.' },
+      { name: 'Convert to Spreadsheet', text: 'Click Convert to normalize keys into columns and inspect both the CSV output and Spreadsheet Table preview.' },
+      { name: 'Download Real .xlsx Workbook', text: 'Click Download .xlsx to save a real Excel OOXML workbook openable in Microsoft Excel, LibreOffice, and Google Sheets.' },
+    ],
+    faq: [
+      { question: 'Does this export a genuine .xlsx Excel file or just plain text?', answer: 'It generates a real binary OOXML .xlsx ZIP workbook with styled header rows, typed numeric/boolean cells, and auto-sized columns, plus CSV export if preferred.' },
+      { question: 'How are nested JSON objects inside rows handled?', answer: 'Top-level keys become columns cleanly while nested child objects or arrays are safely serialized into readable cell strings.' },
+      { question: 'Are large JSON exports processed privately?', answer: 'Yes. Workbook packaging happens directly in your browser using JSZip with zero file uploads.' },
+    ],
   }),
   createDeveloperTool({
     id: 'excel-to-json',
     name: 'Excel to JSON',
-    description: 'Convert spreadsheet-style CSV input to JSON arrays for modern API and app workflows.',
+    description: 'Convert binary Excel (.xlsx) workbooks and tabular CSV/TSV rows into structured JSON arrays.',
     fullDescription:
-      'Map spreadsheet rows into JSON array output for backend ingestion, automation scripts, and frontend data workflows.',
+      'Upload multi-sheet .xlsx Excel files or paste tabular CSV/TSV data to generate clean JSON arrays with worksheet selection, shared-string decoding, and numeric type coercion.',
     icon: '📘',
     keywords: ['excel to json', 'xlsx to json', 'spreadsheet json converter'],
+    howToSteps: [
+      { name: 'Upload .xlsx File or Paste Rows', text: 'Click Upload Excel (.xlsx / .csv) to select a binary spreadsheet file, or paste CSV/TSV data directly.' },
+      { name: 'Select Worksheet (If Multi-Sheet)', text: 'Choose any worksheet from the Worksheet dropdown to inspect rows and update JSON output immediately.' },
+      { name: 'Copy or Download JSON', text: 'Review formatted JSON arrays with header keys, numeric values, and booleans preserved, then copy or download .json.' },
+    ],
+    faq: [
+      { question: 'Can I upload real binary .xlsx files directly?', answer: 'Yes. Uploading an .xlsx file parses xl/workbook.xml, sharedStrings.xml, and sparse worksheet cells right inside your browser.' },
+      { question: 'What if my Excel workbook has multiple sheets?', answer: 'All worksheets are extracted automatically so you can switch between sheets using the Worksheet selector.' },
+      { question: 'Does it support Excel numeric and boolean cell types?', answer: 'Yes. Numeric cells and boolean flags are typed properly in the resulting JSON array instead of forcing everything to text.' },
+    ],
   }),
   createDeveloperTool({
     id: 'coco-to-yolo',
@@ -573,6 +618,16 @@ export const developerTools: Tool[] = [
     icon: '🎨',
     available: true,
     keywords: ['css formatter', 'beautify css styles', 'prettify stylesheet code', 'format css brackets'],
+    howToSteps: [
+      { name: 'Paste or Upload CSS Stylesheet', text: 'Paste raw or minified CSS code or upload a .css file into the editor.' },
+      { name: 'Configure Beautify or Minify', text: 'Choose Beautify or Minify mode, select 2/4/8 spaces indentation, and optionally sort CSS properties alphabetically.' },
+      { name: 'Check Diagnostics & Download', text: 'Review ruleset count, variable count, unclosed brace/string warnings, and download the formatted .css file.' },
+    ],
+    faq: [
+      { question: 'Will CSS comments, quoted strings, or data URIs break formatting?', answer: 'No. The tokenizer explicitly preserves strings, /* comments */, and url(...) values so internal braces or semicolons remain intact.' },
+      { question: 'Does Minify preserve license comments?', answer: 'Yes. Standard comments are stripped to shrink byte size while /*! license headers are preserved.' },
+      { question: 'Can I catch mismatched braces before deploying CSS?', answer: 'Yes. Unclosed braces, stray closing braces, and unclosed string literals are flagged automatically with line numbers.' },
+    ],
   },
   {
     id: 'js-formatter',
@@ -597,6 +652,16 @@ export const developerTools: Tool[] = [
     icon: '📊',
     available: true,
     keywords: ['sql formatter', 'format sql query', 'beautify database queries', 'sql keyword uppercase'],
+    howToSteps: [
+      { name: 'Select SQL Dialect & Keyword Case', text: 'Choose ANSI SQL, PostgreSQL, MySQL, SQLite, or MS SQL Server along with UPPERCASE, lowercase, or preserved keyword casing.' },
+      { name: 'Beautify or Minify Query', text: 'Paste your SQL query to expand SELECT projections, JOINs, WHERE conditions, and dialect clauses—or toggle Minify for single-line output.' },
+      { name: 'Copy or Export .sql File', text: 'Copy clean indented SQL or download the formatted .sql query directly.' },
+    ],
+    faq: [
+      { question: 'Does formatting alter SQL keywords inside quoted text strings?', answer: 'No. Single-quoted string literals, quoted identifiers, and comments are tokenized first so words like SELECT inside strings remain completely untouched.' },
+      { question: 'Why should I select a specific SQL dialect?', answer: 'Selecting PostgreSQL, MySQL, SQLite, or T-SQL enables dialect-specific clauses like RETURNING, ILIKE, ON CONFLICT, AUTO_INCREMENT, and FETCH NEXT.' },
+      { question: 'Can it compress long queries back into a single line?', answer: 'Yes. Switch Formatter Mode from Beautify to Minify to compact SQL whitespace cleanly.' },
+    ],
   },
   {
     id: 'xml-formatter',
@@ -633,6 +698,16 @@ export const developerTools: Tool[] = [
     icon: '📝',
     available: true,
     keywords: ['yaml validator', 'lint yaml code', 'check yaml indentation', 'verify yaml layout'],
+    howToSteps: [
+      { name: 'Paste or Upload YAML File', text: 'Enter Kubernetes manifests, Docker Compose specs, GitHub Actions workflows, or upload a .yaml/.yml file.' },
+      { name: 'Inspect Line-by-Line Diagnostics', text: 'Detect tab indentation errors, duplicate keys, missing spaces after colons, unbalanced brackets, or unclosed quotes with exact line/column numbers.' },
+      { name: 'Preview Parsed JSON Output', text: 'Switch to Parsed JSON Output to inspect how your YAML structure resolves as JSON and download as .yaml or .json.' },
+    ],
+    faq: [
+      { question: 'What YAML errors does the linter catch?', answer: 'It catches tab indentation, inconsistent block indentation, duplicate keys at the same scope, unclosed quotes, unbalanced flow delimiters, and invalid dash/colon spacing.' },
+      { question: 'Can I convert valid YAML into JSON to verify nesting?', answer: 'Yes. Toggle Output View to Parsed JSON Output to confirm arrays, booleans, numbers, and nested objects parsed as expected.' },
+      { question: 'Does validating secrets or CI files leave my device?', answer: 'Never. All YAML linting and JSON parsing occur entirely inside your browser.' },
+    ],
   },
   {
     id: 'csv-viewer',
@@ -645,6 +720,16 @@ export const developerTools: Tool[] = [
     icon: '🗂️',
     available: true,
     keywords: ['csv viewer', 'inspect csv table', 'view csv file online', 'read csv rows data'],
+    howToSteps: [
+      { name: 'Paste or Upload CSV / TSV', text: 'Paste delimited data or upload a .csv/.tsv file—delimiters like comma, semicolon, tab, or pipe are auto-detected.' },
+      { name: 'Filter & Sort Columns Live', text: 'Type in Filter rows by keyword to narrow records instantly and click any column header to sort numerically or alphabetically.' },
+      { name: 'Toggle Header Row & Export', text: 'Enable or disable First row is table header, inspect column consistency alerts, and download clean RFC-4180 CSV.' },
+    ],
+    faq: [
+      { question: 'Does it parse commas and line breaks inside quoted CSV cells?', answer: 'Yes. Our state-machine RFC-4180 parser properly handles quoted fields, multi-line cells, and escaped double quotes ("").' },
+      { question: 'Does tab separation work for pasted spreadsheet data?', answer: 'Yes. Either leave CSV Separator on Auto-detect or explicitly pick Tab (\\t) to render TSV spreadsheets accurately.' },
+      { question: 'Can I sort numbers differently from plain text?', answer: 'Yes. Column header sorting uses numeric-aware comparison when cells contain numbers.' },
+    ],
   },
   {
     id: 'csv-formatter',
@@ -657,6 +742,16 @@ export const developerTools: Tool[] = [
     icon: '📋',
     available: true,
     keywords: ['csv formatter', 'format csv separator', 'clean csv columns data', 'csv layout formatter'],
+    howToSteps: [
+      { name: 'Input Messy CSV or Delimited Data', text: 'Paste comma, semicolon, pipe, or tab-separated rows or upload a file from disk.' },
+      { name: 'Select Output Format Style', text: 'Choose Clean RFC-4180 CSV for valid re-quoting, Aligned Columns View for monospace inspection, or Markdown Table for documentation.' },
+      { name: 'Copy or Download Clean File', text: 'Copy formatted rows or download valid .csv / .md files directly.' },
+    ],
+    faq: [
+      { question: 'Will Clean RFC-4180 CSV escape commas inside values properly?', answer: 'Yes. Fields containing delimiters, quotes, or newlines are automatically quoted and internal quotes doubled according to RFC-4180.' },
+      { question: 'Can I turn a CSV sheet into a Markdown table for GitHub?', answer: 'Yes. Set Output Format to Markdown Table to convert rows immediately into GFM pipe tables and download as .md.' },
+      { question: 'Does Auto-detect find semicolons and tabs automatically?', answer: 'Yes. European semicolon CSVs and Excel tab-delimited copies are detected automatically when Auto-detect is active.' },
+    ],
   },
   {
     id: 'curl-generator',
@@ -852,7 +947,9 @@ export const developerTools: Tool[] = [
   },
 ];
 
-export const utilityTools: Tool[] = [
+export const developerTools: Tool[] = rawDeveloperTools.map(withSeoEnrichment);
+
+const rawUtilityTools: Tool[] = [
   {
     id: 'temperature-converter',
     name: 'Temperature Converter',
@@ -1283,3 +1380,5 @@ export const utilityTools: Tool[] = [
     keywords: ['random curiosity generator', 'daily curiosity', 'fun facts', 'did you know facts'],
   },
 ];
+
+export const utilityTools: Tool[] = rawUtilityTools.map(withSeoEnrichment);

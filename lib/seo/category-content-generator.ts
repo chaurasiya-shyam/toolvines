@@ -69,7 +69,14 @@ export function generateCategoryContent(categoryId: string, name: string, descri
 
   // 2. Generate 1,500+ words of detailed content (6 detailed sections)
   const intro = `Comprehensive guide to ${name}. ${description}`;
-  const seoDescription = `Explore ${name} guides, best practices, technical backgrounds, and FAQs.`;
+  const cleanDesc = description.trim().replace(/\s+/g, ' ');
+  const baseSeo = cleanDesc.length >= 90
+    ? cleanDesc
+    : `${cleanDesc} Free browser-based ${name.toLowerCase()} utilities on ToolVines — instant execution, zero sign-up.`;
+  const seoDescription =
+    baseSeo.length <= 158
+      ? baseSeo
+      : `${baseSeo.slice(0, 155).replace(/\s+\S*$/, '').trimEnd()}...`;
 
   const detailedContent = 
     `# Comprehensive Guide to ${name}\n\n` +

@@ -1,7 +1,8 @@
+import { parseCsvRfc4180 } from '@/lib/developer/dev-formatters';
 import { parseJsonInput } from '@/lib/json/parser';
 
 function csvEscape(value: unknown) {
-  const raw = String(value ?? '');
+  const raw = typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '');
   if (raw.includes(',') || raw.includes('"') || raw.includes('\n')) {
     return `"${raw.replaceAll('"', '""')}"`;
   }
@@ -34,27 +35,26 @@ export function jsonToCsv(input: string) {
 
   return {
     ok: true as const,
-    output: [headers.join(','), ...body].join('\n'),
+    output: [headers.map((h) => csvEscape(h)).join(','), ...body].join('\n'),
   };
 }
 
 export function csvToJson(input: string) {
-  const lines = input.split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) {
+  const parsed = parseCsvRfc4180(input, ',', true);
+  if (parsed.rows.length < 2) {
     return {
       ok: false as const,
       error: 'CSV must include headers and at least one row.',
     };
   }
 
-  const headers = lines[0].split(',').map((item) => item.trim());
-  const rows = lines.slice(1).map((line) => {
-    const cols = line.split(',');
-    return headers.reduce<Record<string, string>>((acc, header, index) => {
-      acc[header] = cols[index]?.trim() ?? '';
+  const headers = parsed.rows[0].map((item, idx) => item.trim() || `Column_${idx + 1}`);
+  const rows = parsed.rows.slice(1).map((cols) =>
+    headers.reduce<Record<string, string>>((acc, header, index) => {
+      acc[header] = cols[index] ?? '';
       return acc;
-    }, {});
-  });
+    }, {})
+  );
 
   return {
     ok: true as const,

@@ -57,6 +57,7 @@ export type JsonEditorProps = {
   onSchema?: () => void;
   /** File upload button */
   onUpload?: (value: string) => void;
+  onUploadFile?: (file: File) => void | Promise<void>;
   uploadLabel?: string;
   /** Adds indigo border/shadow to highlight this editor */
   highlighted?: boolean;
@@ -84,6 +85,7 @@ export function JsonEditor({
   placeholder,
   onPaste,
   onUpload,
+  onUploadFile,
   uploadLabel,
   highlighted,
   ariaLabel,
@@ -126,9 +128,13 @@ export function JsonEditor({
 
   async function handleUploadChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file || !onUpload) return;
-    const text = await file.text();
-    onUpload(text);
+    if (!file || (!onUpload && !onUploadFile)) return;
+    if (onUploadFile) {
+      await onUploadFile(file);
+    } else if (onUpload) {
+      const text = await file.text();
+      onUpload(text);
+    }
     event.currentTarget.value = '';
   }
 
@@ -281,7 +287,7 @@ export function JsonEditor({
                 <input
                   ref={uploadInputRef}
                   type="file"
-                  accept=".json,.yaml,.yml,.xml,.csv,.txt,application/json,text/plain"
+                  accept=".json,.yaml,.yml,.xml,.csv,.tsv,.xlsx,.xls,.txt,application/json,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                   className="hidden"
                   onChange={handleUploadChange}
                 />

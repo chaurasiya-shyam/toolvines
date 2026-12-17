@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import * as satellite from 'satellite.js';
 import type { EciVec3 } from 'satellite.js';
 import { Play, Pause, RefreshCw, Compass, ShieldAlert, Layers, Map as MapIcon, Globe, Search, Navigation, Info } from 'lucide-react';
+import { createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 const SatelliteGlobe3D = dynamic(
   () => import('./SatelliteGlobe3D'),
@@ -279,7 +280,7 @@ export default function SatelliteTracker() {
     if (typeof window !== 'undefined') {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.href = '/libs/leaflet/leaflet.css';
       document.head.appendChild(link);
       
       import('leaflet').then((L) => {
@@ -656,15 +657,9 @@ export default function SatelliteTracker() {
         attributionControl: true
       }).setView([0, 0], 2);
       
-      const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; CARTO &copy; OpenStreetMap'
-      });
-      const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-      });
-      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Esri, Maxar, Earthstar Geographics'
-      });
+      const darkLayer = createResilientTileLayer(L, null, 'dark', 'satellite');
+      const streetLayer = createResilientTileLayer(L, null, 'voyager', 'terrain');
+      const satelliteLayer = createResilientTileLayer(L, null, 'satellite', 'voyager');
 
       // Default to Dark Layer
       darkLayer.addTo(map);

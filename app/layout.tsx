@@ -6,7 +6,7 @@ import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
 import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
-import { getSiteUrl } from '@/lib/site-url'
+import { getSiteUrl, isProductionIndexableSite } from '@/lib/site-url'
 import { WebMcpProvider } from '@/components/WebMcpProvider'
 import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
 
@@ -36,7 +36,8 @@ const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139
 const SITE_URL = getSiteUrl()
 const WWW_SITE_URL = SITE_URL.includes('localhost') ? SITE_URL : 'https://toolvines.com'
 const IS_PRIMARY_SITE = SITE_URL === 'https://toolvines.com'
-const IS_INDEXABLE_SITE = process.env.VERCEL_ENV === 'production'
+const IS_INDEXABLE_SITE = isProductionIndexableSite()
+const IS_VERCEL_PRODUCTION = process.env.VERCEL_ENV === 'production'
 
 function getMetadataBaseUrl(siteUrl: string) {
   if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) {
@@ -170,16 +171,22 @@ export default function RootLayout({
     '@type': 'Organization',
     '@id': `${WWW_SITE_URL}/#organization`,
     name: 'ToolVines',
-    alternateName: ['ToolVines', 'Tool Vines', 'toolvines.com', 'NeelStack ToolVines'],
+    legalName: 'NeelStack Solutions Private Limited',
+    alternateName: ['ToolVines', 'Tool Vines', 'toolvines', 'toolvines.com'],
     url: WWW_SITE_URL,
     description: 'ToolVines is a comprehensive suite of free, fast, client-side online tools for PDF processing, image editing, developer utilities, and daily productivity.',
     logo: {
       '@type': 'ImageObject',
       url: `${WWW_SITE_URL}/logo.png`,
     },
+    brand: {
+      '@type': 'Brand',
+      name: 'ToolVines',
+      url: WWW_SITE_URL,
+    },
     parentOrganization: {
       '@type': 'Organization',
-      name: 'NeelStack',
+      name: 'NeelStack Solutions Private Limited',
       url: 'https://neelstack.com',
     },
     knowsAbout: [
@@ -204,9 +211,10 @@ export default function RootLayout({
     '@type': 'WebSite',
     '@id': `${WWW_SITE_URL}/#website`,
     name: 'ToolVines',
-    alternateName: ['ToolVines', 'Tool Vines', 'toolvines.com'],
+    alternateName: ['ToolVines', 'Tool Vines', 'toolvines', 'toolvines.com'],
     url: WWW_SITE_URL,
-    description: 'Free, fast, privacy-focused online tools for PDFs, images, developers, and calculators. Zero server uploads.',
+    inLanguage: 'en-US',
+    description: 'Free, fast, privacy-focused online tools for PDFs, images, developers, AI workflows, and calculators. Zero server uploads.',
     publisher: {
       '@id': `${WWW_SITE_URL}/#organization`,
     },
@@ -336,7 +344,7 @@ export default function RootLayout({
             <Clarity projectId={CLARITY_PROJECT_ID} />
           </Suspense>
         ) : null}
-        {IS_INDEXABLE_SITE && <VercelAnalyticsWrapper />}
+        {IS_VERCEL_PRODUCTION && <VercelAnalyticsWrapper />}
       </body>
     </html>
   )

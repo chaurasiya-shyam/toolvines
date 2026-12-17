@@ -2,17 +2,64 @@
 
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/preserve-manual-memoization */
 
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { Download, Trash2, Plus, CheckCircle, AlertCircle, Upload, ShieldAlert, FileText, X, Loader2, RefreshCw, Eye, EyeOff } from 'lucide-react';
+import {
+  Download,
+  Trash2,
+  Plus,
+  CheckCircle,
+  AlertCircle,
+  Upload,
+  ShieldAlert,
+  FileText,
+  X,
+  Loader2,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  Sparkles,
+} from 'lucide-react';
 import { encryptAES, decryptAES } from '@/lib/aes';
 import { PasswordInput } from '@/components/ui/PasswordInput';
+import { triggerDownload } from '@/lib/tool-utils';
+import {
+  aesGcmDecrypt,
+  aesGcmEncrypt,
+  bytesToBase64,
+  bytesToFormattedDigest,
+  decodeAndVerifyJwtAsync,
+  decodeBase64Utf8,
+  digestWebCrypto,
+  encodeBase64Utf8,
+  evaluatePasswordStrength,
+  generateIdBatch,
+  generateSecurePassword,
+  hexToBytes,
+  signHmacWebCrypto,
+  signJwtHsAsync,
+  utf8StringToLatin1Bytes,
+  type DigestFormat,
+  type HmacAlg,
+  type JwtVerificationReport,
+  type UuidCaseFormat,
+  type UuidKind,
+} from '@/lib/developer/security-crypto';
 
 type SecurityTab =
-  | 'base64-encoder-decoder' | 'hash-generator' | 'sha256-generator' | 'md5-generator' | 'uuid-generator'
-  | 'password-generator' | 'password-strength-checker' | 'jwt-decoder' | 'jwt-generator' | 'url-parser'
-  | 'aes-encryption-decryption' | 'hmac-generator';
+  | 'base64-encoder-decoder'
+  | 'hash-generator'
+  | 'sha256-generator'
+  | 'md5-generator'
+  | 'uuid-generator'
+  | 'password-generator'
+  | 'password-strength-checker'
+  | 'jwt-decoder'
+  | 'jwt-generator'
+  | 'url-parser'
+  | 'aes-encryption-decryption'
+  | 'hmac-generator';
 
 // Synchronous SHA-256 implementation in pure JS
 function sha256(ascii: string): string {
@@ -227,53 +274,47 @@ function md5(string: string): string {
   return ret;
 }
 
-// base64url → standard base64
-function normalizeBase64(s: string): string {
-  return s.replace(/-/g, '+').replace(/_/g, '/').replace(/={0,2}$/, (m) => m || '='.repeat((4 - (s.length % 4)) % 4));
+function sha256Utf8(str: string): string {
+  return sha256(utf8StringToLatin1Bytes(str));
 }
 
-function strToBytes(str: string): Uint8Array {
-  const bytes = new Uint8Array(str.length);
-  for (let i = 0; i < str.length; i++) {
-    bytes[i] = str.charCodeAt(i) & 0xff;
-  }
-  return bytes;
+function md5Utf8(str: string): string {
+  return md5(utf8StringToLatin1Bytes(str));
 }
 
-function bytesToStr(bytes: Uint8Array): string {
-  let str = '';
-  for (let i = 0; i < bytes.length; i++) {
-    str += String.fromCharCode(bytes[i]);
+function hmacMd5Formatted(keyStr: string, messageStr: string, format: DigestFormat): string {
+  const enc = new TextEncoder();
+  let keyBytes = enc.encode(keyStr);
+  if (keyBytes.length > 64) {
+    let kBin = '';
+    for (let i = 0; i < keyBytes.length; i++) kBin += String.fromCharCode(keyBytes[i]);
+    keyBytes = hexToBytes(md5(kBin));
   }
-  return str;
+  const padded = new Uint8Array(64);
+  padded.set(keyBytes);
+  const ipad = new Uint8Array(64);
+  const opad = new Uint8Array(64);
+  for (let i = 0; i < 64; i++) {
+    ipad[i] = padded[i] ^ 0x36;
+    opad[i] = padded[i] ^ 0x5c;
+  }
+  const msgBytes = enc.encode(messageStr);
+  let innerStr = '';
+  for (let i = 0; i < 64; i++) innerStr += String.fromCharCode(ipad[i]);
+  for (let i = 0; i < msgBytes.length; i++) innerStr += String.fromCharCode(msgBytes[i]);
+  const innerBytes = hexToBytes(md5(innerStr));
+
+  let outerStr = '';
+  for (let i = 0; i < 64; i++) outerStr += String.fromCharCode(opad[i]);
+  for (let i = 0; i < innerBytes.length; i++) outerStr += String.fromCharCode(innerBytes[i]);
+  return bytesToFormattedDigest(hexToBytes(md5(outerStr)), format);
 }
 
-function hexToBytes(hex: string): Uint8Array {
-  const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < hex.length; i += 2) {
-    bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
-  }
-  return bytes;
-}
-
-function hmac(hashFn: (input: string) => string, blockSize: number, key: string, message: string): string {
-  let keyBytes = strToBytes(key);
-  if (keyBytes.length > blockSize) {
-    const hashedHex = hashFn(key);
-    keyBytes = hexToBytes(hashedHex);
-  }
-  const paddedKey = new Uint8Array(blockSize);
-  paddedKey.set(keyBytes);
-  const ipad = new Uint8Array(blockSize);
-  const opad = new Uint8Array(blockSize);
-  for (let i = 0; i < blockSize; i++) {
-    ipad[i] = paddedKey[i] ^ 0x36;
-    opad[i] = paddedKey[i] ^ 0x5c;
-  }
-  const innerInput = bytesToStr(ipad) + message;
-  const innerHashHex = hashFn(innerInput);
-  const outerInput = bytesToStr(opad) + bytesToStr(hexToBytes(innerHashHex));
-  return hashFn(outerInput);
+function formatClaimTimestamp(val: unknown): string | null {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return null;
+  const d = new Date(val * 1000);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.toLocaleString()} (${d.toISOString()})`;
 }
 
 export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
@@ -282,47 +323,96 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     return tool.id as SecurityTab;
   });
 
-  // UUID explicit generate counter (not tied to inputText)
+  // Sync activeTab if tool prop changes
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    setActiveTab(tool.id as SecurityTab);
+  }
+
+  // UUID / ULID / NanoID states
   const [uuidGenerateCount, setUuidGenerateCount] = useState(0);
-  const [uuidBulkCount, setUuidBulkCount] = useState(1);
+  const [uuidBulkCount, setUuidBulkCount] = useState(5);
+  const [uuidKind, setUuidKind] = useState<UuidKind>('v4');
+  const [uuidFormat, setUuidFormat] = useState<UuidCaseFormat>('lower');
+  const [uuidList, setUuidList] = useState<string[]>(() =>
+    generateIdBatch({ kind: 'v4', count: 5, format: 'lower' })
+  );
 
-  // File hash mode toggle (proper boolean, not null-guard hack)
+  // Hash & Checksum states
   const [fileHashMode, setFileHashMode] = useState(false);
+  const [hashFormat, setHashFormat] = useState<DigestFormat>('hex');
+  const [expectedHash, setExpectedHash] = useState('');
+  const [multiHashes, setMultiHashes] = useState<{ sha1: string; sha256: string; sha384: string; sha512: string; md5: string }>({
+    sha1: '',
+    sha256: '',
+    sha384: '',
+    sha512: '',
+    md5: '',
+  });
 
-  // Password reveal toggle
+  // Password reveal & generator options
   const [showPassword, setShowPassword] = useState(false);
+  const [passLength, setPassLength] = useState<number>(16);
+  const [passUpper, setPassUpper] = useState<boolean>(true);
+  const [passLower, setPassLower] = useState<boolean>(true);
+  const [passDigits, setPassDigits] = useState<boolean>(true);
+  const [passSymbols, setPassSymbols] = useState<boolean>(true);
+  const [passExcludeAmbiguous, setPassExcludeAmbiguous] = useState<boolean>(true);
+  const [passNonce, setPassNonce] = useState<number>(0);
 
-  // AES States
+  // AES states
   const [aesMode, setAesMode] = useState<'encrypt' | 'decrypt'>('encrypt');
-  const [aesKey, setAesKey] = useState('secretkey1234567'); // 16 bytes default key
-  const [aesIv, setAesIv] = useState('initialvector123'); // 16 bytes default IV
+  const [aesKey, setAesKey] = useState('secretkey1234567');
+  const [aesIv, setAesIv] = useState('initialvector123');
   const [aesBits, setAesBits] = useState<128 | 192 | 256>(128);
-  const [aesBlockMode, setAesBlockMode] = useState<'CBC' | 'ECB'>('CBC');
+  const [aesBlockMode, setAesBlockMode] = useState<'GCM-PBKDF2' | 'CBC' | 'ECB'>('CBC');
+  const [aesCipherFormat, setAesCipherFormat] = useState<'base64' | 'hex'>('base64');
+  const [aesGcmResult, setAesGcmResult] = useState<string>('');
 
-  // HMAC States
+  // HMAC states
   const [hmacKey, setHmacKey] = useState('secret-sign-key');
-  const [hmacAlgo, setHmacAlgo] = useState<'md5' | 'sha256'>('sha256');
+  const [hmacAlgo, setHmacAlgo] = useState<HmacAlg>('SHA-256');
+  const [hmacFormat, setHmacFormat] = useState<DigestFormat>('hex');
+  const [hmacExpected, setHmacExpected] = useState('');
+  const [hmacAsyncResult, setHmacAsyncResult] = useState('');
 
-  const defaultExamples = useMemo(() => ({
-    'base64-encoder-decoder': 'Hello World!',
-    'hash-generator': 'Hello World!',
-    'sha256-generator': 'Hello World!',
-    'md5-generator': 'Hello World!',
-    'uuid-generator': '',
-    'password-generator': '',
-    'password-strength-checker': 'P@$$w0rd123!',
-    'jwt-decoder': 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWV9.TJVA95OrM7E2cBab30RMHrHDcEfxjoXYZ',
-    'jwt-generator': '',
-    'url-parser': 'https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash',
-    'aes-encryption-decryption': 'This is a secret message to encrypt with AES.',
-    'hmac-generator': 'Message payload for HMAC signing.',
-  }), []);
+  // JWT states
+  const [jwtAlg, setJwtAlg] = useState<'HS256' | 'HS384' | 'HS512'>('HS256');
+  const [jwtHeader, setJwtHeader] = useState<string>('{\n  "alg": "HS256",\n  "typ": "JWT"\n}');
+  const [jwtPayload, setJwtPayload] = useState<string>('{\n  "sub": "1234567890",\n  "name": "Ada Lovelace",\n  "role": "developer"\n}');
+  const [jwtSecret, setJwtSecret] = useState<string>('your-256-bit-secret');
+  const [jwtGeneratedOutput, setJwtGeneratedOutput] = useState<string>('');
+  const [jwtVerifySecret, setJwtVerifySecret] = useState<string>('');
+  const [jwtReport, setJwtReport] = useState<JwtVerificationReport | null>(null);
+
+  const defaultExamples = useMemo<Record<SecurityTab, string>>(
+    () => ({
+      'base64-encoder-decoder': 'Hello World! 🚀 UTF-8 ready',
+      'hash-generator': 'Hello World!',
+      'sha256-generator': 'Hello World!',
+      'md5-generator': 'Hello World!',
+      'uuid-generator': '',
+      'password-generator': '',
+      'password-strength-checker': 'P@$$w0rd123!',
+      'jwt-decoder':
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
+      'jwt-generator': '',
+      'url-parser': 'https://user:pass@sub.example.com:8080/p/a/t/h?utm_source=dev&page=2#section-1',
+      'aes-encryption-decryption': 'This is a secret message to encrypt with AES.',
+      'hmac-generator': 'Message payload for HMAC signing.',
+    }),
+    []
+  );
 
   const [inputText, setInputText] = useState<string>('');
+  const [urlDecodeValues, setUrlDecodeValues] = useState<boolean>(false);
 
   // Checksum File Options
   const [checksumFile, setChecksumFile] = useState<File | null>(null);
+  const [checksumFileSha1, setChecksumFileSha1] = useState<string>('');
   const [checksumFileSha256, setChecksumFileSha256] = useState<string>('');
+  const [checksumFileSha512, setChecksumFileSha512] = useState<string>('');
   const [checksumFileMd5, setChecksumFileMd5] = useState<string>('');
   const [isCalculatingChecksum, setIsCalculatingChecksum] = useState<boolean>(false);
 
@@ -331,224 +421,306 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     setFileHashMode(false);
   }, [activeTab]);
 
-  const handleDownload = () => {
-    if (!outputText) return;
-    
-    let extension = 'txt';
-    let mimeType = 'text/plain';
-    
-    if (activeTab === 'jwt-generator' || activeTab === 'jwt-decoder') {
-      extension = 'json';
-      mimeType = 'application/json';
+  // Base64 options
+  const [base64Mode, setBase64Mode] = useState<'encode' | 'decode'>('encode');
+  const [base64UrlSafe, setBase64UrlSafe] = useState<boolean>(false);
+
+  // Regenerate IDs when controls change
+  useEffect(() => {
+    setUuidList(
+      generateIdBatch({
+        kind: uuidKind,
+        count: uuidBulkCount,
+        format: uuidFormat,
+      })
+    );
+  }, [uuidGenerateCount, uuidBulkCount, uuidKind, uuidFormat]);
+
+  const uuidOutput = useMemo(() => uuidList.join('\n'), [uuidList]);
+
+  // Password generation
+  const passwordResult = useMemo(() => {
+    void passNonce;
+    return generateSecurePassword({
+      length: passLength,
+      upper: passUpper,
+      lower: passLower,
+      digits: passDigits,
+      symbols: passSymbols,
+      excludeAmbiguous: passExcludeAmbiguous,
+    });
+  }, [passLength, passUpper, passLower, passDigits, passSymbols, passExcludeAmbiguous, passNonce]);
+
+  const passwordOutput = passwordResult.error ? passwordResult.error : passwordResult.password;
+
+  // Password strength analyzer
+  const passwordStrength = useMemo(() => evaluatePasswordStrength(inputText), [inputText]);
+
+  // Hash text async Web Crypto computation (SHA-1, SHA-384, SHA-512) + synchronous UTF-8 SHA-256 & MD5
+  useEffect(() => {
+    if (
+      activeTab !== 'hash-generator' &&
+      activeTab !== 'sha256-generator' &&
+      activeTab !== 'md5-generator'
+    ) {
+      return;
+    }
+    if (!inputText) {
+      setMultiHashes({ sha1: '', sha256: '', sha384: '', sha512: '', md5: '' });
+      return;
     }
 
-    const blob = new Blob([outputText], { type: `${mimeType};charset=utf-8` });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `output.${extension}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-  
-  // Base64 specific options
-  const [base64Mode, setBase64Mode] = useState<'encode' | 'decode'>('encode');
+    const bytes = new TextEncoder().encode(inputText);
+    const md5Hex = md5Utf8(inputText);
+    const sha256Hex = sha256Utf8(inputText);
+    const formattedMd5 = bytesToFormattedDigest(hexToBytes(md5Hex), hashFormat);
+    const formattedSha256 = bytesToFormattedDigest(hexToBytes(sha256Hex), hashFormat);
 
-  // Password Specific Options
-  const [passLength, setPassLength] = useState<number>(16);
-  const [passUpper, setPassUpper] = useState<boolean>(true);
-  const [passLower, setPassLower] = useState<boolean>(true);
-  const [passDigits, setPassDigits] = useState<boolean>(true);
-  const [passSymbols, setPassSymbols] = useState<boolean>(true);
+    setMultiHashes((prev) => ({
+      ...prev,
+      md5: formattedMd5,
+      sha256: formattedSha256,
+    }));
 
-  // JWT Specific Options
-  const [jwtHeader, setJwtHeader] = useState<string>('{\n  "alg": "HS256",\n  "typ": "JWT"\n}');
-  const [jwtPayload, setJwtPayload] = useState<string>('{\n  "sub": "1234567890",\n  "name": "User Name",\n  "iat": 1516239022\n}');
-  const [jwtSecret, setJwtSecret] = useState<string>('secret-key');
-  const [nowMs, setNowMs] = useState<number>(0);
+    let cancelled = false;
+    Promise.all([
+      digestWebCrypto('SHA-1', bytes),
+      digestWebCrypto('SHA-256', bytes),
+      digestWebCrypto('SHA-384', bytes),
+      digestWebCrypto('SHA-512', bytes),
+    ])
+      .then(([s1, s256, s384, s512]) => {
+        if (cancelled) return;
+        setMultiHashes({
+          md5: formattedMd5,
+          sha1: bytesToFormattedDigest(s1, hashFormat),
+          sha256: bytesToFormattedDigest(s256, hashFormat),
+          sha384: bytesToFormattedDigest(s384, hashFormat),
+          sha512: bytesToFormattedDigest(s512, hashFormat),
+        });
+      })
+      .catch(() => {
+        // Fallback already set for sha256 & md5
+      });
 
-  useEffect(() => {
-    setNowMs(Date.now());
-  }, [inputText]);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, inputText, hashFormat]);
 
-  // Compute file hashes asynchronously when file changes
+  // File checksum computation
   useEffect(() => {
     if (!checksumFile) {
+      setChecksumFileSha1('');
       setChecksumFileSha256('');
+      setChecksumFileSha512('');
       setChecksumFileMd5('');
       return;
     }
 
+    let cancelled = false;
     setIsCalculatingChecksum(true);
-    
-    // Read file for Web Crypto SHA-256
-    checksumFile.arrayBuffer().then(async (buffer) => {
-      try {
-        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        setChecksumFileSha256(hashHex);
-      } catch (err) {
-        setChecksumFileSha256('Calculation error');
-      }
 
-      // Read file for local MD5 calculation
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const binary = e.target?.result as string;
-        try {
-          setChecksumFileMd5(md5(binary));
-        } catch {
-          setChecksumFileMd5('Calculation error');
+    const readBuf =
+      typeof checksumFile.arrayBuffer === 'function'
+        ? checksumFile.arrayBuffer()
+        : new Response(checksumFile).arrayBuffer();
+
+    readBuf
+      .then(async (buffer) => {
+        if (cancelled) return;
+        const u8 = new Uint8Array(buffer);
+        const [s1, s256, s512] = await Promise.all([
+          digestWebCrypto('SHA-1', u8),
+          digestWebCrypto('SHA-256', u8),
+          digestWebCrypto('SHA-512', u8),
+        ]);
+        let bin = '';
+        for (let i = 0; i < u8.length; i++) {
+          bin += String.fromCharCode(u8[i]);
         }
+        const m5 = md5(bin);
+
+        if (cancelled) return;
+        setChecksumFileSha1(bytesToFormattedDigest(s1, hashFormat));
+        setChecksumFileSha256(bytesToFormattedDigest(s256, hashFormat));
+        setChecksumFileSha512(bytesToFormattedDigest(s512, hashFormat));
+        setChecksumFileMd5(bytesToFormattedDigest(hexToBytes(m5), hashFormat));
         setIsCalculatingChecksum(false);
-      };
-      reader.readAsBinaryString(checksumFile);
-    }).catch(() => {
-      setChecksumFileSha256('Error reading file');
-      setChecksumFileMd5('Error reading file');
-      setIsCalculatingChecksum(false);
-    });
-  }, [checksumFile]);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setChecksumFileSha256('Error reading file');
+        setChecksumFileMd5('Error reading file');
+        setIsCalculatingChecksum(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [checksumFile, hashFormat]);
 
   const base64Output = useMemo(() => {
     if (!inputText) return '';
     if (base64Mode === 'encode') {
       try {
-        return btoa(inputText);
-      } catch (e) {
-        return 'Base64 encoding failed: The source string contains characters outside the ASCII range. Base64 encoding only supports standard ASCII characters natively in the browser.';
-      }
-    } else {
-      try {
-        return atob(inputText);
-      } catch (e) {
-        return 'Invalid base64 layout: The input string is not a valid base64-encoded value. Please verify that the characters are from the base64 alphabet (A-Z, a-z, 0-9, +, /, and padding =).';
+        return encodeBase64Utf8(inputText, base64UrlSafe);
+      } catch {
+        return 'Base64 encoding failed for the given input.';
       }
     }
-  }, [inputText, base64Mode]);
-
-  const [uuidOutput, setUuidOutput] = useState('');
-  const [passwordOutput, setPasswordOutput] = useState('');
-
-  const generateUuid = (): string => {
-    if (typeof window !== 'undefined' && window.crypto && window.crypto.randomUUID) {
-      return window.crypto.randomUUID();
+    try {
+      return decodeBase64Utf8(inputText);
+    } catch {
+      return 'Invalid base64 layout: Verify characters are valid Base64 / Base64URL.';
     }
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
-      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-    });
-  };
+  }, [inputText, base64Mode, base64UrlSafe]);
 
+  // JWT Decoder async verification
   useEffect(() => {
-    const uuids = Array.from({ length: Math.min(uuidBulkCount, 20) }, generateUuid);
-    setUuidOutput(uuids.join('\n'));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uuidGenerateCount, uuidBulkCount]);
-
-  useEffect(() => {
-    let pool = '';
-    if (passUpper) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    if (passLower) pool += 'abcdefghijklmnopqrstuvwxyz';
-    if (passDigits) pool += '0123456789';
-    if (passSymbols) pool += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
-
-    if (!pool) {
-      setPasswordOutput('Please select at least one character set.');
+    if (activeTab !== 'jwt-decoder') return;
+    if (!inputText.trim()) {
+      setJwtReport(null);
       return;
     }
+    let cancelled = false;
+    decodeAndVerifyJwtAsync(inputText, jwtVerifySecret).then((report) => {
+      if (!cancelled) setJwtReport(report);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, inputText, jwtVerifySecret]);
 
-    // Use cryptographically secure random values
-    const array = new Uint32Array(passLength);
-    window.crypto.getRandomValues(array);
-    const pass = Array.from(array, (n) => pool[n % pool.length]).join('');
-    setPasswordOutput(pass);
-  }, [passLength, passUpper, passLower, passDigits, passSymbols]);
+  // JWT Generator real Web Crypto HMAC signing
+  useEffect(() => {
+    if (activeTab !== 'jwt-generator') return;
+    let cancelled = false;
+    signJwtHsAsync(jwtHeader, jwtPayload, jwtSecret, jwtAlg).then((res) => {
+      if (cancelled) return;
+      setJwtGeneratedOutput(res.ok ? res.token : `Invalid JSON syntax: ${res.error}`);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, jwtHeader, jwtPayload, jwtSecret, jwtAlg]);
 
-  const passwordStrength = useMemo(() => {
-    if (!inputText) return { score: 0, label: 'Empty', color: 'text-slate-400' };
-    let score = 0;
-    if (inputText.length >= 8) score += 2;
-    if (inputText.length >= 12) score += 2;
-    if (/[A-Z]/.test(inputText)) score += 1;
-    if (/[a-z]/.test(inputText)) score += 1;
-    if (/[0-9]/.test(inputText)) score += 1;
-    if (/[^a-zA-Z0-9]/.test(inputText)) score += 2;
-
-    let label = 'Weak';
-    let color = 'text-red-500';
-    if (score >= 8) {
-      label = 'Strong';
-      color = 'text-emerald-500';
-    } else if (score >= 5) {
-      label = 'Moderate';
-      color = 'text-amber-500';
+  // AES GCM async encryption/decryption
+  useEffect(() => {
+    if (activeTab !== 'aes-encryption-decryption' || aesBlockMode !== 'GCM-PBKDF2') return;
+    if (!inputText.trim()) {
+      setAesGcmResult('');
+      return;
     }
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const res =
+          aesMode === 'encrypt'
+            ? await aesGcmEncrypt(inputText, aesKey)
+            : await aesGcmDecrypt(inputText.trim(), aesKey);
+        if (!cancelled) setAesGcmResult(res);
+      } catch (e) {
+        if (!cancelled) {
+          setAesGcmResult(
+            `AES-GCM operation failed: ${e instanceof Error ? e.message : 'Check passphrase or ciphertext.'}`
+          );
+        }
+      }
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, aesBlockMode, aesMode, inputText, aesKey]);
 
-    return { score, label, color };
-  }, [inputText]);
+  const aesSyncOutput = useMemo(() => {
+    if (aesBlockMode === 'GCM-PBKDF2' || !inputText.trim()) return '';
+    try {
+      const keyEncoder = new TextEncoder();
+      const rawKeyBytes = keyEncoder.encode(aesKey);
+      const targetBytes = aesBits / 8;
+      const keyBytes = new Uint8Array(targetBytes);
+      keyBytes.set(rawKeyBytes.subarray(0, targetBytes));
+
+      let ivBytes: Uint8Array | null = null;
+      if (aesBlockMode === 'CBC') {
+        const rawIvBytes = keyEncoder.encode(aesIv);
+        ivBytes = new Uint8Array(16);
+        ivBytes.set(rawIvBytes.subarray(0, 16));
+      }
+
+      if (aesMode === 'encrypt') {
+        const dataBytes = keyEncoder.encode(inputText);
+        const encrypted = encryptAES(dataBytes, keyBytes, ivBytes, aesBlockMode);
+        if (aesCipherFormat === 'hex') {
+          return bytesToFormattedDigest(encrypted, 'hex');
+        }
+        return bytesToBase64(encrypted, false);
+      }
+
+      const trimmed = inputText.trim();
+      const dataBytes =
+        aesCipherFormat === 'hex'
+          ? hexToBytes(trimmed.replace(/\s+/g, ''))
+          : Uint8Array.from(atob(trimmed.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+      const decrypted = decryptAES(dataBytes, keyBytes, ivBytes, aesBlockMode);
+      return new TextDecoder().decode(decrypted);
+    } catch (e) {
+      return `AES operation failed: ${e instanceof Error ? e.message : 'Invalid input or key/IV format.'}`;
+    }
+  }, [inputText, aesMode, aesKey, aesIv, aesBits, aesBlockMode, aesCipherFormat]);
+
+  const aesOutput = aesBlockMode === 'GCM-PBKDF2' ? aesGcmResult : aesSyncOutput;
+
+  // HMAC async Web Crypto + sync MD5
+  useEffect(() => {
+    if (activeTab !== 'hmac-generator') return;
+    if (!inputText) {
+      setHmacAsyncResult('');
+      return;
+    }
+    if (hmacAlgo === 'MD5') {
+      setHmacAsyncResult(hmacMd5Formatted(hmacKey, inputText, hmacFormat));
+      return;
+    }
+    let cancelled = false;
+    signHmacWebCrypto(hmacAlgo, hmacKey, inputText)
+      .then((sig) => {
+        if (!cancelled) setHmacAsyncResult(bytesToFormattedDigest(sig, hmacFormat));
+      })
+      .catch(() => {
+        if (!cancelled) setHmacAsyncResult('HMAC calculation failed.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, inputText, hmacKey, hmacAlgo, hmacFormat]);
+
+  const hmacOutput = useMemo(() => {
+    if (!inputText) return '';
+    if (hmacAlgo === 'MD5') return hmacMd5Formatted(hmacKey, inputText, hmacFormat);
+    return hmacAsyncResult;
+  }, [inputText, hmacAlgo, hmacKey, hmacFormat, hmacAsyncResult]);
 
   const jwtDecodeResult = useMemo(() => {
-    if (!inputText.trim()) return '';
-    try {
-      const segments = inputText.trim().split('.');
-      if (segments.length !== 3) {
-        return 'Invalid JWT token layout: The token does not contain exactly three segments separated by dots. A standard JWT consists of three parts (Header.Payload.Signature). Please ensure the token is complete.';
-      }
-      const header = JSON.parse(atob(normalizeBase64(segments[0])));
-      const payload = JSON.parse(atob(normalizeBase64(segments[1])));
+    if (!inputText.trim() || !jwtReport) return '';
+    if (!jwtReport.validLayout) return jwtReport.error || 'Invalid JWT token layout.';
+    return JSON.stringify(
+      {
+        header: jwtReport.header,
+        payload: jwtReport.payload,
+        signatureStatus: jwtReport.signatureStatus,
+        expiryStatus: jwtReport.expiryStatus,
+      },
+      null,
+      2
+    );
+  }, [inputText, jwtReport]);
 
-      // Check expiry
-      let expiryNote = '';
-      if (payload.exp) {
-        const expDate = new Date(payload.exp * 1000);
-        const refTime = nowMs > 0 ? nowMs : 0;
-        const isExpired = refTime > payload.exp * 1000;
-        expiryNote = `\n\nExpiry: ${expDate.toUTCString()} — ${isExpired ? '⚠️ TOKEN IS EXPIRED' : '✅ Token is valid'}`;
-      }
-
-      return `Header:\n${JSON.stringify(header, null, 2)}\n\nPayload:\n${JSON.stringify(payload, null, 2)}${expiryNote}`;
-    } catch (e) {
-      return 'JWT decoding failed: The token segments could not be parsed. Please verify that the input is a valid base64url-encoded JWT structure.';
-    }
-  }, [inputText, nowMs]);
-
-  const jwtGeneratedOutput = useMemo(() => {
-    try {
-      const headerBase64 = btoa(JSON.stringify(JSON.parse(jwtHeader)))
-        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-      const payloadBase64 = btoa(JSON.stringify(JSON.parse(jwtPayload)))
-        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-      // ⚠️ DEMO ONLY: This uses SHA-256 hash as a mock signature.
-      // Real JWTs require server-side HMAC-SHA256 signing — this token cannot be cryptographically verified.
-      const mockSig = sha256(`${headerBase64}.${payloadBase64}.${jwtSecret}`).substring(0, 43);
-      return `${headerBase64}.${payloadBase64}.${mockSig}`;
-    } catch (e) {
-      return 'Invalid JSON syntax: The JWT header or payload contains syntax errors. Please make sure both are valid JSON structures with proper braces and quotes (e.g. {"key": "value"}).';
-    }
-  }, [jwtHeader, jwtPayload, jwtSecret]);
-
-  const parsedUrlOutput = useMemo(() => {
-    if (!inputText.trim()) return '';
-    try {
-      const u = new URL(inputText);
-      const params: string[] = [];
-      u.searchParams.forEach((val, key) => {
-        params.push(`${key}: ${val}`);
-      });
-      return `Protocol: ${u.protocol}\nHost: ${u.host}\nHostname: ${u.hostname}\nPort: ${u.port || 'default'}\nPath: ${u.pathname}\nQuery Parameters:\n${params.length > 0 ? params.join('\n') : 'None'}\nHash: ${u.hash || 'None'}`;
-    } catch (e) {
-      return 'Invalid URL layout: The input could not be parsed as a URL. Please ensure you have entered a valid URL including the protocol prefix (e.g., https://example.com/path).';
-    }
-  }, [inputText]);
-
-  // Segmented colors for raw JWT token
   const rawJwtColorView = useMemo(() => {
     if (!inputText.trim()) return null;
-    const segments = inputText.split('.');
+    const segments = inputText.trim().split('.');
     if (segments.length !== 3) return null;
     return (
       <div className="font-mono text-xs break-all leading-normal bg-slate-50 border border-slate-100 rounded-xl p-3 select-all">
@@ -561,21 +733,6 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
     );
   }, [inputText]);
 
-  // Decode JWT payload components
-  const decodedJwtObj = useMemo(() => {
-    if (!inputText.trim()) return null;
-    try {
-      const segments = inputText.split('.');
-      if (segments.length !== 3) return null;
-      const header = JSON.parse(atob(segments[0]));
-      const payload = JSON.parse(atob(segments[1]));
-      return { header, payload, valid: true };
-    } catch {
-      return null;
-    }
-  }, [inputText]);
-
-  // URL components parse structure
   const urlParsedStructure = useMemo(() => {
     if (!inputText.trim()) return null;
     try {
@@ -583,20 +740,34 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
       const params: { key: string; val: string; index: number }[] = [];
       let idx = 0;
       u.searchParams.forEach((val, key) => {
-        params.push({ key, val, index: idx++ });
+        params.push({
+          key: urlDecodeValues ? decodeURIComponent(key) : key,
+          val: urlDecodeValues ? decodeURIComponent(val) : val,
+          index: idx++,
+        });
       });
       return {
         protocol: u.protocol,
-        host: u.host,
+        username: u.username,
+        password: u.password,
+        hostname: u.hostname,
+        port: u.port,
         pathname: u.pathname,
         hash: u.hash,
         params,
-        valid: true
       };
-    } catch (e) {
+    } catch {
       return null;
     }
-  }, [inputText]);
+  }, [inputText, urlDecodeValues]);
+
+  const parsedUrlOutput = useMemo(() => {
+    if (!inputText.trim()) return '';
+    if (!urlParsedStructure) {
+      return 'Invalid URL layout: Include a valid scheme prefix (e.g., https://example.com/path).';
+    }
+    return JSON.stringify(urlParsedStructure, null, 2);
+  }, [inputText, urlParsedStructure]);
 
   const handleUrlParamChange = (index: number, field: 'key' | 'val', value: string) => {
     try {
@@ -604,21 +775,19 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
       const tempParams: [string, string][] = [];
       let i = 0;
       u.searchParams.forEach((v, k) => {
-        let finalKey = k;
-        let finalVal = v;
-        if (i === index) {
-          if (field === 'key') finalKey = value;
-          else finalVal = value;
-        }
-        tempParams.push([finalKey, finalVal]);
+        tempParams.push([
+          i === index && field === 'key' ? value : k,
+          i === index && field === 'val' ? value : v,
+        ]);
         i++;
       });
-
       const searchParams = new URLSearchParams();
       tempParams.forEach(([k, v]) => searchParams.append(k, v));
       u.search = searchParams.toString();
       setInputText(u.toString());
-    } catch {}
+    } catch {
+      // ignore invalid URL edits
+    }
   };
 
   const handleUrlParamDelete = (index: number) => {
@@ -627,109 +796,71 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
       const tempParams: [string, string][] = [];
       let i = 0;
       u.searchParams.forEach((v, k) => {
-        if (i !== index) {
-          tempParams.push([k, v]);
-        }
+        if (i !== index) tempParams.push([k, v]);
         i++;
       });
-
       const searchParams = new URLSearchParams();
       tempParams.forEach(([k, v]) => searchParams.append(k, v));
       u.search = searchParams.toString();
       setInputText(u.toString());
-    } catch {}
+    } catch {
+      // ignore
+    }
   };
 
   const handleUrlParamAdd = () => {
     try {
       const u = new URL(inputText);
-      u.searchParams.append('newParam', 'value');
+      u.searchParams.append('param', 'value');
       setInputText(u.toString());
-    } catch {}
+    } catch {
+      // ignore
+    }
   };
 
-  const handleUrlComponentChange = (field: 'protocol' | 'host' | 'pathname' | 'hash', val: string) => {
+  const handleUrlComponentChange = (
+    field: 'protocol' | 'username' | 'password' | 'hostname' | 'port' | 'pathname' | 'hash',
+    val: string
+  ) => {
     try {
       const u = new URL(inputText);
-      if (field === 'protocol') u.protocol = val;
-      else if (field === 'host') u.host = val;
-      else if (field === 'pathname') u.pathname = val;
-      else if (field === 'hash') u.hash = val;
+      u[field] = val;
       setInputText(u.toString());
-    } catch {}
+    } catch {
+      // ignore partial invalid segments
+    }
   };
-
-  const aesOutput = useMemo(() => {
-    if (!inputText.trim()) return '';
-    try {
-      const keyEncoder = new TextEncoder();
-      const rawKeyBytes = keyEncoder.encode(aesKey);
-      
-      const targetBytes = aesBits / 8;
-      const keyBytes = new Uint8Array(targetBytes);
-      keyBytes.set(rawKeyBytes.subarray(0, targetBytes));
-      if (rawKeyBytes.length < targetBytes) {
-        keyBytes.set(rawKeyBytes);
-      }
-
-      let ivBytes: Uint8Array | null = null;
-      if (aesBlockMode === 'CBC') {
-        const rawIvBytes = keyEncoder.encode(aesIv);
-        ivBytes = new Uint8Array(16);
-        ivBytes.set(rawIvBytes.subarray(0, 16));
-        if (rawIvBytes.length < 16) {
-          ivBytes.set(rawIvBytes);
-        }
-      }
-
-      if (aesMode === 'encrypt') {
-        const dataBytes = keyEncoder.encode(inputText);
-        const encrypted = encryptAES(dataBytes, keyBytes, ivBytes, aesBlockMode);
-        let bin = '';
-        for (let i = 0; i < encrypted.length; i++) {
-          bin += String.fromCharCode(encrypted[i]);
-        }
-        return btoa(bin);
-      } else {
-        const bin = atob(inputText.trim());
-        const dataBytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          dataBytes[i] = bin.charCodeAt(i);
-        }
-        const decrypted = decryptAES(dataBytes, keyBytes, ivBytes, aesBlockMode);
-        return new TextDecoder().decode(decrypted);
-      }
-    } catch (e) {
-      return `AES operation failed: ${e instanceof Error ? e.message : 'Invalid input or key/IV format.'}`;
-    }
-  }, [inputText, aesMode, aesKey, aesIv, aesBits, aesBlockMode]);
-
-  const hmacOutput = useMemo(() => {
-    if (!inputText.trim()) return '';
-    try {
-      const hashFn = hmacAlgo === 'md5' ? md5 : sha256;
-      return hmac(hashFn, 64, hmacKey, inputText);
-    } catch (e) {
-      return 'HMAC calculation failed. Check key format.';
-    }
-  }, [inputText, hmacKey, hmacAlgo]);
 
   const outputText = useMemo(() => {
     switch (activeTab) {
       case 'base64-encoder-decoder':
         return base64Output;
-      case 'hash-generator':
-        return `MD5: ${md5(inputText)}\nSHA-256: ${sha256(inputText)}`;
+      case 'hash-generator': {
+        if (!inputText) return '';
+        const sha256Formatted = multiHashes.sha256 || bytesToFormattedDigest(hexToBytes(sha256Utf8(inputText)), hashFormat);
+        const md5Formatted = multiHashes.md5 || bytesToFormattedDigest(hexToBytes(md5Utf8(inputText)), hashFormat);
+        return [
+          `MD5:     ${md5Formatted}`,
+          multiHashes.sha1 ? `SHA-1:   ${multiHashes.sha1}` : null,
+          `SHA-256: ${sha256Formatted}`,
+          multiHashes.sha384 ? `SHA-384: ${multiHashes.sha384}` : null,
+          multiHashes.sha512 ? `SHA-512: ${multiHashes.sha512}` : null,
+        ]
+          .filter(Boolean)
+          .join('\n');
+      }
       case 'sha256-generator':
-        return sha256(inputText);
+        if (!inputText) return '';
+        return multiHashes.sha256 || bytesToFormattedDigest(hexToBytes(sha256Utf8(inputText)), hashFormat);
       case 'md5-generator':
-        return md5(inputText);
+        if (!inputText) return '';
+        return multiHashes.md5 || bytesToFormattedDigest(hexToBytes(md5Utf8(inputText)), hashFormat);
       case 'uuid-generator':
         return uuidOutput;
       case 'password-generator':
         return passwordOutput;
       case 'password-strength-checker':
-        return `Strength: ${passwordStrength.label} (Score: ${passwordStrength.score}/9)\nEntropy Estimate: ~${inputText.length * 4} bits`;
+        return `Strength: ${passwordStrength.label} (${passwordStrength.score}/100)\nEffective Entropy: ~${passwordStrength.effectiveBits} bits\nCrack Estimate: ${passwordStrength.crackEstimate}`;
       case 'jwt-decoder':
         return jwtDecodeResult;
       case 'jwt-generator':
@@ -743,18 +874,147 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
       default:
         return '';
     }
-  }, [activeTab, inputText, base64Output, uuidOutput, passwordOutput, passwordStrength, jwtDecodeResult, jwtGeneratedOutput, parsedUrlOutput, aesOutput, hmacOutput]);
+  }, [
+    activeTab,
+    inputText,
+    base64Output,
+    multiHashes,
+    hashFormat,
+    uuidOutput,
+    passwordOutput,
+    passwordStrength,
+    jwtDecodeResult,
+    jwtGeneratedOutput,
+    parsedUrlOutput,
+    aesOutput,
+    hmacOutput,
+  ]);
+
+  const handleDownload = (formatOverride?: 'txt' | 'csv' | 'json' | 'jwt') => {
+    if (!outputText) return;
+    let ext: string = formatOverride || 'txt';
+    let mime = 'text/plain;charset=utf-8';
+    let content = outputText;
+
+    if (!formatOverride) {
+      if (activeTab === 'jwt-decoder' || activeTab === 'url-parser') {
+        ext = 'json';
+        mime = 'application/json;charset=utf-8';
+      } else if (activeTab === 'jwt-generator') {
+        ext = 'jwt.txt';
+      }
+    } else if (formatOverride === 'csv' && activeTab === 'uuid-generator') {
+      mime = 'text/csv;charset=utf-8';
+      content = ['index,value', ...uuidList.map((u, idx) => `${idx + 1},${u}`)].join('\n');
+    } else if (formatOverride === 'json' && activeTab === 'uuid-generator') {
+      mime = 'application/json;charset=utf-8';
+      content = JSON.stringify(uuidList, null, 2);
+    } else if (formatOverride === 'json') {
+      mime = 'application/json;charset=utf-8';
+    }
+
+    triggerDownload(new Blob([content], { type: mime }), `${activeTab}.${ext}`);
+  };
+
+  const hashMatchState = useMemo(() => {
+    const exp = expectedHash.trim();
+    if (!exp || !inputText) return null;
+    const candidates = [multiHashes.md5, multiHashes.sha1, multiHashes.sha256, multiHashes.sha384, multiHashes.sha512]
+      .filter(Boolean)
+      .map((c) => c.toLowerCase());
+    if (activeTab === 'sha256-generator') {
+      const target = (multiHashes.sha256 || sha256Utf8(inputText)).toLowerCase();
+      return target === exp.toLowerCase() ? 'match' : 'mismatch';
+    }
+    if (activeTab === 'md5-generator') {
+      const target = (multiHashes.md5 || md5Utf8(inputText)).toLowerCase();
+      return target === exp.toLowerCase() ? 'match' : 'mismatch';
+    }
+    return candidates.includes(exp.toLowerCase()) ? 'match' : 'mismatch';
+  }, [expectedHash, inputText, multiHashes, activeTab]);
+
+  const hmacMatchState = useMemo(() => {
+    const exp = hmacExpected.trim();
+    if (!exp || !hmacOutput) return null;
+    return hmacOutput.toLowerCase() === exp.toLowerCase() ? 'match' : 'mismatch';
+  }, [hmacExpected, hmacOutput]);
+
+  const injectJwtClaim = (type: 'iat' | 'exp1h' | 'exp24h') => {
+    try {
+      const parsed = JSON.parse(jwtPayload || '{}') as Record<string, unknown>;
+      const now = Math.floor(Date.now() / 1000);
+      if (type === 'iat') parsed.iat = now;
+      else if (type === 'exp1h') parsed.exp = now + 3600;
+      else if (type === 'exp24h') parsed.exp = now + 86400;
+      setJwtPayload(JSON.stringify(parsed, null, 2));
+    } catch {
+      // ignore if user has invalid JSON currently
+    }
+  };
+
+  const generateRandomAesSecret = (field: 'key' | 'iv') => {
+    const len = field === 'iv' ? 16 : aesBits / 8;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    const bytes = new Uint8Array(len);
+    globalThis.crypto.getRandomValues(bytes);
+    const val = Array.from(bytes, (b) => chars[b % chars.length]).join('');
+    if (field === 'key') setAesKey(val);
+    else setAesIv(val);
+  };
 
   return (
     <div className="space-y-6">
-
-      {/* UUID Generator — explicit generate controls, shown above input panel */}
+      {/* UUID / ULID / NanoID Controls Bar */}
       {activeTab === 'uuid-generator' && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-slate-600" htmlFor="uuid-bulk">Count</label>
-            <select id="uuid-bulk" value={uuidBulkCount} onChange={(e) => setUuidBulkCount(Number(e.target.value))} className="tv-input w-20 py-1">
-              {[1,5,10,20].map((n) => <option key={n} value={n}>{n}</option>)}
+            <label className="text-xs font-semibold text-slate-600" htmlFor="uuid-kind-select">
+              Format Type
+            </label>
+            <select
+              id="uuid-kind-select"
+              value={uuidKind}
+              onChange={(e) => setUuidKind(e.target.value as UuidKind)}
+              className="tv-input w-40 py-1 text-xs"
+            >
+              <option value="v4">UUID v4 (Random)</option>
+              <option value="v7">UUID v7 (Sortable Time)</option>
+              <option value="ulid">ULID (26-char Crockford)</option>
+              <option value="nanoid">NanoID (21-char URL-safe)</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-semibold text-slate-600" htmlFor="uuid-case-select">
+              Style
+            </label>
+            <select
+              id="uuid-case-select"
+              value={uuidFormat}
+              onChange={(e) => setUuidFormat(e.target.value as UuidCaseFormat)}
+              className="tv-input w-36 py-1 text-xs"
+              disabled={uuidKind === 'nanoid'}
+            >
+              <option value="lower">Lowercase</option>
+              <option value="upper">Uppercase</option>
+              <option value="compact">No Hyphens</option>
+              <option value="urn">URN (urn:uuid:)</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-semibold text-slate-600" htmlFor="uuid-bulk">
+              Count
+            </label>
+            <select
+              id="uuid-bulk"
+              value={uuidBulkCount}
+              onChange={(e) => setUuidBulkCount(Number(e.target.value))}
+              className="tv-input w-20 py-1 text-xs"
+            >
+              {[1, 5, 10, 20, 50, 100, 500].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
             </select>
           </div>
           <button
@@ -762,183 +1022,335 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
             onClick={() => setUuidGenerateCount((c) => c + 1)}
             className="flex items-center gap-2 py-2 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Generate UUID{uuidBulkCount > 1 ? 's' : ''}
+            <RefreshCw className="h-3.5 w-3.5" /> Generate ID{uuidBulkCount > 1 ? 's' : ''}
           </button>
-          <p className="text-[10px] text-slate-400">Uses <code>crypto.randomUUID()</code> — v4 UUIDs</p>
+          <p className="text-[10px] text-slate-400">CSPRNG via crypto.getRandomValues()</p>
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Inputs Panel */}
+        {/* Left Inputs Panel (full-width omitted only if uuid uses output; keep 4/8 or 6/6) */}
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
             Configuration Details
           </h3>
 
           <div className="space-y-4">
-            {/* Standard Text Inputs for most tabs */}
-            {activeTab !== 'password-generator' && activeTab !== 'jwt-generator' && (
-              <div className="space-y-4">
-                {(activeTab === 'hash-generator' || activeTab === 'sha256-generator' || activeTab === 'md5-generator') && (
-                  <div className="flex gap-2 border-b border-slate-100 pb-2">
-                    <button
-                      type="button"
-                      onClick={() => { setFileHashMode(false); setChecksumFile(null); }}
-                      className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
-                        !fileHashMode
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
-                          : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
-                      }`}
-                    >
-                      Text Input
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setFileHashMode(true); }}
-                      className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
-                        fileHashMode
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
-                          : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
-                      }`}
-                    >
-                      File Checksum
-                    </button>
-                  </div>
-                )}
-
-                {!fileHashMode ? (
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="tv-label font-bold mb-0" htmlFor="source-text-input">Source Payload / String</label>
-                      <div className="flex items-center gap-2">
-                        {defaultExamples[activeTab] && (
-                          <button
-                            type="button"
-                            onClick={() => setInputText(defaultExamples[activeTab])}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                          >
-                            💡 Use Example
-                          </button>
-                        )}
-                        {inputText && (
-                          <button
-                            type="button"
-                            onClick={() => setInputText('')}
-                            className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition cursor-pointer"
-                          >
-                            Clear
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <textarea
-                      id="source-text-input"
-                      rows={6}
-                      value={inputText}
-                      onChange={(e) => setInputText(e.target.value)}
-                      className="tv-textarea font-mono text-xs"
-                      placeholder="Enter or paste your text here (or click Use Example)..."
-                    />
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <label className="tv-label font-bold">Upload File for Checksum</label>
-                    <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:bg-slate-50 transition relative">
-                      <input
-                        type="file"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files.length > 0) {
-                            setChecksumFile(e.target.files[0]);
-                          }
-                        }}
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                      />
-                      <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                      <p className="text-xs font-bold text-slate-700">Drag &amp; drop or click to upload</p>
-                      <p className="text-[10px] text-slate-400">Calculates file hashes completely client-side in browser</p>
-                    </div>
-
-                    {checksumFile && (
-                      <div className="flex items-center gap-3 border border-slate-100 p-3 rounded-xl bg-slate-50/50">
-                        <FileText className="h-7 w-7 text-indigo-500 shrink-0" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold text-slate-700">{checksumFile.name}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{(checksumFile.size / 1024).toFixed(1)} KB</p>
-                        </div>
+            {/* Standard Text / File Inputs */}
+            {activeTab !== 'password-generator' &&
+              activeTab !== 'jwt-generator' &&
+              activeTab !== 'uuid-generator' && (
+                <div className="space-y-4">
+                  {(activeTab === 'hash-generator' ||
+                    activeTab === 'sha256-generator' ||
+                    activeTab === 'md5-generator') && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                      <div className="flex gap-2">
                         <button
                           type="button"
-                          onClick={() => { setChecksumFile(null); }}
-                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                          onClick={() => {
+                            setFileHashMode(false);
+                            setChecksumFile(null);
+                          }}
+                          className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
+                            !fileHashMode
+                              ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
+                              : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
+                          }`}
                         >
-                          <X className="h-4 w-4" />
+                          Text Input
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFileHashMode(true)}
+                          className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
+                            fileHashMode
+                              ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs'
+                              : 'border-slate-200 bg-white text-slate-500 hover:text-slate-700'
+                          }`}
+                        >
+                          File Checksum
                         </button>
                       </div>
-                    )}
-                  </div>
-                )}
+                      <div className="flex items-center gap-1.5">
+                        <label htmlFor="hash-output-format" className="text-[11px] font-semibold text-slate-500">
+                          Format
+                        </label>
+                        <select
+                          id="hash-output-format"
+                          value={hashFormat}
+                          onChange={(e) => setHashFormat(e.target.value as DigestFormat)}
+                          className="tv-input py-1 px-2 text-xs w-28"
+                        >
+                          <option value="hex">hex (lower)</option>
+                          <option value="HEX">HEX (UPPER)</option>
+                          <option value="base64">Base64</option>
+                          <option value="base64url">Base64URL</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {!fileHashMode ? (
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="tv-label font-bold mb-0" htmlFor="source-text-input">
+                          {activeTab === 'jwt-decoder'
+                            ? 'JWT Token (Header.Payload.Signature)'
+                            : activeTab === 'url-parser'
+                              ? 'URL String'
+                              : activeTab === 'password-strength-checker'
+                                ? 'Password / Passphrase to Audit'
+                                : 'Source Payload / String'}
+                        </label>
+                        <div className="flex items-center gap-2">
+                          {defaultExamples[activeTab] && (
+                            <button
+                              type="button"
+                              onClick={() => setInputText(defaultExamples[activeTab])}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                            >
+                              Use Example
+                            </button>
+                          )}
+                          {inputText && (
+                            <button
+                              type="button"
+                              onClick={() => setInputText('')}
+                              className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <textarea
+                        id="source-text-input"
+                        rows={activeTab === 'password-strength-checker' ? 3 : 6}
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        className="tv-textarea font-mono text-xs"
+                        placeholder="Enter or paste your text here (or click Use Example)..."
+                      />
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <label htmlFor="checksum-file-upload" className="tv-label font-bold">
+                        Upload File for Checksum
+                      </label>
+                      <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:bg-slate-50 transition relative">
+                        <input
+                          id="checksum-file-upload"
+                          type="file"
+                          onChange={(e) => {
+                            if (e.target.files && e.target.files.length > 0) {
+                              setChecksumFile(e.target.files[0]);
+                            }
+                          }}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                        <p className="text-xs font-bold text-slate-700">Drag &amp; drop or click to upload</p>
+                        <p className="text-[10px] text-slate-400">
+                          Calculates MD5, SHA-1, SHA-256 &amp; SHA-512 locally in your browser
+                        </p>
+                      </div>
+
+                      {checksumFile && (
+                        <div className="flex items-center gap-3 border border-slate-100 p-3 rounded-xl bg-slate-50/50">
+                          <FileText className="h-7 w-7 text-indigo-500 shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-bold text-slate-700">{checksumFile.name}</p>
+                            <p className="text-[10px] text-slate-400 font-mono">
+                              {(checksumFile.size / 1024).toFixed(1)} KB
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setChecksumFile(null)}
+                            className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                            aria-label="Remove file"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {(activeTab === 'hash-generator' ||
+                    activeTab === 'sha256-generator' ||
+                    activeTab === 'md5-generator') && (
+                    <div>
+                      <label className="tv-label" htmlFor="expected-hash-input">
+                        Verify Against Expected Hash (Optional)
+                      </label>
+                      <input
+                        id="expected-hash-input"
+                        type="text"
+                        value={expectedHash}
+                        onChange={(e) => setExpectedHash(e.target.value)}
+                        className="tv-input font-mono text-xs"
+                        placeholder="Paste expected checksum to verify match..."
+                      />
+                    </div>
+                  )}
+
+                  {activeTab === 'jwt-decoder' && (
+                    <div>
+                      <label className="tv-label" htmlFor="jwt-verify-secret-input">
+                        Verify HMAC Signature with Secret (Optional — HS256 / HS384 / HS512)
+                      </label>
+                      <PasswordInput
+                        id="jwt-verify-secret-input"
+                        value={jwtVerifySecret}
+                        onChange={(e) => setJwtVerifySecret(e.target.value)}
+                        className="tv-input font-mono text-xs"
+                        placeholder="Enter shared HMAC secret (try: your-256-bit-secret)"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+            {/* UUID Info Panel inside Left Box */}
+            {activeTab === 'uuid-generator' && (
+              <div className="space-y-3 text-xs text-slate-600">
+                <p className="leading-relaxed">
+                  IDs are generated completely offline using <code className="text-indigo-700 font-semibold">crypto.getRandomValues()</code>.
+                </p>
+                <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1.5 text-[11px]">
+                  <p>
+                    <strong>UUID v4:</strong> Random 122-bit identifier (RFC 4122).
+                  </p>
+                  <p>
+                    <strong>UUID v7:</strong> 48-bit Unix ms timestamp + random tail — ideal for database B-tree index locality (RFC 9562).
+                  </p>
+                  <p>
+                    <strong>ULID:</strong> 26-char lexicographically sortable Crockford Base32 identifier.
+                  </p>
+                  <p>
+                    <strong>NanoID:</strong> Compact 21-char URL-safe identifier with ~126 bits entropy.
+                  </p>
+                </div>
               </div>
             )}
 
             {/* Base64 toggle */}
             {activeTab === 'base64-encoder-decoder' && (
-              <div>
-                <label className="tv-label" htmlFor="base64-mode-select">Base64 Direction</label>
-                <select
-                  id="base64-mode-select"
-                  value={base64Mode}
-                  onChange={(e) => setBase64Mode(e.target.value as any)}
-                  className="tv-input"
-                >
-                  <option value="encode">Text ➔ Base64</option>
-                  <option value="decode">Base64 ➔ Text</option>
-                </select>
+              <div className="space-y-3">
+                <div>
+                  <label className="tv-label" htmlFor="base64-mode-select">
+                    Base64 Direction
+                  </label>
+                  <select
+                    id="base64-mode-select"
+                    value={base64Mode}
+                    onChange={(e) => setBase64Mode(e.target.value as 'encode' | 'decode')}
+                    className="tv-input"
+                  >
+                    <option value="encode">Text to Base64 (UTF-8)</option>
+                    <option value="decode">Base64 / Base64URL to Text</option>
+                  </select>
+                </div>
+                {base64Mode === 'encode' && (
+                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={base64UrlSafe}
+                      onChange={(e) => setBase64UrlSafe(e.target.checked)}
+                      className="accent-indigo-600"
+                    />
+                    URL-Safe Base64URL (- and _, no trailing =)
+                  </label>
+                )}
               </div>
             )}
 
             {/* AES controls */}
             {activeTab === 'aes-encryption-decryption' && (
               <div className="space-y-4">
-                <div>
-                  <label className="tv-label" htmlFor="aes-direction-select">AES Operation</label>
-                  <select
-                    id="aes-direction-select"
-                    value={aesMode}
-                    onChange={(e) => setAesMode(e.target.value as any)}
-                    className="tv-input"
-                  >
-                    <option value="encrypt">Plaintext ➔ Encrypt (Base64)</option>
-                    <option value="decrypt">Base64 Ciphertext ➔ Decrypt</option>
-                  </select>
-                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="tv-label" htmlFor="aes-bits-select">Key Size</label>
+                    <label className="tv-label" htmlFor="aes-direction-select">
+                      AES Operation
+                    </label>
                     <select
-                      id="aes-bits-select"
-                      value={aesBits}
-                      onChange={(e) => setAesBits(Number(e.target.value) as any)}
+                      id="aes-direction-select"
+                      value={aesMode}
+                      onChange={(e) => setAesMode(e.target.value as 'encrypt' | 'decrypt')}
                       className="tv-input"
                     >
-                      <option value={128}>128-bit (AES-128)</option>
-                      <option value={192}>192-bit (AES-192)</option>
-                      <option value={256}>256-bit (AES-256)</option>
+                      <option value="encrypt">Plaintext to Encrypt</option>
+                      <option value="decrypt">Ciphertext to Decrypt</option>
                     </select>
                   </div>
                   <div>
-                    <label className="tv-label" htmlFor="aes-block-mode-select">Block Mode</label>
+                    <label className="tv-label" htmlFor="aes-block-mode-select">
+                      Cipher Mode
+                    </label>
                     <select
                       id="aes-block-mode-select"
                       value={aesBlockMode}
-                      onChange={(e) => setAesBlockMode(e.target.value as any)}
+                      onChange={(e) =>
+                        setAesBlockMode(e.target.value as 'GCM-PBKDF2' | 'CBC' | 'ECB')
+                      }
                       className="tv-input"
                     >
-                      <option value="CBC">CBC (Cipher Block Chaining)</option>
-                      <option value="ECB">ECB (Electronic Codebook)</option>
+                      <option value="CBC">AES-CBC (PKCS#7 Padding)</option>
+                      <option value="GCM-PBKDF2">AES-256-GCM + PBKDF2 (Recommended)</option>
+                      <option value="ECB">AES-ECB (Legacy)</option>
                     </select>
                   </div>
                 </div>
+
+                {aesBlockMode !== 'GCM-PBKDF2' && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="tv-label" htmlFor="aes-bits-select">
+                        Key Size
+                      </label>
+                      <select
+                        id="aes-bits-select"
+                        value={aesBits}
+                        onChange={(e) => setAesBits(Number(e.target.value) as 128 | 192 | 256)}
+                        className="tv-input"
+                      >
+                        <option value={128}>128-bit (AES-128)</option>
+                        <option value={192}>192-bit (AES-192)</option>
+                        <option value={256}>256-bit (AES-256)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="tv-label" htmlFor="aes-format-select">
+                        Ciphertext Format
+                      </label>
+                      <select
+                        id="aes-format-select"
+                        value={aesCipherFormat}
+                        onChange={(e) => setAesCipherFormat(e.target.value as 'base64' | 'hex')}
+                        className="tv-input"
+                      >
+                        <option value="base64">Base64</option>
+                        <option value="hex">Hexadecimal</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
                 <div>
-                  <label className="tv-label" htmlFor="aes-key-input">Secret Key (Passphrase)</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="tv-label mb-0" htmlFor="aes-key-input">
+                      Secret Key / Passphrase
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => generateRandomAesSecret('key')}
+                      className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                    >
+                      Random Key
+                    </button>
+                  </div>
                   <PasswordInput
                     id="aes-key-input"
                     value={aesKey}
@@ -947,9 +1359,21 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                     placeholder="Enter secret key string"
                   />
                 </div>
+
                 {aesBlockMode === 'CBC' && (
                   <div>
-                    <label className="tv-label" htmlFor="aes-iv-input">Initialization Vector (IV)</label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="tv-label mb-0" htmlFor="aes-iv-input">
+                        Initialization Vector (16 bytes)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => generateRandomAesSecret('iv')}
+                        className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        Random IV
+                      </button>
+                    </div>
                     <input
                       id="aes-iv-input"
                       type="text"
@@ -966,26 +1390,64 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
             {/* HMAC controls */}
             {activeTab === 'hmac-generator' && (
               <div className="space-y-4">
-                <div>
-                  <label className="tv-label" htmlFor="hmac-algo-select">Hashing Algorithm</label>
-                  <select
-                    id="hmac-algo-select"
-                    value={hmacAlgo}
-                    onChange={(e) => setHmacAlgo(e.target.value as any)}
-                    className="tv-input"
-                  >
-                    <option value="sha256">SHA-256</option>
-                    <option value="md5">MD5</option>
-                  </select>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="tv-label" htmlFor="hmac-algo-select">
+                      Hashing Algorithm
+                    </label>
+                    <select
+                      id="hmac-algo-select"
+                      value={hmacAlgo}
+                      onChange={(e) => setHmacAlgo(e.target.value as HmacAlg)}
+                      className="tv-input"
+                    >
+                      <option value="SHA-256">HMAC-SHA256</option>
+                      <option value="SHA-512">HMAC-SHA512</option>
+                      <option value="SHA-384">HMAC-SHA384</option>
+                      <option value="SHA-1">HMAC-SHA1</option>
+                      <option value="MD5">HMAC-MD5 (Legacy)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="hmac-format-select">
+                      Output Format
+                    </label>
+                    <select
+                      id="hmac-format-select"
+                      value={hmacFormat}
+                      onChange={(e) => setHmacFormat(e.target.value as DigestFormat)}
+                      className="tv-input"
+                    >
+                      <option value="hex">hex (lower)</option>
+                      <option value="HEX">HEX (UPPER)</option>
+                      <option value="base64">Base64</option>
+                      <option value="base64url">Base64URL</option>
+                    </select>
+                  </div>
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="hmac-key-input">Secret Signing Key</label>
+                  <label className="tv-label" htmlFor="hmac-key-input">
+                    Secret Signing Key (UTF-8)
+                  </label>
                   <PasswordInput
                     id="hmac-key-input"
                     value={hmacKey}
                     onChange={(e) => setHmacKey(e.target.value)}
                     className="tv-input font-mono"
                     placeholder="Enter secret key string"
+                  />
+                </div>
+                <div>
+                  <label className="tv-label" htmlFor="hmac-verify-input">
+                    Verify Expected Signature (Optional)
+                  </label>
+                  <input
+                    id="hmac-verify-input"
+                    type="text"
+                    value={hmacExpected}
+                    onChange={(e) => setHmacExpected(e.target.value)}
+                    className="tv-input font-mono text-xs"
+                    placeholder="Paste expected signature to compare..."
                   />
                 </div>
               </div>
@@ -1011,78 +1473,153 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={passUpper} onChange={(e) => setPassUpper(e.target.checked)} className="accent-indigo-600" />
+                    <input
+                      type="checkbox"
+                      checked={passUpper}
+                      onChange={(e) => setPassUpper(e.target.checked)}
+                      className="accent-indigo-600"
+                    />
                     Uppercase (A-Z)
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={passLower} onChange={(e) => setPassLower(e.target.checked)} className="accent-indigo-600" />
+                    <input
+                      type="checkbox"
+                      checked={passLower}
+                      onChange={(e) => setPassLower(e.target.checked)}
+                      className="accent-indigo-600"
+                    />
                     Lowercase (a-z)
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={passDigits} onChange={(e) => setPassDigits(e.target.checked)} className="accent-indigo-600" />
+                    <input
+                      type="checkbox"
+                      checked={passDigits}
+                      onChange={(e) => setPassDigits(e.target.checked)}
+                      className="accent-indigo-600"
+                    />
                     Numbers (0-9)
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={passSymbols} onChange={(e) => setPassSymbols(e.target.checked)} className="accent-indigo-600" />
-                    Symbols (@#$%)
+                    <input
+                      type="checkbox"
+                      checked={passSymbols}
+                      onChange={(e) => setPassSymbols(e.target.checked)}
+                      className="accent-indigo-600"
+                    />
+                    Symbols (!@#$%)
                   </label>
                 </div>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={passExcludeAmbiguous}
+                    onChange={(e) => setPassExcludeAmbiguous(e.target.checked)}
+                    className="accent-indigo-600"
+                  />
+                  Exclude ambiguous look-alike chars (O, 0, I, l, 1, |)
+                </label>
                 <button
                   type="button"
-                  onClick={() => {
-                    let pool = '';
-                    if (passUpper) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-                    if (passLower) pool += 'abcdefghijklmnopqrstuvwxyz';
-                    if (passDigits) pool += '0123456789';
-                    if (passSymbols) pool += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
-                    if (!pool) return;
-                    const array = new Uint32Array(passLength);
-                    window.crypto.getRandomValues(array);
-                    setPasswordOutput(Array.from(array, (n) => pool[n % pool.length]).join(''));
-                  }}
+                  onClick={() => setPassNonce((n) => n + 1)}
                   className="w-full flex items-center justify-center gap-2 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Regenerate Password
                 </button>
-                <p className="text-[10px] text-slate-400 text-center">🔐 Uses <code>crypto.getRandomValues()</code> — cryptographically secure</p>
+                <p className="text-[10px] text-slate-400 text-center">
+                  Rejection-sampled via <code>crypto.getRandomValues()</code> ({passwordResult.entropyBits} bits entropy)
+                </p>
               </div>
             )}
 
             {/* JWT Generator inputs */}
             {activeTab === 'jwt-generator' && (
               <div className="space-y-4">
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800 font-semibold leading-relaxed">
-                  <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600" />
-                  <span>⚠️ <strong>DEMO ONLY</strong> — This generates a mock token using a SHA-256 hash as the signature. It is <strong>not real HMAC-signed</strong> and cannot be cryptographically verified by any server. For production use, always sign JWTs server-side.</span>
+                <div className="flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-[10px] text-indigo-800 font-semibold leading-relaxed">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5 text-indigo-600" />
+                  <span>
+                    Real <strong>Web Crypto HMAC ({jwtAlg})</strong> signing executed locally in your browser. Never paste production server secrets into untrusted environments.
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="tv-label" htmlFor="jwt-alg-select">
+                      Signing Algorithm
+                    </label>
+                    <select
+                      id="jwt-alg-select"
+                      value={jwtAlg}
+                      onChange={(e) => {
+                        const nextAlg = e.target.value as 'HS256' | 'HS384' | 'HS512';
+                        setJwtAlg(nextAlg);
+                        setJwtHeader(`{\n  "alg": "${nextAlg}",\n  "typ": "JWT"\n}`);
+                      }}
+                      className="tv-input"
+                    >
+                      <option value="HS256">HS256 (HMAC-SHA256)</option>
+                      <option value="HS384">HS384 (HMAC-SHA384)</option>
+                      <option value="HS512">HS512 (HMAC-SHA512)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="tv-label" htmlFor="jwt-secret-input">
+                      HMAC Secret Key
+                    </label>
+                    <PasswordInput
+                      id="jwt-secret-input"
+                      value={jwtSecret}
+                      onChange={(e) => setJwtSecret(e.target.value)}
+                      className="tv-input font-mono text-xs"
+                      placeholder="your-256-bit-secret"
+                    />
+                  </div>
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="jwt-header-input">JWT Header (JSON)</label>
+                  <label className="tv-label" htmlFor="jwt-header-input">
+                    JWT Header (JSON)
+                  </label>
                   <textarea
                     id="jwt-header-input"
-                    rows={4}
+                    rows={3}
                     value={jwtHeader}
                     onChange={(e) => setJwtHeader(e.target.value)}
                     className="tv-textarea font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="jwt-payload-input">JWT Payload (JSON)</label>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <label className="tv-label mb-0" htmlFor="jwt-payload-input">
+                      JWT Payload Claims (JSON)
+                    </label>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => injectJwtClaim('iat')}
+                        className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        +iat now
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => injectJwtClaim('exp1h')}
+                        className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        +exp 1h
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => injectJwtClaim('exp24h')}
+                        className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        +exp 24h
+                      </button>
+                    </div>
+                  </div>
                   <textarea
                     id="jwt-payload-input"
                     rows={5}
                     value={jwtPayload}
                     onChange={(e) => setJwtPayload(e.target.value)}
                     className="tv-textarea font-mono text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="jwt-secret-input">Mock Secret Key</label>
-                  <PasswordInput
-                    id="jwt-secret-input"
-                    value={jwtSecret}
-                    onChange={(e) => setJwtSecret(e.target.value)}
-                    className="tv-input"
-                    placeholder="e.g. my-secret-key"
                   />
                 </div>
               </div>
@@ -1094,58 +1631,164 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
         <div className="lg:col-span-6 space-y-6">
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between">
             <div>
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
-                Output Payload
-              </span>
-              
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                  Output Payload
+                </span>
+                {hashMatchState && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      hashMatchState === 'match'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    {hashMatchState === 'match' ? 'Checksum Match' : 'Checksum Mismatch'}
+                  </span>
+                )}
+                {hmacMatchState && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      hmacMatchState === 'match'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    {hmacMatchState === 'match' ? 'Signature Match' : 'Signature Mismatch'}
+                  </span>
+                )}
+              </div>
+
               {isCalculatingChecksum ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-500 mt-3">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-650" />
+                  <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
                   Calculating file checksums...
                 </div>
               ) : checksumFile ? (
                 <div className="relative mt-3 space-y-3">
-                  <div className="bg-white p-4 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">SHA-256 Checksum</span>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs break-all text-slate-800 font-bold select-all">{checksumFileSha256 || 'Calculating...'}</span>
-                      {checksumFileSha256 && <CopyBtn value={checksumFileSha256} />}
+                  {[
+                    { title: 'SHA-256 Checksum', val: checksumFileSha256 },
+                    { title: 'SHA-512 Checksum', val: checksumFileSha512 },
+                    { title: 'SHA-1 Checksum', val: checksumFileSha1 },
+                    { title: 'MD5 Checksum', val: checksumFileMd5 },
+                  ].map((item) => (
+                    <div key={item.title} className="bg-white p-3.5 rounded-xl border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                        {item.title}
+                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs break-all text-slate-800 font-bold select-all">
+                          {item.val || 'Calculating...'}
+                        </span>
+                        {item.val && <CopyBtn value={item.val} />}
+                      </div>
                     </div>
-                  </div>
-                  <div className="bg-white p-4 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">MD5 Checksum</span>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs break-all text-slate-800 font-bold select-all">{checksumFileMd5 || 'Calculating...'}</span>
-                      {checksumFileMd5 && <CopyBtn value={checksumFileMd5} />}
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ) : activeTab === 'jwt-decoder' && decodedJwtObj ? (
+              ) : activeTab === 'jwt-decoder' && jwtReport?.validLayout ? (
                 <div className="relative mt-3 space-y-4">
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Encoded JWT Color Segmentation</span>
-                    {rawJwtColorView}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">
+                      Encoded Token &amp; Decoded Claims
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleDownload('json')}
+                        className="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="h-3 w-3 text-slate-500" />
+                        JSON
+                      </button>
+                      <CopyBtn value={jwtDecodeResult} />
+                    </div>
                   </div>
+                  {rawJwtColorView}
                   <div className="bg-rose-50/40 border border-rose-100 p-4 rounded-xl space-y-2">
-                    <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wide">HEADER: Algorithm & Token Type</span>
-                    <pre className="font-mono text-xs text-rose-800 whitespace-pre-wrap">{JSON.stringify(decodedJwtObj.header, null, 2)}</pre>
+                    <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wide">
+                      HEADER: Algorithm &amp; Token Type
+                    </span>
+                    <pre className="font-mono text-xs text-rose-800 whitespace-pre-wrap">
+                      {JSON.stringify(jwtReport.header, null, 2)}
+                    </pre>
                   </div>
                   <div className="bg-indigo-50/40 border border-indigo-100 p-4 rounded-xl space-y-2">
-                    <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wide">PAYLOAD: Data & Claims</span>
-                    <pre className="font-mono text-xs text-indigo-800 whitespace-pre-wrap">{JSON.stringify(decodedJwtObj.payload, null, 2)}</pre>
+                    <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wide">
+                      PAYLOAD: Data &amp; Claims
+                    </span>
+                    <pre className="font-mono text-xs text-indigo-800 whitespace-pre-wrap">
+                      {JSON.stringify(jwtReport.payload, null, 2)}
+                    </pre>
+                    {(formatClaimTimestamp(jwtReport.payload?.iat) ||
+                      formatClaimTimestamp(jwtReport.payload?.nbf) ||
+                      formatClaimTimestamp(jwtReport.payload?.exp)) && (
+                      <div className="border-t border-indigo-100 pt-2 text-[10px] text-indigo-700 space-y-0.5 font-mono">
+                        {formatClaimTimestamp(jwtReport.payload?.iat) && (
+                          <p>iat: {formatClaimTimestamp(jwtReport.payload?.iat)}</p>
+                        )}
+                        {formatClaimTimestamp(jwtReport.payload?.nbf) && (
+                          <p>nbf: {formatClaimTimestamp(jwtReport.payload?.nbf)}</p>
+                        )}
+                        {formatClaimTimestamp(jwtReport.payload?.exp) && (
+                          <p>exp: {formatClaimTimestamp(jwtReport.payload?.exp)}</p>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <div className="bg-emerald-50/40 border border-emerald-100 p-3 rounded-xl flex items-center gap-2 text-emerald-800 text-[11px] font-semibold">
-                    <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-                    <span>JWT signature structure verified client-side (Base64 check passed)</span>
+                  <div
+                    className={`border p-3 rounded-xl flex items-start gap-2 text-[11px] font-semibold ${
+                      jwtReport.signatureStatus === 'verified'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : jwtReport.signatureStatus === 'invalid'
+                          ? 'bg-rose-50 border-rose-200 text-rose-800'
+                          : 'bg-amber-50 border-amber-200 text-amber-800'
+                    }`}
+                  >
+                    {jwtReport.signatureStatus === 'verified' ? (
+                      <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                    ) : jwtReport.signatureStatus === 'invalid' ? (
+                      <ShieldAlert className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertCircle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-1">
+                      <p>{jwtReport.signatureDetail}</p>
+                      {jwtReport.expiryDetail && <p className="text-[10px] opacity-90">{jwtReport.expiryDetail}</p>}
+                    </div>
                   </div>
                 </div>
               ) : activeTab === 'url-parser' && urlParsedStructure ? (
                 <div className="relative mt-3 space-y-4">
-                  {/* Protocol, Host, Path inputs */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Protocol</label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer">
                       <input
+                        type="checkbox"
+                        checked={urlDecodeValues}
+                        onChange={(e) => setUrlDecodeValues(e.target.checked)}
+                        className="accent-indigo-600"
+                      />
+                      Decode Query Values
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleDownload('json')}
+                        className="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="h-3 w-3 text-slate-500" />
+                        JSON
+                      </button>
+                      <CopyBtn value={parsedUrlOutput} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label htmlFor="url-protocol-input" className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                        Protocol
+                      </label>
+                      <input
+                        id="url-protocol-input"
                         type="text"
                         value={urlParsedStructure.protocol}
                         onChange={(e) => handleUrlComponentChange('protocol', e.target.value)}
@@ -1153,19 +1796,67 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Host</label>
+                      <label htmlFor="url-hostname-input" className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                        Hostname
+                      </label>
                       <input
+                        id="url-hostname-input"
                         type="text"
-                        value={urlParsedStructure.host}
-                        onChange={(e) => handleUrlComponentChange('host', e.target.value)}
+                        value={urlParsedStructure.hostname}
+                        onChange={(e) => handleUrlComponentChange('hostname', e.target.value)}
                         className="tv-input font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="url-port-input" className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                        Port
+                      </label>
+                      <input
+                        id="url-port-input"
+                        type="text"
+                        value={urlParsedStructure.port}
+                        onChange={(e) => handleUrlComponentChange('port', e.target.value)}
+                        className="tv-input font-mono text-xs"
+                        placeholder="default"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label htmlFor="url-username-input" className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                        Username
+                      </label>
+                      <input
+                        id="url-username-input"
+                        type="text"
+                        value={urlParsedStructure.username}
+                        onChange={(e) => handleUrlComponentChange('username', e.target.value)}
+                        className="tv-input font-mono text-xs"
+                        placeholder="(none)"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="url-hash-input" className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                        Fragment (#Hash)
+                      </label>
+                      <input
+                        id="url-hash-input"
+                        type="text"
+                        value={urlParsedStructure.hash}
+                        onChange={(e) => handleUrlComponentChange('hash', e.target.value)}
+                        className="tv-input font-mono text-xs"
+                        placeholder="#section"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Pathname</label>
+                    <label htmlFor="url-pathname-input" className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                      Pathname
+                    </label>
                     <input
+                      id="url-pathname-input"
                       type="text"
                       value={urlParsedStructure.pathname}
                       onChange={(e) => handleUrlComponentChange('pathname', e.target.value)}
@@ -1176,7 +1867,9 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                   {/* Query Parameters Visual Grid */}
                   <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Interactive Query Params</span>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Interactive Query Params
+                      </span>
                       <button
                         type="button"
                         onClick={handleUrlParamAdd}
@@ -1189,11 +1882,12 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                     {urlParsedStructure.params.length === 0 ? (
                       <p className="text-[11px] text-slate-400 text-center py-2">No query parameters defined.</p>
                     ) : (
-                      <div className="space-y-2 max-h-[250px] overflow-y-auto pr-1">
+                      <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
                         {urlParsedStructure.params.map((p, idx) => (
                           <div key={idx} className="flex gap-1.5 items-center">
                             <input
                               type="text"
+                              aria-label={`Query param ${idx + 1} key`}
                               value={p.key}
                               onChange={(e) => handleUrlParamChange(p.index, 'key', e.target.value)}
                               className="w-1/3 tv-input py-1 px-2 font-mono text-xs"
@@ -1202,6 +1896,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                             <span className="text-slate-400 text-xs font-bold">=</span>
                             <input
                               type="text"
+                              aria-label={`Query param ${idx + 1} value`}
                               value={p.val}
                               onChange={(e) => handleUrlParamChange(p.index, 'val', e.target.value)}
                               className="flex-1 tv-input py-1 px-2 font-mono text-xs"
@@ -1239,9 +1934,27 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                           {showPassword ? 'Hide' : 'Show'}
                         </button>
                       )}
+                      {activeTab === 'uuid-generator' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleDownload('csv')}
+                            className="py-1 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition cursor-pointer"
+                          >
+                            CSV
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDownload('json')}
+                            className="py-1 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition cursor-pointer"
+                          >
+                            JSON
+                          </button>
+                        </>
+                      )}
                       <button
                         type="button"
-                        onClick={handleDownload}
+                        onClick={() => handleDownload()}
                         className="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-bold shadow-xs transition flex items-center gap-1 cursor-pointer"
                       >
                         <Download className="h-3 w-3 text-slate-500" />
@@ -1251,47 +1964,73 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                     </div>
                   </div>
 
-                  {/* Password Strength — visual bar + criteria */}
-                  {activeTab === 'password-strength-checker' && (
+                  {/* Password Strength — pattern + entropy visual panel */}
+                  {activeTab === 'password-strength-checker' ? (
                     <div className="p-4 space-y-3">
                       <div className="font-mono text-sm break-all">
                         {showPassword ? inputText : '•'.repeat(Math.min(inputText.length, 40))}
                       </div>
                       <div>
                         <div className="flex justify-between text-xs font-bold mb-1">
-                          <span className={passwordStrength.color}>{passwordStrength.label}</span>
-                          <span className="text-slate-400">{passwordStrength.score}/9</span>
+                          <span
+                            className={
+                              passwordStrength.score >= 75
+                                ? 'text-emerald-600'
+                                : passwordStrength.score >= 50
+                                  ? 'text-amber-600'
+                                  : 'text-rose-600'
+                            }
+                          >
+                            {passwordStrength.label}
+                          </span>
+                          <span className="text-slate-500">{passwordStrength.score}/100</span>
                         </div>
                         <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
-                              passwordStrength.score >= 8 ? 'bg-emerald-500' :
-                              passwordStrength.score >= 5 ? 'bg-amber-400' : 'bg-red-400'
+                              passwordStrength.score >= 75
+                                ? 'bg-emerald-500'
+                                : passwordStrength.score >= 50
+                                  ? 'bg-amber-400'
+                                  : 'bg-rose-500'
                             }`}
-                            style={{ width: `${(passwordStrength.score / 9) * 100}%` }}
+                            style={{ width: `${passwordStrength.score}%` }}
                           />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-1 text-[10px]">
                         {[
-                          { label: '8+ characters', pass: inputText.length >= 8 },
-                          { label: '12+ characters', pass: inputText.length >= 12 },
-                          { label: 'Uppercase (A-Z)', pass: /[A-Z]/.test(inputText) },
-                          { label: 'Lowercase (a-z)', pass: /[a-z]/.test(inputText) },
-                          { label: 'Numbers (0-9)', pass: /[0-9]/.test(inputText) },
-                          { label: 'Symbols (!@#$)', pass: /[^a-zA-Z0-9]/.test(inputText) },
+                          { label: '8+ characters', pass: passwordStrength.checks.len8 },
+                          { label: '12+ characters', pass: passwordStrength.checks.len12 },
+                          { label: 'Uppercase (A-Z)', pass: passwordStrength.checks.upper },
+                          { label: 'Lowercase (a-z)', pass: passwordStrength.checks.lower },
+                          { label: 'Numbers (0-9)', pass: passwordStrength.checks.digits },
+                          { label: 'Symbols (!@#$)', pass: passwordStrength.checks.symbols },
                         ].map(({ label, pass }) => (
-                          <div key={label} className={`flex items-center gap-1 font-semibold ${pass ? 'text-emerald-600' : 'text-slate-400'}`}>
+                          <div
+                            key={label}
+                            className={`flex items-center gap-1 font-semibold ${
+                              pass ? 'text-emerald-600' : 'text-slate-400'
+                            }`}
+                          >
                             {pass ? <CheckCircle className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
                             {label}
                           </div>
                         ))}
                       </div>
-                      <p className="text-[10px] text-slate-400">Entropy estimate: ~{inputText.length * 4} bits</p>
+                      <div className="flex flex-wrap gap-3 text-[10px] font-semibold text-slate-600 border-t border-slate-100 pt-2">
+                        <span>Effective Entropy: ~{passwordStrength.effectiveBits} bits</span>
+                        <span>Estimated Crack Time: {passwordStrength.crackEstimate}</span>
+                      </div>
+                      {passwordStrength.warnings.length > 0 && (
+                        <ul className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 space-y-1 text-[11px] text-amber-800">
+                          {passwordStrength.warnings.map((w) => (
+                            <li key={w}>• {w}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                  )}
-
-                  {activeTab !== 'password-strength-checker' && (
+                  ) : (
                     <pre className="max-h-[500px] overflow-auto p-4 font-mono text-xs md:text-sm text-slate-800 whitespace-pre-wrap break-words bg-slate-50/50">
                       <code>{outputText}</code>
                     </pre>
@@ -1303,8 +2042,6 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
                 </div>
               )}
             </div>
-
-
           </div>
         </div>
       </div>

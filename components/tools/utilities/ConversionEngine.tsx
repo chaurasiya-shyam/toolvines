@@ -1,168 +1,26 @@
 'use client';
 
-/* eslint-disable react-hooks/set-state-in-effect */
-
-import { useMemo, useState, useEffect, useCallback } from 'react';
-import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { useMemo, useState } from 'react';
+import { ArrowLeftRight, Download, RotateCcw } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeftRight } from 'lucide-react';
+import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
-
-type ConversionTab =
-  | 'length' | 'weight' | 'volume' | 'speed' | 'pressure'
-  | 'energy' | 'power' | 'torque' | 'density' | 'fuel-economy'
-  | 'data-storage' | 'frequency' | 'angle' | 'area' | 'currency';
-
-const TAB_ROUTES: Record<ConversionTab, string> = {
-  length: '/tools/length-converter',
-  weight: '/tools/weight-converter',
-  volume: '/tools/volume-converter',
-  speed: '/tools/speed-converter',
-  pressure: '/tools/pressure-converter',
-  energy: '/tools/energy-converter',
-  power: '/tools/power-converter',
-  torque: '/tools/torque-converter',
-  density: '/tools/density-converter',
-  'fuel-economy': '/tools/fuel-economy-converter',
-  'data-storage': '/tools/data-storage-converter',
-  frequency: '/tools/frequency-converter',
-  angle: '/tools/angle-converter',
-  area: '/tools/area-converter',
-  currency: '/tools/currency-converter',
-};
-
-interface Unit {
-  label: string;
-  factor: number; // Factor to multiply by to convert to base unit
-}
-
-const UNIT_GROUPS: Record<Exclude<ConversionTab, 'fuel-economy' | 'currency'>, Record<string, Unit>> = {
-  length: {
-    mm: { label: 'Millimeters (mm)', factor: 0.001 },
-    cm: { label: 'Centimeters (cm)', factor: 0.01 },
-    m: { label: 'Meters (m)', factor: 1 },
-    km: { label: 'Kilometers (km)', factor: 1000 },
-    in: { label: 'Inches (in)', factor: 0.0254 },
-    ft: { label: 'Feet (ft)', factor: 0.3048 },
-    yd: { label: 'Yards (yd)', factor: 0.9144 },
-    mi: { label: 'Miles (mi)', factor: 1609.344 },
-  },
-  weight: {
-    mg: { label: 'Milligrams (mg)', factor: 0.000001 },
-    g: { label: 'Grams (g)', factor: 0.001 },
-    kg: { label: 'Kilograms (kg)', factor: 1 },
-    oz: { label: 'Ounces (oz)', factor: 0.0283495231 },
-    lb: { label: 'Pounds (lb)', factor: 0.45359237 },
-    st: { label: 'Stone (st)', factor: 6.35029318 },
-    ton: { label: 'Metric Tons (t)', factor: 1000 },
-  },
-  volume: {
-    ml: { label: 'Milliliters (ml)', factor: 0.001 },
-    l: { label: 'Liters (l)', factor: 1 },
-    cup: { label: 'Cups (cup)', factor: 0.2365882365 },
-    pt: { label: 'Pints (pt)', factor: 0.473176473 },
-    qt: { label: 'Quarts (qt)', factor: 0.946352946 },
-    gal: { label: 'Gallons (gal)', factor: 3.785411784 },
-    tbsp: { label: 'Tablespoons (tbsp)', factor: 0.0147867648 },
-    tsp: { label: 'Teaspoons (tsp)', factor: 0.00492892159 },
-    m3: { label: 'Cubic Meters (m³)', factor: 1000 },
-  },
-  speed: {
-    ms: { label: 'Meters / Second (m/s)', factor: 1 },
-    kmh: { label: 'Kilometers / Hour (km/h)', factor: 0.277777778 },
-    mph: { label: 'Miles / Hour (mph)', factor: 0.44704 },
-    knot: { label: 'Knots (kt)', factor: 0.514444444 },
-    mach: { label: 'Mach', factor: 340.29 },
-  },
-  pressure: {
-    pa: { label: 'Pascals (Pa)', factor: 1 },
-    kpa: { label: 'Kilopascals (kPa)', factor: 1000 },
-    bar: { label: 'Bar', factor: 100000 },
-    mbar: { label: 'Millibar (mbar)', factor: 100 },
-    psi: { label: 'PSI (lb/in²)', factor: 6894.75729 },
-    atm: { label: 'Atmospheres (atm)', factor: 101325 },
-  },
-  energy: {
-    j: { label: 'Joules (J)', factor: 1 },
-    kj: { label: 'Kilojoules (kJ)', factor: 1000 },
-    cal: { label: 'Calories (cal)', factor: 4.184 },
-    kcal: { label: 'Kilocalories (kcal)', factor: 4184 },
-    wh: { label: 'Watt-hours (Wh)', factor: 3600 },
-    kwh: { label: 'Kilowatt-hours (kWh)', factor: 3600000 },
-    btu: { label: 'British Thermal Units (BTU)', factor: 1055.05585 },
-  },
-  power: {
-    w: { label: 'Watts (W)', factor: 1 },
-    kw: { label: 'Kilowatts (kW)', factor: 1000 },
-    mw: { label: 'Megawatts (MW)', factor: 1000000 },
-    hp: { label: 'Horsepower (HP)', factor: 745.699872 },
-    btuh: { label: 'BTU / Hour (BTU/h)', factor: 0.293071 },
-  },
-  torque: {
-    nm: { label: 'Newton-meters (N·m)', factor: 1 },
-    ncm: { label: 'Newton-centimeters (N·cm)', factor: 0.01 },
-    ftlb: { label: 'Foot-pounds (ft·lb)', factor: 1.35581795 },
-    inlb: { label: 'Inch-pounds (in·lb)', factor: 0.112984829 },
-  },
-  density: {
-    gcm3: { label: 'Grams / Cubic Centimeter (g/cm³)', factor: 1000 },
-    kgm3: { label: 'Kilograms / Cubic Meter (kg/m³)', factor: 1 },
-    lbft3: { label: 'Pounds / Cubic Foot (lb/ft³)', factor: 16.018463 },
-  },
-  'data-storage': {
-    b: { label: 'Bytes (B)', factor: 1 },
-    kb: { label: 'Kilobytes (KB)', factor: 1000 },
-    mb: { label: 'Megabytes (MB)', factor: 1000000 },
-    gb: { label: 'Gigabytes (GB)', factor: 1000000000 },
-    tb: { label: 'Terabytes (TB)', factor: 1000000000000 },
-    pb: { label: 'Petabytes (PB)', factor: 1000000000000000 },
-  },
-  frequency: {
-    hz: { label: 'Hertz (Hz)', factor: 1 },
-    khz: { label: 'Kilohertz (kHz)', factor: 1000 },
-    mhz: { label: 'Megahertz (MHz)', factor: 1000000 },
-    ghz: { label: 'Gigahertz (GHz)', factor: 1000000000 },
-  },
-  angle: {
-    deg: { label: 'Degrees (°)', factor: 1 },
-    rad: { label: 'Radians (rad)', factor: 57.2957795 },
-    grad: { label: 'Gradians (grad)', factor: 0.9 },
-    arcmin: { label: 'Minutes of Arc (min)', factor: 0.0166666667 },
-  },
-  area: {
-    m2: { label: 'Square Meters (m²)', factor: 1 },
-    km2: { label: 'Square Kilometers (km²)', factor: 1000000 },
-    ft2: { label: 'Square Feet (ft²)', factor: 0.09290304 },
-    yd2: { label: 'Square Yards (yd²)', factor: 0.83612736 },
-    mi2: { label: 'Square Miles (mi²)', factor: 2589988.11 },
-    acre: { label: 'Acres (ac)', factor: 4046.85642 },
-    hectare: { label: 'Hectares (ha)', factor: 10000 },
-  },
-};
-
-const CURRENCY_RATES: Record<string, string> = {
-  USD: 'US Dollar ($)',
-  EUR: 'Euro (€)',
-  GBP: 'British Pound (£)',
-  INR: 'Indian Rupee (₹)',
-  JPY: 'Japanese Yen (¥)',
-  CAD: 'Canadian Dollar (C$)',
-  AUD: 'Australian Dollar (A$)',
-  CNY: 'Chinese Yuan (¥)',
-};
-
-const CURRENCY_CONVERSION: Record<string, number> = {
-  USD: 1.0,
-  EUR: 0.92,
-  GBP: 0.78,
-  INR: 83.5,
-  JPY: 157.2,
-  CAD: 1.37,
-  AUD: 1.50,
-  CNY: 7.25,
-};
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
+import { triggerDownload } from '@/lib/tool-utils';
+import {
+  FUEL_BENCHMARKS,
+  FUEL_ECONOMY_UNITS,
+  NON_NEGATIVE_TABS,
+  UNIT_GROUPS,
+  UNIT_PRESETS,
+  buildConversionTableCsv,
+  convertLinearOrDomainUnit,
+  formatConvertedNumber,
+  getDomainInsights,
+  getExactFormulaText,
+  type ConversionTab,
+} from '@/lib/utilities/unit-conversions';
 
 const getCountry = () => {
   if (typeof window === 'undefined') return 'US';
@@ -170,276 +28,270 @@ const getCountry = () => {
     const locale = navigator.language;
     const country = locale.split('-')[1]?.toUpperCase();
     if (country) return country;
-    
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     if (tz.includes('Kolkata')) return 'IN';
     if (tz.includes('London')) return 'GB';
     if (tz.includes('Europe')) return 'DE';
-  } catch {}
+  } catch {
+    // ignore
+  }
   return 'US';
 };
 
-const getCountrySpecificDefaults = (tab: ConversionTab, country: string): { from: string; to: string } => {
-  const isImperialCountry = ['US', 'GB', 'CA', 'MM', 'LR'].includes(country);
-  
+const getCountryDefaults = (
+  tab: Exclude<ConversionTab, 'currency'>,
+  country: string
+): { from: string; to: string; defaultVal: string } => {
+  const isImp = ['US', 'GB', 'CA', 'MM', 'LR'].includes(country);
   switch (tab) {
     case 'length':
-      return isImperialCountry ? { from: 'in', to: 'cm' } : { from: 'm', to: 'km' };
+      return isImp ? { from: 'in', to: 'cm', defaultVal: '12' } : { from: 'm', to: 'ft', defaultVal: '10' };
     case 'weight':
-      return isImperialCountry ? { from: 'lb', to: 'kg' } : { from: 'g', to: 'kg' };
+      return isImp ? { from: 'lb', to: 'kg', defaultVal: '150' } : { from: 'kg', to: 'lb', defaultVal: '70' };
     case 'volume':
-      return isImperialCountry ? { from: 'gal', to: 'l' } : { from: 'ml', to: 'l' };
+      return isImp ? { from: 'gal', to: 'l', defaultVal: '5' } : { from: 'l', to: 'gal', defaultVal: '10' };
     case 'area':
-      return isImperialCountry ? { from: 'acre', to: 'm2' } : { from: 'm2', to: 'hectare' };
+      return isImp ? { from: 'acre', to: 'ft2', defaultVal: '1' } : { from: 'm2', to: 'ft2', defaultVal: '100' };
     case 'speed':
-      return isImperialCountry ? { from: 'mph', to: 'kmh' } : { from: 'kmh', to: 'ms' };
-    case 'currency':
-      return country === 'IN' ? { from: 'INR', to: 'USD' } : { from: 'USD', to: 'EUR' };
+      return isImp ? { from: 'mph', to: 'kmh', defaultVal: '60' } : { from: 'kmh', to: 'mph', defaultVal: '100' };
     case 'fuel-economy':
-      return isImperialCountry ? { from: 'mpg', to: 'l100k' } : { from: 'kml', to: 'l100k' };
+      return isImp ? { from: 'mpg', to: 'l100k', defaultVal: '35' } : { from: 'kml', to: 'l100k', defaultVal: '18' };
+    case 'data-storage':
+      return { from: 'gb', to: 'gib', defaultVal: '1000' };
     default: {
-      const keys = Object.keys(UNIT_GROUPS[tab as keyof typeof UNIT_GROUPS] || {});
-      return { from: keys[0] || '', to: keys[1] || keys[0] || '' };
+      const keys = Object.keys(UNIT_GROUPS[tab] || {});
+      return { from: keys[0] || '', to: keys[1] || keys[0] || '', defaultVal: '1' };
     }
   }
 };
 
-function formatNum(n: number, precision: number): string {
-  if (!isFinite(n)) return '—';
-  // Use toPrecision for very large/small but toFixed for normal
-  if (Math.abs(n) > 0 && (Math.abs(n) >= 1e9 || Math.abs(n) < 1e-4)) {
-    return n.toExponential(precision);
+function resolveTab(toolId?: string): Exclude<ConversionTab, 'currency'> {
+  const clean = (toolId || 'length-converter').replace('-converter', '');
+  if (clean === 'fuel-economy' || clean in UNIT_GROUPS) {
+    return clean as Exclude<ConversionTab, 'currency'>;
   }
-  return parseFloat(n.toFixed(precision)).toString();
+  return 'length';
 }
 
 export default function ConversionEngine({ tool }: ToolRendererProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const initialTab = resolveTab(tool?.id);
+  const country = getCountry();
+  const countryDefaults = getCountryDefaults(initialTab, country);
 
-  const [activeTab, setActiveTab] = useState<ConversionTab>(() => {
-    if (!tool?.id) return 'length';
-    const cleanId = tool.id.replace('-converter', '');
-    return cleanId as ConversionTab;
-  });
-
-  const [value, setValue] = useState<number>(() => {
+  const [prevToolId, setPrevToolId] = useState(tool?.id);
+  const [activeTab, setActiveTab] = useState<Exclude<ConversionTab, 'currency'>>(initialTab);
+  const [rawValue, setRawValue] = useState<string>(() => {
     const v = searchParams?.get('val');
-    return v ? parseFloat(v) || 1 : 1;
+    return v !== null && v !== '' ? v : countryDefaults.defaultVal;
   });
-  
   const [fromUnit, setFromUnit] = useState<string>(() => {
     const sp = searchParams?.get('from');
-    if (sp) return sp;
-    const country = getCountry();
-    return getCountrySpecificDefaults(activeTab, country).from;
+    const available =
+      initialTab === 'fuel-economy'
+        ? FUEL_ECONOMY_UNITS
+        : UNIT_GROUPS[initialTab];
+    return sp && sp in available ? sp : countryDefaults.from;
   });
-  
   const [toUnit, setToUnit] = useState<string>(() => {
     const sp = searchParams?.get('to');
-    if (sp) return sp;
-    const country = getCountry();
-    return getCountrySpecificDefaults(activeTab, country).to;
+    const available =
+      initialTab === 'fuel-economy'
+        ? FUEL_ECONOMY_UNITS
+        : UNIT_GROUPS[initialTab];
+    return sp && sp in available ? sp : countryDefaults.to;
   });
 
   const [precision, setPrecision] = useState(4);
   const [showAllUnits, setShowAllUnits] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
 
-  // Sync state with tool.id on soft navigation
-  useEffect(() => {
-    if (!tool?.id) return;
-    const cleanId = tool.id.replace('-converter', '');
-    setActiveTab(cleanId as ConversionTab);
-    const country = getCountry();
-    const defaults = getCountrySpecificDefaults(cleanId as ConversionTab, country);
-    setFromUnit(defaults.from);
-    setToUnit(defaults.to);
-  }, [tool?.id]);
+  // Quick interactive helpers for compound/dimension sub-calculators
+  const [compoundFeet, setCompoundFeet] = useState<number>(5);
+  const [compoundInches, setCompoundInches] = useState<number>(10);
+  const [compoundLbs, setCompoundLbs] = useState<number>(10);
+  const [compoundOz, setCompoundOz] = useState<number>(8);
+  const [areaLen, setAreaLen] = useState<number>(40);
+  const [areaWid, setAreaWid] = useState<number>(30);
+  const [forceN, setForceN] = useState<number>(100);
+  const [armMeters, setArmMeters] = useState<number>(0.5);
+  const [fuelPricePerL, setFuelPricePerL] = useState<number>(1.05);
+  const [annualKm, setAnnualKm] = useState<number>(15000);
 
-  // Update URL params when state changes (debounced)
-  useEffect(() => {
+  if (tool?.id && tool.id !== prevToolId) {
+    setPrevToolId(tool.id);
+    const nextTab = resolveTab(tool.id);
+    const defs = getCountryDefaults(nextTab, getCountry());
+    setActiveTab(nextTab);
+    setFromUnit(defs.from);
+    setToUnit(defs.to);
+    setRawValue(defs.defaultVal);
+  }
+
+  const parsedVal = rawValue.trim() === '' ? 0 : Number(rawValue);
+  const isInvalidNum = rawValue.trim() !== '' && !Number.isFinite(parsedVal);
+  const isNegativeDisallowed =
+    Number.isFinite(parsedVal) && parsedVal < 0 && NON_NEGATIVE_TABS.has(activeTab);
+  const isFuelNonPositive =
+    activeTab === 'fuel-economy' && rawValue.trim() !== '' && Number.isFinite(parsedVal) && parsedVal <= 0;
+
+  const syncUrlParams = (valStr: string, fUnit: string, tUnit: string) => {
     if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('val', String(value));
-    url.searchParams.set('from', fromUnit);
-    url.searchParams.set('to', toUnit);
-    window.history.replaceState({}, '', url.toString());
-  }, [value, fromUnit, toUnit]);
-
-  const handleTabChange = (tab: ConversionTab) => {
-    setActiveTab(tab);
-    const country = getCountry();
-    const defaults = getCountrySpecificDefaults(tab, country);
-    setFromUnit(defaults.from);
-    setToUnit(defaults.to);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('val', valStr);
+      url.searchParams.set('from', fUnit);
+      url.searchParams.set('to', tUnit);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore in restricted contexts
+    }
   };
-
-  // Fuel Economy conversions
-  const calculateFuelEconomy = (val: number, from: string, to: string): number => {
-    if (from === to) return val;
-    // Base unit is km/L (kml)
-    let kml = val;
-    if (from === 'mpg') {
-      kml = val * 0.425143707;
-    } else if (from === 'mpgp') { // UK MPG
-      kml = val * 0.354006;
-    } else if (from === 'l100k') {
-      kml = val > 0 ? 100 / val : 0;
-    }
-
-    if (to === 'kml') return parseFloat(kml.toFixed(4));
-    if (to === 'mpg') return parseFloat((kml / 0.425143707).toFixed(4));
-    if (to === 'mpgp') return parseFloat((kml / 0.354006).toFixed(4));
-    if (to === 'l100k') return kml > 0 ? parseFloat((100 / kml).toFixed(4)) : 0;
-    return 0;
-  };
-
-  const convertValue = useCallback((val: number, from: string, to: string, tab: ConversionTab): number => {
-    if (isNaN(val)) return 0;
-    if (tab === 'currency') {
-      const fromRate = CURRENCY_CONVERSION[from] || 1;
-      const toRate = CURRENCY_CONVERSION[to] || 1;
-      const baseUSD = val / fromRate;
-      return baseUSD * toRate;
-    }
-    if (tab === 'fuel-economy') {
-      return calculateFuelEconomy(val, from, to);
-    }
-    const group = UNIT_GROUPS[tab as keyof typeof UNIT_GROUPS];
-    if (!group) return 0;
-    const fromUnit = group[from];
-    const toUnit = group[to];
-    if (!fromUnit || !toUnit) return 0;
-    const baseVal = val * fromUnit.factor;
-    return baseVal / toUnit.factor;
-  }, []);
 
   const conversionResult = useMemo(() => {
-    return convertValue(value, fromUnit, toUnit, activeTab);
-  }, [activeTab, value, fromUnit, toUnit, convertValue]);
+    if (isInvalidNum) return 0;
+    return convertLinearOrDomainUnit({
+      val: parsedVal,
+      from: fromUnit,
+      to: toUnit,
+      tab: activeTab,
+    });
+  }, [activeTab, parsedVal, fromUnit, toUnit, isInvalidNum]);
 
-  // All-units table: convert from `fromUnit` to every other unit
-  const allUnitsResults = useMemo(() => {
-    if (activeTab === 'currency') {
-      return Object.entries(CURRENCY_RATES).map(([code, label]) => ({
-        key: code,
-        label,
-        result: convertValue(value, fromUnit, code, activeTab),
-        isTarget: code === toUnit,
-      }));
-    }
+  const unitEntries = useMemo(() => {
     if (activeTab === 'fuel-economy') {
-      const units = [
-        { key: 'mpg', label: 'Miles / Gallon (US MPG)' },
-        { key: 'mpgp', label: 'Miles / Gallon (UK MPG)' },
-        { key: 'kml', label: 'Kilometers / Liter (km/L)' },
-        { key: 'l100k', label: 'Liters / 100km (L/100km)' },
-      ];
-      return units.map(u => ({
-        key: u.key,
-        label: u.label,
-        result: convertValue(value, fromUnit, u.key, activeTab),
-        isTarget: u.key === toUnit,
-      }));
+      return Object.entries(FUEL_ECONOMY_UNITS).map(([key, label]) => ({ key, label }));
     }
-    const group = UNIT_GROUPS[activeTab as keyof typeof UNIT_GROUPS];
-    if (!group) return [];
-    return Object.entries(group).map(([key, unit]) => ({
+    return Object.entries(UNIT_GROUPS[activeTab]).map(([key, spec]) => ({
       key,
-      label: unit.label,
-      result: convertValue(value, fromUnit, key, activeTab),
-      isTarget: key === toUnit,
+      label: spec.label,
     }));
-  }, [activeTab, value, fromUnit, toUnit, convertValue]);
+  }, [activeTab]);
 
-  const explanationText = useMemo(() => {
-    if (activeTab === 'currency') {
-      return `1 ${fromUnit} = ${formatNum(CURRENCY_CONVERSION[toUnit] / CURRENCY_CONVERSION[fromUnit], 4)} ${toUnit}`;
-    }
-    if (activeTab === 'fuel-economy') {
-      return `Calculated based on fuel efficiency formulas. Conversion includes MPG (US/UK), L/100km, and km/L.`;
-    }
-    const group = UNIT_GROUPS[activeTab as keyof typeof UNIT_GROUPS];
-    if (!group) return '';
-    const from = group[fromUnit];
-    const to = group[toUnit];
-    if (!from || !to) return '';
-    const factor = from.factor / to.factor;
-    return `1 ${fromUnit} = ${formatNum(factor, 6)} ${toUnit}`;
-  }, [activeTab, fromUnit, toUnit]);
+  const allUnitsResults = useMemo(() => {
+    return unitEntries.map((u) => ({
+      key: u.key,
+      label: u.label,
+      result: convertLinearOrDomainUnit({
+        val: isInvalidNum ? 0 : parsedVal,
+        from: fromUnit,
+        to: u.key,
+        tab: activeTab,
+      }),
+      isTarget: u.key === toUnit,
+    }));
+  }, [unitEntries, isInvalidNum, parsedVal, fromUnit, activeTab, toUnit]);
 
-  const copyText = useMemo(() => {
-    return `${value} ${fromUnit} = ${formatNum(conversionResult, precision)} ${toUnit}\n${explanationText}`;
-  }, [value, fromUnit, conversionResult, toUnit, precision, explanationText]);
+  const explanationText = useMemo(
+    () => getExactFormulaText(activeTab, fromUnit, toUnit, parsedVal, precision),
+    [activeTab, fromUnit, toUnit, parsedVal, precision]
+  );
+
+  const insights = useMemo(
+    () => (isInvalidNum ? [] : getDomainInsights(activeTab, parsedVal, fromUnit)),
+    [activeTab, parsedVal, fromUnit, isInvalidNum]
+  );
+
+  const copyText = useMemo(
+    () =>
+      `${rawValue || '0'} ${fromUnit} = ${formatConvertedNumber(conversionResult, precision)} ${toUnit}\n${explanationText}`,
+    [rawValue, fromUnit, conversionResult, toUnit, precision, explanationText]
+  );
 
   const handleSwap = () => {
-    const temp = fromUnit;
     setFromUnit(toUnit);
-    setToUnit(temp);
+    setToUnit(fromUnit);
+    syncUrlParams(rawValue, toUnit, fromUnit);
   };
 
-  const handleShare = () => {
-    if (typeof window === 'undefined') return;
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2000);
-    });
+  const applyPreset = (valNum: number, f: string, t: string) => {
+    const valStr = String(valNum);
+    setRawValue(valStr);
+    setFromUnit(f);
+    setToUnit(t);
+    syncUrlParams(valStr, f, t);
   };
+
+  const presets = UNIT_PRESETS[activeTab] || [];
 
   return (
     <div className="space-y-6">
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
-        <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-            Input Values
-          </h3>
+        <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+              Conversion Controls
+            </h3>
+            <button
+              type="button"
+              onClick={() => applyPreset(Number(countryDefaults.defaultVal), countryDefaults.from, countryDefaults.to)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-600 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
+          </div>
+
+          {/* Quick Presets */}
+          {presets.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1">
+                Presets:
+              </span>
+              {presets.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => applyPreset(p.value, p.from, p.to)}
+                  className="px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 cursor-pointer transition"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="space-y-4">
             <div>
-              <label className="tv-label" htmlFor="convert-value">Value to Convert</label>
+              <label className="tv-label" htmlFor="convert-value">
+                Value to Convert
+              </label>
               <input
                 id="convert-value"
-                type="number" placeholder="0"
-                value={value === 0 ? '' : value}
-                onChange={(e) => setValue(Number(e.target.value))}
-                className="tv-input"
+                type="number"
+                step="any"
+                placeholder="0"
+                value={rawValue}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setRawValue(v);
+                  syncUrlParams(v, fromUnit, toUnit);
+                }}
+                className="tv-input font-mono"
               />
             </div>
 
             <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 sm:gap-4">
               <div>
-                <label className="tv-label" htmlFor="from-unit-select">From Unit</label>
+                <label className="tv-label" htmlFor="from-unit-select">
+                  From Unit
+                </label>
                 <select
                   id="from-unit-select"
                   value={fromUnit}
-                  onChange={(e) => setFromUnit(e.target.value)}
+                  onChange={(e) => {
+                    const nextFrom = e.target.value;
+                    setFromUnit(nextFrom);
+                    syncUrlParams(rawValue, nextFrom, toUnit);
+                  }}
                   className="tv-input"
                 >
-                  {activeTab === 'currency' &&
-                    Object.entries(CURRENCY_RATES).map(([code, label]) => (
-                      <option key={code} value={code}>
-                        {label}
-                      </option>
-                    ))
-                  }
-                  {activeTab === 'fuel-economy' && (
-                    <>
-                      <option value="mpg">Miles / Gallon (US MPG)</option>
-                      <option value="mpgp">Miles / Gallon (UK MPG)</option>
-                      <option value="kml">Kilometers / Liter (km/L)</option>
-                      <option value="l100k">Liters / 100km (L/100km)</option>
-                    </>
-                  )}
-                  {activeTab !== 'currency' && activeTab !== 'fuel-economy' &&
-                    Object.entries(UNIT_GROUPS[activeTab]).map(([key, item]) => (
-                      <option key={key} value={key}>
-                        {item.label}
-                      </option>
-                    ))
-                  }
+                  {unitEntries.map((u) => (
+                    <option key={u.key} value={u.key}>
+                      {u.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -453,40 +305,29 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
               </div>
 
               <div>
-                <label className="tv-label" htmlFor="to-unit-select">To Unit</label>
+                <label className="tv-label" htmlFor="to-unit-select">
+                  To Unit
+                </label>
                 <select
                   id="to-unit-select"
                   value={toUnit}
-                  onChange={(e) => setToUnit(e.target.value)}
+                  onChange={(e) => {
+                    const nextTo = e.target.value;
+                    setToUnit(nextTo);
+                    syncUrlParams(rawValue, fromUnit, nextTo);
+                  }}
                   className="tv-input"
                 >
-                  {activeTab === 'currency' &&
-                    Object.entries(CURRENCY_RATES).map(([code, label]) => (
-                      <option key={code} value={code}>
-                        {label}
-                      </option>
-                    ))
-                  }
-                  {activeTab === 'fuel-economy' && (
-                    <>
-                      <option value="mpg">Miles / Gallon (US MPG)</option>
-                      <option value="mpgp">Miles / Gallon (UK MPG)</option>
-                      <option value="kml">Kilometers / Liter (km/L)</option>
-                      <option value="l100k">Liters / 100km (L/100km)</option>
-                    </>
-                  )}
-                  {activeTab !== 'currency' && activeTab !== 'fuel-economy' &&
-                    Object.entries(UNIT_GROUPS[activeTab]).map(([key, item]) => (
-                      <option key={key} value={key}>
-                        {item.label}
-                      </option>
-                    ))
-                  }
+                  {unitEntries.map((u) => (
+                    <option key={u.key} value={u.key}>
+                      {u.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
 
-            {/* Precision slider */}
+            {/* Precision Slider */}
             <div>
               <label className="tv-label" htmlFor="precision-slider">
                 Decimal Precision: <span className="text-indigo-600 font-bold">{precision}</span>
@@ -501,79 +342,345 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                 className="w-full accent-indigo-600 cursor-pointer"
               />
             </div>
+
+            {/* Contextual Engineering / Compound Helper Cards */}
+            {activeTab === 'length' && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2">
+                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">
+                  Compound Feet + Inches Input Helper
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <input
+                      aria-label="Feet part"
+                      type="number"
+                      value={compoundFeet}
+                      onChange={(e) => setCompoundFeet(Number(e.target.value))}
+                      className="tv-input w-20 py-1 text-xs"
+                    />
+                    <span className="text-xs font-bold text-slate-500">ft</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      aria-label="Inches part"
+                      type="number"
+                      value={compoundInches}
+                      onChange={(e) => setCompoundInches(Number(e.target.value))}
+                      className="tv-input w-20 py-1 text-xs"
+                    />
+                    <span className="text-xs font-bold text-slate-500">in</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => applyPreset(Number((compoundFeet * 12 + compoundInches).toFixed(4)), 'in', 'cm')}
+                    className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 cursor-pointer"
+                  >
+                    Apply ({(compoundFeet * 12 + compoundInches).toFixed(2)} in → cm)
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'weight' && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2">
+                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">
+                  Compound Pounds + Ounces Input Helper
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <input
+                      aria-label="Pounds part"
+                      type="number"
+                      value={compoundLbs}
+                      onChange={(e) => setCompoundLbs(Number(e.target.value))}
+                      className="tv-input w-20 py-1 text-xs"
+                    />
+                    <span className="text-xs font-bold text-slate-500">lb</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      aria-label="Ounces part"
+                      type="number"
+                      value={compoundOz}
+                      onChange={(e) => setCompoundOz(Number(e.target.value))}
+                      className="tv-input w-20 py-1 text-xs"
+                    />
+                    <span className="text-xs font-bold text-slate-500">oz</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => applyPreset(Number((compoundLbs + compoundOz / 16).toFixed(4)), 'lb', 'kg')}
+                    className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 cursor-pointer"
+                  >
+                    Apply ({(compoundLbs + compoundOz / 16).toFixed(2)} lb → kg)
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'area' && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2">
+                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">
+                  Quick Rectangle Area (Length × Width in ft → ft²)
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    aria-label="Area length ft"
+                    type="number"
+                    value={areaLen}
+                    onChange={(e) => setAreaLen(Number(e.target.value))}
+                    className="tv-input w-20 py-1 text-xs"
+                  />
+                  <span className="text-xs text-slate-400">×</span>
+                  <input
+                    aria-label="Area width ft"
+                    type="number"
+                    value={areaWid}
+                    onChange={(e) => setAreaWid(Number(e.target.value))}
+                    className="tv-input w-20 py-1 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => applyPreset(Math.max(0, areaLen * areaWid), 'ft2', 'm2')}
+                    className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 cursor-pointer"
+                  >
+                    Convert {(areaLen * areaWid).toLocaleString()} ft² → m²
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'torque' && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2">
+                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">
+                  Torque from Force × Lever Arm (N × m = N·m)
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    aria-label="Force in Newtons"
+                    type="number"
+                    value={forceN}
+                    onChange={(e) => setForceN(Number(e.target.value))}
+                    className="tv-input w-20 py-1 text-xs"
+                  />
+                  <span className="text-xs text-slate-500">N ×</span>
+                  <input
+                    aria-label="Lever arm in meters"
+                    type="number"
+                    step="0.05"
+                    value={armMeters}
+                    onChange={(e) => setArmMeters(Number(e.target.value))}
+                    className="tv-input w-20 py-1 text-xs"
+                  />
+                  <span className="text-xs text-slate-500">m</span>
+                  <button
+                    type="button"
+                    onClick={() => applyPreset(Number((forceN * armMeters).toFixed(4)), 'nm', 'ftlb')}
+                    className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 cursor-pointer"
+                  >
+                    Apply {(forceN * armMeters).toFixed(2)} N·m → ft·lb
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right Output Panel */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs">
+          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xs space-y-4">
+            {(isInvalidNum || isNegativeDisallowed || isFuelNonPositive) && (
+              <StatusBadge type="error">
+                {isInvalidNum
+                  ? 'Enter a valid numeric value.'
+                  : isFuelNonPositive
+                    ? 'Fuel efficiency requires a positive value greater than 0.'
+                    : 'Negative magnitudes are non-physical for this quantity.'}
+              </StatusBadge>
+            )}
+
             <div>
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
                 Converted Output
               </span>
-              <span className="text-4xl font-black text-indigo-700 block mt-2 break-all">
-                {formatNum(conversionResult, precision)} <span className="text-lg font-medium text-indigo-500">{toUnit}</span>
+              <span className="text-4xl font-black text-indigo-700 dark:text-indigo-300 block mt-2 break-all tabular-nums">
+                {formatConvertedNumber(conversionResult, precision)}{' '}
+                <span className="text-lg font-medium text-indigo-500">{toUnit}</span>
               </span>
             </div>
 
-            <div className="border-t border-indigo-100 pt-4 mt-4 text-[11px] text-slate-500 font-sans leading-relaxed">
+            <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 text-[11px] text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
               💡 {explanationText}
             </div>
 
-            <div className="mt-4 flex items-center gap-2 border-t border-indigo-100/50 pt-4">
+            {insights.length > 0 && (
+              <div className="space-y-2 border-t border-indigo-100 dark:border-slate-800 pt-3">
+                {insights.map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-100/80 dark:border-slate-800 p-3"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-700 dark:text-slate-200">{item.title}</span>
+                      <span className="font-mono font-black text-indigo-700 dark:text-indigo-300">{item.value}</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{item.detail}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Fuel Trip Cost & Benchmarks Extra Panel */}
+            {activeTab === 'fuel-economy' && parsedVal > 0 && (
+              <div className="rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-100/80 dark:border-slate-800 p-3 space-y-2 text-xs">
+                <div className="font-bold text-slate-700 dark:text-slate-200">Annual Fuel Spend Estimator</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="fuel-ann-km" className="text-[10px] text-slate-500 block">Annual km</label>
+                    <input
+                      id="fuel-ann-km"
+                      type="number"
+                      value={annualKm}
+                      onChange={(e) => setAnnualKm(Number(e.target.value))}
+                      className="tv-input py-1 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="fuel-price-l" className="text-[10px] text-slate-500 block">Fuel Cost / Liter</label>
+                    <input
+                      id="fuel-price-l"
+                      type="number"
+                      step="0.05"
+                      value={fuelPricePerL}
+                      onChange={(e) => setFuelPricePerL(Number(e.target.value))}
+                      className="tv-input py-1 text-xs"
+                    />
+                  </div>
+                </div>
+                {(() => {
+                  const l100k = convertLinearOrDomainUnit({ val: parsedVal, from: fromUnit, to: 'l100k', tab: 'fuel-economy' });
+                  const litersYear = (Math.max(0, annualKm) / 100) * l100k;
+                  return (
+                    <div className="flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800 font-bold text-indigo-700 dark:text-indigo-300">
+                      <span>Est. Annual Fuel: {litersYear.toFixed(0)} L</span>
+                      <span>{(litersYear * Math.max(0, fuelPricePerL)).toFixed(0)} / yr</span>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-indigo-100/50 dark:border-slate-800 pt-3">
               <CopyBtn value={copyText} />
               <button
                 type="button"
-                onClick={handleShare}
-                className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition-all hover:bg-indigo-600 hover:text-white"
+                onClick={() => {
+                  if (typeof window === 'undefined') return;
+                  navigator.clipboard.writeText(window.location.href).then(() => {
+                    setShareCopied(true);
+                    setTimeout(() => setShareCopied(false), 2000);
+                  });
+                }}
+                className="rounded-xl border border-indigo-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300 shadow-2xs transition-all hover:bg-indigo-600 hover:text-white cursor-pointer"
               >
                 {shareCopied ? '✓ Link Copied!' : '🔗 Share'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  triggerDownload(
+                    buildConversionTableCsv(allUnitsResults, rawValue || '0', fromUnit, precision),
+                    `${activeTab}-conversions.csv`
+                  )
+                }
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export CSV
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* All Units at Once Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h3 className="text-sm font-bold text-slate-800">
-            📊 All {activeTab.replace('-', ' ')} conversions for {value} {fromUnit}
+      {/* Fuel Benchmarks Reference Table */}
+      {activeTab === 'fuel-economy' && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+            Vehicle Fuel Efficiency Benchmarks
+          </h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            {FUEL_BENCHMARKS.map((b) => (
+              <button
+                key={b.vehicle}
+                type="button"
+                onClick={() => applyPreset(b.kml, 'kml', 'mpg')}
+                className="text-left rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 hover:border-indigo-400 transition cursor-pointer"
+              >
+                <div className="font-bold text-slate-800 dark:text-slate-100">{b.vehicle}</div>
+                <div className="font-mono text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  {b.kml} km/L · {(b.kml / 0.4251437).toFixed(1)} US MPG · {(100 / b.kml).toFixed(1)} L/100km
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* All Units Comparison Matrix */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+            📊 All {activeTab.replace('-', ' ')} conversions for {rawValue || '0'} {fromUnit}
           </h3>
           <button
             type="button"
-            onClick={() => setShowAllUnits(v => !v)}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+            onClick={() => setShowAllUnits((v) => !v)}
+            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
           >
             {showAllUnits ? 'Collapse ▲' : 'Expand ▼'}
           </button>
         </div>
         {showAllUnits && (
-          <div className="divide-y divide-slate-50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-800/80">
             {allUnitsResults.map((row) => (
               <div
                 key={row.key}
                 className={`flex items-center justify-between px-5 py-3 transition-colors ${
                   row.isTarget
-                    ? 'bg-indigo-50 border-l-4 border-l-indigo-500'
-                    : 'hover:bg-slate-50'
-                } ${row.key === fromUnit ? 'opacity-50' : ''}`}
+                    ? 'bg-indigo-50/80 dark:bg-indigo-950/30 border-l-4 border-l-indigo-500'
+                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                } ${row.key === fromUnit ? 'opacity-60' : ''}`}
               >
-                <span className={`text-sm ${row.isTarget ? 'font-bold text-indigo-700' : 'text-slate-600'}`}>
+                <span
+                  className={`text-sm ${
+                    row.isTarget
+                      ? 'font-bold text-indigo-700 dark:text-indigo-300'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
                   {row.label}
                 </span>
                 <div className="flex items-center gap-3">
-                  <span className={`font-mono text-sm font-semibold ${row.isTarget ? 'text-indigo-700' : 'text-slate-700'}`}>
-                    {formatNum(row.result, precision)}
+                  <span
+                    className={`font-mono text-sm font-semibold tabular-nums ${
+                      row.isTarget
+                        ? 'text-indigo-700 dark:text-indigo-300'
+                        : 'text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {formatConvertedNumber(row.result, precision)}
                   </span>
                   <button
                     type="button"
-                    title="Set as target unit"
-                    onClick={() => setToUnit(row.key)}
-                    className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
+                    onClick={() => {
+                      setToUnit(row.key);
+                      syncUrlParams(rawValue, fromUnit, row.key);
+                    }}
+                    className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold transition-all cursor-pointer ${
                       row.isTarget
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-500 hover:bg-indigo-100 hover:text-indigo-600'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 hover:text-indigo-600'
                     }`}
                   >
                     {row.isTarget ? '✓ Selected' : 'Select'}

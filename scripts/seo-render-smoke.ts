@@ -152,6 +152,7 @@ async function main() {
 
     const toolPage = await fetchHtml('/tools/image-resizer');
     assert(toolPage.response.status === 200, 'Tool page should return 200.');
+    assert(!hasMetaRobotsNoindex(toolPage.html), 'Production tool page must not have a noindex robots meta tag.');
     const toolCanonical = extractCanonical(toolPage.html);
     assert(
       Boolean(toolCanonical && (toolCanonical.endsWith('/tools/image-resizer') || toolCanonical.includes('image-resizer.toolvines.com'))),

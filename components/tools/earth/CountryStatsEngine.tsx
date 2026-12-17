@@ -349,7 +349,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
       reportApiError(
         'WORLDBANK_BATCH_FAIL',
         e.message || String(e),
-        `https://api.worldbank.org/v2/country/${cca2}/`
+        `/api/worldbank?cca2=${cca2}`
       );
       return stale ?? DEFAULT_INDICATORS;
     }

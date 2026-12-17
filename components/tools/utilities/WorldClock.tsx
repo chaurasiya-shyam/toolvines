@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { getCoordinatesForTimezone, CITY_SEARCH_MAP } from './timezone-coordinates';
+import { createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 interface CityConfig {
   name: string;
@@ -387,7 +388,7 @@ export default function WorldClock() {
         const link = document.createElement('link');
         link.id = 'leaflet-css-link';
         link.rel = 'stylesheet';
-        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        link.href = '/libs/leaflet/leaflet.css';
         document.head.appendChild(link);
       }
       import('leaflet').then((L) => { LRef.current = L; setLeafletLoaded(true); });
@@ -403,9 +404,7 @@ export default function WorldClock() {
     const L = LRef.current;
     if (!mapRef.current) {
       const map = L.map(mapContainerRef.current, { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; CARTO &copy; OpenStreetMap',
-      }).addTo(map);
+      createResilientTileLayer(L, map, 'dark', 'satellite');
       mapRef.current = map;
     }
     // Invalidate size when map is expanded from collapsed state

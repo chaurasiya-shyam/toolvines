@@ -87,7 +87,7 @@ function PrivacySecurityBadge({ tool }: { tool: Tool }) {
           <h3 className="font-bold text-sm text-violet-950 dark:text-violet-300">Cloud AI Privacy & Transit Security</h3>
         </div>
         <p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-300">
-          AI prompts are transmitted over encrypted TLS connections to AI inference providers. Your inputs are never stored permanently, logged for profiling, or used to train third-party models.
+          AI prompts are processed via Amazon Bedrock (ap-south-1 India/APAC encrypted TLS endpoints). Inputs are never retained permanently or used to train foundation models.
         </p>
         <div className="mt-4 flex items-center justify-between border-t border-violet-50 dark:border-violet-900/50 pt-3">
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-violet-800 dark:text-violet-400">

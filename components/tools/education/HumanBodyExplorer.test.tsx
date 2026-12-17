@@ -1,5 +1,5 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import HumanBodyExplorer from './HumanBodyExplorer';
+import HumanBodyExplorer from '@/components/tools/image/HumanBodyExplorer';
 
 defineToolTests({
   Component: HumanBodyExplorer,

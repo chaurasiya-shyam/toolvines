@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import type { Tool, ToolAssistantUiConfig } from '@/lib/catalog';
 import { ToolInterface } from '@/components/tool-interface';
 import { AIRequirementAssistant } from '@/components/tools/shared/AIRequirementAssistant';
 import { PresetBar } from '@/components/tools/shared/PresetBar';
+import { WorkflowQuerySync } from '@/components/tools/shared/WorkflowQuerySync';
 import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
+import { mergeWorkflowConfigs } from '@/lib/workflow-query';
 import { useToolAnalytics } from '@/hooks/useToolAnalytics';
 import { ErrorBoundary } from '@/components/tools/shared/ErrorBoundary';
 
@@ -37,10 +39,12 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
   }, []);
 
   const [workflowConfig, setWorkflowConfig] = useState<ToolAssistantSuggestion | null>(null);
+  const [urlWorkflowConfig, setUrlWorkflowConfig] = useState<ToolAssistantSuggestion | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<ToolPreset | null>(null);
   const analytics = useToolAnalytics(tool);
 
-  const activeWorkflowConfig = workflowConfig ?? initialWorkflowConfig ?? null;
+  const activeWorkflowConfig =
+    workflowConfig ?? mergeWorkflowConfigs(initialWorkflowConfig, urlWorkflowConfig);
   const allowedResizers = [
     'image-resizer',
     'social-media-resizer',
@@ -58,13 +62,22 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
 
   return (
     <div className={`mt-8 grid min-w-0 gap-5 min-h-[480px] ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
+      <WorkflowQuerySync
+        tool={tool}
+        onUrlConfigChange={(nextUrlConfig) => {
+          setUrlWorkflowConfig(nextUrlConfig);
+          setWorkflowConfig(null);
+        }}
+      />
       <section className="min-w-0">
         <ErrorBoundary key={tool.id}>
-          <ToolInterface
-            tool={tool}
-            workflowConfig={activeWorkflowConfig}
-            onResultChange={(result) => handleToolResult(result, analytics)}
-          />
+          <Suspense fallback={<div className="min-h-[320px] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-50/40 dark:bg-slate-900/40 animate-pulse" />}>
+            <ToolInterface
+              tool={tool}
+              workflowConfig={activeWorkflowConfig}
+              onResultChange={(result) => handleToolResult(result, analytics)}
+            />
+          </Suspense>
         </ErrorBoundary>
       </section>
 

@@ -1,7 +1,7 @@
 import { categories, tools } from './catalog/data';
-import { getSiteUrl } from './site-url-base';
+import { getSiteUrl, isProductionIndexableSite } from './site-url-base';
 
-export { getSiteUrl };
+export { getSiteUrl, isProductionIndexableSite };
 
 function isSubdomainHost(host: string): boolean {
   const hostWithoutPort = host.split(':')[0];

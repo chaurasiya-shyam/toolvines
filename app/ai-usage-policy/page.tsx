@@ -40,13 +40,13 @@ export default function AiUsagePolicyPage() {
               </p>
               <ul className="list-disc pl-6 space-y-2 mt-2">
                 <li>
-                  <strong>No Model Training:</strong> ToolVines does not send your input files, converted texts, or calculator values to public model providers for training purposes.
+                  <strong>No Model Training:</strong> Cloud AI tools process text via <strong>Amazon Bedrock (India / APAC inference endpoints)</strong> over encrypted TLS connections. Per AWS Bedrock data-privacy guarantees, your API inputs and outputs are never stored permanently or used by AWS or model providers for training.
                 </li>
                 <li>
-                  <strong>Client-Side Execution:</strong> Most image processing, document cases, and math calculations operate entirely client-side. The browser itself handles the calculations, meaning your raw documents and images never touch our servers, let alone any external AI model.
+                  <strong>Client-Side Execution:</strong> Image processing, PDF manipulation, calculators, and developer utilities operate locally in your browser. Your files and images never leave your device for those tools.
                 </li>
                 <li>
-                  <strong>Anonymized Requests:</strong> If you interact with an explicit AI-powered tool (like the Blog Title Generator), request payloads are forwarded anonymously via secure API proxies. No identifying cookies, IPs, or local workspace logs are coupled with the model request.
+                  <strong>Scoped Caching &amp; Quota Protection:</strong> Only non-personal deterministic utilities (like SQL/formula/tag formatting) are transiently cached; private writing tools (emails, cover letters, meeting transcripts, OCR formatting) and multi-turn chat sessions bypass shared caching completely. Rate limits use SHA-256 hashed IPs (20 free requests/day).
                 </li>
               </ul>
             </section>

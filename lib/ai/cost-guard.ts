@@ -1,0 +1,597 @@
+import { redisClient } from './redis';
+import {
+  dynamoAdjustBy,
+  dynamoGetRateLimitCount,
+  dynamoIncrBy,
+  dynamoTryReserveBudget,
+  isDynamoAiStateConfigured,
+} from './dynamodb-store';
+import { sha256 } from './rate-limiter-service';
+import { logStructured } from './types';
+
+export const COMMUNITY_DAILY_POOL_FULL_MESSAGE =
+  'Thank you for the huge response today! Our free daily cloud AI capacity is full and resets automatically at 00:00 UTC — please come back tomorrow, keep using our instant offline engine right now, or enter your own OpenAI key above.';
+
+// USD rates per 1M tokens (input / output)
+const MODEL_RATES_USD_PER_1M: { match: string; inUsd: number; outUsd: number }[] = [
+  { match: 'nova-micro', inUsd: 0.035, outUsd: 0.14 },
+  { match: 'nova-lite', inUsd: 0.06, outUsd: 0.24 },
+  { match: 'nova-2-lite', inUsd: 0.06, outUsd: 0.24 },
+  { match: 'nova-pro', inUsd: 0.8, outUsd: 3.2 },
+  { match: 'claude-haiku', inUsd: 1.0, outUsd: 5.0 },
+  { match: 'claude-3-5-haiku', inUsd: 0.8, outUsd: 4.0 },
+  { match: 'claude-3-5-sonnet', inUsd: 3.0, outUsd: 15.0 },
+  { match: 'claude-3-7-sonnet', inUsd: 3.0, outUsd: 15.0 },
+  { match: 'claude-sonnet', inUsd: 3.0, outUsd: 15.0 },
+];
+
+export function estimateCostMicroUsd(
+  modelId: string | undefined,
+  provider: string,
+  inputTokens: number,
+  outputTokens: number,
+): number {
+  const safeIn = Math.max(0, inputTokens);
+  const safeOut = Math.max(0, outputTokens);
+  if (safeIn === 0 && safeOut === 0) return 0;
+
+  const lower = (modelId || '').toLowerCase();
+  const matched = MODEL_RATES_USD_PER_1M.find((r) => lower.includes(r.match));
+  let inRate = matched?.inUsd ?? 0.1;
+  let outRate = matched?.outUsd ?? 0.4;
+
+  if (!matched && provider === 'groq') {
+    inRate = 0.05;
+    outRate = 0.1;
+  } else if (!matched && provider === 'gemini') {
+    inRate = 0.1;
+    outRate = 0.4;
+  }
+
+  // microUSD = USD * 1,000,000 => (tokens * usdPer1M) gives exact microUSD directly!
+  return Math.max(1, Math.ceil(safeIn * inRate + safeOut * outRate));
+}
+
+export function getGlobalDailyUsdCapMicro(): number {
+  const raw = Number(process.env.AI_GLOBAL_DAILY_USD_CAP || '12.0');
+  const usd = Number.isFinite(raw) && raw > 0 ? raw : 12.0;
+  return Math.round(usd * 1_000_000);
+}
+
+export function getGlobalDailyRequestCap(): number {
+  const raw = Number(process.env.AI_GLOBAL_DAILY_REQ_CAP || '8000');
+  return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 8000;
+}
+
+export function getNextUtcResetIso(): string {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0, 0),
+  ).toISOString();
+}
+
+export function estimateMaxRequestMicroUsd(params: {
+  provider: string;
+  model?: string;
+  inputChars?: number;
+  maxOutputTokens?: number;
+}): number {
+  if (params.provider === 'heuristic' || params.provider === 'heuristic_engine' || params.provider === 'byok') {
+    return 0;
+  }
+  const estimatedInputTokens = Math.max(150, Math.ceil((params.inputChars ?? 1000) / 4) + 250);
+  const maxOutTokens = Math.max(100, params.maxOutputTokens ?? 600);
+  return estimateCostMicroUsd(params.model, params.provider, estimatedInputTokens, maxOutTokens);
+}
+
+export function getBurstLimitPerMinute(): number {
+  const raw = Number(process.env.AI_BURST_LIMIT_PER_MIN || '5');
+  return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 5;
+}
+
+export function getSubnetDailyCap(): number {
+  const raw = Number(process.env.AI_SUBNET_DAILY_LIMIT || '100');
+  return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 100;
+}
+
+/** Extracts /24 IPv4 prefix or /48 IPv6 prefix so IP rotation inside one VPN/NAT subnet still hits a shared cap. */
+export function extractSubnetPrefix(ip: string): string {
+  const clean = ip.trim();
+  const v4 = clean.match(/^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/);
+  if (v4?.[1]) return `v4:${v4[1]}.0/24`;
+
+  if (clean.includes(':')) {
+    const groups = clean.split(':').filter(Boolean);
+    if (groups.length >= 3) {
+      return `v6:${groups.slice(0, 3).join(':')}::/48`;
+    }
+  }
+  return `host:${clean}`;
+}
+
+// Local in-memory store fallback
+const localCounters = new Map<string, { value: number; expiresAtMs: number }>();
+const inFlightLocks = new Map<string, number>();
+
+export function resetCostGuardMemoryForTests(): void {
+  localCounters.clear();
+  inFlightLocks.clear();
+}
+
+async function atomicIncrCounter(
+  key: string,
+  delta: number,
+  ttlSeconds: number,
+): Promise<number> {
+  if (isDynamoAiStateConfigured()) {
+    try {
+      const val = await dynamoIncrBy(key, delta, ttlSeconds);
+      if (val > 0) return val;
+    } catch {
+      // fall through
+    }
+  }
+
+  if (redisClient.hasConfig()) {
+    try {
+      if (delta === 1) {
+        const val = await redisClient.incr(key);
+        if (val > 0) {
+          if (val === 1) await redisClient.expire(key, ttlSeconds);
+          return val;
+        }
+      } else {
+        const raw = await redisClient.get(key);
+        const next = (Number.parseInt(raw || '0', 10) || 0) + Math.max(1, delta);
+        await redisClient.set(key, String(next), ttlSeconds);
+        return next;
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  const now = Date.now();
+  const existing = localCounters.get(key);
+  if (!existing || now > existing.expiresAtMs) {
+    const nextVal = Math.max(1, Math.round(delta));
+    localCounters.set(key, { value: nextVal, expiresAtMs: now + ttlSeconds * 1000 });
+    return nextVal;
+  }
+  existing.value += Math.max(1, Math.round(delta));
+  return existing.value;
+}
+
+async function readCounter(key: string): Promise<number> {
+  if (isDynamoAiStateConfigured()) {
+    try {
+      const val = await dynamoGetRateLimitCount(key);
+      if (val !== null) return val;
+    } catch {
+      // fall through
+    }
+  }
+
+  if (redisClient.hasConfig()) {
+    try {
+      const raw = await redisClient.get(key);
+      if (raw !== null) {
+        return Math.max(0, Number.parseInt(raw, 10) || 0);
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  const rec = localCounters.get(key);
+  if (!rec || Date.now() > rec.expiresAtMs) return 0;
+  return rec.value;
+}
+
+function getTodayUtcDateStr(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+function secondsUntilMidnightUtc(): number {
+  const now = new Date();
+  const next = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0, 0),
+  );
+  return Math.max(60, Math.ceil((next.getTime() - now.getTime()) / 1000));
+}
+
+export async function checkShortBurstLimit(
+  identity: string,
+  maxPerMin = getBurstLimitPerMinute(),
+): Promise<{ allowed: boolean; count: number; limit: number; retryAfterSec: number }> {
+  const hashed = await sha256(identity);
+  const minuteBucket = Math.floor(Date.now() / 60000);
+  const key = `ai_burst:${hashed}:${minuteBucket}`;
+  const secLeft = 60 - (Math.floor(Date.now() / 1000) % 60);
+  const count = await atomicIncrCounter(key, 1, 65);
+  return {
+    allowed: count <= maxPerMin,
+    count,
+    limit: maxPerMin,
+    retryAfterSec: Math.max(1, secLeft),
+  };
+}
+
+export async function checkSubnetDailyLimit(
+  ip: string,
+): Promise<{ allowed: boolean; count: number; limit: number }> {
+  const limit = getSubnetDailyCap();
+  const subnet = extractSubnetPrefix(ip);
+  const hashed = await sha256(subnet);
+  const key = `ai_subnet:${hashed}:${getTodayUtcDateStr()}`;
+  const count = await atomicIncrCounter(key, 1, secondsUntilMidnightUtc());
+  return { allowed: count <= limit, count, limit };
+}
+
+async function atomicAdjustCounter(key: string, signedDelta: number, ttlSeconds: number): Promise<number> {
+  const rounded = Math.round(signedDelta);
+  if (rounded === 0) return readCounter(key);
+  if (rounded > 0) return atomicIncrCounter(key, rounded, ttlSeconds);
+
+  if (isDynamoAiStateConfigured()) {
+    try {
+      return await dynamoAdjustBy(key, rounded, ttlSeconds);
+    } catch {
+      // fall through
+    }
+  }
+
+  if (redisClient.hasConfig()) {
+    try {
+      const raw = await redisClient.get(key);
+      const next = Math.max(0, (Number.parseInt(raw || '0', 10) || 0) + rounded);
+      await redisClient.set(key, String(next), ttlSeconds);
+      return next;
+    } catch {
+      // fall through
+    }
+  }
+
+  const now = Date.now();
+  const existing = localCounters.get(key);
+  if (!existing || now > existing.expiresAtMs) return 0;
+  existing.value = Math.max(0, existing.value + rounded);
+  return existing.value;
+}
+
+export function resetGlobalBudgetCountersForTests(): void {
+  localCounters.clear();
+  inFlightLocks.clear();
+}
+
+export async function checkGlobalAiBudget(): Promise<{
+  exceeded: boolean;
+  reason?: string;
+  spentMicroUsd: number;
+  capMicroUsd: number;
+  requestsToday: number;
+  reqCap: number;
+  nextResetAt: string;
+}> {
+  const dateStr = getTodayUtcDateStr();
+  const [spentMicroUsd, requestsToday] = await Promise.all([
+    readCounter(`ai_global_usd:${dateStr}`),
+    readCounter(`ai_global_reqs:${dateStr}`),
+  ]);
+  const capMicroUsd = getGlobalDailyUsdCapMicro();
+  const reqCap = getGlobalDailyRequestCap();
+  const nextResetAt = getNextUtcResetIso();
+
+  if (spentMicroUsd >= capMicroUsd) {
+    return {
+      exceeded: true,
+      reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+      spentMicroUsd,
+      capMicroUsd,
+      requestsToday,
+      reqCap,
+      nextResetAt,
+    };
+  }
+  if (requestsToday >= reqCap) {
+    return {
+      exceeded: true,
+      reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+      spentMicroUsd,
+      capMicroUsd,
+      requestsToday,
+      reqCap,
+      nextResetAt,
+    };
+  }
+  return {
+    exceeded: false,
+    spentMicroUsd,
+    capMicroUsd,
+    requestsToday,
+    reqCap,
+    nextResetAt,
+  };
+}
+
+/**
+ * Atomically reserves worst-case estimated request spend BEFORE invoking any cloud LLM so
+ * concurrent spikes across users/bots cannot push total daily spend past the configured ceiling.
+ */
+export async function tryReserveGlobalAiBudget(params: {
+  tool: string;
+  provider: string;
+  model?: string;
+  inputChars?: number;
+  maxOutputTokens?: number;
+}): Promise<{
+  allowed: boolean;
+  dateStr: string;
+  reservedMicroUsd: number;
+  spentMicroUsd: number;
+  capMicroUsd: number;
+  reason?: string;
+}> {
+  const dateStr = getTodayUtcDateStr();
+  const capMicroUsd = getGlobalDailyUsdCapMicro();
+  const reqCap = getGlobalDailyRequestCap();
+
+  if (params.provider === 'heuristic' || params.provider === 'heuristic_engine' || params.provider === 'byok') {
+    return {
+      allowed: true,
+      dateStr,
+      reservedMicroUsd: 0,
+      spentMicroUsd: 0,
+      capMicroUsd,
+    };
+  }
+
+  const reservedMicroUsd = estimateMaxRequestMicroUsd(params);
+  const usdKey = `ai_global_usd:${dateStr}`;
+  const reqsKey = `ai_global_reqs:${dateStr}`;
+  const ttl = secondsUntilMidnightUtc() + 3600;
+
+  if (reservedMicroUsd > capMicroUsd) {
+    return {
+      allowed: false,
+      dateStr,
+      reservedMicroUsd: 0,
+      spentMicroUsd: capMicroUsd,
+      capMicroUsd,
+      reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+    };
+  }
+
+  if (isDynamoAiStateConfigured()) {
+    try {
+      const usdRes = await dynamoTryReserveBudget(usdKey, reservedMicroUsd, capMicroUsd, ttl);
+      if (!usdRes.allowed) {
+        return {
+          allowed: false,
+          dateStr,
+          reservedMicroUsd: 0,
+          spentMicroUsd: usdRes.newValue,
+          capMicroUsd,
+          reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+        };
+      }
+      const reqRes = await dynamoTryReserveBudget(reqsKey, 1, reqCap, ttl);
+      if (!reqRes.allowed) {
+        await dynamoAdjustBy(usdKey, -reservedMicroUsd, ttl).catch(() => {});
+        return {
+          allowed: false,
+          dateStr,
+          reservedMicroUsd: 0,
+          spentMicroUsd: usdRes.newValue,
+          capMicroUsd,
+          reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+        };
+      }
+      return {
+        allowed: true,
+        dateStr,
+        reservedMicroUsd,
+        spentMicroUsd: usdRes.newValue,
+        capMicroUsd,
+      };
+    } catch {
+      // Fall through to secondary counter backends
+    }
+  }
+
+  if (redisClient.hasConfig()) {
+    const budget = await checkGlobalAiBudget();
+    if (budget.exceeded || budget.spentMicroUsd + reservedMicroUsd > capMicroUsd) {
+      return {
+        allowed: false,
+        dateStr,
+        reservedMicroUsd: 0,
+        spentMicroUsd: budget.spentMicroUsd,
+        capMicroUsd,
+        reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+      };
+    }
+    const postUsd = await atomicIncrCounter(usdKey, reservedMicroUsd, ttl);
+    const postReqs = await atomicIncrCounter(reqsKey, 1, ttl);
+    if (postUsd > capMicroUsd || postReqs > reqCap) {
+      await Promise.all([
+        atomicAdjustCounter(usdKey, -reservedMicroUsd, ttl),
+        atomicAdjustCounter(reqsKey, -1, ttl),
+      ]).catch(() => {});
+      return {
+        allowed: false,
+        dateStr,
+        reservedMicroUsd: 0,
+        spentMicroUsd: capMicroUsd,
+        capMicroUsd,
+        reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+      };
+    }
+    return {
+      allowed: true,
+      dateStr,
+      reservedMicroUsd,
+      spentMicroUsd: postUsd,
+      capMicroUsd,
+    };
+  }
+
+  return tryReserveLocalCountersSync(
+    usdKey,
+    reqsKey,
+    reservedMicroUsd,
+    capMicroUsd,
+    reqCap,
+    ttl,
+    dateStr,
+  );
+}
+
+function tryReserveLocalCountersSync(
+  usdKey: string,
+  reqsKey: string,
+  reservedMicroUsd: number,
+  capMicroUsd: number,
+  reqCap: number,
+  ttlSeconds: number,
+  dateStr: string,
+): {
+  allowed: boolean;
+  dateStr: string;
+  reservedMicroUsd: number;
+  spentMicroUsd: number;
+  capMicroUsd: number;
+  reason?: string;
+} {
+  const now = Date.now();
+  const usdRec = localCounters.get(usdKey);
+  const currentUsd = usdRec && now <= usdRec.expiresAtMs ? usdRec.value : 0;
+  const reqsRec = localCounters.get(reqsKey);
+  const currentReqs = reqsRec && now <= reqsRec.expiresAtMs ? reqsRec.value : 0;
+
+  if (currentUsd + reservedMicroUsd > capMicroUsd || currentReqs + 1 > reqCap) {
+    return {
+      allowed: false,
+      dateStr,
+      reservedMicroUsd: 0,
+      spentMicroUsd: currentUsd,
+      capMicroUsd,
+      reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
+    };
+  }
+
+  const nextUsd = currentUsd + Math.max(1, Math.round(reservedMicroUsd));
+  const nextReqs = currentReqs + 1;
+  const expMs = now + ttlSeconds * 1000;
+  localCounters.set(usdKey, { value: nextUsd, expiresAtMs: expMs });
+  localCounters.set(reqsKey, { value: nextReqs, expiresAtMs: expMs });
+
+  return {
+    allowed: true,
+    dateStr,
+    reservedMicroUsd,
+    spentMicroUsd: nextUsd,
+    capMicroUsd,
+  };
+}
+
+/**
+ * Reconciles pre-reserved worst-case spend with actual LLM token usage (or releases 100% if failed).
+ */
+export async function reconcileGlobalAiSpend(params: {
+  tool: string;
+  dateStr: string;
+  reservedMicroUsd: number;
+  provider: string;
+  model?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  failed?: boolean;
+}): Promise<number> {
+  if (params.reservedMicroUsd <= 0) return 0;
+
+  const actualMicroUsd = params.failed
+    ? 0
+    : estimateCostMicroUsd(
+        params.model,
+        params.provider,
+        params.inputTokens ?? 350,
+        params.outputTokens ?? 350,
+      );
+  const diff = actualMicroUsd - params.reservedMicroUsd;
+  const ttl = secondsUntilMidnightUtc() + 3600;
+  const usdKey = `ai_global_usd:${params.dateStr}`;
+  const reqsKey = `ai_global_reqs:${params.dateStr}`;
+
+  try {
+    if (diff !== 0) {
+      await atomicAdjustCounter(usdKey, diff, ttl);
+    }
+    if (params.failed) {
+      await atomicAdjustCounter(reqsKey, -1, ttl);
+    }
+  } catch (err: unknown) {
+    logStructured({
+      timestamp: new Date().toISOString(),
+      level: 'WARN',
+      event: 'global_spend_reconcile_failed',
+      tool: params.tool,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+  return actualMicroUsd;
+}
+
+export async function recordGlobalAiSpend(params: {
+  tool: string;
+  provider: string;
+  model?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+}): Promise<number> {
+  if (params.provider === 'heuristic' || params.provider === 'heuristic_engine' || params.provider === 'byok') {
+    return 0;
+  }
+
+  const inTok = params.inputTokens ?? 350;
+  const outTok = params.outputTokens ?? 350;
+  const microUsd = estimateCostMicroUsd(params.model, params.provider, inTok, outTok);
+  const dateStr = getTodayUtcDateStr();
+  const ttl = secondsUntilMidnightUtc() + 3600;
+
+  try {
+    await Promise.all([
+      atomicIncrCounter(`ai_global_usd:${dateStr}`, microUsd, ttl),
+      atomicIncrCounter(`ai_global_reqs:${dateStr}`, 1, ttl),
+    ]);
+  } catch (err: unknown) {
+    logStructured({
+      timestamp: new Date().toISOString(),
+      level: 'WARN',
+      event: 'global_spend_tracking_failed',
+      tool: params.tool,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+  return microUsd;
+}
+
+export function acquireInFlightLock(dedupKey: string, ttlMs = 6000): boolean {
+  const now = Date.now();
+  // Prune expired entries occasionally
+  if (inFlightLocks.size > 500) {
+    for (const [k, exp] of inFlightLocks.entries()) {
+      if (now > exp) inFlightLocks.delete(k);
+    }
+  }
+  const existingExp = inFlightLocks.get(dedupKey);
+  if (existingExp && now < existingExp) {
+    return false;
+  }
+  inFlightLocks.set(dedupKey, now + ttlMs);
+  return true;
+}
+
+export function releaseInFlightLock(dedupKey: string): void {
+  inFlightLocks.delete(dedupKey);
+}

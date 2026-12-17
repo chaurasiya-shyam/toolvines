@@ -2,17 +2,24 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
+import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 
-// Gregorian → Julian Day Number
 function gregorianToJDN(y: number, m: number, d: number): number {
   const a = Math.floor((14 - m) / 12);
   const y1 = y + 4800 - a;
   const m1 = m + 12 * a - 3;
-  return d + Math.floor((153 * m1 + 2) / 5) + 365 * y1 + Math.floor(y1 / 4) - Math.floor(y1 / 100) + Math.floor(y1 / 400) - 32045;
+  return (
+    d +
+    Math.floor((153 * m1 + 2) / 5) +
+    365 * y1 +
+    Math.floor(y1 / 4) -
+    Math.floor(y1 / 100) +
+    Math.floor(y1 / 400) -
+    32045
+  );
 }
 
-// Julian Day Number → Hijri (tabular calendar)
-function jdnToHijri(jdn: number): { year: number; month: number; day: number } {
+function jdnToHijriTabular(jdn: number): { year: number; month: number; day: number } {
   const l = jdn - 1948440 + 10632;
   const n = Math.floor((l - 1) / 10631);
   const l1 = l - 10631 * n + 354;
@@ -30,8 +37,7 @@ function jdnToHijri(jdn: number): { year: number; month: number; day: number } {
   return { year, month, day };
 }
 
-// Hijri → Julian Day Number
-function hijriToJDN(hy: number, hm: number, hd: number): number {
+function hijriToJDNTabular(hy: number, hm: number, hd: number): number {
   return (
     hd +
     Math.ceil(29.5 * (hm - 1)) +
@@ -42,7 +48,6 @@ function hijriToJDN(hy: number, hm: number, hd: number): number {
   );
 }
 
-// Julian Day Number → Gregorian
 function jdnToGregorian(jdn: number): { year: number; month: number; day: number } {
   const a = jdn + 32044;
   const b = Math.floor((4 * a + 3) / 146097);
@@ -56,6 +61,25 @@ function jdnToGregorian(jdn: number): { year: number; month: number; day: number
   return { year, month, day };
 }
 
+function getUmmAlQuraParts(dateUtc: Date): { year: number; month: number; day: number } | null {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    });
+    const parts = fmt.formatToParts(dateUtc);
+    const y = parseInt(parts.find((p) => p.type === 'year')?.value || '', 10);
+    const m = parseInt(parts.find((p) => p.type === 'month')?.value || '', 10);
+    const d = parseInt(parts.find((p) => p.type === 'day')?.value || '', 10);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d) || y < 1) return null;
+    return { year: y, month: m, day: d };
+  } catch {
+    return null;
+  }
+}
+
 const HIJRI_MONTHS = [
   'Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani",
   'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', "Sha'ban",
@@ -65,8 +89,11 @@ const GREG_MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function pad2(n: number) { return String(n).padStart(2, '0'); }
+function pad2(n: number) {
+  return String(n).padStart(2, '0');
+}
 
 function toLocalDateValue(d: Date): string {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -74,87 +101,157 @@ function toLocalDateValue(d: Date): string {
 
 export default function HijriGregorianConverter() {
   const [mode, setMode] = useState<'greg-to-hijri' | 'hijri-to-greg'>('greg-to-hijri');
-  const [gregDate, setGregDate] = useState(toLocalDateValue(new Date()));
-  const [hYear, setHYear] = useState('1446');
-  const [hMonth, setHMonth] = useState('1');
+  const [calendarMethod, setCalendarMethod] = useState<'umalqura' | 'tabular'>('umalqura');
+  const [moonOffset, setMoonOffset] = useState<number>(0);
+  const [gregDate, setGregDate] = useState(() => toLocalDateValue(new Date()));
+  const [hYear, setHYear] = useState('1447');
+  const [hMonth, setHMonth] = useState('9');
   const [hDay, setHDay] = useState('1');
 
-  const gregToHijriResult = useMemo(() => {
-    if (!gregDate) return null;
+  const gregState = useMemo(() => {
+    if (!gregDate) return { error: 'Select a valid Gregorian date.' };
     const [y, m, d] = gregDate.split('-').map(Number);
-    if (!y || !m || !d) return null;
-    try {
-      const jdn = gregorianToJDN(y, m, d);
-      const h = jdnToHijri(jdn);
-      if (h.year < 1 || h.month < 1 || h.day < 1) return null;
-      return h;
-    } catch { return null; }
-  }, [gregDate]);
+    if (!y || !m || !d) return { error: 'Invalid Gregorian date string.' };
+    const utcDate = new Date(Date.UTC(y, m - 1, d + moonOffset));
+    const jdn = gregorianToJDN(y, m, d) + moonOffset;
+    if (jdn < 1948440) {
+      return { error: 'Date precedes the Islamic Hijri epoch (16 July 622 CE / 1 Muharram 1 AH).' };
+    }
+    const umalqura = calendarMethod === 'umalqura' ? getUmmAlQuraParts(utcDate) : null;
+    const h = umalqura || jdnToHijriTabular(jdn);
+    const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    return { hijri: h, weekday, usedUmmAlQura: Boolean(umalqura) };
+  }, [gregDate, calendarMethod, moonOffset]);
 
-  const hijriToGregResult = useMemo(() => {
+  const hijriState = useMemo(() => {
     const hy = parseInt(hYear, 10);
     const hm = parseInt(hMonth, 10);
     const hd = parseInt(hDay, 10);
-    if (isNaN(hy) || isNaN(hm) || isNaN(hd)) return null;
-    if (hy < 1 || hm < 1 || hm > 12 || hd < 1 || hd > 30) return null;
-    try {
-      const jdn = hijriToJDN(hy, hm, hd);
-      return jdnToGregorian(jdn);
-    } catch { return null; }
-  }, [hYear, hMonth, hDay]);
+    if (isNaN(hy) || isNaN(hm) || isNaN(hd)) return { error: 'Enter valid numeric Hijri Day, Month, and Year.' };
+    if (hy < 1 || hy > 3000) return { error: 'Hijri year must be between 1 and 3000 AH.' };
+    if (hm < 1 || hm > 12) return { error: 'Hijri month must be 1–12.' };
+    if (hd < 1 || hd > 30) return { error: 'Hijri day must be 1–30 (lunar months never exceed 30 days).' };
 
-  const copyGreg = gregToHijriResult
-    ? `${gregToHijriResult.day} ${HIJRI_MONTHS[gregToHijriResult.month - 1]} ${gregToHijriResult.year} AH`
-    : '';
-  const copyHijri = hijriToGregResult
-    ? `${hijriToGregResult.day} ${GREG_MONTHS[hijriToGregResult.month - 1]} ${hijriToGregResult.year}`
-    : '';
+    const jdn = hijriToJDNTabular(hy, hm, hd) + moonOffset;
+    const greg = jdnToGregorian(jdn);
+    const weekday = WEEKDAYS[new Date(Date.UTC(greg.year, greg.month - 1, greg.day)).getUTCDay()];
+    return { greg, weekday };
+  }, [hYear, hMonth, hDay, moonOffset]);
+
+  const copyGreg =
+    gregState.hijri
+      ? `${gregState.hijri.day} ${HIJRI_MONTHS[gregState.hijri.month - 1]} ${gregState.hijri.year} AH (${gregState.weekday})`
+      : '';
+  const copyHijri =
+    hijriState.greg
+      ? `${hijriState.greg.day} ${GREG_MONTHS[hijriState.greg.month - 1]} ${hijriState.greg.year} (${hijriState.weekday})`
+      : '';
 
   return (
     <div className="space-y-4">
-      {/* Mode toggle */}
       <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
         {(['greg-to-hijri', 'hijri-to-greg'] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`flex-1 py-2.5 text-sm font-semibold transition-all ${
+            className={`flex-1 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
               mode === m ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {m === 'greg-to-hijri' ? '📅 Gregorian → Hijri' : '🌙 Hijri → Gregorian'}
+            {m === 'greg-to-hijri' ? 'Gregorian → Hijri' : 'Hijri → Gregorian'}
           </button>
         ))}
       </div>
 
+      {/* Calendar Options Bar */}
+      <div className="grid gap-3 sm:grid-cols-2 rounded-2xl border border-slate-200 bg-white p-4">
+        <div>
+          <label htmlFor="hijri-method" className="tv-label text-xs">Calendar Algorithm</label>
+          <select
+            id="hijri-method"
+            value={calendarMethod}
+            onChange={(e) => setCalendarMethod(e.target.value as 'umalqura' | 'tabular')}
+            className="tv-input text-xs"
+          >
+            <option value="umalqura">Umm al-Qura (Saudi Civil Standard)</option>
+            <option value="tabular">Tabular Islamic (Civil Algorithm)</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="moon-offset" className="tv-label text-xs">Moon Sighting Adjustment (Days)</label>
+          <select
+            id="moon-offset"
+            value={moonOffset}
+            onChange={(e) => setMoonOffset(Number(e.target.value))}
+            className="tv-input text-xs"
+          >
+            {[-2, -1, 0, 1, 2].map((o) => (
+              <option key={o} value={o}>{o === 0 ? '0 days (Exact)' : `${o > 0 ? `+${o}` : o} day${Math.abs(o) === 1 ? '' : 's'}`}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       {mode === 'greg-to-hijri' ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <label className="tv-label" htmlFor="greg-date-input">Gregorian Date</label>
-          <input
-            id="greg-date-input"
-            type="date"
-            value={gregDate}
-            onChange={(e) => setGregDate(e.target.value)}
-            className="tv-input"
-          />
-          {gregToHijriResult && (
-            <div className="mt-5 rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6">
-              <p className="text-xs font-medium text-teal-600 uppercase tracking-wide">Hijri Date</p>
-              <p className="mt-2 text-4xl font-black text-teal-700">
-                {gregToHijriResult.day} {HIJRI_MONTHS[gregToHijriResult.month - 1]}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="tv-label mb-0" htmlFor="greg-date-input">Gregorian Date</label>
+            <button
+              type="button"
+              onClick={() => setGregDate(toLocalDateValue(new Date()))}
+              className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+            >
+              Today
+            </button>
+          </div>
+          <input id="greg-date-input" type="date" value={gregDate} onChange={(e) => setGregDate(e.target.value)} className="tv-input" />
+
+          {gregState.error ? (
+            <StatusBadge type="error">{gregState.error}</StatusBadge>
+          ) : gregState.hijri ? (
+            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-teal-600 uppercase tracking-wide">Hijri Date ({gregState.usedUmmAlQura ? 'Umm al-Qura' : 'Tabular'})</p>
+                <span className="text-xs font-bold text-teal-700 bg-white/80 rounded-full px-2.5 py-0.5">{gregState.weekday}</span>
+              </div>
+              <p className="mt-2 text-3xl sm:text-4xl font-black text-teal-700">
+                {gregState.hijri.day} {HIJRI_MONTHS[gregState.hijri.month - 1]}
               </p>
-              <p className="mt-1 text-xl font-bold text-teal-600">{gregToHijriResult.year} AH</p>
+              <p className="mt-1 text-xl font-bold text-teal-600">{gregState.hijri.year} AH</p>
               <p className="mt-1 text-sm text-teal-500">
-                {pad2(gregToHijriResult.day)}/{pad2(gregToHijriResult.month)}/{gregToHijriResult.year}
+                {pad2(gregState.hijri.day)}/{pad2(gregState.hijri.month)}/{gregState.hijri.year}
               </p>
               <div className="mt-3"><CopyBtn value={copyGreg} /></div>
             </div>
-          )}
+          ) : null}
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="mb-3 tv-label">Hijri Date</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="tv-label mb-0">Hijri Date Input</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: '1 Muharram', m: '1', d: '1' },
+                { label: '1 Ramadan', m: '9', d: '1' },
+                { label: 'Eid al-Fitr', m: '10', d: '1' },
+                { label: 'Eid al-Adha', m: '12', d: '10' },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    setHMonth(preset.m);
+                    setHDay(preset.d);
+                  }}
+                  className="rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="tv-label" htmlFor="h-day">Day</label>
@@ -170,27 +267,33 @@ export default function HijriGregorianConverter() {
             </div>
             <div>
               <label className="tv-label" htmlFor="h-year">Year (AH)</label>
-              <input id="h-year" type="number" min="1" value={hYear} onChange={(e) => setHYear(e.target.value)} className="tv-input" placeholder="1446" />
+              <input id="h-year" type="number" min="1" max="3000" value={hYear} onChange={(e) => setHYear(e.target.value)} className="tv-input" placeholder="1447" />
             </div>
           </div>
-          {hijriToGregResult && (
-            <div className="mt-5 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
-              <p className="text-xs font-medium text-indigo-500 uppercase tracking-wide">Gregorian Date</p>
-              <p className="mt-2 text-4xl font-black text-indigo-700">
-                {hijriToGregResult.day} {GREG_MONTHS[hijriToGregResult.month - 1]}
+
+          {hijriState.error ? (
+            <StatusBadge type="error">{hijriState.error}</StatusBadge>
+          ) : hijriState.greg ? (
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-indigo-500 uppercase tracking-wide">Gregorian Date</p>
+                <span className="text-xs font-bold text-indigo-700 bg-white/80 rounded-full px-2.5 py-0.5">{hijriState.weekday}</span>
+              </div>
+              <p className="mt-2 text-3xl sm:text-4xl font-black text-indigo-700">
+                {hijriState.greg.day} {GREG_MONTHS[hijriState.greg.month - 1]}
               </p>
-              <p className="mt-1 text-xl font-bold text-indigo-600">{hijriToGregResult.year}</p>
-              <p className="mt-1 text-sm text-indigo-400">
-                {pad2(hijriToGregResult.year)}-{pad2(hijriToGregResult.month)}-{pad2(hijriToGregResult.day)}
+              <p className="mt-1 text-xl font-bold text-indigo-600">{hijriState.greg.year}</p>
+              <p className="mt-1 text-sm text-indigo-500">
+                {pad2(hijriState.greg.year)}-{pad2(hijriState.greg.month)}-{pad2(hijriState.greg.day)}
               </p>
               <div className="mt-3"><CopyBtn value={copyHijri} /></div>
             </div>
-          )}
+          ) : null}
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
-        Uses the <strong>Tabular Islamic Calendar</strong> (civil) algorithm via Julian Day Number — runs entirely in your browser with no external API.
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+        Lunar months start at evening crescent sighting and can vary by ±1–2 days locally — use the <strong>Moon Sighting Adjustment</strong> selector above to match regional announcements.
       </div>
     </div>
   );

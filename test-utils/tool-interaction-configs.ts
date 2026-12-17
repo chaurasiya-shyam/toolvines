@@ -1846,20 +1846,30 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'ToolVines CLI' },
+          { selector: '#project-details-input', value: 'Fast browser and CLI utilities for PDF and developer workflows.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'ToolVines CLI',
       }
     ],
-    invalidPresets: [],
+    invalidPresets: [
+      {
+        inputs: [{ selector: '#project-title-input', value: '' }],
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'required',
+      }
+    ],
   },
   'user-story-generator': {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'SSO Login' },
+          { selector: '#project-details-input', value: 'Allow workspace admins to enforce SAML SSO.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Acceptance Criteria',
       }
     ],
     invalidPresets: [],
@@ -1868,9 +1878,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Active Orders Report' },
+          { selector: '#project-details-input', value: 'Fetch top 50 orders from users table ordered by created_at.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'SELECT',
       }
     ],
     invalidPresets: [],
@@ -1879,9 +1891,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Cleanup Logs' },
+          { selector: '#project-details-input', value: 'Delete log files older than 14 days safely.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Cleanup Logs',
       }
     ],
     invalidPresets: [],
@@ -1890,9 +1904,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Sales Total' },
+          { selector: '#project-details-input', value: 'Sum revenue column for completed invoices.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'SUMIFS',
       }
     ],
     invalidPresets: [],
@@ -1901,9 +1917,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Image Compressor' },
+          { selector: '#project-details-input', value: 'Compress JPG and PNG images under 50KB in your browser.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Image Compressor',
       }
     ],
     invalidPresets: [],
@@ -1912,9 +1930,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Next.js SEO Guide' },
+          { selector: '#project-details-input', value: 'Canonical tags, sitemaps, and Core Web Vitals.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Next.js SEO Guide',
       }
     ],
     invalidPresets: [],
@@ -1923,9 +1943,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Q4 Launch Sync' },
+          { selector: '#project-details-input', value: 'Ship CloudFront CDN migration before Friday.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Q4 Launch Sync',
       }
     ],
     invalidPresets: [],
@@ -1934,9 +1956,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Code Reviewer' },
+          { selector: '#project-details-input', value: 'Review React and TypeScript pull requests for bugs and performance.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Generated Production Prompt',
       }
     ],
     invalidPresets: [],
@@ -1945,9 +1969,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'API Design Prompt' },
+          { selector: '#project-details-input', value: 'Write a fast REST endpoint with validation.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Refined',
       }
     ],
     invalidPresets: [],
@@ -1956,9 +1982,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'AWS Cutover Update' },
+          { selector: '#project-details-input', value: 'Share the CloudFront deployment timeline with stakeholders.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Subject:',
       }
     ],
     invalidPresets: [],
@@ -1967,9 +1995,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Staff Frontend Engineer' },
+          { selector: '#project-details-input', value: '8 years building Next.js web applications and design systems.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Hiring Manager',
       }
     ],
     invalidPresets: [],
@@ -1978,9 +2008,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Weekly Engineering Standup' },
+          { selector: '#project-details-input', value: 'Shyam will deploy CloudFront stack by Friday. QA will verify smoke routes.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Action Items',
       }
     ],
     invalidPresets: [],
@@ -1989,9 +2021,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#jd-title-input', value: 'Cloud Architect' },
+          { selector: '#jd-details-input', value: 'Design scalable AWS Bedrock and CloudFront edge infrastructure.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Cloud Architect',
       }
     ],
     invalidPresets: [],
@@ -2000,9 +2034,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'Production Release Checklist' },
+          { selector: '#project-details-input', value: 'Run CI checks, deploy CloudFront, verify IndexNow submission.' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'Production Release Checklist',
       }
     ],
     invalidPresets: [],
@@ -2011,9 +2047,11 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [
-          { selector: 'input, textarea, select', value: '10' }
+          { selector: '#project-title-input', value: 'calculateEmi' },
+          { selector: '#project-details-input', value: 'function calculateEmi(principal, rate, months) { return principal * rate; }' },
         ],
-        expectedOutput: ''
+        actionButtonText: 'Generate AI Draft',
+        expectedOutput: 'calculateEmi',
       }
     ],
     invalidPresets: [],

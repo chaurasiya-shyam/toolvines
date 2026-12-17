@@ -38,6 +38,7 @@ async function main() {
     ...accessibleTools.map((tool) => tool.id),
     ...categories.map((category) => category.id),
     ...imageConverterAliasSlugs,
+    ...toolIntentAliasSlugs,
   ]).size;
   assert(toolParams.length === accessibleTools.length, 'Tool static params should match accessible tool count.');
   assert(

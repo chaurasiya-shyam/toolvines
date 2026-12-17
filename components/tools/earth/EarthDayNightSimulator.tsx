@@ -29,12 +29,7 @@ const SEASONAL_PRESETS = [
   { name: 'Winter Solstice', date: '2026-12-21', time: '12:00', icon: '❄️', description: 'Northern Hemisphere maximum tilt away. Shortest day in the north.' }
 ];
 
-const MAP_THEMES = [
-  { id: 'satellite', name: 'Satellite Imagery', icon: '🛰️', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, USDA, GeoEye, and GIS User Community' },
-  { id: 'dark', name: 'Sleek Dark', icon: '🌑', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap &copy; CARTO' },
-  { id: 'voyager', name: 'Voyager Light', icon: '🗺️', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap &copy; CARTO' },
-  { id: 'osm', name: 'Classic Street', icon: '🌐', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; OpenStreetMap contributors' }
-];
+import { EARTH_SIMULATOR_THEMES as MAP_THEMES, createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 const SPEED_MULTIPLIERS = [
   { label: 'Real-time', value: 1 / 3600, desc: 'Real time' },
@@ -304,12 +299,12 @@ function ThreeGlobe({
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
 
-    loader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg', (tex) => {
+    loader.load('/libs/textures/earth-blue-marble.jpg', (tex) => {
       uniforms.uDayTexture.value = tex;
       uniforms.uDayTextureLoaded.value = true;
     });
 
-    loader.load('https://unpkg.com/three-globe/example/img/earth-night.jpg', (tex) => {
+    loader.load('/libs/textures/earth-night.jpg', (tex) => {
       uniforms.uNightTexture.value = tex;
       uniforms.uNightTextureLoaded.value = true;
     });
@@ -716,7 +711,7 @@ export default function EarthDayNightSimulator() {
     if (typeof window !== 'undefined') {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.href = '/libs/leaflet/leaflet.css';
       link.onload = () => {
         import('leaflet').then((L) => {
           LRef.current = L;
@@ -962,11 +957,9 @@ export default function EarthDayNightSimulator() {
       // Update Tile Layer smoothly (avoid remove/add loop)
       const themeConfig = MAP_THEMES.find((t) => t.id === selectedTheme) || MAP_THEMES[0];
       if (!tileLayerRef.current) {
-        tileLayerRef.current = L.tileLayer(themeConfig.url, {
-          attribution: themeConfig.attribution
-        }).addTo(map);
-      } else if (tileLayerRef.current._url !== themeConfig.url) {
-        tileLayerRef.current.setUrl(themeConfig.url);
+        tileLayerRef.current = createResilientTileLayer(L, map, themeConfig.id, 'voyager');
+      } else {
+        tileLayerRef.current._tvSwitchTheme?.(themeConfig.id);
       }
 
       // Draw Shaded Night Terminator Overlay smoothly

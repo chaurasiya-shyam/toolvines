@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import CssUiEngine from './CssUiEngine';
+import DeveloperToolsEngine from './DeveloperToolsEngine';
 
 defineToolTests({
-  Component: CssUiEngine,
+  Component: DeveloperToolsEngine,
   toolId: 'css-formatter',
 });

@@ -3,19 +3,19 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools, categories } from '@/lib/catalog';
 import { getImageConverterAliasConfig, imageConverterAliasSlugs } from '@/lib/catalog/image-converter-aliases';
-import { getToolIntentAlias } from '@/lib/catalog/tool-intent-aliases';
+import { getToolIntentAlias, toolIntentAliasSlugs } from '@/lib/catalog/tool-intent-aliases';
 import { buildIntentRouteMetadata, buildCategoryMetadata, buildNotFoundMetadata } from '@/lib/seo/metadata';
 import { ToolPageView } from '@/components/tool-page-view';
 import { getWorkflowConfigFromSearchParams } from '@/lib/workflow-query';
 
 interface TopLevelToolPageProps {
   params: Promise<{ toolId: string }>;
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-// Allow unknown slugs to be resolved on-demand (aliases, intent slugs)
-// Only real tool/category pages are pre-rendered via generateStaticParams below
-export const dynamicParams = true;
+// Allow unknown slugs to be resolved on-demand (aliases, intent slugs) and cached statically via ISR.
+// Core tool/category/image-alias pages are pre-rendered via generateStaticParams below.
+export const dynamicParams = false;
+export const revalidate = 86400;
 
 export async function generateMetadata({ params }: TopLevelToolPageProps): Promise<Metadata> {
   const { toolId } = await params;
@@ -61,36 +61,12 @@ export async function generateMetadata({ params }: TopLevelToolPageProps): Promi
   return buildNotFoundMetadata('Tool Not Found', 'The requested route is unavailable on ToolVines.');
 }
 
-function toQueryString(searchParams?: Record<string, string | string[] | undefined>) {
-  if (!searchParams) {
-    return '';
-  }
-
-  const nextQuery = new URLSearchParams();
-  for (const [key, value] of Object.entries(searchParams)) {
-    if (!value) {
-      continue;
-    }
-
-    if (Array.isArray(value)) {
-      value.forEach((entry) => nextQuery.append(key, entry));
-      continue;
-    }
-
-    nextQuery.append(key, value);
-  }
-
-  const queryString = nextQuery.toString();
-  return queryString ? `?${queryString}` : '';
-}
-
-export default async function TopLevelToolPage({ params, searchParams }: TopLevelToolPageProps) {
+export default async function TopLevelToolPage({ params }: TopLevelToolPageProps) {
   const { toolId } = await params;
-  const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const tool = getToolById(toolId);
 
   if (isToolAccessible(tool)) {
-    permanentRedirect(`/tools/${tool.id}${toQueryString(resolvedSearchParams)}`);
+    permanentRedirect(`/tools/${tool.id}`);
   }
 
   const category = categories.find((c) => c.id === toolId);
@@ -104,20 +80,6 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
     query.set('format', alias.targetFormat === 'jpeg' ? 'jpeg' : alias.targetFormat);
     query.set('from', alias.sourceFormat);
     query.set('intent', `${alias.sourceToken}-to-${alias.targetToken}`);
-
-    if (resolvedSearchParams) {
-      for (const [key, value] of Object.entries(resolvedSearchParams)) {
-        if (!value) {
-          continue;
-        }
-
-        if (Array.isArray(value)) {
-          value.forEach((entry) => query.append(key, entry));
-        } else {
-          query.append(key, value);
-        }
-      }
-    }
 
     const aliasTool = getToolById('universal-image-converter');
     if (!aliasTool) {
@@ -158,20 +120,6 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
   const query = new URLSearchParams(toolAlias.query);
   query.set('intent', toolAlias.slug);
 
-  if (resolvedSearchParams) {
-    for (const [key, value] of Object.entries(resolvedSearchParams)) {
-      if (!value) {
-        continue;
-      }
-
-      if (Array.isArray(value)) {
-        value.forEach((entry) => query.append(key, entry));
-      } else {
-        query.append(key, value);
-      }
-    }
-  }
-
   const aliasTool = getToolById(toolAlias.canonicalToolId);
   if (!aliasTool) {
     notFound();
@@ -201,10 +149,6 @@ export default async function TopLevelToolPage({ params, searchParams }: TopLeve
 }
 
 export function generateStaticParams() {
-  // Only pre-render real tool pages + categories + image converter aliases.
-  // Tool intent aliases (500+ redirect slugs) are NOT pre-rendered — they are
-  // resolved on-demand via permanentRedirect() since dynamicParams = true.
-  // Pre-rendering 500+ redirect pages was causing the build to hang.
   const seen = new Set<string>();
   const params: { toolId: string }[] = [];
 
@@ -212,6 +156,7 @@ export function generateStaticParams() {
     ...tools.filter((tool) => tool.available !== false && tool.hidden !== true).map((tool) => tool.id),
     ...categories.map((c) => c.id),
     ...imageConverterAliasSlugs,
+    ...toolIntentAliasSlugs,
   ]) {
     if (!seen.has(toolId)) {
       seen.add(toolId);

@@ -35,3 +35,11 @@ git_status_output.txt
 
 .vercel
 .env*
+
+# AWS static export, Lambda bundle, and CDK outputs
+.aws-build-parked/
+out/
+services/api/dist/
+infra/cdk.out/
+infra/generated/
+infra/node_modules/

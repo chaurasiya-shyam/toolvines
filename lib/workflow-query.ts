@@ -85,3 +85,50 @@ export function getWorkflowConfigFromSearchParams(
 
   return workflowConfig;
 }
+
+export function getWorkflowConfigFromSearchString(
+  tool: Tool,
+  searchString: string
+): ToolAssistantSuggestion | null {
+  if (!searchString) {
+    return null;
+  }
+
+  const params = new URLSearchParams(searchString);
+  const record: Record<string, string> = {};
+  params.forEach((value, key) => {
+    if (!(key in record)) {
+      record[key] = value;
+    }
+  });
+
+  return getWorkflowConfigFromSearchParams(tool, record);
+}
+
+export function mergeWorkflowConfigs(
+  base?: ToolAssistantSuggestion | null,
+  override?: ToolAssistantSuggestion | null
+): ToolAssistantSuggestion | null {
+  if (!base && !override) {
+    return null;
+  }
+  if (!base) {
+    return override ?? null;
+  }
+  if (!override) {
+    return base;
+  }
+
+  const merged: ToolAssistantSuggestion = { ...base };
+  for (const [key, value] of Object.entries(override) as [
+    keyof ToolAssistantSuggestion,
+    ToolAssistantSuggestion[keyof ToolAssistantSuggestion],
+  ][]) {
+    if (value !== undefined) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (merged as any)[key] = value;
+    }
+  }
+
+  return merged;
+}

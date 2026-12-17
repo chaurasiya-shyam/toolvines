@@ -58,7 +58,8 @@ export function getSiteUrl() {
     return 'http://localhost:3000';
   }
 
-  const isPreview = process.env.VERCEL_ENV === 'preview';
+  const appEnv = process.env.APP_ENV || process.env.NEXT_PUBLIC_APP_ENV || process.env.VERCEL_ENV;
+  const isPreview = appEnv === 'preview' || appEnv === 'staging';
   const candidate = isPreview
     ? getPreviewSiteUrl()
     : process.env.NEXT_PUBLIC_APP_URL ||
@@ -73,4 +74,28 @@ export function getSiteUrl() {
   }
 
   return normalize(candidate);
+}
+
+/**
+ * Portable production indexability check that works across AWS, Cloudflare, and Vercel.
+ * Returns true on production builds serving https://toolvines.com, and false on preview/staging/dev.
+ */
+export function isProductionIndexableSite(): boolean {
+  if (process.env.NODE_ENV !== 'production') {
+    return false;
+  }
+
+  const deployEnv = (
+    process.env.APP_ENV ||
+    process.env.NEXT_PUBLIC_APP_ENV ||
+    process.env.VERCEL_ENV ||
+    'production'
+  ).toLowerCase();
+
+  if (deployEnv !== 'production') {
+    return false;
+  }
+
+  const resolvedUrl = getSiteUrl();
+  return resolvedUrl === DEFAULT_SITE_URL;
 }

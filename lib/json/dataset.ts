@@ -5,6 +5,8 @@ export type DatasetIssue = {
   message: string;
 };
 
+export type MergeStrategy = 'deep' | 'shallow' | 'concat' | 'replace';
+
 export function parseDatasetJson(input: string) {
   const parsed = parseJsonInput(input);
   if (!parsed.ok) {
@@ -22,29 +24,71 @@ export function parseDatasetJson(input: string) {
   };
 }
 
-export function mergeDatasetObjects(inputs: string[]) {
-  const merged = inputs
-    .map((input) => parseDatasetJson(input))
-    .filter((item) => item.ok)
-    .map((item) => item.data)
-    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item));
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
 
-  const output: Record<string, any> = {};
+function deepMergePair(
+  base: Record<string, unknown>,
+  incoming: Record<string, unknown>,
+  strategy: MergeStrategy
+): Record<string, unknown> {
+  if (strategy === 'replace') {
+    return { ...incoming };
+  }
+  if (strategy === 'shallow') {
+    return { ...base, ...incoming };
+  }
 
-  merged.forEach((dataset) => {
-    Object.entries(dataset).forEach(([key, val]) => {
-      if (Array.isArray(val)) {
-        if (!Array.isArray(output[key])) {
-          output[key] = [];
-        }
-        output[key] = output[key].concat(val);
-      } else if (val && typeof val === 'object') {
-        output[key] = { ...(output[key] || {}), ...val };
+  const out: Record<string, unknown> = { ...base };
+  for (const [key, val] of Object.entries(incoming)) {
+    const existing = out[key];
+    if (Array.isArray(val)) {
+      if (Array.isArray(existing)) {
+        out[key] = strategy === 'concat' || strategy === 'deep' ? existing.concat(val) : val;
       } else {
-        output[key] = val;
+        out[key] = [...val];
       }
-    });
-  });
+    } else if (isPlainObject(val) && isPlainObject(existing)) {
+      out[key] =
+        strategy === 'deep'
+          ? deepMergePair(existing, val, strategy)
+          : { ...existing, ...val };
+    } else {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+export function mergeDatasetObjects(
+  inputs: string[],
+  strategy: MergeStrategy = 'deep'
+) {
+  const parsedList = inputs.map((input) => parseDatasetJson(input)).filter((item) => item.ok);
+  const validValues = parsedList.map((item) => item.data);
+
+  if (validValues.length === 0) {
+    return {
+      ok: false as const,
+      error: 'Provide at least one valid JSON object or array to merge.',
+      output: '',
+    };
+  }
+
+  if (validValues.every((v) => Array.isArray(v))) {
+    const flat = (validValues as unknown[][]).flat();
+    return {
+      ok: true as const,
+      output: JSON.stringify(flat, null, 2),
+    };
+  }
+
+  const objects = validValues.filter(isPlainObject);
+  let output: Record<string, unknown> = {};
+  for (const obj of objects) {
+    output = deepMergePair(output, obj, strategy);
+  }
 
   return {
     ok: true as const,

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, Globe, Network, Compass, HelpCircle, Info } from 'lucide-react';
+import { createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 interface RouteHop {
   step: number;
@@ -48,7 +49,7 @@ export default function InternetRouteSimulator() {
     if (typeof window !== 'undefined') {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.href = '/libs/leaflet/leaflet.css';
       link.onload = () => {
         import('leaflet').then((L) => {
           LRef.current = L;
@@ -91,46 +92,72 @@ export default function InternetRouteSimulator() {
     const cleanInput = domain.toLowerCase().trim().replace(/^https?:\/\//, '').split('/')[0];
     let target = PRESET_DOMAINS[cleanInput];
     if (!target) {
-      // Resolve custom domain IP via DNS-over-HTTPS and geolocate via ipwho.is (with ipapi.co fallback)
+      // Resolve custom domain IP + geolocation via cached server proxy (/api/network/geolocate), with client fallback
       try {
-        let resolvedIp = cleanInput;
-        const isIpAddress = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(cleanInput);
-        if (!isIpAddress) {
-          try {
-            const dnsRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanInput)}&type=A`);
-            if (dnsRes.ok) {
-              const dnsData = await dnsRes.json();
-              const aRecord = Array.isArray(dnsData?.Answer)
-                ? dnsData.Answer.find((ans: any) => ans.type === 1 && ans.data)
-                : null;
-              if (aRecord?.data) resolvedIp = aRecord.data;
+        let resolved = false;
+        try {
+          const proxyRes = await fetch(`/api/network/geolocate?host=${encodeURIComponent(cleanInput)}`);
+          if (proxyRes.ok) {
+            const proxyData = await proxyRes.json();
+            if (proxyData && typeof proxyData.lat === 'number' && typeof proxyData.lon === 'number') {
+              target = {
+                ip: proxyData.ip || cleanInput,
+                city: proxyData.city || 'Edge POP, Global',
+                lat: proxyData.lat,
+                lon: proxyData.lon,
+              };
+              resolved = true;
             }
-          } catch {
-            // Keep default if DNS lookup fails
           }
+        } catch {
+          // Fall through to client DoH + IP lookup
         }
 
-        const lookupIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(resolvedIp) ? resolvedIp : '8.8.8.8';
-        const res = await fetch(`https://ipwho.is/${encodeURIComponent(lookupIp)}`);
-        if (!res.ok) throw new Error(`API returned status ${res.status}`);
-        const data = await res.json();
-        if (data && data.success !== false && typeof data.latitude === 'number') {
-          target = {
-            ip: data.ip || lookupIp,
-            city: `${data.city || 'Mountain View'}, ${data.country || 'USA'}`,
-            lat: data.latitude,
-            lon: data.longitude,
-          };
-        } else {
-          const fallbackRes = await fetch(`https://ipapi.co/${encodeURIComponent(lookupIp)}/json/`);
-          if (!fallbackRes.ok) throw new Error(`API returned status ${fallbackRes.status}`);
-          const fallbackData = await fallbackRes.json();
-          target = {
-            ip: fallbackData.ip || lookupIp,
-            city: `${fallbackData.city || 'Chicago'}, ${fallbackData.country_name || 'USA'}`,
-            lat: fallbackData.latitude || 41.8781,
-            lon: fallbackData.longitude || -87.6298,
-          };
+        if (!resolved) {
+          let resolvedIp = cleanInput;
+          const isIpAddress = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(cleanInput);
+          if (!isIpAddress) {
+            try {
+              const dnsRes = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(cleanInput)}&type=A`, {
+                headers: { Accept: 'application/dns-json' },
+              });
+              if (dnsRes.ok) {
+                const dnsData = await dnsRes.json();
+                const aRecord = Array.isArray(dnsData?.Answer)
+                  ? dnsData.Answer.find((ans: any) => ans.type === 1 && ans.data)
+                  : null;
+                if (aRecord?.data) resolvedIp = aRecord.data;
+              }
+            } catch {
+              // Keep default if DNS lookup fails
+            }
+          }
+
+          const lookupIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(resolvedIp) ? resolvedIp : '8.8.8.8';
+          const res = await fetch(`https://freeipapi.com/api/json/${encodeURIComponent(lookupIp)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+              target = {
+                ip: lookupIp,
+                city: `${data.cityName || 'Cloud Edge'}, ${data.countryName || 'Global'}`,
+                lat: data.latitude,
+                lon: data.longitude,
+              };
+              resolved = true;
+            }
+          }
+          if (!resolved) {
+            const fallbackRes = await fetch(`https://ipwho.is/${encodeURIComponent(lookupIp)}`);
+            if (!fallbackRes.ok) throw new Error(`API returned status ${fallbackRes.status}`);
+            const data = await fallbackRes.json();
+            target = {
+              ip: data.ip || lookupIp,
+              city: `${data.city || 'Mountain View'}, ${data.country || 'USA'}`,
+              lat: Number(data.latitude) || 37.386,
+              lon: Number(data.longitude) || -122.0838,
+            };
+          }
         }
       } catch (err: any) {
         setLookupWarning(`Failed to geolocate domain IP (${err?.message || 'Network error'}). Defaulting to Google DNS coordinates.`);
@@ -238,10 +265,10 @@ export default function InternetRouteSimulator() {
     if (!mapRef.current) {
       const map = L.map(mapContainerRef.current, {
         zoomControl: true,
-        attributionControl: false
+        attributionControl: true
       }).setView([20, 0], 2);
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+      createResilientTileLayer(L, map, 'dark', 'satellite');
 
       mapRef.current = map;
       setTimeout(() => {

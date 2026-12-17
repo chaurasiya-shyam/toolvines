@@ -37,8 +37,8 @@ interface PdfPageGridProps {
   onRotationChange?: (rotations: Record<number, number>) => void;
 }
 
-const PDF_JS_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
-const PDF_JS_WORKER_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
+const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
 
 async function loadPdfJs() {
   if (typeof window === 'undefined') return null;

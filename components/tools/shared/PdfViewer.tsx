@@ -15,9 +15,6 @@ interface PdfViewerProps {
 const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
 const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
 
-const PDF_JS_FALLBACK_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
-const PDF_JS_WORKER_FALLBACK_SRC = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-
 async function loadPdfJs() {
   if (typeof window === 'undefined') return null;
   if ((window as any).pdfjsLib) return (window as any).pdfjsLib;
@@ -39,18 +36,8 @@ async function loadPdfJs() {
       pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
       return pdfjs;
     }
-  } catch (_) {
-    // Local failed / not found — fallback to unpkg CDN
-    try {
-      await loadScript(PDF_JS_FALLBACK_SRC);
-      const pdfjs = (window as any).pdfjsLib;
-      if (pdfjs) {
-        pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_FALLBACK_SRC;
-        return pdfjs;
-      }
-    } catch (err: any) {
-      throw new Error('PDF engine failed to load. Check your internet connection.');
-    }
+  } catch {
+    throw new Error('PDF engine failed to load. Check your internet connection.');
   }
   throw new Error('Could not initialize PDF rendering engine.');
 }
