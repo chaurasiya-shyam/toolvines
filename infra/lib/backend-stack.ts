@@ -111,7 +111,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
         BEDROCK_REGION: this.region,
         BEDROCK_MODEL_MICRO: 'apac.amazon.nova-micro-v1:0',
         BEDROCK_MODEL_LITE: 'apac.amazon.nova-lite-v1:0',
-        BEDROCK_MODEL_HAIKU: 'global.anthropic.claude-haiku-4-5-20251001-v1:0',
+        BEDROCK_MODEL_HAIKU: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
         BEDROCK_MODEL_PRO: 'apac.amazon.nova-pro-v1:0',
         DYNAMODB_AI_TABLE: aiStateTable.tableName,
         DYNAMODB_REGION: this.region,
@@ -178,14 +178,29 @@ export class ToolVinesBackendStack extends cdk.Stack {
       stringValue: fnUrl.url,
     });
 
-    // 5. Daily & Monthly Cost Budgets (AWS-side billing alarms aligned to $10-$15/day ceiling)
+    // 5. Daily & Monthly Cost Budgets (track gross usage even when AWS Credits offset net invoice)
     if (props.budgetAlertEmail) {
+      const grossCostTypes: budgets.CfnBudget.CostTypesProperty = {
+        includeCredit: false,
+        includeDiscount: true,
+        includeOtherSubscription: true,
+        includeRecurring: true,
+        includeRefund: false,
+        includeSubscription: true,
+        includeSupport: true,
+        includeTax: true,
+        includeUpfront: true,
+        useAmortized: false,
+        useBlended: false,
+      };
+
       new budgets.CfnBudget(this, 'DailyAiCostBudget', {
         budget: {
           budgetName: 'toolvines-daily-cost-budget',
           budgetType: 'COST',
           timeUnit: 'DAILY',
           budgetLimit: { amount: dailyAwsAlertUsd, unit: 'USD' },
+          costTypes: grossCostTypes,
         },
         notificationsWithSubscribers: [
           {
@@ -215,6 +230,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
           budgetType: 'COST',
           timeUnit: 'MONTHLY',
           budgetLimit: { amount: monthlyBudgetUsd, unit: 'USD' },
+          costTypes: grossCostTypes,
         },
         notificationsWithSubscribers: [
           {
