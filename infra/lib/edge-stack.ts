@@ -47,7 +47,6 @@ export class ToolVinesEdgeStack extends cdk.Stack {
       : undefined;
 
     const edgeKvs = new cloudfront.KeyValueStore(this, 'EdgeRouterKvs', {
-      keyValueStoreName: `tv-edge-router-kvs-${this.account}`,
       comment: 'Subdomain rewrites and 301 redirects for ToolVines',
       ...(kvsSeedSource ? { source: kvsSeedSource } : {}),
     });
@@ -93,7 +92,7 @@ export class ToolVinesEdgeStack extends cdk.Stack {
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.cloudfront.net https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
+              "connect-src 'self' http://localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.cloudfront.net https://open.er-api.com https://api.frankfurter.dev https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://tle.ivanstanojevic.me https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
               `frame-ancestors ${frameAncestors}`,
             ].join('; '),
             override: true,

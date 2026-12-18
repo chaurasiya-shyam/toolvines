@@ -10,10 +10,17 @@ const infraDir = resolve(repoRoot, 'infra');
 const cdkBin = resolve(infraDir, 'node_modules', 'aws-cdk', 'bin', 'cdk');
 const outDir = resolve(repoRoot, 'out');
 
+const hasAmbientAwsCreds = Boolean(
+  process.env.GITHUB_ACTIONS ||
+    process.env.AWS_WEB_IDENTITY_TOKEN_FILE ||
+    process.env.AWS_ACCESS_KEY_ID,
+);
 const region = process.env.AWS_REGION || 'ap-south-1';
-const profile = process.env.AWS_PROFILE || 'toolvines';
+const profile = (process.env.AWS_PROFILE || (hasAmbientAwsCreds ? '' : 'toolvines')).trim();
+const profileArgs = profile ? ['--profile', profile] : [];
 const acmCertArn = (process.env.TV_ACM_CERT_ARN || '').trim();
-const budgetEmail = (process.env.TV_BUDGET_EMAIL || '').trim();
+const customDomains = (process.env.TV_CUSTOM_DOMAINS || 'toolvines.com,*.toolvines.com').trim();
+const budgetEmail = (process.env.TV_BUDGET_EMAIL || 'support@neelstack.com').trim();
 
 function runOrThrow(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {
@@ -21,7 +28,12 @@ function runOrThrow(cmd, args, opts = {}) {
     encoding: 'utf8',
     shell: false,
     stdio: opts.capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
-    env: { ...process.env, AWS_PROFILE: profile, AWS_REGION: region, ...(opts.env || {}) },
+    env: {
+      ...process.env,
+      ...(profile ? { AWS_PROFILE: profile } : {}),
+      AWS_REGION: region,
+      ...(opts.env || {}),
+    },
   });
   if (res.status !== 0) {
     if (res.error) console.error(res.error);
@@ -41,7 +53,7 @@ function runCdk(args, env) {
 }
 
 function aws(args, opts = {}) {
-  const fullArgs = ['--profile', profile, '--region', region, ...args];
+  const fullArgs = [...profileArgs, '--region', region, ...args];
   return runOrThrow('aws', fullArgs, { capture: true, ...opts });
 }
 
@@ -114,16 +126,19 @@ function ensureAcmCertificate() {
 async function main() {
   const identity = JSON.parse(aws(['sts', 'get-caller-identity', '--output', 'json']));
   const accountId = identity.Account;
-  console.log(`Deploying ToolVines to AWS Account ${accountId} (profile=${profile}, region=${region})`);
+  console.log(`Deploying ToolVines to AWS Account ${accountId} (profile=${profile || 'ambient'}, region=${region})`);
 
-  // 1. Get or create origin verification secret in SSM (needed by CDK synth even during bootstrap)
+  // 1. Get or create origin verification secret in SSM + resolve existing issued ACM cert
   const originVerifySecret = getOrCreateOriginSecret();
+  const certInfo = ensureAcmCertificate();
+  const resolvedCertArn =
+    acmCertArn || (certInfo.status === 'ISSUED' ? certInfo.certArn : '');
 
   const baseCdkEnv = {
     CDK_DEFAULT_ACCOUNT: accountId,
     CDK_DEFAULT_REGION: region,
     TV_ORIGIN_VERIFY_SECRET: originVerifySecret,
-    ...(acmCertArn ? { TV_ACM_CERT_ARN: acmCertArn } : {}),
+    ...(resolvedCertArn ? { TV_ACM_CERT_ARN: resolvedCertArn, TV_CUSTOM_DOMAINS: customDomains } : {}),
     ...(budgetEmail ? { TV_BUDGET_EMAIL: budgetEmail } : {}),
   };
 
@@ -133,13 +148,13 @@ async function main() {
     console.log('CDKToolkit already bootstrapped.');
   } catch {
     console.log(`Bootstrapping CDK in aws://${accountId}/${region}...`);
-    runCdk(['bootstrap', `aws://${accountId}/${region}`, '--profile', profile], baseCdkEnv);
+    runCdk(['bootstrap', `aws://${accountId}/${region}`, ...profileArgs], baseCdkEnv);
   }
 
   // 3. Deploy BackendStack & EdgeStack
   console.log('Deploying ToolVinesBackendStack and ToolVinesEdgeStack...');
   runCdk(
-    ['deploy', 'ToolVinesBackendStack', 'ToolVinesEdgeStack', '--require-approval', 'never', '--profile', profile],
+    ['deploy', 'ToolVinesBackendStack', 'ToolVinesEdgeStack', '--require-approval', 'never', ...profileArgs],
     baseCdkEnv,
   );
 
@@ -151,7 +166,7 @@ async function main() {
   // 4. Sync CloudFront staging domain into Lambda ALLOWED_AI_HOSTS via BackendStack update
   console.log(`Allowing staging CloudFront origin host (${cfDomain}) in Lambda API...`);
   runCdk(
-    ['deploy', 'ToolVinesBackendStack', '--require-approval', 'never', '--exclusively', '--profile', profile],
+    ['deploy', 'ToolVinesBackendStack', '--require-approval', 'never', '--exclusively', ...profileArgs],
     {
       ...baseCdkEnv,
       TV_ALLOWED_AI_HOSTS: cfDomain,
@@ -166,8 +181,7 @@ async function main() {
     const localDir = resolve(outDir, dir);
     if (!existsSync(localDir)) continue;
     runOrThrow('aws', [
-      '--profile',
-      profile,
+      ...profileArgs,
       '--region',
       region,
       's3',
@@ -184,8 +198,7 @@ async function main() {
 
   // Pass B: HTML/JSON/robots/root assets (short client cache, 24h CDN edge cache)
   runOrThrow('aws', [
-    '--profile',
-    profile,
+    ...profileArgs,
     '--region',
     region,
     's3',
@@ -215,8 +228,7 @@ async function main() {
   const sitemapsDir = resolve(outDir, 'sitemaps');
   if (existsSync(sitemapsDir)) {
     runOrThrow('aws', [
-      '--profile',
-      profile,
+      ...profileArgs,
       '--region',
       region,
       's3',
@@ -240,8 +252,7 @@ async function main() {
   ];
   for (const rule of typedMimeRules) {
     runOrThrow('aws', [
-      '--profile',
-      profile,
+      ...profileArgs,
       '--region',
       region,
       's3',
@@ -261,10 +272,7 @@ async function main() {
     ]);
   }
 
-  // 6. Request / check us-east-1 ACM cert for custom domain cutover
-  const certInfo = ensureAcmCertificate();
-
-  // 7. Invalidate CloudFront edge cache
+  // 6. Report ACM cert & invalidate CloudFront edge cache
   aws(['cloudfront', 'create-invalidation', '--distribution-id', distId, '--paths', '/*']);
 
   const backendOutputs = getStackOutputs('ToolVinesBackendStack');

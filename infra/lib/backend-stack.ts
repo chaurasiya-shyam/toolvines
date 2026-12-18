@@ -6,6 +6,8 @@ import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
+import * as sns from 'aws-cdk-lib/aws-sns';
+import * as snsSubscriptions from 'aws-cdk-lib/aws-sns-subscriptions';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 
@@ -90,6 +92,15 @@ export class ToolVinesBackendStack extends cdk.Stack {
         ? props.monthlyBudgetUsd
         : Math.max(150, Math.round(dailyAiBudgetUsd * 30));
 
+    // AWS-native feedback & error telemetry notifications (no third-party webhook required)
+    const opsAlertsTopic = new sns.Topic(this, 'OpsAlertsTopic', {
+      topicName: 'tv-ops-alerts',
+      displayName: 'ToolVines Feedback & Ops Alerts',
+    });
+    if (props.budgetAlertEmail) {
+      opsAlertsTopic.addSubscription(new snsSubscriptions.EmailSubscription(props.budgetAlertEmail));
+    }
+
     const apiFn = new lambda.Function(this, 'ApiFunction', {
       functionName: 'tv-api',
       description: 'ToolVines Hono API with Amazon Bedrock SSE streaming & DynamoDB quotas',
@@ -117,6 +128,8 @@ export class ToolVinesBackendStack extends cdk.Stack {
         DYNAMODB_REGION: this.region,
         BEDROCK_GUARDRAIL_ID: guardrail.attrGuardrailId,
         BEDROCK_GUARDRAIL_VERSION: guardrailVersion.attrVersion,
+        OPS_ALERTS_SNS_TOPIC_ARN: opsAlertsTopic.topicArn,
+        OPS_ALERTS_SNS_REGION: this.region,
         ORIGIN_VERIFY_SECRET: props.originVerifySecret,
         AI_SESSION_SECRET: props.originVerifySecret,
         AI_DAILY_LIMIT: '20',
@@ -131,6 +144,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
 
     // Least-privilege IAM permissions
     aiStateTable.grantReadWriteData(apiFn);
+    opsAlertsTopic.grantPublish(apiFn);
 
     apiFn.addToRolePolicy(
       new iam.PolicyStatement({
@@ -176,6 +190,11 @@ export class ToolVinesBackendStack extends cdk.Stack {
     new ssm.StringParameter(this, 'ApiUrlParam', {
       parameterName: '/toolvines/prod/api-function-url',
       stringValue: fnUrl.url,
+    });
+
+    new ssm.StringParameter(this, 'OpsAlertsTopicParam', {
+      parameterName: '/toolvines/prod/ops-alerts-topic-arn',
+      stringValue: opsAlertsTopic.topicArn,
     });
 
     // 5. Daily & Monthly Cost Budgets (track gross usage even when AWS Credits offset net invoice)
@@ -259,6 +278,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'BedrockGuardrailId', { value: guardrail.attrGuardrailId });
     new cdk.CfnOutput(this, 'BedrockGuardrailVersion', { value: guardrailVersion.attrVersion });
     new cdk.CfnOutput(this, 'ApiFunctionUrl', { value: fnUrl.url });
+    new cdk.CfnOutput(this, 'OpsAlertsTopicArn', { value: opsAlertsTopic.topicArn });
     new cdk.CfnOutput(this, 'DailyAiUsdCap', { value: dailyAiBudgetUsd.toFixed(2) });
   }
 }

@@ -42,11 +42,7 @@ export default function AiSettingsPanel({ settings }: AiSettingsPanelProps) {
         ? 'Daily Cloud Credits Used'
         : serverStatus?.primaryProvider === 'bedrock'
           ? `AWS Bedrock Active${serverStatus.region ? ` (${serverStatus.region})` : ''}`
-          : serverStatus?.primaryProvider === 'gemini'
-            ? 'Cloud AI Active (Gemini)'
-            : serverStatus?.primaryProvider === 'groq'
-              ? 'Cloud AI Active (Groq)'
-              : 'AI Active — Secure Server';
+          : 'Cloud AI Active — Secure Server';
 
   const quotaText =
     serverStatus?.budgetShieldActive

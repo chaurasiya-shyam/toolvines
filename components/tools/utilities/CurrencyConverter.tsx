@@ -149,7 +149,7 @@ export default function CurrencyConverter() {
         return res.json();
       })
       .catch(async () => {
-        const fb = await fetch('https://api.frankfurter.app/latest?from=USD');
+        const fb = await fetch('https://api.frankfurter.dev/v1/latest?from=USD');
         if (!fb.ok) throw new Error(`Fallback API status ${fb.status}`);
         const fbData = await fb.json();
         return { rates: { USD: 1, ...(fbData?.rates || {}) } };

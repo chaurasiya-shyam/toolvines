@@ -1,3 +1,44 @@
+import crypto from 'node:crypto';
+import { PublishCommand, SNSClient } from '@aws-sdk/client-sns';
+import { dynamoIncrBy, dynamoSetCache, isDynamoAiStateConfigured } from '@/lib/ai/dynamodb-store';
+import { resolveClientIp } from '@/lib/ai/http-security';
+import { sha256 } from '@/lib/ai/rate-limiter-service';
+
+let snsClient: SNSClient | null = null;
+let cachedSnsRegion = '';
+
+function getSnsClient(): SNSClient {
+  const region = (
+    process.env.OPS_ALERTS_SNS_REGION ||
+    process.env.AWS_REGION ||
+    process.env.BEDROCK_REGION ||
+    'ap-south-1'
+  ).trim();
+  if (!snsClient || cachedSnsRegion !== region) {
+    snsClient = new SNSClient({ region });
+    cachedSnsRegion = region;
+  }
+  return snsClient;
+}
+
+async function publishOpsAlert(subject: string, message: string): Promise<boolean> {
+  const topicArn = (process.env.OPS_ALERTS_SNS_TOPIC_ARN || '').trim();
+  if (!topicArn) return false;
+  try {
+    await getSnsClient().send(
+      new PublishCommand({
+        TopicArn: topicArn,
+        Subject: subject.slice(0, 100),
+        Message: message,
+      }),
+    );
+    return true;
+  } catch (err) {
+    console.warn('[OPS ALERTS] SNS publish failed:', err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
 export async function handleFeedback(request: Request): Promise<Response> {
   const requestStartTime = Date.now();
 
@@ -51,13 +92,17 @@ export async function handleFeedback(request: Request): Promise<Response> {
       timestamp: new Date().toISOString(),
     });
 
-    const webhookUrl = process.env.FEEDBACK_WEBHOOK_URL;
-    if (!webhookUrl) {
-      console.warn('[FEEDBACK API] FEEDBACK_WEBHOOK_URL environment variable is missing. Skipping Discord notification.');
-      return Response.json({
-        success: true,
-        warning: 'Environment webhook URL is not configured. Feedback recorded in server logs.',
-      });
+    const dynamoEnabled = isDynamoAiStateConfigured();
+    if (dynamoEnabled && !process.env.VITEST) {
+      const ipHash = await sha256(resolveClientIp(request));
+      const hourBucket = new Date().toISOString().slice(0, 13);
+      const count = await dynamoIncrBy(`fb_limit:${ipHash}:${hourBucket}`, 1, 3600).catch(() => 0);
+      if (count > 5) {
+        return Response.json(
+          { success: false, error: 'Too many feedback submissions. Please try again in an hour.' },
+          { status: 429, headers: { 'Retry-After': '3600' } },
+        );
+      }
     }
 
     const env =
@@ -65,6 +110,41 @@ export async function handleFeedback(request: Request): Promise<Response> {
       process.env.VERCEL_ENV ||
       process.env.NEXT_PUBLIC_VERCEL_ENV ||
       (process.env.NODE_ENV === 'development' ? 'local' : 'production');
+
+    const webhookUrl = (process.env.FEEDBACK_WEBHOOK_URL || '').trim();
+    const snsTopicArn = (process.env.OPS_ALERTS_SNS_TOPIC_ARN || '').trim();
+
+    if (!dynamoEnabled && !snsTopicArn && !webhookUrl) {
+      console.warn('[FEEDBACK API] FEEDBACK_WEBHOOK_URL environment variable is missing. Skipping notification.');
+      return Response.json({
+        success: true,
+        warning: 'Environment webhook URL is not configured. Feedback recorded in server logs.',
+      });
+    }
+
+    const feedbackId = `fb_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const hasAttachment = Boolean(attachment && attachment.data);
+    const attachmentFileName = attachment?.name || 'screenshot.png';
+
+    let persisted = false;
+    if (dynamoEnabled) {
+      const attachmentStr = typeof attachment?.data === 'string' ? attachment.data : '';
+      const feedbackRecord = {
+        feedbackId,
+        type,
+        message: message.trim(),
+        email: email || null,
+        toolId: toolId || 'Global Site',
+        url: url || null,
+        env,
+        hasAttachment,
+        attachmentName: hasAttachment ? attachmentFileName : null,
+        // Keep well under DynamoDB 400KB item ceiling
+        attachmentPreview: hasAttachment && attachmentStr.length <= 120_000 ? attachmentStr : null,
+        createdAt: new Date().toISOString(),
+      };
+      persisted = await dynamoSetCache(`feedback:${feedbackId}`, JSON.stringify(feedbackRecord), 365 * 86400);
+    }
 
     let color = 6514417;
     let typeLabel = 'General Feedback';
@@ -79,8 +159,31 @@ export async function handleFeedback(request: Request): Promise<Response> {
       typeLabel = 'New Tool Request';
     }
 
-    const hasAttachment = attachment && attachment.data;
-    const attachmentFileName = attachment?.name || 'screenshot.png';
+    const snsSubject = `ToolVines ${typeLabel}: ${toolId || 'Site-Wide'}`;
+    const snsBody = [
+      `Feedback ID: ${feedbackId}`,
+      `Type: ${typeLabel}`,
+      `Tool: ${toolId || 'Global Site'}`,
+      `Environment: ${env.toUpperCase()}`,
+      `Email: ${email || 'Anonymous'}`,
+      `URL: ${url || 'Not captured'}`,
+      `Attachment: ${hasAttachment ? attachmentFileName : 'None'}`,
+      '',
+      'Message:',
+      message.trim(),
+    ].join('\n');
+
+    const alertedViaSns = await publishOpsAlert(snsSubject, snsBody);
+
+    if (!webhookUrl) {
+      console.info(`[FEEDBACK API] Saved ${feedbackId} in ${Date.now() - requestStartTime}ms (persisted=${persisted}, sns=${alertedViaSns})`);
+      return Response.json({
+        success: true,
+        feedbackId,
+        persisted,
+        alerted: alertedViaSns,
+      });
+    }
 
     const discordPayload: Record<string, any> = {
       embeds: [
@@ -171,13 +274,70 @@ export async function handleTelemetryError(request: Request): Promise<Response> 
       return Response.json({ success: false, error: 'Error message is required.' }, { status: 400 });
     }
 
-    const webhookUrl = process.env.TELEMETRY_WEBHOOK_URL || process.env.FEEDBACK_WEBHOOK_URL;
-    if (!webhookUrl) {
-      console.warn('[TELEMETRY API] Webhook URL environment variable is missing. Skipping notification.');
+    const webhookUrl = (process.env.TELEMETRY_WEBHOOK_URL || process.env.FEEDBACK_WEBHOOK_URL || '').trim();
+    const snsTopicArn = (process.env.OPS_ALERTS_SNS_TOPIC_ARN || '').trim();
+    const dynamoEnabled = isDynamoAiStateConfigured();
+
+    if (!dynamoEnabled && !snsTopicArn && !webhookUrl) {
+      console.warn('[TELEMETRY API] Telemetry storage and webhooks are unconfigured. Skipping notification.');
       return Response.json({
         success: true,
         warning: 'Environment webhook URL is not configured. Telemetry recorded in server logs.',
       });
+    }
+
+    let persisted = false;
+    let alertedViaSns = false;
+
+    if (dynamoEnabled && !process.env.VITEST) {
+      const ipHash = await sha256(resolveClientIp(request));
+      const minuteBucket = new Date().toISOString().slice(0, 16);
+      const reqCount = await dynamoIncrBy(`tele_limit:${ipHash}:${minuteBucket}`, 1, 120).catch(() => 0);
+      if (reqCount > 30) {
+        return Response.json({ success: true, throttled: true });
+      }
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const sigHash = (await sha256(`${toolId || 'earth-tools'}:${errorType || 'unknown'}:${statusCode || ''}`)).slice(0, 20);
+      const occurrenceCount = await dynamoIncrBy(`telemetry_count:${dateStr}:${sigHash}`, 1, 30 * 86400).catch(() => 1);
+      persisted = await dynamoSetCache(
+        `telemetry_sample:${dateStr}:${sigHash}`,
+        JSON.stringify({
+          toolId: toolId || 'earth-tools',
+          errorType: errorType || 'Unknown Alert',
+          statusCode: statusCode || null,
+          url: String(url || '').slice(0, 300),
+          message: message.slice(0, 1000),
+          occurrencesToday: occurrenceCount,
+          lastSeenAt: new Date().toISOString(),
+        }),
+        30 * 86400,
+      );
+
+      // Alert email on first occurrence or major daily thresholds (50, 250) so alerts stay crisp
+      if (occurrenceCount === 1 || occurrenceCount === 50 || occurrenceCount === 250) {
+        alertedViaSns = await publishOpsAlert(
+          `ToolVines API Alert [${toolId || 'earth-tools'}]: ${errorType || 'Error'} (x${occurrenceCount})`,
+          [
+            `Tool ID: ${toolId || 'earth-tools'}`,
+            `Error Type: ${errorType || 'Unknown Alert'}`,
+            `Status Code: ${statusCode || 'N/A'}`,
+            `Target URL: ${url || 'N/A'}`,
+            `Occurrences Today: ${occurrenceCount}`,
+            '',
+            `Message:\n${message.slice(0, 1000)}`,
+          ].join('\n'),
+        );
+      }
+    } else if (snsTopicArn && !process.env.VITEST) {
+      alertedViaSns = await publishOpsAlert(
+        `ToolVines API Alert [${toolId || 'earth-tools'}]: ${errorType || 'Error'}`,
+        `URL: ${url || 'N/A'}\nStatus: ${statusCode || 'N/A'}\nMessage: ${message.slice(0, 1000)}`,
+      );
+    }
+
+    if (!webhookUrl) {
+      return Response.json({ success: true, persisted, alerted: alertedViaSns });
     }
 
     const discordPayload = {

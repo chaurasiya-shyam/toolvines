@@ -275,7 +275,7 @@ export default function Home() {
                   { name: 'PDF Merger', id: 'pdf-merger', glass: 'tv-glass-pill tv-glass-pill-pdf' },
                   { name: 'Image Compressor', id: 'image-compressor', glass: 'tv-glass-pill tv-glass-pill-image' },
                   { name: 'Case Converter', id: 'case-converter', glass: 'tv-glass-pill tv-glass-pill-doc' },
-                  { name: 'Base64 Decoder', id: 'base64-decoder', glass: 'tv-glass-pill tv-glass-pill-dev' },
+                  { name: 'Base64 Encoder', id: 'base64-encoder-decoder', glass: 'tv-glass-pill tv-glass-pill-dev' },
                   { name: 'JSON Formatter', id: 'json-formatter', glass: 'tv-glass-pill tv-glass-pill-dev' },
                   { name: 'Word Counter', id: 'word-counter-pro', glass: 'tv-glass-pill tv-glass-pill-doc' },
                   { name: 'QR Code Generator', id: 'qr-code-generator', glass: 'tv-glass-pill tv-glass-pill-ai' },
@@ -579,7 +579,7 @@ export default function Home() {
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Format JSON, encode Base64, generate UUIDs and more.</p>
                   <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
                     <li><Link href="/tools/json-formatter" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ JSON Formatter</Link></li>
-                    <li><Link href="/tools/base64-decoder" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ Base64 Encoder</Link></li>
+                    <li><Link href="/tools/base64-encoder-decoder" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ Base64 Encoder</Link></li>
                     <li><Link href="/tools/uuid-generator" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ UUID Generator</Link></li>
                   </ul>
                 </div>
@@ -599,9 +599,9 @@ export default function Home() {
                   <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Annotation Tools</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Highlight, draw, redact and add text or stamps to PDFs & images.</p>
                   <ul className="text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                    <li><Link href="/tools/pdf-highlighter" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ PDF Highlighter</Link></li>
-                    <li><Link href="/tools/pdf-redactor" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ PDF Redactor</Link></li>
-                    <li><Link href="/tools/image-annotator" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Annotator</Link></li>
+                    <li><Link href="/tools/annotation-viewer" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ Image &amp; ML Annotator</Link></li>
+                    <li><Link href="/tools/pdf-signer" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ Sign PDF Document</Link></li>
+                    <li><Link href="/tools/pdf-watermark-tool" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ Watermark &amp; Stamp PDF</Link></li>
                   </ul>
                 </div>
                 <Link href={getCategoryLink('annotation-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-pink-700 dark:text-pink-400 hover:text-pink-800">

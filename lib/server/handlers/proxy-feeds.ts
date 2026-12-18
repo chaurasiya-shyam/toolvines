@@ -183,6 +183,93 @@ const WORLD_BANK_GLOBAL_AVERAGE: Record<string, number> = {
   'SP.DYN.CDRT.IN': 8.0,
 };
 
+let inflightCountriesPromise: Promise<Array<Record<string, unknown>> | null> | null = null;
+
+async function fetchWorldBankPopulationMap(): Promise<Map<string, number>> {
+  const popMap = new Map<string, number>();
+  try {
+    const res = await fetch(
+      'https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=350',
+      { signal: AbortSignal.timeout(5000) },
+    );
+    if (!res?.ok) return popMap;
+    const json = await res.json();
+    const rows = Array.isArray(json?.[1]) ? json[1] : [];
+    for (const row of rows as Array<Record<string, any>>) {
+      const val = typeof row?.value === 'number' && Number.isFinite(row.value) ? Math.round(row.value) : 0;
+      if (val <= 0) continue;
+      const iso2 = typeof row?.country?.id === 'string' ? row.country.id.toUpperCase() : '';
+      const iso3 = typeof row?.countryiso3code === 'string' ? row.countryiso3code.toUpperCase() : '';
+      if (iso2) popMap.set(iso2, val);
+      if (iso3) popMap.set(iso3, val);
+    }
+  } catch {
+    // Non-fatal: fallback gracefully without population enrichment if World Bank bulk feed times out
+  }
+  return popMap;
+}
+
+async function loadMergedOpenSourceCountries(): Promise<Array<Record<string, unknown>> | null> {
+  const fullCacheKey = 'feed:countries:merged_v1';
+  const cachedAll = await getCachedFeed(fullCacheKey);
+  if (cachedAll) {
+    try {
+      const parsed = JSON.parse(cachedAll);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch {
+      // Ignore corrupt cache entry
+    }
+  }
+
+  if (inflightCountriesPromise) {
+    return inflightCountriesPromise;
+  }
+
+  inflightCountriesPromise = (async () => {
+    const popPromise = fetchWorldBankPopulationMap();
+
+    for (const sourceUrl of [
+      'https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json',
+      'https://raw.githubusercontent.com/mledoze/countries/master/countries.json',
+    ]) {
+      try {
+        const res = await fetch(sourceUrl, { signal: AbortSignal.timeout(6500) });
+        if (!res?.ok) continue;
+        const allCountries = await res.json();
+        if (!Array.isArray(allCountries) || allCountries.length === 0) continue;
+
+        const popMap = await popPromise;
+        const enriched = allCountries.map((c: Record<string, unknown>) => {
+          const cca2Upper = typeof c.cca2 === 'string' ? c.cca2.toUpperCase() : '';
+          const cca3Upper = typeof c.cca3 === 'string' ? c.cca3.toUpperCase() : '';
+          const cca2Lower = cca2Upper.toLowerCase();
+          const existingPop = typeof c.population === 'number' && c.population > 0 ? c.population : undefined;
+          const wbPop = (cca2Upper && popMap.get(cca2Upper)) || (cca3Upper && popMap.get(cca3Upper)) || undefined;
+          return {
+            ...c,
+            ...(existingPop ?? wbPop ? { population: existingPop ?? wbPop } : {}),
+            flags: {
+              svg: cca2Lower ? `https://flagcdn.com/${cca2Lower}.svg` : '',
+              png: cca2Lower ? `https://flagcdn.com/w320/${cca2Lower}.png` : '',
+            },
+          };
+        });
+
+        await setCachedFeed(fullCacheKey, JSON.stringify(enriched), 86400);
+        return enriched;
+      } catch (sourceErr) {
+        console.warn(`Countries dataset upstream failed (${sourceUrl}):`, sourceErr);
+      }
+    }
+
+    return null;
+  })().finally(() => {
+    inflightCountriesPromise = null;
+  });
+
+  return inflightCountriesPromise;
+}
+
 export async function handleCountries(request: Request): Promise<Response> {
   try {
     const { searchParams } = new URL(request.url);
@@ -191,7 +278,7 @@ export async function handleCountries(request: Request): Promise<Response> {
     const limit = Math.min(Math.max(parseInt(rawLimit, 10) || 100, 1), 250);
     const offset = Math.max(parseInt(rawOffset, 10) || 0, 0);
 
-    const sliceKey = `feed:countries:${limit}:${offset}`;
+    const sliceKey = `feed:countries:v2:${limit}:${offset}`;
     const cachedSlice = await getCachedFeed(sliceKey);
     if (cachedSlice) {
       return new Response(cachedSlice, {
@@ -218,59 +305,24 @@ export async function handleCountries(request: Request): Promise<Response> {
           });
         }
       } catch (upstreamErr) {
-        console.warn('REST Countries v5 upstream failed, trying v3.1:', upstreamErr);
+        console.warn('REST Countries v5 upstream failed, trying open-source mirror:', upstreamErr);
       }
     }
 
-    // Free public REST Countries v3.1 with compact field projection (no API key required)
-    try {
-      const v31Res = await fetch(
-        'https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,currencies,languages,timezones,flags,latlng',
-        { signal: AbortSignal.timeout(7000) },
-      );
-      if (v31Res.ok) {
-        const all = await v31Res.json();
-        if (Array.isArray(all) && all.length > 0) {
-          const sliced = all.slice(offset, offset + limit);
-          await setCachedFeed(sliceKey, JSON.stringify(sliced), 86400);
-          return Response.json(sliced, {
-            headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' },
-          });
-        }
-      }
-    } catch (v31Err) {
-      console.warn('REST Countries v3.1 failed, using GitHub dataset fallback:', v31Err);
+    // Open-source mledoze/countries + World Bank 2025 SP.POP.TOTL (100% free & keyless)
+    const enrichedAll = await loadMergedOpenSourceCountries();
+    if (enrichedAll && enrichedAll.length > 0) {
+      const sliced = enrichedAll.slice(offset, offset + limit);
+      await setCachedFeed(sliceKey, JSON.stringify(sliced), 86400);
+      return Response.json(sliced, {
+        headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' },
+      });
     }
 
-    const fallbackRes = await fetch('https://raw.githubusercontent.com/mledoze/countries/master/countries.json', {
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!fallbackRes.ok) {
-      return Response.json(
-        { error: `Failed to fetch countries: ${fallbackRes.status}` },
-        { status: fallbackRes.status },
-      );
-    }
-
-    const allCountries = await fallbackRes.json();
-    const sliced = Array.isArray(allCountries)
-      ? allCountries.slice(offset, offset + limit).map((c: Record<string, unknown>) => {
-          const cca2 = typeof c.cca2 === 'string' ? c.cca2.toLowerCase() : '';
-          return {
-            ...c,
-            flags: {
-              svg: cca2 ? `https://flagcdn.com/${cca2}.svg` : '',
-              png: cca2 ? `https://flagcdn.com/w320/${cca2}.png` : '',
-            },
-          };
-        })
-      : [];
-
-    await setCachedFeed(sliceKey, JSON.stringify(sliced), 86400);
-    return Response.json(sliced, {
-      headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' },
-    });
+    return Response.json(
+      { error: 'Country dataset mirrors temporarily unavailable.' },
+      { status: 503 },
+    );
   } catch (error: unknown) {
     console.error('REST Countries proxy error:', error);
     return Response.json(
@@ -431,39 +483,15 @@ export async function handleSatelliteData(): Promise<Response> {
     });
   }
 
+  // 1. Fast, keyless open-source TLE REST API (avoids datacenter timeouts on CelesTrak)
   try {
-    const targetUrl = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle';
-    const response = await fetch(targetUrl, {
-      headers: { 'User-Agent': 'ToolVines/1.0 (https://toolvines.com) SatelliteTrackerProxy' },
-      signal: AbortSignal.timeout(7000),
+    const tleRes = await fetch('https://tle.ivanstanojevic.me/api/tle/?page-size=15&sort=popularity', {
+      signal: AbortSignal.timeout(4500),
     });
-
-    if (response.ok) {
-      const text = await response.text();
-      if (text && text.trim().length > 20) {
-        await setCachedFeed(cacheKey, text, 21600);
-        return new Response(text, {
-          headers: {
-            'Content-Type': 'text/plain',
-            'Cache-Control': 'public, max-age=21600, s-maxage=21600',
-            'Access-Control-Allow-Origin': '*',
-          },
-        });
-      }
-    }
-  } catch (error) {
-    console.warn('CelesTrak TLE upstream failed, trying secondary TLE API:', error);
-  }
-
-  // Secondary CORS-friendly TLE API fallback (Ivan Stanojevic TLE API)
-  try {
-    const secRes = await fetch('https://tle.ivanstanojevic.me/api/tle/?page-size=15&sort=popularity', {
-      signal: AbortSignal.timeout(6000),
-    });
-    if (secRes.ok) {
-      const secData = (await secRes.json()) as { member?: Array<{ name?: string; line1?: string; line2?: string }> };
+    if (tleRes.ok) {
+      const tleData = (await tleRes.json()) as { member?: Array<{ name?: string; line1?: string; line2?: string }> };
       const lines: string[] = [];
-      for (const sat of secData?.member || []) {
+      for (const sat of tleData?.member || []) {
         if (sat.name && sat.line1 && sat.line2) {
           lines.push(sat.name.trim(), sat.line1.trim(), sat.line2.trim());
         }
@@ -481,7 +509,32 @@ export async function handleSatelliteData(): Promise<Response> {
       }
     }
   } catch {
-    // Fall through to bundled orbital elements
+    // Fall through to CelesTrak GP endpoint
+  }
+
+  // 2. CelesTrak NORAD GP fallback
+  try {
+    const targetUrl = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle';
+    const response = await fetch(targetUrl, {
+      headers: { 'User-Agent': 'ToolVines/1.0 (https://toolvines.com) SatelliteTrackerProxy' },
+      signal: AbortSignal.timeout(4500),
+    });
+
+    if (response.ok) {
+      const text = await response.text();
+      if (text && text.trim().length > 20) {
+        await setCachedFeed(cacheKey, text, 21600);
+        return new Response(text, {
+          headers: {
+            'Content-Type': 'text/plain',
+            'Cache-Control': 'public, max-age=21600, s-maxage=21600',
+            'Access-Control-Allow-Origin': '*',
+          },
+        });
+      }
+    }
+  } catch (error) {
+    console.warn('CelesTrak TLE upstream failed, using bundled orbital elements:', error);
   }
 
   return new Response(FALLBACK_TLE_TEXT, {
@@ -491,6 +544,19 @@ export async function handleSatelliteData(): Promise<Response> {
       'Access-Control-Allow-Origin': '*',
     },
   });
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&#8211;|&ndash;/g, '–')
+    .replace(/&#8212;|&mdash;/g, '—')
+    .replace(/&#8217;/g, "'")
+    .replace(/&#8220;|&#8221;/g, '"');
 }
 
 function getDeterministicApodFallback(date: string) {
@@ -523,26 +589,119 @@ export async function handleSpaceApod(request: Request): Promise<Response> {
     });
   }
 
-  try {
-    const apiKey = (process.env.NASA_API_KEY || process.env.NEXT_PUBLIC_NASA_API_KEY || 'DEMO_KEY').trim();
-    const targetUrl = `https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(apiKey)}&date=${date}`;
+  const configuredKey = (process.env.NASA_API_KEY || process.env.NEXT_PUBLIC_NASA_API_KEY || '').trim();
+  const hasRealNasaKey = Boolean(configuredKey && configuredKey.toUpperCase() !== 'DEMO_KEY');
 
-    const response = await fetch(targetUrl, { signal: AbortSignal.timeout(5000) });
-    if (response.ok) {
-      const data = await response.json();
-      await setCachedFeed(cacheKey, JSON.stringify(data), 2592000);
-      return Response.json(data, {
-        headers: {
-          'Cache-Control': 'public, max-age=2592000, s-maxage=2592000',
-          'Access-Control-Allow-Origin': '*',
-        },
-      });
+  if (hasRealNasaKey) {
+    try {
+      const targetUrl = `https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(configuredKey)}&date=${date}`;
+      const response = await fetch(targetUrl, { signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        const data = await response.json();
+        await setCachedFeed(cacheKey, JSON.stringify(data), 2592000);
+        return Response.json(data, {
+          headers: {
+            'Cache-Control': 'public, max-age=2592000, s-maxage=2592000',
+            'Access-Control-Allow-Origin': '*',
+          },
+        });
+      }
+    } catch (error: unknown) {
+      console.warn(
+        'NASA APOD upstream failed, trying NASA Science APOD archive:',
+        error instanceof Error ? error.message : error,
+      );
     }
-  } catch (error: unknown) {
-    console.warn(
-      'NASA APOD upstream failed, trying NASA Image Library API:',
-      error instanceof Error ? error.message : error,
-    );
+  } else {
+    // 1. Keyless official NASA Science APOD archive (redirects cleanly from apod.nasa.gov/apod/apYYMMDD.html)
+    try {
+      const [yyyy, mm, dd] = date.split('-');
+      const yy = yyyy.slice(2);
+      const archiveUrl = `https://apod.nasa.gov/apod/ap${yy}${mm}${dd}.html`;
+      const archRes = await fetch(archiveUrl, {
+        redirect: 'follow',
+        headers: { 'User-Agent': 'ToolVines/1.0 (https://toolvines.com)' },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (archRes.ok) {
+        const finalUrl = archRes.url || archiveUrl;
+        const html = await archRes.text();
+        if (!finalUrl.endsWith('/apod/') && html.length > 0) {
+          const rawTitle =
+            html.match(/property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+            html.match(/<title>([^<]+)<\/title>/i)?.[1] ||
+            '';
+          const rawImage =
+            html.match(/property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+            html.match(/src=["'](https:\/\/assets\.science\.nasa\.gov\/dynamicimage\/[^"']+)["']/i)?.[1] ||
+            '';
+          const rawDesc =
+            html.match(/property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+            html.match(/name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+            '';
+
+          if (rawImage) {
+            const cleanTitle = decodeHtmlEntities(rawTitle)
+              .replace(/\s*-\s*NASA Science\s*$/i, '')
+              .replace(/^APOD:\s*\d{4}\s+[A-Za-z]+\s+\d+\s*[–-]\s*/i, '')
+              .trim() || `Astronomy Picture of ${date}`;
+
+            // Pull narrative explanation paragraph from NASA Science APOD markup (skipping nav/footer boilerplate)
+            let explanation = decodeHtmlEntities(rawDesc).trim();
+            if (!explanation) {
+              const paragraphs = Array.from(html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
+                .map((m) =>
+                  decodeHtmlEntities(
+                    m[1]
+                      .replace(/<[^>]+>/g, ' ')
+                      .replace(/\s+/g, ' ')
+                      .replace(/\s+([.,;!?])/g, '$1')
+                      .trim(),
+                  ),
+                )
+                .filter(
+                  (t) =>
+                    t.length > 70 &&
+                    !/Explore Search|News & Events|Discover the cosmos!|professional astronomer|Yesterday['’]s Image|Tomorrow['’]s Image|Official websites use \.gov|secure \.gov/i.test(t),
+                );
+              const preferred = paragraphs.find((t) => /^Explanation:/i.test(t)) || paragraphs[0] || '';
+              const cleaned = preferred.replace(/^Explanation:\s*/i, '').trim();
+              if (cleaned.length <= 750) {
+                explanation = cleaned;
+              } else {
+                const clipped = cleaned.slice(0, 750);
+                const lastPeriod = clipped.lastIndexOf('.');
+                explanation = lastPeriod > 200 ? clipped.slice(0, lastPeriod + 1) : `${clipped.trimEnd()}…`;
+              }
+              if (!explanation) {
+                explanation = `${cleanTitle} — Featured NASA Astronomy Picture of the Day for ${date}.`;
+              }
+            }
+
+            const entry = {
+              title: cleanTitle,
+              url: decodeHtmlEntities(rawImage),
+              explanation,
+              date,
+              media_type: 'image',
+              source: 'nasa-science-apod',
+            };
+            await setCachedFeed(cacheKey, JSON.stringify(entry), 2592000);
+            return Response.json(entry, {
+              headers: {
+                'Cache-Control': 'public, max-age=2592000, s-maxage=2592000',
+                'Access-Control-Allow-Origin': '*',
+              },
+            });
+          }
+        }
+      }
+    } catch (archErr: unknown) {
+      console.warn(
+        'NASA Science APOD archive lookup failed, falling back to NASA Image Library:',
+        archErr instanceof Error ? archErr.message : archErr,
+      );
+    }
   }
 
   // Secondary official NASA Image Library API (no API key or DEMO_KEY 30/hr rate limit)
@@ -686,38 +845,41 @@ export async function handleSpaceLaunches(): Promise<Response> {
     });
   }
 
-  // 1. Primary: TheSpaceDevs Launch Library 2 v2.3.0 (cached server-side 1h to avoid 15 req/hr IP cap)
-  try {
-    const llRes = await fetch('https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=5&mode=normal', {
-      signal: AbortSignal.timeout(7000),
-    });
-    if (llRes.ok) {
-      const llData = (await llRes.json()) as { results?: Array<Record<string, any>> };
-      if (Array.isArray(llData.results) && llData.results.length > 0) {
-        const launches = llData.results.map((item) => ({
-          id: item.id,
-          name: item.mission?.name || item.name || 'Orbital Mission',
-          provider: { name: item.launch_service_provider?.name || 'Space Agency' },
-          vehicle: { name: item.rocket?.configuration?.name || 'Launch Vehicle' },
-          pad: { location: { name: item.pad?.location?.name || item.pad?.name || 'Launch Complex' } },
-          launch_description:
-            item.mission?.description ||
-            `${item.name || 'Mission'} scheduled from ${item.pad?.name || 'orbital launch pad'}.`,
-          t0: item.net || null,
-          slug: item.slug || '',
-        }));
-        const payload = JSON.stringify({ launches, source: 'thespacedevs-2.3.0' });
-        await setCachedFeed(cacheKey, payload, 3600);
-        return new Response(payload, {
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'public, max-age=1800, s-maxage=3600',
-          },
-        });
+  // 1. Primary: TheSpaceDevs Launch Library 2 (cached server-side 1h to avoid 15 req/hr IP cap)
+  for (const [ver, url] of [
+    ['thespacedevs-2.3.0', 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=5&mode=normal'],
+    ['thespacedevs-2.2.0', 'https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=5&mode=list'],
+  ] as const) {
+    try {
+      const llRes = await fetch(url, { signal: AbortSignal.timeout(4500) });
+      if (llRes.ok) {
+        const llData = (await llRes.json()) as { results?: Array<Record<string, any>> };
+        if (Array.isArray(llData.results) && llData.results.length > 0) {
+          const launches = llData.results.map((item) => ({
+            id: item.id,
+            name: item.mission?.name || item.name || 'Orbital Mission',
+            provider: { name: item.launch_service_provider?.name || 'Space Agency' },
+            vehicle: { name: item.rocket?.configuration?.name || 'Launch Vehicle' },
+            pad: { location: { name: item.pad?.location?.name || item.pad?.name || 'Launch Complex' } },
+            launch_description:
+              item.mission?.description ||
+              `${item.name || 'Mission'} scheduled from ${item.pad?.name || 'orbital launch pad'}.`,
+            t0: item.net || null,
+            slug: item.slug || '',
+          }));
+          const payload = JSON.stringify({ launches, source: ver });
+          await setCachedFeed(cacheKey, payload, 3600);
+          return new Response(payload, {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=1800, s-maxage=3600',
+            },
+          });
+        }
       }
+    } catch {
+      // Try next SpaceDevs / RocketLaunch mirror
     }
-  } catch {
-    // Fall through to RocketLaunch.live
   }
 
   // 2. Secondary: RocketLaunch.live

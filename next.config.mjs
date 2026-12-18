@@ -155,6 +155,56 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/tools/base64-decoder',
+        destination: '/tools/base64-encoder-decoder',
+        permanent: true,
+      },
+      {
+        source: '/base64-decoder',
+        destination: '/tools/base64-encoder-decoder',
+        permanent: true,
+      },
+      {
+        source: '/tools/pdf-highlighter',
+        destination: '/tools/pdf-signer',
+        permanent: true,
+      },
+      {
+        source: '/tools/pdf-redactor',
+        destination: '/tools/pdf-watermark-tool',
+        permanent: true,
+      },
+      {
+        source: '/tools/image-annotator',
+        destination: '/tools/annotation-viewer',
+        permanent: true,
+      },
+      {
+        source: '/tools/loan-emi-calculator',
+        destination: '/tools/emi-calculator',
+        permanent: true,
+      },
+      {
+        source: '/tools/space-explorations',
+        destination: '/categories/space-astronomy-tools',
+        permanent: true,
+      },
+      {
+        source: '/tools/gravity-simulator',
+        destination: '/tools/what-if-gravity-doubled',
+        permanent: true,
+      },
+      {
+        source: '/tools/calorie-deficit-calculator',
+        destination: '/tools/calorie-calculator',
+        permanent: true,
+      },
+      {
+        source: '/tools/tdee-calculator',
+        destination: '/tools/bmr-calculator',
+        permanent: true,
+      },
+      {
         source: '/routes',
         destination: '/tools',
         permanent: true,
