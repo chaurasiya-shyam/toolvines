@@ -57,6 +57,69 @@ function aws(args, opts = {}) {
   return runOrThrow('aws', fullArgs, { capture: true, ...opts });
 }
 
+function invalidateCloudFront(distId) {
+  const maxAttempts = 4;
+  const delaysMs = [4000, 8000, 15000];
+  const args = [
+    ...profileArgs,
+    '--region',
+    region,
+    '--cli-connect-timeout',
+    '10',
+    '--cli-read-timeout',
+    '15',
+    'cloudfront',
+    'create-invalidation',
+    '--distribution-id',
+    distId,
+    '--paths',
+    '/*',
+  ];
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const res = spawnSync('aws', args, {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      shell: false,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        ...(profile ? { AWS_PROFILE: profile } : {}),
+        AWS_REGION: region,
+      },
+    });
+    if (res.status === 0) {
+      if (res.stdout) process.stdout.write(res.stdout);
+      return true;
+    }
+
+    const detail = `${res.stderr || ''}\n${res.stdout || ''}`.trim();
+    const isTransient =
+      /ServiceUnavailable|Throttling|RequestTimeout|ConnectTimeout|timed out|Temporary failure|503/i.test(
+        detail,
+      );
+    if (!isTransient) {
+      if (detail) console.error(detail);
+      throw new Error(`CloudFront invalidation failed for ${distId}: ${detail || 'non-zero exit'}`);
+    }
+
+    if (attempt < maxAttempts) {
+      const waitMs = delaysMs[attempt - 1] ?? 15000;
+      console.warn(
+        `CloudFront invalidation attempt ${attempt}/${maxAttempts} hit transient AWS error; retrying in ${Math.round(waitMs / 1000)}s...`,
+      );
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, waitMs);
+    } else {
+      const firstLine = detail.split(/\r?\n/)[0] || 'ServiceUnavailable';
+      console.warn(
+        `::warning::CloudFront invalidation for ${distId} deferred after ${maxAttempts} transient AWS failures (${firstLine}). CDK & S3 sync are already live.`,
+      );
+      return false;
+    }
+  }
+  return false;
+}
+
 function getOrCreateOriginSecret() {
   const paramName = '/toolvines/prod/origin-verify-secret';
   try {
@@ -272,14 +335,14 @@ async function main() {
     ]);
   }
 
-  // 6. Report ACM cert & invalidate CloudFront edge cache
-  aws(['cloudfront', 'create-invalidation', '--distribution-id', distId, '--paths', '/*']);
+  // 6. Report ACM cert & invalidate CloudFront edge cache (with retry on transient 503s)
+  const invalidated = invalidateCloudFront(distId);
 
   const backendOutputs = getStackOutputs('ToolVinesBackendStack');
   console.log('\n=== ToolVines AWS Deployment Complete ===');
   console.log(`Account:            ${accountId}`);
   console.log(`CloudFront Staging: https://${cfDomain}`);
-  console.log(`CloudFront Dist ID: ${distId}`);
+  console.log(`CloudFront Dist ID: ${distId} (invalidation=${invalidated ? 'created' : 'deferred'})`);
   console.log(`S3 Static Bucket:   ${bucketName}`);
   console.log(`DynamoDB Table:     ${backendOutputs.AiStateTableName}`);
   console.log(`Bedrock Guardrail:  ${backendOutputs.BedrockGuardrailId} (v${backendOutputs.BedrockGuardrailVersion})`);
