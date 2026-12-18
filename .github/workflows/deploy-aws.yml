@@ -37,7 +37,8 @@ jobs:
       - name: Install dependencies
         run: |
           pnpm install --frozen-lockfile
-          pnpm --prefix infra install --frozen-lockfile
+          pnpm --dir infra install --frozen-lockfile --ignore-workspace
+          test -f infra/node_modules/aws-cdk/bin/cdk
 
       - name: Build Lambda API bundle and AWS static export
         env:
@@ -48,9 +49,7 @@ jobs:
           SITE_URL: https://toolvines.com
           APP_ENV: production
           NEXT_PUBLIC_APP_ENV: production
-        run: |
-          node services/api/build.mjs
-          pnpm build:aws
+        run: pnpm build:aws
 
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
