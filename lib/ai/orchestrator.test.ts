@@ -257,4 +257,31 @@ describe('AI Service Orchestrator', () => {
     });
     expect(pgKey).not.toBe(mysqlKey);
   });
+
+  test('streamRequest does not retry Bedrock via invokeConverse or emit false bedrock meta when Bedrock streaming fails', async () => {
+    process.env.AWS_BEDROCK_ENABLED = 'true';
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GROQ_API_KEY;
+
+    const bedrockOrchestrator = new AIServiceOrchestrator();
+    vi.spyOn(redisClient, 'get').mockResolvedValue(null);
+
+    const bedrockMock = bedrockOrchestrator['bedrockProvider'] as any;
+    bedrockMock.invokeConverseStream.mockImplementation(async function* () {
+      throw new Error('ThrottlingException: Too many tokens per day');
+    });
+
+    const events: Array<{ type: string; provider?: string }> = [];
+    for await (const ev of bedrockOrchestrator.streamRequest({
+      tool: 'ai-email-writer',
+      prompt: 'Send weekly status update',
+    })) {
+      events.push({ type: ev.type, provider: 'provider' in ev ? ev.provider : undefined });
+    }
+
+    expect(bedrockMock.invokeConverse).not.toHaveBeenCalled();
+    const metaEvents = events.filter((e) => e.type === 'meta');
+    expect(metaEvents).toEqual([{ type: 'meta', provider: 'heuristic_engine' }]);
+    expect(events.some((e) => e.type === 'done' && e.provider === 'heuristic_engine')).toBe(true);
+  });
 });

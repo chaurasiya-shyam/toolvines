@@ -604,7 +604,9 @@ export class AIServiceOrchestrator {
     }
 
     // 2. Real token streaming via Amazon Bedrock ConverseStream
+    let bedrockAttempted = false;
     if (this.bedrockAvailable) {
+      bedrockAttempted = true;
       const tierProfile = BEDROCK_TIER_PROFILES[spec.tier];
       const streamInputChars = conversationMessages.reduce((acc, m) => acc + m.content.length, 0) || boundedPrompt.length;
       const streamReservation = await tryReserveGlobalAiBudget({
@@ -639,18 +641,11 @@ export class AIServiceOrchestrator {
         return;
       }
 
-      yield {
-        type: 'meta',
-        provider: 'bedrock',
-        providerType: 'bedrock',
-        model: tierProfile.primary,
-        cached: false,
-      };
-
       try {
         let accumulated = '';
         let resolvedModel = tierProfile.primary;
         let usage: { inputTokens: number; outputTokens: number } | undefined;
+        let emittedMeta = false;
 
         for await (const event of this.bedrockProvider.invokeConverseStream({
           modelId: tierProfile.primary,
@@ -661,6 +656,16 @@ export class AIServiceOrchestrator {
           temperature: spec.temperature,
         })) {
           if (event.type === 'delta') {
+            if (!emittedMeta) {
+              emittedMeta = true;
+              yield {
+                type: 'meta',
+                provider: 'bedrock',
+                providerType: 'bedrock',
+                model: tierProfile.primary,
+                cached: false,
+              };
+            }
             accumulated += event.text;
             yield { type: 'delta', text: event.text };
           } else if (event.type === 'done') {
@@ -724,7 +729,31 @@ export class AIServiceOrchestrator {
       }
     }
 
-    // 3. Fallback to standard non-streaming resolution (Gemini -> Groq -> Heuristic)
+    // 3. Fallback: never re-run Bedrock if streaming already failed; only try Gemini/Groq if configured, else heuristic
+    if (bedrockAttempted && !this.geminiAvailable && !this.groqAvailable) {
+      const heuristicData = generateHeuristicFallback(
+        cleanTool,
+        boundedPrompt || conversationMessages.at(-1)?.content || '',
+      );
+      yield {
+        type: 'meta',
+        provider: 'heuristic_engine',
+        providerType: 'heuristic',
+        cached: false,
+      };
+      if (heuristicData) {
+        yield { type: 'delta', text: heuristicData };
+      }
+      yield {
+        type: 'done',
+        text: heuristicData,
+        provider: 'heuristic_engine',
+        providerType: 'heuristic',
+        cached: false,
+      };
+      return;
+    }
+
     const fallbackResult = await this.processRequest(input);
     const text = fallbackResult.data || '';
     const provider = fallbackResult.provider || 'heuristic_engine';
