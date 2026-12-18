@@ -1,7 +1,7 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
 import React from 'react';
-import { BedrockProvider, isBedrockConfigured } from './providers/bedrock-provider';
+import { BedrockProvider, isBedrockConfigured, resetBedrockModelCooldownsForTests } from './providers/bedrock-provider';
 import { ALLOWED_AI_TOOLS, getAiTaskSpec, isKnownAiTool } from './task-specs';
 import { splitTextIntoFormattingChunks } from './ocr-formatter';
 import { validateAiRequestOrigin, resolveClientIp } from './http-security';
@@ -331,5 +331,48 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     }
     const over = await checkAiRateLimit(ip);
     expect(over.allowed).toBe(false);
+  });
+
+  test('BedrockProvider caches Marketplace billing denial cooldown to skip immediate retries cleanly', async () => {
+    resetBedrockModelCooldownsForTests();
+    const billingErr = Object.assign(
+      new Error('Model access is denied due to INVALID_PAYMENT_INSTRUMENT'),
+      { name: 'AccessDeniedException' },
+    );
+    const mockSend = vi
+      .fn()
+      .mockRejectedValueOnce(billingErr)
+      .mockResolvedValueOnce({
+        output: { message: { content: [{ text: 'First via Nova Pro' }] } },
+        usage: { inputTokens: 10, outputTokens: 5 },
+      })
+      .mockResolvedValueOnce({
+        output: { message: { content: [{ text: 'Second direct via Nova Pro' }] } },
+        usage: { inputTokens: 10, outputTokens: 5 },
+      });
+
+    const provider = new BedrockProvider(5000, { send: mockSend } as any);
+    const r1 = await provider.invokeConverse({
+      modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
+      fallbackModelId: 'apac.amazon.nova-pro-v1:0',
+      systemPrompt: 'SQL expert',
+      messages: [{ role: 'user', content: 'Test 1' }],
+      maxTokens: 100,
+      temperature: 0.2,
+    });
+    expect(r1.modelId).toBe('apac.amazon.nova-pro-v1:0');
+    expect(mockSend).toHaveBeenCalledTimes(2);
+
+    const r2 = await provider.invokeConverse({
+      modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
+      fallbackModelId: 'apac.amazon.nova-pro-v1:0',
+      systemPrompt: 'SQL expert',
+      messages: [{ role: 'user', content: 'Test 2' }],
+      maxTokens: 100,
+      temperature: 0.2,
+    });
+    expect(r2.modelId).toBe('apac.amazon.nova-pro-v1:0');
+    expect(mockSend).toHaveBeenCalledTimes(3);
+    resetBedrockModelCooldownsForTests();
   });
 });

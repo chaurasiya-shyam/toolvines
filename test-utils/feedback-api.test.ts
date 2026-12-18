@@ -1,7 +1,13 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi, afterEach } from 'vitest';
 import { POST } from '@/app/api/feedback/route';
+import * as dynamoStore from '@/lib/ai/dynamodb-store';
 
 describe('Feedback API Handler validations', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete process.env.DYNAMODB_AI_TABLE;
+    delete process.env.OPS_ALERTS_SNS_TOPIC_ARN;
+  });
   test('returns 400 Bad Request on malformed JSON payload', async () => {
     const request = new Request('http://localhost/api/feedback', {
       method: 'POST',
@@ -82,5 +88,28 @@ describe('Feedback API Handler validations', () => {
       // Restore original env
       process.env.FEEDBACK_WEBHOOK_URL = originalWebhook;
     }
+  });
+
+  test('persists feedback in DynamoDB cleanly even when FEEDBACK_WEBHOOK_URL is omitted', async () => {
+    delete process.env.FEEDBACK_WEBHOOK_URL;
+    process.env.DYNAMODB_AI_TABLE = 'tv-ai-state-test';
+    const setSpy = vi.spyOn(dynamoStore, 'dynamoSetCache').mockResolvedValueOnce(true);
+
+    const request = new Request('http://localhost/api/feedback', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'feature',
+        message: 'Add dark chart theme option',
+        toolId: 'sip-calculator',
+      }),
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    const data = await response.json();
+    expect(data.success).toBe(true);
+    expect(data.persisted).toBe(true);
+    expect(data.feedbackId).toMatch(/^fb_/);
+    expect(data.warning).toBeUndefined();
+    expect(setSpy).toHaveBeenCalledTimes(1);
   });
 });

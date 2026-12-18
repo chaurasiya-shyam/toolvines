@@ -29,12 +29,23 @@ export function TelemetryMonitor() {
     window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
       const url = typeof input === 'string' ? input : (input instanceof URL ? input.toString() : input.url);
 
-      // Exclude Next.js internal RSC and prefetch/asset requests, self-reporting loops, etc.
+      // Skip Next.js router prefetches / RSC requests (header or query) and internal reporting loops
+      let isNextPrefetch = false;
+      try {
+        if (init?.headers) {
+          const h = new Headers(init.headers);
+          isNextPrefetch = h.has('next-router-prefetch') || h.has('rsc');
+        }
+      } catch {
+        // Ignore header inspection errors
+      }
+
       if (
+        isNextPrefetch ||
         url.includes('_rsc=') ||
         url.includes('/_next/') ||
-        url.includes('/api/telemetry/error') || 
-        url.includes('/api/feedback') || 
+        url.includes('/api/telemetry/error') ||
+        url.includes('/api/feedback') ||
         url.includes('discord.com/api/webhooks') ||
         url.includes('date.nager.at') ||
         url.includes('openholidaysapi.org') ||
@@ -47,7 +58,8 @@ export function TelemetryMonitor() {
       try {
         const response = await originalFetch.apply(this, [input, init]);
 
-        if (!response.ok) {
+        // Ignore 429 rate-limit responses (expected daily credit shield or upstream throttle)
+        if (!response.ok && response.status !== 429) {
           if (!isTrackingUrl(url)) {
             const pagePath = window.location.pathname;
             const toolId = pagePath.split('/').pop() || 'site-wide';

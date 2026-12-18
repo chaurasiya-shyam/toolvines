@@ -160,14 +160,9 @@ export async function handleAiStatus(request: Request): Promise<Response> {
 
   const clientIp = resolveClientIp(request);
   const existingSid = extractSignedAiSessionId(request);
-  let setCookieHeader: string | undefined;
-  let activeSid = existingSid;
-
-  if (!activeSid) {
-    const issued = createSignedAiSessionCookie();
-    activeSid = issued.id;
-    setCookieHeader = issued.cookieHeader;
-  }
+  const issuedCookie = existingSid ? null : createSignedAiSessionCookie();
+  const activeSid = existingSid || issuedCookie!.id;
+  const setCookieHeader = issuedCookie?.cookieHeader;
 
   const [summary, quota, globalBudget] = await Promise.all([
     Promise.resolve(aiService.getActiveProviderSummary()),
@@ -233,7 +228,10 @@ export async function handleAiProcess(request: Request): Promise<Response> {
     }
 
     clientIp = resolveClientIp(request);
-    const sessionId = extractSignedAiSessionId(request);
+    const existingSid = extractSignedAiSessionId(request);
+    const issuedCookie = existingSid ? null : createSignedAiSessionCookie();
+    const sessionId = existingSid || issuedCookie!.id;
+    const setCookieHeader = issuedCookie?.cookieHeader;
 
     let body: unknown;
     try {
@@ -353,7 +351,10 @@ export async function handleAiProcess(request: Request): Promise<Response> {
         ...(result.usage ? { usage: result.usage } : {}),
       },
       200,
-      buildRateHeaders(guard.quota),
+      {
+        ...buildRateHeaders(guard.quota),
+        ...(setCookieHeader ? { 'Set-Cookie': setCookieHeader } : {}),
+      },
     );
   } catch (error: unknown) {
     const durationMs = Date.now() - requestTime;
@@ -397,7 +398,10 @@ export async function handleAiStream(request: Request): Promise<Response> {
   }
 
   const clientIp = resolveClientIp(request);
-  const sessionId = extractSignedAiSessionId(request);
+  const existingSid = extractSignedAiSessionId(request);
+  const issuedCookie = existingSid ? null : createSignedAiSessionCookie();
+  const sessionId = existingSid || issuedCookie!.id;
+  const setCookieHeader = issuedCookie?.cookieHeader;
 
   let body: unknown;
   try {
@@ -546,6 +550,7 @@ export async function handleAiStream(request: Request): Promise<Response> {
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
       ...buildRateHeaders(guard.quota),
+      ...(setCookieHeader ? { 'Set-Cookie': setCookieHeader } : {}),
     },
   });
 }

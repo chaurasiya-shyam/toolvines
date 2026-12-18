@@ -1,0 +1,71 @@
+name: Deploy ToolVines to AWS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-aws-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy to AWS Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --prefix infra install --frozen-lockfile
+
+      - name: Build Lambda API bundle and AWS static export
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: G-3WN3NTGX0M
+          NEXT_PUBLIC_CLARITY_PROJECT_ID: x9dynjqcqd
+          NEXT_PUBLIC_SITE_URL: https://toolvines.com
+          SITE_URL: https://toolvines.com
+          APP_ENV: production
+          NEXT_PUBLIC_APP_ENV: production
+        run: |
+          node services/api/build.mjs
+          pnpm build:aws
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - name: Deploy CDK stacks, S3 static site, and CloudFront cache invalidation
+        env:
+          AWS_REGION: ap-south-1
+          TV_SITE_URL: https://toolvines.com
+          TV_CUSTOM_DOMAINS: toolvines.com,*.toolvines.com
+          TV_BUDGET_EMAIL: support@neelstack.com
+        run: node scripts/deploy-aws.mjs
+
+      - name: Notify search engines via IndexNow
+        continue-on-error: true
+        run: pnpm indexnow --both-hosts

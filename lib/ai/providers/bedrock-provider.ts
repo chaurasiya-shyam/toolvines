@@ -107,6 +107,29 @@ function isFallbackEligible(err: unknown): boolean {
   return /throttl|rate|timeout|unavailable|model|access/i.test(msg);
 }
 
+const MARKETPLACE_BILLING_COOLDOWN_MS = 15 * 60 * 1000;
+const billingDeniedModelUntil = new Map<string, number>();
+
+export function resetBedrockModelCooldownsForTests(): void {
+  billingDeniedModelUntil.clear();
+}
+
+function isMarketplaceBillingError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const msg = (err as { message?: string }).message || '';
+  return /INVALID_PAYMENT_INSTRUMENT|AWS Marketplace subscription|aws-marketplace:ViewSubscriptions|aws-marketplace:Subscribe/i.test(msg);
+}
+
+function resolveCandidateModels(primary?: string, fallback?: string): string[] {
+  const candidates = Array.from(
+    new Set([primary, fallback].filter((id): id is string => Boolean(id && id.trim()))),
+  );
+  if (candidates.length <= 1) return candidates;
+  const now = Date.now();
+  const ready = candidates.filter((id) => (billingDeniedModelUntil.get(id) ?? 0) <= now);
+  return ready.length > 0 ? ready : candidates;
+}
+
 export type BedrockStreamEvent =
   | { type: 'delta'; text: string }
   | { type: 'done'; modelId: string; usage?: { inputTokens: number; outputTokens: number } };
@@ -183,10 +206,7 @@ export class BedrockProvider implements AIProvider {
   }
 
   async invokeConverse(params: BedrockInvokeParams): Promise<BedrockInvokeResult> {
-    const candidates = [params.modelId, params.fallbackModelId].filter(
-      (id): id is string => Boolean(id && id.trim()),
-    );
-    const uniqueCandidates = Array.from(new Set(candidates));
+    const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
 
     for (const candidateModel of uniqueCandidates) {
@@ -234,6 +254,9 @@ export class BedrockProvider implements AIProvider {
       } catch (err) {
         clearTimeout(timeoutHandle);
         lastError = err;
+        if (isMarketplaceBillingError(err)) {
+          billingDeniedModelUntil.set(candidateModel, Date.now() + MARKETPLACE_BILLING_COOLDOWN_MS);
+        }
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
@@ -255,10 +278,7 @@ export class BedrockProvider implements AIProvider {
   }
 
   async *invokeConverseStream(params: BedrockInvokeParams): AsyncGenerator<BedrockStreamEvent> {
-    const candidates = [params.modelId, params.fallbackModelId].filter(
-      (id): id is string => Boolean(id && id.trim()),
-    );
-    const uniqueCandidates = Array.from(new Set(candidates));
+    const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
 
     for (const candidateModel of uniqueCandidates) {
@@ -302,6 +322,9 @@ export class BedrockProvider implements AIProvider {
       } catch (err) {
         clearTimeout(timeoutHandle);
         lastError = err;
+        if (isMarketplaceBillingError(err)) {
+          billingDeniedModelUntil.set(candidateModel, Date.now() + MARKETPLACE_BILLING_COOLDOWN_MS);
+        }
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',

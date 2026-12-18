@@ -37,16 +37,7 @@ const customDomainsRaw =
 const customDomains = customDomainsRaw
   ? customDomainsRaw.split(',').map((s) => s.trim()).filter(Boolean)
   : acmCertificateArn
-    ? [
-        'toolvines.com',
-        'www.toolvines.com',
-        'image.toolvines.com',
-        'pdf.toolvines.com',
-        'finance.toolvines.com',
-        'developer.toolvines.com',
-        'space.toolvines.com',
-        'image-resizer.toolvines.com',
-      ]
+    ? ['toolvines.com', '*.toolvines.com']
     : undefined;
 
 const budgetAlertEmail =

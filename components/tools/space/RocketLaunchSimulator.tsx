@@ -179,10 +179,22 @@ export default function RocketLaunchSimulator() {
         }
 
         if (!launchList) {
-          try {
-            const fallbackRes = await fetch('https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=5&mode=normal');
-            if (fallbackRes.ok) {
+          for (const url of [
+            'https://fdo.rocketlaunch.live/json/launches/next/5',
+            'https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=5&mode=list',
+          ]) {
+            try {
+              const fallbackRes = await fetch(url, { signal: AbortSignal.timeout(4500) });
+              if (!fallbackRes.ok) continue;
               const fallbackData = await fallbackRes.json();
+              if (Array.isArray(fallbackData?.result) && fallbackData.result.length > 0) {
+                launchList = fallbackData.result;
+                break;
+              }
+              if (Array.isArray(fallbackData?.launches) && fallbackData.launches.length > 0) {
+                launchList = fallbackData.launches;
+                break;
+              }
               if (Array.isArray(fallbackData?.results) && fallbackData.results.length > 0) {
                 launchList = fallbackData.results.map((item: any) => ({
                   id: item.id,
@@ -194,24 +206,11 @@ export default function RocketLaunchSimulator() {
                   t0: item.net || null,
                   slug: item.slug || '',
                 }));
+                break;
               }
+            } catch {
+              // Try next feed
             }
-          } catch {
-            // Try secondary live feed below
-          }
-        }
-
-        if (!launchList) {
-          const res = await fetch('https://fdo.rocketlaunch.live/json/launches/next/5');
-          if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-          const data = await res.json();
-          const list = Array.isArray(data?.result)
-            ? data.result
-            : Array.isArray(data?.launches)
-              ? data.launches
-              : null;
-          if (list && list.length > 0) {
-            launchList = list;
           }
         }
 

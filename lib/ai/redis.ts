@@ -1,3 +1,4 @@
+import { isDynamoAiStateConfigured } from './dynamodb-store';
 import { logStructured } from './types';
 
 export class UpstashRedis {
@@ -10,7 +11,7 @@ export class UpstashRedis {
     this.token = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
     this.isConfigured = !!(this.url && this.token);
 
-    if (!this.isConfigured) {
+    if (!this.isConfigured && !isDynamoAiStateConfigured()) {
       logStructured({
         timestamp: new Date().toISOString(),
         level: 'WARN',

@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { transliterateToDevanagari } from './text/devanagari-transliterate';
 import { createResilientTileLayer, MAP_TILE_THEMES } from './maps/leaflet-tiles';
 import {
+  handleCountries,
   handleGeocodingReverse,
   handleNetworkGeolocate,
+  handleSatelliteData,
   handleSpaceApod,
   handleSpaceLaunches,
 } from './server/handlers/proxy-feeds';
@@ -167,5 +169,77 @@ describe('Resilient API feeds, map tiles, and offline transliteration', () => {
     const json = await pubRes.json();
     expect(json.city).toBe('Mumbai, India');
     expect(json.source).toBe('freeipapi');
+  });
+
+  test('handleSpaceApod parses NASA Science APOD archive cleanly without requiring an API key', async () => {
+    const sampleHtml = `
+      <html>
+        <head>
+          <meta property="og:title" content="APOD: 2025 January 1 - Alpha Centauri - NASA Science" />
+          <meta property="og:image" content="https://assets.science.nasa.gov/dynamicimage/alpha.jpg" />
+        </head>
+        <body>
+          <p>Discover the cosmos! Each day a different image...</p>
+          <p>Alpha Centauri is the closest star system to the Sun, located just over four light-years away in the southern constellation Centaurus.</p>
+        </body>
+      </html>
+    `;
+    const mockedUrlRes = new Response(sampleHtml, { status: 200 });
+    Object.defineProperty(mockedUrlRes, 'url', {
+      value: 'https://science.nasa.gov/image-article/apod-2025-january-1-alpha-centauri/',
+    });
+    global.fetch = vi.fn().mockResolvedValueOnce(mockedUrlRes);
+
+    const res = await handleSpaceApod(
+      new Request('https://toolvines.com/api/space-apod?date=2025-01-01'),
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.title).toBe('Alpha Centauri');
+    expect(json.url).toBe('https://assets.science.nasa.gov/dynamicimage/alpha.jpg');
+    expect(json.source).toBe('nasa-science-apod');
+  });
+
+  test('handleCountries and handleSatelliteData serve keyless open-source mirrors', async () => {
+    global.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('worldbank.org')) {
+        return new Response(
+          JSON.stringify([
+            { page: 1 },
+            [{ country: { id: 'IN' }, countryiso3code: 'IND', value: 1463865525 }],
+          ]),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify([{ name: { common: 'India' }, cca2: 'IN', cca3: 'IND', area: 3287263 }]),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    const cRes = await handleCountries(new Request('https://toolvines.com/api/countries?limit=10'));
+    expect(cRes.status).toBe(200);
+    const countries = await cRes.json();
+    expect(countries[0].population).toBe(1463865525);
+    expect(countries[0].flags.png).toBe('https://flagcdn.com/w320/in.png');
+
+    global.fetch = vi.fn().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          member: [
+            {
+              name: 'ISS (ZARYA)',
+              line1: '1 25544U 98067A   26345.25000000  .00012000  00000+0  21500-3 0  9998',
+              line2: '2 25544  51.6350 245.1200 0006200 112.4000 248.1000 15.49580000486001',
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    const tleRes = await handleSatelliteData();
+    expect(tleRes.status).toBe(200);
+    const tleText = await tleRes.text();
+    expect(tleText).toContain('ISS (ZARYA)');
   });
 });

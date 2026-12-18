@@ -42,7 +42,7 @@ const CURIOSITIES: Fact[] = [
     category: 'Finance',
     isTrue: false,
     explanation: 'APR ignores intra-year compounding; 12% nominal APR compounded monthly equals 12.68% effective APY.',
-    toolHref: '/tools/loan-emi-calculator',
+    toolHref: '/tools/emi-calculator',
     toolLabel: 'Open Loan EMI Calculator',
   },
   {
@@ -61,7 +61,7 @@ const CURIOSITIES: Fact[] = [
     category: 'Space',
     isTrue: false,
     explanation: 'Sunlight crosses 1 AU (~149.6 million km) in roughly 8 minutes and 20 seconds (about 499 seconds).',
-    toolHref: '/tools/space-explorations',
+    toolHref: '/categories/space-astronomy-tools',
     toolLabel: 'Explore Space Calculators',
   },
   {
@@ -79,7 +79,7 @@ const CURIOSITIES: Fact[] = [
     category: 'Space',
     isTrue: true,
     explanation: 'A single teaspoon of neutron star matter would weigh hundreds of millions of tons on Earth.',
-    toolHref: '/tools/gravity-simulator',
+    toolHref: '/tools/what-if-gravity-doubled',
     toolLabel: 'Simulate Gravity',
   },
   {
@@ -209,7 +209,7 @@ const CURIOSITIES: Fact[] = [
     category: 'Health',
     isTrue: true,
     explanation: 'Its low water activity and hydrogen peroxide activity inhibit bacterial spoilage almost indefinitely.',
-    toolHref: '/tools/calorie-deficit-calculator',
+    toolHref: '/tools/calorie-calculator',
     toolLabel: 'Check Daily Nutrition Needs',
   },
   {
@@ -236,8 +236,8 @@ const CURIOSITIES: Fact[] = [
     category: 'Health',
     isTrue: false,
     explanation: 'Resting muscle burns ~13 kcal/kg/day while intense movement raises total daily expenditure dramatically.',
-    toolHref: '/tools/tdee-calculator',
-    toolLabel: 'Calculate TDEE',
+    toolHref: '/tools/bmr-calculator',
+    toolLabel: 'Calculate BMR & Daily Burn',
   },
 ];
 
