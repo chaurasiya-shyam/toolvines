@@ -8,6 +8,7 @@ import {
   handleSatelliteData,
   handleSpaceApod,
   handleSpaceLaunches,
+  handleWorldbank,
 } from './server/handlers/proxy-feeds';
 
 describe('Resilient API feeds, map tiles, and offline transliteration', () => {
@@ -241,5 +242,28 @@ describe('Resilient API feeds, map tiles, and offline transliteration', () => {
     expect(tleRes.status).toBe(200);
     const tleText = await tleRes.text();
     expect(tleText).toContain('ISS (ZARYA)');
+  });
+
+  test('handleWorldbank deduplicates burst requests and short-caches fallback on timeout', async () => {
+    const fetchSpy = vi.fn().mockRejectedValue(new DOMException('The operation was aborted due to timeout', 'TimeoutError'));
+    global.fetch = fetchSpy as unknown as typeof fetch;
+
+    const reqUrl = 'https://toolvines.com/api/worldbank?cca2=IN&indicator=SP.DYN.LE00.FE.IN';
+    const [r1, r2] = await Promise.all([
+      handleWorldbank(new Request(reqUrl)),
+      handleWorldbank(new Request(reqUrl)),
+    ]);
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    const payload = await r1.json();
+    expect(Array.isArray(payload)).toBe(true);
+    expect(payload[1][0].value).toBe(69.0);
+
+    // Subsequent call within 15-minute memory fallback window avoids hammering timed-out upstream again
+    const r3 = await handleWorldbank(new Request(reqUrl));
+    expect(r3.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });

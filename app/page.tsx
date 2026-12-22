@@ -252,6 +252,7 @@ export default function Home() {
                 <Link
                   key={cat.id}
                   href={getCategoryLink(cat.id)}
+                  prefetch={false}
                   className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-extrabold hover:scale-105 hover:-translate-y-0.5 ${cat.glass}`}
                 >
                   <CategoryIcon categoryId={cat.id} size="xs" />
@@ -283,6 +284,7 @@ export default function Home() {
                   <Link
                     key={tag.name}
                     href={getToolLink(tag.id)}
+                    prefetch={false}
                     className={`inline-flex items-center rounded-xl px-2.5 py-1 text-[11px] font-extrabold hover:scale-105 hover:-translate-y-0.5 transition-all ${tag.glass}`}
                   >
                     {tag.name}
@@ -338,6 +340,7 @@ export default function Home() {
                 <Card3DTilt key={id} intensity={7} className="h-full">
                   <Link
                     href={getCategoryLink(id)}
+                    prefetch={false}
                     className={`card-spotlight relative flex flex-col justify-between p-5 sm:p-6 pb-6 sm:pb-7 rounded-2xl border shadow-xs hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden min-h-[160px] h-full ${bg} ${border}`}
                   >
                     {/* Full-Card Surface Gradient Fill */}
@@ -479,6 +482,7 @@ export default function Home() {
               </div>
               <Link
                 href={getToolLink(dailyCuriosity.toolId)}
+                prefetch={false}
                 className="tv-btn-primary self-stretch md:self-auto shrink-0 z-10 text-xs px-5 py-3 h-11 uppercase font-black"
               >
                 <span>{dailyCuriosity.ctaText}</span>
@@ -520,7 +524,7 @@ export default function Home() {
                     <li><Link href="/tools/pdf-splitter" className="hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 py-1.5 transition">→ Split PDF</Link></li>
                   </ul>
                 </div>
-                <Link href={getCategoryLink('pdf-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-400 hover:text-red-800">
+                <Link href={getCategoryLink('pdf-tools')} prefetch={false} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-400 hover:text-red-800">
                   All PDF Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
@@ -541,7 +545,7 @@ export default function Home() {
                     <li><Link href="/tools/image-cropper" className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 py-1.5 transition">→ Image Cropper</Link></li>
                   </ul>
                 </div>
-                <Link href={getCategoryLink('image-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800">
+                <Link href={getCategoryLink('image-tools')} prefetch={false} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800">
                   All Image Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
@@ -562,7 +566,7 @@ export default function Home() {
                     <li><Link href="/tools/gst-calculator" className="hover:text-amber-800 dark:hover:text-amber-400 inline-flex items-center gap-1 py-1.5 transition">→ GST Calculator</Link></li>
                   </ul>
                 </div>
-                <Link href={getCategoryLink('calculators')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-400 hover:text-amber-900">
+                <Link href={getCategoryLink('calculators')} prefetch={false} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-400 hover:text-amber-900">
                   All Calculators <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
@@ -583,7 +587,7 @@ export default function Home() {
                     <li><Link href="/tools/uuid-generator" className="hover:text-cyan-700 dark:hover:text-cyan-400 inline-flex items-center gap-1 py-1.5 transition">→ UUID Generator</Link></li>
                   </ul>
                 </div>
-                <Link href={getCategoryLink('developer-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800">
+                <Link href={getCategoryLink('developer-tools')} prefetch={false} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800">
                   All Dev Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
@@ -604,7 +608,7 @@ export default function Home() {
                     <li><Link href="/tools/pdf-watermark-tool" className="hover:text-pink-700 dark:hover:text-pink-400 inline-flex items-center gap-1 py-1.5 transition">→ Watermark &amp; Stamp PDF</Link></li>
                   </ul>
                 </div>
-                <Link href={getCategoryLink('annotation-tools')} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-pink-700 dark:text-pink-400 hover:text-pink-800">
+                <Link href={getCategoryLink('annotation-tools')} prefetch={false} className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-pink-700 dark:text-pink-400 hover:text-pink-800">
                   All Annotation Tools <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>

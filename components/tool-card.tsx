@@ -280,6 +280,7 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
     <Card3DTilt className="h-full" intensity={8}>
       <Link
         href={targetHref}
+        prefetch={false}
         className={`cursor-pointer rounded-2xl block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${ringClass}`}
       >
         {content}

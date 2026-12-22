@@ -148,13 +148,39 @@ function getStackOutputs(stackName) {
 }
 
 function ensureAcmCertificate() {
-  const certsRaw = aws(['--region', 'us-east-1', 'acm', 'list-certificates', '--query', 'CertificateSummaryList', '--output', 'json']);
-  const certs = JSON.parse(certsRaw);
+  if (acmCertArn) {
+    return { certArn: acmCertArn, status: 'ISSUED (env)', options: [] };
+  }
+
+  const awsWithTimeout = (args) =>
+    aws(['--cli-connect-timeout', '10', '--cli-read-timeout', '15', ...args]);
+
+  let certs;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const certsRaw = awsWithTimeout([
+        '--region',
+        'us-east-1',
+        'acm',
+        'list-certificates',
+        '--query',
+        'CertificateSummaryList',
+        '--output',
+        'json',
+      ]);
+      certs = JSON.parse(certsRaw);
+      break;
+    } catch (err) {
+      if (attempt === 3) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000 * attempt);
+    }
+  }
+
   const existing = certs.find((c) => c.DomainName === 'toolvines.com');
   let certArn = existing?.CertificateArn;
 
   if (!certArn) {
-    const reqRaw = aws([
+    const reqRaw = awsWithTimeout([
       '--region',
       'us-east-1',
       'acm',
@@ -175,7 +201,16 @@ function ensureAcmCertificate() {
   // Wait briefly for AWS ACM to populate DomainValidationOptions CNAMEs
   let options = [];
   for (let i = 0; i < 6; i++) {
-    const descRaw = aws(['--region', 'us-east-1', 'acm', 'describe-certificate', '--certificate-arn', certArn, '--output', 'json']);
+    const descRaw = awsWithTimeout([
+      '--region',
+      'us-east-1',
+      'acm',
+      'describe-certificate',
+      '--certificate-arn',
+      certArn,
+      '--output',
+      'json',
+    ]);
     const cert = JSON.parse(descRaw).Certificate;
     options = cert.DomainValidationOptions || [];
     if (options.some((o) => o.ResourceRecord)) {

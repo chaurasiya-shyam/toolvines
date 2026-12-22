@@ -1,3 +1,4 @@
+import { gunzipSync, gzipSync } from 'node:zlib';
 import {
   DynamoDBClient,
   GetItemCommand,
@@ -5,6 +6,10 @@ import {
   UpdateItemCommand,
 } from '@aws-sdk/client-dynamodb';
 import { logStructured } from './types';
+
+const GZIP_CACHE_PREFIX = '__gz__:';
+const COMPRESS_THRESHOLD_BYTES = 150_000;
+const DYNAMODB_SAFE_ITEM_BYTES = 385_000;
 
 let dynamoClient: DynamoDBClient | null = null;
 let cachedRegion = '';
@@ -64,7 +69,11 @@ export async function dynamoGetCache(key: string): Promise<string | null> {
       return null;
     }
 
-    return item.value.S;
+    const raw = item.value.S;
+    if (raw.startsWith(GZIP_CACHE_PREFIX)) {
+      return gunzipSync(Buffer.from(raw.slice(GZIP_CACHE_PREFIX.length), 'base64')).toString('utf8');
+    }
+    return raw;
   } catch (err: unknown) {
     logStructured({
       timestamp: new Date().toISOString(),
@@ -87,12 +96,21 @@ export async function dynamoSetCache(
   const expiresAt = Math.floor(Date.now() / 1000) + Math.max(1, ttlSeconds);
 
   try {
+    let encodedValue = value;
+    if (Buffer.byteLength(value, 'utf8') > COMPRESS_THRESHOLD_BYTES) {
+      encodedValue = GZIP_CACHE_PREFIX + gzipSync(Buffer.from(value, 'utf8')).toString('base64');
+    }
+    const approxBytes = Buffer.byteLength(key, 'utf8') + Buffer.byteLength(encodedValue, 'utf8') + 64;
+    if (approxBytes > DYNAMODB_SAFE_ITEM_BYTES) {
+      return false;
+    }
+
     await getClient().send(
       new PutItemCommand({
         TableName: tableName,
         Item: {
           pk: { S: key },
-          value: { S: value },
+          value: { S: encodedValue },
           expiresAt: { N: String(expiresAt) },
         },
       }),

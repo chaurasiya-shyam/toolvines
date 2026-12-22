@@ -160,4 +160,40 @@ describe('DynamoDB AI state store & Hono Lambda API', () => {
     const decInput = sendMock.mock.calls[2]?.[0]?.input;
     expect(decInput.ConditionExpression).toBe('reqCount >= :absDelta');
   });
+
+  test('dynamoSetCache gzip-compresses oversized payloads cleanly and skips uncompressible payloads over 385KB', async () => {
+    const bigJson = JSON.stringify(
+      Array.from({ length: 250 }, (_, i) => ({
+        name: { common: `Country ${i}` },
+        cca2: 'IN',
+        population: 1400000000,
+        translations: { eng: 'Country long description payload padding '.repeat(25) },
+      })),
+    );
+    expect(Buffer.byteLength(bigJson, 'utf8')).toBeGreaterThan(200_000);
+
+    sendMock.mockResolvedValueOnce({});
+    const ok = await dynamoSetCache('feed:countries:merged_v1', bigJson, 86400);
+    expect(ok).toBe(true);
+    const putInput = sendMock.mock.calls[0]?.[0]?.input;
+    const storedStr: string = putInput.Item.value.S;
+    expect(storedStr.startsWith('__gz__:')).toBe(true);
+    expect(Buffer.byteLength(storedStr, 'utf8')).toBeLessThan(385_000);
+
+    sendMock.mockResolvedValueOnce({
+      Item: {
+        pk: { S: 'feed:countries:merged_v1' },
+        value: { S: storedStr },
+        expiresAt: { N: String(Math.floor(Date.now() / 1000) + 3600) },
+      },
+    });
+    expect(await dynamoGetCache('feed:countries:merged_v1')).toBe(bigJson);
+
+    // High-entropy random payload exceeding ~466KB stays > 385KB even after gzip and is skipped safely
+    const { randomBytes } = await import('node:crypto');
+    const incompressible = randomBytes(350_000).toString('base64');
+    sendMock.mockClear();
+    expect(await dynamoSetCache('feed:too-big', incompressible, 60)).toBe(false);
+    expect(sendMock).not.toHaveBeenCalled();
+  });
 });

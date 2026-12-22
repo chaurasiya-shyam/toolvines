@@ -64,11 +64,11 @@ export function ToolHeroSection({
 
       {/* Breadcrumb navigation */}
       <div className="relative z-10 mb-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium" role="presentation">
-        <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+        <Link href="/" prefetch={false} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
           Home
         </Link>
         <span>/</span>
-        <Link href={getCategoryLink(tool.categoryId)} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+        <Link href={getCategoryLink(tool.categoryId)} prefetch={false} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
           <CategoryIcon categoryId={tool.categoryId} size="xs" />
           {tool.category}
         </Link>
@@ -369,11 +369,11 @@ export function ToolAboutSection({
       <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
         <p>
           Need alternatives or related utilities? Explore more in{' '}
-          <Link href={getCategoryLink(tool.categoryId)} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <Link href={getCategoryLink(tool.categoryId)} prefetch={false} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             {tool.category}
           </Link>{' '}
           or view the complete{' '}
-          <Link href={getAbsoluteUrl('/tools')} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <Link href={getAbsoluteUrl('/tools')} prefetch={false} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             tools directory
           </Link>.
         </p>

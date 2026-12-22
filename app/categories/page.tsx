@@ -87,7 +87,7 @@ export default function CategoriesPage() {
 
               return (
                 <Card3DTilt key={category.id} intensity={7} className="h-full">
-                  <Link href={getCategoryLink(category.id)} className="block h-full group">
+                  <Link href={getCategoryLink(category.id)} prefetch={false} className="block h-full group">
                     <article className={`card-spotlight group relative h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${glowClass}`}>
                       {/* Full-Card Surface Ambient Gradient Fill */}
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/8 via-purple-500/5 to-cyan-500/8 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -142,7 +142,7 @@ export default function CategoriesPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {explainerCategories.map((category) => (
                 <Card3DTilt key={category.id} intensity={6} className="h-full">
-                  <Link href={getCategoryLink(category.id)} className="block h-full group">
+                  <Link href={getCategoryLink(category.id)} prefetch={false} className="block h-full group">
                     <article className="card-spotlight group h-full flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 p-5 sm:p-6 pb-6.5 transition-all hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-md">
                       <div className="flex items-start gap-4">
                         <div className="shrink-0 transition-transform duration-300 group-hover:scale-110">
