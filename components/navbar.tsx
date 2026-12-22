@@ -731,15 +731,15 @@ export function Navbar() {
                 </div>
               )}
 
-              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))} flex items-center gap-2.5`}>
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} prefetch={false} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))} flex items-center gap-2.5`}>
                 <LayoutGrid className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 All Tools
               </Link>
-              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))} flex items-center gap-2.5`}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} prefetch={false} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))} flex items-center gap-2.5`}>
                 <Tags className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 Categories
               </Link>
-              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))} flex items-center gap-2.5`}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} prefetch={false} onClick={(event) => handleNavigationClick(event, { closeMenu: true })} className={`${getMobileNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))} flex items-center gap-2.5`}>
                 <MessageSquare className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                 Contact
               </Link>
@@ -871,6 +871,7 @@ export function Navbar() {
           <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
             <Link
               href={getAbsoluteUrl('/', undefined, isMounted)}
+              prefetch={false}
               onClick={(event) => handleNavigationClick(event)}
               className="group shrink-0 pr-2 flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-xl xl:text-[22px] cursor-pointer"
             >
@@ -902,6 +903,7 @@ export function Navbar() {
                     return (
                       <Link
                         href={group.href}
+                        prefetch={false}
                         onClick={(event) => handleNavigationClick(event)}
                         className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-semibold transition-colors xl:px-1.5 2xl:px-2 cursor-pointer ${
                           groupActive
@@ -936,6 +938,7 @@ export function Navbar() {
                             <Link
                               key={item.label}
                               href={item.href}
+                              prefetch={false}
                               onClick={(event) => handleNavigationClick(event)}
                               className={`flex items-center justify-between cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active
                                 ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400'
@@ -974,6 +977,7 @@ export function Navbar() {
                           <Link
                             key={group.id}
                             href={group.href}
+                            prefetch={false}
                             onClick={(event) => handleNavigationClick(event)}
                             className={`block cursor-pointer rounded-xl px-2.5 py-1.5 text-[13px] font-semibold transition-colors 2xl:px-3 2xl:py-2 2xl:text-sm ${active ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 hover:text-indigo-700 dark:hover:text-indigo-400'
                               }`}
@@ -1020,13 +1024,13 @@ export function Navbar() {
                 </div>
               )}
 
-              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} prefetch={false} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/tools', undefined, isMounted))}>
                 All Tools
               </Link>
-              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} prefetch={false} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/categories', undefined, isMounted))}>
                 Categories
               </Link>
-              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
+              <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} prefetch={false} onClick={(event) => handleNavigationClick(event)} className={getDesktopNavLinkClass(getAbsoluteUrl('/contact', undefined, isMounted))}>
                 Contact
               </Link>
             </div>
@@ -1220,6 +1224,7 @@ export function Navbar() {
                           <Link
                             key={cat.id}
                             href={getCategoryLink(cat.id, isMounted)}
+                            prefetch={false}
                             onClick={(event) =>
                               handleNavigationClick(event, {
                                 closePalette: true,

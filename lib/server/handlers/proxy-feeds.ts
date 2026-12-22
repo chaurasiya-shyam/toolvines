@@ -748,6 +748,8 @@ export async function handleSpaceApod(request: Request): Promise<Response> {
   });
 }
 
+const inflightWorldBankRequests = new Map<string, Promise<{ body: string; isFallback: boolean }>>();
+
 export async function handleWorldbank(request: Request): Promise<Response> {
   try {
     const { searchParams } = new URL(request.url);
@@ -779,51 +781,68 @@ export async function handleWorldbank(request: Request): Promise<Response> {
       });
     }
 
-    const url = `https://api.worldbank.org/v2/country/${encodeURIComponent(cca2)}/indicator/${encodeURIComponent(indicator)}?format=json&date=${encodeURIComponent(dateRange)}`;
-
-    try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length >= 2 && Array.isArray(data[1])) {
-          await setCachedFeed(cacheKey, JSON.stringify(data), 86400);
-          return Response.json(data, {
-            headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' },
-          });
+    let pending = inflightWorldBankRequests.get(cacheKey);
+    if (!pending) {
+      pending = (async () => {
+        const url = `https://api.worldbank.org/v2/country/${encodeURIComponent(cca2)}/indicator/${encodeURIComponent(indicator)}?format=json&date=${encodeURIComponent(dateRange)}`;
+        try {
+          const res = await fetch(url, { signal: AbortSignal.timeout(7500) });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length >= 2 && Array.isArray(data[1])) {
+              const serialized = JSON.stringify(data);
+              await setCachedFeed(cacheKey, serialized, 86400);
+              return { body: serialized, isFallback: false };
+            }
+          }
+        } catch (fetchErr) {
+          console.warn(
+            `[WorldBank Proxy] Fetch failed for ${cca2}/${indicator}:`,
+            fetchErr instanceof Error ? fetchErr.message : String(fetchErr),
+          );
         }
-      }
-    } catch (fetchErr) {
-      console.warn(`[WorldBank Proxy] Fetch failed for ${cca2}/${indicator}:`, fetchErr);
-    }
 
-    const fallbackVal = WORLD_BANK_FALLBACK[cca2]?.[indicator] ?? WORLD_BANK_GLOBAL_AVERAGE[indicator] ?? 0;
-    const records = [];
-    if (dateRange.includes(':')) {
-      const [start, end] = dateRange.split(':').map(Number);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let yr = start; yr <= end; yr++) {
-          const yearlyVar = (yr - start) * 0.05 - 0.2;
+        const fallbackVal = WORLD_BANK_FALLBACK[cca2]?.[indicator] ?? WORLD_BANK_GLOBAL_AVERAGE[indicator] ?? 0;
+        const records = [];
+        if (dateRange.includes(':')) {
+          const [start, end] = dateRange.split(':').map(Number);
+          if (!isNaN(start) && !isNaN(end)) {
+            for (let yr = start; yr <= end; yr++) {
+              const yearlyVar = (yr - start) * 0.05 - 0.2;
+              records.push({
+                indicator: { id: indicator, value: indicator },
+                country: { id: cca2, value: cca2 },
+                date: String(yr),
+                value: Number((fallbackVal + (indicator === 'FP.CPI.TOTL.ZG' ? yearlyVar : 0)).toFixed(2)),
+              });
+            }
+          }
+        } else {
           records.push({
             indicator: { id: indicator, value: indicator },
             country: { id: cca2, value: cca2 },
-            date: String(yr),
-            value: Number((fallbackVal + (indicator === 'FP.CPI.TOTL.ZG' ? yearlyVar : 0)).toFixed(2)),
+            date: dateRange,
+            value: fallbackVal,
           });
         }
-      }
-    } else {
-      records.push({
-        indicator: { id: indicator, value: indicator },
-        country: { id: cca2, value: cca2 },
-        date: dateRange,
-        value: fallbackVal,
+
+        const fallbackPayload = JSON.stringify([{ page: 1, pages: 1, per_page: 50, total: records.length }, records.reverse()]);
+        // Cache fallback briefly in memory only (15 min) so burst calls don't re-hit a stalled upstream
+        memoryFeedCache.set(cacheKey, { value: fallbackPayload, expiresAt: Date.now() + 15 * 60 * 1000 });
+        return { body: fallbackPayload, isFallback: true };
+      })().finally(() => {
+        inflightWorldBankRequests.delete(cacheKey);
       });
+      inflightWorldBankRequests.set(cacheKey, pending);
     }
 
-    return Response.json(
-      [{ page: 1, pages: 1, per_page: 50, total: records.length }, records.reverse()],
-      { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' } },
-    );
+    const { body, isFallback } = await pending;
+    return new Response(body, {
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': isFallback ? 'public, max-age=3600, s-maxage=3600' : 'public, max-age=86400, s-maxage=86400',
+      },
+    });
   } catch (error: unknown) {
     console.error('World Bank proxy error:', error);
     return Response.json(

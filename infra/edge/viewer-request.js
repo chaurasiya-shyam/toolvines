@@ -37,6 +37,8 @@ function redirectResponse(statusCode, location) {
     headers: {
       location: { value: location },
       'cache-control': { value: 'public, max-age=3600' },
+      'access-control-allow-origin': { value: '*' },
+      'access-control-allow-methods': { value: 'GET, HEAD, OPTIONS' },
     },
   };
 }

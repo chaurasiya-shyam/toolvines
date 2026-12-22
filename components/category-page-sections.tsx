@@ -335,6 +335,7 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
             <Card3DTilt key={item.id} intensity={6} className="h-full">
               <Link
                 href={getCategoryLink(item.id)}
+                prefetch={false}
                 className="card-spotlight relative block h-full overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-950/60 p-5 pb-6 shadow-2xs hover:border-indigo-400 dark:hover:border-indigo-600/80 hover:shadow-md transition-all group"
               >
                 <div className="relative z-10 flex items-start gap-3.5">

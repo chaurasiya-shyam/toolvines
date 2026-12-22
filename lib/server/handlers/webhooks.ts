@@ -260,6 +260,60 @@ export async function handleFeedback(request: Request): Promise<Response> {
   }
 }
 
+export function isActionableTelemetryAlert(params: {
+  errorType?: string;
+  statusCode?: number | null;
+  url?: string;
+  message?: string;
+}): boolean {
+  const errorType = String(params.errorType || '').trim();
+  const statusCode =
+    typeof params.statusCode === 'number' && Number.isFinite(params.statusCode)
+      ? params.statusCode
+      : null;
+  const rawUrl = String(params.url || '').trim();
+  const message = String(params.message || '').trim();
+
+  // Ignore aborts/cancellations and expected 429 throttles
+  if (statusCode === 429 || /abort|cancell?ed/i.test(message)) {
+    return false;
+  }
+
+  // Classify ToolVines URLs vs external API URLs
+  if (rawUrl) {
+    try {
+      const parsed = new URL(rawUrl, 'https://toolvines.com');
+      const host = parsed.hostname.toLowerCase();
+      const isToolVinesHost =
+        host === 'toolvines.com' ||
+        host.endsWith('.toolvines.com') ||
+        host === 'localhost' ||
+        host === '127.0.0.1';
+
+      if (isToolVinesHost) {
+        // Ignore stale-client Next.js <Link> prefetch/navigation failures on HTML/RSC page routes
+        if (!parsed.pathname.startsWith('/api/')) {
+          if (errorType === 'API_NETWORK_FAILURE') return false;
+          if (statusCode === 404 && parsed.pathname.endsWith('.txt')) return false;
+        }
+
+        // Ignore expected user validation / auth rejections on AI endpoints (empty input, blocked origin)
+        if (
+          parsed.pathname.startsWith('/api/ai/') &&
+          statusCode !== null &&
+          (statusCode === 400 || statusCode === 401 || statusCode === 403)
+        ) {
+          return false;
+        }
+      }
+    } catch {
+      // Unparseable URL string — continue default checks
+    }
+  }
+
+  return true;
+}
+
 export async function handleTelemetryError(request: Request): Promise<Response> {
   try {
     let body: Record<string, any>;
@@ -272,6 +326,11 @@ export async function handleTelemetryError(request: Request): Promise<Response> 
     const { toolId, errorType, message, statusCode, url } = body;
     if (!message || typeof message !== 'string') {
       return Response.json({ success: false, error: 'Error message is required.' }, { status: 400 });
+    }
+
+    const actionable = isActionableTelemetryAlert({ errorType, statusCode, url, message });
+    if (!actionable) {
+      return Response.json({ success: true, suppressed: true });
     }
 
     const webhookUrl = (process.env.TELEMETRY_WEBHOOK_URL || process.env.FEEDBACK_WEBHOOK_URL || '').trim();
@@ -314,8 +373,14 @@ export async function handleTelemetryError(request: Request): Promise<Response> 
         30 * 86400,
       );
 
-      // Alert email on first occurrence or major daily thresholds (50, 250) so alerts stay crisp
-      if (occurrenceCount === 1 || occurrenceCount === 50 || occurrenceCount === 250) {
+      // For transient single-client network failures, alert starting at 3 occurrences/day;
+      // alert on the first 5xx/404/API HTTP error and repeat only at major milestones (50, 250).
+      const shouldEmail =
+        errorType === 'API_NETWORK_FAILURE'
+          ? occurrenceCount === 3 || occurrenceCount === 50 || occurrenceCount === 250
+          : occurrenceCount === 1 || occurrenceCount === 50 || occurrenceCount === 250;
+
+      if (shouldEmail) {
         alertedViaSns = await publishOpsAlert(
           `ToolVines API Alert [${toolId || 'earth-tools'}]: ${errorType || 'Error'} (x${occurrenceCount})`,
           [

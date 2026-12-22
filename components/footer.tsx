@@ -175,22 +175,22 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <Link href={getAbsoluteUrl('/', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Home
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/tools', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   All Tools
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/categories', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Categories
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/faq', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/faq', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   FAQ
                 </Link>
               </li>
@@ -207,6 +207,7 @@ export function Footer() {
                 <li key={tool.id}>
                   <Link
                     href={getToolLink(tool.id, isMounted)}
+                    prefetch={false}
                     className="hover:text-indigo-650 dark:hover:text-indigo-400"
                   >
                     {tool.name}
@@ -223,22 +224,22 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <Link href={getAbsoluteUrl('/about', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/about', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/team', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/team', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Meet the Team
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/blog', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/blog', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/contact', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Contact
                 </Link>
               </li>
@@ -252,32 +253,32 @@ export function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <Link href={getAbsoluteUrl('/privacy', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/privacy', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/terms', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/terms', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/disclaimer', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/disclaimer', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Disclaimer
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/cookie-policy', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/cookie-policy', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Cookie Policy
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/editorial-policy', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/editorial-policy', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   Editorial Policy
                 </Link>
               </li>
               <li>
-                <Link href={getAbsoluteUrl('/ai-usage-policy', undefined, isMounted)} className="hover:text-indigo-650 dark:hover:text-indigo-400">
+                <Link href={getAbsoluteUrl('/ai-usage-policy', undefined, isMounted)} prefetch={false} className="hover:text-indigo-650 dark:hover:text-indigo-400">
                   AI Usage Policy
                 </Link>
               </li>
