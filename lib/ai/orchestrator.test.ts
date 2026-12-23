@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { AIServiceOrchestrator, normalizePrompt, generateCacheKey } from './orchestrator';
+import { AI_UNAVAILABLE_MESSAGE, AIServiceOrchestrator, generateCacheKey } from './orchestrator';
 import { redisClient } from './redis';
 
 vi.mock('./providers/bedrock-provider', () => {
@@ -75,9 +75,10 @@ describe('AI Service Orchestrator', () => {
     vi.restoreAllMocks();
   });
 
-  test('normalizePrompt trims, lowercases, and compresses spaces', () => {
-    const raw = '  This   is  a\n\nTest   ';
-    expect(normalizePrompt(raw)).toBe('this is a test');
+  test('cache keys keep the case and line breaks that matter in code', async () => {
+    const original = await generateCacheKey('ai-documentation-generator', 'function Add(a) {}');
+    expect(await generateCacheKey('ai-documentation-generator', 'function add(a) {}')).not.toBe(original);
+    expect(await generateCacheKey('ai-documentation-generator', '  function Add(a) {}\n')).toBe(original);
   });
 
   test('generateCacheKey generates correct prefix and length', async () => {
@@ -94,7 +95,7 @@ describe('AI Service Orchestrator', () => {
     const geminiMock = orchestrator['geminiProvider'] as any;
     const groqMock = orchestrator['groqProvider'] as any;
 
-    const res = await orchestrator.process('test-tool', 'test prompt');
+    const res = await orchestrator.processRequest({ tool: 'test-tool', prompt: 'test prompt' });
 
     expect(res).toEqual({
       success: true,
@@ -115,11 +116,12 @@ describe('AI Service Orchestrator', () => {
     const geminiMock = orchestrator['geminiProvider'] as any;
     geminiMock.generate.mockResolvedValue('gemini output');
 
-    const res = await orchestrator.process('test-tool', 'test prompt');
+    const res = await orchestrator.processRequest({ tool: 'test-tool', prompt: 'test prompt' });
 
     expect(res).toEqual({
       success: true,
       provider: 'gemini',
+      providerType: 'gemini',
       cached: false,
       data: 'gemini output',
     });
@@ -138,11 +140,12 @@ describe('AI Service Orchestrator', () => {
     const groqMock = orchestrator['groqProvider'] as any;
     groqMock.generate.mockResolvedValue('groq fallback output');
 
-    const res = await orchestrator.process('test-tool', 'test prompt');
+    const res = await orchestrator.processRequest({ tool: 'test-tool', prompt: 'test prompt' });
 
     expect(res).toEqual({
       success: true,
       provider: 'groq',
+      providerType: 'groq',
       cached: false,
       data: 'groq fallback output',
     });
@@ -152,7 +155,7 @@ describe('AI Service Orchestrator', () => {
     expect(redisClient.set).toHaveBeenCalled();
   });
 
-  test('falls back to resilient heuristic engine if both providers fail', async () => {
+  test('says so when every provider fails, instead of inventing an answer', async () => {
     vi.spyOn(redisClient, 'get').mockResolvedValue(null);
 
     const geminiMock = orchestrator['geminiProvider'] as any;
@@ -161,27 +164,20 @@ describe('AI Service Orchestrator', () => {
     const groqMock = orchestrator['groqProvider'] as any;
     groqMock.generate.mockRejectedValue(new Error('Groq rate limited 429'));
 
-    const res = await orchestrator.process('ai-action-item-extractor', 'Team needs to review pull requests by Friday @john');
+    const res = await orchestrator.processRequest({ tool: 'sql-query-generator', prompt: 'Top 10 customers' });
 
-    expect(res.success).toBe(true);
-    expect(res.provider).toBe('heuristic_engine');
-    expect(res.cached).toBe(false);
-    expect(res.data).toBeDefined();
-    expect(typeof res.data).toBe('string');
+    expect(res).toEqual({ success: false, cached: false, message: AI_UNAVAILABLE_MESSAGE });
   });
 
-  test('generates heuristic response instantly if no provider keys are configured', async () => {
+  test('reports a failure when no provider is configured', async () => {
     delete process.env.AWS_BEDROCK_ENABLED;
     delete process.env.GEMINI_API_KEY;
     delete process.env.GROQ_API_KEY;
     const noKeyOrchestrator = new AIServiceOrchestrator();
 
-    const res = await noKeyOrchestrator.process('ai-email-writer', 'Send meeting update to client');
+    const res = await noKeyOrchestrator.processRequest({ tool: 'ai-email-writer', prompt: 'Send meeting update to client' });
 
-    expect(res.success).toBe(true);
-    expect(res.provider).toBe('heuristic_engine');
-    expect(res.providerType).toBe('heuristic');
-    expect(res.data).toContain('Subject:');
+    expect(res).toEqual({ success: false, cached: false, message: AI_UNAVAILABLE_MESSAGE });
   });
 
   test('prioritizes Amazon Bedrock with tier routing when enabled and passes options cleanly', async () => {
@@ -280,8 +276,6 @@ describe('AI Service Orchestrator', () => {
     }
 
     expect(bedrockMock.invokeConverse).not.toHaveBeenCalled();
-    const metaEvents = events.filter((e) => e.type === 'meta');
-    expect(metaEvents).toEqual([{ type: 'meta', provider: 'heuristic_engine' }]);
-    expect(events.some((e) => e.type === 'done' && e.provider === 'heuristic_engine')).toBe(true);
+    expect(events).toEqual([{ type: 'error', provider: undefined }]);
   });
 });

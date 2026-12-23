@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { categories, tools } from '../lib/catalog/data';
+import retiredTools from '../lib/catalog/retired-tools.json';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
@@ -55,28 +56,11 @@ const STATIC_301_REDIRECTS: Array<[string, string]> = [
   ['/sitemap-index.xml', '/sitemap.xml'],
   ['/wp-sitemap.xml', '/sitemap.xml'],
   ['/tools/email-generator', '/tools/ai-email-writer'],
-  ['/tools/jpg-png-converter', '/tools/universal-image-converter?from=jpg&to=png'],
-  ['/tools/jpg-webp-converter', '/tools/universal-image-converter?from=jpg&to=webp'],
-  // Merged or retired in 2.0
-  ['/tools/demo-minifier', '/tools/code-minifier'],
-  ['/demo-minifier', '/tools/code-minifier'],
-  ['/tools/demo-formatter', '/tools/code-formatter'],
-  ['/demo-formatter', '/tools/code-formatter'],
-  ['/tools/pdf-signature-verifier', '/categories/pdf-tools'],
-  ['/pdf-signature-verifier', '/categories/pdf-tools'],
-  ['/tools/pdf-password-remover', '/tools/pdf-unlocker'],
-  ['/pdf-password-remover', '/tools/pdf-unlocker'],
-  ['/tools/random-text-generator', '/tools/lorem-ipsum-generator'],
-  ['/random-text-generator', '/tools/lorem-ipsum-generator'],
-  ['/tools/energy-cost-calculator', '/tools/power-consumption-calculator'],
-  ['/energy-cost-calculator', '/tools/power-consumption-calculator'],
-  ['/tools/fuel-efficiency-converter', '/tools/fuel-economy-converter'],
-  ['/tools/line-counter', '/tools/word-counter-pro'],
-  ['/line-counter', '/tools/word-counter-pro'],
-  ['/tools/trip-cost-calculator', '/tools/road-trip-planner-calculator'],
-  ['/trip-cost-calculator', '/tools/road-trip-planner-calculator'],
-  ['/jpg-png-converter', '/tools/universal-image-converter?from=jpg&to=png'],
-  ['/jpg-webp-converter', '/tools/universal-image-converter?from=jpg&to=webp'],
+  // Merged or retired tools (shared with next.config.mjs)
+  ...Object.entries(retiredTools).flatMap(([id, to]): Array<[string, string]> => [
+    [`/tools/${id}`, to],
+    [`/${id}`, to],
+  ]),
   ['/tools/base64-decoder', '/tools/base64-encoder-decoder'],
   ['/base64-decoder', '/tools/base64-encoder-decoder'],
   ['/tools/pdf-highlighter', '/tools/pdf-signer'],

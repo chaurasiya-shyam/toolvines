@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { 
   Users, BarChart3, TrendingUp, Info, Search, Loader2, Globe2, WifiOff, AlertTriangle, 
   HeartPulse, Zap, Droplet, Utensils, Coins, Globe, ShieldAlert, Sparkles, Flame, Play, HelpCircle, Download
@@ -115,6 +116,7 @@ const MAP_COORDINATES: Record<string, { x: number; y: number }> = {
 };
 
 export default function WorldPopulationSimulator({ workflowConfig }: { workflowConfig?: any }) {
+  const preset = useToolPreset();
   const reportApiError = (errorType: string, message: string, url: string, statusCode?: number) => {
     dispatchTelemetry('world-population-simulator', errorType, message, url, statusCode);
   };
@@ -370,7 +372,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
   // Sync URL search params to load and cache scenarios
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const countryParam = params.get('country');
     const fertilityParam = params.get('fertility');
     const longevityParam = params.get('longevity');
@@ -385,7 +387,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
       if (longevityParam) setLongevityMod(parseFloat(longevityParam));
       if (resourceParam) setResourceMod(parseFloat(resourceParam));
     }, 0);
-  }, [countries]);
+  }, [countries, preset]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

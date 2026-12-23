@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import BusinessTaxCalculators from '@/components/tools/finance/BusinessTaxCalculators';
+import SalaryCalculator from '@/components/tools/finance/SalaryCalculator';
 
 defineToolTests({
-  Component: BusinessTaxCalculators,
+  Component: SalaryCalculator,
   toolId: 'salary-calculator',
 });

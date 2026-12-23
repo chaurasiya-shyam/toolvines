@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
@@ -35,8 +36,21 @@ const CII_TABLE: Record<number, number> = {
   2026: 390,
 };
 
+/** Which tab each landing page opens. */
+export const REVENUE_TAB_BY_PAGE: Record<string, ToolTab> = {
+  'stamp-duty-calculator': 'stamp-duty',
+  'property-registration-calculator': 'stamp-duty',
+  'circle-rate-calculator': 'stamp-duty',
+  'property-transfer-cost-calculator': 'stamp-duty',
+  'capital-gains-calculator': 'capital-gains',
+  'agricultural-land-tax-calculator': 'capital-gains',
+};
+
 export default function GovernmentRevenueTools() {
-  const [activeTab, setActiveTab] = useState<ToolTab>('stamp-duty');
+  const preset = useToolPreset();
+  const [activeTab, setActiveTab] = useState<ToolTab>(
+    () => REVENUE_TAB_BY_PAGE[readToolQuery(preset).get('tool') ?? ''] ?? 'stamp-duty',
+  );
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
   useEffect(() => {
@@ -56,18 +70,6 @@ export default function GovernmentRevenueTools() {
   const [salePrice, setSalePrice] = useState('4500000');
   const [purchaseYear, setPurchaseYear] = useState('2015');
   const [saleYear, setSaleYear] = useState('2024');
-
-  // URL State Sync
-  useState(() => {
-    if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
-    const qTool = query.get('tool');
-    if (qTool === 'stamp-duty-calculator' || qTool === 'property-registration-calculator' || qTool === 'circle-rate-calculator') {
-      setActiveTab('stamp-duty');
-    } else if (qTool === 'capital-gains-calculator' || qTool === 'agricultural-land-tax-calculator') {
-      setActiveTab('capital-gains');
-    }
-  });
 
   // 1. Stamp Duty calculation
   const stampResult = useMemo(() => {

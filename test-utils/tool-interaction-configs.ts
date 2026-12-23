@@ -637,52 +637,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'code-minifier': {
-    validPresets: [
-      {
-        inputs: [],
-        expectedOutput: 'Minifier',
-      },
-    ],
-    invalidPresets: [],
-  },
-  'code-formatter': {
-    validPresets: [
-      {
-        inputs: [],
-        expectedOutput: 'Formatter',
-      },
-    ],
-    invalidPresets: [],
-  },
-
-  // AI Tools
-  'ai-text-summarizer': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Q3 Financial Report' },
-          { selector: '#project-details-input', value: 'This is a very long text to summarize. It contains multiple sentences to make it substantial. We want a clean summary with key points extracted.' },
-        ],
-        actionButtonText: 'Generate',
-        expectedOutput: 'Summary',
-      },
-    ],
-    invalidPresets: [],
-  },
-  'ai-paragraph-rewriter': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Product description rewrite' },
-          { selector: '#project-details-input', value: 'This is a draft paragraph that needs polishing and better clarity.' },
-        ],
-        actionButtonText: 'Generate',
-        expectedOutput: 'Rewritten',
-      },
-    ],
-    invalidPresets: [],
-  },
 
   // Calculators
   'age-calculator': {
@@ -1062,28 +1016,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'reading-time-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'keyword-density-checker': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'text-diff-checker': {
     validPresets: [
       {
@@ -1117,17 +1049,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'regex-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'markdown-editor': {
     validPresets: [
       {
@@ -1151,28 +1072,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'html-to-markdown': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'remove-extra-spaces': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'remove-empty-lines': {
     validPresets: [
       {
         inputs: [
@@ -1799,233 +1698,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'commit-message-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'auth' },
-          { selector: '#project-details-input', value: 'Refactor inputs verification logic, clean up error boundaries inside auth callbacks.' },
-        ],
-        actionButtonText: 'Generate',
-        expectedOutput: 'feat(auth)',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'readme-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'ToolVines CLI' },
-          { selector: '#project-details-input', value: 'Fast browser and CLI utilities for PDF and developer workflows.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'ToolVines CLI',
-      }
-    ],
-    invalidPresets: [
-      {
-        inputs: [{ selector: '#project-title-input', value: '' }],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'required',
-      }
-    ],
-  },
-  'user-story-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'SSO Login' },
-          { selector: '#project-details-input', value: 'Allow workspace admins to enforce SAML SSO.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Acceptance Criteria',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'sql-query-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Active Orders Report' },
-          { selector: '#project-details-input', value: 'Fetch top 50 orders from users table ordered by created_at.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'SELECT',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'bash-command-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Cleanup Logs' },
-          { selector: '#project-details-input', value: 'Delete log files older than 14 days safely.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Cleanup Logs',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'excel-formula-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Sales Total' },
-          { selector: '#project-details-input', value: 'Sum revenue column for completed invoices.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'SUMIFS',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'meta-description-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Image Compressor' },
-          { selector: '#project-details-input', value: 'Compress JPG and PNG images under 50KB in your browser.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Image Compressor',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'blog-title-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Next.js SEO Guide' },
-          { selector: '#project-details-input', value: 'Canonical tags, sitemaps, and Core Web Vitals.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Next.js SEO Guide',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'meeting-notes-summarizer': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Q4 Launch Sync' },
-          { selector: '#project-details-input', value: 'Ship CloudFront CDN migration before Friday.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Q4 Launch Sync',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'prompt-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Code Reviewer' },
-          { selector: '#project-details-input', value: 'Review React and TypeScript pull requests for bugs and performance.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Generated Production Prompt',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'prompt-refiner': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'API Design Prompt' },
-          { selector: '#project-details-input', value: 'Write a fast REST endpoint with validation.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Refined',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'ai-email-writer': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'AWS Cutover Update' },
-          { selector: '#project-details-input', value: 'Share the CloudFront deployment timeline with stakeholders.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Subject:',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'ai-cover-letter-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Staff Frontend Engineer' },
-          { selector: '#project-details-input', value: '8 years building Next.js web applications and design systems.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Hiring Manager',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'ai-action-item-extractor': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Weekly Engineering Standup' },
-          { selector: '#project-details-input', value: 'Shyam will deploy CloudFront stack by Friday. QA will verify smoke routes.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Action Items',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'ai-job-description-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#jd-title-input', value: 'Cloud Architect' },
-          { selector: '#jd-details-input', value: 'Design scalable AWS Bedrock and CloudFront edge infrastructure.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Cloud Architect',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'ai-sop-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'Production Release Checklist' },
-          { selector: '#project-details-input', value: 'Run CI checks, deploy CloudFront, verify IndexNow submission.' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'Production Release Checklist',
-      }
-    ],
-    invalidPresets: [],
-  },
-  'ai-documentation-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#project-title-input', value: 'calculateEmi' },
-          { selector: '#project-details-input', value: 'function calculateEmi(principal, rate, months) { return principal * rate; }' },
-        ],
-        actionButtonText: 'Generate AI Draft',
-        expectedOutput: 'calculateEmi',
-      }
-    ],
-    invalidPresets: [],
-  },
   'home-loan-emi-calculator': {
     validPresets: [
       {
@@ -2281,17 +1953,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'power-consumption-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'kw-to-hp-converter': {
     validPresets: [
       {
         inputs: [
@@ -2644,28 +2305,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'study-hours-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'exam-score-predictor': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'rank-predictor': {
     validPresets: [
       {
@@ -2759,29 +2398,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     validPresets: [
       {
         inputs: [],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'internet-route-simulator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="text"]', value: 'google.com' }
-        ],
-        actionButtonText: 'Start Trace',
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'flood-simulator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'select', value: 'mumbai' }
-        ],
         expectedOutput: ''
       }
     ],

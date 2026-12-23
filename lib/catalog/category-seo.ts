@@ -22,15 +22,15 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'Do PDF tools work in-browser?',
-        answer: 'Core PDF tools are designed for browser-first processing with practical limits shown on each tool page.',
+        answer: 'Yes. PDF tools open and change your file inside your browser, so the file is not uploaded. The one exception is the optional AI clean-up of extracted text, which sends that text to our server when you switch it on.',
       },
       {
         question: 'Is it safe to unlock password-protected PDFs here?',
-        answer: 'Yes, absolutely. The PDF password removal is done entirely in your browser using local JavaScript and WebAssembly. Your password and document are never uploaded to any external server.',
+        answer: 'The password removal runs entirely in your browser, so neither the PDF nor its password is uploaded. You need to know the password, and you should only unlock files you are allowed to change.',
       },
       {
         question: 'Can I compress a PDF to a specific size like 1MB?',
-        answer: 'Yes. The PDF compressor allows you to choose different compression levels (low, medium, high) to shrink your PDF file size while maintaining readability.',
+        answer: 'You choose a compression level and see the new size before downloading. Scanned and photo-heavy PDFs shrink the most; a PDF that is mostly text may barely change.',
       },
       {
         question: 'How do I split a large PDF into separate pages?',
@@ -54,7 +54,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'Can I target a specific size in KB?',
-        answer: 'Yes. Dedicated image-to-KB landing workflows are available for common target sizes.',
+        answer: 'Yes. Enter a target such as 20 KB, 50 KB or 100 KB in the image compressor and it lowers the quality, then the dimensions, until the photo fits.',
       },
       {
         question: 'What is the difference between image compressing and image resizing?',
@@ -66,11 +66,11 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'Will compressing my photo reduce its visual quality?',
-        answer: 'Our smart compression algorithm optimizes file size with minimal visual impact, ensuring your images look crisp while fitting file size limits.',
+        answer: 'A little, because JPG and WebP compression discards detail. At moderate settings the difference is hard to see. Very small targets such as 20 KB will look softer.',
       },
       {
         question: 'Can I compress signature and passport photos for government portals?',
-        answer: 'Yes. We have specialized presets and templates matching Indian government portals (SSC, UPSC) requiring photos under 50KB and signatures under 20KB.',
+        answer: 'Yes. There are presets for common exam forms such as SSC and UPSC. Portals change their limits, so check the current notice before you upload.',
       },
     ],
     relatedCategoryIds: ['utilities', 'document-tools'],
@@ -117,16 +117,20 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     featuredToolIds: ['doc-text-cleaner', 'word-counter-pro'],
   },
   'ai-tools': {
-    intro: 'AI-assisted writing and productivity workflows powered by OpenAI integrations.',
-    seoDescription: 'Discover production-ready AI tools for text summarization, rewriting, git commits, SQL queries, and code documentation.',
+    intro: 'Write emails, summaries, SQL, formulas and documentation with AI. Describe what you need, check the draft, then ask for changes.',
+    seoDescription: 'Free AI tools to summarize text, write emails, cover letters and job descriptions, and create SQL queries, Excel formulas and commit messages. No account needed.',
     faq: [
       {
-        question: 'Do AI tools run securely?',
-        answer: 'Yes. You can supply your own OpenAI API key which is stored strictly on your local browser. All connection requests are encrypted and never shared.',
+        question: 'What happens to the text I enter?',
+        answer: 'It is sent over an encrypted connection to our server, which passes it to an AI model on Amazon Web Services to write the answer. Do not paste passwords, keys or confidential records.',
       },
       {
-        question: 'Do these tools support custom tone settings?',
-        answer: 'Yes. Workflows like the Paragraph Rewriter and Text Summarizer include preset options for output tone (e.g. concise, professional, friendly) and length.',
+        question: 'Are the AI tools free?',
+        answer: 'Every visitor gets 20 credits a day without an account. Most answers use one credit, and a few larger ones use two. The count resets at midnight UTC.',
+      },
+      {
+        question: 'Can I trust the answers?',
+        answer: 'Treat them as a first draft. AI can get facts, formulas and code wrong, so check names, numbers and dates, and test any command or query on a copy before you use it for real.',
       },
     ],
     relatedCategoryIds: ['document-tools', 'developer-tools'],
@@ -154,7 +158,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'How is student grade percentage calculated?',
-        answer: 'The Grade Calculator lets you input scores for different assignments or exams, weight them by percentage, and compute your overall class GPA instantly.',
+        answer: 'Enter your marks and the maximum for each subject. The calculator adds them up and shows the total, the percentage and the grade.',
       },
       {
         question: 'Does the calorie calculator recommend a daily meal plan?',
@@ -170,7 +174,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     faq: [
       {
         question: 'Are utility tools browser-based?',
-        answer: 'Yes. Utilities are designed for direct browser usage and fast iteration.',
+        answer: 'Most run entirely in your browser. Tools that need live data, such as exchange rates, fetch it from a server and say so on their page.',
       },
       {
         question: 'Can utility tools be used on mobile devices?',
@@ -190,7 +194,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'Do developer tools run locally in-browser?',
-        answer: 'Yes. Most developer workflows run in-browser with immediate output and no account required.',
+        answer: 'Most do, including the JSON, encoding, regex and hashing tools. Tools that have to contact another server, such as the API client or DNS lookup, say so on their page.',
       },
     ],
     relatedCategoryIds: ['utilities', 'document-tools'],
@@ -214,7 +218,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'How do I convert Kanal to Marla land area?',
-        answer: 'In regional Pakistani and Indian measurements, 1 Kanal is equivalent to 20 Marlas. You can use our regional land converter for exact conversions.',
+        answer: 'Multiply by 20: 1 Kanal is 20 Marla. The size of a Marla itself differs by region, commonly 272.25 or 225 square feet, so pick the one used in your land record.',
       },
       {
         question: 'What is a Hectare compared to an Acre?',
@@ -290,19 +294,19 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'Do these simulators run locally?',
-        answer: 'Yes. All animated graphs, 3D globes, and interactive diagrams run entirely in your browser using modern vector and WebGL graphics.',
+        answer: 'Yes. The diagrams and animations run in your browser. No information you enter is needed or sent.',
       },
     ],
     relatedCategoryIds: ['utilities', 'developer-tools'],
     featuredToolIds: ['how-internet-works', 'how-https-works', 'how-gps-works'],
   },
   'earth-simulation-tools': {
-    intro: 'Interactive scientific simulation tools mapping planetary climate changes, global populations, and hypothetical cosmic scenarios.',
-    seoDescription: 'Analyze sea level rise flooding impacts, follow global population tickers, trace international routing hops, and explore hypothetical Earth change events.',
+    intro: 'Interactive scientific simulation tools for day and night, world population, country facts and “what if” questions about Earth.',
+    seoDescription: 'See day and night move across the globe, watch world population estimates, compare countries and explore what-if questions about Earth.',
     faq: [
       {
-        question: 'Are the climate and flood models realistic?',
-        answer: 'The simulations use simplified scientific algorithms (such as elevation threshold flooding) for educational demonstrations and visualization purposes.',
+        question: 'How accurate are the simulators?',
+        answer: 'Day and night positions are calculated from real solar geometry and country figures come from the World Bank. The what-if scenarios are simplified models made for learning.',
       },
       {
         question: 'Can I test hypothetical "what-if" scenarios?',
@@ -310,7 +314,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
     ],
     relatedCategoryIds: ['space-astronomy-tools', 'utilities'],
-    featuredToolIds: ['flood-simulator', 'internet-route-simulator', 'world-population-simulator'],
+    featuredToolIds: ['world-population-simulator', 'earth-day-night-simulator', 'country-stats'],
   },
   'marketing-tools': {
     intro: 'Calculate advertising budgets, click-through rates, CPM costs, and investment ROI directly in your browser.',

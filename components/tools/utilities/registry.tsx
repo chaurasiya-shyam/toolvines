@@ -31,8 +31,6 @@ const RocketLaunchSimulator = dynamic(() => import('@/components/tools/space/Roc
 
 const EarthDayNightSimulator = dynamic(() => import('@/components/tools/earth/EarthDayNightSimulator'), { ssr: false });
 const AntipodeFinder = dynamic(() => import('@/components/tools/earth/AntipodeFinder'), { ssr: false });
-const InternetRouteSimulator = dynamic(() => import('@/components/tools/earth/InternetRouteSimulator'), { ssr: false });
-const FloodSimulator = dynamic(() => import('@/components/tools/earth/FloodSimulator'), { ssr: false });
 const WorldPopulationSimulator = dynamic(() => import('@/components/tools/earth/WorldPopulationSimulator'), { ssr: false });
 const WhatIfTemplate = dynamic(() => import('@/components/tools/earth/WhatIfTemplate'), { ssr: false });
 const CountryStatsEngine = dynamic(() => import('@/components/tools/earth/CountryStatsEngine'), { ssr: false });
@@ -76,8 +74,6 @@ export const utilityToolRenderers: ToolRendererMap = {
   'rocket-launch-simulator': () => <RocketLaunchSimulator />,
   'earth-day-night-simulator': () => <EarthDayNightSimulator />,
   'antipode-finder': () => <AntipodeFinder />,
-  'internet-route-simulator': () => <InternetRouteSimulator />,
-  'flood-simulator': (props) => <FloodSimulator {...props} />,
   'world-population-simulator': (props) => <WorldPopulationSimulator {...props} />,
   'country-stats': (props) => <CountryStatsEngine {...props} />,
   'what-if-earth-stopped-spinning': (props) => <WhatIfTemplate scenario="stopped-spinning" {...props} />,

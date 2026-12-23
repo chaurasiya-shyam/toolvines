@@ -2,6 +2,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ChevronDown } from 'lucide-react';
 import {
@@ -26,6 +27,7 @@ const fmtK = (n: number) => {
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [activeTab, setActiveTab] = useState<TaxTab>('estimator');
   const [fiscalYear, setFiscalYear] = useState<FiscalYear>(CURRENT_FISCAL_YEAR);
 
@@ -56,7 +58,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
   // URL param hooks
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
+    const query = readToolQuery(preset);
     const qMonthly = query.get('monthly');
     const qTool = query.get('tool');
     if (qMonthly) {
@@ -66,7 +68,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       if (qTool === 'advance-tax-calculator') setActiveTab('advance-tax');
       else if (qTool === 'tax-deductions-planner') setActiveTab('deductions-planner');
     }
-  }, []);
+  }, [preset]);
 
   const taxResults = useMemo(() => {
     const totalGross = grossIncome + otherIncome + interestIncome + rentalIncome * 0.70; // 30% std ded on rental

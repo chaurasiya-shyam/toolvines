@@ -133,12 +133,6 @@ const TOOL_ICONS: Record<string, IconDef> = {
     border: 'border-teal-400/30',
     color: 'text-white',
   },
-  'batch-image-compressor': {
-    icon: Archive,
-    gradient: 'from-amber-500 via-orange-500 to-yellow-600',
-    border: 'border-amber-400/30',
-    color: 'text-white',
-  },
   'image-upscaler': {
     icon: Maximize2,
     gradient: 'from-cyan-500 via-sky-500 to-blue-600',
@@ -487,18 +481,6 @@ const TOOL_ICONS: Record<string, IconDef> = {
     icon: MapPinned,
     gradient: 'from-cyan-600 via-teal-600 to-sky-700',
     border: 'border-cyan-400/30',
-    color: 'text-white',
-  },
-  'internet-route-simulator': {
-    icon: Network,
-    gradient: 'from-teal-500 via-blue-500 to-indigo-600',
-    border: 'border-teal-400/30',
-    color: 'text-white',
-  },
-  'flood-risk-simulator': {
-    icon: Waves,
-    gradient: 'from-teal-600 via-sky-600 to-blue-700',
-    border: 'border-teal-400/30',
     color: 'text-white',
   },
   'volcanic-eruption-simulator': {

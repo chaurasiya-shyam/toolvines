@@ -55,16 +55,10 @@ export const homeVehicleGuides: ToolGuideMap = {
   "aggregate-calculator": { how: "Weight = area × depth × density. Crushed stone weighs about 1,500 to 1,600 kg per cubic metre, so a 10 × 3 metre drive laid 10 cm deep needs 3 cubic metres, or about 4.6 tonnes.", faq: [
     ["Which size of stone should I buy?", "20 mm for normal concrete, 10 mm for thin sections, and 40 mm for base layers."],
     ["Should I add extra for pressing down?", "Yes. Stone packs down under a roller, so order about 10% to 15% more."]] },
-  "electricity-bill-calculator": { how: "Units used = watts × hours / 1,000. A 1,500 W air conditioner running 8 hours a day uses about 12 units a day at full power, or 360 a month. The units are then multiplied by your tariff.", faq: [
-    ["Why does my bill rise faster than my use?", "Most Indian states charge by slab. After a certain number of units, each extra unit costs more."],
-    ["What else is on the bill?", "A fixed charge, a fuel charge and electricity duty. These can add 10% to 25% to the cost of the units."]] },
   "power-consumption-calculator": { how: "Energy in units (kWh) = watts × hours × number of appliances / 1,000. Multiply by your price per unit to get the cost for a day, month or year.", faq: [
     ["Which appliances use the most?", "Anything that heats or cools: air conditioners, water heaters, irons and room heaters. A 2,000 W geyser used for 30 minutes a day takes 30 units a month."],
     ["Where do I find the wattage?", "On the label at the back or under the appliance. If it shows only volts and amps, multiply them."],
     ["Does a star rating matter?", "Yes. A 5-star air conditioner can use 20% to 25% less power than a 3-star model of the same size."]] },
-  "solar-roi-calculator": { how: "Payback years = system cost after subsidy / yearly saving on your bill. The tool adds up savings over the panels' life and allows for panels slowly losing output, about 0.5% a year.", faq: [
-    ["How long do solar panels last?", "Makers usually promise at least 80% of the first year's output after 25 years. The inverter often needs replacing after 8 to 12 years."],
-    ["What is net metering?", "Your extra daytime power goes to the grid and is set against what you use at night. It makes payback much faster where it is allowed."]] },
   "solar-panel-calculator": { how: "Daily need in kWh is divided by the sun hours at your place, usually 4 to 5.5 in India, with about 20% to 25% added for losses. A home using 10 units a day needs about 2.5 to 3 kW of panels.", faq: [
     ["How much roof space do I need?", "About 80 to 100 square feet of shade-free roof for each kilowatt."],
     ["Do I need batteries?", "Only for power during cuts or off-grid use. A grid-connected system without batteries is cheaper but turns off when the grid fails."]] },
@@ -77,9 +71,6 @@ export const homeVehicleGuides: ToolGuideMap = {
   "inverter-calculator": { how: "Add the watts of everything you want to run at the same time, divide by the power factor (about 0.8) and add a margin. Fans, lights and a TV using 500 W need roughly an 800 VA inverter.", faq: [
     ["Can a home inverter run a fridge or an AC?", "A fridge needs 2 to 3 times its normal power to start, so allow for that. An AC usually needs an inverter of 2.5 kVA or more with several batteries."],
     ["Sine wave or square wave?", "Choose pure sine wave. Square wave units are cheaper but make fans hum and can harm electronics."]] },
-  "kw-to-hp-converter": { how: "One mechanical horsepower is 0.7457 kW, so HP = kW × 1.341. Metric horsepower (PS), used by many car makers, is a little smaller: 1 kW = 1.36 PS.", faq: [
-    ["How many HP is a 100 kW car?", "134 HP, or 136 PS. Indian and European brochures often print PS, so check the unit before comparing cars."],
-    ["What HP water pump is 0.75 kW?", "1 HP, which is a common size for homes."]] },
   "fuel-cost-calculator": { how: "Fuel needed = distance / mileage, and cost = fuel × price per litre. A 300 km drive at 15 km/l uses 20 litres. The total can be split between everyone in the car.", faq: [
     ["Which mileage should I enter?", "Use what you really get, which is often 15% to 25% below the maker's figure. City traffic is worse than the highway."],
     ["How can I use less fuel?", "Drive at 80 rather than 110 km/h, keep the tyres at the right pressure and take off the roof rack."]] },
@@ -120,7 +111,4 @@ export const homeVehicleGuides: ToolGuideMap = {
   "government-revenue-tools": { how: "Stamp duty is a percentage of the sale price or the government's circle rate, whichever is higher. Registration is usually about 1% more. Enter your state's present rates to get the total.", faq: [
     ["Do women pay less stamp duty?", "In several states, yes. Delhi, Haryana and Uttar Pradesh are examples. The rules and limits change, so check the state's registration site."],
     ["How is profit on selling a property taxed?", "For property held over two years, the rate is 12.5% without indexation. Residents who bought before 23 July 2024 may choose 20% with indexation if that is lower."]] },
-  "professional-construction-calculator": { how: "Work out the main materials for a site in one place: concrete for slabs, bricks and cement for a boundary wall, and soil to dig out or fill. Each part uses the same sums a site engineer would do by hand.", faq: [
-    ["How much waste should I allow?", "About 5% for concrete and bricks, 10% for tiles and 3% for steel."],
-    ["Can I build from these numbers?", "Use them for budgets and orders. The size of beams, columns and foundations must come from a structural engineer."]] },
 };

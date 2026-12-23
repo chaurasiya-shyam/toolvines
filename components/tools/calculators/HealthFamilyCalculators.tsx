@@ -1,12 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { LocalDateInput } from '@/components/tools/shared/LocalDateInput';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { triggerNavigationProgress } from '@/components/navigation-progress';
 import {
   calculatePregnancyWeekDetails,
   calculateProteinIntake,
@@ -27,33 +25,20 @@ type HealthTab =
   | 'water-intake'
   | 'protein-intake';
 
-const TAB_ROUTES: Record<HealthTab, string> = {
-  calorie: 'calorie-calculator',
-  bmr: 'bmr-calculator',
-  'body-fat': 'body-fat-calculator',
-  'ideal-weight': 'ideal-weight-calculator',
-  'pregnancy-due-date': 'pregnancy-due-date-calculator',
-  'pregnancy-week': 'pregnancy-week-calculator',
-  ovulation: 'ovulation-calculator',
-  'water-intake': 'water-intake-calculator',
-  'protein-intake': 'protein-intake-calculator',
+const SCREEN_BY_TOOL: Record<string, HealthTab> = {
+  'calorie-calculator': 'calorie',
+  'bmr-calculator': 'bmr',
+  'body-fat-calculator': 'body-fat',
+  'ideal-weight-calculator': 'ideal-weight',
+  'pregnancy-due-date-calculator': 'pregnancy-due-date',
+  'pregnancy-week-calculator': 'pregnancy-week',
+  'ovulation-calculator': 'ovulation',
+  'water-intake-calculator': 'water-intake',
+  'protein-intake-calculator': 'protein-intake',
 };
 
-function resolveInitialTab(toolId?: string): HealthTab {
-  if (!toolId) return 'calorie';
-  const entry = Object.entries(TAB_ROUTES).find(([, route]) => route === toolId);
-  return entry ? (entry[0] as HealthTab) : 'calorie';
-}
-
 export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
-  const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [activeTab, setActiveTab] = useState<HealthTab>(() => resolveInitialTab(tool?.id));
-  const router = useRouter();
-
-  if (tool?.id && tool.id !== prevToolId) {
-    setPrevToolId(tool.id);
-    setActiveTab(resolveInitialTab(tool.id));
-  }
+  const activeTab = SCREEN_BY_TOOL[tool.id] ?? 'calorie';
 
   // Common Profile Settings
   const [gender, setGender] = useState<'male' | 'female'>('male');
@@ -331,38 +316,6 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/70 rounded-2xl">
-        {(
-          [
-            ['calorie', '🔥 Calorie'],
-            ['bmr', '💓 BMR'],
-            ['body-fat', '📏 Body Fat'],
-            ['ideal-weight', '⚖️ Ideal Wt'],
-            ['protein-intake', '🥩 Protein'],
-            ['pregnancy-due-date', '👶 Due Date'],
-            ['pregnancy-week', '🤰 Preg. Week'],
-            ['ovulation', '📅 Fertile'],
-            ['water-intake', '💧 Hydration'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => {
-              triggerNavigationProgress('Opening...');
-              router.push('/tools/' + TAB_ROUTES[tab]);
-            }}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === tab
-                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">

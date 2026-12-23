@@ -2,7 +2,7 @@
 
 import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useEffect, useSyncExternalStore } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -36,7 +36,6 @@ import {
   calculateRentalYieldAnalysis,
 } from '@/lib/calculators/property-finance-math';
 import { Download, RotateCcw } from 'lucide-react';
-import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type PropTab =
   | 'home-loan-emi-calculator' | 'property-tax-calculator' | 'rent-vs-buy-calculator' | 'down-payment-calculator'
@@ -62,9 +61,7 @@ function safeNumParam(raw: string | null, fallback: number): number {
 
 export default function PropertyConstructionCalculators({ tool }: ToolRendererProps) {
   const searchParams = useSearchParams();
-  const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [activeTab, setActiveTab] = useState<PropTab>(() => (tool?.id as PropTab) || 'home-loan-emi-calculator');
-  const router = useRouter();
+  const activeTab = tool.id as PropTab;
 
   const currencySymbol = useSyncExternalStore(
     () => () => {},
@@ -72,10 +69,6 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
     () => '₹'
   );
 
-  if (tool?.id && tool.id !== prevToolId) {
-    setPrevToolId(tool.id);
-    setActiveTab(tool.id as PropTab);
-  }
 
   // Real Estate / Loan / Tax / Down Payment / Rental Inputs
   const [price, setPrice] = useState<number>(() => safeNumParam(searchParams.get('p'), 500000));
@@ -158,8 +151,8 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
     params.set('ir', String(interestRate));
     params.set('lt', String(loanTerm));
     if (activeTab === 'rental-yield-calculator') params.set('mr', String(monthlyRent));
-    router.replace(`${window.location.pathname}?${params.toString()}`, { scroll: false });
-  }, [price, downPaymentPct, interestRate, loanTerm, monthlyRent, activeTab, router]);
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+  }, [price, downPaymentPct, interestRate, loanTerm, monthlyRent, activeTab]);
 
   const computed = useMemo(() => {
     switch (activeTab) {
@@ -378,49 +371,6 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/70 rounded-2xl">
-        {(
-          [
-            ['home-loan-emi-calculator', '🏠 Loan EMI'],
-            ['property-tax-calculator', '🏛️ Prop Tax'],
-            ['rent-vs-buy-calculator', '⚖️ Rent vs Buy'],
-            ['down-payment-calculator', '💰 Down Pay'],
-            ['mortgage-calculator', '🏦 Mortgage'],
-            ['rental-yield-calculator', '📈 Rental Yield'],
-            ['property-appreciation-calculator', '📈 Appreciation'],
-            ['construction-cost-calculator', '🏗️ Build Cost'],
-            ['home-renovation-calculator', '🛠️ Remodel'],
-            ['interior-cost-calculator', '🛋️ Interior'],
-            ['concrete-calculator', '🧱 Concrete'],
-            ['cement-calculator', '🧱 Cement'],
-            ['sand-calculator', '🏜️ Sand'],
-            ['brick-calculator', '🧱 Bricks'],
-            ['tile-calculator', '⏹️ Tiles'],
-            ['paint-calculator', '🎨 Paint'],
-            ['steel-weight-calculator', '⛓️ Rebar Steel'],
-            ['excavation-calculator', '🚜 Excavation'],
-            ['plaster-calculator', '🧱 Plaster'],
-            ['aggregate-calculator', '💎 Aggregate'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => {
-              triggerNavigationProgress('Opening...');
-              router.push('/tools/' + tab);
-            }}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === tab
-                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
@@ -485,7 +435,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                 )}
 
                 {activeTab === 'mortgage-calculator' && (
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     <RangeNumberField id="mort-tax-pct" label="Tax Rate %" value={propTaxRatePct} onChange={setPropTaxRatePct} min={0} max={10} sliderMax={5} step={0.1} suffix="%" />
                     <RangeNumberField id="mort-ins" label="Ins. / Yr" value={annualInsurance} onChange={setAnnualInsurance} min={0} sliderMax={10000} step={100} prefix={currencySymbol} />
                     <RangeNumberField id="mort-hoa" label="HOA / Mo" value={monthlyHoa} onChange={setMonthlyHoa} min={0} sliderMax={2000} step={25} prefix={currencySymbol} />
@@ -723,7 +673,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                         </button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-3">
                       <RangeNumberField id="tile-w-in" label={`Tile W (${unitSystem === 'imperial' ? 'in' : 'mm'})`} value={tileW} onChange={setTileW} min={2} sliderMax={1200} />
                       <RangeNumberField id="tile-l-in" label={`Tile L (${unitSystem === 'imperial' ? 'in' : 'mm'})`} value={tileL} onChange={setTileL} min={2} sliderMax={1200} />
                       <RangeNumberField id="tiles-box" label="Tiles / Box" value={tilesPerBox} onChange={setTilesPerBox} min={1} sliderMax={20} allowDecimal={false} />

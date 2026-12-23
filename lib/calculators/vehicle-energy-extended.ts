@@ -104,19 +104,6 @@ export function calculateEvCharging(params: {
   };
 }
 
-export function calculateKwHpAll(kwValue: number): { metrics: FormattedMetricRow[] } {
-  const safeKw = Math.max(0, kwValue);
-  return {
-    metrics: [
-      { key: 'kw', label: 'Kilowatts (kW)', value: round2(safeKw), format: 'decimal', unit: 'kW', highlight: 'positive' },
-      { key: 'mechHp', label: 'Mechanical / Imperial HP (hp(I))', value: round2(safeKw * 1.341022), format: 'decimal', unit: 'HP', highlight: 'positive' },
-      { key: 'metricHp', label: 'Metric Horsepower (PS / CV)', value: round2(safeKw * 1.359622), format: 'decimal', unit: 'PS' },
-      { key: 'watts', label: 'Watts (W)', value: Math.round(safeKw * 1000), format: 'integer', unit: 'W' },
-      { key: 'btuHr', label: 'BTU per Hour', value: Math.round(safeKw * 3412.14), format: 'integer', unit: 'BTU/h' },
-    ],
-  };
-}
-
 export function calculateMileageAndTrip(params: {
   mode: 'mileage' | 'trip-cost' | 'road-trip-planner';
   distance: number;

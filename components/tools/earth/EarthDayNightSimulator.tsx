@@ -957,7 +957,7 @@ export default function EarthDayNightSimulator() {
       // Update Tile Layer smoothly (avoid remove/add loop)
       const themeConfig = MAP_THEMES.find((t) => t.id === selectedTheme) || MAP_THEMES[0];
       if (!tileLayerRef.current) {
-        tileLayerRef.current = createResilientTileLayer(L, map, themeConfig.id, 'voyager');
+        tileLayerRef.current = createResilientTileLayer(L, map, themeConfig.id, 'street');
       } else {
         tileLayerRef.current._tvSwitchTheme?.(themeConfig.id);
       }

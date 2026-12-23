@@ -78,39 +78,6 @@ export const programmaticSeoPages: ProgrammaticSeoPage[] = [
     breadcrumbLabel: 'Born in 2000 Age',
     workflowConfig: { birthDate: '2000-01-01' } as any,
   },
-  // Flood Simulator intents
-  {
-    toolId: 'flood-simulator',
-    intent: 'mumbai',
-    title: 'Mumbai Sea Level Rise & Flood Risk Map Simulator',
-    description: 'Simulate sea level rise impacts on Mumbai. Visualize flooding risks and contour boundaries for coastal Mumbai.',
-    breadcrumbLabel: 'Mumbai Flood Risk',
-    workflowConfig: { selectedCity: 'mumbai', height: 2 } as any,
-  },
-  {
-    toolId: 'flood-simulator',
-    intent: 'new-york',
-    title: 'New York Sea Level Rise & Flood Risk Map Simulator',
-    description: 'Simulate sea level rise impacts on New York City. Visualize flooding risks and contour boundaries for Manhattan and coastal NYC.',
-    breadcrumbLabel: 'NYC Flood Risk',
-    workflowConfig: { selectedCity: 'new-york', height: 2 } as any,
-  },
-  {
-    toolId: 'flood-simulator',
-    intent: 'london',
-    title: 'London Sea Level Rise & Flood Risk Map Simulator',
-    description: 'Simulate sea level rise impacts on London along the River Thames. Observe potential flooding zones.',
-    breadcrumbLabel: 'London Flood Risk',
-    workflowConfig: { selectedCity: 'london', height: 3 } as any,
-  },
-  {
-    toolId: 'flood-simulator',
-    intent: 'tokyo',
-    title: 'Tokyo Sea Level Rise & Flood Risk Map Simulator',
-    description: 'Simulate sea level rise impacts on Tokyo Bay. Map flooded districts and elevation boundaries.',
-    breadcrumbLabel: 'Tokyo Flood Risk',
-    workflowConfig: { selectedCity: 'tokyo', height: 2 } as any,
-  },
   // World Population Simulator intents
   {
     toolId: 'world-population-simulator',

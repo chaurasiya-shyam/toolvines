@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import PropertyValuationCalculator from '@/components/tools/land/PropertyValuationCalculator';
@@ -8,8 +9,26 @@ import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 
 type ToolTab = 'fsi' | 'carpet' | 'valuation';
 
+/** Which tab each landing page opens. */
+export const PROPERTY_TAB_BY_PAGE: Record<string, ToolTab> = {
+  'far': 'fsi',
+  'fsi': 'fsi',
+  'plot-coverage': 'fsi',
+  'built-up-area': 'carpet',
+  'carpet-area': 'carpet',
+  'super-built-up-area': 'carpet',
+  'floor-area': 'carpet',
+  'land-cost': 'valuation',
+  'cost-per-sq-ft': 'valuation',
+  'property-valuation': 'valuation',
+  'land-appreciation': 'valuation',
+};
+
 export default function PropertyConstructionCalculators() {
-  const [activeTab, setActiveTab] = useState<ToolTab>('fsi');
+  const preset = useToolPreset();
+  const [activeTab, setActiveTab] = useState<ToolTab>(
+    () => PROPERTY_TAB_BY_PAGE[readToolQuery(preset).get('tool') ?? ''] ?? 'fsi',
+  );
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
   useEffect(() => {
@@ -35,20 +54,6 @@ export default function PropertyConstructionCalculators() {
   const [stampDutyRate, setStampDutyRate] = useState('6'); // 6%
   const [appreciationRate, setAppreciationRate] = useState('8'); // 8% annually
   const [years, setYears] = useState('5');
-
-  // URL State Sync
-  useState(() => {
-    if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
-    const qTool = query.get('tool');
-    if (qTool === 'far' || qTool === 'fsi' || qTool === 'plot-coverage') {
-      setActiveTab('fsi');
-    } else if (qTool === 'carpet' || qTool === 'built-up-area' || qTool === 'super-built-up-area') {
-      setActiveTab('carpet');
-    } else if (qTool === 'land-cost' || qTool === 'valuation' || qTool === 'appreciation') {
-      setActiveTab('valuation');
-    }
-  });
 
   // 1. FSI / FAR Calculations
   const fsiResult = useMemo(() => {

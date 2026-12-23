@@ -2,15 +2,12 @@
 
 import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
-import { callAi, formatAiProviderLabel } from '@/lib/ai-service';
-import { useAiSettings } from '@/hooks/useAiSettings';
-import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
+import { callAi } from '@/lib/ai-service';
 import { triggerDownload } from '@/lib/tool-utils';
 import { buildMetricsCsvBlob, buildMetricsSummaryText, formatMetricValue, type FormattedMetricRow } from '@/lib/calculators/metric-format';
 import {
@@ -45,7 +42,6 @@ import {
   calculateShippingEstimate,
 } from '@/lib/calculators/ecommerce-creator-extended';
 import { Sparkles, Download, RotateCcw, Plus, Trash2, Printer } from 'lucide-react';
-import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type EcommerceCreatorTab =
   | 'amazon-fee-calculator' | 'flipkart-fee-calculator' | 'shopify-profit-calculator' | 'product-margin-calculator'
@@ -146,10 +142,7 @@ function MiniSvgChart({
 }
 
 export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps) {
-  const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [activeTab, setActiveTab] = useState<EcommerceCreatorTab>(() => (tool?.id as EcommerceCreatorTab) || 'amazon-fee-calculator');
-  const router = useRouter();
-  const settings = useAiSettings();
+  const activeTab = tool.id as EcommerceCreatorTab;
 
   const currencySymbol = useSyncExternalStore(
     () => () => {},
@@ -161,15 +154,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [nicheTopic, setNicheTopic] = useState<string>('tech reviews');
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiOutput, setAiOutput] = useState('');
-  const [aiProviderLabel, setAiProviderLabel] = useState('');
   const [aiError, setAiError] = useState('');
 
-  if (tool?.id && tool.id !== prevToolId) {
-    setPrevToolId(tool.id);
-    setActiveTab(tool.id as EcommerceCreatorTab);
-    setAiOutput('');
-    setAiError('');
-  }
 
   // E-Commerce / Marketplace Inputs
   const [sellingPrice, setSellingPrice] = useState<number>(599);
@@ -311,57 +297,13 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     setIsGenerating(true);
     setAiError('');
     setAiOutput('');
-
-    const getLocalFallback = () => {
-      const clean = nicheTopic.trim() || 'tech';
-      if (activeTab === 'youtube-tag-generator') {
-        return [`${clean}`, `${clean} 2026`, `${clean} tutorial`, `best ${clean}`, `${clean} review`, `${clean} guide`, `${clean} tips`, `how to ${clean}`].join(', ');
-      }
-      if (activeTab === 'youtube-title-generator') {
-        return [
-          `Mastering ${clean}: Complete 2026 Guide`,
-          `10 ${clean} Mistakes Costing You Growth`,
-          `How I Optimized ${clean} Step-by-Step`,
-          `${clean} Breakdown: Beginner to Pro`,
-        ].join('\n');
-      }
-      const { viralTags, nicheTags, communityTags } = buildCategorizedHashtags(clean);
-      return [...viralTags, ...nicheTags, ...communityTags].join(' ');
-    };
-
-    if (settings.hasAiSupport) {
-      try {
-        const sysPrompt =
-          activeTab === 'youtube-tag-generator'
-            ? 'Generate high-ranking comma-separated YouTube SEO tags (no # symbols, under 500 characters total).'
-            : activeTab === 'youtube-title-generator'
-              ? 'Generate 4 high-CTR YouTube titles (SEO, Listicle, How-To, Case Study) under 70 chars each.'
-              : 'Generate categorized hashtags for social media discovery.';
-        const res = await callAi({
-          apiKey: settings.effectiveApiKey || undefined,
-          model: settings.model,
-          temperature: settings.temperature,
-          systemPrompt: sysPrompt,
-          userPrompt: `Topic: ${nicheTopic}`,
-          mode: 'generate',
-          tool: activeTab,
-        });
-        setAiOutput(res.text);
-        setAiProviderLabel(formatAiProviderLabel(res));
-        settings.updateQuotaRemaining(res.quotaRemaining);
-      } catch (err: unknown) {
-        setAiOutput(getLocalFallback());
-        setAiProviderLabel('Offline Template Fallback');
-        setAiError(`AI request unavailable (${err instanceof Error ? err.message : 'network error'}). Showing local template instead.`);
-      } finally {
-        setIsGenerating(false);
-      }
-    } else {
-      setTimeout(() => {
-        setIsGenerating(false);
-        setAiProviderLabel('Offline Template Fallback');
-        setAiOutput(getLocalFallback());
-      }, 120);
+    try {
+      const { text } = await callAi({ tool: activeTab, prompt: `Topic: ${nicheTopic.trim()}` });
+      setAiOutput(text);
+    } catch (err: unknown) {
+      setAiError(err instanceof Error ? err.message : 'The AI did not answer. Please try again.');
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -591,50 +533,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     return { rawSub, discAmt, netSub, taxAmt, grandTotal };
   }, [lineItems, invoiceDiscountPct, invoiceTaxPct]);
 
-  const ECOMMERCE_TABS: Array<[EcommerceCreatorTab, string]> = useMemo(() => [
-    ['amazon-fee-calculator', '📦 Amazon FBA'],
-    ['flipkart-fee-calculator', '🛍️ Flipkart'],
-    ['marketplace-fee-calculator', '⚖️ Multi-Channel'],
-    ['shopify-profit-calculator', '🛒 Shopify'],
-    ['product-margin-calculator', '🏷️ Margin'],
-    ['selling-price-calculator', '💲 Price Target'],
-    ['break-even-calculator', '📈 Break-Even'],
-    ['roi-calculator', '💸 ROI & CAGR'],
-    ['commission-calculator', '🤝 Commission'],
-    ['shipping-cost-calculator', '🚚 DIM Shipping'],
-  ], []);
-
-  const CREATOR_TABS: Array<[EcommerceCreatorTab, string]> = useMemo(() => [
-    ['youtube-thumbnail-downloader', '📺 YT Thumbnail'],
-    ['youtube-tag-generator', '🏷️ YT Tags'],
-    ['youtube-title-generator', '📝 YT Titles'],
-    ['instagram-engagement-calculator', '📸 IG Engagement'],
-    ['tiktok-engagement-calculator', '🎵 TikTok Eng.'],
-    ['hashtag-generator', '#️⃣ Hashtags'],
-    ['thumbnail-aspect-ratio-calculator', '📐 Aspect Ratio'],
-    ['influencer-rate-calculator', '🌟 Sponsor Rate'],
-    ['cpm-calculator', '📊 CPM'],
-    ['ctr-calculator', '🎯 CTR'],
-    ['roas-calculator', '📈 ROAS'],
-  ], []);
-
-  const BUSINESS_TABS: Array<[EcommerceCreatorTab, string]> = useMemo(() => [
-    ['burn-rate-calculator', '🔥 Burn & Runway'],
-    ['profit-forecast-calculator', '📈 12M Forecast'],
-    ['invoice-generator', '📄 Invoice PDF'],
-    ['quote-generator', '📝 Quote PDF'],
-  ], []);
-
-  const { visibleTabs, hubTitle, gridClass } = useMemo(() => {
-    if (ECOMMERCE_TABS.some(([id]) => id === activeTab)) {
-      return { visibleTabs: ECOMMERCE_TABS, hubTitle: 'E-Commerce & Seller Finance Suite', gridClass: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5' };
-    }
-    if (CREATOR_TABS.some(([id]) => id === activeTab)) {
-      return { visibleTabs: CREATOR_TABS, hubTitle: 'Creator Growth & Paid Ad Tools', gridClass: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4' };
-    }
-    return { visibleTabs: BUSINESS_TABS, hubTitle: 'Startup Finance & Billing Tools', gridClass: 'grid-cols-2 sm:grid-cols-4' };
-  }, [activeTab, ECOMMERCE_TABS, CREATOR_TABS, BUSINESS_TABS]);
-
   const metricsList: FormattedMetricRow[] = 'metrics' in computed ? computed.metrics : [];
 
   const copyText = useMemo(() => {
@@ -683,35 +581,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{hubTitle}</span>
-        </div>
-        <div className={`grid ${gridClass} gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/70 rounded-2xl`}>
-          {visibleTabs.map(([tab, label]) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => {
-                triggerNavigationProgress('Opening...');
-                router.push('/tools/' + tab);
-              }}
-              className={`py-2 px-2 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                activeTab === tab
-                  ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {['hashtag-generator', 'youtube-tag-generator', 'youtube-title-generator'].includes(activeTab) && (
-        <AiSettingsPanel settings={settings} />
-      )}
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
@@ -1671,7 +1540,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold text-indigo-500 uppercase flex items-center gap-1">
-                      <Sparkles className="h-3 w-3" /> AI Discovery Assistant
+                      <Sparkles className="h-3 w-3" /> More ideas from AI
                     </span>
                     <button
                       type="button"
@@ -1679,7 +1548,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                       onClick={generateAiContent}
                       className="py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold disabled:opacity-50 cursor-pointer"
                     >
-                      {isGenerating ? 'Generating...' : '✨ Generate with AI'}
+                      {isGenerating ? 'Generating...' : 'Generate with AI'}
                     </button>
                   </div>
                   {aiError && <StatusBadge type="error">{aiError}</StatusBadge>}
@@ -1690,8 +1559,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   )}
                   {aiOutput && !isGenerating && (
                     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
-                      <div className="flex justify-between items-center text-[10px] text-slate-400">
-                        <span>{aiProviderLabel || 'Offline Template'}</span>
+                      <div className="flex justify-end">
                         <CopyBtn value={aiOutput} />
                       </div>
                       <pre className="text-xs font-mono whitespace-pre-wrap break-words text-slate-800 dark:text-slate-200">{aiOutput}</pre>

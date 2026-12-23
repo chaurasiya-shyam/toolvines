@@ -1,16 +1,17 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { trackError } from '@/lib/analytics/tool-events';
 
 export function useToolState<T extends Record<string, any>>(
   toolId: string,
   initialState: T
 ) {
+  const preset = useToolPreset();
   const [state, setState] = useState<T>(() => {
-    if (typeof window === 'undefined') return initialState;
     try {
-      const params = new URLSearchParams(window.location.search);
+      const params = readToolQuery(preset);
       const hydrated: Partial<T> = {};
       let hasKeys = false;
 

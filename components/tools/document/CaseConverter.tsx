@@ -172,12 +172,10 @@ export default function CaseConverter() {
       try {
         const { callAi } = await import('@/lib/ai-service');
         const result = await callAi({
-          systemPrompt: 'Translate and transliterate text to Hindi.',
-          userPrompt: trimmed,
-          mode: 'generate',
           tool: 'case-converter',
+          prompt: trimmed,
         });
-        if (result.providerType === 'heuristic' || !result.text?.trim()) {
+        if (!result.text.trim()) {
           await resolveLocal();
           return;
         }

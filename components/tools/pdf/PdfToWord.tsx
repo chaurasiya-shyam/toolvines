@@ -207,16 +207,11 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
 
     try {
       const { formatExtractedTextChunked } = await import('@/lib/ai-service');
-      const { formattedText, providerLabel, chunksProcessed } = await formatExtractedTextChunked(
-        extractedText,
-        {
-          onProgress: (current, total) => {
-            if (total > 1) {
-              setProgressMsg(`AI formatting section ${current} of ${total}...`);
-            }
-          },
-        },
-      );
+      const formattedText = await formatExtractedTextChunked(extractedText, (current, total) => {
+        if (total > 1) {
+          setProgressMsg(`AI formatting section ${current} of ${total}...`);
+        }
+      });
 
       const newHtml = formattedText
         .split('\n')
@@ -234,7 +229,7 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
       setExtractedText(formattedText);
       setAiStatus('done');
       setProgressMsg('');
-      success(`Document structure improved (${providerLabel}, ${chunksProcessed} section${chunksProcessed === 1 ? '' : 's'}).`);
+      success('The document structure has been tidied up.');
     } catch (err: any) {
       setAiStatus('error');
       setProgressMsg('');

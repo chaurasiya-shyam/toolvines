@@ -6,9 +6,7 @@ import { getDataHandling, type DataHandlingKind } from '@/lib/catalog/data-handl
 import { toLightTool, type LightTool } from '@/lib/catalog/light-tool';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
 import { getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
-import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ToolCard } from '@/components/tool-card';
-import { AINetworkBg } from '@/components/ui/ai-network-bg';
 
 function getCategoryTokenKey(catId: string): string {
   const map: Record<string, string> = {
@@ -59,9 +57,6 @@ export function ToolHeroSection({
 
   return (
     <section className="relative mt-4 overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 sm:p-6 shadow-md">
-      {/* 3D Celestial Shockwave Engine */}
-      <AINetworkBg />
-
       {/* Full Surface Ambient Gradient Fill */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
 
@@ -73,20 +68,6 @@ export function ToolHeroSection({
         className="relative z-10 h-[3px] w-full -mt-5 sm:-mt-6 mb-4 shrink-0 rounded-t-3xl"
         style={{ background: `var(--cat-${catKey})` }}
       />
-
-      {/* Breadcrumb navigation */}
-      <div className="relative z-10 mb-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium" role="presentation">
-        <Link href="/" prefetch={false} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href={getCategoryLink(tool.categoryId)} prefetch={false} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-          <CategoryIcon categoryId={tool.categoryId} size="xs" />
-          {tool.category}
-        </Link>
-        <span>/</span>
-        <span className="text-slate-900 dark:text-slate-200 font-bold">{displayTitle}</span>
-      </div>
 
       <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
         <div className="flex-1 min-w-[280px]">

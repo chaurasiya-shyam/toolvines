@@ -9,7 +9,9 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buildBreadcrumbSchema, buildToolBreadcrumbs } from '@/lib/breadcrumbs';
 import { buildFaqSchema, buildSoftwareApplicationSchema, buildWebApplicationSchema } from '@/lib/seo/schema';
 import { RecentToolTracker } from '@/components/tool/RecentToolTracker';
+import { ToolSwitcher } from '@/components/tool/ToolSwitcher';
 import { ToolPageInteractive } from '@/components/tool-page-interactive';
+import { getToolFamilyMenu } from '@/lib/catalog/tool-families';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
   ToolAboutSection,
@@ -76,7 +78,7 @@ function getRelevantTutorials(tool: Tool) {
     .slice(0, 2);
 }
 
-function DataHandlingCard({ tool }: { tool: Tool }) {
+function DataHandlingCard({ tool, hasAssistant }: { tool: Tool; hasAssistant: boolean }) {
   const { title, detail } = getDataHandling(tool);
 
   return (
@@ -86,9 +88,11 @@ function DataHandlingCard({ tool }: { tool: Tool }) {
         <h3 className="font-bold text-sm text-slate-900 dark:text-white">{title}</h3>
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">{detail}</p>
-      <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
-        If you use the setup assistant on this page, the request you type there is sent to our AI service.
-      </p>
+      {hasAssistant && (
+        <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
+          If you use the setup assistant on this page, the request you type there is sent to our AI service.
+        </p>
+      )}
       <Link
         href="/privacy"
         className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 underline hover:text-indigo-900 dark:text-indigo-300"
@@ -322,6 +326,7 @@ function detectIntentRoute(toolId: string, config?: ToolAssistantSuggestion | nu
 
 export function ToolPageView({
   tool,
+  preset,
   initialWorkflowConfig,
   titleOverride,
   descriptionOverride,
@@ -330,6 +335,8 @@ export function ToolPageView({
   intentKb,
 }: {
   tool: Tool;
+  /** Starting values for a landing page, as a query string. */
+  preset?: string;
   initialWorkflowConfig?: ToolAssistantSuggestion | null;
   titleOverride?: string;
   descriptionOverride?: string;
@@ -338,6 +345,7 @@ export function ToolPageView({
   /** When set, activates size-aware content generation and the OtherSizes navigation. */
   intentKb?: number;
 }) {
+  const familyMenu = getToolFamilyMenu(tool.id);
   const linkingSections = getToolLinkingSections(tool);
   const manifest = getToolManifest(tool.id);
   const isImageOptimizationTool = [
@@ -406,8 +414,10 @@ export function ToolPageView({
 
         <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
           <ErrorBoundary toolId={tool.id}>
+            {familyMenu && <ToolSwitcher currentToolId={tool.id} menu={familyMenu} />}
             <ToolPageInteractive
               tool={toBrowserTool(tool)}
+              preset={preset}
               initialWorkflowConfig={initialWorkflowConfig}
               assistantConfig={assistantConfig}
               toolPresets={toolPresets}
@@ -428,8 +438,6 @@ export function ToolPageView({
           <AdSlot placement="footer-banner" />
           {[
             { id: 'related-tools', title: 'Related Tools', items: linkingSections.relatedTools },
-            { id: 'similar-tools', title: 'Similar Tools', items: linkingSections.similarTools },
-            { id: 'same-category-tools', title: 'Same Category Tools', items: linkingSections.sameCategoryTools },
             { id: 'users-also-use', title: 'Popular Tools', items: linkingSections.usersAlsoUse },
           ].map((section) => (
             <ToolLinkSection
@@ -447,12 +455,12 @@ export function ToolPageView({
         <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">
           {hasTutorials ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-              <DataHandlingCard tool={tool} />
+              <DataHandlingCard tool={tool} hasAssistant={assistantConfig !== null} />
               <RelevantTutorials tool={tool} />
             </div>
           ) : (
             <div className="max-w-3xl mx-auto">
-              <DataHandlingCard tool={tool} />
+              <DataHandlingCard tool={tool} hasAssistant={assistantConfig !== null} />
             </div>
           )}
         </div>

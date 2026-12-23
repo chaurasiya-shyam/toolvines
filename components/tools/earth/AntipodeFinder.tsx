@@ -221,7 +221,7 @@ export default function AntipodeFinder() {
         attributionControl: true
       }).setView([baseLat, baseLon], 3);
 
-      createResilientTileLayer(L, map1, 'voyager', 'satellite');
+      createResilientTileLayer(L, map1, 'street', 'satellite');
 
       // Click handler
       map1.on('click', (e: any) => {
@@ -244,7 +244,7 @@ export default function AntipodeFinder() {
         attributionControl: true
       }).setView([antipode.lat, antipode.lon], 3);
 
-      createResilientTileLayer(L, map2, 'voyager', 'satellite');
+      createResilientTileLayer(L, map2, 'street', 'satellite');
 
       map2Ref.current = map2;
       setTimeout(() => {

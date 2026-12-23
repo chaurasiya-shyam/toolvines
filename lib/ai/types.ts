@@ -1,6 +1,6 @@
 export type AiModelTier = 'micro' | 'lite' | 'haiku';
 
-export type AiProviderType = 'bedrock' | 'gemini' | 'groq' | 'byok' | 'heuristic';
+export type AiProviderType = 'bedrock' | 'gemini' | 'groq';
 
 export type AiOutputMode = 'markdown' | 'code' | 'text' | 'json';
 
@@ -36,6 +36,8 @@ export interface AiGenerateOptions {
   jobWorkMode?: string;
   jobLocation?: string;
   promptTarget?: string;
+  promptMode?: string;
+  notesFormat?: string;
   toolIdContext?: string;
   toolFamilyContext?: string;
 }

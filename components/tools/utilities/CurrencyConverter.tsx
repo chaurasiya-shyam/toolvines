@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, useCallback } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { ArrowLeftRight, RefreshCw } from 'lucide-react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
@@ -52,11 +53,14 @@ const STATIC_RATES: Record<string, number> = {
 const COMPARE_CODES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'CAD', 'AUD', 'AED', 'SGD'];
 
 export default function CurrencyConverter() {
+  const preset = useToolPreset();
   const [rawAmount, setRawAmount] = useState<string>('100');
   const [fxSpreadPct, setFxSpreadPct] = useState<string>('0');
   const [customRate, setCustomRate] = useState<string>('');
 
   const [fromUnit, setFromUnit] = useState<string>(() => {
+    const asked = readToolQuery(preset).get('from')?.toUpperCase();
+    if (asked && asked in STATIC_RATES) return asked;
     if (typeof window === 'undefined') return 'USD';
     try {
       const country = navigator.language.split('-')[1]?.toUpperCase() || '';
@@ -74,6 +78,8 @@ export default function CurrencyConverter() {
   });
 
   const [toUnit, setToUnit] = useState<string>(() => {
+    const asked = readToolQuery(preset).get('to')?.toUpperCase();
+    if (asked && asked in STATIC_RATES) return asked;
     if (typeof window === 'undefined') return 'EUR';
     try {
       const country = navigator.language.split('-')[1]?.toUpperCase() || '';

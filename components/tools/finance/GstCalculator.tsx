@@ -1,19 +1,21 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { HelpCircle, ChevronDown, BookOpen, Calculator, Percent, ShieldCheck, Scale } from 'lucide-react';
 
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function GstCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [gstAmount, setGstAmount] = useState<number>(10000); // 10k
   const [gstRate, setGstRate] = useState<number>(18); // 18% GST standard
   const [gstAction, setGstAction] = useState<'add' | 'remove'>('add');
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qAmount = params.get('amount');
     const qRate = params.get('rate');
     const qAction = params.get('action');
@@ -25,7 +27,7 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
         setGstAction(qAction as 'add' | 'remove');
       }
     }, 0);
-  }, []);
+  }, [preset]);
 
   // Sync state to URL search parameters on change
   useEffect(() => {

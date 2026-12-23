@@ -433,24 +433,6 @@ const rawDeveloperTools: Tool[] = [
     icon: '🔗',
     keywords: ['url encode', 'url decode', 'query string tool'],
   }),
-  createDeveloperTool({
-    id: 'code-minifier',
-    name: 'Quick Code Minifier',
-    description: 'Minify JavaScript, CSS, and HTML code directly in your browser.',
-    fullDescription:
-      'Remove spaces and comments from source code to make the file smaller. Your code stays in your browser.',
-    icon: '🧩',
-    keywords: ['code minifier', 'javascript minifier', 'html minifier', 'minify code'],
-  }),
-  createDeveloperTool({
-    id: 'code-formatter',
-    name: 'Quick Code Formatter',
-    description: 'Format and indent source code with custom indentation rules in your browser.',
-    fullDescription:
-      'Quick Code Formatter helps you structure unindented code with 2-space, 4-space, or tab indentation directly in your browser with zero server uploads.',
-    icon: '🧩',
-    keywords: ['code formatter', 'javascript formatter', 'beautify code', 'indent code'],
-  }),
   {
     id: 'base64-encoder-decoder',
     name: 'Base64 Encoder & Decoder',
@@ -631,9 +613,9 @@ const rawDeveloperTools: Tool[] = [
   },
   {
     id: 'js-formatter',
-    name: 'Javascript Code Formatter',
-    description: 'Format Javascript logic with custom indentation, brackets, and spaces.',
-    fullDescription: 'Javascript Code Formatter structures script syntax, normalizing bracket alignments, comma spacing, and indentation tabs for developer reviews.',
+    name: 'JavaScript Formatter & Minifier',
+    description: 'Tidy up JavaScript with clean indentation, or minify it to make the file smaller.',
+    fullDescription: 'Paste JavaScript to tidy its brackets, spacing and indentation, or minify it by removing spaces and comments. Everything runs in your browser.',
     categoryId: 'developer-tools',
     category: 'Developer Tools',
     family: 'developer',

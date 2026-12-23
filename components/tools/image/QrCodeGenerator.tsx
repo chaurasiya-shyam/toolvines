@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { Download, Sliders, Trash2, Shield, QrCode, FileText, Info, Check } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -25,7 +26,11 @@ const QR_CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 } as const;
 export default function QrCodeGenerator({ tool }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
-  const [qrType, setQrType] = useState<QrType>('url');
+  const preset = useToolPreset();
+  const [qrType, setQrType] = useState<QrType>(() => {
+    const asked = readToolQuery(preset).get('type');
+    return asked === 'wifi' || asked === 'vcard' ? asked : 'url';
+  });
 
   // Input states depending on types — initialized clean without dummy defaults
   const [urlInput, setUrlInput] = useState<string>('');

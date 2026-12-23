@@ -102,7 +102,7 @@ The Hono app ([services/api/src/app.ts](file:///d:/NeelStack/toolvines/services/
 | Area | Route(s) | Auth / Security | Persistence / Integration | Handler |
 |---|---|---|---|---|
 | **Health** | `GET /api/health` | `x-tv-origin-secret` | Reports Bedrock/DynamoDB readiness | [app.ts](file:///d:/NeelStack/toolvines/services/api/src/app.ts) |
-| **AI Tools** | `GET /api/ai/status`, `POST /api/ai/process`, `POST /api/ai/stream` | Origin/Referer + HMAC Cookie `tv_ai_sid` + Burst & Daily Quotas + Global USD Cap + Bedrock Guardrail | DynamoDB cache (`24h`), Bedrock (`converse` / `converseStream`), Heuristic fallback | [ai.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/ai.ts), [orchestrator.ts](file:///d:/NeelStack/toolvines/lib/ai/orchestrator.ts) |
+| **AI Tools** | `GET /api/ai/status`, `POST /api/ai/process`, `POST /api/ai/stream` | Origin/Referer + HMAC Cookie `tv_ai_sid` + Burst & Daily Quotas + Global USD Cap + Bedrock Guardrail | DynamoDB cache (`24h`), Bedrock (`converse` / `converseStream`) | [ai.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/ai.ts), [orchestrator.ts](file:///d:/NeelStack/toolvines/lib/ai/orchestrator.ts) |
 | **Data Proxies** | `GET /api/countries`, `/api/worldbank`, `/api/space-apod`, `/api/space/launches`, `/api/satellite-data`, `/api/geocoding/reverse`, `/api/network/geolocate` | Origin/Rate protection | DynamoDB/in-memory cache + multi-upstream fallbacks | [proxy-feeds.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/proxy-feeds.ts) |
 | **Dynamic OG** | `GET /api/og?title=...` | Origin verify | Pure SVG card image generation (`1200×630`) | [og.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/og.ts) |
 | **Feedback & Alerts** | `POST /api/feedback`, `POST /api/telemetry/error` | IP hourly throttle (`5/hr` feedback) + alert noise suppression | DynamoDB (`feedback:*`, `feedback:recent_index`), AWS SNS `tv-ops-alerts` | [webhooks.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/webhooks.ts) |
@@ -119,17 +119,17 @@ The Hono app ([services/api/src/app.ts](file:///d:/NeelStack/toolvines/services/
 AI requests flow through a deterministic 5-stage protection funnel before invoking Amazon Bedrock:
 
 1. **Origin & Session Validation:** Rejects non-ToolVines cross-site POSTs ([http-security.ts](file:///d:/NeelStack/toolvines/lib/ai/http-security.ts)) and binds callers to an HttpOnly HMAC-signed `tv_ai_sid` cookie + IP + `/24` subnet key ([rate-limiter-service.ts](file:///d:/NeelStack/toolvines/lib/ai/rate-limiter-service.ts)).
-2. **Per-User & Subnet Quotas:** Default **5 req/min** burst limit, **20 req/day** per user/IP, and **100 req/day** subnet ceiling (unless caller passes BYOK key).
+2. **Per-User & Subnet Quotas:** Default **5 req/min** burst limit, **20 req/day** per user/IP, and **100 req/day** subnet ceiling.
 3. **24h Semantic Response Cache:** Repeated normalized `(tool + tier + options + prompt)` hashes serve straight from DynamoDB (`ai_cache:*`) at `$0` Bedrock cost.
 4. **Atomic Daily Global Spend Cap ([cost-guard.ts](file:///d:/NeelStack/toolvines/lib/ai/cost-guard.ts)):**
    * Defaults to **`$12.00/day`** (`AI_GLOBAL_DAILY_USD_CAP`) and **`8,000 req/day`** (`AI_GLOBAL_DAILY_REQ_CAP`).
    * Reserves estimated worst-case micro-USD **atomically before inference** using DynamoDB `ConditionExpression` (`reqCount <= :maxBefore`) and reconciles actual input/output token spend immediately after completion (releasing reservation on failure).
-   * When the daily pool is full, users receive a polite recovery message (`COMMUNITY_DAILY_POOL_FULL_MESSAGE`) with automatic fallback to offline heuristics or optional BYOK.
+   * When the daily pool is full, users receive a polite recovery message (`COMMUNITY_DAILY_POOL_FULL_MESSAGE`).
 5. **Model Tier Routing & Fallbacks ([task-specs.ts](file:///d:/NeelStack/toolvines/lib/ai/task-specs.ts), [bedrock-provider.ts](file:///d:/NeelStack/toolvines/lib/ai/providers/bedrock-provider.ts)):**
    * `micro`: `apac.amazon.nova-micro-v1:0` -> fallback `apac.amazon.nova-lite-v1:0`
    * `lite`: `apac.amazon.nova-lite-v1:0` -> fallback `in.anthropic.claude-haiku-4-5-20251001-v1:0`
    * `haiku`: `in.anthropic.claude-haiku-4-5-20251001-v1:0` -> fallback `apac.amazon.nova-pro-v1:0`
-   * Final safety net: deterministic browser/server heuristic engine (`generateHeuristicFallback`).
+   * If every model fails, the API answers 503 with a clear message. It never returns made-up text.
 
 ---
 

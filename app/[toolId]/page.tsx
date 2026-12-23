@@ -133,6 +133,7 @@ export default async function TopLevelToolPage({ params }: TopLevelToolPageProps
   return (
     <ToolPageView
       tool={aliasTool}
+      preset={new URLSearchParams(toolAlias.query).toString()}
       initialWorkflowConfig={initialWorkflowConfig}
       titleOverride={toolAlias.title}
       descriptionOverride={toolAlias.description}

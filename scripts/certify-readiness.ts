@@ -1,3 +1,4 @@
+import { AI_TOOLS } from '@/components/tools/ai/ai-tools';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { registeredToolRendererIds } from '../components/tools/registry';
@@ -57,13 +58,13 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
   const landToolIds = new Set([
     'land-unit-converter', 'bigha-state-converter', 'land-area-calculator', 
     'property-construction-calculators', 'survey-gis-tools', 
-    'government-revenue-tools', 'professional-construction-calculator'
+    'government-revenue-tools'
   ]);
   const financeToolIds = new Set([
     'emi-calculator', 'loan-eligibility-calculator', 'sip-calculator', 
     'swp-calculator', 'fd-calculator', 'rd-calculator', 'cagr-calculator', 
     'inflation-calculator', 'compound-interest-calculator', 'gst-calculator', 
-    'salary-calculator', 'tax-calculator', 'margin-calculator', 'profit-calculator', 
+    'salary-calculator', 
     'advanced-salary-calculator', 'advanced-tax-calculator', 'payroll-benefits-calculator', 
     'retirement-switch-calculator', 'freelancer-business-tax-calculator', 
     'advanced-wealth-calculator'
@@ -80,16 +81,15 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     else if (toolId === 'property-construction-calculators') fileName = 'PropertyConstructionCalculators.tsx';
     else if (toolId === 'survey-gis-tools') fileName = 'SurveyGisTools.tsx';
     else if (toolId === 'government-revenue-tools') fileName = 'GovernmentRevenueTools.tsx';
-    else if (toolId === 'professional-construction-calculator') fileName = 'ProfessionalConstructionCalculator.tsx';
   } else if (financeToolIds.has(toolId)) {
     componentDirName = 'finance';
     if (toolId === 'emi-calculator') fileName = 'EmiCalculator.tsx';
-    else if (toolId === 'loan-eligibility-calculator') fileName = 'EmiLoanCalculator.tsx';
+    else if (toolId === 'loan-eligibility-calculator') fileName = 'LoanEligibilityCalculator.tsx';
     else if (toolId === 'sip-calculator') fileName = 'SipCalculator.tsx';
     else if (toolId === 'gst-calculator') fileName = 'GstCalculator.tsx';
     else if (['swp-calculator', 'fd-calculator', 'rd-calculator'].includes(toolId)) fileName = 'InvestmentCalculators.tsx';
     else if (['cagr-calculator', 'inflation-calculator', 'compound-interest-calculator'].includes(toolId)) fileName = 'InterestInflationCalculators.tsx';
-    else if (['salary-calculator', 'tax-calculator', 'margin-calculator', 'profit-calculator'].includes(toolId)) fileName = 'BusinessTaxCalculators.tsx';
+    else if (['salary-calculator'].includes(toolId)) fileName = 'SalaryCalculator.tsx';
     else if (toolId === 'advanced-salary-calculator') fileName = 'AdvancedSalaryCalculator.tsx';
     else if (toolId === 'advanced-tax-calculator') fileName = 'AdvancedTaxCalculator.tsx';
     else if (toolId === 'payroll-benefits-calculator') fileName = 'PayrollBenefitsCalculator.tsx';
@@ -110,12 +110,12 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     } else if ([
       'gpa-calculator', 'cgpa-calculator', 'grade-calculator', 
       'attendance-calculator', 'marks-percentage-calculator', 
-      'study-hours-calculator', 'exam-score-predictor', 'rank-predictor'
+      'rank-predictor'
     ].includes(toolId)) {
       fileName = 'EducationCalculators.tsx';
     } else if ([
-      'youtube-money-calculator', 'electricity-bill-calculator', 
-      'solar-roi-calculator', 'fuel-cost-calculator', 'startup-runway-calculator', 
+      'youtube-money-calculator', 
+      'fuel-cost-calculator', 
       'cac-ltv-calculator', 'saas-pricing-calculator', 'business-valuation-calculator'
     ].includes(toolId)) {
       fileName = 'BusinessCreatorCalculators.tsx';
@@ -131,7 +131,7 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
       fileName = 'PropertyConstructionCalculators.tsx';
     } else if ([
       'solar-panel-calculator', 'battery-backup-calculator', 'ups-calculator', 
-      'inverter-calculator', 'power-consumption-calculator', 'kw-to-hp-converter', 
+      'inverter-calculator', 'power-consumption-calculator', 
       'ev-charging-cost-calculator', 'mileage-calculator', 
       'car-loan-calculator', 'bike-loan-calculator', 
       'vehicle-depreciation-calculator', 'ev-savings-calculator', 
@@ -169,10 +169,6 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
       fileName = 'Base64EncoderDecoder.tsx';
     } else if (toolId === 'url-encoder') {
       fileName = 'UrlEncoder.tsx';
-    } else if (toolId === 'code-minifier') {
-      fileName = 'CodeMinifier.tsx';
-    } else if (toolId === 'code-formatter') {
-      fileName = 'CodeFormatter.tsx';
     }
   } else if (family === 'pdf') {
     if (toolId === 'pdf-merger') fileName = 'PdfMerger.tsx';
@@ -188,7 +184,7 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     else if (toolId.startsWith('markdown') || toolId === 'html-to-markdown') fileName = 'MarkdownEditor.tsx';
     else fileName = 'TextCleaner.tsx';
   } else if (family === 'ai') {
-    fileName = 'AiProductivityEngine.tsx';
+    fileName = 'AiWorkspace.tsx';
   } else if (family === 'utility') {
     if (toolId === 'temperature-converter') fileName = 'TemperatureConverter.tsx';
     else if (toolId === 'world-clock') fileName = 'WorldClock.tsx';
@@ -393,6 +389,11 @@ function certifyReadiness() {
           }
         }
       }
+    }
+
+    // AI tools share one form, so one file runs the standard tests for each of them.
+    if (!found && tool.id in AI_TOOLS) {
+      testPath = path.resolve(process.cwd(), 'components', 'tools', 'ai', 'AiWorkspace.test.tsx');
     }
 
     const scan = scanComponentCode(componentPath);

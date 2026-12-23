@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useCallback } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ChevronDown, BookOpen, Calculator, Compass, Ruler, ArrowLeftRight, History, Trash2 } from 'lucide-react';
 
@@ -120,6 +121,7 @@ function saveHistory(entries: HistoryEntry[]) {
 }
 
 export default function UniversalLandUnitConverter() {
+  const preset = useToolPreset();
   const [value, setValue] = useState<number>(1);
   const [fromUnit, setFromUnit] = useState<string>('acre');
   const [toUnit, setToUnit] = useState<string>('square-feet');
@@ -130,7 +132,7 @@ export default function UniversalLandUnitConverter() {
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qValue = params.get('value');
     const qFrom = params.get('from');
     const qTo = params.get('to');
@@ -147,20 +149,8 @@ export default function UniversalLandUnitConverter() {
       if (qState && STATE_FACTORS[qState]) {
         setStateRegion(qState);
       }
-
-      // Detect regional Bangladesh aliases from path (if not overridden by queries)
-      if (!qFrom && !qTo) {
-        const path = window.location.pathname;
-        if (path.includes('katha-converter-bangladesh')) {
-          setFromUnit('katha');
-          setToUnit('square-feet');
-        } else if (path.includes('decimal-converter-bangladesh')) {
-          setFromUnit('decimal');
-          setToUnit('square-feet');
-        }
-      }
     }, 0);
-  }, []);
+  }, [preset]);
 
   // Sync state to URL search parameters on change
   useEffect(() => {

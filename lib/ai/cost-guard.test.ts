@@ -21,9 +21,9 @@ import {
   aiProcessRequestSchema,
   checkBodySizeLimit,
   MAX_AI_BODY_BYTES,
-  MAX_AI_TOTAL_CONTEXT_CHARS,
   resolveClientIp,
 } from './http-security';
+import { MAX_AI_TOTAL_CONTEXT_CHARS } from './task-specs';
 import {
   checkAiRateLimit,
   checkSessionRateLimit,
@@ -149,11 +149,11 @@ describe('AI Cost-Guard, Anti-Abuse & Usage Shield', () => {
     const oversizedContext = aiProcessRequestSchema.safeParse({
       tool: 'sql-query-generator',
       prompt: 'a'.repeat(18000),
-      initialDraft: 'b'.repeat(7000),
-      messages: [{ role: 'user', content: 'c'.repeat(4000) }], // 29,000 > MAX_AI_TOTAL_CONTEXT_CHARS
+      initialDraft: 'b'.repeat(15000),
+      messages: [{ role: 'user', content: 'c'.repeat(4000) }], // 37,000 > MAX_AI_TOTAL_CONTEXT_CHARS
     });
     expect(oversizedContext.success).toBe(false);
-    expect(MAX_AI_TOTAL_CONTEXT_CHARS).toBe(28000);
+    expect(MAX_AI_TOTAL_CONTEXT_CHARS).toBe(36000);
 
     const spamPayload = aiProcessRequestSchema.safeParse({
       tool: 'ai-email-writer',

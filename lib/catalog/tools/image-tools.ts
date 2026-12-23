@@ -198,7 +198,7 @@ export const imageTools: Tool[] = [
   {
     id: 'image-compressor',
     name: 'Image Compressor',
-    description: 'Free image compressor online — reduce JPG, PNG, and WebP file size without losing quality. No uploads, no watermarks, instant results.',
+    description: 'Free image compressor. Make JPG, PNG and WebP files smaller, or compress to an exact size in KB. No uploads and no watermarks.',
     fullDescription:
       'Compress photos and screenshots directly in your browser with adjustable quality controls. Reduce image file sizes by up to 90% for web, email, and app uploads — no server upload required. Supports JPG, PNG, WebP, and batch processing.',
     categoryId: 'image-tools',
@@ -774,71 +774,6 @@ export const imageTools: Tool[] = [
       {
         question: 'What if my SVG uses external fonts or images?',
         answer: 'External resources may not load due to browser security policies. For best results, use SVGs with inline styles and embedded or system fonts.',
-      },
-    ],
-  },
-  {
-    id: 'batch-image-compressor',
-    name: 'Batch Image Compressor',
-    description: 'Compress multiple images at once and download all as a ZIP file.',
-    fullDescription:
-      'Batch Image Compressor lets you compress dozens of JPG, PNG, and WebP images simultaneously in your browser. Set a target quality level, preview per-file size savings, and download all compressed outputs as a single ZIP archive. Zero uploads. Zero limits.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '📦',
-    available: true,
-    keywords: [
-      'batch image compressor',
-      'compress multiple images at once',
-      'bulk image compressor',
-      'compress images zip download',
-      'batch compress jpg',
-      'compress multiple png files',
-      'bulk image optimizer',
-      'compress 100 images at once free',
-      'batch photo compressor online',
-      'compress all images download zip',
-      'bulk jpg compressor free no signup',
-      'compress images without uploading',
-      'multi image size reducer',
-      'compress batch of photos online',
-      'free batch image compressor online',
-    ],
-    howToSteps: [
-      {
-        name: 'Upload multiple images',
-        text: 'Drag and drop or select multiple JPG, PNG, or WebP files at once. You can add up to 100 files per batch.',
-      },
-      {
-        name: 'Set compression quality',
-        text: 'Use the quality slider (1–100) to balance file size vs. visual quality. A quality of 75–85 gives good results for most use cases.',
-      },
-      {
-        name: 'Review per-file savings',
-        text: 'See the compressed size and savings percentage for each image in the preview list before downloading.',
-      },
-      {
-        name: 'Download all as ZIP',
-        text: 'Click "Download All as ZIP" to get every compressed image in a single archive ready for upload or sharing.',
-      },
-    ],
-    faq: [
-      {
-        question: 'How many images can I compress at once?',
-        answer: 'There is no hard limit, but we recommend batches of up to 100 images for smooth browser performance.',
-      },
-      {
-        question: 'Are my images processed privately without any upload?',
-        answer: 'Yes. All compression happens in your browser using the HTML Canvas API. Your files never leave your device — nothing is sent to any server.',
-      },
-      {
-        question: 'What formats are supported?',
-        answer: 'JPG, PNG, and WebP are supported for both input and output. PNG files are compressed to PNG, JPG to JPG, and WebP to WebP.',
-      },
-      {
-        question: 'Will the dimensions change after compression?',
-        answer: 'No. Compression only reduces file size by lowering quality/encoding efficiency. The pixel dimensions remain unchanged.',
       },
     ],
   },

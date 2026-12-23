@@ -196,7 +196,7 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-unlocker',
     name: 'PDF Unlocker',
-    description: 'Remove passwords and permissions security from unlocked PDF files.',
+    description: 'Remove the password from a PDF you can already open, without uploading it.',
     fullDescription: 'Unlock a PDF you have the password for. Enter the password once and download a copy that opens without it. Your file stays in your browser.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',

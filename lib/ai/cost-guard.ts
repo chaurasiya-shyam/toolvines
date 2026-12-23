@@ -10,7 +10,7 @@ import { sha256 } from './rate-limiter-service';
 import { logStructured } from './types';
 
 export const COMMUNITY_DAILY_POOL_FULL_MESSAGE =
-  'Thank you for the huge response today! Our free daily cloud AI capacity is full and resets automatically at 00:00 UTC — please come back tomorrow, keep using our instant offline engine right now, or enter your own OpenAI key above.';
+  'Today\'s free AI capacity is used up. It starts again at 00:00 UTC (5:30 am in India).';
 
 // USD rates per 1M tokens (input / output)
 const MODEL_RATES_USD_PER_1M: { match: string; inUsd: number; outUsd: number }[] = [

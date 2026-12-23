@@ -619,7 +619,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           {(workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format) && (
             <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              AI preset: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : ''}
+              Set for you: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : ''}
               {workflowConfig?.quality ? ` · ${workflowConfig.quality}% quality` : ''}
               {workflowConfig?.format ? ` · ${workflowConfig.format.toUpperCase()}` : ''}
             </p>

@@ -1,28 +1,27 @@
 import dynamic from 'next/dynamic';
-import type { ToolRendererMap } from '@/components/tools/registry-types';
+import type { ToolRendererMap, ToolRendererProps } from '@/components/tools/registry-types';
 
-const AiProductivityEngine = dynamic(() => import('@/components/tools/ai/AiProductivityEngine'));
+const AiWorkspace = dynamic(() => import('@/components/tools/ai/AiWorkspace'));
 
+const renderAiTool = (props: ToolRendererProps) => <AiWorkspace {...props} />;
+
+// Listed by hand so that the form definitions in ai-tools.ts load only on AI pages.
 export const aiToolRenderers: ToolRendererMap = {
-  'ai-text-summarizer': (props) => <AiProductivityEngine {...props} />,
-  'ai-paragraph-rewriter': (props) => <AiProductivityEngine {...props} />,
-  'commit-message-generator': (props) => <AiProductivityEngine {...props} />,
-
-  'readme-generator': (props) => <AiProductivityEngine {...props} />,
-  'user-story-generator': (props) => <AiProductivityEngine {...props} />,
-  'sql-query-generator': (props) => <AiProductivityEngine {...props} />,
-  'bash-command-generator': (props) => <AiProductivityEngine {...props} />,
-  'excel-formula-generator': (props) => <AiProductivityEngine {...props} />,
-  'meta-description-generator': (props) => <AiProductivityEngine {...props} />,
-  'blog-title-generator': (props) => <AiProductivityEngine {...props} />,
-  'meeting-notes-summarizer': (props) => <AiProductivityEngine {...props} />,
-  'prompt-generator': (props) => <AiProductivityEngine {...props} />,
-  'prompt-refiner': (props) => <AiProductivityEngine {...props} />,
-  'ai-email-writer': (props) => <AiProductivityEngine {...props} />,
-  'ai-cover-letter-generator': (props) => <AiProductivityEngine {...props} />,
-  'ai-action-item-extractor': (props) => <AiProductivityEngine {...props} />,
-  'ai-job-description-generator': (props) => <AiProductivityEngine {...props} />,
-  'ai-sop-generator': (props) => <AiProductivityEngine {...props} />,
-  'ai-documentation-generator': (props) => <AiProductivityEngine {...props} />,
+  'ai-text-summarizer': renderAiTool,
+  'ai-paragraph-rewriter': renderAiTool,
+  'ai-email-writer': renderAiTool,
+  'ai-cover-letter-generator': renderAiTool,
+  'blog-title-generator': renderAiTool,
+  'meta-description-generator': renderAiTool,
+  'prompt-generator': renderAiTool,
+  'meeting-notes-summarizer': renderAiTool,
+  'ai-job-description-generator': renderAiTool,
+  'ai-sop-generator': renderAiTool,
+  'user-story-generator': renderAiTool,
+  'excel-formula-generator': renderAiTool,
+  'sql-query-generator': renderAiTool,
+  'bash-command-generator': renderAiTool,
+  'commit-message-generator': renderAiTool,
+  'ai-documentation-generator': renderAiTool,
+  'readme-generator': renderAiTool,
 };
-

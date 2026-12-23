@@ -4138,22 +4138,17 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                                 setIsFormattingAi(true);
                                 setStatus(infoStatus('AI is formatting the text... Please wait.'));
                                 const { formatExtractedTextChunked } = await import('@/lib/ai-service');
-                                const { formattedText, providerLabel, chunksProcessed } = await formatExtractedTextChunked(
-                                  ocrText,
-                                  {
-                                    onProgress: (current, total) => {
-                                      if (total > 1) {
-                                        setStatus(infoStatus(`Formatting section ${current} of ${total}...`));
-                                      }
-                                    },
-                                  },
-                                );
+                                const formattedText = await formatExtractedTextChunked(ocrText, (current, total) => {
+                                  if (total > 1) {
+                                    setStatus(infoStatus(`Formatting section ${current} of ${total}...`));
+                                  }
+                                });
                                 if (!formattedText) {
                                   throw new Error('AI returned empty response.');
                                 }
                                 setFormattedOcrText(formattedText);
                                 setShowFormatted(true);
-                                setStatus(successStatus(`Formatted cleanly (${providerLabel}, ${chunksProcessed} section${chunksProcessed === 1 ? '' : 's'})!`));
+                                setStatus(successStatus('The text has been tidied up.'));
                               } catch (err: any) {
                                 setStatus(errorStatus(err.message || 'AI formatting failed.'));
                               } finally {

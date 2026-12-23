@@ -37,10 +37,7 @@ export const calculatorToolRenderers: ToolRendererMap = {
 
   // Hub C: Creator & Business Startup Engine
   'youtube-money-calculator': (props) => <BusinessCreatorCalculators {...props} />,
-  'electricity-bill-calculator': (props) => <BusinessCreatorCalculators {...props} />,
-  'solar-roi-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'fuel-cost-calculator': (props) => <BusinessCreatorCalculators {...props} />,
-  'startup-runway-calculator': (props) => <ClientOnly><BusinessCreatorCalculators {...props} /></ClientOnly>,
   'cac-ltv-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'saas-pricing-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'business-valuation-calculator': (props) => <BusinessCreatorCalculators {...props} />,
@@ -69,7 +66,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'ups-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'inverter-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'power-consumption-calculator': (props) => <VehicleEnergyCalculators {...props} />,
-  'kw-to-hp-converter': (props) => <VehicleEnergyCalculators {...props} />,
   'ev-charging-cost-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'mileage-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'car-loan-calculator': (props) => <VehicleEnergyCalculators {...props} />,
@@ -105,8 +101,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'invoice-generator': (props) => <ClientOnly><EcommerceCreatorCalculators {...props} /></ClientOnly>,
   'quote-generator': (props) => <ClientOnly><EcommerceCreatorCalculators {...props} /></ClientOnly>,
   'marks-percentage-calculator': (props) => <EducationCalculators {...props} />,
-  'study-hours-calculator': (props) => <EducationCalculators {...props} />,
-  'exam-score-predictor': (props) => <EducationCalculators {...props} />,
   'rank-predictor': (props) => <EducationCalculators {...props} />,
   'protein-intake-calculator': (props) => <HealthFamilyCalculators {...props} />,
   'pregnancy-week-calculator': (props) => <ClientOnly><HealthFamilyCalculators {...props} /></ClientOnly>,

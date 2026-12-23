@@ -1058,7 +1058,7 @@ function processData(items) {
     <div className="flex flex-col xl:flex-row gap-6 w-full min-h-[700px] text-slate-100">
       
       {/* ─── LEFT SIDEBAR: CONTROL DESK ──────────────────────────────────────── */}
-      <div className="w-full xl:w-96 flex flex-col gap-5 p-5 bg-slate-900/60 rounded-xl border border-slate-800 backdrop-blur-md">
+      <div className="w-full xl:w-96 flex flex-col gap-5 p-5 bg-slate-900 rounded-xl border border-slate-800 backdrop-blur-md">
         
         {/* Workspace Mode Selection */}
         <div>
@@ -1097,7 +1097,7 @@ function processData(items) {
 
         {/* Global Canvas Styles */}
         <div className="space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Canvas Canvas & Styles</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Canvas & Styles</h3>
           
           {/* Background Pickers */}
           <div>
@@ -1470,7 +1470,7 @@ function processData(items) {
         )}
 
         {/* Top Control Bar */}
-        <div className="flex items-center justify-between p-4 bg-slate-900/60 rounded-xl border border-slate-800 backdrop-blur-md">
+        <div className="flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-800 backdrop-blur-md">
           <div className="flex items-center gap-3">
             {/* Undo/Redo Buttons */}
             <button 
@@ -1537,7 +1537,7 @@ function processData(items) {
           ref={previewContainerRef}
           onDragOver={handleDragOver}
           onDrop={(e) => handleDrop(e, false)}
-          className="relative overflow-hidden flex items-center justify-center p-8 bg-slate-950/60 rounded-xl border border-slate-850 min-h-[500px]"
+          className="relative overflow-hidden flex items-center justify-center p-8 bg-slate-950 rounded-xl border border-slate-850 min-h-[500px]"
           style={{
             background: bgType === 'solid' ? solidColor : bgType === 'gradient' ? `linear-gradient(135deg, ${gradient1}, ${gradient2})` : undefined
           }}
@@ -1743,7 +1743,7 @@ function processData(items) {
           {!mainImage && (
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="absolute inset-4 rounded-xl border-2 border-dashed border-slate-700 flex flex-col items-center justify-center p-8 bg-slate-900/60 backdrop-blur-sm cursor-pointer hover:border-indigo-500 transition text-center"
+              className="absolute inset-4 rounded-xl border-2 border-dashed border-slate-700 flex flex-col items-center justify-center p-8 bg-slate-900 backdrop-blur-sm cursor-pointer hover:border-indigo-500 transition text-center"
             >
               <ImageIcon className="h-10 w-10 text-slate-500 mb-3" />
               <p className="text-sm font-semibold text-slate-200">Drag & Drop Screenshot here</p>
@@ -1764,7 +1764,7 @@ function processData(items) {
 
         {/* Bottom Metadata & Workspace Info card */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-slate-900/40 border border-slate-800 rounded-xl">
+          <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl">
             <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Input Details</h4>
             <div className="text-xs space-y-1 text-slate-300">
               <p>Type: <span className="text-indigo-400 capitalize">{activeMode} template</span></p>
@@ -1773,7 +1773,7 @@ function processData(items) {
             </div>
           </div>
 
-          <div className="p-4 bg-slate-900/40 border border-slate-800 rounded-xl flex items-center justify-between">
+          <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between">
             <div>
               <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Asset Library</h4>
               <p className="text-xs text-slate-500">Overlay stickers and texts onto mockup</p>

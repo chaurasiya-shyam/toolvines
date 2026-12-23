@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, Download, RotateCcw } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -74,7 +74,8 @@ function resolveTab(toolId?: string): Exclude<ConversionTab, 'currency'> {
 }
 
 export default function ConversionEngine({ tool }: ToolRendererProps) {
-  const searchParams = useSearchParams();
+  const preset = useToolPreset();
+  const [searchParams] = useState(() => readToolQuery(preset));
   const initialTab = resolveTab(tool?.id);
   const country = getCountry();
   const countryDefaults = getCountryDefaults(initialTab, country);

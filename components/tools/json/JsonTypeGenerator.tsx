@@ -39,7 +39,7 @@ export function JsonTypeGenerator({ input, defaultTarget = 'typescript' }: { inp
           </button>
         ))}
       </div>
-      {!result.ok ? <p className="text-sm text-red-600">{result.error}</p> : null}
+      {!input.trim() ? <p className="text-sm text-slate-600">The generated types appear here.</p> : !result.ok ? <p className="text-sm text-red-600">{result.error}</p> : null}
       {result.ok ? (
         <>
           <div className="mb-2 flex items-center justify-end">

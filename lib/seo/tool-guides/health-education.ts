@@ -55,12 +55,6 @@ export const healthEducationGuides: ToolGuideMap = {
   "attendance-calculator": { how: "Attendance is classes attended divided by classes held. If you are below the required level, the tool finds how many classes in a row you must attend. If you are above it, it finds how many you can miss.", faq: [
     ["I have attended 30 of 45 classes. How many more do I need for 75%?", "You are at 66.7%. You must attend the next 15 classes without a break, which gives 45 out of 60, or exactly 75%."],
     ["Does medical leave count?", "Many colleges relax the rule when you hand in a medical certificate, but it is rarely automatic. Ask your department."]] },
-  "study-hours-calculator": { how: "A common rule is two to three hours of study a week for every credit hour of class. A 15-credit load means about 30 hours of study on top of lectures. The tool spreads your total across the days you have free.", faq: [
-    ["How long should one study session be?", "Blocks of 25 to 50 minutes with a short break work well for most people. Several short sessions over the week beat one long one."],
-    ["What if the plan does not fit my week?", "Give the most time to the subjects with the highest marks at stake or the weakest scores, and cut the rest."]] },
-  "exam-score-predictor": { how: "The estimate combines your mock test scores with the hours you still plan to study. It assumes more study gives smaller gains as your score rises, which is what most learners see.", faq: [
-    ["How far can I trust the predicted score?", "Treat it as a rough guide. It does not know the difficulty of your paper, your sleep or your nerves on the day."],
-    ["How do I make it more useful?", "Use scores from full, timed mock papers, not chapter tests, and update them every week."]] },
   "rank-predictor": { how: "The tool turns your score or percentile into a likely rank using the number of candidates. With 10 lakh candidates, a 99 percentile means about 1 percent did as well or better, which is a rank near 10,000.", faq: [
     ["Is this based on official results?", "No. It uses a general curve, not the data of a given year. Paper difficulty and cut-offs change every year, so check the official result before making admission choices."],
     ["What is the difference between percentage and percentile?", "Percentage is the share of marks you scored. Percentile is the share of candidates you beat."]] },

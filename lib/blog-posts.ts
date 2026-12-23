@@ -12,14 +12,14 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'toolvines-2-0',
-    title: 'ToolVines 2.0: 334 Free Tools, Faster and Clearer',
+    title: 'ToolVines 2.0: 312 Free Tools, Faster and Clearer',
     excerpt: 'ToolVines 2.0 is here. Pages load faster, search forgives typing mistakes, every tool has its own guide, and each page tells you what happens to your data.',
     date: 'December 23, 2026',
     author: 'ToolVines Team',
     readTime: '3 min read',
     category: 'Product Updates',
     content: `
-      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">ToolVines 2.0 brings 334 free tools for PDFs, images, money, study, home building, code and more. There is no sign-up, and 281 of them do all their work on your own device.</p>
+      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">ToolVines 2.0 brings 312 free tools for PDFs, images, money, study, home building, code and more. There is no sign-up, and 263 of them do all their work on your own device.</p>
 
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">What is new</h2>
       <ul class="list-disc pl-5 space-y-2 my-4">
@@ -27,11 +27,13 @@ export const blogPosts: BlogPost[] = [
         <li><strong>Search that forgives mistakes.</strong> Press Ctrl+K, or tap the search box, and type what you want to do. Small spelling mistakes are fine.</li>
         <li><strong>A clear note about your data.</strong> Every tool page now says whether your input stays on your device, or is sent to a service such as our AI provider.</li>
         <li><strong>Real guides.</strong> Tools now explain the formula or method they use, with an example and answers to common questions.</li>
+        <li><strong>Rebuilt AI tools.</strong> Describe what you need on one side and read the answer on the other. Ask for changes, go back to an earlier version, and stop at any time.</li>
+        <li><strong>One tool per page.</strong> Rows of tabs are gone. To move to a related tool, open the menu above it.</li>
         <li><strong>Write for our blog.</strong> Anyone can <a href="/write-for-us" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">send in an article</a>. We read each one before it goes live.</li>
       </ul>
 
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">What we removed</h2>
-      <p>We took out nine tools that were hidden, repeated or not good enough. Old links still work and lead to the better version. One example: PDF Password Remover did the same job as the <a href="/tools/pdf-unlocker" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Unlocker</a>, so there is now only one.</p>
+      <p>We merged or removed 31 tools that repeated another tool or were not good enough. Old links still work and lead to the better version. One example: PDF Password Remover did the same job as the <a href="/tools/pdf-unlocker" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Unlocker</a>, so there is now only one.</p>
 
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Good places to start</h2>
       <ul class="list-disc pl-5 space-y-2 my-4">
@@ -215,7 +217,7 @@ Category Matches       -> +100 points
       <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">Images account for over 60% of total web page payload. Optimizing image formats, scale, and resolution is the single highest-leverage performance enhancement for Web Vitals and PageSpeed scores.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">1. Batch Compression for Bulk Assets</h3>
-      <p>Compressing images individually is time-consuming. Using our client-side <a href="/tools/batch-image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Batch Image Compressor</a>, you can compress up to 100 JPG, PNG, and WebP images simultaneously in your browser and download them as a ZIP archive with 70–85% file size reductions.</p>
+      <p>Compressing images individually is time-consuming. Using our client-side <a href="/tools/image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Compressor</a>, you can compress up to 100 JPG, PNG, and WebP images simultaneously in your browser and download them as a ZIP archive with 70–85% file size reductions.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">2. High-Quality Resolution Upscaling</h3>
       <p>Small thumbnails or legacy images can look pixelated on Retina displays. With our <a href="/tools/image-upscaler" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Upscaler</a>, you can enlarge images by 2x or 4x with fewer jagged edges.</p>

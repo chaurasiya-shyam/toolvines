@@ -46,9 +46,6 @@ export const moneyBusinessGuides: ToolGuideMap = {
   "salary-calculator": { how: "Pay is converted through hours. A yearly salary divided by 52 weeks and by your weekly hours gives the hourly rate. ₹6,00,000 a year at 40 hours a week is about ₹288 an hour.", faq: [
     ["Is this pay before or after tax?", "Before tax. Use the in-hand salary calculator to see what reaches your bank account."],
     ["How many working days are in a month?", "About 21.7 on average for a five-day week, and 26 for a six-day week. Many Indian employers use 26 to work out a day's wage."]] },
-  "tax-calculator": { how: "Income tax is worked out slab by slab. Only the part of your income inside a slab is taxed at that slab's rate, so moving into a higher slab never lowers your take-home pay on the earlier part.", faq: [
-    ["What is taxable income?", "Your total income minus the deductions you are allowed to claim, such as the standard deduction for salaried people."],
-    ["Is this figure my final tax?", "It is an estimate. Special income such as capital gains is taxed at its own rates. Check with a tax adviser before you file."]] },
   "advanced-tax-calculator": { how: "The tool works out your tax twice, once under the old regime with your deductions and once under the new regime with lower rates and few deductions, then shows which is cheaper.", faq: [
     ["Which regime is usually better?", "For FY 2025-26 the new regime has no tax up to ₹12 lakh of normal income, or ₹12.75 lakh for salaried people. The old regime can still win at higher incomes if you claim large HRA, 80C and home loan deductions."],
     ["What is marginal relief?", "It stops a small rise in income from causing a much larger rise in tax when you just cross a limit, such as the ₹12 lakh mark or a surcharge level."]] },
@@ -67,12 +64,6 @@ export const moneyBusinessGuides: ToolGuideMap = {
   "advanced-wealth-calculator": { how: "XIRR finds the single yearly return that explains a set of payments made on different dates. It tries a rate, checks the result and improves it until money in and money out balance.", faq: [
     ["Why does XIRR show an error or a strange number?", "It needs at least one payment in and one value out, with opposite signs. Very short periods also give extreme yearly figures."],
     ["When should I use XIRR instead of CAGR?", "Use XIRR for a SIP or any set of deposits on different dates. Use CAGR when you invested once."]] },
-  "margin-calculator": { how: "Margin compares profit with the selling price. Markup compares the same profit with the cost. Buying at ₹80 and selling at ₹100 is a 20% margin but a 25% markup.", faq: [
-    ["How do I set a price for a target margin?", "Divide the cost by 1 minus the margin. For a 40% margin on a ₹60 cost, the price is 60 / 0.6 = ₹100."],
-    ["Can margin be more than 100%?", "No, because profit cannot be larger than the selling price. Markup can be any size."]] },
-  "profit-calculator": { how: "Profit is the selling price minus the cost price and all other costs, such as shipping, packing and fees. Margin divides that profit by sales, and return divides it by what you spent.", faq: [
-    ["What is the difference between gross and net profit?", "Gross profit takes away only the cost of the goods. Net profit also takes away rent, wages, advertising, fees and tax."],
-    ["Which costs do sellers often forget?", "Returns, payment fees, packing and the time spent on each order."]] },
   "product-margin-calculator": { how: "Enter the cost and either the price or the margin you want. The tool works out the rest: margin is profit divided by price, and markup is profit divided by cost.", faq: [
     ["What is a good margin for retail products?", "It varies a lot. Groceries may run at 2% to 5% net, while clothing and beauty often aim for a gross margin of 50% or more."],
     ["How does a discount affect margin?", "More than most people expect. With a 40% margin, a 10% discount cuts your profit by a quarter."]] },
@@ -88,9 +79,6 @@ export const moneyBusinessGuides: ToolGuideMap = {
   "business-valuation-calculator": { how: "A multiple values a business as its yearly profit (EBITDA) or sales times a number typical for its industry. The DCF method adds up future cash flows after reducing them for time and risk.", faq: [
     ["Which method should a small business use?", "Buyers of small businesses mostly use a multiple of yearly profit, often 2 to 5 times. DCF suits companies with steady, predictable cash."],
     ["Is this enough for a sale or a tax filing?", "No. It gives a starting range. For a sale, a funding round or a tax matter, get a registered valuer."]] },
-  "startup-runway-calculator": { how: "Runway in months = cash in the bank / net burn, where net burn is monthly spending minus monthly income. ₹60 lakh in the bank with a ₹5 lakh net burn lasts 12 months.", faq: [
-    ["How much runway should a startup keep?", "Aim for 18 months after raising money, and start the next round with at least 6 to 9 months left, because raising takes time."],
-    ["What if income is growing?", "Runway gets longer than the simple figure. Plan with the simple figure anyway, so you are safe if growth slows."]] },
   "burn-rate-calculator": { how: "Gross burn is everything you spend in a month. Net burn takes away the money coming in. If you spend ₹8 lakh and earn ₹3 lakh, gross burn is ₹8 lakh and net burn is ₹5 lakh.", faq: [
     ["Which number do investors ask for?", "Net burn, because it shows how fast cash falls. They also compare it with new revenue to see how well the money is used."],
     ["Should yearly bills be included?", "Yes. Spread insurance, licences and tax over 12 months so the average is honest."]] },

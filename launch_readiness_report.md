@@ -1,6 +1,6 @@
 # ToolVines Launch Readiness Report
 
-*Generated on: 2026-12-23T10:19:47.564Z*
+*Generated on: 2026-12-23T21:12:07.322Z*
 
 These scores come from pattern checks on source code. They show that expected pieces exist, not that a tool works or meets WCAG. Use the test suite and a browser check for that.
 
@@ -8,8 +8,8 @@ These scores come from pattern checks on source code. They show that expected pi
 
 | Metric | Value |
 | :--- | :--- |
-| **Total Tools Evaluated** | 334 |
-| **✅ Launch Ready** | 334 (100%) |
+| **Total Tools Evaluated** | 312 |
+| **✅ Launch Ready** | 312 (100%) |
 | **⚠ Launch After Fixes** | 0 (0%) |
 | **❌ Do Not Launch** | 0 (0%) |
 | **Overall Platform Readiness Index** | **97%** |
@@ -22,7 +22,7 @@ These scores come from pattern checks on source code. They show that expected pi
 | User Experience (UX) | 99% |
 | Mobile & Touch Responsiveness | 100% |
 | Accessibility (WCAG 2.2 Compliance) | 93% |
-| Performance (Speed & Threading) | 84% |
+| Performance (Speed & Threading) | 85% |
 | Security & Validation | 97% |
 | SEO & Content Coverage | 100% |
 | Test Coverage & Integration | 100% |
@@ -31,20 +31,20 @@ These scores come from pattern checks on source code. They show that expected pi
 
 | Category | Tools Count | Average Score |
 | :--- | :--- | :--- |
-| Image Tools | 26 | 98% |
+| Image Tools | 25 | 98% |
 | Social Media Tools | 8 | 97% |
 | PDF Tools | 15 | 100% |
-| Document Tools | 21 | 98% |
-| AI Tools | 19 | 98% |
-| Calculators | 39 | 94% |
-| Finance Calculators | 42 | 95% |
-| Land & Property Tools | 23 | 96% |
+| Document Tools | 16 | 98% |
+| AI Tools | 17 | 99% |
+| Calculators | 33 | 94% |
+| Finance Calculators | 39 | 96% |
+| Land & Property Tools | 22 | 96% |
 | Utilities | 32 | 97% |
 | Marketing Tools | 4 | 97% |
-| Developer Tools | 79 | 97% |
+| Developer Tools | 77 | 97% |
 | Space & Astronomy Tools | 5 | 98% |
 | How It Works Explainers | 8 | 97% |
-| Earth, Geography & Simulation Tools | 12 | 97% |
+| Earth, Geography & Simulation Tools | 10 | 97% |
 | Annotation Tools | 1 | 98% |
 
 ## Complete Tool Scorecard
@@ -75,7 +75,6 @@ These scores come from pattern checks on source code. They show that expected pi
 | `image-diff-viewer` | Interactive Image Diff Viewer | Image Tools | 94% | ✅ Launch Ready | None |
 | `image-to-text` | Image to Text (OCR) | Image Tools | 100% | ✅ Launch Ready | None |
 | `svg-to-png` | SVG to PNG Converter | Image Tools | 100% | ✅ Launch Ready | None |
-| `batch-image-compressor` | Batch Image Compressor | Image Tools | 98% | ✅ Launch Ready | None |
 | `image-upscaler` | Image Upscaler | Image Tools | 96% | ✅ Launch Ready | None |
 | `pdf-merger` | PDF Merger | PDF Tools | 100% | ✅ Launch Ready | None |
 | `pdf-page-extractor` | PDF Page Extractor | PDF Tools | 98% | ✅ Launch Ready | None |
@@ -97,43 +96,36 @@ These scores come from pattern checks on source code. They show that expected pi
 | `doc-text-cleaner` | Document Text Cleaner | Document Tools | 98% | ✅ Launch Ready | None |
 | `word-counter-pro` | Word Counter | Document Tools | 97% | ✅ Launch Ready | None |
 | `case-converter` | Case Converter Pro | Document Tools | 99% | ✅ Launch Ready | None |
-| `remove-duplicate-lines` | Duplicate Line Remover | Document Tools | 95% | ✅ Launch Ready | SEO: tool has fewer than 3 FAQs (2) |
+| `remove-duplicate-lines` | Duplicate Line Remover | Document Tools | 98% | ✅ Launch Ready | None |
 | `text-sorter` | Alphabetical Text Sorter | Document Tools | 98% | ✅ Launch Ready | None |
 | `text-reverser` | Text and Line Reverser | Document Tools | 98% | ✅ Launch Ready | None |
 | `slug-generator` | URL Slug Generator | Document Tools | 98% | ✅ Launch Ready | None |
-| `character-counter` | Word & Character Counter | Document Tools | 95% | ✅ Launch Ready | SEO: tool has fewer than 3 FAQs (2) |
-| `reading-time-calculator` | Reading Time Estimator | Document Tools | 98% | ✅ Launch Ready | None |
-| `keyword-density-checker` | Keyword Density Analyzer | Document Tools | 98% | ✅ Launch Ready | None |
+| `character-counter` | Word & Character Counter | Document Tools | 98% | ✅ Launch Ready | None |
 | `text-diff-checker` | Visual Text Diff Checker | Document Tools | 98% | ✅ Launch Ready | None |
 | `find-replace-tool` | Text Find & Replace Tool | Document Tools | 98% | ✅ Launch Ready | None |
 | `regex-tester` | Regex Tester and Evaluator | Document Tools | 97% | ✅ Launch Ready | None |
-| `regex-generator` | Regex Pattern Generator | Document Tools | 98% | ✅ Launch Ready | None |
 | `markdown-editor` | Markdown Live Editor | Document Tools | 97% | ✅ Launch Ready | None |
 | `markdown-to-html` | Markdown to HTML Converter | Document Tools | 97% | ✅ Launch Ready | None |
 | `html-to-markdown` | HTML to Markdown Converter | Document Tools | 97% | ✅ Launch Ready | None |
-| `remove-extra-spaces` | Extra Space Remover | Document Tools | 98% | ✅ Launch Ready | None |
-| `remove-empty-lines` | Empty Line Remover | Document Tools | 98% | ✅ Launch Ready | None |
 | `lorem-ipsum-generator` | Lorem Ipsum Generator | Document Tools | 98% | ✅ Launch Ready | None |
 | `word-document-viewer` | Open Word / Docs Online | Document Tools | 98% | ✅ Launch Ready | None |
-| `ai-text-summarizer` | AI Text Summarizer | AI Tools | 98% | ✅ Launch Ready | None |
-| `ai-paragraph-rewriter` | AI Paragraph Rewriter | AI Tools | 98% | ✅ Launch Ready | None |
-| `commit-message-generator` | AI Commit Message Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `readme-generator` | AI Project README Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `user-story-generator` | AI User Story Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `sql-query-generator` | AI SQL Query Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `bash-command-generator` | AI Bash Command Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `excel-formula-generator` | AI Excel Formula Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `meta-description-generator` | AI Meta Description Writer | AI Tools | 98% | ✅ Launch Ready | None |
-| `blog-title-generator` | AI Blog Title Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `meeting-notes-summarizer` | AI Meeting Notes Summarizer | AI Tools | 96% | ✅ Launch Ready | SEO: tool has fewer than 3 FAQs (2) |
-| `prompt-generator` | AI Prompt Generator Pro | AI Tools | 98% | ✅ Launch Ready | None |
-| `prompt-refiner` | AI Prompt Refiner and Optimizer | AI Tools | 98% | ✅ Launch Ready | None |
-| `ai-email-writer` | AI Smart Email Writer | AI Tools | 96% | ✅ Launch Ready | SEO: tool has fewer than 3 FAQs (2) |
-| `ai-cover-letter-generator` | AI Cover Letter Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `ai-action-item-extractor` | AI Action Item Extractor | AI Tools | 98% | ✅ Launch Ready | None |
-| `ai-job-description-generator` | AI Job Description Writer | AI Tools | 98% | ✅ Launch Ready | None |
-| `ai-sop-generator` | AI SOP Template Generator | AI Tools | 98% | ✅ Launch Ready | None |
-| `ai-documentation-generator` | AI Code Documentation Writer | AI Tools | 98% | ✅ Launch Ready | None |
+| `ai-text-summarizer` | AI Text Summarizer | AI Tools | 99% | ✅ Launch Ready | None |
+| `ai-paragraph-rewriter` | AI Paragraph Rewriter | AI Tools | 99% | ✅ Launch Ready | None |
+| `commit-message-generator` | AI Commit Message Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `readme-generator` | AI Project README Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `user-story-generator` | AI User Story Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `sql-query-generator` | AI SQL Query Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `bash-command-generator` | AI Bash Command Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `excel-formula-generator` | AI Excel Formula Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `meta-description-generator` | AI Meta Description Writer | AI Tools | 99% | ✅ Launch Ready | None |
+| `blog-title-generator` | AI Blog Title Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `meeting-notes-summarizer` | AI Meeting Notes Summarizer | AI Tools | 99% | ✅ Launch Ready | None |
+| `prompt-generator` | AI Prompt Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `ai-email-writer` | AI Smart Email Writer | AI Tools | 99% | ✅ Launch Ready | None |
+| `ai-cover-letter-generator` | AI Cover Letter Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `ai-job-description-generator` | AI Job Description Writer | AI Tools | 99% | ✅ Launch Ready | None |
+| `ai-sop-generator` | AI SOP Template Generator | AI Tools | 99% | ✅ Launch Ready | None |
+| `ai-documentation-generator` | AI Code Documentation Writer | AI Tools | 99% | ✅ Launch Ready | None |
 | `age-calculator` | Advanced Age & Life Milestones Calculator | Calculators | 95% | ✅ Launch Ready | None |
 | `bmi-calculator` | BMI Calculator | Calculators | 94% | ✅ Launch Ready | None |
 | `calorie-calculator` | Calorie Calculator | Calculators | 94% | ✅ Launch Ready | None |
@@ -149,10 +141,7 @@ These scores come from pattern checks on source code. They show that expected pi
 | `grade-calculator` | Grade Calculator | Calculators | 94% | ✅ Launch Ready | None |
 | `attendance-calculator` | Attendance Calculator | Calculators | 94% | ✅ Launch Ready | None |
 | `youtube-money-calculator` | YouTube Earnings Calculator | Calculators | 96% | ✅ Launch Ready | None |
-| `electricity-bill-calculator` | Electricity Bill Calculator | Calculators | 96% | ✅ Launch Ready | None |
-| `solar-roi-calculator` | Solar Panel ROI Calculator | Calculators | 96% | ✅ Launch Ready | None |
 | `fuel-cost-calculator` | Fuel Cost Calculator | Calculators | 96% | ✅ Launch Ready | None |
-| `startup-runway-calculator` | Startup Runway Calculator | Calculators | 96% | ✅ Launch Ready | None |
 | `cac-ltv-calculator` | LTV:CAC Ratio Calculator | Calculators | 96% | ✅ Launch Ready | None |
 | `saas-pricing-calculator` | SaaS MRR & Pricing Modeler | Calculators | 96% | ✅ Launch Ready | None |
 | `business-valuation-calculator` | Business Valuation Calculator | Calculators | 96% | ✅ Launch Ready | None |
@@ -180,8 +169,7 @@ These scores come from pattern checks on source code. They show that expected pi
 | `battery-backup-calculator` | Inverter Battery Backup Calculator | Calculators | 93% | ✅ Launch Ready | None |
 | `ups-calculator` | UPS Power Sizing Calculator | Calculators | 93% | ✅ Launch Ready | None |
 | `inverter-calculator` | Home Inverter Sizing Calculator | Calculators | 93% | ✅ Launch Ready | None |
-| `power-consumption-calculator` | Appliance Power Calculator | Calculators | 93% | ✅ Launch Ready | None |
-| `kw-to-hp-converter` | kW to HP Power Converter | Calculators | 93% | ✅ Launch Ready | None |
+| `power-consumption-calculator` | Electricity Bill & Appliance Power Calculator | Calculators | 93% | ✅ Launch Ready | None |
 | `ev-charging-cost-calculator` | EV Charging Cost Calculator | Calculators | 93% | ✅ Launch Ready | None |
 | `mileage-calculator` | Fuel Mileage Calculator | Calculators | 93% | ✅ Launch Ready | None |
 | `car-loan-calculator` | Car Loan EMI Calculator | Finance Calculators | 93% | ✅ Launch Ready | None |
@@ -193,7 +181,7 @@ These scores come from pattern checks on source code. They show that expected pi
 | `amazon-fee-calculator` | Amazon Seller Fee Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `flipkart-fee-calculator` | Flipkart Seller Fee Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `shopify-profit-calculator` | Shopify Profit Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
-| `product-margin-calculator` | Product Margin Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
+| `product-margin-calculator` | Profit Margin Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `break-even-calculator` | Business Break-even Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `roi-calculator` | Return on Investment (ROI) Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `selling-price-calculator` | Selling Price Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
@@ -211,20 +199,18 @@ These scores come from pattern checks on source code. They show that expected pi
 | `cpm-calculator` | Marketing CPM Cost Calculator | Marketing Tools | 97% | ✅ Launch Ready | None |
 | `ctr-calculator` | Click-Through Rate (CTR) Calculator | Marketing Tools | 97% | ✅ Launch Ready | None |
 | `roas-calculator` | Return on Ad Spend (ROAS) Calculator | Marketing Tools | 97% | ✅ Launch Ready | None |
-| `burn-rate-calculator` | Startup Burn Rate Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
+| `burn-rate-calculator` | Burn Rate & Runway Calculator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `profit-forecast-calculator` | Profit Forecast Modeler | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `invoice-generator` | Business Invoice PDF Generator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `quote-generator` | Business Quote PDF Generator | Finance Calculators | 97% | ✅ Launch Ready | None |
 | `marks-percentage-calculator` | Academic Marks Percentage Calculator | Calculators | 94% | ✅ Launch Ready | None |
-| `study-hours-calculator` | Weekly Study Hours Calculator | Calculators | 94% | ✅ Launch Ready | None |
-| `exam-score-predictor` | Exam Score Predictor Tool | Calculators | 94% | ✅ Launch Ready | None |
 | `rank-predictor` | Student Rank Predictor Tool | Calculators | 94% | ✅ Launch Ready | None |
 | `protein-intake-calculator` | Daily Protein Intake Calculator | Calculators | 94% | ✅ Launch Ready | None |
 | `pregnancy-week-calculator` | Pregnancy Week Tracker | Calculators | 94% | ✅ Launch Ready | None |
 | `life-timeline-simulator` | Life Timeline Simulator | Calculators | 97% | ✅ Launch Ready | None |
 | `json-formatter` | JSON Formatter | Developer Tools | 98% | ✅ Launch Ready | None |
 | `json-validator` | JSON Validator | Developer Tools | 98% | ✅ Launch Ready | None |
-| `json-minifier` | JSON Minifier | Developer Tools | 96% | ✅ Launch Ready | SEO: tool has fewer than 3 FAQs (2) |
+| `json-minifier` | JSON Minifier | Developer Tools | 98% | ✅ Launch Ready | None |
 | `json-viewer` | JSON Viewer | Developer Tools | 98% | ✅ Launch Ready | None |
 | `json-compare` | JSON Compare | Developer Tools | 98% | ✅ Launch Ready | None |
 | `json-merge` | JSON Merge | Developer Tools | 98% | ✅ Launch Ready | None |
@@ -262,8 +248,6 @@ These scores come from pattern checks on source code. They show that expected pi
 | `yolo-validator` | YOLO Validator | Developer Tools | 98% | ✅ Launch Ready | None |
 | `dataset-merger` | Dataset Merger | Developer Tools | 98% | ✅ Launch Ready | None |
 | `url-encoder` | URL Encoder/Decoder | Developer Tools | 96% | ✅ Launch Ready | None |
-| `code-minifier` | Quick Code Minifier | Developer Tools | 97% | ✅ Launch Ready | None |
-| `code-formatter` | Quick Code Formatter | Developer Tools | 97% | ✅ Launch Ready | None |
 | `base64-encoder-decoder` | Base64 Encoder & Decoder | Developer Tools | 100% | ✅ Launch Ready | None |
 | `aes-encryption-decryption` | AES Symmetric Encryption/Decryption | Developer Tools | 97% | ✅ Launch Ready | None |
 | `hmac-generator` | HMAC Signature Generator | Developer Tools | 97% | ✅ Launch Ready | None |
@@ -278,7 +262,7 @@ These scores come from pattern checks on source code. They show that expected pi
 | `url-parser` | URL Parser & Parameter Extractor | Developer Tools | 97% | ✅ Launch Ready | None |
 | `html-formatter` | HTML Formatter and Beautifier | Developer Tools | 96% | ✅ Launch Ready | None |
 | `css-formatter` | CSS Formatter and Beautifier | Developer Tools | 95% | ✅ Launch Ready | None |
-| `js-formatter` | Javascript Code Formatter | Developer Tools | 96% | ✅ Launch Ready | None |
+| `js-formatter` | JavaScript Formatter & Minifier | Developer Tools | 96% | ✅ Launch Ready | None |
 | `sql-formatter` | SQL Query Formatter | Developer Tools | 96% | ✅ Launch Ready | None |
 | `xml-formatter` | XML Formatter and Beautifier | Developer Tools | 96% | ✅ Launch Ready | None |
 | `xml-validator` | XML Validator and Linter | Developer Tools | 96% | ✅ Launch Ready | None |
@@ -338,23 +322,19 @@ These scores come from pattern checks on source code. They show that expected pi
 | `property-construction-calculators` | Property & Construction Calculator | Land & Property Tools | 96% | ✅ Launch Ready | None |
 | `survey-gis-tools` | Survey & GIS Coordinate Converter | Land & Property Tools | 94% | ✅ Launch Ready | None |
 | `government-revenue-tools` | Stamp Duty & Registration Calculator | Land & Property Tools | 96% | ✅ Launch Ready | None |
-| `professional-construction-calculator` | Professional Construction Estimator | Land & Property Tools | 94% | ✅ Launch Ready | None |
 | `emi-calculator` | EMI Calculator | Finance Calculators | 96% | ✅ Launch Ready | None |
 | `loan-eligibility-calculator` | Loan Eligibility Calculator | Finance Calculators | 96% | ✅ Launch Ready | None |
 | `sip-calculator` | SIP Calculator | Finance Calculators | 95% | ✅ Launch Ready | None |
-| `swp-calculator` | SWP Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
-| `fd-calculator` | FD Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
-| `rd-calculator` | RD Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
+| `swp-calculator` | SWP Calculator | Finance Calculators | 96% | ✅ Launch Ready | None |
+| `fd-calculator` | FD Calculator | Finance Calculators | 96% | ✅ Launch Ready | None |
+| `rd-calculator` | RD Calculator | Finance Calculators | 96% | ✅ Launch Ready | None |
 | `cagr-calculator` | CAGR Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
 | `inflation-calculator` | Inflation Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
 | `compound-interest-calculator` | Compound Interest Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
 | `gst-calculator` | GST Calculator | Finance Calculators | 98% | ✅ Launch Ready | None |
-| `salary-calculator` | Salary Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
-| `tax-calculator` | Income Tax Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
-| `margin-calculator` | Margin Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
-| `profit-calculator` | Profit Calculator | Finance Calculators | 94% | ✅ Launch Ready | None |
+| `salary-calculator` | Salary Calculator | Finance Calculators | 93% | ✅ Launch Ready | None |
 | `advanced-salary-calculator` | Advanced Salary & In-Hand Calculator | Finance Calculators | 95% | ✅ Launch Ready | None |
-| `advanced-tax-calculator` | Indian Income Tax & Deductions Engine | Finance Calculators | 96% | ✅ Launch Ready | None |
+| `advanced-tax-calculator` | Income Tax Calculator (India) | Finance Calculators | 96% | ✅ Launch Ready | None |
 | `payroll-benefits-calculator` | PF, ESI & Payroll Cost Calculator | Finance Calculators | 95% | ✅ Launch Ready | None |
 | `retirement-switch-calculator` | Retirement Corpus, Switch & ESOP Calculator | Finance Calculators | 95% | ✅ Launch Ready | None |
 | `freelancer-business-tax-calculator` | Freelancer Tax & TDS Calculator | Finance Calculators | 95% | ✅ Launch Ready | None |
@@ -374,8 +354,6 @@ These scores come from pattern checks on source code. They show that expected pi
 | `earth-history-timeline` | Geological Earth History Timeline | How It Works Explainers | 97% | ✅ Launch Ready | None |
 | `earth-day-night-simulator` | Earth Day & Night Simulator | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |
 | `antipode-finder` | Antipode Finder Map | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |
-| `internet-route-simulator` | Internet Route Map Simulator | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |
-| `flood-simulator` | Sea Level Rise Flood Simulator | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |
 | `world-population-simulator` | World Population Simulator | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |
 | `what-if-earth-stopped-spinning` | What If Earth Stopped Spinning Simulator | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |
 | `what-if-moon-disappeared` | What If Moon Disappeared Simulator | Earth, Geography & Simulation Tools | 97% | ✅ Launch Ready | None |

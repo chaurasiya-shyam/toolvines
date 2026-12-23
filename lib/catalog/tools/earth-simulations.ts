@@ -46,50 +46,6 @@ export const earthSimulationTools: Tool[] = [
     keywords: ['antipode finder', 'opposite side of the earth map', 'what is directly below me', 'dig to China map', 'antipodal coordinates calculator', 'free antipode finder online', 'online antipode map calculator free']
   },
   {
-    id: 'internet-route-simulator',
-    name: 'Internet Route Map Simulator',
-    description: 'Visualize how data travels across global undersea fiber-optic cables from your device to server data centers.',
-    fullDescription: 'An educational traceroute simulation mapping undersea internet backbone cables. Enter any domain, and view an animated geographical routing hop connecting client devices to Edge CDNs, DNS services, and central servers.',
-    categoryId: 'earth-simulation-tools',
-    category: 'Earth, Geography & Simulation Tools',
-    family: 'utility',
-    icon: '🌐',
-    featured: true,
-    available: true,
-    howToSteps: [
-      { name: 'Enter Domain Name', text: 'Input any website domain (e.g., google.com) in the address panel.' },
-      { name: 'Animate Traceroute Hops', text: 'Click Trace. Observe data packet nodes travelling across submarine fiber routes.' },
-      { name: 'Analyze Latency Logs', text: 'Inspect telemetry tables displaying network hops, estimated ping latency, and server locations.' }
-    ],
-    faq: [
-      { question: 'Is this showing my actual network traceroute?', answer: 'No. Web browsers cannot execute ICMP traceroutes directly due to security sandboxing. This tool displays an illustrative routing simulation showing how traffic travels over undersea backbones.' },
-      { question: 'How is domain location determined?', answer: 'The simulator performs a server-side IP lookup using domain name records and resolves the hosting provider\'s approximate latitude and longitude.' }
-    ],
-    keywords: ['internet route simulator', 'subsea cable map traceroute', 'how data travels globally map', 'undersea fiber network visualizer', 'ping hop simulator']
-  },
-  {
-    id: 'flood-simulator',
-    name: 'Sea Level Rise Flood Simulator',
-    description: 'Simulate sea level rise impacts on coastal cities with interactive height controllers.',
-    fullDescription: 'An environmental sea level rise visualizer. Slide the elevation controller from 0 to 20 meters to project flood boundaries across major global coastal metropolises.',
-    categoryId: 'earth-simulation-tools',
-    category: 'Earth, Geography & Simulation Tools',
-    family: 'utility',
-    icon: '🌊',
-    featured: true,
-    available: true,
-    howToSteps: [
-      { name: 'Choose Coastal City', text: 'Select a preset low-lying city like Mumbai, New York, London, or Tokyo.' },
-      { name: 'Set Sea Level Rise', text: 'Adjust the height slider to simulate different levels of glacial melting and ocean rises.' },
-      { name: 'Analyze Flooded Areas', text: 'Observe colored contour masks identifying submerged districts and estimated displaced populations.' }
-    ],
-    faq: [
-      { question: 'How is the flood overlay determined?', answer: 'We map geographical coordinates against global terrain elevation datasets. Land below the chosen sea level height threshold is marked as flooded.' },
-      { question: 'What is the projected sea level rise?', answer: 'IPCC models estimate global mean sea levels will rise between 0.5 to 1.0 meters by 2100 depending on carbon emission trajectories.' }
-    ],
-    keywords: ['sea level rise flood simulator', 'coastal flooding map interactive', 'elevation flood zone map', 'climate change ocean rise simulator', 'glacier melt flood map']
-  },
-  {
     id: 'world-population-simulator',
     name: 'World Population Simulator',
     description: 'Track real-time global population growth, compare density metrics, and project birth/death counts.',

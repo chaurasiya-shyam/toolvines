@@ -1,13 +1,29 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 
 type ToolTab = 'gps-converter' | 'distance';
 
+/** Which tab each landing page opens. */
+export const SURVEY_TAB_BY_PAGE: Record<string, ToolTab> = {
+  'gps-coordinate-converter': 'gps-converter',
+  'latitude-longitude-converter': 'gps-converter',
+  'utm-converter': 'gps-converter',
+  'distance-between-coordinates': 'distance',
+  'bearing-calculator': 'distance',
+  'land-survey-calculator': 'distance',
+  'boundary-length-calculator': 'distance',
+  'plot-mapping-calculator': 'distance',
+};
+
 export default function SurveyGisTools() {
-  const [activeTab, setActiveTab] = useState<ToolTab>('gps-converter');
+  const preset = useToolPreset();
+  const [activeTab, setActiveTab] = useState<ToolTab>(
+    () => SURVEY_TAB_BY_PAGE[readToolQuery(preset).get('tool') ?? ''] ?? 'gps-converter',
+  );
 
   // DMS to DD states
   const [dmsLatDeg, setDmsLatDeg] = useState('40');
@@ -29,18 +45,6 @@ export default function SurveyGisTools() {
   const [lng1, setLng1] = useState('-74.0060');
   const [lat2, setLat2] = useState('34.0522'); // Los Angeles
   const [lng2, setLng2] = useState('-118.2437');
-
-  // URL State Sync
-  useState(() => {
-    if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
-    const qTool = query.get('tool');
-    if (qTool === 'gps-coordinate-converter' || qTool === 'latitude-longitude-converter' || qTool === 'dms-converter' || qTool === 'utm-converter') {
-      setActiveTab('gps-converter');
-    } else if (qTool === 'distance-between-coordinates' || qTool === 'bearing-calculator' || qTool === 'land-survey-calculator' || qTool === 'boundary-length-calculator') {
-      setActiveTab('distance');
-    }
-  });
 
   // 1. DMS ↔ DD Converter
   const conversionResult = useMemo(() => {

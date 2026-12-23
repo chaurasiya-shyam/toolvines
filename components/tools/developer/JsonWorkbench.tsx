@@ -1539,7 +1539,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           )}
 
           {mode === 'search' && (
-            <input aria-label="Strip Outer Quotes"
+            <input aria-label="Search query"
               type="text"
               value={secondaryInput}
               onChange={(e) => setSecondaryInput(e.target.value)}
@@ -1672,7 +1672,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
       {/* ── Editors ── */}
       {isDualInputMode ? (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <JsonEditor
             value={input}
             onChange={handleInputChange}
@@ -1694,13 +1694,18 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             theme={editorTheme}
           />
           {isCompareMode ? (
-            <div className="xl:col-span-2">
+            <div className="lg:col-span-2">
               <JsonDiffViewer inputA={input} inputB={secondaryInput} />
+            </div>
+          ) : null}
+          {mode !== 'compare' && output ? (
+            <div className="lg:col-span-2">
+              <JsonEditor value={output} onChange={handleOutputChange} ariaLabel="Output" theme={editorTheme} />
             </div>
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {/* Input Editor */}
           <div className="flex flex-col gap-3">
             <JsonEditor
@@ -1822,7 +1827,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 uploadLabel="Upload JSON"
                 placeholder="Output will appear here after running the action…"
                 language={outputLanguage}
-                ariaLabel="Editor"
+                ariaLabel="Output"
                 theme={editorTheme}
               />
             )}

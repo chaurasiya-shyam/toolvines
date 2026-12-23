@@ -25,6 +25,10 @@ export const BEDROCK_TIER_PROFILES: Record<
   },
 };
 
+/** Longest single message and longest whole conversation the AI accepts, in characters. */
+export const MAX_AI_MESSAGE_CHARS = 16_000;
+export const MAX_AI_TOTAL_CONTEXT_CHARS = 36_000;
+
 export interface AiTaskSpec {
   id: string;
   tier: AiModelTier;
@@ -60,7 +64,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'ai-text-summarizer': {
     id: 'ai-text-summarizer',
     tier: 'lite',
-    maxTokens: 750,
+    maxTokens: 1100,
     temperature: 0.25,
     outputMode: 'markdown',
     cacheable: false,
@@ -77,7 +81,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'ai-paragraph-rewriter': {
     id: 'ai-paragraph-rewriter',
     tier: 'lite',
-    maxTokens: 750,
+    maxTokens: 4000,
     temperature: 0.45,
     outputMode: 'markdown',
     cacheable: false,
@@ -92,7 +96,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'commit-message-generator': {
     id: 'commit-message-generator',
     tier: 'micro',
-    maxTokens: 240,
+    maxTokens: 320,
     temperature: 0.15,
     outputMode: 'text',
     cacheable: true,
@@ -101,14 +105,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     buildSystemPrompt: (opts) =>
       `You are a Principal Engineer writing Conventional Commits v1.0. ${
         opts?.commitType ? `Use commit prefix "${opts.commitType}${opts?.breakingChange ? '!' : ''}".` : 'Pick the accurate conventional prefix (feat, fix, refactor, docs, perf, test, chore).'
-      } Output format: <type>(<scope>)${opts?.breakingChange ? '!' : ''}: <imperative subject under 72 chars>, blank line, 2-4 concise bullet points${
+      } Output format: <type>(<scope>)${opts?.breakingChange ? '!' : ''}: <imperative subject under 72 chars>, blank line, 1-4 concise bullet points${
         opts?.commitFooter ? `, and footer "${opts.commitFooter}"` : ''
-      }. Return ONLY the commit message, no code fences or preamble.`,
+      }. Describe only what the diff or note shows: a corrected calculation is a fix, and never claim tests or checks that are not mentioned. Return ONLY the commit message, no code fences or preamble.`,
   },
   'readme-generator': {
     id: 'readme-generator',
     tier: 'lite',
-    maxTokens: 1050,
+    maxTokens: 1800,
     temperature: 0.35,
     outputMode: 'markdown',
     cacheable: true,
@@ -116,14 +120,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     maxInputChars: 12000,
     buildSystemPrompt: (opts) =>
       withToneAndLength(
-        'You are a staff developer advocate. Generate a complete, clean GitHub README.md including Title & tagline, Features, Tech Stack/Prerequisites, Installation, Usage examples, Configuration env table (if relevant), and License.',
+        'You are a staff developer advocate. Generate a complete, clean GitHub README.md including Title & tagline, Features, Tech Stack/Prerequisites, Installation, Usage examples, Configuration env table (if relevant), and License. Use only the commands, settings and licence the user gives. Leave out a section when there is nothing to put in it.',
         opts,
       ),
   },
   'user-story-generator': {
     id: 'user-story-generator',
     tier: 'lite',
-    maxTokens: 850,
+    maxTokens: 1300,
     temperature: 0.3,
     outputMode: 'markdown',
     cacheable: true,
@@ -138,7 +142,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'sql-query-generator': {
     id: 'sql-query-generator',
     tier: 'haiku',
-    maxTokens: 600,
+    maxTokens: 900,
     temperature: 0.1,
     outputMode: 'code',
     cacheable: true,
@@ -146,14 +150,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     maxInputChars: 10000,
     buildSystemPrompt: (opts) => {
       const dialect = opts?.sqlDialect || 'PostgreSQL';
-      const schemaNote = opts?.sqlSchema ? ` Schema DDL reference: ${opts.sqlSchema.slice(0, 2000)}` : '';
+      const schemaNote = opts?.sqlSchema ? ` Schema DDL reference: ${opts.sqlSchema}` : '';
       return `You are a Principal Database Engineer specializing in ${dialect}. Write an idiomatic, indexed-friendly ${dialect} query matching the user request. Use CTEs where helpful, avoid SELECT * unless requested, and add a short '-- Note:' comment if destructive DELETE/DROP/UPDATE or index hints apply. Output ONLY valid SQL.${schemaNote}`;
     },
   },
   'bash-command-generator': {
     id: 'bash-command-generator',
     tier: 'haiku',
-    maxTokens: 550,
+    maxTokens: 800,
     temperature: 0.1,
     outputMode: 'code',
     cacheable: true,
@@ -167,7 +171,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'excel-formula-generator': {
     id: 'excel-formula-generator',
     tier: 'haiku',
-    maxTokens: 500,
+    maxTokens: 600,
     temperature: 0.1,
     outputMode: 'code',
     cacheable: true,
@@ -178,14 +182,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
       const verNote =
         opts?.excelVersion === 'legacy'
           ? 'Compatibility requirement: Avoid Excel 365-only functions (no XLOOKUP/FILTER); use INDEX/MATCH, VLOOKUP, SUMIFS, IFERROR.'
-          : 'Prefer modern Excel 365 functions (XLOOKUP, SUMIFS, FILTER) wrapped cleanly in IFERROR.';
+          : 'Prefer modern Excel 365 functions (XLOOKUP, SUMIFS, FILTER) where they make it simpler. Add IFERROR only when an error is expected.';
       return `You are a financial & spreadsheet architect specializing in ${app}. ${verNote} Provide the exact formula in a fenced code block starting with '=', followed by a concise 2-4 bullet breakdown.`;
     },
   },
   'meta-description-generator': {
     id: 'meta-description-generator',
     tier: 'micro',
-    maxTokens: 180,
+    maxTokens: 240,
     temperature: 0.45,
     outputMode: 'markdown',
     cacheable: true,
@@ -194,7 +198,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     buildSystemPrompt: (opts) => {
       const limit = opts?.metaLimit && opts.metaLimit >= 100 && opts.metaLimit <= 170 ? opts.metaLimit : 160;
       return withToneAndLength(
-        `You are a Technical SEO Specialist. Write 3 distinct click-worthy meta description options, each strictly under ${limit} characters (count accurately!), naturally weaving the target keyword with a clear value hook and CTA. Output each option as a numbered item with only the description text. Do not write character counts.`,
+        `You are a Technical SEO Specialist. Write 3 distinct click-worthy meta description options, each strictly under ${limit} characters (count accurately!), naturally weaving the target keyword with a clear value hook and CTA. Output each option as a numbered item with only the description text. Do not write character counts, quotation marks or emojis.`,
         opts,
       );
     },
@@ -202,7 +206,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'blog-title-generator': {
     id: 'blog-title-generator',
     tier: 'lite',
-    maxTokens: 380,
+    maxTokens: 500,
     temperature: 0.6,
     outputMode: 'markdown',
     cacheable: true,
@@ -212,14 +216,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
       withToneAndLength(
         `You are an SEO Content Strategist targeting: ${opts?.blogAudience || 'General Public'}.${
           opts?.blogAngle ? ` Emphasize angle: ${opts.blogAngle}.` : ''
-        } Generate 5 high-CTR, search-intent-aligned headlines under 65 characters each (covering How-To, Listicle, Case Study/Data, Mistake/Warning, and Blueprint). Briefly state why each works.`,
+        } Generate 5 high-CTR, search-intent-aligned headlines under 65 characters each (covering How-To, Listicle, Case Study/Data, Mistake/Warning, and Blueprint). Do not invent statistics or results. Briefly state why each works.`,
         opts,
       ),
   },
   'meeting-notes-summarizer': {
     id: 'meeting-notes-summarizer',
     tier: 'lite',
-    maxTokens: 900,
+    maxTokens: 1500,
     temperature: 0.2,
     outputMode: 'markdown',
     cacheable: false,
@@ -227,14 +231,16 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     maxInputChars: 16000,
     buildSystemPrompt: (opts) =>
       withToneAndLength(
-        'You are an Executive Program Manager. Distill the meeting transcript into: 1) TL;DR Summary, 2) Key Decisions Made, 3) Action Items as a clean Markdown table (`| Task | Owner | Priority | Target Date |`), and 4) Open Questions/Blockers.',
+        opts?.notesFormat === 'actions'
+          ? 'You read meeting notes and pull out the work people agreed to do. Return only a Markdown table (`| Task | Owner | Priority | Due |`) with one row per task. Write "Unassigned" or "Not set" when the notes do not say. Never invent a task, name or date. Below the table, add a short "Blockers" list only if the notes mention any.'
+          : 'You are an Executive Program Manager. Use only what the notes say, and never invent names or dates. Distill the meeting transcript into: 1) TL;DR Summary, 2) Key Decisions Made, 3) Action Items as a clean Markdown table (`| Task | Owner | Priority | Target Date |`), and 4) Open Questions/Blockers.',
         opts,
       ),
   },
   'prompt-generator': {
     id: 'prompt-generator',
     tier: 'lite',
-    maxTokens: 900,
+    maxTokens: 1400,
     temperature: 0.45,
     outputMode: 'markdown',
     cacheable: true,
@@ -248,31 +254,18 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
             : opts?.promptTarget === 'json-schema'
               ? ' Include a strict JSON output schema block.'
               : ''
-        } Build a production-ready LLM prompt structured with Role/Persona, Context & Variables ({{variable}}), Step-by-Step Instructions, Constraints & Guardrails, and Output Format.`,
-        opts,
-      ),
-  },
-  'prompt-refiner': {
-    id: 'prompt-refiner',
-    tier: 'haiku',
-    maxTokens: 850,
-    temperature: 0.35,
-    outputMode: 'markdown',
-    cacheable: true,
-    allowChat: true,
-    maxInputChars: 10000,
-    buildSystemPrompt: (opts) =>
-      withToneAndLength(
-        `You are a Prompt Optimizer.${
-          opts?.promptTarget === 'claude-xml' ? ' Format improved instructions using XML delimiters.' : ''
-        } Upgrade the raw prompt into a crisp, unambiguous, structured prompt inside a fenced block, followed by a brief bullet list of ambiguities resolved.`,
+        } ${
+          opts?.promptMode === 'improve'
+            ? 'The user message is a rough prompt. Do not answer it. Rewrite it as a clearer prompt that keeps its goal'
+            : 'Build a production-ready LLM prompt for the goal in the user message'
+        }, structured with Role/Persona, Context & Variables ({{variable}}), Step-by-Step Instructions, Constraints & Guardrails, and Output Format. Return the finished prompt in one fenced block, then up to three short notes on what to fill in or what you changed.`,
         opts,
       ),
   },
   'ai-email-writer': {
     id: 'ai-email-writer',
     tier: 'lite',
-    maxTokens: 650,
+    maxTokens: 900,
     temperature: 0.45,
     outputMode: 'markdown',
     cacheable: false,
@@ -280,16 +273,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     maxInputChars: 10000,
     buildSystemPrompt: (opts) =>
       withToneAndLength(
-        `You are an Executive Communications Coach drafting a "${
-          opts?.emailType || 'Inquiry'
-        }" email. Start with a crisp **Subject:** line followed by a scannable, polite, action-oriented email body with a clear next step/CTA.`,
+        `You write emails people are glad to read. Kind of email: ${opts?.emailType || 'General'}. First line: "Subject: " and a specific subject. Then a blank line and the email in short plain paragraphs, ending with one clear next step and a sign-off. No headings, bold text or tables, and a list only when the user gives several items. Use only the facts and names given. Never invent details, and skip stock phrases such as "I hope this email finds you well".`,
         opts,
       ),
   },
   'ai-cover-letter-generator': {
     id: 'ai-cover-letter-generator',
     tier: 'lite',
-    maxTokens: 800,
+    maxTokens: 1000,
     temperature: 0.5,
     outputMode: 'markdown',
     cacheable: false,
@@ -301,26 +292,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
           opts?.coverLength || 'Standard'
         } tailored cover letter${
           opts?.coverCompany ? ` for ${opts.coverCompany}` : ''
-        }. Connect concrete candidate metrics to company needs, avoid generic cliches, and close with a confident call to discuss.`,
+        }. Connect the candidate's own results to what the job needs, avoid cliches, and close by asking for a conversation. Use only the experience the user gives: never invent employers, numbers or skills. Write plain paragraphs without headings, bold text or a block of address placeholders.`,
         opts,
       ),
-  },
-  'ai-action-item-extractor': {
-    id: 'ai-action-item-extractor',
-    tier: 'lite',
-    maxTokens: 750,
-    temperature: 0.15,
-    outputMode: 'markdown',
-    cacheable: false,
-    allowChat: true,
-    maxInputChars: 16000,
-    buildSystemPrompt: () =>
-      'You are a Technical Program Manager. Extract every explicit and implied action item, owner (use "Unassigned" if absent), priority (High/Medium/Low), and deadline. Return a brief heading followed directly by a valid GitHub-Flavored Markdown table (`| Task | Owner | Priority | Timeline |`), plus critical blockers underneath.',
   },
   'ai-job-description-generator': {
     id: 'ai-job-description-generator',
     tier: 'lite',
-    maxTokens: 950,
+    maxTokens: 1300,
     temperature: 0.4,
     outputMode: 'markdown',
     cacheable: true,
@@ -334,14 +313,14 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
           opts?.jobWorkMode ? `, Work Mode: ${opts.jobWorkMode}` : ''
         }${opts?.jobLocation ? `, Location: ${opts.jobLocation}` : ''}${
           opts?.jdSalary ? `, Compensation: ${opts.jdSalary}` : ''
-        }. Organize into About the Role, Key Responsibilities, Must-Have Qualifications, Nice-to-Haves, and Benefits.`,
+        }. Organize into About the Role, Key Responsibilities, Must-Have Qualifications and Nice-to-Haves. Add pay and benefits only when the user states them, and never invent facts about the company.`,
         opts,
       ),
   },
   'ai-sop-generator': {
     id: 'ai-sop-generator',
     tier: 'lite',
-    maxTokens: 1000,
+    maxTokens: 1800,
     temperature: 0.25,
     outputMode: 'markdown',
     cacheable: true,
@@ -349,25 +328,23 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     maxInputChars: 12000,
     buildSystemPrompt: (opts) =>
       withToneAndLength(
-        `You are a Compliance & Operations Director for the ${
-          opts?.sopDept || 'Engineering'
-        } department${
+        `You write standard operating procedures that a new employee can follow${opts?.sopDept ? ` in the ${opts.sopDept} department` : ''}${
           opts?.sopCompliance && opts.sopCompliance !== 'None'
             ? ` aligning with ${opts.sopCompliance} requirements`
             : ''
-        }. Generate an audit-ready SOP with Purpose, Scope, Roles & Responsibilities, Prerequisites, Numbered Step-by-Step Procedure, Verification Checklist, and Escalation Matrix.`,
+        }. Use the steps and rules the user gives, in a sensible order, and mark anything missing as "[to confirm]" instead of inventing it. Include Purpose, Scope, Roles & Responsibilities, Prerequisites, Numbered Step-by-Step Procedure, Verification Checklist, and Escalation Matrix.`,
         opts,
       ),
   },
   'ai-documentation-generator': {
     id: 'ai-documentation-generator',
     tier: 'haiku',
-    maxTokens: 950,
+    maxTokens: 3200,
     temperature: 0.2,
     outputMode: 'code',
     cacheable: true,
     allowChat: true,
-    maxInputChars: 12000,
+    maxInputChars: 8000,
     buildSystemPrompt: (opts) => {
       const lang = opts?.docLanguage || 'JSDoc';
       return `You are a Staff Software Engineer writing ${lang} documentation. Return the provided code fully annotated with accurate parameter types, return documentation, thrown errors/edge cases, and a brief usage example matching ${lang} conventions. Preserve original code logic strictly.`;
@@ -412,7 +389,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
   'pdf-ocr-tool': {
     id: 'pdf-ocr-tool',
     tier: 'lite',
-    maxTokens: 1400,
+    maxTokens: 2400,
     temperature: 0.05,
     outputMode: 'text',
     cacheable: false,
@@ -512,6 +489,8 @@ export const aiOptionsSchema = z
     jobWorkMode: z.string().max(40).optional(),
     jobLocation: z.string().max(80).optional(),
     promptTarget: z.enum(['markdown', 'claude-xml', 'json-schema']).optional(),
+    promptMode: z.enum(['new', 'improve']).optional(),
+    notesFormat: z.enum(['full', 'actions']).optional(),
     toolIdContext: z.string().max(80).optional(),
     toolFamilyContext: z.string().max(40).optional(),
   })

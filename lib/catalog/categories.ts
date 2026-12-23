@@ -107,7 +107,7 @@ export const categories: Category[] = [
     id: 'earth-simulation-tools',
     name: 'Earth, Geography & Simulation Tools',
     icon: '🌍',
-    description: 'Explore geographic antipodes, day/night terminators, simulated internet routes, flood risks, and what-if scenarios.',
+    description: 'Explore geographic antipodes, day/night terminators, world population, country facts, and what-if scenarios.',
     isCore: false,
     type: 'fun-fact',
   },

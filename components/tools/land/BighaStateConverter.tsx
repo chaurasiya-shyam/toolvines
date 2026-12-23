@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, Search, ChevronDown, BookOpen, Calculator, Compass, ArrowRightLeft, Landmark } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
@@ -29,6 +30,7 @@ const STATES_DATA: StateConfig[] = [
 ];
 
 export default function BighaStateConverter() {
+  const preset = useToolPreset();
   const { success } = useToast();
   const [inputValue, setInputValue] = useState<string>('1');
   const [inputUnit, setInputUnit] = useState<'bigha' | 'sqft' | 'acre' | 'hectare'>('bigha');
@@ -37,7 +39,7 @@ export default function BighaStateConverter() {
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qValue = params.get('value');
     const qUnit = params.get('unit');
     const qState = params.get('state');
@@ -54,22 +56,9 @@ export default function BighaStateConverter() {
           const matched = STATES_DATA.find((s) => s.code === qState || s.code.startsWith(qState));
           if (matched) setSelectedStateCode(matched.code);
         }
-      } else {
-        // Detect state prefix from pathname (e.g. /tools/up-bigha-converter)
-        const path = window.location.pathname;
-        const match = path.match(/\/tools\/([a-z-]+)-bigha-converter/);
-        if (match && match[1]) {
-          const pathState = match[1];
-          if (pathState === 'up') {
-            setSelectedStateCode('up_pucca');
-          } else {
-            const matched = STATES_DATA.find((s) => s.code === pathState || s.code.startsWith(pathState));
-            if (matched) setSelectedStateCode(matched.code);
-          }
-        }
       }
     }, 0);
-  }, []);
+  }, [preset]);
 
   // Sync state to URL search parameters on change
   useEffect(() => {

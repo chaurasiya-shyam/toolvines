@@ -73,7 +73,7 @@ export default function HowGpsWorks() {
       <FlowAnimator toolId="how-gps-works" steps={steps} />
 
       {/* Relativity & Atomic Clock Sub-panel */}
-      <div className="bg-slate-900/60 border border-indigo-900/30 rounded-2xl p-5 backdrop-blur-md space-y-3">
+      <div className="bg-slate-900 border border-indigo-900/30 rounded-2xl p-5 backdrop-blur-md space-y-3">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-400">
             <Sparkles className="h-4 w-4" />

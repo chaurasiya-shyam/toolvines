@@ -3,6 +3,7 @@
 
 import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, ChevronDown, BookOpen, Calculator, Coins, TrendingUp, Target, Info } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -100,6 +101,7 @@ function GrowthChart({ invested: investedArr, wealth: wealthArr }: { invested: n
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function SipCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [investType, setInvestType] = useState<InvestType>('sip');
 
   // SIP / Lumpsum inputs
@@ -124,7 +126,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
 
   // URL sync — read
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qInvest = params.get('invest');
     const qRate = params.get('rate');
     const qTenure = params.get('tenure');
@@ -133,7 +135,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
     if (qRate && !isNaN(Number(qRate))) setReturnRate(Number(qRate));
     if (qTenure && !isNaN(Number(qTenure))) setTenureYears(parseYears(qTenure));
     if (qType === 'sip' || qType === 'lumpsum' || qType === 'stepup') setInvestType(qType);
-  }, []);
+  }, [preset]);
 
   // URL sync — write (only after user interacts)
   useEffect(() => {

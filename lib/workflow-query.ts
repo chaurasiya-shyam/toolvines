@@ -61,7 +61,7 @@ export function getWorkflowConfigFromSearchParams(
     width: isImage ? parseNumber(searchParams.width) : undefined,
     height: isImage ? parseNumber(searchParams.height) : undefined,
     quality: isImage ? parseNumber(searchParams.quality) : undefined,
-    maxKb: isImage ? (targetMatch ? Number(targetMatch[1]) : parseNumber(searchParams.maxkb)) : undefined,
+    maxKb: isImage ? (targetMatch ? Number(targetMatch[1]) : parseNumber(searchParams.maxKb ?? searchParams.maxkb)) : undefined,
     format,
     universalFormat: universalFormat || undefined,
     country: readString(searchParams.country),

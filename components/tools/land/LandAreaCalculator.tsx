@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ChevronDown, BookOpen, Calculator, Ruler, Compass, Share2, RotateCcw } from 'lucide-react';
@@ -172,6 +173,7 @@ const DEFAULTS = {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function LandAreaCalculator() {
+  const preset = useToolPreset();
   const [shape, setShape] = useState<ShapeType>('rectangle');
   const [outputUnit, setOutputUnit] = useState<OutputUnit>('sqft');
   const [dimUnit, setDimUnit] = useState<DimUnit>('ft');
@@ -204,7 +206,7 @@ export default function LandAreaCalculator() {
 
   // URL sync — read
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     setTimeout(() => {
       const qShape = params.get('shape') as ShapeType | null;
       const qUnit = params.get('unit') as OutputUnit | null;
@@ -222,7 +224,7 @@ export default function LandAreaCalculator() {
       setIfExists('sideA', setSideA); setIfExists('sideB', setSideB); setIfExists('sideC', setSideC); setIfExists('sideD', setSideD);
       setIfExists('diagonalE', setDiagonalE);
     }, 0);
-  }, []);
+  }, [preset]);
 
   // URL sync — write
   useEffect(() => {

@@ -8,7 +8,7 @@
 - WebMCP & API Catalog: https://toolvines.com/.well-known/api-catalog
 - Agent Card: https://toolvines.com/.well-known/agent-card.json
 - Data handling: Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
-- Total Tools: 334
+- Total Tools: 312
 
 ---
 
@@ -49,7 +49,7 @@ Hub URL: https://toolvines.com/categories/pdf-tools
 - [PDF to Word](https://toolvines.com/tools/pdf-to-word): PDF to Word extracts text layouts client-side and exports them as real Open XML .docx files compatible with Microsoft Word and Google Docs. Preserves headings, bold, italic, and page structure.
   - Capabilities: pdf to word, pdf to docx, convert pdf to word free online, convert pdf to docx browser, pdf text to docx converter, convert pdf to editable word document
 
-### Image Tools (26 tools)
+### Image Tools (25 tools)
 > Resize, compress, and optimize images without leaving your browser.
 Hub URL: https://toolvines.com/categories/image-tools
 
@@ -97,8 +97,6 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: image to text, ocr online, extract text from image, photo to text converter, scan to text online, screenshot to text
 - [SVG to PNG Converter](https://toolvines.com/tools/svg-to-png): SVG to PNG Converter renders SVG vector files into raster images at any resolution you specify. Upload an SVG, choose your output dimensions and format (PNG, JPG, or WebP), and download a pixel-perfect export. All conversion happens client-side — no server upload required.
   - Capabilities: svg to png, svg to jpg, convert svg to png online, svg converter, svg to raster image, svg to png free online
-- [Batch Image Compressor](https://toolvines.com/tools/batch-image-compressor): Batch Image Compressor lets you compress dozens of JPG, PNG, and WebP images simultaneously in your browser. Set a target quality level, preview per-file size savings, and download all compressed outputs as a single ZIP archive. Zero uploads. Zero limits.
-  - Capabilities: batch image compressor, compress multiple images at once, bulk image compressor, compress images zip download, batch compress jpg, compress multiple png files
 - [Image Upscaler](https://toolvines.com/tools/image-upscaler): Image Upscaler makes an image 2x or 4x larger with smooth resizing and a sharpening pass. It reduces jagged edges on small thumbnails and graphics. It does not use AI and cannot add detail that is missing from the original. Your images stay on your device.
   - Capabilities: image upscaler, upscale image, increase image resolution, upscale photo online free, enlarge image online, 2x image upscaler
 - [Image to PDF](https://toolvines.com/tools/image-to-pdf): Create a PDF from one or multiple images directly in your browser. Reorder images, choose page fit options, and export a single PDF — perfect for forms, photo albums, and document submissions. Supports JPG, PNG, and WebP with no file size limits.
@@ -106,7 +104,7 @@ Hub URL: https://toolvines.com/categories/image-tools
 - [PDF to Images](https://toolvines.com/tools/pdf-to-images): Extract every page of a PDF as JPG or PNG images with full quality control. Select page ranges, render pages at high DPI, preview outputs, and download individually or as a ZIP archive — all processed locally in your browser.
   - Capabilities: pdf to images, pdf to jpg, pdf to png, extract pdf pages as images, convert pdf pages, pdf to jpg high quality
 
-### Document Tools (21 tools)
+### Document Tools (16 tools)
 > Edit text content, extract copy, and clean document formatting quickly.
 Hub URL: https://toolvines.com/categories/document-tools
 
@@ -126,77 +124,63 @@ Hub URL: https://toolvines.com/categories/document-tools
   - Capabilities: slug generator, url slug maker, seo slug creator, make friendly URL, seo URL slug generator, create clean url online
 - [Word & Character Counter](https://toolvines.com/tools/character-counter): Count characters with and without spaces, words and lines as you type, and see how long the text takes to read.
   - Capabilities: character counter, word count tool, count letters, writing word counter, word count tool online free, character counter no limits
-- [Reading Time Estimator](https://toolvines.com/tools/reading-time-calculator): Reading Time Estimator calculates projected silent reading duration (~225 WPM) and presentation speaking time (~130 WPM) from any article, speech, or blog post.
-  - Capabilities: reading time calculator, words speaking time, read speed estimator, article word count time, calculate reading time online, speech duration estimator
-- [Keyword Density Analyzer](https://toolvines.com/tools/keyword-density-checker): Keyword Density Analyzer scans copy and ranks the top repeated keywords alongside exact occurrence counts and percentage share for balanced on-page SEO.
-  - Capabilities: keyword density, seo density checker, keyword frequency, text keyword analyzer, keyword density analyzer free, check keyword frequency online
 - [Visual Text Diff Checker](https://toolvines.com/tools/text-diff-checker): Visual Text Diff Checker compares original and modified text versions line-by-line or token-by-token to highlight insertions and deletions clearly.
   - Capabilities: text diff checker, compare text versions, diff viewer online, file diff match, compare two text files side by side, visual text diff checker free
 - [Text Find & Replace Tool](https://toolvines.com/tools/find-replace-tool): Text Find & Replace Tool executes batch string and regular expression replacements with toggles for Case Sensitivity and Regex mode.
   - Capabilities: find and replace text, regex replace string, search text editor, batch replace tool, find and replace in text online, regex search and replace free
 - [Regex Tester and Evaluator](https://toolvines.com/tools/regex-tester): Regex Tester and Evaluator validates JavaScript regular expression patterns against sample strings using g, i, m flags and displays matched substrings immediately.
   - Capabilities: regex tester, regular expression evaluator, regex matches, javascript regex helper, regex tester online free, generate regular expression
-- [Regex Pattern Generator](https://toolvines.com/tools/regex-generator): Regex Pattern Generator generates ready-to-use regular expression patterns for common validation tasks including email addresses, URLs, phone numbers, numbers, and ISO dates.
-  - Capabilities: regex generator, create regular expression, regex maker, pattern builder tool, regex tester online free, generate regular expression
 - [Markdown Live Editor](https://toolvines.com/tools/markdown-editor): Markdown Live Editor provides an interactive text editor with split-screen rendering to write formatted documents using standard syntax rules with instant updates.
   - Capabilities: markdown editor, live markdown preview, md editor online, markdown renderer, markdown to html converter online, html to markdown converter free
 - [Markdown to HTML Converter](https://toolvines.com/tools/markdown-to-html): Markdown to HTML Converter translates headings, lists, tables, bold text, links, and code blocks from Markdown files into standard, clean HTML tags.
   - Capabilities: markdown to html, md to html converter, convert markdown code, export markdown to html, markdown to html converter online, html to markdown converter free
 - [HTML to Markdown Converter](https://toolvines.com/tools/html-to-markdown): HTML to Markdown Converter parses standard HTML container tags and styles to output matching Markdown headings, list trees, tables, and link tags.
   - Capabilities: html to markdown, html to md converter, clean html to markdown, translate html code, markdown to html converter online, html to markdown converter free
-- [Extra Space Remover](https://toolvines.com/tools/remove-extra-spaces): Extra Space Remover optimizes document layouts by converting repeated spaces and tabs to single spaces while preserving clean line structure.
-  - Capabilities: remove extra spaces, clean text whitespace, remove trailing space, format layout spacing, remove empty lines from text online, delete blank lines free
-- [Empty Line Remover](https://toolvines.com/tools/remove-empty-lines): Paste a list or document and remove every blank line, including lines that only contain spaces. Copy the tidy text in one click.
-  - Capabilities: remove empty lines, delete blank lines, clean spacing layout, line cleaner tool, remove empty lines from text online, delete blank lines free
 - [Lorem Ipsum Generator](https://toolvines.com/tools/lorem-ipsum-generator): Lorem Ipsum Generator compiles classic Latin placeholder words matching custom length controls for UI mockups, Figma layouts, and print wireframes.
   - Capabilities: lorem ipsum generator, placeholder text maker, latin mockup text, generate layout text, lorem ipsum generator online free, generate placeholder text
 - [Open Word / Docs Online](https://toolvines.com/tools/word-document-viewer): Upload and view DOCX and other text documents completely locally. Render headings, styling, paragraphs, and lists instantly without sending any data to the cloud.
   - Capabilities: word document viewer, view docx online, docx viewer free, open word online, free docs viewer, read docx file online
 
-### AI Tools (19 tools)
+### AI Tools (17 tools)
 > Productivity-first AI helpers for summaries, rewrites, and idea generation.
 Hub URL: https://toolvines.com/categories/ai-tools
 
-- [AI Text Summarizer](https://toolvines.com/tools/ai-text-summarizer): Paste long-form content and generate short summaries focused on key points. Ideal for research notes, articles, and meeting recap drafts.
+- [AI Text Summarizer](https://toolvines.com/tools/ai-text-summarizer): Paste an article, report or notes and get the main point first, then the details worth keeping. You can open a text or caption file, pick a style, and ask for a shorter or simpler version.
   - Capabilities: ai summarizer, text summary, article summary, ai text summarizer free, article summarizer online, summarize text no signup
-- [AI Paragraph Rewriter](https://toolvines.com/tools/ai-paragraph-rewriter): Paste a paragraph and get a clearer version in the tone you choose. Useful for emails, documents and web pages. Uses AI on a server.
+- [AI Paragraph Rewriter](https://toolvines.com/tools/ai-paragraph-rewriter): Paste a paragraph or a page and get the same meaning in clearer words. Pick a tone and length, then ask for changes until it sounds right.
   - Capabilities: rewrite text, ai rewriter, improve paragraph, paragraph rewriter free, rewrite sentence online, professional rewriter tool
-- [AI Commit Message Generator](https://toolvines.com/tools/commit-message-generator): Describe your code change and get a commit message in the conventional commits style, ready to paste into Git. Uses AI on a server.
+- [AI Commit Message Generator](https://toolvines.com/tools/commit-message-generator): Paste a diff or describe your change and get a message in the Conventional Commits style, with a ready git commit command.
   - Capabilities: commit message generator, git commit helper, conventional commits helper, ai git helper, git commit message generator, generate commit messages online
-- [AI Project README Generator](https://toolvines.com/tools/readme-generator): List what your project does and get a structured README with the usual sections, ready to edit. Uses AI on a server.
+- [AI Project README Generator](https://toolvines.com/tools/readme-generator): Tell it what your project does and how to run it, and get a README in Markdown with setup and usage sections, ready to edit.
   - Capabilities: readme generator, project markdown creator, ai writing readme, codebase documentation helper, github readme generator, generate readme md online
-- [AI User Story Generator](https://toolvines.com/tools/user-story-generator): Turn a feature idea into agile user stories with Gherkin acceptance criteria (Given, When, Then). Uses AI on a server.
+- [AI User Story Generator](https://toolvines.com/tools/user-story-generator): Describe a feature and get user stories with acceptance criteria in Given, When, Then form that your team can test.
   - Capabilities: user story generator, agile story writer, acceptance criteria builder, scrum user stories, agile user story generator, scrum story builder online
-- [AI SQL Query Generator](https://toolvines.com/tools/sql-query-generator): AI SQL Query Generator translates plain text specifications into structured database queries, supporting PostgreSQL, MySQL, BigQuery, SQL Server, and SQLite.
+- [AI SQL Query Generator](https://toolvines.com/tools/sql-query-generator): Ask for the data you want in plain English and get a query for PostgreSQL, MySQL, SQLite, SQL Server, Oracle, BigQuery or Snowflake. Add your tables so the names match.
   - Capabilities: sql query generator, natural language to sql, write database queries, ai sql writer, text to sql converter online, sql query builder free
-- [AI Bash Command Generator](https://toolvines.com/tools/bash-command-generator): Say what you want to do in plain English and get the command for Linux Bash, macOS Zsh or Windows PowerShell. Uses AI on a server.
+- [AI Bash Command Generator](https://toolvines.com/tools/bash-command-generator): Say what you want to do and get the command for Linux, macOS or Windows PowerShell, with comments and a warning if it can delete data.
   - Capabilities: bash command generator, natural language to shell, terminal commands maker, ai shell scriptwriter, linux command generator online, generate bash scripts free
-- [AI Excel Formula Generator](https://toolvines.com/tools/excel-formula-generator): AI Excel Formula Generator compiles calculation strings for spreadsheets, supporting Excel 365 dynamic arrays and Legacy Excel / Google Sheets compatibility.
+- [AI Excel Formula Generator](https://toolvines.com/tools/excel-formula-generator): Describe what the formula should do and get one ready to paste, with a short explanation. Works for Microsoft 365, older Excel and Google Sheets.
   - Capabilities: excel formula generator, google sheets formula maker, calculate spreadsheet fields, ai excel query, excel formula builder online, google sheets formula generator
-- [AI Meta Description Writer](https://toolvines.com/tools/meta-description-generator): AI Meta Description Writer builds search snippet tags from content topics, complete with a live Google SERP preview card and character budget meter.
+- [AI Meta Description Writer](https://toolvines.com/tools/meta-description-generator): Describe a page and get three meta descriptions, each with its character count and a preview of how it may look in search results.
   - Capabilities: meta description generator, seo description writer, meta tag builder, content tag generator, generate meta description free, seo meta description generator
-- [AI Blog Title Generator](https://toolvines.com/tools/blog-title-generator): Enter your topic and audience to get a list of blog title ideas in the headline style you pick. Uses AI on a server.
+- [AI Blog Title Generator](https://toolvines.com/tools/blog-title-generator): Describe your article and get five titles, each with a different approach. Name your readers and an angle to steer them.
   - Capabilities: blog title generator, article headline creator, seo title writer, catchy post titles, blog headline generator online, catchy title maker free
-- [AI Meeting Notes Summarizer](https://toolvines.com/tools/meeting-notes-summarizer): AI Meeting Notes Summarizer parses raw transcript text or uploaded .vtt/.srt files, compiling readable digests, key decisions, and action tables.
+- [AI Meeting Notes Summarizer](https://toolvines.com/tools/meeting-notes-summarizer): Paste notes or open a transcript from Zoom, Meet or Teams, and get a summary, decisions, action items with owners and dates, and open questions.
   - Capabilities: meeting summarizer, transcript notes compiler, meeting action items, summarize call records, meeting minutes generator online, summarize transcripts free
-- [AI Prompt Generator Pro](https://toolvines.com/tools/prompt-generator): AI Prompt Generator Pro creates highly optimized instruction prompt templates for LLMs, supporting XML tags for Claude/Bedrock or Markdown/JSON schemas for OpenAI.
+- [AI Prompt Generator](https://toolvines.com/tools/prompt-generator): Start from an idea or paste a prompt that is not working, and get a clear, structured prompt for ChatGPT, Claude, Gemini or any other AI.
   - Capabilities: prompt generator, chatgpt prompt helper, claude prompt builder, midjourney prompts, chatgpt prompt generator free, prompt engineering helper
-- [AI Prompt Refiner and Optimizer](https://toolvines.com/tools/prompt-refiner): AI Prompt Refiner and Optimizer upgrades raw text prompts, adding clear context boundaries, edge-case constraints, and target LLM formatting rules.
-  - Capabilities: prompt refiner, optimize chatgpt prompt, improve prompts online, llm prompt cleaner, chatgpt prompt generator free, prompt engineering helper
-- [AI Smart Email Writer](https://toolvines.com/tools/ai-email-writer): AI Smart Email Writer designs email drafts based on bulleted instructions, applying Inquiry, Follow-up, Apology, Pitch, or Formal Request presets.
+- [AI Smart Email Writer](https://toolvines.com/tools/ai-email-writer): Say what the email needs to do and get a subject line and a message ready to send. Choose the kind of email, tone and length.
   - Capabilities: ai email writer, smart email drafts, draft formal email, email templates writer, professional email generator, write business emails online
-- [AI Cover Letter Generator](https://toolvines.com/tools/ai-cover-letter-generator): Enter your achievements and the job details to get a cover letter written for that company, ready to edit. Uses AI on a server.
+- [AI Cover Letter Generator](https://toolvines.com/tools/ai-cover-letter-generator): Give your experience and paste the job advert to get a letter that connects the two, using only the facts you provide.
   - Capabilities: cover letter generator, job application letter, ai cover letter writer, personalized letter maker, job cover letter generator free, write application letter online
-- [AI Action Item Extractor](https://toolvines.com/tools/ai-action-item-extractor): AI Action Item Extractor parses meeting minutes or uploaded .vtt/.srt transcripts, extracting tasks, owners, priorities, and target timelines into exportable CSV tables.
-  - Capabilities: action item extractor, meeting checklists, task extractor tool, transcript action parser, extract action items from text, meeting task checklist generator
-- [AI Job Description Writer](https://toolvines.com/tools/ai-job-description-generator): AI Job Description Writer drafts structured recruitment postings covering seniority level, company stage, work mode, location, salary range, and key qualifications.
+- [AI Job Description Writer](https://toolvines.com/tools/ai-job-description-generator): List the duties and skills for a role and get a clear job advert with must-haves, nice-to-haves, pay and location.
   - Capabilities: job description generator, hiring templates writer, career post builder, recruitment desc generator, hiring description builder online, job posting creator free
-- [AI SOP Template Generator](https://toolvines.com/tools/ai-sop-generator): AI SOP Template Generator creates detailed Standard Operating Procedures with scope, prerequisites, numbered execution checklists, and compliance checks.
+- [AI SOP Template Generator](https://toolvines.com/tools/ai-sop-generator): List the steps you know and get a numbered procedure with roles, checks and what to do when something goes wrong.
   - Capabilities: sop generator, standard operating procedures, business guidelines writer, process doc creator, sop builder online free, standard operating procedure writer
-- [AI Code Documentation Writer](https://toolvines.com/tools/ai-documentation-generator): AI Code Documentation Writer analyzes developer functions to compile matching JSDoc, TSDoc, Python Docstrings, Go Doc, JavaDoc, or RustDoc blocks.
+- [AI Code Documentation Writer](https://toolvines.com/tools/ai-documentation-generator): Paste a function or small file and get it back with documentation comments in JSDoc, Python docstring, Javadoc, C#, Go or Rust style.
   - Capabilities: code documentation generator, ai docstrings writer, javascript comments maker, python documentation helper, generate code comments online, ai docstring generator free
 
-### Calculators (39 tools)
+### Calculators (33 tools)
 > Accurate everyday calculators for age, finance, and health metrics.
 Hub URL: https://toolvines.com/categories/calculators
 
@@ -230,14 +214,8 @@ Hub URL: https://toolvines.com/categories/calculators
   - Capabilities: attendance calculator, classes to attend, safe classes to miss, 75 percent attendance, free attendance calculator, online attendance calculator
 - [YouTube Earnings Calculator](https://toolvines.com/tools/youtube-money-calculator): Calculate your potential YouTube creator earnings (daily, monthly, yearly) based on channel video views and category RPM rates.
   - Capabilities: youtube money calculator, youtube earnings calculator, rpm calculator, creator revenue estimator, free youtube earnings calculator, online youtube earnings calculator
-- [Electricity Bill Calculator](https://toolvines.com/tools/electricity-bill-calculator): Calculate the total units (kWh) consumed by appliances and estimate your monthly energy bill using state slab pricing structures.
-  - Capabilities: electricity bill calculator, power consumption calculator, kwh calculator, energy bill estimator, free electricity bill calculator, online electricity bill calculator
-- [Solar Panel ROI Calculator](https://toolvines.com/tools/solar-roi-calculator): Determine installation cost returns, payback period, and 25-year cumulative utility savings from solar panel deployment.
-  - Capabilities: solar roi calculator, solar payback period, solar panel cost returns, solar savings estimator, free solar panel roi calculator, online solar panel roi calculator
 - [Fuel Cost Calculator](https://toolvines.com/tools/fuel-cost-calculator): Calculate road trip fuel expense and cost split among travelers. Fuel needed = distance / mileage, and cost = fuel × price per litre.
   - Capabilities: fuel cost calculator, road trip calculator, gas cost calculator, trip cost split, free fuel cost calculator, online fuel cost calculator
-- [Startup Runway Calculator](https://toolvines.com/tools/startup-runway-calculator): Estimate your business runway length in months and cash out-of-cash dates based on monthly inflows, outflows, and current reserves.
-  - Capabilities: startup runway calculator, burn rate calculator, cash runway, startup cash flow planning, free startup runway calculator, online startup runway calculator
 - [LTV:CAC Ratio Calculator](https://toolvines.com/tools/cac-ltv-calculator): Calculate your customer acquisition cost (CAC), customer lifetime value (LTV), and LTV:CAC health ratio for subscription/e-commerce models.
   - Capabilities: cac ltv calculator, ltv cac ratio, customer lifetime value, customer acquisition cost, free ltv:cac ratio calculator, online ltv:cac ratio calculator
 - [SaaS MRR & Pricing Modeler](https://toolvines.com/tools/saas-pricing-calculator): Simulate user growth, subscriber churn rates, tier pricing changes, and project long-term Monthly and Annual Recurring Revenue (MRR/ARR).
@@ -252,10 +230,8 @@ Hub URL: https://toolvines.com/categories/calculators
   - Capabilities: ups calculator, ups sizing tool, ups backup calculator, va rating calculator, free ups power sizing calculator, online ups power sizing calculator
 - [Home Inverter Sizing Calculator](https://toolvines.com/tools/inverter-calculator): Home Inverter Sizing Calculator aggregates running loads to compute matching inverter VA capacity and battery configurations.
   - Capabilities: inverter calculator, home inverter sizing, appliance load calculator, inverter va capacity, free home inverter sizing calculator, online home inverter sizing calculator
-- [Appliance Power Calculator](https://toolvines.com/tools/power-consumption-calculator): Calculate energy units and costs for home appliances. Energy in units (kWh) = watts × hours × number of appliances / 1,000.
+- [Electricity Bill & Appliance Power Calculator](https://toolvines.com/tools/power-consumption-calculator): Work out the units your appliances use and what they add to your electricity bill. Energy in units (kWh) = watts × hours × number of appliances / 1,000.
   - Capabilities: power consumption calculator, appliance energy use, kwh consumption tool, electric usage calculator, free appliance power calculator, online appliance power calculator
-- [kW to HP Power Converter](https://toolvines.com/tools/kw-to-hp-converter): kW to HP Power Converter translates engine and generator outputs, showing equivalent mechanical, electrical, and metric horsepower units.
-  - Capabilities: kw to hp converter, horsepower to kilowatt, electrical power conversion, engine power calculator, free kw to hp power converter, online kw to hp power converter
 - [EV Charging Cost Calculator](https://toolvines.com/tools/ev-charging-cost-calculator): Calculate EV charging costs, time needed, and savings vs petrol. Energy from the wall = battery size × share charged / charging efficiency.
   - Capabilities: ev charging cost, electric vehicle savings, ev battery charging time, tesla charge calculator, free ev charging cost calculator, online ev charging cost calculator
 - [Fuel Mileage Calculator](https://toolvines.com/tools/mileage-calculator): Fuel Mileage Calculator computes average fuel efficiency, tracking mileage trends based on fuel filled and miles driven.
@@ -266,10 +242,6 @@ Hub URL: https://toolvines.com/categories/calculators
   - Capabilities: road trip planner, trip stop planner, driving hours calculator, fuel stop estimator, free road trip planner calculator, online road trip planner calculator
 - [Academic Marks Percentage Calculator](https://toolvines.com/tools/marks-percentage-calculator): Calculate overall marks percentage and grades from subject scores. Add the marks you scored, divide by the total marks possible, and multiply by 100.
   - Capabilities: marks percentage calculator, school grade calculator, calculate marks percent, student score calculator, free marks percentage calculator online, online academic marks percentage calculator
-- [Weekly Study Hours Calculator](https://toolvines.com/tools/study-hours-calculator): Calculate weekly study schedules and target study goals. A common rule is two to three hours of study a week for every credit hour of class.
-  - Capabilities: study hours calculator, student time planner, study time schedule, academic calendar coordinator, free weekly study hours calculator, online weekly study hours calculator
-- [Exam Score Predictor Tool](https://toolvines.com/tools/exam-score-predictor): Predict target exam scores based on study hours and mock grades. The estimate combines your mock test scores with the hours you still plan to study.
-  - Capabilities: exam score predictor, grade projector tool, mock score predictor, student marks analyzer, free exam score predictor tool, online exam score predictor tool
 - [Student Rank Predictor Tool](https://toolvines.com/tools/rank-predictor): Predict academic ranks based on target exam scores and percentiles. The tool turns your score or percentile into a likely rank using the number of candidates.
   - Capabilities: rank predictor, percentile rank predictor, exam rank projector, admission rank tool, free student rank predictor tool, online student rank predictor tool
 - [Daily Protein Intake Calculator](https://toolvines.com/tools/protein-intake-calculator): Calculate target daily protein intake based on weight and fitness goals. Your target is your body weight multiplied by a number of grams per kilogram that depends on your goal.
@@ -348,7 +320,7 @@ Hub URL: https://toolvines.com/categories/utilities
 - [Random Curiosity Generator](https://toolvines.com/tools/random-curiosity-generator): Random Curiosity Generator displays daily deterministic facts or random curiosity facts, offering instant internal linking to tools on our platform.
   - Capabilities: random curiosity generator, daily curiosity, fun facts, did you know facts
 
-### Developer Tools (79 tools)
+### Developer Tools (77 tools)
 > Developer-focused tools for formatting, encoding, debugging, and productivity workflows.
 Hub URL: https://toolvines.com/categories/developer-tools
 
@@ -432,10 +404,6 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: dataset merger, merge coco yolo, annotation merge tool
 - [URL Encoder/Decoder](https://toolvines.com/tools/url-encoder): Convert URLs to encoded format and decode them back instantly for query strings, API testing, and safe web transport of special characters.
   - Capabilities: url encode, url decode, query string tool
-- [Quick Code Minifier](https://toolvines.com/tools/code-minifier): Remove spaces and comments from source code to make the file smaller. Your code stays in your browser.
-  - Capabilities: code minifier, javascript minifier, html minifier, minify code
-- [Quick Code Formatter](https://toolvines.com/tools/code-formatter): Quick Code Formatter helps you structure unindented code with 2-space, 4-space, or tab indentation directly in your browser with zero server uploads.
-  - Capabilities: code formatter, javascript formatter, beautify code, indent code
 - [Base64 Encoder & Decoder](https://toolvines.com/tools/base64-encoder-decoder): Convert text to Base64 or turn Base64 back into readable text. Works in both directions, in your browser.
   - Capabilities: base64 encoder, base64 decoder, encode string to base64, decode base64 text
 - [AES Symmetric Encryption/Decryption](https://toolvines.com/tools/aes-encryption-decryption): AES Symmetric Encryption/Decryption performs secure client-side cipher calculations using Advanced Encryption Standard (AES) protocols with adjustable bits, custom keys, initialization vectors (IV), and padding modes.
@@ -464,7 +432,7 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: html formatter, beautify html code, prettify web tags, clean html nesting
 - [CSS Formatter and Beautifier](https://toolvines.com/tools/css-formatter): CSS Formatter and Beautifier structures stylesheet declarations, placing brackets and rules in clean, readable layouts with custom spacing control.
   - Capabilities: css formatter, beautify css styles, prettify stylesheet code, format css brackets
-- [Javascript Code Formatter](https://toolvines.com/tools/js-formatter): Javascript Code Formatter structures script syntax, normalizing bracket alignments, comma spacing, and indentation tabs for developer reviews.
+- [JavaScript Formatter & Minifier](https://toolvines.com/tools/js-formatter): Paste JavaScript to tidy its brackets, spacing and indentation, or minify it by removing spaces and comments. Everything runs in your browser.
   - Capabilities: js formatter, format javascript code, beautify code script, javascript prettify
 - [SQL Query Formatter](https://toolvines.com/tools/sql-formatter): Make a long SQL query readable. Keywords become capitals, and tables, columns and conditions are lined up.
   - Capabilities: sql formatter, format sql query, beautify database queries, sql keyword uppercase
@@ -518,7 +486,7 @@ Hub URL: https://toolvines.com/categories/annotation-tools
 - [Universal Annotation Tool & Dataset Builder](https://toolvines.com/tools/annotation-viewer): Draw annotations (bounding boxes, polygons, circles, lines) on images for machine learning datasets (like window, door, facade, or object detection training datasets). Manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.
   - Capabilities: image annotation tool, coco dataset builder, labelme editor, yolo bounding box maker, annotation viewer, window door annotation
 
-### Land & Property Tools (23 tools)
+### Land & Property Tools (22 tools)
 > Convert regional land measurement units, calculate plot space ratios, and estimate construction volume.
 Hub URL: https://toolvines.com/categories/land-measurement-tools
 
@@ -566,10 +534,8 @@ Hub URL: https://toolvines.com/categories/land-measurement-tools
   - Capabilities: gps coordinate converter, latitude longitude converter, distance between coordinates, dms converter, haversine calculator, decimal degrees to dms converter
 - [Stamp Duty & Registration Calculator](https://toolvines.com/tools/government-revenue-tools): Estimate property transfer costs including stamp duty, local authority registration charges, and capital gains taxes indexed to inflation indexes.
   - Capabilities: stamp duty calculator, property registration fee, capital gains calculator, property transfer cost, circle rate calculator, stamp duty calculator online free
-- [Professional Construction Estimator](https://toolvines.com/tools/professional-construction-calculator): Plan material orders for development sites. Compute concrete slab volumes, boundary fence bricks/cement requirements, and soil volumes to excavate or backfill.
-  - Capabilities: concrete volume calculator, fence bricks calculator, excavation volume calculator, earthwork estimator, brick wall calculator, floor area ratio calculator
 
-### Finance Calculators (42 tools)
+### Finance Calculators (39 tools)
 > Calculate loan EMIs, investment compounding returns, salary payouts, GST, and profit margins.
 Hub URL: https://toolvines.com/categories/finance-calculators
 
@@ -595,7 +561,7 @@ Hub URL: https://toolvines.com/categories/finance-calculators
   - Capabilities: flipkart fee calculator, flipkart seller payout, flipkart margin calculator, seller fee calculator, free flipkart seller fee calculator, online flipkart seller fee calculator
 - [Shopify Profit Calculator](https://toolvines.com/tools/shopify-profit-calculator): Calculate Shopify transaction fees, margins, and net retail profits. For every order, the tool takes away the product cost, shipping, card processing fee and any extra Shopify fee for using another payment provider.
   - Capabilities: shopify profit calculator, shopify margin estimator, ecommerce pricing calculator, shopify transaction fee, free shopify profit calculator, online shopify profit calculator
-- [Product Margin Calculator](https://toolvines.com/tools/product-margin-calculator): Calculate product markup, gross margin percentage, cost, and revenue. Enter the cost and either the price or the margin you want.
+- [Profit Margin Calculator](https://toolvines.com/tools/product-margin-calculator): Find the profit, margin and markup on a sale. Enter the cost and either the price or the margin you want.
   - Capabilities: product margin calculator, gross margin markup, product cost markup, retail margin pricing, free product margin calculator, online product margin calculator
 - [Business Break-even Calculator](https://toolvines.com/tools/break-even-calculator): Calculate break-even units and target revenues based on cost variables. Break-even units = fixed costs / (price − variable cost per unit).
   - Capabilities: break even calculator, break even point sales, fixed cost break even, startup break even units, free business break-even calculator, online business break-even calculator
@@ -609,7 +575,7 @@ Hub URL: https://toolvines.com/categories/finance-calculators
   - Capabilities: shipping cost calculator, shipping cost estimator, package weight shipping, delivery fee calculator, free e-commerce shipping cost estimator, online e-commerce shipping cost estimator
 - [Multi-Marketplace Profit Modeler](https://toolvines.com/tools/marketplace-fee-calculator): Compare commission fees and margins across Amazon, Flipkart, and eBay. The same product is priced on each marketplace with that site's typical commission, fixed fee and shipping, so you can see where you keep the most.
   - Capabilities: marketplace fee comparison, amazon vs flipkart commission, ebay fee calculator, ecommerce profit comparison, free multi-marketplace profit modeler, online multi-marketplace profit modeler
-- [Startup Burn Rate Calculator](https://toolvines.com/tools/burn-rate-calculator): Calculate monthly net burn rate and expense runway for startups. Gross burn is everything you spend in a month.
+- [Burn Rate & Runway Calculator](https://toolvines.com/tools/burn-rate-calculator): Find how much a startup spends each month and how many months its cash will last. Gross burn is everything you spend in a month.
   - Capabilities: burn rate calculator, startup cash burn, monthly net burn, expense runway calculator, free startup burn rate calculator, online startup burn rate calculator
 - [Profit Forecast Modeler](https://toolvines.com/tools/profit-forecast-calculator): Forecast monthly business revenue, expenses, and profits over years. The forecast grows your income and costs by the monthly rates you enter and takes one from the other.
   - Capabilities: profit forecast modeler, business profit projection, revenue growth forecaster, financial planning startup, free profit forecast modeler, online profit forecast modeler
@@ -639,15 +605,9 @@ Hub URL: https://toolvines.com/categories/finance-calculators
   - Capabilities: gst calculator, calculate gst online, add gst remove gst, vat tax calculator
 - [Salary Calculator](https://toolvines.com/tools/salary-calculator): Perform cross-conversions between annual pay, monthly payroll distributions, daily allowances, and hourly wage equivalents based on weekly working hours.
   - Capabilities: salary calculator, hourly wage to salary, annual salary to hourly, monthly take home calculator
-- [Income Tax Calculator](https://toolvines.com/tools/tax-calculator): Estimate your yearly income tax from your income and deductions, with the tax worked out slab by slab.
-  - Capabilities: tax calculator, income tax estimator, progressive tax slab, annual income tax
-- [Margin Calculator](https://toolvines.com/tools/margin-calculator): Work out profit margin, markup, cost and selling price. Enter the numbers you know and get the rest straight away.
-  - Capabilities: margin calculator, gross margin calculator, markup calculator, cost margin revenue
-- [Profit Calculator](https://toolvines.com/tools/profit-calculator): Find your profit or loss, profit margin and return on investment from the cost price, selling price and other costs.
-  - Capabilities: profit calculator, calculate profit margin, selling price cost price profit, roi calculator
 - [Advanced Salary & In-Hand Calculator](https://toolvines.com/tools/advanced-salary-calculator): Calculate the monthly in-hand salary from CTC, project salary hikes or promotions, estimate hourly/daily wage breakdowns, and compare multiple salary structures with Old and New tax regimes.
   - Capabilities: salary calculator, ctc to in hand, in hand to ctc, salary hike calculator, salary comparison, take home salary
-- [Indian Income Tax & Deductions Engine](https://toolvines.com/tools/advanced-tax-calculator): Calculate income tax liability comparing Old vs New tax regimes under latest Union Budget guidelines. Plan deductions like 80C, 80D, NPS, home loan interest, and estimate marginal relief and tax refunds.
+- [Income Tax Calculator (India)](https://toolvines.com/tools/advanced-tax-calculator): Calculate income tax liability comparing Old vs New tax regimes under latest Union Budget guidelines. Plan deductions like 80C, 80D, NPS, home loan interest, and estimate marginal relief and tax refunds.
   - Capabilities: income tax calculator, old vs new tax regime, 80c calculator, 80d calculator, nps tax saving, advance tax calculator
 - [PF, ESI & Payroll Cost Calculator](https://toolvines.com/tools/payroll-benefits-calculator): Compute detailed employer costs (CTC breakdown) and employee take-home after statutory deductions (PF, ESI, Professional Tax, Gratuity allocation). Perfect for HR and payroll accounting.
   - Capabilities: pf calculator, epf calculator, esi calculator, payroll calculator, employer cost to company, gratuity limit calculator
@@ -694,18 +654,14 @@ Hub URL: https://toolvines.com/categories/explainers
 - [Geological Earth History Timeline](https://toolvines.com/tools/earth-history-timeline): A zoomable geological reference timeline spanning from Earth's formation 4.5 billion years ago to modern day. Employs non-linear logarithmic scaling to compress Hadean epochs while expanding Holocene events. Fully deep-linked to direct anchors.
   - Capabilities: earth history timeline, geological eras interactive map, dinosaur mass extinction date, cambrian explosion timeline zoom, hadean archean proterozoic epochs
 
-### Earth, Geography & Simulation Tools (12 tools)
-> Explore geographic antipodes, day/night terminators, simulated internet routes, flood risks, and what-if scenarios.
+### Earth, Geography & Simulation Tools (10 tools)
+> Explore geographic antipodes, day/night terminators, world population, country facts, and what-if scenarios.
 Hub URL: https://toolvines.com/categories/earth-simulation-tools
 
 - [Earth Day & Night Simulator](https://toolvines.com/tools/earth-day-night-simulator): An interactive geographical visualizer mapping the Earth's day/night boundary (terminator line) in real-time. Allows users to adjust the date slider to observe polar tilt changes and seasonal twilight shifts throughout the calendar year.
   - Capabilities: earth day night simulator, day night map real time, sun terminator line map, solstice shadow simulator, seasonal daylight hours map
 - [Antipode Finder Map](https://toolvines.com/tools/antipode-finder): A geography tool mapping exact terrestrial opposites. Click anywhere on the world map to instantly project its antipodal point on a synchronized dual map view, calculating core-tunneling straight distances.
   - Capabilities: antipode finder, opposite side of the earth map, what is directly below me, dig to China map, antipodal coordinates calculator, free antipode finder online
-- [Internet Route Map Simulator](https://toolvines.com/tools/internet-route-simulator): An educational traceroute simulation mapping undersea internet backbone cables. Enter any domain, and view an animated geographical routing hop connecting client devices to Edge CDNs, DNS services, and central servers.
-  - Capabilities: internet route simulator, subsea cable map traceroute, how data travels globally map, undersea fiber network visualizer, ping hop simulator
-- [Sea Level Rise Flood Simulator](https://toolvines.com/tools/flood-simulator): An environmental sea level rise visualizer. Slide the elevation controller from 0 to 20 meters to project flood boundaries across major global coastal metropolises.
-  - Capabilities: sea level rise flood simulator, coastal flooding map interactive, elevation flood zone map, climate change ocean rise simulator, glacier melt flood map
 - [World Population Simulator](https://toolvines.com/tools/world-population-simulator): A dynamic demographics calculator. Animates a real-time global population ticker and features an interactive choropleth world map coloring countries by current population bracket.
   - Capabilities: world population simulator, live population counter map, country population density chart, global growth projections 2100, birth death rate counter
 - [What If Earth Stopped Spinning Simulator](https://toolvines.com/tools/what-if-earth-stopped-spinning): An engaging space scenario explainer. Adjust the slowdown duration to simulate centrifugal collapse, resulting in ocean migrations towards poles, massive supercontinents, and extreme daylight-night cycle shifts.

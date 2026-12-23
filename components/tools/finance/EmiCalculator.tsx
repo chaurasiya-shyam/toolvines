@@ -3,6 +3,7 @@
 
 import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, ChevronDown, BookOpen, Calculator, Landmark, TrendingDown, ArrowLeftRight, Shield, BarChart3 } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -183,6 +184,7 @@ function AmortizationChart({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function EmiCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [tab, setTab] = useState<CalcTab>('emi');
   const [currency, setCurrency] = useState<CurrencyKey>('INR');
   const { fmt, fmtW } = useCurrencyFormatter(currency);
@@ -215,7 +217,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
 
   // URL sync — read
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qAmount = params.get('amount');
     const qRate = params.get('rate');
     const qTenure = params.get('tenure');
@@ -224,7 +226,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
     if (qRate && !isNaN(Number(qRate))) setInterestRate(Number(qRate));
     if (qTenure && !isNaN(Number(qTenure))) setTenureYears(parseYears(qTenure));
     if (qCurrency && qCurrency in CURRENCIES) setCurrency(qCurrency as CurrencyKey);
-  }, []);
+  }, [preset]);
 
   // URL sync — write (only after user interacts to avoid spurious analytics bounces)
   useEffect(() => {

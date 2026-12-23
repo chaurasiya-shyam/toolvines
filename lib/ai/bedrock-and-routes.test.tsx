@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import React from 'react';
 import { BedrockProvider, isBedrockConfigured, resetBedrockModelCooldownsForTests } from './providers/bedrock-provider';
 import { ALLOWED_AI_TOOLS, getAiTaskSpec, isKnownAiTool } from './task-specs';
@@ -11,9 +11,7 @@ import { POST as postAiStream } from '@/app/api/ai/stream/route';
 import { aiService } from './orchestrator';
 import { redisClient } from './redis';
 import { checkAiRateLimit, getAiRateLimitStatus } from './rate-limiter-service';
-import { FormattedChatMessage } from '@/components/tools/ai/AiChatThread';
-import AiProductivityEngine from '@/components/tools/ai/AiProductivityEngine';
-import { getToolById } from '@/lib/catalog';
+import { AiMarkdown } from '@/components/tools/ai/AiMarkdown';
 
 describe('Amazon Bedrock Integration & Security Audit Verification', () => {
   beforeEach(() => {
@@ -120,8 +118,8 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     expect(events.join('')).toBe('Hello Bedrock!');
   });
 
-  test('Task spec registry covers all 25 production AI tools and excludes retired tools', () => {
-    expect(ALLOWED_AI_TOOLS.length).toBe(25);
+  test('Task spec registry covers every production AI tool and excludes retired tools', () => {
+    expect(ALLOWED_AI_TOOLS.length).toBe(23);
     expect(isKnownAiTool('sql-query-generator')).toBe(true);
     expect(isKnownAiTool('requirement-parser')).toBe(true);
     expect(isKnownAiTool('case-converter')).toBe(true);
@@ -297,29 +295,38 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     expect(isBedrockConfigured()).toBe(true);
   });
 
-  test('FormattedChatMessage renders Markdown pipe tables into HTML tables', () => {
+  test('AiMarkdown renders Markdown pipe tables into HTML tables', () => {
     const mdTable = [
       '| Task | Owner | Priority | Timeline |',
       '| :--- | :--- | :--- | :--- |',
       '| Migrate AI to Bedrock | Shyam | High | Today |',
     ].join('\n');
 
-    const { container } = render(<FormattedChatMessage content={mdTable} isUser={false} />);
+    const { container } = render(<AiMarkdown text={mdTable} />);
     const table = container.querySelector('table');
     expect(table).not.toBeNull();
     expect(container.querySelectorAll('th').length).toBe(4);
     expect(container.textContent).toContain('Migrate AI to Bedrock');
   });
 
-  test('AiProductivityEngine displays validation error banner when submitted empty', () => {
-    const tool = getToolById('ai-text-summarizer')!;
-    render(<AiProductivityEngine tool={tool} />);
+  test('POST /api/ai/process answers 503 with a reason when the AI gives nothing back', async () => {
+    vi.spyOn(aiService, 'processRequest').mockResolvedValue({ success: false, cached: false, message: 'Try later.' });
+    vi.spyOn(redisClient, 'incr').mockResolvedValue(1);
+    vi.spyOn(redisClient, 'expire').mockResolvedValue(true);
 
-    const btn = screen.getByRole('button', { name: /Generate AI Draft/i });
-    fireEvent.click(btn);
-
-    const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('required');
+    const res = await postAiProcess(
+      new Request('https://toolvines.com/api/ai/process', {
+        method: 'POST',
+        headers: {
+          origin: 'https://toolvines.com',
+          'content-type': 'application/json',
+          'cloudfront-viewer-address': '198.51.100.77:443',
+        },
+        body: JSON.stringify({ tool: 'sql-query-generator', prompt: 'Top customers' }),
+      }),
+    );
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ success: false, message: 'Try later.' });
   });
 
   test('checkAiRateLimit enforces quota after 20 requests cleanly', async () => {

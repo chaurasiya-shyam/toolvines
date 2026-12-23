@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Hourglass, 
@@ -189,6 +190,7 @@ const ERA_BACKDROPS: Record<string, string[]> = {
 };
 
 export default function EarthHistoryTimeline() {
+  const preset = useToolPreset();
   const [selectedEvent, setSelectedEvent] = useState<(TimelineEvent & { eraId: string }) | null>(null);
   const [scalingMode, setScalingMode] = useState<'logarithmic' | 'linear'>('logarithmic');
   const [selectedEra, setSelectedEra] = useState<Era>(erasData[5]);
@@ -223,7 +225,7 @@ export default function EarthHistoryTimeline() {
   // Deep Link syncing using URLSearchParams via client-side window history API safely on mount/change
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
+      const params = readToolQuery(preset);
       const eraParam = params.get('era');
       if (eraParam) {
         const found = erasData.find(e => e.id.toLowerCase() === eraParam.toLowerCase());
@@ -234,7 +236,7 @@ export default function EarthHistoryTimeline() {
         }
       }
     }
-  }, []);
+  }, [preset]);
 
   const selectEraAndPushState = (era: Era) => {
     setSelectedEra(era);

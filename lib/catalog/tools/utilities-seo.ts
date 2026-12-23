@@ -431,32 +431,6 @@ export const UTILITIES_DEV_SEO_MAP: SeoEnrichmentMap = {
       { question: 'Can I export parsed URL parts as JSON?', answer: 'Yes, click the JSON download button or Copy button inside the parsed output panel.' },
     ],
   },
-
-  // ── 12 Demo & DeveloperToolsEngine Batch 2 Tools ──
-  'code-formatter': {
-    howToSteps: [
-      { name: 'Pick Language or Leave Auto-Detect', text: 'Select JavaScript, CSS, HTML, XML, SQL, or JSON — or let Auto-Detect classify the input.' },
-      { name: 'Configure Indent Spaces & Max Length', text: 'Choose 2, 4, or 8 spaces indentation cleanly with string-safe tokenizing.' },
-      { name: 'Format, Copy, or Download Code', text: 'Review formatted line count and export with matching file extension.' },
-    ],
-    faq: [
-      { question: 'Why is Quick Code Formatter safe on JavaScript and CSS string literals?', answer: 'Unlike naive brace-replacement loops, it uses tokenizing formatters that leave colons, braces, and HTML tags inside strings untouched.' },
-      { question: 'Does HTML formatting inside Quick Code Formatter protect <pre> blocks?', answer: 'Yes, <pre>, <script>, <style>, and <textarea> inner spacing remain preserved verbatim.' },
-      { question: 'Which code languages can Quick Code Formatter beautify?', answer: 'JavaScript/TypeScript, CSS/SCSS, HTML5, XML/SVG, SQL, and JSON.' },
-    ],
-  },
-  'code-minifier': {
-    howToSteps: [
-      { name: 'Select Source Language', text: 'Auto-detect or manually choose JavaScript, CSS, HTML, XML, SQL, or JSON.' },
-      { name: 'Toggle Comment Preservation (HTML/XML)', text: 'Decide whether HTML/XML comments stay intact while safely compressing markup and scripts.' },
-      { name: 'Inspect Byte Savings & Download', text: 'Check exact original vs minified bytes and percentage compression saved.' },
-    ],
-    faq: [
-      { question: 'Does Quick Code Minifier avoid stripping URLs like https:// or string spaces?', answer: 'Yes. Tokenized JS and CSS minifiers skip quoted string literals, template literals, and license /*! comments cleanly.' },
-      { question: 'How much size savings does minification report?', answer: 'A live badge displays original UTF-8 bytes, compressed bytes, and percentage saved.' },
-      { question: 'Is XML CDATA content preserved when minifying?', answer: 'Yes, <![CDATA[...]]> sections are masked and restored completely unmodified.' },
-    ],
-  },
   'js-formatter': {
     howToSteps: [
       { name: 'Paste JavaScript Code', text: 'Paste minified bundles, snippets, or upload a .js file directly from disk.' },

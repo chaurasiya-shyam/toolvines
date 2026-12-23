@@ -2,6 +2,7 @@
 
 import { FileText, Images, RotateCcw, Download, Eye, X, Key, Sparkles, Maximize2, ChevronLeft, ChevronRight, RotateCw, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -143,7 +144,10 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [ranges, setRanges] = useState('');
-  const [outputFormat, setOutputFormat] = useState<OutputFormat>('png');
+  const preset = useToolPreset();
+  const [outputFormat, setOutputFormat] = useState<OutputFormat>(() =>
+    readToolQuery(preset).get('format') === 'jpeg' ? 'jpg' : 'png',
+  );
   const [quality, setQuality] = useState(92);
   const [status, setStatus] = useState<UiStatus>(null);
   const [running, setRunning] = useState(false);

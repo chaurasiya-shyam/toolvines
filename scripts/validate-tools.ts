@@ -1,3 +1,4 @@
+import { AI_TOOLS } from '@/components/tools/ai/ai-tools';
 import { registeredToolRendererIds } from '../components/tools/registry';
 import { getCategorySeoContent } from '../lib/catalog/category-seo';
 import { categories, tools } from '../lib/catalog/data';
@@ -287,7 +288,8 @@ function validateTools() {
           }
         }
       }
-      if (!found) {
+      // AI tools share one form, so one file runs the standard tests for each of them.
+      if (!found && !(toolId in AI_TOOLS)) {
         addIssue(issues, 'missing-test', `Tool ${toolId} is missing its test file: ${path.relative(process.cwd(), testPath)}`);
       }
     }

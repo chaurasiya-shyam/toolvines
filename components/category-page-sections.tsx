@@ -146,50 +146,6 @@ export function CategoryFaqSection({ items }: { items: CategoryFaqItem[] }) {
   );
 }
 
-export function CategoryGuideSection({ content }: { content: string }) {
-  if (!content) return null;
-
-  return (
-    <section className="tv-defer relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-10 shadow-md">
-      {/* Top-Right Soft Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
-
-      <div className="relative z-10 max-w-none">
-        {content.split('\n\n').map((paragraph, index) => {
-          if (paragraph.startsWith('### ')) {
-            return (
-              <h4 key={index} className="text-base font-black text-slate-900 dark:text-white mt-6 mb-2 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                {paragraph.replace('### ', '')}
-              </h4>
-            );
-          }
-          if (paragraph.startsWith('## ')) {
-            return (
-              <h3 key={index} className="text-xl font-black text-slate-900 dark:text-white mt-8 mb-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-3 flex items-center gap-2">
-                <span className="text-indigo-600 dark:text-indigo-400">⚡</span>
-                {paragraph.replace('## ', '')}
-              </h3>
-            );
-          }
-          if (paragraph.startsWith('# ')) {
-            return (
-              <h2 key={index} className="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 mb-6">
-                📖 {paragraph.replace('# ', '')}
-              </h2>
-            );
-          }
-          return (
-            <p key={index} className="text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-350 mb-5 whitespace-pre-line font-medium">
-              {paragraph}
-            </p>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 export function CategoryComparisonSection({ categoryId }: { categoryId: string }) {
   const comparisonData: Record<
     string,

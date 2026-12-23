@@ -2,6 +2,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ChevronDown } from 'lucide-react';
 import { computeIncomeTax, CURRENT_FISCAL_YEAR, getStandardDeduction } from '@/lib/finance/income-tax';
@@ -185,6 +186,7 @@ function reverseCtcLookup(targetMonthly: number, cfg: Omit<SalaryConfig, 'ctc'>)
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [activeTab, setActiveTab] = useState<SalaryTab>('ctc-to-inhand');
 
   // ── Global Params ───────────────────────────────────────────
@@ -214,7 +216,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
   // URL query param init
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const q = new URLSearchParams(window.location.search);
+    const q = readToolQuery(preset);
     const qCtc = q.get('ctc');
     const qTool = q.get('tool');
     if (qCtc) {
@@ -227,7 +229,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
       };
       if (map[qTool]) setActiveTab(map[qTool]);
     }
-  }, []);
+  }, [preset]);
 
   const baseConfig = useMemo<Omit<SalaryConfig, 'ctc'>>(() => ({
     basicPct, hraCity, monthlyRentPaid, mealAllowance, ltaAnnual, specialAllowance, bonusAnnual,

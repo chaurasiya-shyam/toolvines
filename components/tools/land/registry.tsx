@@ -8,7 +8,6 @@ const LandAreaCalculator = dynamic(() => import('@/components/tools/land/LandAre
 const PropertyConstructionCalculators = dynamic(() => import('@/components/tools/land/PropertyConstructionCalculators'));
 const SurveyGisTools = dynamic(() => import('@/components/tools/land/SurveyGisTools'));
 const GovernmentRevenueTools = dynamic(() => import('@/components/tools/land/GovernmentRevenueTools'));
-const ProfessionalConstructionCalculator = dynamic(() => import('@/components/tools/land/ProfessionalConstructionCalculator'));
 
 export const landToolRenderers: ToolRendererMap = {
   'land-unit-converter': () => <ClientOnly><UniversalLandUnitConverter /></ClientOnly>,
@@ -17,5 +16,4 @@ export const landToolRenderers: ToolRendererMap = {
   'property-construction-calculators': () => <PropertyConstructionCalculators />,
   'survey-gis-tools': () => <SurveyGisTools />,
   'government-revenue-tools': () => <GovernmentRevenueTools />,
-  'professional-construction-calculator': () => <ProfessionalConstructionCalculator />,
 };

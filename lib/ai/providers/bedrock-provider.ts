@@ -132,7 +132,10 @@ function resolveCandidateModels(primary?: string, fallback?: string): string[] {
 
 export type BedrockStreamEvent =
   | { type: 'delta'; text: string }
-  | { type: 'done'; modelId: string; usage?: { inputTokens: number; outputTokens: number } };
+  | { type: 'done'; modelId: string; truncated?: boolean; usage?: { inputTokens: number; outputTokens: number } };
+
+/** A streamed answer may take this long in all, just under the 60 seconds the server is given. */
+const STREAM_DEADLINE_MS = 52_000;
 
 export class BedrockProvider implements AIProvider {
   private client: BedrockRuntimeClient | null = null;
@@ -280,10 +283,12 @@ export class BedrockProvider implements AIProvider {
   async *invokeConverseStream(params: BedrockInvokeParams): AsyncGenerator<BedrockStreamEvent> {
     const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
+    const deadline = Date.now() + STREAM_DEADLINE_MS;
 
     for (const candidateModel of uniqueCandidates) {
       const controller = new AbortController();
-      const timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
+      let timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
+      let emittedAny = false;
 
       try {
         const input = this.buildInput(candidateModel, params) as ConverseStreamCommandInput;
@@ -295,15 +300,21 @@ export class BedrockProvider implements AIProvider {
           throw new Error(`Bedrock stream missing for ${candidateModel}.`);
         }
 
-        let emittedAny = false;
+        let truncated = false;
         let usage: { inputTokens: number; outputTokens: number } | undefined;
 
         for await (const chunk of response.stream) {
           const textDelta = chunk.contentBlockDelta?.delta?.text;
           if (textDelta) {
+            if (!emittedAny) {
+              // Text is arriving, so let a long answer finish.
+              clearTimeout(timeoutHandle);
+              timeoutHandle = setTimeout(() => controller.abort(), Math.max(0, deadline - Date.now()));
+            }
             emittedAny = true;
             yield { type: 'delta', text: textDelta };
           }
+          if (chunk.messageStop?.stopReason === 'max_tokens') truncated = true;
           if (chunk.metadata?.usage) {
             usage = {
               inputTokens: chunk.metadata.usage.inputTokens ?? 0,
@@ -317,7 +328,7 @@ export class BedrockProvider implements AIProvider {
           throw new Error(`Bedrock stream from ${candidateModel} returned no text.`);
         }
 
-        yield { type: 'done', modelId: candidateModel, usage };
+        yield { type: 'done', modelId: candidateModel, truncated, usage };
         return;
       } catch (err) {
         clearTimeout(timeoutHandle);
@@ -334,7 +345,8 @@ export class BedrockProvider implements AIProvider {
           error: err instanceof Error ? err.message : String(err),
         });
 
-        if (!isFallbackEligible(err)) {
+        // Once text has been sent, a second model would append a different answer to it.
+        if (emittedAny || !isFallbackEligible(err)) {
           throw err;
         }
       }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import dynamic from 'next/dynamic';
 import * as satellite from 'satellite.js';
 import type { EciVec3 } from 'satellite.js';
@@ -124,13 +125,20 @@ const CONTINENTS = [
   [[-70, 70], [-60, 80], [-30, 83], [-20, 75], [-35, 65], [-50, 60], [-70, 70]]
 ];
 
+/** The space station, unless the landing page is about Starlink. */
+function startSatellite(preset: string): string {
+  const starlink = Object.values(OFFLINE_TLES).find((satellite) => satellite.cat === 'Starlink');
+  return readToolQuery(preset).get('mode') === 'starlink' && starlink ? starlink.id : '25544';
+}
+
 export default function SatelliteTracker() {
-  const [activeSatId, setActiveSatId] = useState<string>('25544');
-  const [selectedIds, setSelectedIds] = useState<string[]>(['25544']); // Multi-satellite select list
+  const preset = useToolPreset();
+  const [activeSatId, setActiveSatId] = useState<string>(() => startSatellite(preset));
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => [startSatellite(preset)]); // Multi-satellite select list
   const [satellites, setSatellites] = useState<typeof OFFLINE_TLES>(OFFLINE_TLES);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
-  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>(() => (readToolQuery(preset).get('tab') === 'orbit-visualizer' ? '3d' : '2d'));
   
   // Real-time Propagation State
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
@@ -658,8 +666,8 @@ export default function SatelliteTracker() {
       }).setView([0, 0], 2);
       
       const darkLayer = createResilientTileLayer(L, null, 'dark', 'satellite');
-      const streetLayer = createResilientTileLayer(L, null, 'voyager', 'terrain');
-      const satelliteLayer = createResilientTileLayer(L, null, 'satellite', 'voyager');
+      const streetLayer = createResilientTileLayer(L, null, 'street', 'terrain');
+      const satelliteLayer = createResilientTileLayer(L, null, 'satellite', 'street');
 
       // Default to Dark Layer
       darkLayer.addTo(map);

@@ -9,10 +9,12 @@ import { WorkflowQuerySync } from '@/components/tools/shared/WorkflowQuerySync';
 import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/lib/tool-types';
 import { mergeWorkflowConfigs } from '@/lib/workflow-query';
 import { useToolAnalytics } from '@/hooks/useToolAnalytics';
+import { ToolPresetProvider } from '@/lib/tool-preset';
 import { ErrorBoundary } from '@/components/tools/shared/ErrorBoundary';
 
 type ToolPageInteractiveProps = {
   tool: Tool;
+  preset?: string;
   initialWorkflowConfig?: ToolAssistantSuggestion | null;
   assistantConfig?: ToolAssistantUiConfig | null;
   toolPresets: ToolPreset[];
@@ -33,7 +35,7 @@ function handleToolResult(result: ToolResultSummary | null, analytics: ReturnTyp
   analytics.trackCompleted();
 }
 
-export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConfig, toolPresets }: ToolPageInteractiveProps) {
+export function ToolPageInteractive({ tool, preset = '', initialWorkflowConfig, assistantConfig, toolPresets }: ToolPageInteractiveProps) {
   useEffect(() => {
     document.body.setAttribute('data-hydrated', 'true');
   }, []);
@@ -61,7 +63,7 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
   const showSidePanel = showAssistant || showPresets;
 
   return (
-    <div className={`mt-8 grid min-w-0 gap-5 min-h-[480px] ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
+    <div className={`grid min-w-0 gap-5 min-h-[480px] ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
       <WorkflowQuerySync
         tool={tool}
         onUrlConfigChange={(nextUrlConfig) => {
@@ -73,11 +75,13 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
         <h2 id="tool-workspace-title" className="sr-only">{tool.name} workspace</h2>
         <ErrorBoundary key={tool.id}>
           <Suspense fallback={<div className="min-h-[320px] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-50/40 dark:bg-slate-900/40 animate-pulse" />}>
-            <ToolInterface
-              tool={tool}
-              workflowConfig={activeWorkflowConfig}
-              onResultChange={(result) => handleToolResult(result, analytics)}
-            />
+            <ToolPresetProvider value={preset}>
+              <ToolInterface
+                tool={tool}
+                workflowConfig={activeWorkflowConfig}
+                onResultChange={(result) => handleToolResult(result, analytics)}
+              />
+            </ToolPresetProvider>
           </Suspense>
         </ErrorBoundary>
       </section>

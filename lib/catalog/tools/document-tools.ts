@@ -4,7 +4,7 @@ export const documentTools: Tool[] = [
   {
     id: 'doc-text-cleaner',
     name: 'Document Text Cleaner',
-    description: 'Clean pasted document text, whitespace, and line breaks instantly.',
+    description: 'Remove extra spaces, empty lines and odd line breaks from pasted text.',
     fullDescription:
       'Paste raw text from docs or PDFs and clean spacing, empty lines, Windows line endings, curly quotes, duplicate lines, and HTML formatting artifacts with one click.',
     categoryId: 'document-tools',
@@ -52,7 +52,7 @@ export const documentTools: Tool[] = [
   {
     id: 'word-counter-pro',
     name: 'Word Counter',
-    description: 'Count words, characters, sentences, and reading time for any content.',
+    description: 'Count words, characters, lines and reading time, and see your most used words.',
     fullDescription:
       'Get real-time text stats including words, characters, sentences, paragraphs, and estimated reading or speaking time for essays, blogs, and reports.',
     categoryId: 'document-tools',
@@ -398,102 +398,6 @@ export const documentTools: Tool[] = [
     ],
   },
   {
-    id: 'reading-time-calculator',
-    name: 'Reading Time Estimator',
-    description: 'Estimate silent reading and presentation speaking durations from word count.',
-    fullDescription:
-      'Reading Time Estimator calculates projected silent reading duration (~225 WPM) and presentation speaking time (~130 WPM) from any article, speech, or blog post.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '⏱️',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste your article or keynote script',
-        text: 'Drop draft blog content or presentation remarks into the editor.',
-      },
-      {
-        name: 'View silent reading vs speaking times',
-        text: 'Compare standard reader scan duration against paced vocal delivery timing.',
-      },
-      {
-        name: 'Tighten copy for target duration',
-        text: 'Trim excess sections to fit 3-minute blog targets or 5-minute lightning talks.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Why is speaking time longer than silent reading time?',
-        answer:
-          'Most adults read silently at ~200–250 words per minute, whereas clear public speaking or podcast narration averages ~120–140 words per minute.',
-      },
-      {
-        question: 'Can I paste full scripts or PDF extracted text?',
-        answer:
-          'Yes. Long documents evaluate immediately in-browser with no upload delay.',
-      },
-    ],
-    keywords: [
-      'reading time calculator',
-      'words speaking time',
-      'read speed estimator',
-      'article word count time',
-      'calculate reading time online',
-      'speech duration estimator',
-      'words per minute reading calculator',
-      'essay speech time estimator',
-    ],
-  },
-  {
-    id: 'keyword-density-checker',
-    name: 'Keyword Density Analyzer',
-    description: 'Calculate word frequency counts and percentages across your draft.',
-    fullDescription:
-      'Keyword Density Analyzer scans copy and ranks the top repeated keywords alongside exact occurrence counts and percentage share for balanced on-page SEO.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '📊',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste landing page or blog copy',
-        text: 'Enter your full draft text or product description into the analyzer.',
-      },
-      {
-        name: 'Inspect top keyword frequencies',
-        text: 'Review the ranked word counts and density percentage breakdown.',
-      },
-      {
-        name: 'Spot over-optimization or thin topics',
-        text: 'Adjust keyword repetition if a primary term exceeds natural ~1–2.5% density.',
-      },
-    ],
-    faq: [
-      {
-        question: 'What is a healthy SEO keyword density target?',
-        answer:
-          'Natural writing typically lands around 0.5% to 2.5% for main terms; forcing higher repetition risks keyword stuffing.',
-      },
-      {
-        question: 'Are punctuation marks stripped before counting?',
-        answer:
-          'Yes. Words are normalized to lowercase with punctuation removed before ranking frequency.',
-      },
-    ],
-    keywords: [
-      'keyword density',
-      'seo density checker',
-      'keyword frequency',
-      'text keyword analyzer',
-      'keyword density analyzer free',
-      'check keyword frequency online',
-      'seo keyword analyzer tool',
-      'text keyword density checker',
-    ],
-  },
-  {
     id: 'text-diff-checker',
     name: 'Visual Text Diff Checker',
     description: 'Compare two text versions side-by-side to highlight additions and removals.',
@@ -639,55 +543,6 @@ export const documentTools: Tool[] = [
     ],
   },
   {
-    id: 'regex-generator',
-    name: 'Regex Pattern Generator',
-    description: 'Generate proven regular expressions for emails, URLs, phones, numbers, and dates.',
-    fullDescription:
-      'Regex Pattern Generator generates ready-to-use regular expression patterns for common validation tasks including email addresses, URLs, phone numbers, numbers, and ISO dates.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '🧠',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Choose a common validation pattern category',
-        text: 'Select Email Address, URL Format, Phone Number, Digits / Decimals, or ISO Date (YYYY-MM-DD).',
-      },
-      {
-        name: 'Review the generated RegExp string',
-        text: 'Inspect anchors, character classes, and escapes generated cleanly in the output panel.',
-      },
-      {
-        name: 'Copy into your code or Regex Tester',
-        text: 'Click Copy and switch straight to Regex Tester to verify against custom edge cases.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Are generated patterns compatible with TypeScript, Python, and Go?',
-        answer:
-          'Yes. The generated character-class expressions work cleanly across JavaScript/TypeScript and can be adapted across Python/Go engines.',
-      },
-      {
-        question: 'Can I test generated regexes against real sample text?',
-        answer:
-          'Yes. Switch to the Regex Tester tab to test against multiline sample strings interactively.',
-      },
-    ],
-    keywords: [
-      'regex generator',
-      'create regular expression',
-      'regex maker',
-      'pattern builder tool',
-      'regex tester online free',
-      'generate regular expression',
-      'regular expression builder',
-      'javascript regex validator',
-      'regex pattern generator',
-    ],
-  },
-  {
     id: 'markdown-editor',
     name: 'Markdown Live Editor',
     description: 'Write Markdown text and preview standard rendered HTML outputs side-by-side.',
@@ -784,102 +639,6 @@ export const documentTools: Tool[] = [
       { question: 'What happens to script, style, or tracking tags in pasted HTML?', answer: 'Script, style, noscript, and inline SVG blocks are automatically stripped while preserving readable headings, lists, links, tables, and code.' },
       { question: 'Are HTML tables preserved in Markdown?', answer: 'Yes. Standard HTML table headers, body rows, and column text alignments convert directly into aligned GFM Markdown tables.' },
       { question: 'Does it decode HTML entities like &amp; or &lt;?', answer: 'Yes. Entities and code fence languages from <code class="language-..."> attributes are decoded and preserved accurately.' },
-    ],
-  },
-  {
-    id: 'remove-extra-spaces',
-    name: 'Extra Space Remover',
-    description: 'Remove double spaces, trailing spaces, and tabs from your document text.',
-    fullDescription:
-      'Extra Space Remover optimizes document layouts by converting repeated spaces and tabs to single spaces while preserving clean line structure.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '⬜',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste text containing irregular spacing',
-        text: 'Drop OCR scans, copied PDF text, or padded lists into the input editor.',
-      },
-      {
-        name: 'Inspect normalized single-space output',
-        text: 'Multiple spaces, tabs, and trailing padding collapse automatically.',
-      },
-      {
-        name: 'Copy or download cleaned text',
-        text: 'Use Copy or Download .txt to export tidy plain text.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Does Extra Space Remover merge separate paragraphs together?',
-        answer:
-          'No. It collapses horizontal whitespace within lines while respecting your paragraph line breaks.',
-      },
-      {
-        question: 'Does it also remove tab characters copied from spreadsheets?',
-        answer:
-          'Yes. Repeated spaces and tabs normalize cleanly into single spaces.',
-      },
-    ],
-    keywords: [
-      'remove extra spaces',
-      'clean text whitespace',
-      'remove trailing space',
-      'format layout spacing',
-      'remove empty lines from text online',
-      'delete blank lines free',
-      'remove double spaces from document',
-      'sanitize spacing whitespace',
-    ],
-  },
-  {
-    id: 'remove-empty-lines',
-    name: 'Empty Line Remover',
-    description: 'Remove all blank lines or whitespace-only lines from document blocks.',
-    fullDescription:
-      'Paste a list or document and remove every blank line, including lines that only contain spaces. Copy the tidy text in one click.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '⏹️',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste text or logs with blank line gaps',
-        text: 'Insert double-spaced documents, terminal outputs, or spreadsheet exports.',
-      },
-      {
-        name: 'Automatically filter blank rows',
-        text: 'Both truly empty rows and lines with stray spaces are stripped while non-empty lines stay intact.',
-      },
-      {
-        name: 'Copy or save compact text',
-        text: 'Click Copy or Download .txt to export the dense output.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Will lines containing only spaces or tabs be removed too?',
-        answer:
-          'Yes. Blank lines and whitespace-only lines are both trimmed out cleanly.',
-      },
-      {
-        question: 'Does this modify text inside populated lines?',
-        answer:
-          'No. Content on populated lines stays untouched; only empty rows are filtered out.',
-      },
-    ],
-    keywords: [
-      'remove empty lines',
-      'delete blank lines',
-      'clean spacing layout',
-      'line cleaner tool',
-      'remove empty lines from text online',
-      'delete blank lines free',
-      'remove double spaces from document',
-      'sanitize spacing whitespace',
     ],
   },
   {

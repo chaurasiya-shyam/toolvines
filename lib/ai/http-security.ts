@@ -1,9 +1,13 @@
 import { z } from 'zod';
-import { aiOptionsSchema, isKnownAiTool } from './task-specs';
+import {
+  MAX_AI_MESSAGE_CHARS,
+  MAX_AI_TOTAL_CONTEXT_CHARS,
+  aiOptionsSchema,
+  isKnownAiTool,
+} from './task-specs';
 
 const ALLOWED_HOST_SUFFIX = '.toolvines.com';
 export const MAX_AI_BODY_BYTES = 100_000;
-export const MAX_AI_TOTAL_CONTEXT_CHARS = 28_000;
 
 export function isAllowedAiHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
@@ -147,7 +151,7 @@ export function sanitizePromptText(prompt: string, maxLength = 16000): string {
 
 const chatMessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
-  content: z.string().min(1).max(6000),
+  content: z.string().min(1).max(MAX_AI_MESSAGE_CHARS),
 });
 
 export const aiProcessRequestSchema = z
@@ -160,7 +164,7 @@ export const aiProcessRequestSchema = z
     prompt: z.string().max(24000).optional(),
     mode: z.enum(['generate', 'chat', 'json']).optional(),
     options: aiOptionsSchema.optional(),
-    initialDraft: z.string().max(8000).optional(),
+    initialDraft: z.string().max(MAX_AI_MESSAGE_CHARS).optional(),
     messages: z.array(chatMessageSchema).max(10).optional(),
     turnstileToken: z.string().max(4096).optional(),
   })

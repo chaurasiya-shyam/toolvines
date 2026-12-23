@@ -3,6 +3,7 @@
 import { parseRate, parseYears } from '@/lib/finance/limits';
 import { numberLocale } from '@/lib/currency-detection';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
@@ -28,9 +29,11 @@ type FormInputs = z.infer<typeof inputSchema>;
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const { currencySymbol, currencyCode } = useCurrency();
   const [isMounted, setIsMounted] = useState(false);
-  const [mode, setMode] = useState<'sip' | 'lumpsum'>('sip');
+  const startsSimple = readToolQuery(preset).get('compounding') === 'simple';
+  const [mode, setMode] = useState<'sip' | 'lumpsum'>(startsSimple ? 'lumpsum' : 'sip');
   const [adjustInflation, setAdjustInflation] = useState(false);
 
   // Initialize form with defaults based on mode
@@ -40,7 +43,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
       rate: 10,
       tenure: 10,
       monthlyContribution: 5000,
-      compoundingFrequency: 12, // Monthly compound
+      compoundingFrequency: startsSimple ? 0 : 12,
       inflationRate: 6, // 6% average inflation
     },
   });
@@ -97,9 +100,10 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
       balance += monthlyAdd;
       totalInvested += monthlyAdd;
 
-      // Compound interest check: compound is applied every 12 / n months
-      const compoundIntervalInMonths = 12 / n;
-      if (m % compoundIntervalInMonths === 0) {
+      if (n === 0) {
+        // Simple interest: earned on the money put in, never on earlier interest.
+        balance += (totalInvested * r) / 12;
+      } else if (m % (12 / n) === 0) {
         const interest = balance * (r / n);
         balance += interest;
       }
@@ -350,6 +354,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
               <option value="4">Quarterly</option>
               <option value="2">Half-Yearly</option>
               <option value="1">Yearly</option>
+              <option value="0">Never (simple interest)</option>
             </select>
           </div>
 

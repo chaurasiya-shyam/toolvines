@@ -14,13 +14,11 @@ import {
   CategoryFeaturedToolsSection,
   CategoryHeroSection,
   RelatedCategoriesSection,
-  CategoryGuideSection,
   CategoryComparisonSection,
 } from '@/components/category-page-sections';
 import { CategoryQuickRoutesSection, CategoryToolGridSection } from '@/components/category-page-interactive';
 import { CATEGORY_FILTERS } from '@/lib/catalog/category-filters';
 import { toLightTool } from '@/lib/catalog/light-tool';
-import { generateCategoryContent } from '@/lib/seo/category-content-generator';
 import { AdSlot } from '@/components/ads/AdSlot';
 
 interface CategoryPageProps {
@@ -49,8 +47,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return buildNotFoundMetadata('Category Not Found', 'The requested category is unavailable.');
   }
 
-  const generated = generateCategoryContent(id, category.name, category.description);
-  return buildCategoryMetadata(category, generated.seoDescription);
+  return buildCategoryMetadata(category, getCategorySeoContent(id)?.seoDescription ?? category.description);
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
@@ -58,7 +55,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = categories.find((c) => c.id === id);
   const categoryTools = getToolsByCategory(id);
   const seoContent = getCategorySeoContent(id);
-  const generated = category ? generateCategoryContent(id, category.name, category.description) : null;
   const relatedCategories = seoContent
     ? categories.filter((item) => seoContent.relatedCategoryIds.includes(item.id) && item.id !== id)
     : [];
@@ -113,14 +109,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const categorySchema = category
     ? buildCollectionPageSchema({
         name: category.name,
-        description: generated?.seoDescription ?? category.description,
+        description: seoContent?.seoDescription ?? category.description,
         path: `/categories/${category.id}`,
         tools: categoryTools,
       })
     : null;
 
-  const faqSchema = category && generated?.faq?.length
-    ? buildFaqSchema(generated.faq)
+  const faqSchema = category && seoContent?.faq.length
+    ? buildFaqSchema(seoContent.faq)
     : null;
 
   if (!category) {
@@ -176,9 +172,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
         <RelatedCategoriesSection categories={relatedCategories} />
 
-        {generated?.detailedContent && <CategoryGuideSection content={generated.detailedContent} />}
-
-        <CategoryFaqSection items={generated?.faq ?? []} />
+        <CategoryFaqSection items={seoContent?.faq ?? []} />
       </div>
     </main>
   );

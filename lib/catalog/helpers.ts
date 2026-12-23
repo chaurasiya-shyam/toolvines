@@ -204,7 +204,7 @@ export const strategicCrossLinks: Record<string, string[]> = {
   // Finance cluster (India-focused)
   'emi-calculator':               ['loan-eligibility-calculator', 'sip-calculator', 'compound-interest-calculator', 'fd-calculator'],
   'sip-calculator':               ['swp-calculator', 'emi-calculator', 'cagr-calculator', 'fd-calculator'],
-  'gst-calculator':               ['tax-calculator', 'advanced-tax-calculator', 'salary-calculator', 'freelancer-business-tax-calculator'],
+  'gst-calculator':               ['advanced-tax-calculator', 'salary-calculator', 'freelancer-business-tax-calculator'],
   'advanced-salary-calculator':   ['advanced-tax-calculator', 'payroll-benefits-calculator', 'emi-calculator', 'retirement-switch-calculator'],
 
   // Image tools cluster
@@ -226,7 +226,7 @@ export const strategicCrossLinks: Record<string, string[]> = {
   'solar-system-explorer':        ['birthday-universe-explorer', 'sky-at-your-birth', 'satellite-tracker'],
 
   // How It Works / Educational cluster
-  'how-internet-works':           ['how-https-works', 'how-cloud-computing-works', 'internet-route-simulator'],
+  'how-internet-works':           ['how-https-works', 'how-cloud-computing-works'],
   'how-https-works':              ['how-internet-works', 'how-upi-works', 'api-request-builder'],
   'how-gps-works':                ['satellite-tracker', 'antipode-finder', 'earth-day-night-simulator'],
   'how-upi-works':                ['how-banks-create-money', 'emi-calculator', 'gst-calculator'],
@@ -237,8 +237,7 @@ export const strategicCrossLinks: Record<string, string[]> = {
 
   // Earth / Geography cluster
   'earth-day-night-simulator':    ['antipode-finder', 'earth-history-timeline', 'world-population-simulator'],
-  'antipode-finder':              ['earth-day-night-simulator', 'internet-route-simulator', 'how-gps-works'],
-  'internet-route-simulator':     ['how-internet-works', 'antipode-finder', 'how-cloud-computing-works'],
+  'antipode-finder':              ['earth-day-night-simulator', 'how-gps-works'],
   'world-population-simulator':   ['earth-history-timeline', 'life-timeline-simulator', 'earth-day-night-simulator', 'country-stats'],
   'country-stats':                ['world-population-simulator', 'inflation-calculator', 'earth-day-night-simulator'],
 };
