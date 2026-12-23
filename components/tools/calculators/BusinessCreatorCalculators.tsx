@@ -1,10 +1,11 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type BusinessTab =
@@ -109,6 +110,11 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
   const [valuationGrowthPct, setValuationGrowthPct] = useState<number>(5);
   const [valuationDiscountPct, setValuationDiscountPct] = useState<number>(10);
   const [terminalGrowthPct, setTerminalGrowthPct] = useState<number>(3);
+
+  useRupeeDefaults(() => {
+    setRpm(60);
+    setPricePerSeat(999);
+  });
 
   // 1. YouTube Earnings
   const youtubeResults = useMemo(() => {
@@ -329,7 +335,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
                   <label htmlFor="yt-views-input">Daily Video Views</label>
-                  <span className="text-indigo-600 font-bold">{dailyViews.toLocaleString()} Views</span>
+                  <span className="text-indigo-600 font-bold">{dailyViews.toLocaleString(numberLocale(currencySymbol))} Views</span>
                 </div>
                 <input
                   aria-label="Daily views slider"
@@ -536,7 +542,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <span>Travel Distance</span>
                   <span className="text-indigo-600 font-bold">{tripDistance} km</span>
                 </div>
-                <input
+                <input aria-label="Travel Distance"
                   type="range"
                   min="1"
                   max="2000"
@@ -690,7 +696,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <span>SaaS Subscribers</span>
                   <span className="text-indigo-600 font-bold">{saasSubscribers} Members</span>
                 </div>
-                <input
+                <input aria-label="SaaS Subscribers"
                   type="range"
                   min="50"
                   max="10000"
@@ -817,7 +823,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Estimated Monthly Earnings
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {currencySymbol}{youtubeResults.monthly.toLocaleString()}
+                    {currencySymbol}{youtubeResults.monthly.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
@@ -825,13 +831,13 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Daily Projected Revenue</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol}{youtubeResults.daily.toLocaleString()}
+                      {currencySymbol}{youtubeResults.daily.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Annual Projected Revenue</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol}{youtubeResults.annual.toLocaleString()}
+                      {currencySymbol}{youtubeResults.annual.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                 </div>
@@ -845,7 +851,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Estimated Monthly Power Cost
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {currencySymbol} {electricityResults.monthlyBill.toLocaleString()}
+                    {currencySymbol} {electricityResults.monthlyBill.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
@@ -865,7 +871,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Annual Bill</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol} {electricityResults.annualBill.toLocaleString()}
+                      {currencySymbol} {electricityResults.annualBill.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                 </div>
@@ -887,19 +893,19 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Net Installation Cost</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol} {solarResults.netCost.toLocaleString()}
+                      {currencySymbol} {solarResults.netCost.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Monthly Bills Saved</span>
                     <span className="text-sm font-bold text-emerald-700">
-                      {currencySymbol} {solarResults.monthlySavings.toLocaleString()}
+                      {currencySymbol} {solarResults.monthlySavings.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div className="col-span-2">
                     <span className="block text-slate-500 font-sans">Cumulative 25-Year Clean Savings</span>
                     <span className="text-sm font-bold text-indigo-700">
-                      {currencySymbol} {solarResults.savings25Years.toLocaleString()}
+                      {currencySymbol} {solarResults.savings25Years.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                 </div>
@@ -913,7 +919,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Split Cost Per Traveler
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {currencySymbol} {fuelResults.splitCost.toLocaleString()}
+                    {currencySymbol} {fuelResults.splitCost.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
@@ -927,7 +933,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Total Fuel Bill</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol} {fuelResults.totalCost.toLocaleString()}
+                      {currencySymbol} {fuelResults.totalCost.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                 </div>
@@ -963,8 +969,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                       }`}
                     >
                       {runwayResults.cashFlowPositive
-                        ? `+${currencySymbol} ${runwayResults.surplus.toLocaleString()} / month`
-                        : `${currencySymbol} ${runwayResults.netBurn.toLocaleString()} / month`}
+                        ? `+${currencySymbol} ${runwayResults.surplus.toLocaleString(numberLocale(currencySymbol))} / month`
+                        : `${currencySymbol} ${runwayResults.netBurn.toLocaleString(numberLocale(currencySymbol))} / month`}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed pt-2">
@@ -989,13 +995,13 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">CAC Cost per User</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol} {cacLtvResults.cac.toLocaleString()}
+                      {currencySymbol} {cacLtvResults.cac.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Projected Customer LTV</span>
                     <span className="text-sm font-bold text-emerald-700">
-                      {currencySymbol} {cacLtvResults.ltv.toLocaleString()}
+                      {currencySymbol} {cacLtvResults.ltv.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
@@ -1021,7 +1027,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     Monthly Recurring Revenue (MRR)
                   </span>
                   <span className="text-5xl font-black text-indigo-700">
-                    {currencySymbol}{saasResults.mrr.toLocaleString()}
+                    {currencySymbol}{saasResults.mrr.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
@@ -1029,13 +1035,13 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Annual ARR</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol}{saasResults.arr.toLocaleString()}
+                      {currencySymbol}{saasResults.arr.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
                     <span className="block text-slate-500 font-sans">Customer LTV</span>
                     <span className="text-sm font-bold text-emerald-700">
-                      {currencySymbol}{saasResults.ltv.toLocaleString()}
+                      {currencySymbol}{saasResults.ltv.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
@@ -1055,7 +1061,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                     EBITDA Multiplier Valuation
                   </span>
                   <span className="text-4xl font-black text-indigo-700">
-                    {currencySymbol} {valuationResults.multipleValuation.toLocaleString()}
+                    {currencySymbol} {valuationResults.multipleValuation.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
@@ -1063,7 +1069,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   <div>
                     <span className="block text-slate-500 font-sans">Annual EBITDA Earnings</span>
                     <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol} {valuationResults.ebitda.toLocaleString()}
+                      {currencySymbol} {valuationResults.ebitda.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
@@ -1071,7 +1077,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                       5Y DCF Valuation ({valuationDiscountPct}% WACC / {valuationResults.effectiveTerminalPct}% Term)
                     </span>
                     <span className="text-sm font-bold text-indigo-700">
-                      {currencySymbol} {valuationResults.dcfValuation.toLocaleString()}
+                      {currencySymbol} {valuationResults.dcfValuation.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                 </div>

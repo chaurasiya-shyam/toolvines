@@ -670,7 +670,7 @@ function generateFinanceAliases(): ToolIntentAlias[] {
       slug: 'gst-calculator',
       canonicalToolId: 'gst-calculator',
       title: 'GST Calculator',
-      description: 'Add or extract GST tax rates (5%, 12%, 18%, 28%) from gross/net product prices.',
+      description: 'Add or extract GST tax rates (5%, 18%, 40%) from gross/net product prices.',
       query: { country: 'in' },
     },
     {
@@ -1065,8 +1065,8 @@ function generateUseCaseCompressionAliases(): ToolIntentAlias[] {
     {
       slug: 'ai-image-upscaler-free',
       canonicalToolId: 'image-upscaler',
-      title: 'AI Image Upscaler Online Free (2x & 4x)',
-      description: 'Upscale and enhance image resolution by 2x or 4x using browser-side Lanczos resampling. Side-by-side comparison view.',
+      title: 'Image Upscaler Online Free (2x & 4x)',
+      description: 'Upscale and enhance image resolution by 2x or 4x with smooth resizing and sharpening. Side-by-side comparison view.',
     },
     {
       slug: 'increase-image-resolution',

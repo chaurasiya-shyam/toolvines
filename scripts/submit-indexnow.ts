@@ -24,7 +24,6 @@ const EDITORIAL_ROUTES = [
   '/faq',
   '/blog',
   '/contact',
-  '/changelog',
   '/disclaimer',
   '/privacy',
   '/terms',

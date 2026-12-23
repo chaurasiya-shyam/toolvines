@@ -227,7 +227,7 @@ export default function BatchTimestampConverter() {
         </div>
         <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-center">
           <p className="text-2xl font-black text-rose-600">{errorRows.length}</p>
-          <p className="text-xs text-rose-500">Errors</p>
+          <p className="text-xs text-rose-700">Errors</p>
         </div>
       </div>
 

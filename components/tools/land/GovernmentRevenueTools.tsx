@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 
 type ToolTab = 'stamp-duty' | 'capital-gains';
 
@@ -87,9 +87,9 @@ export default function GovernmentRevenueTools() {
 
     return {
       error: '',
-      stamp: stampDuty.toLocaleString(),
-      reg: registration.toLocaleString(),
-      total: total.toLocaleString(),
+      stamp: stampDuty.toLocaleString(numberLocale(currencySymbol)),
+      reg: registration.toLocaleString(numberLocale(currencySymbol)),
+      total: total.toLocaleString(numberLocale(currencySymbol)),
       dutyPct,
       regPct: stateRule.regFeePct,
     };
@@ -137,10 +137,10 @@ export default function GovernmentRevenueTools() {
     return {
       error: '',
       isLoss: indexedProfit <= 0,
-      profit: rawProfit.toLocaleString(),
-      indexedProfit: indexedProfit > 0 ? indexedProfit.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '0',
-      indexedCost: indexedCost.toLocaleString(undefined, { maximumFractionDigits: 0 }),
-      tax: tax.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      profit: rawProfit.toLocaleString(numberLocale(currencySymbol)),
+      indexedProfit: indexedProfit > 0 ? indexedProfit.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }) : '0',
+      indexedCost: indexedCost.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }),
+      tax: tax.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }),
       isLTCG,
     };
   }, [purchasePrice, salePrice, purchaseYear, saleYear]);
@@ -148,10 +148,10 @@ export default function GovernmentRevenueTools() {
   const copyText = useMemo(() => {
     if (activeTab === 'stamp-duty') {
       if (stampResult.error) return '';
-      return `Stamp Duty Report:\n- Property Value: ${currencySymbol}${parseFloat(propValue).toLocaleString()}\n- State: ${STATE_TAXES[selectedState]?.name}\n- Buyer: ${buyerGender.toUpperCase()}\n- Total Fees: ${currencySymbol}${stampResult.total} (Stamp: ${currencySymbol}${stampResult.stamp}, Reg: ${currencySymbol}${stampResult.reg})`;
+      return `Stamp Duty Report:\n- Property Value: ${currencySymbol}${parseFloat(propValue).toLocaleString(numberLocale(currencySymbol))}\n- State: ${STATE_TAXES[selectedState]?.name}\n- Buyer: ${buyerGender.toUpperCase()}\n- Total Fees: ${currencySymbol}${stampResult.total} (Stamp: ${currencySymbol}${stampResult.stamp}, Reg: ${currencySymbol}${stampResult.reg})`;
     } else {
       if (gainsResult.error) return '';
-      return `Capital Gains Tax Estimate:\n- Purchase: ${currencySymbol}${parseFloat(purchasePrice).toLocaleString()} (${purchaseYear})\n- Sale: ${currencySymbol}${parseFloat(salePrice).toLocaleString()} (${saleYear})\n- Profit: ${currencySymbol}${gainsResult.profit}\n- Indexed Gain: ${currencySymbol}${gainsResult.indexedProfit}\n- Estimated Tax: ${currencySymbol}${gainsResult.tax}`;
+      return `Capital Gains Tax Estimate:\n- Purchase: ${currencySymbol}${parseFloat(purchasePrice).toLocaleString(numberLocale(currencySymbol))} (${purchaseYear})\n- Sale: ${currencySymbol}${parseFloat(salePrice).toLocaleString(numberLocale(currencySymbol))} (${saleYear})\n- Profit: ${currencySymbol}${gainsResult.profit}\n- Indexed Gain: ${currencySymbol}${gainsResult.indexedProfit}\n- Estimated Tax: ${currencySymbol}${gainsResult.tax}`;
     }
   }, [activeTab, stampResult, gainsResult, propValue, selectedState, buyerGender, purchasePrice, salePrice, purchaseYear, saleYear, currencySymbol]);
 

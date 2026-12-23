@@ -369,7 +369,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
           <div className="mt-4">
             <label className="tv-label">Output filename</label>
-            <input value={outputName} onChange={(event) => setOutputName(event.target.value)} disabled={isProcessing} className="tv-input" maxLength={120} />
+            <input aria-label="Output filename" value={outputName} onChange={(event) => setOutputName(event.target.value)} disabled={isProcessing} className="tv-input" maxLength={120} />
           </div>
 
           <div className="mt-3 flex items-center gap-2">

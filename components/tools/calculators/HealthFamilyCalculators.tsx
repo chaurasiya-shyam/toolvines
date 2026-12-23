@@ -238,7 +238,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
   // 6. Ovulation Tracker (Auto-advances past dates to upcoming cycle)
   const ovulationResults = useMemo(() => {
     const lmp = parseLocalIsoDate(lmpDate);
-    if (!lmp) return { valid: false, fertileStart: 'N/A', fertileEnd: 'N/A', ovulationDay: 'Invalid Date', nextPeriod: 'N/A' };
+    if (!lmp) return { valid: false, fertileStart: 'N/A', fertileEnd: 'N/A', ovulationDay: 'Choose a date', nextPeriod: 'N/A' };
     const today = new Date();
     const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const cycleStart = new Date(lmp.getTime());
@@ -250,7 +250,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
     }
     const ovulation = new Date(safeNextPeriod.getTime() - Math.min(safeCycle - 5, lutealPhase) * 86400000);
     const fertileStart = new Date(ovulation.getTime() - 5 * 86400000);
-    const fertileEnd = new Date(ovulation.getTime() + 1 * 86400000);
+    const fertileEnd = new Date(ovulation.getTime());
 
     return {
       valid: lutealPhase < cycleLength,
@@ -820,7 +820,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                   <span className="text-3xl font-black text-indigo-700 dark:text-indigo-300">{ovulationResults.ovulationDay}</span>
                 </div>
                 <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs space-y-2">
-                  <div><span className="block text-slate-500">Peak Fertile Window (6 Days)</span><strong className="text-emerald-600">{ovulationResults.fertileStart} — {ovulationResults.fertileEnd}</strong></div>
+                  <div><span className="block text-slate-500">Fertile Window (6 Days)</span><strong className="text-emerald-600">{ovulationResults.fertileStart} — {ovulationResults.fertileEnd}</strong></div>
                   <div><span className="block text-slate-500">Next Expected Period</span><strong>{ovulationResults.nextPeriod}</strong></div>
                 </div>
               </div>

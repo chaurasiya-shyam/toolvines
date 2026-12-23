@@ -25,7 +25,8 @@ type BaseMetadataInput = {
 export function buildPageMetadata({ title, description, canonicalPath, ogAlt, openGraphPath, keywords, robots }: BaseMetadataInput): Metadata {
   // Strip duplicate brand suffixes if passed in (e.g. '... | ToolVines') since layout template adds '%s | ToolVines'
   const cleanTitle = title.replace(/\s*\|\s*Tool\s*Vines.*$/i, '').trim();
-  const absoluteOgUrl = toAbsoluteUrl(`/api/og?title=${encodeURIComponent(cleanTitle)}`);
+  // Must be a PNG or JPG: WhatsApp, Facebook, X and LinkedIn ignore SVG previews such as /api/og.
+  const absoluteOgUrl = toAbsoluteUrl('/og-image.png');
 
   return {
     title: cleanTitle,

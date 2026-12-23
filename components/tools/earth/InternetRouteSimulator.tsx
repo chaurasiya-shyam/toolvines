@@ -295,16 +295,16 @@ export default function InternetRouteSimulator() {
               </h3>
 
               <div className="space-y-2">
-                <label className="block text-xs font-mono text-slate-500 uppercase">Target Domain</label>
+                <label className="block text-xs font-mono text-slate-400 uppercase">Target Domain</label>
                 <div className="relative flex">
-                  <input
+                  <input aria-label="Target Domain"
                     type="text"
                     value={domain}
                     onChange={(e) => setDomain(e.target.value)}
                     placeholder="Enter bbc.co.uk, baidu.com..."
                     className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all placeholder-slate-600"
                   />
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 </div>
               </div>
 
@@ -326,7 +326,7 @@ export default function InternetRouteSimulator() {
 
             {/* Quick Presets list */}
             <div className="pt-4 border-t border-slate-850 space-y-2 mt-4">
-              <span className="text-[10px] font-mono text-slate-500 uppercase">COMMON PRESETS</span>
+              <span className="text-[10px] font-mono text-slate-400 uppercase">COMMON PRESETS</span>
               <div className="flex flex-wrap gap-1.5">
                 {Object.keys(PRESET_DOMAINS).map((d) => (
                   <button
@@ -350,7 +350,7 @@ export default function InternetRouteSimulator() {
             {/* Diagnostic traceroute console */}
             {hops.length > 0 && (
               <div className="bg-slate-900/40 border border-slate-850 p-5 rounded-xl backdrop-blur-md space-y-3">
-                <div className="flex justify-between border-b border-slate-800 pb-2 text-[10px] font-mono text-slate-500 uppercase">
+                <div className="flex justify-between border-b border-slate-800 pb-2 text-[10px] font-mono text-slate-400 uppercase">
                   <span>Hop Diagnostic console</span>
                   <span>ICMP packet speed</span>
                 </div>
@@ -370,12 +370,12 @@ export default function InternetRouteSimulator() {
                         </span>
                         <div>
                           <div className="font-bold text-slate-200">{hop.name}</div>
-                          <div className="text-[10px] text-slate-500">IP: {hop.ip}</div>
+                          <div className="text-[10px] text-slate-400">IP: {hop.ip}</div>
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="font-bold text-emerald-400">{hop.ping} ms</div>
-                        <div className="text-[10px] text-slate-500">RTT</div>
+                        <div className="text-[10px] text-slate-400">RTT</div>
                       </div>
                     </div>
                   ))}

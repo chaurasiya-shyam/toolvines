@@ -1,5 +1,6 @@
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import Link from 'next/link';
@@ -123,8 +124,8 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
     };
   }, [monthlyIncome, existingEmi, eligRate, eligTenure, foirLimit]);
 
-  const emiCopyText = `EMI Calculation\nLoan Principal: ${loanAmount.toLocaleString()}\nInterest Rate: ${interestRate}%\nTenure: ${tenureYears} Years\nMonthly EMI: ${emiResults.emi.toLocaleString()}\nTotal Interest: ${emiResults.totalInterest.toLocaleString()}\nTotal Payable: ${emiResults.totalPayment.toLocaleString()}`;
-  const eligCopyText = `Loan Eligibility\nMonthly Income: ${monthlyIncome.toLocaleString()}\nExisting EMIs: ${existingEmi.toLocaleString()}\nEstimated Interest Rate: ${eligRate}%\nTenure: ${eligTenure} Years\nMax Allowed Monthly EMI: ${eligibilityResults.maxEmi.toLocaleString()}\nEligible Loan Limit: ${eligibilityResults.loanLimit.toLocaleString()}`;
+  const emiCopyText = `EMI Calculation\nLoan Principal: ${loanAmount.toLocaleString('en-IN')}\nInterest Rate: ${interestRate}%\nTenure: ${tenureYears} Years\nMonthly EMI: ${emiResults.emi.toLocaleString('en-IN')}\nTotal Interest: ${emiResults.totalInterest.toLocaleString('en-IN')}\nTotal Payable: ${emiResults.totalPayment.toLocaleString('en-IN')}`;
+  const eligCopyText = `Loan Eligibility\nMonthly Income: ${monthlyIncome.toLocaleString('en-IN')}\nExisting EMIs: ${existingEmi.toLocaleString('en-IN')}\nEstimated Interest Rate: ${eligRate}%\nTenure: ${eligTenure} Years\nMax Allowed Monthly EMI: ${eligibilityResults.maxEmi.toLocaleString('en-IN')}\nEligible Loan Limit: ${eligibilityResults.loanLimit.toLocaleString('en-IN')}`;
 
   return (
     <div className="space-y-6">
@@ -157,9 +158,9 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Loan Principal</span>
-                <span className="text-indigo-600 font-bold">₹ {loanAmount.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {loanAmount.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Loan Principal"
                 type="range"
                 min="100000"
                 max="20000000"
@@ -168,7 +169,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 onChange={(e) => setLoanAmount(Number(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Loan amount"
                 type="number"
                 value={loanAmount === 0 ? '' : loanAmount}
                 onChange={(e) => setLoanAmount(Number(e.target.value))}
@@ -182,19 +183,19 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 <span>Annual Interest Rate</span>
                 <span className="text-indigo-600 font-bold">{interestRate} %</span>
               </div>
-              <input
+              <input aria-label="Annual Interest Rate"
                 type="range"
                 min="5"
                 max="25"
                 step="0.1"
                 value={interestRate}
-                onChange={(e) => setInterestRate(Number(e.target.value))}
+                onChange={(e) => setInterestRate(parseRate(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Interest rate"
                 type="number"
                 value={interestRate === 0 ? '' : interestRate}
-                onChange={(e) => setInterestRate(Number(e.target.value))}
+                onChange={(e) => setInterestRate(parseRate(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Rate (e.g. 8.5)"
                 step="0.01"
@@ -206,19 +207,19 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 <span>Loan Tenure (Years)</span>
                 <span className="text-indigo-600 font-bold">{tenureYears} Years</span>
               </div>
-              <input
+              <input aria-label="Loan Tenure (Years)"
                 type="range"
                 min="1"
                 max="30"
                 step="1"
                 value={tenureYears}
-                onChange={(e) => setTenureYears(Number(e.target.value))}
+                onChange={(e) => setTenureYears(parseYears(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Tenure in years"
                 type="number"
                 value={tenureYears === 0 ? '' : tenureYears}
-                onChange={(e) => setTenureYears(Number(e.target.value))}
+                onChange={(e) => setTenureYears(parseYears(e.target.value))}
                 className="tv-input mt-2"
                 placeholder="Enter Tenure (Years)"
               />
@@ -230,17 +231,17 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Monthly EMI Payment</span>
               <div className="mt-1">
-                <span className="text-5xl font-black text-indigo-700">₹ {emiResults.emi.toLocaleString()}</span>
+                <span className="text-5xl font-black text-indigo-700">₹ {emiResults.emi.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
                 <div>
                   <span className="block text-slate-500 font-sans">Total Interest Payable</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {emiResults.totalInterest.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {emiResults.totalInterest.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Total Principal + Interest</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {emiResults.totalPayment.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {emiResults.totalPayment.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -284,9 +285,9 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                     {emiResults.schedule.map((row) => (
                       <tr key={row.year} className="hover:bg-slate-50 transition-colors">
                         <td className="py-2 font-semibold text-slate-700">Year {row.year}</td>
-                        <td className="py-2 text-right text-indigo-600">₹ {Math.round(row.principalPaid).toLocaleString()}</td>
-                        <td className="py-2 text-right text-emerald-600">₹ {Math.round(row.interestPaid).toLocaleString()}</td>
-                        <td className="py-2 text-right">₹ {Math.round(row.balance).toLocaleString()}</td>
+                        <td className="py-2 text-right text-indigo-600">₹ {Math.round(row.principalPaid).toLocaleString('en-IN')}</td>
+                        <td className="py-2 text-right text-emerald-600">₹ {Math.round(row.interestPaid).toLocaleString('en-IN')}</td>
+                        <td className="py-2 text-right">₹ {Math.round(row.balance).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -304,9 +305,9 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Monthly Net Income</span>
-                <span className="text-indigo-600 font-bold">₹ {monthlyIncome.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {monthlyIncome.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Monthly Net Income"
                 type="range"
                 min="10000"
                 max="500000"
@@ -315,7 +316,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 onChange={(e) => setMonthlyIncome(Number(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Monthly income"
                 type="number"
                 value={monthlyIncome === 0 ? '' : monthlyIncome}
                 onChange={(e) => setMonthlyIncome(Number(e.target.value))}
@@ -327,9 +328,9 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Existing Monthly EMIs</span>
-                <span className="text-indigo-600 font-bold">₹ {existingEmi.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {existingEmi.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Existing Monthly EMIs"
                 type="range"
                 min="0"
                 max="200000"
@@ -338,7 +339,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 onChange={(e) => setExistingEmi(Number(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Existing monthly EMIs"
                 type="number"
                 value={existingEmi === 0 ? '' : existingEmi}
                 onChange={(e) => setExistingEmi(Number(e.target.value))}
@@ -354,7 +355,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                   id="elig-rate"
                   type="number" placeholder="0"
                   value={eligRate === 0 ? '' : eligRate}
-                  onChange={(e) => setEligRate(Number(e.target.value))}
+                  onChange={(e) => setEligRate(parseRate(e.target.value))}
                   className="tv-input"
                   step="0.05"
                 />
@@ -365,7 +366,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                   id="elig-tenure"
                   type="number" placeholder="0"
                   value={eligTenure === 0 ? '' : eligTenure}
-                  onChange={(e) => setEligTenure(Number(e.target.value))}
+                  onChange={(e) => setEligTenure(parseYears(e.target.value))}
                   className="tv-input"
                 />
               </div>
@@ -376,7 +377,7 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
                 <span>FOIR Ratio Limits (Max Salary % for EMIs)</span>
                 <span className="text-indigo-600 font-bold">{foirLimit} %</span>
               </div>
-              <select
+              <select aria-label="FOIR Ratio Limits (Max Salary % for EMIs)"
                 value={foirLimit}
                 onChange={(e) => setFoirLimit(Number(e.target.value))}
                 className="tv-input mt-2"
@@ -393,18 +394,18 @@ export default function EmiLoanCalculator({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Eligible Loan Principal Limit</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {eligibilityResults.loanLimit.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {eligibilityResults.loanLimit.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-4">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-slate-500 font-sans">Max Allowed Monthly Loan EMI Payout:</span>
                   <span className="font-bold text-slate-800">
-                    {eligibilityResults.maxEmi <= 0 ? '₹ 0 (Obligations exceed limit)' : `₹ ${eligibilityResults.maxEmi.toLocaleString()}`}
+                    {eligibilityResults.maxEmi <= 0 ? '₹ 0 (Obligations exceed limit)' : `₹ ${eligibilityResults.maxEmi.toLocaleString('en-IN')}`}
                   </span>
                 </div>
                 <div className="rounded-xl bg-white p-3.5 border border-indigo-100/50 text-[11px] text-slate-500 leading-relaxed">
-                  💡 <strong>How it is computed</strong>: Lenders usually restrict total monthly loan EMIs to {foirLimit}% of net income. Deducting your existing EMIs (₹ {existingEmi.toLocaleString()}) leaves ₹ {Math.max(0, eligibilityResults.maxEmi).toLocaleString()} available for the new loan.
+                  💡 <strong>How it is computed</strong>: Lenders usually restrict total monthly loan EMIs to {foirLimit}% of net income. Deducting your existing EMIs (₹ {existingEmi.toLocaleString('en-IN')}) leaves ₹ {Math.max(0, eligibilityResults.maxEmi).toLocaleString('en-IN')} available for the new loan.
                 </div>
               </div>
 

@@ -823,7 +823,7 @@ function PhaseTimeline({ sliderVal }: { sliderVal: number }) {
     <div className="flex-1 w-full p-4 overflow-y-auto space-y-2 scrollbar-thin">
       <div className="flex items-center gap-2 mb-3 sticky top-0 bg-slate-900/80 backdrop-blur-sm pb-2 border-b border-slate-900">
         <Clock className="w-3.5 h-3.5 text-indigo-400" />
-        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Consequence Timeline</span>
+        <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Consequence Timeline</span>
         <span className={`ml-auto text-[9px] font-bold px-2 py-0.5 rounded-full ${activePct > 60 ? 'bg-rose-950 text-rose-400' : activePct > 20 ? 'bg-amber-950 text-amber-400' : 'bg-slate-800 text-slate-400'}`}>
           {sliderVal === 0 ? 'ALL ACTIVE' : `${activePct}% severity`}
         </span>
@@ -846,7 +846,7 @@ function PhaseTimeline({ sliderVal }: { sliderVal: number }) {
             <span className="text-xl shrink-0 mt-0.5 leading-none">{phase.icon}</span>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                <span className="text-[9px] font-mono text-slate-500">{phase.time}</span>
+                <span className="text-[9px] font-mono text-slate-400">{phase.time}</span>
                 <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full leading-none ${styles.badge}`}>
                   {phase.severity.toUpperCase()}
                 </span>
@@ -883,7 +883,7 @@ function PersonalImpactPanel({ sliderVal, city, setCity }: PersonalImpactPanelPr
   const wLabel = wind > 800 ? '💀 Unsurvivable' : wind > 300 ? '⚠️ Catastrophic' : wind > 80 ? '⚡ Severe' : '🟡 Dangerous';
 
   const handleShare = () => {
-    const text = `🌍 If Earth stopped spinning…\n\n📍 ${city.flag} ${city.name}, ${city.country}\n💨 Local wind speed: ${wind.toLocaleString()} km/h\n☠️ Survival chance: ${survival}%\n🗺️ Zone: ${zone.zone}\n\nSee your city: toolvines.com/what-if-earth-stopped-spinning`;
+    const text = `🌍 If Earth stopped spinning…\n\n📍 ${city.flag} ${city.name}, ${city.country}\n💨 Local wind speed: ${wind.toLocaleString('en-US')} km/h\n☠️ Survival chance: ${survival}%\n🗺️ Zone: ${zone.zone}\n\nSee your city: toolvines.com/what-if-earth-stopped-spinning`;
     if (navigator.share) {
       navigator.share({ title: 'My Earth Spin Impact', text }).catch(() => navigator.clipboard.writeText(text));
     } else {
@@ -895,13 +895,13 @@ function PersonalImpactPanel({ sliderVal, city, setCity }: PersonalImpactPanelPr
     <div className="flex-1 w-full p-4 space-y-3 overflow-y-auto">
       <div className="flex items-center gap-2">
         <MapPin className="w-3.5 h-3.5 text-rose-400" />
-        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Your Location Impact</span>
+        <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Your Location Impact</span>
       </div>
 
       {/* City selector */}
       <div>
-        <label className="text-[9px] font-mono text-slate-500 uppercase tracking-wider block mb-1.5">Select City</label>
-        <select
+        <label className="text-[9px] font-mono text-slate-400 uppercase tracking-wider block mb-1.5">Select City</label>
+        <select aria-label="Select City"
           value={city.name}
           onChange={e => { const found = MAJOR_CITIES.find(c => c.name === e.target.value); if (found) setCity(found); }}
           className="w-full bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 cursor-pointer"
@@ -912,7 +912,7 @@ function PersonalImpactPanel({ sliderVal, city, setCity }: PersonalImpactPanelPr
 
       {/* Latitude bar */}
       <div className="space-y-1.5">
-        <div className="flex justify-between text-[9px] font-mono text-slate-500">
+        <div className="flex justify-between text-[9px] font-mono text-slate-400">
           <span>Equator (0°)</span>
           <span className="text-indigo-400 font-bold">{city.flag} {city.name} ({city.lat > 0 ? city.lat.toFixed(1) + '°N' : Math.abs(city.lat).toFixed(1) + '°S'})</span>
           <span>Pole (90°)</span>
@@ -925,7 +925,7 @@ function PersonalImpactPanel({ sliderVal, city, setCity }: PersonalImpactPanelPr
             style={{ left: `${latFrac * 100}%`, transform: 'translate(-50%, -50%)' }}
           />
         </div>
-        <div className="flex justify-between text-[8px] font-mono text-slate-600">
+        <div className="flex justify-between text-[8px] font-mono text-slate-400">
           <span>🏜️ Desert / Max wind</span>
           <span>🌊 Ocean / Safest</span>
         </div>
@@ -934,25 +934,25 @@ function PersonalImpactPanel({ sliderVal, city, setCity }: PersonalImpactPanelPr
       {/* Impact metrics */}
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1">
-          <span className="text-[8px] font-mono text-slate-500 uppercase block">Wind at Location</span>
-          <span className={`text-sm font-bold font-mono ${wClr}`}>{wind.toLocaleString()} km/h</span>
-          <span className="text-[8px] text-slate-600 block">{wLabel}</span>
+          <span className="text-[8px] font-mono text-slate-400 uppercase block">Wind at Location</span>
+          <span className={`text-sm font-bold font-mono ${wClr}`}>{wind.toLocaleString('en-US')} km/h</span>
+          <span className="text-[8px] text-slate-400 block">{wLabel}</span>
         </div>
         <div className={`border rounded-xl p-3 space-y-1 ${sBg}`}>
-          <span className="text-[8px] font-mono text-slate-500 uppercase block">Survival Chance</span>
+          <span className="text-[8px] font-mono text-slate-400 uppercase block">Survival Chance</span>
           <span className={`text-sm font-bold font-mono ${sClr}`}>{survival}%</span>
-          <span className="text-[8px] text-slate-600 block">{survival < 5 ? 'Near impossible' : survival < 25 ? 'Extremely unlikely' : survival < 55 ? 'Unlikely' : 'Possible'}</span>
+          <span className="text-[8px] text-slate-400 block">{survival < 5 ? 'Near impossible' : survival < 25 ? 'Extremely unlikely' : survival < 55 ? 'Unlikely' : 'Possible'}</span>
         </div>
       </div>
 
       {/* Zone */}
       <div className="bg-slate-950 border border-slate-900 rounded-xl p-3">
-        <span className="text-[8px] font-mono text-slate-500 uppercase block mb-1.5">Terrain Zone After Stop</span>
+        <span className="text-[8px] font-mono text-slate-400 uppercase block mb-1.5">Terrain Zone After Stop</span>
         <div className="flex items-center gap-2 mb-1.5">
           <span className="text-base leading-none">{zone.emoji}</span>
           <span className={`text-xs font-bold ${zone.color}`}>{zone.zone}</span>
         </div>
-        <p className="text-[9px] text-slate-500 leading-relaxed">{zone.detail}</p>
+        <p className="text-[9px] text-slate-400 leading-relaxed">{zone.detail}</p>
       </div>
 
       {/* Share */}
@@ -1102,7 +1102,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
     return (
       <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-3.5">
         <div className="flex justify-between items-center">
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">GENERATIONAL FAMILY OVERLAP</span>
+          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wide">GENERATIONAL FAMILY OVERLAP</span>
           <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">{activeCount} Generations Alive</span>
         </div>
         <div className="space-y-2.5">
@@ -1122,7 +1122,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
             );
           })}
         </div>
-        <div className="border-t border-slate-900 pt-2 flex justify-between text-[9px] font-mono text-slate-500">
+        <div className="border-t border-slate-900 pt-2 flex justify-between text-[9px] font-mono text-slate-400">
           <span>Workforce Active: {Math.min(140, Math.round(sliderVal * 0.6))} yrs</span>
           <span>Retirement Phase: {Math.max(10, Math.round(sliderVal * 0.4))} yrs</span>
         </div>
@@ -1143,9 +1143,9 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
     return (
       <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider">Time Period:</span>
+          <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Time Period:</span>
           {Object.keys(ERA_DATA).map(k => (
-            <button key={k} onClick={() => setSelectedDinoEra(k)} className={`px-2.5 py-0.5 rounded-lg text-[9px] font-bold border transition-all uppercase cursor-pointer ${selectedDinoEra === k ? 'bg-amber-600 border-amber-600 text-white' : 'border-slate-800 text-slate-500 hover:text-slate-300'}`}>{ERA_DATA[k].label}</button>
+            <button key={k} onClick={() => setSelectedDinoEra(k)} className={`px-2.5 py-0.5 rounded-lg text-[9px] font-bold border transition-all uppercase cursor-pointer ${selectedDinoEra === k ? 'bg-amber-600 border-amber-600 text-white' : 'border-slate-800 text-slate-400 hover:text-slate-300'}`}>{ERA_DATA[k].label}</button>
           ))}
         </div>
         <div className="flex gap-4 text-[9px] font-mono text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-900">
@@ -1172,7 +1172,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
             <text x="295" y="178" fontSize="7" fill="#475569">Today</text>
           </svg>
         </div>
-        <div className="text-[9px] font-mono text-slate-500 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">
+        <div className="text-[9px] font-mono text-slate-400 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">
           {isExtinct ? 'Asteroid clears terrestrial space, triggering the Age of Mammals.' : 'Apex reptilian selection pressure prevents mammal brain-mass scaling.'}
         </div>
       </div>
@@ -1191,7 +1191,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
     return (
       <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
         <div className="flex justify-between items-center border-b border-slate-900 pb-1.5">
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">STRUCTURAL LOAD & STRESS</span>
+          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wide">STRUCTURAL LOAD & STRESS</span>
           <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${isFailed ? 'text-red-400 bg-red-500/10 border border-red-500/20 animate-pulse' : 'text-emerald-400 bg-emerald-500/10'}`}>{isFailed ? 'COLLAPSE CRITICAL' : 'STRUCTURAL STABLE'}</span>
         </div>
         <div className="flex items-center gap-6 flex-1">
@@ -1206,30 +1206,30 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
               <line x1="5" y1="134" x2="75" y2="134" stroke="#334155" strokeWidth="1.5" />
               {sliderVal > 1.1 && <text x="40" y="4" textAnchor="middle" fontSize="9" fill="#f59e0b" fontWeight="bold">{sliderVal.toFixed(1)}G ↓</text>}
             </svg>
-            <span className="text-[8px] font-mono text-slate-500 mt-1">{Math.round(80 * sliderVal)}kg felt</span>
+            <span className="text-[8px] font-mono text-slate-400 mt-1">{Math.round(80 * sliderVal)}kg felt</span>
           </div>
           <div className="flex-1 space-y-3">
             <div className="w-14 h-20 bg-slate-950 border border-slate-850 rounded-xl p-1.5 flex flex-col justify-end relative overflow-hidden mb-2">
-              <div className="absolute inset-x-0 top-1 text-center text-[7px] font-mono text-slate-650 z-10 uppercase font-bold">CORE LOAD</div>
+              <div className="absolute inset-x-0 top-1 text-center text-[7px] font-mono text-slate-400 z-10 uppercase font-bold">CORE LOAD</div>
               <div className={`w-full rounded-lg bg-gradient-to-t ${stressColor} transition-all duration-300`} style={{ height: `${Math.max(10, loadPercentage)}%` }} />
             </div>
             <div className="space-y-1">
-              <span className="text-[9px] font-mono text-slate-500 block uppercase">Stress Capacity</span>
+              <span className="text-[9px] font-mono text-slate-400 block uppercase">Stress Capacity</span>
               <div className="flex justify-between items-end font-mono">
                 <span className="text-base font-bold text-slate-200">{Math.round(sliderVal * 100)}%</span>
-                <span className="text-[9px] text-slate-500">100% margin</span>
+                <span className="text-[9px] text-slate-400">100% margin</span>
               </div>
               <div className="w-full h-1.5 bg-slate-950 rounded-full border border-slate-900 overflow-hidden">
                 <div className={`h-full bg-gradient-to-r ${stressColor} transition-all duration-300`} style={{ width: `${Math.min(100, (sliderVal / 3) * 100)}%` }} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 text-[9px] font-mono">
-              <div className="bg-slate-950 p-2 rounded-lg border border-slate-900"><span className="text-slate-500 block text-[7px] uppercase">Eff. Weight</span><span className="text-indigo-400 font-bold block mt-0.5">{Math.round(80 * sliderVal)} kg</span></div>
-              <div className={`bg-slate-950 p-2 rounded-lg border ${isFailed ? 'border-rose-900/50' : 'border-slate-900'}`}><span className="text-slate-500 block text-[7px] uppercase">Tree Max Ht.</span><span className={`font-bold block mt-0.5 ${isFailed ? 'text-rose-400' : 'text-indigo-400'}`}>{isFailed ? '⚠ Cracking' : `${Math.max(5, Math.round(100 / sliderVal))} m`}</span></div>
+              <div className="bg-slate-950 p-2 rounded-lg border border-slate-900"><span className="text-slate-400 block text-[7px] uppercase">Eff. Weight</span><span className="text-indigo-400 font-bold block mt-0.5">{Math.round(80 * sliderVal)} kg</span></div>
+              <div className={`bg-slate-950 p-2 rounded-lg border ${isFailed ? 'border-rose-900/50' : 'border-slate-900'}`}><span className="text-slate-400 block text-[7px] uppercase">Tree Max Ht.</span><span className={`font-bold block mt-0.5 ${isFailed ? 'text-rose-400' : 'text-indigo-400'}`}>{isFailed ? '⚠ Cracking' : `${Math.max(5, Math.round(100 / sliderVal))} m`}</span></div>
             </div>
           </div>
         </div>
-        <div className="text-[9px] font-mono text-slate-500 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">{isFailed ? 'Concrete shear limits exceeded. High-rise structures experience buckling collapse.' : 'Static structure holds safely under current load capacity.'}</div>
+        <div className="text-[9px] font-mono text-slate-400 text-center bg-slate-950 p-2 rounded-lg border border-slate-900">{isFailed ? 'Concrete shear limits exceeded. High-rise structures experience buckling collapse.' : 'Static structure holds safely under current load capacity.'}</div>
       </div>
     );
   };
@@ -1259,7 +1259,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
                 Scenario Parameter
               </h3>
               <div className="space-y-2">
-                <span className="text-xs font-mono text-slate-500 uppercase block">{config.sliderLabel}</span>
+                <span className="text-xs font-mono text-slate-400 uppercase block">{config.sliderLabel}</span>
                 <div className="text-xl font-bold font-mono text-indigo-400">{config.getValueLabel(sliderVal)}</div>
                 <input
                   type="range" min={config.sliderMin} max={config.sliderMax} step={config.sliderStep}
@@ -1267,14 +1267,14 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
                   className="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-950 rounded-lg outline-none"
                   aria-label={config.sliderLabel}
                 />
-                <div className="flex justify-between text-[9px] font-mono text-slate-600">
+                <div className="flex justify-between text-[9px] font-mono text-slate-400">
                   <span>{config.getValueLabel(config.sliderMin)}</span>
                   <span>{config.getValueLabel(config.sliderMax)}</span>
                 </div>
               </div>
 
               <div className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-900 space-y-1.5">
-                <span className="text-[9px] font-mono text-slate-500 uppercase tracking-wider block">Immediate Consequence</span>
+                <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider block">Immediate Consequence</span>
                 <p className="text-xs text-slate-300 leading-relaxed">{config.getVisualDescription(sliderVal)}</p>
               </div>
             </div>
@@ -1295,7 +1295,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
               {isSpinScenario && (
                 <button
                   onClick={() => setAudioEnabled(v => !v)}
-                  className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${audioEnabled ? 'bg-amber-600/20 border-amber-500/40 text-amber-400' : 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-400'}`}
+                  className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${audioEnabled ? 'bg-amber-600/20 border-amber-500/40 text-amber-400' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-400'}`}
                 >
                   {audioEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
                   {audioEnabled ? 'Wind Audio ON' : 'Enable Wind Audio'}
@@ -1313,7 +1313,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
                   <button
                     key={tab.key}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${activeTab === tab.key ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-300'}`}
+                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${activeTab === tab.key ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-300'}`}
                   >
                     {tab.label}
                   </button>
@@ -1325,7 +1325,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
             <div className="relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden h-[400px] sm:h-[440px] flex flex-col">
               {!isSpinScenario && (
                 <div className="absolute top-3.5 left-4 z-20 pointer-events-none">
-                  <span className="text-[9px] font-mono text-slate-600 uppercase tracking-wide">VISUAL SIMULATION VIEWPORT</span>
+                  <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wide">VISUAL SIMULATION VIEWPORT</span>
                 </div>
               )}
 
@@ -1371,7 +1371,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
 
             {/* Scientific explanation */}
             <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md space-y-2">
-              <h4 className="text-xs font-mono text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+              <h4 className="text-xs font-mono text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-spin" />
                 Scientific Explanation
               </h4>
@@ -1386,7 +1386,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
             <div key={idx} className="bg-slate-900/60 border border-slate-850 p-3.5 rounded-xl flex flex-col gap-1.5">
               <div className="flex items-center gap-1.5">
                 {t.icon && <span className="text-sm leading-none">{t.icon}</span>}
-                <span className="text-[9px] font-mono text-slate-500 uppercase tracking-wide leading-tight">{t.label}</span>
+                <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wide leading-tight">{t.label}</span>
               </div>
               <span className="text-sm font-bold font-mono text-indigo-400">{t.val}</span>
             </div>

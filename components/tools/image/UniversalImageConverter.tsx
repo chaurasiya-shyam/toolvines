@@ -3,6 +3,7 @@
 import { Download, ImageIcon, RefreshCcw, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useToolState } from '@/hooks/useToolState';
+import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -275,7 +276,8 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
   const quality = toolState.quality;
   const setQuality = (quality: number) => updateToolState({ quality });
-  const [useTargetSize, setUseTargetSize] = useState(true);
+  // Off by default: a format change should keep the picture's quality unless a size is asked for.
+  const [useTargetSize, setUseTargetSize] = useState(false);
   const [targetKb, setTargetKb] = useState('100');
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
@@ -382,25 +384,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     if (usesLossyQuality && useTargetSize && targetKb.trim()) {
       const targetBytes = Math.round(Number(targetKb.trim()) * 1024);
       if (Number.isFinite(targetBytes) && targetBytes > 0) {
-        let bestBlob = await canvasToBlob(canvas, preferredMime, 0.95);
-        let bestQuality = 95;
-        let found = false;
-
-        for (let q = 95; q >= 5; q -= 5) {
-          const trial = await canvasToBlob(canvas, preferredMime, q / 100);
-          if (trial) {
-            if (trial.size <= targetBytes) {
-              bestBlob = trial;
-              bestQuality = q;
-              found = true;
-              break;
-            }
-            if (!bestBlob || trial.size < bestBlob.size) {
-              bestBlob = trial;
-              bestQuality = q;
-            }
-          }
-        }
+        const fit = await fitToSize(
+          (percent) => canvasToBlob(canvas, preferredMime, percent / 100),
+          (blob) => blob?.size ?? Infinity,
+          targetBytes,
+        );
+        const { result: bestBlob, percent: bestQuality, found } = fit;
         outputBlob = bestBlob;
         note = found
           ? `Converted to ${outputFormatLabel(targetFormat)} under target size ${targetKb}KB (quality: ${bestQuality}%).`
@@ -822,7 +811,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                       ))}
                     </div>
                     <div className="flex items-center gap-2">
-                      <input
+                      <input aria-label="Custom target size in KB"
                         type="text"
                         inputMode="decimal"
                         value={targetKb}
@@ -839,7 +828,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quality</label>
                       <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                     </div>
-                    <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
+                    <input aria-label="Quality" type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
                     <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
                   </div>
                 )}

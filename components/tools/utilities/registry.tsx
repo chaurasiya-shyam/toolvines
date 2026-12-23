@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { ClientOnly } from '@/components/ui/ClientOnly';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const TemperatureConverter = dynamic(() => import('@/components/tools/utilities/TemperatureConverter'));
@@ -37,20 +38,20 @@ const WhatIfTemplate = dynamic(() => import('@/components/tools/earth/WhatIfTemp
 const CountryStatsEngine = dynamic(() => import('@/components/tools/earth/CountryStatsEngine'), { ssr: false });
 
 export const utilityToolRenderers: ToolRendererMap = {
-  'temperature-converter': () => <TemperatureConverter />,
+  'temperature-converter': () => <ClientOnly><TemperatureConverter /></ClientOnly>,
   'world-clock': () => <WorldClock />,
-  'meeting-timezone-coordinator': () => <MeetingTimezoneCoordinator />,
-  'unix-timestamp-converter': () => <UnixTimestampConverter />,
+  'meeting-timezone-coordinator': () => <ClientOnly><MeetingTimezoneCoordinator /></ClientOnly>,
+  'unix-timestamp-converter': () => <ClientOnly><UnixTimestampConverter /></ClientOnly>,
   'batch-timestamp-converter': () => <BatchTimestampConverter />,
-  'business-days-calculator': () => <BusinessDaysCalculator />,
-  'days-countdown-timer': () => <DaysCountdownTimer />,
-  'time-duration-calculator': () => <TimeDurationCalculator />,
+  'business-days-calculator': () => <ClientOnly><BusinessDaysCalculator /></ClientOnly>,
+  'days-countdown-timer': () => <ClientOnly><DaysCountdownTimer /></ClientOnly>,
+  'time-duration-calculator': () => <ClientOnly><TimeDurationCalculator /></ClientOnly>,
   'military-time-converter': () => <MilitaryTimeConverter />,
-  'leap-year-checker': () => <LeapYearChecker />,
-  'week-number-finder': () => <WeekNumberFinder />,
-  'timecard-calculator': () => <TimecardCalculator />,
-  'flight-jetlag-optimizer': () => <FlightJetlagOptimizer />,
-  'hijri-gregorian-converter': () => <HijriGregorianConverter />,
+  'leap-year-checker': () => <ClientOnly><LeapYearChecker /></ClientOnly>,
+  'week-number-finder': () => <ClientOnly><WeekNumberFinder /></ClientOnly>,
+  'timecard-calculator': () => <ClientOnly><TimecardCalculator /></ClientOnly>,
+  'flight-jetlag-optimizer': () => <ClientOnly><FlightJetlagOptimizer /></ClientOnly>,
+  'hijri-gregorian-converter': () => <ClientOnly><HijriGregorianConverter /></ClientOnly>,
   'decimal-time-converter': () => <DecimalTimeConverter />,
   'length-converter': (props) => <ConversionEngine {...props} />,
   'weight-converter': (props) => <ConversionEngine {...props} />,
@@ -66,9 +67,9 @@ export const utilityToolRenderers: ToolRendererMap = {
   'frequency-converter': (props) => <ConversionEngine {...props} />,
   'angle-converter': (props) => <ConversionEngine {...props} />,
   'area-converter': (props) => <ConversionEngine {...props} />,
-  'currency-converter': () => <CurrencyConverter />,
+  'currency-converter': () => <ClientOnly><CurrencyConverter /></ClientOnly>,
   'satellite-tracker': () => <SatelliteTracker />,
-  'random-curiosity-generator': () => <RandomCuriosityGenerator />,
+  'random-curiosity-generator': () => <ClientOnly><RandomCuriosityGenerator /></ClientOnly>,
   'birthday-universe-explorer': () => <BirthdayUniverseExplorer />,
   'sky-at-your-birth': () => <SkyAtYourBirth />,
   'solar-system-explorer': () => <SolarSystemExplorer />,

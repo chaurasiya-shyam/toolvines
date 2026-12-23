@@ -379,7 +379,7 @@ export default function WordCounter() {
                 {goal}w
               </button>
             ))}
-            <input
+            <input aria-label="Target word count"
               type="number"
               min="1"
               value={targetWordCount === 0 ? '' : targetWordCount}
@@ -494,14 +494,14 @@ export default function WordCounter() {
           {/* Optional Search & Replace Bar */}
           {showSearch && (
             <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20">
-              <input
+              <input aria-label="Find text"
                 type="text"
                 placeholder="Find text..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-1 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-bold text-slate-800 dark:text-slate-200"
               />
-              <input
+              <input aria-label="Replacement text"
                 type="text"
                 placeholder="Replace with..."
                 value={replaceTerm}
@@ -552,8 +552,8 @@ export default function WordCounter() {
             />
 
             <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800/60">
-              <span>{TEXT_LIMITS.maxInputChars.toLocaleString()} max characters limit</span>
-              <span>{input.length.toLocaleString()} / {TEXT_LIMITS.maxInputChars.toLocaleString()}</span>
+              <span>{TEXT_LIMITS.maxInputChars.toLocaleString('en-US')} max characters limit</span>
+              <span>{input.length.toLocaleString('en-US')} / {TEXT_LIMITS.maxInputChars.toLocaleString('en-US')}</span>
             </div>
           </div>
         </div>

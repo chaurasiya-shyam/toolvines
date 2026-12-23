@@ -20,6 +20,7 @@ import {
   CategoryComparisonSection,
 } from '@/components/category-page-sections';
 import { generateCategoryContent } from '@/lib/seo/category-content-generator';
+import { AdSlot } from '@/components/ads/AdSlot';
 
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
@@ -153,6 +154,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} categoryId={category.id} />
 
         <CategoryComparisonSection categoryId={category.id} />
+
+        <AdSlot placement="category-mid" />
 
         <RelatedCategoriesSection categories={relatedCategories} />
 

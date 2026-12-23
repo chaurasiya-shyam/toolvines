@@ -98,7 +98,7 @@ test.describe('Real-Browser Accessibility Validation (WCAG 2.2 AA)', () => {
     test(`verifies accessibility compliance on route: ${route}`, async ({ page }) => {
       // Prevent transient cookie consent animation from causing contrast false-positives
       await page.addInitScript(() => {
-        window.localStorage.setItem('tv_cookie_consent', 'accepted');
+        window.localStorage.setItem('tv_consent_v1', JSON.stringify({ analytics: false, ads: false }));
       });
 
       await page.goto(route, { waitUntil: 'load', timeout: 60000 }); // Wait for page load

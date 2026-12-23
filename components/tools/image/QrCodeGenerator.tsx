@@ -19,6 +19,9 @@ const QRCodeSVG = dynamic(
 
 type QrType = 'url' | 'text' | 'wifi' | 'email' | 'sms' | 'vcard' | 'phone' | 'whatsapp' | 'geo';
 
+/** Most bytes a version 40 QR code can hold at each error correction level. */
+const QR_CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 } as const;
+
 export default function QrCodeGenerator({ tool }: ToolRendererProps) {
   const { success, error: toastError, info } = useToast();
 
@@ -213,6 +216,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
     }
     return str;
   }, [qrType, urlInput, textInput, wifiSsid, wifiPassword, wifiAuth, emailAddress, emailSubject, emailBody, smsPhone, smsMessage, phoneInput, waPhone, waMessage, geoLat, geoLng, vCardName, vCardPhone, vCardEmail, vCardOrg, vCardUrl]);
+  const qrBytes = useMemo(() => new TextEncoder().encode(qrString).length, [qrString]);
+  const qrTooLong = qrBytes > QR_CAPACITY[qrEcc];
 
   const handleLogoSelected = (files: File[]) => {
     if (files.length === 0) return;
@@ -239,7 +244,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   // Export as PNG — 2× HiDPI canvas for sharp, scannable download
   const handleExportPng = () => {
-    if (!qrString.trim()) {
+    if (!qrString.trim() || qrTooLong) {
       toastError('Please enter a URL or content to generate and export your QR code.');
       return;
     }
@@ -292,7 +297,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   // Export as SVG
   const handleExportSvg = () => {
-    if (!qrString.trim()) {
+    if (!qrString.trim() || qrTooLong) {
       toastError('Please enter a URL or content to generate and export your QR code.');
       return;
     }
@@ -312,7 +317,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
   // Export as PDF
   const handleExportPdf = async () => {
-    if (!qrString.trim()) {
+    if (!qrString.trim() || qrTooLong) {
       toastError('Please enter a URL or content to generate and export your QR code.');
       return;
     }
@@ -934,7 +939,11 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
               Custom Designed QR Code
             </span>
 
-            {qrString ? (
+            {qrTooLong ? (
+              <div role="alert" className="max-w-xs rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                This is {qrBytes.toLocaleString('en-US')} bytes, and a QR code at this error correction level holds at most {QR_CAPACITY[qrEcc].toLocaleString('en-US')}. Shorten the text, or link to it instead.
+              </div>
+            ) : qrString ? (
               <>
                 {/* Hidden wrapper containing the actual render */}
                 <div

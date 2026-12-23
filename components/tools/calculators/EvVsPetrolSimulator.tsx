@@ -1,5 +1,6 @@
 'use client';
 
+import { numberLocale } from '@/lib/currency-detection';
 import React, { useState, useEffect, useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, ReferenceDot } from 'recharts';
 import { HelpCircle, Info, Zap } from 'lucide-react';
@@ -141,11 +142,11 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
   const copyText = useMemo(() => {
     if (!results) return '';
     return `EV vs Petrol Simulator Results\n` +
-      `Petrol Vehicle Price: ${currencySymbol}${petrolPrice.toLocaleString()}\n` +
-      `EV Price: ${currencySymbol}${evPrice.toLocaleString()}\n` +
-      `EV Premium: ${currencySymbol}${results.evPremium.toLocaleString()}\n` +
-      `Annual Savings: ${currencySymbol}${results.annualSavings.toLocaleString()}\n` +
-      `Breakeven Point: ${results.breakevenYears} years (${results.breakevenDistance.toLocaleString()} ${isIndia ? 'km' : 'miles'})`;
+      `Petrol Vehicle Price: ${currencySymbol}${petrolPrice.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `EV Price: ${currencySymbol}${evPrice.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `EV Premium: ${currencySymbol}${results.evPremium.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Annual Savings: ${currencySymbol}${results.annualSavings.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Breakeven Point: ${results.breakevenYears} years (${results.breakevenDistance.toLocaleString(numberLocale(currencySymbol))} ${isIndia ? 'km' : 'miles'})`;
   }, [results, petrolPrice, evPrice, currencySymbol, isIndia]);
 
   const queryParams = useMemo(() => {
@@ -165,9 +166,9 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
       val1: 'Breakeven Timeline',
       num1: results ? `${results.breakevenYears} Years` : '',
       val2: 'Net Annual Savings',
-      num2: results ? `${currencySymbol}${results.annualSavings.toLocaleString()}` : '',
+      num2: results ? `${currencySymbol}${results.annualSavings.toLocaleString(numberLocale(currencySymbol))}` : '',
       val3: 'EV Price Premium',
-      num3: results ? `${currencySymbol}${results.evPremium.toLocaleString()}` : '',
+      num3: results ? `${currencySymbol}${results.evPremium.toLocaleString(numberLocale(currencySymbol))}` : '',
     };
   }, [results, currencySymbol]);
 
@@ -309,7 +310,7 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <label htmlFor="annual-dist">Annual Running Distance ({isIndia ? 'km' : 'miles'})</label>
-              <span className="text-slate-800 dark:text-slate-200">{annualDistance.toLocaleString()} {isIndia ? 'km' : 'mi'}</span>
+              <span className="text-slate-800 dark:text-slate-200">{annualDistance.toLocaleString(numberLocale(currencySymbol))} {isIndia ? 'km' : 'mi'}</span>
             </div>
             <input
               id="annual-dist"
@@ -333,23 +334,23 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
             <>
               <ResultsCard
                 title="EV Cost Recovery Projection"
-                subtitle={`Based on driving ${annualDistance.toLocaleString()} ${isIndia ? 'km' : 'miles'} annually`}
+                subtitle={`Based on driving ${annualDistance.toLocaleString(numberLocale(currencySymbol))} ${isIndia ? 'km' : 'miles'} annually`}
                 metrics={[
                   {
                     label: 'EV Recovery Timeline',
                     value: results.annualSavings > 0 
-                      ? `${results.breakevenYears} Years (${results.breakevenDistance.toLocaleString()} ${isIndia ? 'km' : 'mi'})`
+                      ? `${results.breakevenYears} Years (${results.breakevenDistance.toLocaleString(numberLocale(currencySymbol))} ${isIndia ? 'km' : 'mi'})`
                       : 'Never (EV running costs higher or no price gap)',
                     isPrimary: true,
                   },
                   {
                     label: 'Net Annual Savings',
-                    value: `${currencySymbol}${results.annualSavings.toLocaleString()}`,
+                    value: `${currencySymbol}${results.annualSavings.toLocaleString(numberLocale(currencySymbol))}`,
                     isProfit: results.annualSavings > 0,
                   },
                   {
                     label: `EV Price Premium`,
-                    value: `${currencySymbol}${results.evPremium.toLocaleString()}`,
+                    value: `${currencySymbol}${results.evPremium.toLocaleString(numberLocale(currencySymbol))}`,
                   },
                 ]}
                 chart={
@@ -386,7 +387,7 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
                               tick={{ fontSize: 10, fill: '#64748b' }}
                             />
                             <Tooltip
-                              formatter={(value: any) => [`${currencySymbol}${Number(value).toLocaleString()}`]}
+                              formatter={(value: any) => [`${currencySymbol}${Number(value).toLocaleString(numberLocale(currencySymbol))}`]}
                               labelFormatter={(label: string | number) => `Year ${label}`}
                               contentStyle={{
                                 backgroundColor: '#1e293b',

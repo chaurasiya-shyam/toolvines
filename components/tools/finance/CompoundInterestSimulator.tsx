@@ -1,5 +1,7 @@
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
+import { numberLocale } from '@/lib/currency-detection';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -58,12 +60,14 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
   // Calculation Logic
   const results = useMemo(() => {
     // Basic fallback parsing if form is invalid or values are undefined
-    const P = Number(formValues.principal ?? 0);
-    const r = Number(formValues.rate ?? 0) / 100;
-    const t = Number(formValues.tenure ?? 0);
+    // Empty number fields arrive as NaN, and a mistyped tenure must not run a huge loop.
+    const num = (value: unknown) => Number(value) || 0;
+    const P = num(formValues.principal);
+    const r = parseRate(num(formValues.rate)) / 100;
+    const t = parseYears(num(formValues.tenure), 50);
     const n = Number(formValues.compoundingFrequency ?? 12);
-    const monthlyAdd = mode === 'sip' ? Number(formValues.monthlyContribution ?? 0) : 0;
-    const infRate = adjustInflation ? Number(formValues.inflationRate ?? 0) / 100 : 0;
+    const monthlyAdd = mode === 'sip' ? num(formValues.monthlyContribution) : 0;
+    const infRate = adjustInflation ? parseRate(num(formValues.inflationRate)) / 100 : 0;
 
     if (t <= 0) return null;
 
@@ -213,14 +217,14 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
   const copyText = useMemo(() => {
     if (!results) return '';
     return `Compound Interest Results (${mode.toUpperCase()})\n` +
-      `Initial Principal: ${currencySymbol}${formValues.principal?.toLocaleString()}\n` +
-      (mode === 'sip' ? `Monthly Contribution: ${currencySymbol}${formValues.monthlyContribution?.toLocaleString()}\n` : '') +
+      `Initial Principal: ${currencySymbol}${formValues.principal?.toLocaleString(numberLocale(currencySymbol))}\n` +
+      (mode === 'sip' ? `Monthly Contribution: ${currencySymbol}${formValues.monthlyContribution?.toLocaleString(numberLocale(currencySymbol))}\n` : '') +
       `Annual Interest Rate: ${formValues.rate}%\n` +
       `Tenure: ${formValues.tenure} Years\n` +
-      `Total Capital Invested: ${currencySymbol}${results.totalInvested.toLocaleString()}\n` +
-      `Interest Earned: ${currencySymbol}${results.interestGains.toLocaleString()}\n` +
-      `Total Future Value: ${currencySymbol}${results.maturityValue.toLocaleString()}\n` +
-      (adjustInflation ? `Inflation Adjusted Value: ${currencySymbol}${results.purchasingPowerValue.toLocaleString()}` : '');
+      `Total Capital Invested: ${currencySymbol}${results.totalInvested.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Interest Earned: ${currencySymbol}${results.interestGains.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Total Future Value: ${currencySymbol}${results.maturityValue.toLocaleString(numberLocale(currencySymbol))}\n` +
+      (adjustInflation ? `Inflation Adjusted Value: ${currencySymbol}${results.purchasingPowerValue.toLocaleString(numberLocale(currencySymbol))}` : '');
   }, [results, formValues, mode, adjustInflation, currencySymbol]);
 
   const queryParams = useMemo(() => {
@@ -239,11 +243,11 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
     return {
       title: 'Compound Interest Simulator',
       val1: 'Future Value',
-      num1: results ? `${currencySymbol}${results.maturityValue.toLocaleString()}` : '',
+      num1: results ? `${currencySymbol}${results.maturityValue.toLocaleString(numberLocale(currencySymbol))}` : '',
       val2: 'Capital Invested',
-      num2: results ? `${currencySymbol}${results.totalInvested.toLocaleString()}` : '',
+      num2: results ? `${currencySymbol}${results.totalInvested.toLocaleString(numberLocale(currencySymbol))}` : '',
       val3: 'Interest Earned',
-      num3: results ? `${currencySymbol}${results.interestGains.toLocaleString()}` : '',
+      num3: results ? `${currencySymbol}${results.interestGains.toLocaleString(numberLocale(currencySymbol))}` : '',
     };
   }, [results, currencySymbol]);
 
@@ -411,23 +415,23 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
                 metrics={[
                   {
                     label: 'Total Future Value',
-                    value: `${currencySymbol}${results.maturityValue.toLocaleString()}`,
+                    value: `${currencySymbol}${results.maturityValue.toLocaleString(numberLocale(currencySymbol))}`,
                     isPrimary: true,
                   },
                   {
                     label: 'Capital Invested',
-                    value: `${currencySymbol}${results.totalInvested.toLocaleString()}`,
+                    value: `${currencySymbol}${results.totalInvested.toLocaleString(numberLocale(currencySymbol))}`,
                   },
                   {
                     label: 'Interest Wealth Gains',
-                    value: `${currencySymbol}${results.interestGains.toLocaleString()}`,
+                    value: `${currencySymbol}${results.interestGains.toLocaleString(numberLocale(currencySymbol))}`,
                     isProfit: true,
                   },
                   ...(adjustInflation
                     ? [
                         {
                           label: 'Inflation Adjusted Value',
-                          value: `${currencySymbol}${results.purchasingPowerValue.toLocaleString()}`,
+                          value: `${currencySymbol}${results.purchasingPowerValue.toLocaleString(numberLocale(currencySymbol))}`,
                           isProfit: true,
                         },
                       ]
@@ -473,7 +477,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
                               tick={{ fontSize: 10, fill: '#64748b' }}
                             />
                             <Tooltip
-                              formatter={(value: any) => [`${currencySymbol}${Number(value).toLocaleString()}`]}
+                              formatter={(value: any) => [`${currencySymbol}${Number(value).toLocaleString(numberLocale(currencySymbol))}`]}
                               labelFormatter={(label: string | number) => `Year ${label}`}
                               contentStyle={{
                                 backgroundColor: '#1e293b',

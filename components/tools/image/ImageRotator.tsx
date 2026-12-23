@@ -351,7 +351,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                     {useCustomAngle ? customAngle : currentRotation}°
                   </span>
                 </div>
-                <input
+                <input aria-label="Custom Angle"
                   type="range"
                   min="-180"
                   max="180"

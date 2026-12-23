@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, ChevronDown, BookOpen, Calculator, Landmark, TrendingDown, ArrowLeftRight, Shield, BarChart3 } from 'lucide-react';
@@ -221,7 +222,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
     const qCurrency = params.get('currency');
     if (qAmount && !isNaN(Number(qAmount))) setLoanAmount(Number(qAmount));
     if (qRate && !isNaN(Number(qRate))) setInterestRate(Number(qRate));
-    if (qTenure && !isNaN(Number(qTenure))) setTenureYears(Number(qTenure));
+    if (qTenure && !isNaN(Number(qTenure))) setTenureYears(parseYears(qTenure));
     if (qCurrency && qCurrency in CURRENCIES) setCurrency(qCurrency as CurrencyKey);
   }, []);
 
@@ -470,16 +471,16 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <label htmlFor="emi-rate" className="tv-label font-bold">Interest Rate (%)</label>
                     <span className="text-indigo-600 font-bold">{interestRate}%</span>
                   </div>
-                  <input id="emi-rate-slider" type="range" min="1" max="25" step="0.05" value={interestRate} onChange={(e) => setInterestRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Interest rate slider" />
-                  <input id="emi-rate" type="number" value={interestRate === 0 ? '' : interestRate} onChange={(e) => setInterestRate(Number(e.target.value))} className="tv-input" step="0.05" min="0" placeholder="e.g. 8.5" />
+                  <input id="emi-rate-slider" type="range" min="1" max="25" step="0.05" value={interestRate} onChange={(e) => setInterestRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Interest rate slider" />
+                  <input id="emi-rate" type="number" value={interestRate === 0 ? '' : interestRate} onChange={(e) => setInterestRate(parseRate(e.target.value))} className="tv-input" step="0.05" min="0" placeholder="e.g. 8.5" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-semibold text-slate-600">
                     <label htmlFor="emi-tenure" className="tv-label font-bold">Tenure (Years)</label>
                     <span className="text-indigo-600 font-bold">{tenureYears} Yrs</span>
                   </div>
-                  <input id="emi-tenure-slider" type="range" min="1" max="40" step="1" value={tenureYears} onChange={(e) => setTenureYears(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Tenure slider" />
-                  <input id="emi-tenure" type="number" value={tenureYears === 0 ? '' : tenureYears} onChange={(e) => setTenureYears(Number(e.target.value))} className="tv-input" min="1" placeholder="e.g. 20" />
+                  <input id="emi-tenure-slider" type="range" min="1" max="40" step="1" value={tenureYears} onChange={(e) => setTenureYears(parseYears(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Tenure slider" />
+                  <input id="emi-tenure" type="number" value={tenureYears === 0 ? '' : tenureYears} onChange={(e) => setTenureYears(parseYears(e.target.value))} className="tv-input" min="1" placeholder="e.g. 20" />
                 </div>
               </div>
 
@@ -744,7 +745,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                   <span className="text-emerald-600 font-bold">{fmtW(prepayAmount)}</span>
                 </div>
                 <input type="range" min="10000" max="2000000" step="10000" value={prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Prepayment amount slider" />
-                <input type="number" value={prepayAmount === 0 ? '' : prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="tv-input" placeholder="Extra payment amount" />
+                <input aria-label="Prepayment amount" type="number" value={prepayAmount === 0 ? '' : prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="tv-input" placeholder="Extra payment amount" />
               </div>
               {prepayFrequency === 'one-time' && (
                 <div className="space-y-2">
@@ -753,7 +754,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <span className="text-emerald-600 font-bold">Year {prepayYear}</span>
                   </div>
                   <input type="range" min="1" max={tenureYears} step="1" value={prepayYear || 1} onChange={(e) => setPrepayYear(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Year to prepay slider" />
-                  <input
+                  <input aria-label="Prepayment year"
                     type="number"
                     value={prepayYear === 0 ? '' : prepayYear}
                     onChange={(e) => {
@@ -854,16 +855,16 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <label htmlFor="bt-current-rate" className="tv-label font-bold">Current Bank Rate (%)</label>
                     <span className="text-red-500 font-bold">{btCurrentRate}%</span>
                   </div>
-                  <input id="bt-current-rate-slider" type="range" min="5" max="25" step="0.1" value={btCurrentRate} onChange={(e) => setBtCurrentRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-red-500 cursor-pointer" aria-label="Current bank rate slider" />
-                  <input id="bt-current-rate" type="number" placeholder="0" value={btCurrentRate === 0 ? '' : btCurrentRate} onChange={(e) => setBtCurrentRate(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
+                  <input id="bt-current-rate-slider" type="range" min="5" max="25" step="0.1" value={btCurrentRate} onChange={(e) => setBtCurrentRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-red-500 cursor-pointer" aria-label="Current bank rate slider" />
+                  <input id="bt-current-rate" type="number" placeholder="0" value={btCurrentRate === 0 ? '' : btCurrentRate} onChange={(e) => setBtCurrentRate(parseRate(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-semibold text-slate-600">
                     <label htmlFor="bt-new-rate" className="tv-label font-bold">New Bank Rate (%)</label>
                     <span className="text-emerald-600 font-bold">{btNewRate}%</span>
                   </div>
-                  <input id="bt-new-rate-slider" type="range" min="5" max="25" step="0.1" value={btNewRate} onChange={(e) => setBtNewRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-500 cursor-pointer" aria-label="New bank rate slider" />
-                  <input id="bt-new-rate" type="number" placeholder="0" value={btNewRate === 0 ? '' : btNewRate} onChange={(e) => setBtNewRate(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
+                  <input id="bt-new-rate-slider" type="range" min="5" max="25" step="0.1" value={btNewRate} onChange={(e) => setBtNewRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-500 cursor-pointer" aria-label="New bank rate slider" />
+                  <input id="bt-new-rate" type="number" placeholder="0" value={btNewRate === 0 ? '' : btNewRate} onChange={(e) => setBtNewRate(parseRate(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
               </div>
 
@@ -873,8 +874,8 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <label htmlFor="bt-remaining" className="tv-label font-bold">Remaining Tenure (Yrs)</label>
                     <span className="text-violet-600 font-bold">{btRemainingTenure} Yrs</span>
                   </div>
-                  <input id="bt-remaining-slider" type="range" min="1" max="40" step="1" value={btRemainingTenure} onChange={(e) => setBtRemainingTenure(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer" aria-label="Remaining tenure slider" />
-                  <input id="bt-remaining" type="number" placeholder="0" value={btRemainingTenure === 0 ? '' : btRemainingTenure} onChange={(e) => setBtRemainingTenure(Number(e.target.value))} className="tv-input" min="1" />
+                  <input id="bt-remaining-slider" type="range" min="1" max="40" step="1" value={btRemainingTenure} onChange={(e) => setBtRemainingTenure(parseYears(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer" aria-label="Remaining tenure slider" />
+                  <input id="bt-remaining" type="number" placeholder="0" value={btRemainingTenure === 0 ? '' : btRemainingTenure} onChange={(e) => setBtRemainingTenure(parseYears(e.target.value))} className="tv-input" min="1" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-semibold text-slate-600">

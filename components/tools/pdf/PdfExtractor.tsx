@@ -394,6 +394,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
 
   return (
     <div className="space-y-5">
+      {!file && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {!file ? (
         <DropZone accept="application/pdf" onFiles={onFiles} label="Upload a PDF to extract pages from" sublabel="All processing happens in your browser" icon={<FileText className="h-5 w-5" />} />
       ) : (
@@ -464,11 +465,11 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="tv-label">Page range</label>
-                  <input type="text" value={ranges} onChange={(event) => handleRangeChange(event.target.value)} placeholder="1-3, 5, 7-9" className="tv-input" maxLength={200} pattern="[0-9,\-\s]+" inputMode="text" />
+                  <input aria-label="Page range" type="text" value={ranges} onChange={(event) => handleRangeChange(event.target.value)} placeholder="1-3, 5, 7-9" className="tv-input" maxLength={200} pattern="[0-9,\-\s]+" inputMode="text" />
                 </div>
                 <div>
                   <label className="tv-label">Output filename</label>
-                  <input type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
+                  <input aria-label="Output filename" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
                 </div>
               </div>
 

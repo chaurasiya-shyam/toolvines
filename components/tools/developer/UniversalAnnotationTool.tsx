@@ -756,7 +756,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     <div
       id="annotation-tool-outer-shell"
       ref={outerContainerRef}
-      className={`flex flex-col min-h-150 h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 relative ${state.isFullscreen ? 'fixed inset-0 z-150 w-screen h-screen p-3' : ''}`}
+      className={`flex flex-col min-h-150 border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 ${state.isFullscreen ? 'fixed inset-0 z-150 w-screen h-dvh p-3' : 'relative h-[calc(100vh-140px)]'}`}
     >
       <input ref={jsonFileInputRef} type="file" accept=".json" onChange={handleJsonUpload} className="hidden" />
 

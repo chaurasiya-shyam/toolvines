@@ -1,6 +1,11 @@
 import crypto from 'node:crypto';
 import { PublishCommand, SNSClient } from '@aws-sdk/client-sns';
-import { dynamoIncrBy, dynamoSetCache, isDynamoAiStateConfigured } from '@/lib/ai/dynamodb-store';
+import {
+  dynamoGetCache,
+  dynamoIncrBy,
+  dynamoSetCache,
+  isDynamoAiStateConfigured,
+} from '@/lib/ai/dynamodb-store';
 import { resolveClientIp } from '@/lib/ai/http-security';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
 
@@ -21,7 +26,7 @@ function getSnsClient(): SNSClient {
   return snsClient;
 }
 
-async function publishOpsAlert(subject: string, message: string): Promise<boolean> {
+export async function publishOpsAlert(subject: string, message: string): Promise<boolean> {
   const topicArn = (process.env.OPS_ALERTS_SNS_TOPIC_ARN || '').trim();
   if (!topicArn) return false;
   try {
@@ -144,6 +149,26 @@ export async function handleFeedback(request: Request): Promise<Response> {
         createdAt: new Date().toISOString(),
       };
       persisted = await dynamoSetCache(`feedback:${feedbackId}`, JSON.stringify(feedbackRecord), 365 * 86400);
+      if (persisted) {
+        try {
+          const existingRaw = await dynamoGetCache('feedback:recent_index');
+          const parsed = existingRaw ? (JSON.parse(existingRaw) as unknown[]) : [];
+          const list = Array.isArray(parsed) ? parsed : [];
+          const summaryItem = {
+            feedbackId,
+            type,
+            toolId: toolId || 'Global Site',
+            message: message.trim().slice(0, 220),
+            email: email || null,
+            url: url || null,
+            createdAt: feedbackRecord.createdAt,
+          };
+          const next = [summaryItem, ...list].slice(0, 50);
+          await dynamoSetCache('feedback:recent_index', JSON.stringify(next), 365 * 86400);
+        } catch {
+          // Non-fatal index update
+        }
+      }
     }
 
     let color = 6514417;

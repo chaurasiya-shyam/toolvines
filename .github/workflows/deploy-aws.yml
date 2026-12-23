@@ -49,6 +49,14 @@ jobs:
           SITE_URL: https://toolvines.com
           APP_ENV: production
           NEXT_PUBLIC_APP_ENV: production
+          NEXT_PUBLIC_ADS_ENABLED: ${{ vars.NEXT_PUBLIC_ADS_ENABLED || 'false' }}
+          NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '' }}
+          NEXT_PUBLIC_GOOGLE_CMP_ENABLED: ${{ vars.NEXT_PUBLIC_GOOGLE_CMP_ENABLED || 'false' }}
+          NEXT_PUBLIC_ADSENSE_SLOT_BELOW_TOOL: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_BELOW_TOOL || '' }}
+          NEXT_PUBLIC_ADSENSE_SLOT_LOWER_CONTENT: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_LOWER_CONTENT || '' }}
+          NEXT_PUBLIC_ADSENSE_SLOT_CATEGORY: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_CATEGORY || '' }}
+          NEXT_PUBLIC_ADSENSE_SLOT_BLOG: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_BLOG || '' }}
+          NEXT_PUBLIC_ADSENSE_SLOT_HOME: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_HOME || '' }}
         run: pnpm build:aws
 
       - name: Configure AWS credentials via OIDC
@@ -63,6 +71,10 @@ jobs:
           TV_SITE_URL: https://toolvines.com
           TV_CUSTOM_DOMAINS: toolvines.com,*.toolvines.com
           TV_BUDGET_EMAIL: support@neelstack.com
+          NEXT_PUBLIC_ADS_ENABLED: ${{ vars.NEXT_PUBLIC_ADS_ENABLED || 'false' }}
+          NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '' }}
+          NEXT_PUBLIC_GOOGLE_CMP_ENABLED: ${{ vars.NEXT_PUBLIC_GOOGLE_CMP_ENABLED || 'false' }}
+          NEXT_PUBLIC_ADSENSE_SLOT_BLOG: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_BLOG || '' }}
         run: node scripts/deploy-aws.mjs
 
       - name: Notify search engines via IndexNow

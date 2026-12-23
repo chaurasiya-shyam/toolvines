@@ -457,8 +457,8 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
     ctx.fillStyle = '#f8fafc';
     ctx.font = '9.5px monospace';
-    ctx.fillText(`• World Pop:   ${(liveMetrics['global_pop'] || 8266178000).toLocaleString()}`, 335, 140);
-    ctx.fillText(`• Net growth:  +${(liveMetrics['growth_today'] || 0).toLocaleString()}/day`, 335, 158);
+    ctx.fillText(`• World Pop:   ${(liveMetrics['global_pop'] || 8266178000).toLocaleString('en-US')}`, 335, 140);
+    ctx.fillText(`• Net growth:  +${(liveMetrics['growth_today'] || 0).toLocaleString('en-US')}/day`, 335, 158);
     ctx.fillText(`• Oil Left:    ${liveMetrics['oil_days'] || 0} days`, 335, 176);
 
     // Country Stats Box
@@ -472,7 +472,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
     ctx.fillStyle = '#f8fafc';
     ctx.font = '9.5px monospace';
-    ctx.fillText(`• Current Census: ${countryPopulation.toLocaleString()}`, 55, 275);
+    ctx.fillText(`• Current Census: ${countryPopulation.toLocaleString('en-US')}`, 55, 275);
     ctx.fillText(`• Density:        ${activeCountry.density} people/km²`, 55, 292);
     ctx.fillText(`• Life Expectancy: ${(activeCountry.lifeExpectancy * longevityMod).toFixed(1)} years`, 55, 309);
     ctx.fillText(`• Birth Rate:      ${(activeCountry.birthRate * fertilityMod).toFixed(1)} / 1,000`, 55, 326);
@@ -723,34 +723,34 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
           </button>
 
           <div className="space-y-1">
-            <span className="text-xs font-mono text-slate-500 uppercase tracking-widest block flex items-center justify-center gap-1.5">
+            <span className="text-xs font-mono text-slate-400 uppercase tracking-widest block flex items-center justify-center gap-1.5">
               <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '10s' }} />
               WORLD POPULATION LIVE TICKER
             </span>
             <h2 className="text-4xl sm:text-6xl font-extrabold font-mono tracking-tight text-emerald-400">
-              {liveMetrics['global_pop'] ? liveMetrics['global_pop'].toLocaleString() : '8,301,969,933'}
+              {liveMetrics['global_pop'] ? liveMetrics['global_pop'].toLocaleString('en-US') : '8,301,969,933'}
             </h2>
-            <span className="text-[10px] text-slate-500 font-mono block">
+            <span className="text-[10px] text-slate-400 font-mono block">
               Extrapolated live from UN WPP 2024 revised statistics (net +2.25 people/sec)
             </span>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-800/80 pt-4 text-left font-mono">
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-              <span className="text-[10px] text-slate-500 block uppercase">Births Today</span>
-              <span className="text-base sm:text-lg font-bold text-emerald-400">+{liveMetrics['births_today']?.toLocaleString() ?? '0'}</span>
+              <span className="text-[10px] text-slate-400 block uppercase">Births Today</span>
+              <span className="text-base sm:text-lg font-bold text-emerald-400">+{liveMetrics['births_today']?.toLocaleString('en-US') ?? '0'}</span>
             </div>
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-              <span className="text-[10px] text-slate-500 block uppercase">Deaths Today</span>
-              <span className="text-base sm:text-lg font-bold text-rose-400">-{liveMetrics['deaths_today']?.toLocaleString() ?? '0'}</span>
+              <span className="text-[10px] text-slate-400 block uppercase">Deaths Today</span>
+              <span className="text-base sm:text-lg font-bold text-rose-400">-{liveMetrics['deaths_today']?.toLocaleString('en-US') ?? '0'}</span>
             </div>
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-              <span className="text-[10px] text-slate-500 block uppercase">Net Growth Today</span>
-              <span className="text-base sm:text-lg font-bold text-teal-400">+{liveMetrics['growth_today']?.toLocaleString() ?? '0'}</span>
+              <span className="text-[10px] text-slate-400 block uppercase">Net Growth Today</span>
+              <span className="text-base sm:text-lg font-bold text-teal-400">+{liveMetrics['growth_today']?.toLocaleString('en-US') ?? '0'}</span>
             </div>
             <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-              <span className="text-[10px] text-slate-500 block uppercase">Net Growth (Year)</span>
-              <span className="text-base sm:text-lg font-bold text-teal-500">+{liveMetrics['growth_year']?.toLocaleString() ?? '0'}</span>
+              <span className="text-[10px] text-slate-400 block uppercase">Net Growth (Year)</span>
+              <span className="text-base sm:text-lg font-bold text-teal-500">+{liveMetrics['growth_year']?.toLocaleString('en-US') ?? '0'}</span>
             </div>
           </div>
         </div>
@@ -828,27 +828,27 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Current World Population:</span>
-                      <span className="text-emerald-400 font-bold">{liveMetrics['global_pop']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['global_pop']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Births this year:</span>
-                      <span className="text-slate-200 font-bold text-emerald-400">+{liveMetrics['births_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold text-emerald-400">+{liveMetrics['births_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Births today:</span>
-                      <span className="text-slate-300 font-bold text-emerald-400">+{liveMetrics['births_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-300 font-bold text-emerald-400">+{liveMetrics['births_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Deaths this year:</span>
-                      <span className="text-slate-200 font-bold text-rose-400">-{liveMetrics['deaths_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold text-rose-400">-{liveMetrics['deaths_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Deaths today:</span>
-                      <span className="text-slate-300 font-bold text-rose-400">-{liveMetrics['deaths_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-300 font-bold text-rose-400">-{liveMetrics['deaths_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Net growth this year:</span>
-                      <span className="text-emerald-500 font-black">+{liveMetrics['growth_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-500 font-black">+{liveMetrics['growth_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -864,27 +864,27 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Public Healthcare exp. today:</span>
-                      <span className="text-slate-200 font-bold">${liveMetrics['health_exp']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['health_exp']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Public Education exp. today:</span>
-                      <span className="text-slate-200 font-bold">${liveMetrics['edu_exp']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['edu_exp']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Public Military exp. today:</span>
-                      <span className="text-slate-200 font-bold">${liveMetrics['mil_exp']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['mil_exp']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Cars produced this year:</span>
-                      <span className="text-emerald-400 font-bold">{liveMetrics['cars_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['cars_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Bicycles produced this year:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['bicycles_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['bicycles_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Computers produced this year:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['computers_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['computers_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -900,43 +900,43 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">New book titles this year:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['books_year']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['books_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Newspapers today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['news_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['news_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">TV sets sold today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['tvs_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['tvs_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Cellular phones sold today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['phones_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['phones_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Spent on videogames today:</span>
-                      <span className="text-slate-200 font-bold">${liveMetrics['games_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['games_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Internet users in world today:</span>
-                      <span className="text-emerald-400 font-bold">{liveMetrics['internet_users']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['internet_users']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Emails sent today:</span>
-                      <span className="text-emerald-500 font-bold text-[11px]">{liveMetrics['emails_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-500 font-bold text-[11px]">{liveMetrics['emails_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Blog posts written today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['blogs_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['blogs_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Tweets sent today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['tweets_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['tweets_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Google searches today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['searches_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['searches_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -952,23 +952,23 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Forest loss this year (ha):</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['forest_loss']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['forest_loss']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Soil erosion this year (ha):</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['soil_loss']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['soil_loss']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">CO2 emissions this year (t):</span>
-                      <span className="text-rose-500 font-bold">{liveMetrics['co2_emissions']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-500 font-bold">{liveMetrics['co2_emissions']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Desertification this year (ha):</span>
-                      <span className="text-rose-400 font-bold">+{liveMetrics['desertification']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">+{liveMetrics['desertification']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Toxic chemicals released (t):</span>
-                      <span className="text-rose-500 font-bold">{liveMetrics['toxic_release']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-500 font-bold">{liveMetrics['toxic_release']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -984,27 +984,27 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Undernourished people:</span>
-                      <span className="text-rose-400 font-bold">{liveMetrics['undernourished']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['undernourished']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Overweight people:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['overweight']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['overweight']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Obese people:</span>
-                      <span className="text-rose-400 font-bold">{liveMetrics['obese']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['obese']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Hunger deaths today:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['hunger_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['hunger_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Obesity costs USA today:</span>
-                      <span className="text-slate-200 font-bold">${liveMetrics['obesity_spending']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['obesity_spending']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Weight loss spend USA today:</span>
-                      <span className="text-emerald-400 font-bold">${liveMetrics['weightloss_spending']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-400 font-bold">${liveMetrics['weightloss_spending']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -1020,15 +1020,15 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Water used this year (M L):</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['water_used']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['water_used']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Water disease deaths (year):</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['water_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['water_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">No safe drinking water access:</span>
-                      <span className="text-rose-400 font-bold">{liveMetrics['no_water']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">{liveMetrics['no_water']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -1044,52 +1044,52 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Energy used today (MWh):</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['energy_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['energy_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">- from non-renewables:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['energy_nonrenewable']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['energy_nonrenewable']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">- from renewables:</span>
-                      <span className="text-emerald-400 font-bold">{liveMetrics['energy_renewable']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-400 font-bold">{liveMetrics['energy_renewable']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Solar striking Earth today (MWh):</span>
-                      <span className="text-emerald-400 font-bold text-[11px]">{liveMetrics['solar_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-emerald-400 font-bold text-[11px]">{liveMetrics['solar_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Oil pumped today (barrels):</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['oil_pumped']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['oil_pumped']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Oil left (barrels):</span>
-                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['oil_left']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['oil_left']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Days to end of oil:</span>
                       <span className={`font-bold ${getExhaustionClass(liveMetrics['oil_days'])}`}>
-                        {liveMetrics['oil_days']?.toLocaleString() ?? ''} days
+                        {liveMetrics['oil_days']?.toLocaleString('en-US') ?? ''} days
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Natural Gas left (boe):</span>
-                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['gas_left']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['gas_left']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Days to end of gas:</span>
                       <span className={`font-bold ${getExhaustionClass(liveMetrics['gas_days'])}`}>
-                        {liveMetrics['gas_days']?.toLocaleString() ?? ''} days
+                        {liveMetrics['gas_days']?.toLocaleString('en-US') ?? ''} days
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Coal left (boe):</span>
-                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['coal_left']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold text-[11px]">{liveMetrics['coal_left']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Days to end of coal:</span>
                       <span className={`font-bold ${getExhaustionClass(liveMetrics['coal_days'])}`}>
-                        {liveMetrics['coal_days']?.toLocaleString() ?? ''} days
+                        {liveMetrics['coal_days']?.toLocaleString('en-US') ?? ''} days
                       </span>
                     </div>
                   </div>
@@ -1106,63 +1106,63 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Communicable diseases (year):</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['communicable_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['communicable_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Seasonal flu deaths (year):</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['flu_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['flu_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Deaths of children under 5 (year):</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['child5_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['child5_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Abortions this year:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['abortions']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['abortions']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Maternal deaths during birth:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['mother_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['mother_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">HIV/AIDS infected people:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['hiv_infected']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['hiv_infected']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">HIV/AIDS deaths this year:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['hiv_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['hiv_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Cancer deaths this year:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['cancer_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['cancer_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Malaria deaths this year:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['malaria_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['malaria_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Cigarettes smoked today:</span>
-                      <span className="text-slate-200 font-bold">{liveMetrics['cigarettes_today']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">{liveMetrics['cigarettes_today']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Smoking deaths this year:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['smoking_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['smoking_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Alcohol deaths this year:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['alcohol_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['alcohol_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Suicides this year:</span>
-                      <span className="text-rose-400 font-bold">-{liveMetrics['suicides']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-400 font-bold">-{liveMetrics['suicides']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-900 pb-1.5">
                       <span className="text-slate-400">Spent on illegal drugs (year):</span>
-                      <span className="text-slate-200 font-bold">${liveMetrics['drugs_spending']?.toLocaleString() ?? ''}</span>
+                      <span className="text-slate-200 font-bold">${liveMetrics['drugs_spending']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Road accident fatalities (year):</span>
-                      <span className="text-rose-500 font-bold">-{liveMetrics['road_deaths']?.toLocaleString() ?? ''}</span>
+                      <span className="text-rose-500 font-bold">-{liveMetrics['road_deaths']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -1184,9 +1184,9 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
                 {/* Country Search Selection */}
                 <div className="relative" ref={dropdownRef}>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Country</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Select Country</label>
                   <div className="relative">
-                    <input
+                    <input aria-label="Select Country"
                       type="text"
                       placeholder="Search 200+ countries..."
                       value={searchQuery}
@@ -1197,9 +1197,9 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                       }}
                       className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
                     />
-                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                     {isLoadingList && (
-                      <Loader2 className="w-4 h-4 text-slate-500 absolute right-3 top-2.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 animate-spin" />
                     )}
                   </div>
 
@@ -1214,13 +1214,13 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                           >
                             <CountryFlag flag={countries[name].flag} name={name} className="w-5 h-3.5" />
                             <span className="font-medium text-slate-200">{name}</span>
-                            <span className="text-[10px] text-slate-500 font-mono ml-auto">
+                            <span className="text-[10px] text-slate-400 font-mono ml-auto">
                               {(countries[name].population / 1000000).toFixed(1)} M
                             </span>
                           </button>
                         ))
                       ) : (
-                        <div className="px-4 py-3 text-xs text-slate-500 font-mono">No countries found</div>
+                        <div className="px-4 py-3 text-xs text-slate-400 font-mono">No countries found</div>
                       )}
                     </div>
                   )}
@@ -1317,10 +1317,10 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   {/* Fertility Slider */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] font-mono">
-                      <span className="text-slate-500 uppercase">Birth Rate Mod</span>
+                      <span className="text-slate-400 uppercase">Birth Rate Mod</span>
                       <span className="text-emerald-400 font-bold">{fertilityMod.toFixed(2)}x</span>
                     </div>
-                    <input
+                    <input aria-label="Birth Rate Mod"
                       type="range" min="0.5" max="2.5" step="0.05"
                       value={fertilityMod}
                       onChange={(e) => setFertilityMod(parseFloat(e.target.value))}
@@ -1331,10 +1331,10 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   {/* Longevity Slider */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] font-mono">
-                      <span className="text-slate-500 uppercase">Lifespan Scale</span>
+                      <span className="text-slate-400 uppercase">Lifespan Scale</span>
                       <span className="text-emerald-400 font-bold">{longevityMod.toFixed(2)}x</span>
                     </div>
-                    <input
+                    <input aria-label="Lifespan Scale"
                       type="range" min="0.8" max="1.5" step="0.01"
                       value={longevityMod}
                       onChange={(e) => setLongevityMod(parseFloat(e.target.value))}
@@ -1345,10 +1345,10 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                   {/* Resource Consumption Slider */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] font-mono">
-                      <span className="text-slate-500 uppercase">Resource Drain</span>
+                      <span className="text-slate-400 uppercase">Resource Drain</span>
                       <span className="text-emerald-400 font-bold">{resourceMod.toFixed(2)}x</span>
                     </div>
-                    <input
+                    <input aria-label="Resource Drain"
                       type="range" min="0.1" max="3.0" step="0.05"
                       value={resourceMod}
                       onChange={(e) => setResourceMod(parseFloat(e.target.value))}
@@ -1384,34 +1384,34 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
               <div className="bg-slate-900/60 border border-slate-850 p-5 rounded-xl backdrop-blur-md">
                 <div className="flex items-center gap-2 mb-3">
                   <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
-                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">
                     {activeCountry.name} Live census estimate
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                   <div className="md:col-span-6 space-y-1">
                     <h3 className="text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
-                      {countryPopulation.toLocaleString()}
+                      {countryPopulation.toLocaleString('en-US')}
                     </h3>
-                    <span className="text-[9px] text-slate-500 font-mono block">
+                    <span className="text-[9px] text-slate-400 font-mono block">
                       Calculated live using current World Bank indicator rates
                     </span>
                   </div>
                   <div className="md:col-span-6 grid grid-cols-2 gap-2 text-left font-mono text-[11px]">
                     <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                      <span className="text-slate-500 block uppercase text-[9px]">Births Today</span>
+                      <span className="text-slate-400 block uppercase text-[9px]">Births Today</span>
                       <span className="font-bold text-emerald-400">+{countryBirthsToday}</span>
                     </div>
                     <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                      <span className="text-slate-500 block uppercase text-[9px]">Deaths Today</span>
+                      <span className="text-slate-400 block uppercase text-[9px]">Deaths Today</span>
                       <span className="font-bold text-rose-400">-{countryDeathsToday}</span>
                     </div>
                     <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                      <span className="text-slate-500 block uppercase text-[9px]">Births (Session)</span>
+                      <span className="text-slate-400 block uppercase text-[9px]">Births (Session)</span>
                       <span className="font-bold text-emerald-500">+{countryBirthsSinceLoad}</span>
                     </div>
                     <div className="bg-slate-950/40 p-2 rounded border border-slate-900">
-                      <span className="text-slate-500 block uppercase text-[9px]">Deaths (Session)</span>
+                      <span className="text-slate-400 block uppercase text-[9px]">Deaths (Session)</span>
                       <span className="font-bold text-rose-500">-{countryDeathsSinceLoad}</span>
                     </div>
                   </div>
@@ -1420,7 +1420,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
               {/* Interactive World Map SVG */}
               <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-3">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wide block mb-3">
                   REGIONAL DENSITY BRACKET MAP (CLICK TO FOCUS)
                 </span>
 
@@ -1554,7 +1554,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                             fontFamily="monospace"
                             textAnchor="middle"
                           >
-                            Density: {density.toLocaleString()}/km²
+                            Density: {density.toLocaleString('en-US')}/km²
                           </text>
                         </g>
                       </g>
@@ -1565,7 +1565,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
               {/* Growth Projection curves */}
               <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md space-y-2">
-                <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
+                <div className="flex justify-between text-[10px] font-mono text-slate-400 uppercase">
                   <span className="flex items-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
                     Growth Projection Curve (2026 - 2100)
@@ -1691,7 +1691,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-slate-500 font-mono font-bold">#{i + 1}</span>
+                  <span className="text-xs text-slate-400 font-mono font-bold">#{i + 1}</span>
                   <CountryFlag flag={c.flag} name={c.name} className="w-5 h-3.5" />
                 </div>
                 <div className="truncate text-xs font-bold text-slate-200 mt-1">{c.name}</div>

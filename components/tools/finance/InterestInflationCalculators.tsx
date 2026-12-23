@@ -1,5 +1,6 @@
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { Loader2, Info, TrendingUp, TrendingDown, AlertTriangle, WifiOff } from 'lucide-react';
@@ -300,9 +301,9 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
   }, [historicalInflation]);
 
   // Copy helpers
-  const cagrCopy = `CAGR Calculation\nInitial Balance: ₹ ${cagrInitial.toLocaleString()}\nFinal Balance: ₹ ${cagrFinal.toLocaleString()}\nDuration: ${cagrYears} Years\nCompound Annual Growth Rate: ${cagrResults.cagr}%\nAbsolute Returns: ${cagrResults.absoluteReturn}%`;
-  const inflationCopy = `Inflation Adjustment\nBaseline Amount: ₹ ${inflationAmount.toLocaleString()}\nRate: ${inflationRate}%\nTenure: ${inflationYears} Years\nMode: ${inflationType === 'future' ? 'Future Pricing' : 'Purchasing Power'}\nResult Value: ₹ ${inflationResults.resultAmount.toLocaleString()}\nDifference: ₹ ${inflationResults.diff.toLocaleString()}`;
-  const compoundCopy = `Compound Interest returns\nPrincipal: ₹ ${compPrincipal.toLocaleString()}\nInterest Rate: ${compRate}%\nTenure: ${compYears} Years\nMonthly Top-up: ₹ ${compMonthlyAdd.toLocaleString()}\nTotal Invested: ₹ ${compoundResults.invested.toLocaleString()}\nEst. Wealth: ₹ ${compoundResults.wealth.toLocaleString()}\nInterest Earned: ₹ ${compoundResults.interest.toLocaleString()}`;
+  const cagrCopy = `CAGR Calculation\nInitial Balance: ₹ ${cagrInitial.toLocaleString('en-IN')}\nFinal Balance: ₹ ${cagrFinal.toLocaleString('en-IN')}\nDuration: ${cagrYears} Years\nCompound Annual Growth Rate: ${cagrResults.cagr}%\nAbsolute Returns: ${cagrResults.absoluteReturn}%`;
+  const inflationCopy = `Inflation Adjustment\nBaseline Amount: ₹ ${inflationAmount.toLocaleString('en-IN')}\nRate: ${inflationRate}%\nTenure: ${inflationYears} Years\nMode: ${inflationType === 'future' ? 'Future Pricing' : 'Purchasing Power'}\nResult Value: ₹ ${inflationResults.resultAmount.toLocaleString('en-IN')}\nDifference: ₹ ${inflationResults.diff.toLocaleString('en-IN')}`;
+  const compoundCopy = `Compound Interest returns\nPrincipal: ₹ ${compPrincipal.toLocaleString('en-IN')}\nInterest Rate: ${compRate}%\nTenure: ${compYears} Years\nMonthly Top-up: ₹ ${compMonthlyAdd.toLocaleString('en-IN')}\nTotal Invested: ₹ ${compoundResults.invested.toLocaleString('en-IN')}\nEst. Wealth: ₹ ${compoundResults.wealth.toLocaleString('en-IN')}\nInterest Earned: ₹ ${compoundResults.interest.toLocaleString('en-IN')}`;
 
   return (
     <div className="space-y-6">
@@ -368,7 +369,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 id="cagr-y"
                 type="number" placeholder="0"
                 value={cagrYears === 0 ? '' : cagrYears}
-                onChange={(e) => setCagrYears(Number(e.target.value))}
+                onChange={(e) => setCagrYears(parseYears(e.target.value))}
                 className="tv-input"
               />
             </div>
@@ -442,7 +443,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   id="inf-rate"
                   type="number" placeholder="0"
                   value={inflationRate === 0 ? '' : inflationRate}
-                  onChange={(e) => setInflationRate(Number(e.target.value))}
+                  onChange={(e) => setInflationRate(parseRate(e.target.value))}
                   className="tv-input"
                   step="0.01"
                 />
@@ -453,7 +454,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   id="inf-y"
                   type="number" placeholder="0"
                   value={inflationYears === 0 ? '' : inflationYears}
-                  onChange={(e) => setInflationYears(Number(e.target.value))}
+                  onChange={(e) => setInflationYears(parseYears(e.target.value))}
                   className="tv-input"
                 />
               </div>
@@ -502,7 +503,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 {inflationType === 'future' ? 'Adjusted Value (Future Cost)' : 'Adjusted Value (Purchasing Power)'}
               </span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">
@@ -510,7 +511,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   <span className="text-slate-500 font-sans">
                     {inflationType === 'future' ? 'Required Additional Cost:' : 'Lost Purchasing Value:'}
                   </span>
-                  <span className="font-bold text-slate-800">₹ {inflationResults.diff.toLocaleString()}</span>
+                  <span className="font-bold text-slate-800">₹ {inflationResults.diff.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -612,7 +613,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   id="comp-rate"
                   type="number" placeholder="0"
                   value={compRate === 0 ? '' : compRate}
-                  onChange={(e) => setCompRate(Number(e.target.value))}
+                  onChange={(e) => setCompRate(parseRate(e.target.value))}
                   className="tv-input"
                   step="0.1"
                 />
@@ -623,7 +624,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   id="comp-t"
                   type="number" placeholder="0"
                   value={compYears === 0 ? '' : compYears}
-                  onChange={(e) => setCompYears(Number(e.target.value))}
+                  onChange={(e) => setCompYears(parseYears(e.target.value))}
                   className="tv-input"
                 />
               </div>
@@ -650,17 +651,17 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Future Compounded Value</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {compoundResults.wealth.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {compoundResults.wealth.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
                 <div>
                   <span className="block text-slate-500 font-sans">Total Sum Invested</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {compoundResults.invested.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {compoundResults.invested.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Interest Earned</span>
-                  <span className="text-sm font-bold text-emerald-600">₹ {compoundResults.interest.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-emerald-600">₹ {compoundResults.interest.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 

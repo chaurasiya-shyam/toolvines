@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 import { Upload, AlertTriangle, RotateCcw, Camera, Image as ImageIcon } from 'lucide-react';
 import { useFileDropzone } from '@/lib/hooks/useFileDropzone';
 import { formatBytes } from '@/lib/tool-utils';
+import { checkImageReadable } from '@/lib/validation';
 
 const DEFAULT_MAX_SIZE_MB = 25;
 const DEFAULT_MAX_SIZE_BYTES = DEFAULT_MAX_SIZE_MB * 1024 * 1024;
@@ -127,7 +128,17 @@ export function DropZone({
       return;
     }
 
-    resolvedOnFiles(uniqueFiles);
+    if (!uniqueFiles.some((file) => file.type.startsWith('image/')) || typeof createImageBitmap !== 'function') {
+      resolvedOnFiles(uniqueFiles);
+      return;
+    }
+    // Say so when an image is damaged, and carry on with the ones that open.
+    void Promise.all(uniqueFiles.map(checkImageReadable)).then((problems) => {
+      const problem = problems.find((message) => message !== null);
+      if (problem) setError(problem);
+      const readable = uniqueFiles.filter((_, index) => problems[index] === null);
+      if (readable.length > 0) resolvedOnFiles(readable);
+    });
   }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize, minSize]);
 
   useEffect(() => {
@@ -165,7 +176,7 @@ export function DropZone({
         <div>
           <p className="text-sm font-semibold text-amber-900">Large file detected</p>
           <p className="mt-1 text-xs text-amber-700">
-            One or more files exceed ${DEFAULT_MAX_SIZE_MB}MB. Processing large files in-browser can be slow or may cause memory errors.
+            One or more files exceed {DEFAULT_MAX_SIZE_MB}MB. Processing large files in-browser can be slow or may cause memory errors.
           </p>
         </div>
         <div className="flex gap-3">

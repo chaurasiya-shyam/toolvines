@@ -1,5 +1,6 @@
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
@@ -97,7 +98,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
   // Computation for XIRR
   const xirrVal = useMemo(() => {
     try {
-      return calculateXIRR(cashFlows);
+      const rate = calculateXIRR(cashFlows);
+      return Number.isFinite(rate) ? rate : 0;
     } catch (e) {
       return 0;
     }
@@ -153,7 +155,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
     const mRate = r / 12;
     const nMonths = t * 12;
     let requiredSip = 0;
-    if (mRate > 0 && nMonths > 0) {
+    if (mRate === 0 && nMonths > 0) {
+      requiredSip = adjustedTarget / nMonths;
+    } else if (mRate > 0 && nMonths > 0) {
       requiredSip = adjustedTarget * mRate / (Math.pow(1 + mRate, nMonths) - 1);
     }
 
@@ -164,8 +168,8 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
   }, [targetAmount, goalYears, goalRate, inflationAdjust, goalInflation]);
 
   const xirrCopyText = `XIRR Return: ${xirrVal.toFixed(2)}%\nTotal cash flows evaluated: ${cashFlows.length} transactions.\nCalculated using Newton-Raphson approximation.`;
-  const lumpsumCopyText = `Lumpsum Growth\nPrincipal Invested: ₹${lumpsumPrincipal.toLocaleString()}\nExpected Return: ${lumpsumRate}%\nDuration: ${lumpsumYears} Years\nInterest Earned: ₹${lumpsumResults.interestEarned.toLocaleString()}\nTotal Maturity Value: ₹${lumpsumResults.maturityVal.toLocaleString()}`;
-  const goalCopyText = `Goal Plan\nTarget Goal: ₹${targetAmount.toLocaleString()}\nAdjusted Target (incl inflation): ₹${goalResults.adjustedTarget.toLocaleString()}\nSIP Required: ₹${goalResults.requiredSip.toLocaleString()}/month\nDuration: ${goalYears} Years at ${goalRate}% return.`;
+  const lumpsumCopyText = `Lumpsum Growth\nPrincipal Invested: ₹${lumpsumPrincipal.toLocaleString('en-IN')}\nExpected Return: ${lumpsumRate}%\nDuration: ${lumpsumYears} Years\nInterest Earned: ₹${lumpsumResults.interestEarned.toLocaleString('en-IN')}\nTotal Maturity Value: ₹${lumpsumResults.maturityVal.toLocaleString('en-IN')}`;
+  const goalCopyText = `Goal Plan\nTarget Goal: ₹${targetAmount.toLocaleString('en-IN')}\nAdjusted Target (incl inflation): ₹${goalResults.adjustedTarget.toLocaleString('en-IN')}\nSIP Required: ₹${goalResults.requiredSip.toLocaleString('en-IN')}/month\nDuration: ${goalYears} Years at ${goalRate}% return.`;
 
   return (
     <div className="space-y-6">
@@ -206,7 +210,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
             <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
               {cashFlows.map((row) => (
                 <div key={row.id} className="flex gap-3 items-center">
-                  <input
+                  <input aria-label="Cash flow date"
                     type="date"
                     value={row.date}
                     onChange={(e) => {
@@ -215,7 +219,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                     }}
                     className="tv-input max-w-[160px] py-1 text-xs font-mono"
                   />
-                  <input
+                  <input aria-label="Cash flow amount"
                     type="number"
                     value={row.amount === 0 ? '' : row.amount}
                     onChange={(e) => {
@@ -239,13 +243,13 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
             <div className="border-t border-slate-100 pt-3 space-y-2">
               <span className="text-[10px] uppercase font-bold text-slate-500">Record new transaction</span>
               <div className="flex gap-3 items-center">
-                <input
+                <input aria-label="New transaction date"
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
                   className="tv-input max-w-[160px] py-1 text-xs font-mono"
                 />
-                <input
+                <input aria-label="New transaction amount"
                   type="number"
                   value={newAmount === 0 ? '' : newAmount}
                   onChange={(e) => setNewAmount(Number(e.target.value))}
@@ -289,9 +293,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Principal Investment</span>
-                <span className="text-indigo-600 font-bold">₹ {lumpsumPrincipal.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {lumpsumPrincipal.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Principal Investment"
                 type="range"
                 min="10000"
                 max="10000000"
@@ -300,7 +304,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 onChange={(e) => setLumpsumPrincipal(Number(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Lumpsum principal"
                 type="number" placeholder="0"
                 value={lumpsumPrincipal === 0 ? '' : lumpsumPrincipal}
                 onChange={(e) => setLumpsumPrincipal(Number(e.target.value))}
@@ -316,7 +320,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                   type="number" placeholder="0"
                   step="0.1"
                   value={lumpsumRate === 0 ? '' : lumpsumRate}
-                  onChange={(e) => setLumpsumRate(Number(e.target.value))}
+                  onChange={(e) => setLumpsumRate(parseRate(e.target.value))}
                   className="tv-input mt-1"
                 />
               </div>
@@ -326,7 +330,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                   id="lump-yrs"
                   type="number" placeholder="0"
                   value={lumpsumYears === 0 ? '' : lumpsumYears}
-                  onChange={(e) => setLumpsumYears(Number(e.target.value))}
+                  onChange={(e) => setLumpsumYears(parseYears(e.target.value))}
                   className="tv-input mt-1"
                 />
               </div>
@@ -334,7 +338,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
 
             <div>
               <label className="tv-label">Compounding Schedule</label>
-              <select
+              <select aria-label="Compounding Schedule"
                 value={compoundingFreq}
                 onChange={(e) => setCompoundingFreq(Number(e.target.value))}
                 className="tv-input mt-2"
@@ -353,17 +357,17 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
                 <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Maturity Value</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {lumpsumResults.maturityVal.toLocaleString()}</span>
+                  <span className="text-3xl font-black text-indigo-700">₹ {lumpsumResults.maturityVal.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
-                  Initial asset value: ₹{lumpsumPrincipal.toLocaleString()}
+                  Initial asset value: ₹{lumpsumPrincipal.toLocaleString('en-IN')}
                 </div>
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
                 <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Compounded Interest Earned</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {lumpsumResults.interestEarned.toLocaleString()}</span>
+                  <span className="text-3xl font-black text-violet-700">₹ {lumpsumResults.interestEarned.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Returns yield rate: {lumpsumRate}%
@@ -387,9 +391,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Target Savings Target</span>
-                <span className="text-indigo-600 font-bold">₹ {targetAmount.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {targetAmount.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Target Savings Target"
                 type="range"
                 min="50000"
                 max="50000000"
@@ -398,7 +402,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                 onChange={(e) => setTargetAmount(Number(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Target amount"
                 type="number" placeholder="0"
                 value={targetAmount === 0 ? '' : targetAmount}
                 onChange={(e) => setTargetAmount(Number(e.target.value))}
@@ -413,7 +417,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                   id="goal-yrs"
                   type="number" placeholder="0"
                   value={goalYears === 0 ? '' : goalYears}
-                  onChange={(e) => setGoalYears(Number(e.target.value))}
+                  onChange={(e) => setGoalYears(parseYears(e.target.value))}
                   className="tv-input mt-1"
                 />
               </div>
@@ -423,7 +427,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                   id="goal-rate"
                   type="number" placeholder="0"
                   value={goalRate === 0 ? '' : goalRate}
-                  onChange={(e) => setGoalRate(Number(e.target.value))}
+                  onChange={(e) => setGoalRate(parseRate(e.target.value))}
                   className="tv-input mt-1"
                 />
               </div>
@@ -448,7 +452,7 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
                     id="infl-pct"
                     type="number" placeholder="0"
                     value={goalInflation === 0 ? '' : goalInflation}
-                    onChange={(e) => setGoalInflation(Number(e.target.value))}
+                    onChange={(e) => setGoalInflation(parseRate(e.target.value))}
                     className="tv-input mt-1"
                   />
                 </div>
@@ -461,13 +465,13 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Required Monthly SIP Savings</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">₹ {goalResults.requiredSip.toLocaleString()} / mo</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {goalResults.requiredSip.toLocaleString('en-IN')} / mo</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-sans">Net Target (Adjusted for Inflation):</span>
-                  <span className="font-bold text-slate-800">₹ {goalResults.adjustedTarget.toLocaleString()}</span>
+                  <span className="font-bold text-slate-800">₹ {goalResults.adjustedTarget.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-slate-500 font-sans text-[11px] leading-relaxed pt-1">
                   💡 By starting a systematic investment plan (SIP) with monthly contributions earning {goalRate}%, you will build up the target corpus over {goalYears} years.

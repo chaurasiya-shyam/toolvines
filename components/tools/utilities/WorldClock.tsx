@@ -581,7 +581,7 @@ export default function WorldClock() {
           <div className="flex gap-2">
             <div className="relative flex-1">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">🔍</span>
-              <input
+              <input aria-label="Live"
                 type="text"
                 placeholder="Search city or timezone — e.g. New York, Tokyo, UTC, Asia/Kolkata..."
                 value={searchQuery}

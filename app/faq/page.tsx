@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: 'Are my files uploaded to your servers when I compress images or extract PDF pages?',
-    a: 'No. ToolVines operates on a privacy-first design model. 100% of our core document, image, and PDF layout tools execute client-side inside your browser sandbox. Your files never leave your local machine or pass through our network pipelines.'
+    a: 'No. Image and PDF tools run inside your browser, so your files stay on your device. AI tools do send the text you submit to our server, and each tool page says so.'
   },
   {
     q: 'How does the Age Calculator compute values without timezone-shift errors?',

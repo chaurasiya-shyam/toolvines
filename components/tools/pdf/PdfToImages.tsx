@@ -437,6 +437,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
   return (
     <div className="min-w-0 w-full max-w-full">
+      {!file && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {!file ? (
         <DropZone
           accept="application/pdf"
@@ -670,7 +671,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   {/* Range select */}
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Page Ranges</label>
-                    <input
+                    <input aria-label="Page Ranges"
                       type="text"
                       value={ranges}
                       onChange={(e) => setRanges(e.target.value)}
@@ -687,7 +688,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{outputFormat.toUpperCase()} Quality</span>
                         <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                       </div>
-                      <input
+                      <input aria-label="Image quality"
                         type="range"
                         min={40}
                         max={100}

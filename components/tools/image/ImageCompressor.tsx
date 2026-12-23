@@ -2,6 +2,7 @@
 
 import { CheckCircle2, ChevronDown, Download, FileImage, RefreshCcw, Settings2, Sparkles, Zap, SplitSquareHorizontal } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
@@ -100,29 +101,36 @@ async function compressWithSearch(
 
   // PNG: quality loop is meaningless (browser ignores it). Progressively scale dimensions instead.
   if (isPng) {
-    let best = await processImage({ src, width, height, mimeType, quality: 100 });
-    for (let s = 0.95; s >= 0.1; s -= 0.05) {
-      const sw = Math.max(1, Math.round(width * s));
-      const sh = Math.max(1, Math.round(height * s));
-      const trial = await processImage({ src, width: sw, height: sh, mimeType, quality: 100 });
-      if (trial.blob.size <= targetBytes) {
-        return { ...trial, quality: 100, note: `PNG scaled to ${Math.round(s * 100)}% dimensions to fit under ${toHuman(targetBytes)}.` };
-      }
-      best = trial;
-    }
-    return { ...best, quality: 100, note: `PNG best effort at smallest scale — could not reach under ${toHuman(targetBytes)}.` };
+    const scaled = await fitToSize(
+      (percent) => processImage({
+        src,
+        width: Math.max(1, Math.round((width * percent) / 100)),
+        height: Math.max(1, Math.round((height * percent) / 100)),
+        mimeType,
+        quality: 100,
+      }),
+      (result) => result.blob.size,
+      targetBytes,
+      { min: 10, max: 100 },
+    );
+    const note = !scaled.found
+      ? `PNG best effort at smallest scale — could not reach under ${toHuman(targetBytes)}.`
+      : scaled.percent === 100
+        ? `PNG already fits under ${toHuman(targetBytes)}.`
+        : `PNG scaled to ${scaled.percent}% dimensions to fit under ${toHuman(targetBytes)}.`;
+    return { ...scaled.result, quality: 100, note };
   }
 
-  // JPEG / WebP: descend quality from 95 → 5 and pick highest quality under target
-  let best = await processImage({ src, width, height, mimeType, quality: startQuality });
-  for (let q = 95; q >= 5; q -= 2) {
-    const trial = await processImage({ src, width, height, mimeType, quality: q });
-    if (trial.blob.size <= targetBytes) {
-      return { ...trial, quality: q, note: `Best quality under ${toHuman(targetBytes)}.` };
-    }
-    best = trial;
-  }
-  return { ...best, quality: 5, note: `Best effort — could not reach under ${toHuman(targetBytes)}.` };
+  // JPEG / WebP: pick the highest quality from 5 to 95 that fits the target
+  const fit = await fitToSize(
+    (quality) => processImage({ src, width, height, mimeType, quality }),
+    (result) => result.blob.size,
+    targetBytes,
+  );
+  const note = fit.found
+    ? `Best quality under ${toHuman(targetBytes)}.`
+    : `Best effort — could not reach under ${toHuman(targetBytes)}.`;
+  return { ...fit.result, quality: fit.percent, note };
 }
 
 function getValidImageFormat(fmt: any, fallback: OutputFormat): OutputFormat {
@@ -749,7 +757,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 </div>
                 {/* Custom input */}
                 <div className="flex items-center gap-2">
-                  <input
+                  <input aria-label="Custom target size in KB"
                     type="text"
                     inputMode="decimal"
                     value={targetKb}
@@ -770,7 +778,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                   <span className="text-xs font-semibold text-slate-600">Quality</span>
                   <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                 </div>
-                <input
+                <input aria-label="Quality"
                   type="range" min={5} max={100} value={quality}
                   onChange={(e) => { setQuality(Number(e.target.value)); if (status?.type === 'error') setStatus(null); }}
                   className="w-full accent-indigo-600 cursor-pointer"
@@ -851,7 +859,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-[10px] font-semibold text-slate-500 block mb-1">Max Width (px)</label>
-                    <input
+                    <input aria-label="Max Width (px)"
                       type="text" inputMode="numeric"
                       value={maxWInput}
                       onChange={(e) => setMaxWInput(e.target.value)}
@@ -861,7 +869,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                   </div>
                   <div>
                     <label className="text-[10px] font-semibold text-slate-500 block mb-1">Max Height (px)</label>
-                    <input
+                    <input aria-label="Max Height (px)"
                       type="text" inputMode="numeric"
                       value={maxHInput}
                       onChange={(e) => setMaxHInput(e.target.value)}

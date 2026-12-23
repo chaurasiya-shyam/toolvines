@@ -62,9 +62,9 @@ export default function HowGpsWorks() {
           <Sparkles className="h-3.5 w-3.5" />
           <span>Interactive 3D Simulation</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           How GPS Works Explainer
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
           Rotate and interact with the 3D globe to see how orbiting satellites coordinate radio signals to calculate your position.
         </p>

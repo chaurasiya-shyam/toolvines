@@ -132,6 +132,11 @@ export async function validatePdfFile(file: File): Promise<string | null> {
     if (!isPdfSignature(header)) {
       return 'The file content does not match a valid PDF document.';
     }
+    // Every complete PDF ends with a "startxref" marker. Without one the download or copy was cut short.
+    const tail = await file.slice(Math.max(0, file.size - 65_536)).arrayBuffer();
+    if (!new TextDecoder('latin1').decode(tail).includes('startxref')) {
+      return 'This PDF is damaged or incomplete. Please download or export it again.';
+    }
   } catch {
     return 'Could not inspect PDF file content. Please try another file.';
   }
@@ -365,4 +370,27 @@ export function validateEmail(value: string | undefined | null, options?: { requ
   }
 
   return null;
+}
+
+const DECODABLE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp']);
+
+/** Returns a message when the browser cannot open a common image format, or null when it can. */
+export function checkImageReadable(file: File): Promise<string | null> {
+  if (typeof createImageBitmap !== 'function' || !DECODABLE_IMAGE_TYPES.has(file.type.toLowerCase())) {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    const finish = (message: string | null) => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      resolve(message);
+    };
+    // Let a very slow device continue instead of refusing a good photo.
+    const timer = setTimeout(() => finish(null), 15_000);
+    image.onload = () => finish(null);
+    image.onerror = () => finish(`"${file.name}" is damaged or is not really an image. Please try another file.`);
+    image.src = url;
+  });
 }

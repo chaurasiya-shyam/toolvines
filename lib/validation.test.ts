@@ -62,9 +62,14 @@ describe('Validation Helpers', () => {
 
     test('validates valid PDF signature', async () => {
       const header = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52]); // %PDF-1.4
-      const file = new File([header], 'doc.pdf', { type: 'application/pdf' });
+      const file = new File([header, '\nstartxref\n0\n%%EOF'], 'doc.pdf', { type: 'application/pdf' });
       const err = await validatePdfFile(file);
       expect(err).toBeNull();
+    });
+
+    test('explains a PDF whose download was cut short', async () => {
+      const file = new File(['%PDF-1.4 half a file'], 'doc.pdf', { type: 'application/pdf' });
+      expect(await validatePdfFile(file)).toContain('damaged or incomplete');
     });
   });
 

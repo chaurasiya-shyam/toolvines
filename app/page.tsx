@@ -25,6 +25,7 @@ import { WindFloatingPages } from '@/components/sections/WindFloatingPages';
 import { AINetworkBg } from '@/components/ui/ai-network-bg';
 import { Hero3DCanvas } from '@/components/hero/Hero3DCanvas';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
+import { AdSlot } from '@/components/ads/AdSlot';
 
 export const metadata: Metadata = {
   title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
@@ -133,7 +134,7 @@ export default function Home() {
         name: 'How does ToolVines guarantee file privacy?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'All processing runs directly in your local browser sandbox via client-side JavaScript. When you compress an image or edit a PDF, the file never leaves your device — no data is sent to our servers.',
+          text: 'PDF and image tools work inside your browser, so the file never leaves your device. AI tools are different: they send the text you submit to our server to get an answer. Each tool page says how it handles your data.',
         },
       },
       {
@@ -196,7 +197,7 @@ export default function Home() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
-                100% Client-Side Privacy-First Tools
+                Your files stay on your device
               </span>
             </div>
 
@@ -643,6 +644,10 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <AdSlot placement="home-mid" />
+      </div>
+
       {/* WHY TOOLVINES — premium left-accented feature cards */}
       <section className="bg-slate-50/50 dark:bg-slate-900/20 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -874,7 +879,7 @@ export default function Home() {
             {[
               {
                 q: 'How does ToolVines guarantee file privacy?',
-                a: 'All processing runs directly in your local browser sandbox via client-side JavaScript. When you compress an image or edit a PDF, the file never leaves your device — no data is sent to our servers.',
+                a: 'PDF and image tools work inside your browser, so the file never leaves your device. AI tools are different: they send the text you submit to our server to get an answer. Each tool page says how it handles your data.',
               },
               {
                 q: 'Will these tools add watermarks to my files?',
@@ -937,7 +942,7 @@ export default function Home() {
             </Link>
           </div>
           <p className="mt-6 text-xs font-extrabold text-slate-500 dark:text-slate-400">
-            🔒 100% client-side · Zero uploads · No watermarks · Always free
+            PDF and image tools never upload your files. Free, with no watermarks.
           </p>
         </div>
       </section>

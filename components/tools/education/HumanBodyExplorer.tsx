@@ -777,9 +777,9 @@ export default function HumanBodyExplorer() {
               <div className="flex flex-col gap-1.5">
                 {[
                   { id: 'fat-gain', label: 'Fat Gain', icon: '🔴', color: 'hover:border-rose-905/60' },
-                  { id: 'fat-loss', label: 'Fat Loss', icon: '🟢', color: 'hover:border-emerald-905/60' },
+                  { id: 'fat-loss', label: 'Fat Loss', icon: '🟢', color: 'hover:border-emerald-900/60' },
                   { id: 'muscle-build', label: 'Muscle Build', icon: '💪', color: 'hover:border-amber-905/60' },
-                  { id: 'recomp', label: 'Recomposition', icon: '🔄', color: 'hover:border-indigo-905/60' }
+                  { id: 'recomp', label: 'Recomposition', icon: '🔄', color: 'hover:border-indigo-900/60' }
                 ].map(mode => {
                   const isActive = journeyMode === mode.id;
                   return (
@@ -1675,7 +1675,7 @@ export default function HumanBodyExplorer() {
               Stage {stage}/6: {getStageLabels(journeyMode)[stage - 1]}
             </span>
           </div>
-          <input
+          <input aria-label="Stage"
             type="range"
             min={1}
             max={6}

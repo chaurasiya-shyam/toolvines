@@ -441,7 +441,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
                   <span>Sharpen Strength</span>
                   <span className="text-slate-600 dark:text-slate-350">{sharpenStrength}%</span>
                 </div>
-                <input
+                <input aria-label="Sharpen Strength"
                   type="range" min={0} max={100} step={5}
                   value={sharpenStrength}
                   onChange={(e) => { setSharpenStrength(parseInt(e.target.value)); setPreviewSrc(''); }}
@@ -457,7 +457,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
                   <span>Quality</span>
                   <span className="text-slate-600 dark:text-slate-350">{Math.round(quality * 100)}%</span>
                 </div>
-                <input
+                <input aria-label="Quality"
                   type="range" min={0.5} max={1} step={0.01}
                   value={quality}
                   onChange={(e) => { setQuality(parseFloat(e.target.value)); setPreviewSrc(''); }}

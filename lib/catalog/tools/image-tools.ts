@@ -567,9 +567,9 @@ export const imageTools: Tool[] = [
   },
   {
     id: 'image-background-remover',
-    name: 'Image Background Remover',
-    description: 'Remove background colors from images using canvas chroma-key selection.',
-    fullDescription: 'Image Background Remover matches and key-extracts background colors, making pixel areas transparent and exporting clean PNG formats.',
+    name: 'Solid Background Remover',
+    description: 'Make a plain-colour background transparent. Works best on logos and product photos.',
+    fullDescription: 'Pick a background colour and make every matching area transparent, then save a PNG. It works on plain backgrounds such as white or green screens. It does not detect people or objects in a busy photo.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -986,10 +986,10 @@ export const imageTools: Tool[] = [
   },
   {
     id: 'image-upscaler',
-    name: 'AI Image Upscaler',
-    description: 'Upscale and enhance images 2x or 4x using AI-powered interpolation in your browser.',
+    name: 'Image Upscaler',
+    description: 'Upscale and enhance images 2x or 4x in your browser with smooth resizing and sharpening.',
     fullDescription:
-      'AI Image Upscaler increases image resolution by 2x or 4x using advanced Lanczos and bicubic interpolation algorithms running in the browser. Ideal for upscaling small thumbnails, old photos, or low-resolution graphics before printing or presenting. Your images are processed locally — no server upload.',
+      'Image Upscaler makes an image 2x or 4x larger with smooth resizing and a sharpening pass. It reduces jagged edges on small thumbnails and graphics. It does not use AI and cannot add detail that is missing from the original. Your images stay on your device.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -997,15 +997,15 @@ export const imageTools: Tool[] = [
     available: true,
     keywords: [
       'image upscaler',
-      'ai upscale image',
+      'upscale image',
       'increase image resolution',
       'upscale photo online free',
-      'enlarge image without blur',
+      'enlarge image online',
       '2x image upscaler',
       '4x image upscaler',
       'image resolution enhancer',
       'upscale image free online',
-      'make image bigger without losing quality',
+      'make image bigger',
       'improve image quality online',
       'image enhancer online free',
       'upscale low resolution photo',
@@ -1034,7 +1034,7 @@ export const imageTools: Tool[] = [
     faq: [
       {
         question: 'Is this a true AI upscaler?',
-        answer: 'This tool uses advanced Lanczos resampling, the gold standard for high-quality image upscaling without AI model dependencies. It runs fully in your browser with no server required.',
+        answer: 'No. It uses your browser’s high-quality resizing plus a sharpening filter. It does not use an AI model, so it cannot invent missing detail.',
       },
       {
         question: 'What is the maximum output resolution?',
@@ -1045,8 +1045,8 @@ export const imageTools: Tool[] = [
         answer: 'Upscaling increases the pixel count but does not hallucinate new details. It prevents pixelation and jagged edges, making the image smoother at larger sizes.',
       },
       {
-        question: 'Is AI upscaling done in the cloud or on my device?',
-        answer: 'All AI upscaling runs entirely in your browser on your own device. Your images are never uploaded to any server — the process is 100% private and offline.',
+        question: 'Is my image uploaded?',
+        answer: 'No. Resizing runs in your browser, and the image is not sent to our servers.',
       },
     ],
   },

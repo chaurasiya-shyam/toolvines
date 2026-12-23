@@ -162,7 +162,7 @@ export default function ImageToText({ tool }: ToolRendererProps) {
           <Languages className="h-5 w-5 text-violet-500" />
           Language
         </h2>
-        <select
+        <select aria-label="Language"
           id="ocr-lang"
           value={lang}
           onChange={(e) => setLang(e.target.value)}
@@ -233,7 +233,7 @@ export default function ImageToText({ tool }: ToolRendererProps) {
               <CheckCircle className="h-5 w-5 text-emerald-500" />
               <h3 className="text-base font-bold text-slate-800 dark:text-white">Extracted Text</h3>
               <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                {extractedText.length.toLocaleString()} chars
+                {extractedText.length.toLocaleString('en-US')} chars
               </span>
             </div>
             <div className="flex gap-2">

@@ -445,7 +445,7 @@ export default function MeetingTimezoneCoordinator() {
         <div className="my-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
           <p className="mb-2 text-xs font-semibold text-slate-700">Add Team Member / Location</p>
           <div className="flex flex-wrap gap-2">
-            <input
+            <input aria-label="Team member name"
               type="text"
               placeholder="Member Name (e.g. London Office)"
               value={newMemberName}
@@ -453,7 +453,7 @@ export default function MeetingTimezoneCoordinator() {
               className="tv-input max-w-xs bg-white"
             />
             <div className="relative flex-1 min-w-[200px]">
-              <input
+              <input aria-label="Search time zones"
                 type="text"
                 placeholder="Search timezone (e.g. Tokyo, London)..."
                 value={searchQuery}

@@ -22,6 +22,9 @@ describe('TelemetryMonitor client API scoping', () => {
     expect(isMonitoredApiUrl('/categories/finance-calculators')).toBe(false);
     expect(isMonitoredApiUrl('/api/telemetry/error')).toBe(false);
     expect(isMonitoredApiUrl('/api/feedback')).toBe(false);
+    expect(isMonitoredApiUrl('/api/engagement?toolId=json-formatter')).toBe(false);
+    expect(isMonitoredApiUrl('/api/analytics/collect')).toBe(false);
+    expect(isMonitoredApiUrl('/api/admin/session')).toBe(false);
     expect(isMonitoredApiUrl('/api/space-apod?date=2025-01-01')).toBe(false);
     expect(isMonitoredApiUrl('https://api.openai.com/v1/chat/completions')).toBe(false);
     expect(isMonitoredApiUrl('https://httpbin.org/status/500')).toBe(false);

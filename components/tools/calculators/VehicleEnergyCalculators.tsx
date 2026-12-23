@@ -1,12 +1,13 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 import { triggerDownload } from '@/lib/tool-utils';
 import { buildMetricsCsvBlob, buildMetricsSummaryText, formatMetricValue, type FormattedMetricRow } from '@/lib/calculators/metric-format';
 import {
@@ -116,6 +117,25 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
   const [monthlyBudget, setMonthlyBudget] = useState<number>(550);
   const [tradeInValue, setTradeInValue] = useState<number>(3000);
   const [monthlyIncome, setMonthlyIncome] = useState<number>(6500);
+
+  useRupeeDefaults(() => {
+    setSolarBill(3500);
+    setElecRate(8);
+    setCostPerKw(55000);
+    setSubsidyPct(30);
+    setFuelEfficiencyVal(18);
+    setFuelUnit('km_l');
+    setFuelPrice(100);
+    setHotelRate(2500);
+    setDailyFoodTolls(1500);
+    setVehiclePrice(1000000);
+    setDownPayment(200000);
+    setTaxAndRtoPct(12);
+    setLoanInterest(9);
+    setMonthlyBudget(15000);
+    setTradeInValue(100000);
+    setMonthlyIncome(80000);
+  });
 
   const computed = useMemo(() => {
     switch (activeTab) {
@@ -686,8 +706,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                         {depRes.schedule.map((pt) => (
                           <tr key={pt.year}>
                             <td className="py-1 font-mono">{pt.label}</td>
-                            <td className="py-1 text-right font-bold">{currencySymbol}{pt.remainingValue.toLocaleString()}</td>
-                            <td className="py-1 text-right text-rose-600">-{currencySymbol}{pt.annualLoss.toLocaleString()}</td>
+                            <td className="py-1 text-right font-bold">{currencySymbol}{pt.remainingValue.toLocaleString(numberLocale(currencySymbol))}</td>
+                            <td className="py-1 text-right text-rose-600">-{currencySymbol}{pt.annualLoss.toLocaleString(numberLocale(currencySymbol))}</td>
                             <td className="py-1 text-right">{pt.retainedPct}%</td>
                           </tr>
                         ))}

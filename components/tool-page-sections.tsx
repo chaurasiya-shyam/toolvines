@@ -157,7 +157,6 @@ export function ToolHeroSection({
               No sign-up required
             </div>
           </div>
-          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Designed for direct use without extra steps or inflated trust claims.</p>
         </div>
       </details>
     </section>
@@ -301,72 +300,9 @@ export function ToolAboutSection({
 
   return (
     <section className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
-            Technical Architecture &amp; Specifications
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Engineered for high-security, client-side browser execution with zero network transmission.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/50 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 w-fit">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          Verified Local Sandbox
-        </span>
-      </div>
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">Tools related to {displayTitle}</h2>
 
-      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Execution Runtime
-          </span>
-          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
-            Client V8 &amp; WASM
-          </p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Computed in local browser memory with zero upload lag.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Network Egress
-          </span>
-          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
-            0 Bytes Transmitted
-          </p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            No payload uploads, database logs, or external API relays.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Data Persistence
-          </span>
-          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
-            Volatile RAM Only
-          </p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Inputs automatically purged when the page or tab is closed.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-850/50 p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Export Integrity
-          </span>
-          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
-            Clean &amp; Unwatermarked
-          </p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Native format downloads and clipboard synchronization.
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
         <p>
           Need alternatives or related utilities? Explore more in{' '}
           <Link href={getCategoryLink(tool.categoryId)} prefetch={false} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">

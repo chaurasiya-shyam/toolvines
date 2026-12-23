@@ -250,7 +250,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
       {
         question: 'How do I calculate GST online?',
-        answer: 'You can use the GST Calculator to either add or subtract a tax slab (like 5%, 12%, 18%, or 28%) from any base amount. It shows CGST and SGST splits automatically.',
+        answer: 'You can use the GST Calculator to either add or subtract a tax slab (5%, 18% or 40%, or an older 12% or 28% rate) from any base amount. It shows CGST and SGST splits automatically.',
       },
       {
         question: 'Can I forecast startup burn rate and runway?',

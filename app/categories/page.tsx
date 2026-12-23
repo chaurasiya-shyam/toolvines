@@ -70,7 +70,7 @@ export default function CategoriesPage() {
           <div className="relative z-10">
             <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">Browse Tool Categories</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base font-medium">
-              Navigate core utility tool families designed for fast, browser-first daily workflows with zero uploads.
+              Navigate core utility tool families designed for fast, everyday tasks in your browser.
             </p>
           </div>
         </div>

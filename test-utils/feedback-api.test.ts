@@ -93,23 +93,39 @@ describe('Feedback API Handler validations', () => {
   test('persists feedback in DynamoDB cleanly even when FEEDBACK_WEBHOOK_URL is omitted', async () => {
     delete process.env.FEEDBACK_WEBHOOK_URL;
     process.env.DYNAMODB_AI_TABLE = 'tv-ai-state-test';
-    const setSpy = vi.spyOn(dynamoStore, 'dynamoSetCache').mockResolvedValueOnce(true);
+    const getSpy = vi.spyOn(dynamoStore, 'dynamoGetCache').mockResolvedValueOnce(null);
+    const setSpy = vi.spyOn(dynamoStore, 'dynamoSetCache').mockResolvedValue(true);
 
-    const request = new Request('http://localhost/api/feedback', {
-      method: 'POST',
-      body: JSON.stringify({
-        type: 'feature',
-        message: 'Add dark chart theme option',
-        toolId: 'sip-calculator',
-      }),
-    });
-    const response = await POST(request);
-    expect(response.status).toBe(200);
-    const data = await response.json();
-    expect(data.success).toBe(true);
-    expect(data.persisted).toBe(true);
-    expect(data.feedbackId).toMatch(/^fb_/);
-    expect(data.warning).toBeUndefined();
-    expect(setSpy).toHaveBeenCalledTimes(1);
+    try {
+      const request = new Request('http://localhost/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: 'feature',
+          message: 'Add dark chart theme option',
+          toolId: 'sip-calculator',
+        }),
+      });
+      const response = await POST(request);
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.success).toBe(true);
+      expect(data.persisted).toBe(true);
+      expect(data.feedbackId).toMatch(/^fb_/);
+      expect(data.warning).toBeUndefined();
+      expect(getSpy).toHaveBeenCalledWith('feedback:recent_index');
+      expect(setSpy).toHaveBeenCalledWith(
+        expect.stringMatching(/^feedback:fb_/),
+        expect.stringContaining('Add dark chart theme option'),
+        expect.any(Number),
+      );
+      expect(setSpy).toHaveBeenCalledWith(
+        'feedback:recent_index',
+        expect.stringContaining('Add dark chart theme option'),
+        expect.any(Number),
+      );
+    } finally {
+      getSpy.mockRestore();
+      setSpy.mockRestore();
+    }
   });
 });

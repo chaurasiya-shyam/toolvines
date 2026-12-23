@@ -1,15 +1,16 @@
 import { parseDatasetJson } from '@/lib/json/dataset';
+import type { ImageSize } from '@/lib/json/yolo';
 
-export function yoloToLabelMe(input: string) {
+export function yoloToLabelMe(input: string, size: ImageSize = { width: 1, height: 1 }) {
   const lines = input.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 
   const shapes = lines.map((line, index) => {
     const [classId, xCenter, yCenter, width, height] = line.split(/\s+/).map(Number);
 
-    const xMin = xCenter - width / 2;
-    const yMin = yCenter - height / 2;
-    const xMax = xCenter + width / 2;
-    const yMax = yCenter + height / 2;
+    const xMin = (xCenter - width / 2) * size.width;
+    const yMin = (yCenter - height / 2) * size.height;
+    const xMax = (xCenter + width / 2) * size.width;
+    const yMax = (yCenter + height / 2) * size.height;
 
     return {
       label: `class_${Number.isNaN(classId) ? index : classId}`,
@@ -30,8 +31,8 @@ export function yoloToLabelMe(input: string) {
       shapes,
       imagePath: 'image.jpg',
       imageData: null,
-      imageHeight: 1,
-      imageWidth: 1,
+      imageHeight: size.height,
+      imageWidth: size.width,
     }, null, 2),
   };
 }

@@ -4,6 +4,7 @@
 
 import { ArrowLeftRight, ChevronDown, Download, Files, ImageIcon, RotateCcw, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -411,18 +412,13 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
     let outputBlob = await canvasToBlob(canvas, mimeType, qualityValue);
 
     if (outputFormat === 'jpg' && maxKb !== null && outputBlob.size > maxKb * 1024) {
-      let bestBlob = outputBlob;
-      for (let nextQuality = Math.max(0.1, qualityValue ?? 0.92); nextQuality >= 0.1; nextQuality -= 0.05) {
-        const candidate = await canvasToBlob(canvas, mimeType, Number(nextQuality.toFixed(2)));
-        if (candidate.size < bestBlob.size) {
-          bestBlob = candidate;
-        }
-        if (candidate.size <= maxKb * 1024) {
-          bestBlob = candidate;
-          break;
-        }
-      }
-      outputBlob = bestBlob;
+      const fit = await fitToSize(
+        (percent) => canvasToBlob(canvas, mimeType, percent / 100),
+        (blob) => blob.size,
+        maxKb * 1024,
+        { min: 10, max: Math.max(10, quality) },
+      );
+      outputBlob = fit.result;
     }
 
     const outputSizeKb = outputBlob.size / 1024;
@@ -804,7 +800,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">JPG Quality</label>
                 <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
               </div>
-              <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
+              <input aria-label="JPG Quality" type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
               <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
               <p className="text-[10px] text-slate-400">PNG output is always lossless.</p>
             </div>
@@ -823,7 +819,7 @@ export default function JpgPngConverter({ tool, workflowConfig, onResultChange }
               </div>
               {backgroundMode === 'custom' && (
                 <div className="flex gap-2 items-center">
-                  <input type="text" value={customBackground} onChange={(e) => setCustomBackground(e.target.value)} className="tv-input flex-1 font-mono text-sm" placeholder="#FFFFFF" />
+                  <input aria-label="Background color code" type="text" value={customBackground} onChange={(e) => setCustomBackground(e.target.value)} className="tv-input flex-1 font-mono text-sm" placeholder="#FFFFFF" />
                   {parseHexColor(customBackground) && <div className="h-9 w-9 rounded-xl border border-slate-200 shrink-0" style={{ backgroundColor: customBackground }} />}
                 </div>
               )}

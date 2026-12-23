@@ -229,8 +229,8 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
 
               {/* City Selection */}
               <div>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select City</label>
-                <select
+                <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Select City</label>
+                <select aria-label="Select City"
                   value={selectedCityKey}
                   onChange={(e) => setSelectedCityKey(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer transition-all"
@@ -243,11 +243,11 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
 
               {/* Sea level rise slider */}
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono text-slate-500">
+                <div className="flex justify-between text-xs font-mono text-slate-400">
                   <span>SEA LEVEL RISE</span>
                   <span className="text-blue-400 font-bold">{seaLevelRise} meters</span>
                 </div>
-                <input
+                <input aria-label="Sea level rise"
                   type="range"
                   min="0"
                   max="20"
@@ -269,7 +269,7 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-slate-400">DISPLACED POP:</span>
                   <span className="text-rose-400 font-bold">
-                    {floodStats.displacedPop.toLocaleString()}
+                    {floodStats.displacedPop.toLocaleString('en-US')}
                   </span>
                 </div>
               </div>
@@ -299,7 +299,7 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
                 <span>HOW IT WORKS: THE SCIENCE OF SEA LEVEL SIMULATIONS</span>
               </div>
               <span className="transition-transform duration-300 group-open:rotate-180">
-                <ChevronDown className="h-5 w-5 text-slate-500" />
+                <ChevronDown className="h-5 w-5 text-slate-400" />
               </span>
             </summary>
 
@@ -318,7 +318,7 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
                   <div className="bg-slate-950/70 rounded-xl p-3 my-2.5 font-mono text-blue-400 text-xs border border-slate-850 flex justify-center">
                     E ≤ H
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     will be directly submerged. Coastal cities like Mumbai (average elevation ~3m) or Tokyo delta regions are highly vulnerable because large, high-population areas lie at or below 1m to 2m elevations.
                   </p>
                 </div>
@@ -338,7 +338,7 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
 
               {/* Right Column: High Fidelity Submergence SVG Animation */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-xl border border-slate-850 space-y-4">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest text-center">
                   Submergence Slope model
                 </span>
                 
@@ -370,7 +370,7 @@ export default function FloodSimulator({ workflowConfig }: { workflowConfig?: an
                   </div>
                 </div>
 
-                <div className="text-center font-mono text-[9px] text-slate-500 space-y-1">
+                <div className="text-center font-mono text-[9px] text-slate-400 space-y-1">
                   <div className="text-blue-400 font-bold text-[10px] animate-pulse">ELEVATION PROFILE ZONES</div>
                   <div>Highlands (20m+): Safe Zone</div>
                   <div>Slope (5m-15m): Low Risk</div>

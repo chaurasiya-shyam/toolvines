@@ -4,7 +4,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import PropertyValuationCalculator from '@/components/tools/land/PropertyValuationCalculator';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 
 type ToolTab = 'fsi' | 'carpet' | 'valuation';
 
@@ -116,10 +116,10 @@ export default function PropertyConstructionCalculators() {
 
     return {
       error: '',
-      base: baseCost.toLocaleString(),
-      stamp: stampCost.toLocaleString(),
-      total: totalCost.toLocaleString(),
-      future: appreciatedVal.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      base: baseCost.toLocaleString(numberLocale(currencySymbol)),
+      stamp: stampCost.toLocaleString(numberLocale(currencySymbol)),
+      total: totalCost.toLocaleString(numberLocale(currencySymbol)),
+      future: appreciatedVal.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }),
     };
   }, [costArea, pricePerSqFt, stampDutyRate, appreciationRate, years]);
 

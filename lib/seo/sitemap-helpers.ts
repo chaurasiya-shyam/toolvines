@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
+import { isToolAccessible } from '@/lib/catalog/availability';
 import { getSiteUrl } from '@/lib/site-url';
 import { blogPosts } from '@/lib/blog-posts';
 import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
@@ -10,7 +11,7 @@ type SitemapEntry = MetadataRoute.Sitemap[number];
 // Stable date — update this when deploying a significant content change.
 // Using a fixed date prevents Google from thinking every page was modified
 // on every crawl (which would be confusing and waste crawl budget).
-const SITEMAP_LAST_BUILD_DATE = '2026-09-17';
+const SITEMAP_LAST_BUILD_DATE = '2026-12-23';
 
 export function formatLastMod(dateVal?: string | Date): string {
   if (!dateVal) return SITEMAP_LAST_BUILD_DATE;
@@ -89,7 +90,6 @@ export function buildEditorialSitemap(): SitemapEntry[] {
     { path: '/faq', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
-    { path: '/changelog', priority: 0.6, changeFrequency: 'weekly' },
     { path: '/disclaimer', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/privacy', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/terms', priority: 0.5, changeFrequency: 'monthly' },
@@ -115,9 +115,15 @@ export function buildEditorialSitemap(): SitemapEntry[] {
   return [...editorialEntries, ...blogEntries];
 }
 
+/** Short addresses that redirect to the tool itself, such as /sip-calculator, do not belong in a sitemap. */
+function redirectsElsewhere(path: string): boolean {
+  const slug = path.slice(1);
+  return /^image-to-\d+kb$/.test(slug) || tools.some((tool) => tool.id === slug && isToolAccessible(tool));
+}
+
 export function buildIntentPageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
-  return getPopularIntentRoutes().map((path) => ({
+  return getPopularIntentRoutes().filter((path) => !redirectsElsewhere(path)).map((path) => ({
     url: `${base}${path}`,
     lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'monthly' as const,

@@ -4,9 +4,17 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ChevronDown } from 'lucide-react';
+import {
+  computeIncomeTax,
+  CURRENT_FISCAL_YEAR,
+  FISCAL_YEARS,
+  getStandardDeduction,
+  TAX_RULES_REVIEWED_ON,
+  TAX_RULES_SOURCE_URL,
+  type FiscalYear,
+} from '@/lib/finance/income-tax';
 
 type TaxTab = 'estimator' | 'advance-tax' | 'deductions-planner';
-type FiscalYear = '2025-26' | '2024-25' | '2023-24';
 
 const fmtIN = (n: number) => `₹ ${Math.round(n).toLocaleString('en-IN')}`;
 const fmtK = (n: number) => {
@@ -15,16 +23,11 @@ const fmtK = (n: number) => {
   return fmtIN(n);
 };
 
-interface SlabRow { slab: string; rate: number; taxAmt: number }
-interface TaxResult {
-  tax: number; rebate: number; slabs: SlabRow[]
-}
-
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
   const [activeTab, setActiveTab] = useState<TaxTab>('estimator');
-  const [fiscalYear, setFiscalYear] = useState<FiscalYear>('2025-26');
+  const [fiscalYear, setFiscalYear] = useState<FiscalYear>(CURRENT_FISCAL_YEAR);
 
   // Core Income States
   const [grossIncome, setGrossIncome] = useState<number>(1500000);
@@ -66,15 +69,10 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
   }, []);
 
   const taxResults = useMemo(() => {
-    // FY 2025-26 new slab: 0-4L: nil, 4-8L: 5%, 8-12L: 10%, 12-16L: 15%, 16-20L: 20%, 20-24L: 25%, 24L+: 30%
-    // Budget 2025: rebate u/s 87A up to ₹12L taxable income (net tax = 0)
-    // FY 2024-25 new slab: 0-3L: nil, 3-7L: 5%, 7-10L: 10%, 10-12L: 15%, 12-15L: 20%, 15L+: 30%
-    // Rebate u/s 87A: up to 7L taxable income
-
     const totalGross = grossIncome + otherIncome + interestIncome + rentalIncome * 0.70; // 30% std ded on rental
 
-    const stdNew = isSalaried ? (fiscalYear === '2025-26' ? 75000 : fiscalYear === '2024-25' ? 75000 : 50000) : 0;
-    const stdOld = isSalaried ? 50000 : 0;
+    const stdNew = getStandardDeduction(fiscalYear, 'new', isSalaried);
+    const stdOld = getStandardDeduction(fiscalYear, 'old', isSalaried);
 
     const capped80C = Math.min(Math.max(0, ded80C), 150000);
     const capped80D = Math.min(Math.max(0, ded80D), 100000);
@@ -92,100 +90,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
     const taxableNew = Math.max(0, totalGross - totalDeductionsNew);
     const taxableOld = Math.max(0, totalGross - totalDeductionsOld);
 
-    const computeBaseTax = (taxable: number, regime: 'new' | 'old'): TaxResult => {
-      let tax = 0;
-      const slabs: SlabRow[] = [];
-
-      if (regime === 'new') {
-        if (fiscalYear === '2025-26') {
-          // Budget 2025 revised slabs
-          const bands = [
-            { from: 0, to: 400000, rate: 0, label: 'Up to ₹4L' },
-            { from: 400000, to: 800000, rate: 0.05, label: '₹4L – ₹8L' },
-            { from: 800000, to: 1200000, rate: 0.10, label: '₹8L – ₹12L' },
-            { from: 1200000, to: 1600000, rate: 0.15, label: '₹12L – ₹16L' },
-            { from: 1600000, to: 2000000, rate: 0.20, label: '₹16L – ₹20L' },
-            { from: 2000000, to: 2400000, rate: 0.25, label: '₹20L – ₹24L' },
-            { from: 2400000, to: Infinity, rate: 0.30, label: 'Above ₹24L' },
-          ];
-          let remaining = taxable;
-          for (const band of bands) {
-            const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
-            const taxAmt = size * band.rate;
-            slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
-            tax += taxAmt;
-            remaining = Math.max(0, remaining - size);
-            if (remaining <= 0) break;
-          }
-          // Rebate: taxable ≤ 12L → net tax = 0 (max rebate = ₹60,000)
-          const rebate = taxable <= 1200000 ? tax : 0;
-          return { tax, rebate, slabs };
-        } else if (fiscalYear === '2024-25') {
-          const bands = [
-            { from: 0, to: 300000, rate: 0, label: 'Up to ₹3L' },
-            { from: 300000, to: 700000, rate: 0.05, label: '₹3L – ₹7L' },
-            { from: 700000, to: 1000000, rate: 0.10, label: '₹7L – ₹10L' },
-            { from: 1000000, to: 1200000, rate: 0.15, label: '₹10L – ₹12L' },
-            { from: 1200000, to: 1500000, rate: 0.20, label: '₹12L – ₹15L' },
-            { from: 1500000, to: Infinity, rate: 0.30, label: 'Above ₹15L' },
-          ];
-          let remaining = taxable;
-          for (const band of bands) {
-            const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
-            const taxAmt = size * band.rate;
-            slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
-            tax += taxAmt;
-            remaining = Math.max(0, remaining - size);
-            if (remaining <= 0) break;
-          }
-          const rebate = taxable <= 700000 ? tax : 0;
-          return { tax, rebate, slabs };
-        } else {
-          // 2023-24
-          const bands = [
-            { from: 0, to: 300000, rate: 0, label: 'Up to ₹3L' },
-            { from: 300000, to: 600000, rate: 0.05, label: '₹3L – ₹6L' },
-            { from: 600000, to: 900000, rate: 0.10, label: '₹6L – ₹9L' },
-            { from: 900000, to: 1200000, rate: 0.15, label: '₹9L – ₹12L' },
-            { from: 1200000, to: 1500000, rate: 0.20, label: '₹12L – ₹15L' },
-            { from: 1500000, to: Infinity, rate: 0.30, label: 'Above ₹15L' },
-          ];
-          let remaining = taxable;
-          for (const band of bands) {
-            const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
-            const taxAmt = size * band.rate;
-            slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
-            tax += taxAmt;
-            remaining = Math.max(0, remaining - size);
-            if (remaining <= 0) break;
-          }
-          const rebate = taxable <= 700000 ? tax : 0;
-          return { tax, rebate, slabs };
-        }
-      } else {
-        // Old Regime
-        const bands = [
-          { from: 0, to: 250000, rate: 0, label: 'Up to ₹2.5L' },
-          { from: 250000, to: 500000, rate: 0.05, label: '₹2.5L – ₹5L' },
-          { from: 500000, to: 1000000, rate: 0.20, label: '₹5L – ₹10L' },
-          { from: 1000000, to: Infinity, rate: 0.30, label: 'Above ₹10L' },
-        ];
-        let remaining = taxable;
-        for (const band of bands) {
-          const size = band.to === Infinity ? remaining : Math.min(band.to - band.from, Math.max(0, remaining));
-          const taxAmt = size * band.rate;
-          slabs.push({ slab: band.label, rate: band.rate * 100, taxAmt });
-          tax += taxAmt;
-          remaining = Math.max(0, remaining - size);
-          if (remaining <= 0) break;
-        }
-        const rebate = taxable <= 500000 ? tax : 0;
-        return { tax, rebate, slabs };
-      }
-    };
-
-    const resNew = computeBaseTax(taxableNew, 'new');
-    const resOld = computeBaseTax(taxableOld, 'old');
+    const resNew = computeIncomeTax(taxableNew, 'new', fiscalYear);
+    const resOld = computeIncomeTax(taxableOld, 'old', fiscalYear);
 
     // STCG taxed at 20% (Section 111A – equity STCG), LTCG at 12.5% above ₹1.25L (Section 112A)
     const stcgTax = stcgIncome * 0.20;
@@ -194,35 +100,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
     const ltcgTax = ltcgTaxable * 0.125;
     const capitalGainsTax = Math.round(stcgTax + ltcgTax);
 
-    const getSurcharge = (taxable: number, baseTax: number, regime: 'new' | 'old'): number => {
-      if (baseTax <= 0) return 0;
-      if (regime === 'new') {
-        if (taxable > 20000000) return baseTax * 0.25;
-        if (taxable > 10000000) return baseTax * 0.15;
-        if (taxable > 5000000) return baseTax * 0.10;
-      } else {
-        if (taxable > 50000000) return baseTax * 0.37;
-        if (taxable > 20000000) return baseTax * 0.25;
-        if (taxable > 10000000) return baseTax * 0.15;
-        if (taxable > 5000000) return baseTax * 0.10;
-      }
-      return 0;
-    };
-
-    const netBaseTaxNew = Math.max(0, resNew.tax - resNew.rebate);
-    const netBaseTaxOld = Math.max(0, resOld.tax - resOld.rebate);
-
-    const surchargeNew = getSurcharge(taxableNew, netBaseTaxNew, 'new');
-    const surchargeOld = getSurcharge(taxableOld, netBaseTaxOld, 'old');
-
-    const withSurchargeNew = netBaseTaxNew + surchargeNew;
-    const withSurchargeOld = netBaseTaxOld + surchargeOld;
-
-    const cessNew = withSurchargeNew * 0.04;
-    const cessOld = withSurchargeOld * 0.04;
-
-    const incomeTaxNew = Math.round(withSurchargeNew + cessNew);
-    const incomeTaxOld = Math.round(withSurchargeOld + cessOld);
+    const incomeTaxNew = resNew.total;
+    const incomeTaxOld = resOld.total;
 
     const finalTaxNew = incomeTaxNew + capitalGainsTax;
     const finalTaxOld = incomeTaxOld + capitalGainsTax;
@@ -247,8 +126,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       taxableNew, taxableOld, totalGross,
       baseTaxNew: resNew.tax, baseTaxOld: resOld.tax,
       rebateNew: resNew.rebate, rebateOld: resOld.rebate,
-      surchargeNew, surchargeOld,
-      cessNew, cessOld,
+      surchargeNew: resNew.surcharge, surchargeOld: resOld.surcharge,
+      cessNew: resNew.cess, cessOld: resOld.cess,
       incomeTaxNew, incomeTaxOld,
       capitalGainsTax, stcgTax: Math.round(stcgTax), ltcgTax: Math.round(ltcgTax),
       finalTaxNew, finalTaxOld,
@@ -290,10 +169,12 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4">
         <div>
           <h3 className="text-sm font-bold text-slate-800">Income Tax Calculator & Regime Planner</h3>
-          <p className="text-xs text-slate-500">Compare New vs Old Regime · FY 2023-24, 2024-25, 2025-26</p>
+          <p className="text-xs text-slate-500">Compare new and old regimes for residents under 60. Rules checked {TAX_RULES_REVIEWED_ON}.{' '}
+            <a href={TAX_RULES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-700 underline">Income Tax Department</a>
+          </p>
         </div>
         <div className="flex rounded-lg bg-slate-100 p-1">
-          {(['2025-26', '2024-25', '2023-24'] as FiscalYear[]).map(fy => (
+          {FISCAL_YEARS.map(fy => (
             <button key={fy} onClick={() => setFiscalYear(fy)}
               className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${fiscalYear === fy ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}>
               FY {fy}
@@ -302,7 +183,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
         </div>
       </div>
 
-      {fiscalYear === '2025-26' && (
+      {(fiscalYear === '2026-27' || fiscalYear === '2025-26') && (
         <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800 font-semibold">
           🎉 <strong>Budget 2025 Update:</strong> Under the New Regime, income up to ₹12 Lakhs is <strong>effectively tax-free</strong> (Sec 87A rebate). New slab structure applies (0–4L: 0%, 4–8L: 5%, 8–12L: 10%, 12–16L: 15%, 16–20L: 20%, 20–24L: 25%, 24L+: 30%).
         </div>
@@ -335,8 +216,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
                 <span>Annual {isSalaried ? 'Salary' : 'Business'} Income</span>
                 <span className="text-indigo-600">{fmtK(grossIncome)}</span>
               </div>
-              <input type="range" min="100000" max="10000000" step="50000" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={grossIncome === 0 ? '' : grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1500000 (15 Lakhs)" />
+              <input aria-label="Annual gross income" type="range" min="100000" max="10000000" step="50000" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input aria-label="Annual gross income" type="number" value={grossIncome === 0 ? '' : grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1500000 (15 Lakhs)" />
             </div>
 
             <div className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2">
@@ -483,8 +364,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
                   <span className="leading-tight">{label}</span>
                   <span className="text-indigo-600 whitespace-nowrap ml-2">{fmtIN(Math.min(value, max))}</span>
                 </div>
-                <input type="range" min="0" max={max} step={max >= 100000 ? 5000 : 1000} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-indigo-600" />
-                <input type="number" value={value === 0 ? '' : value} onChange={e => onChange(Number(e.target.value))} className="tv-input mt-1" placeholder={`Enter amount (${note})`} />
+                <input aria-label={label} type="range" min="0" max={max} step={max >= 100000 ? 5000 : 1000} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-indigo-600" />
+                <input aria-label={label} type="number" value={value === 0 ? '' : value} onChange={e => onChange(Number(e.target.value))} className="tv-input mt-1" placeholder={`Enter amount (${note})`} />
                 <p className="text-[10px] text-slate-400 mt-0.5">{note}</p>
               </div>
             ))}
@@ -625,7 +506,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
         <div className="mt-6 border-t border-slate-100 pt-6 space-y-5 text-sm text-slate-600 leading-relaxed">
           {[
             { q: 'How is HRA exemption calculated?', a: 'HRA exemption = Minimum of: (a) Actual HRA received, (b) Rent paid − 10% of basic salary, (c) 50% of basic salary (metro cities) or 40% (non-metro). Enter the exempt portion in the Deductions Planner.' },
-            { q: 'What is Sec 87A rebate for FY 2025-26?', a: 'Under the New Regime, if total taxable income does not exceed ₹12 Lakhs, the full income tax liability is rebated (effectively nil tax). The standard deduction of ₹75,000 means salaried employees earning up to ₹12.75L/yr pay zero tax.' },
+            { q: 'What is the Section 87A rebate for FY 2025-26 and FY 2026-27?', a: 'Under the New Regime, if total taxable income does not exceed ₹12 Lakhs, the full income tax liability is rebated (effectively nil tax). The standard deduction of ₹75,000 means salaried employees earning up to ₹12.75L/yr pay zero tax.' },
             { q: 'When is the Old Regime better?', a: 'The Old Regime beats the New Regime when your total deductions (80C + 80D + HRA + home loan interest + NPS etc.) exceed approximately ₹4.25–5L for a ₹15L income. Always verify with actual numbers.' },
             { q: 'How are capital gains taxed?', a: 'STCG on equity mutual funds/stocks (held < 1 year): 20% flat (w.e.f. Budget 2024). LTCG on equity (held > 1 year): 12.5% on gains exceeding ₹1.25L per year (exemption limit raised from ₹1L in Budget 2024).' },
             { q: 'What is advance tax and when is it required?', a: 'If estimated income tax (minus TDS) exceeds ₹10,000 in a year, you must pay advance tax in installments: 15% by June 15, 45% by Sep 15, 75% by Dec 15, 100% by Mar 15. Failure attracts 1% monthly interest.' },

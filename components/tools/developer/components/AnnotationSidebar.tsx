@@ -163,7 +163,7 @@ export function AnnotationSidebar({
 
                   {/* Add new category tag */}
                   <div className="flex gap-1.5 pt-1.5">
-                    <input
+                    <input aria-label="New category name"
                       type="text"
                       placeholder="New class tag..."
                       value={newCategoryName}
@@ -211,7 +211,7 @@ export function AnnotationSidebar({
                       <div className="flex justify-between text-[9px] text-slate-450">
                         <span>Cell Spacing</span>
                       </div>
-                      <input
+                      <input aria-label="Cell Spacing"
                         type="range"
                         min="10"
                         max="100"
@@ -231,7 +231,7 @@ export function AnnotationSidebar({
                         ≥ {Math.round(confidenceFilter * 100)}%
                       </span>
                     </div>
-                    <input
+                    <input aria-label="Confidence Filter"
                       type="range"
                       min="0"
                       max="1"
@@ -249,7 +249,7 @@ export function AnnotationSidebar({
                     <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Layers Map</h3>
                     <div className="relative">
                       <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-450" />
-                      <input
+                      <input aria-label="Layers Map"
                         type="text"
                         placeholder="Search..."
                         value={layerSearch}
@@ -358,7 +358,7 @@ export function AnnotationSidebar({
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Class Label</label>
                           <div className="relative flex items-center">
-                            <select
+                            <select aria-label="Class Label"
                               value={activeShape.categoryId}
                               onChange={(e) => { const n = shapes.map(s => s.id === selectedShapeId ? { ...s, categoryId: e.target.value } : s); setShapes(n); saveHistory(n); }}
                               disabled={activeShape.locked}
@@ -426,7 +426,7 @@ export function AnnotationSidebar({
                                   className="relative flex items-center justify-center w-5 h-5 rounded-full border border-slate-350 hover:border-indigo-500 hover:scale-110 shadow-sm cursor-pointer overflow-hidden transition shrink-0 bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500"
                                   title="Custom Color"
                                 >
-                                  <input
+                                  <input aria-label="Shape color"
                                     type="color"
                                     value={activeShape.metadata?.color || '#4f46e5'}
                                     onChange={(e) => {
@@ -450,7 +450,7 @@ export function AnnotationSidebar({
                                   {activeShape.metadata?.strokeWidth ?? (activeShape.type === 'line' ? 3 : 2)}px
                                 </span>
                               </div>
-                              <input
+                              <input aria-label="Border Width"
                                 type="range" min="1" max="10"
                                 value={activeShape.metadata?.strokeWidth ?? (activeShape.type === 'line' ? 3 : 2)}
                                 onChange={(e) => { const v = parseInt(e.target.value); const n = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: { ...(s.metadata || {}), strokeWidth: v } } : s); setShapes(n); saveHistory(n); }}
@@ -464,7 +464,7 @@ export function AnnotationSidebar({
                             {/* Tags */}
                             <div className="space-y-1.5">
                               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Tags</label>
-                              <input
+                              <input aria-label="Tags"
                                 type="text"
                                 value={(activeShape.tags ?? []).join(', ')}
                                 onChange={(e) => { const t = e.target.value.split(',').map(t => t.trim()).filter(Boolean); const n = shapes.map(s => s.id === selectedShapeId ? { ...s, tags: t } : s); setShapes(n); saveHistory(n); }}
@@ -502,7 +502,7 @@ export function AnnotationSidebar({
                                   if (field.type === 'boolean') return (
                                     <div key={field.key} className="flex items-center justify-between py-1">
                                       <label className="text-xs text-slate-700 font-bold select-none">{field.label}</label>
-                                      <input type="checkbox" checked={!!val}
+                                      <input aria-label={field.label} type="checkbox" checked={!!val}
                                         onChange={(e) => { const m = { ...(activeShape.metadata ?? {}), [field.key]: e.target.checked }; const n = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: m } : s); setShapes(n); saveHistory(n); }}
                                         disabled={activeShape.locked}
                                         className="h-4 w-4 rounded border-slate-305 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
@@ -511,7 +511,7 @@ export function AnnotationSidebar({
                                   return (
                                     <div key={field.key} className="space-y-1">
                                       <label className="text-[9px] font-bold text-slate-400 uppercase">{field.label}</label>
-                                      <input type="text" value={val ?? ''}
+                                      <input aria-label={field.label} type="text" value={val ?? ''}
                                         onChange={(e) => { const m = { ...(activeShape.metadata ?? {}), [field.key]: e.target.value }; const n = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: m } : s); setShapes(n); saveHistory(n); }}
                                         disabled={activeShape.locked}
                                         className="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-808 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition" />
@@ -532,10 +532,10 @@ export function AnnotationSidebar({
                             {showAddFieldPopup && (
                               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 animate-in fade-in duration-150">
                                 <div className="flex gap-1.5">
-                                  <input type="text" placeholder="Field name (e.g. Occurence)"
+                                  <input aria-label="New field name" type="text" placeholder="Field name (e.g. Occurence)"
                                     value={newFieldName} onChange={e => setNewFieldName(e.target.value)}
                                     className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] outline-none focus:border-indigo-400 font-medium text-slate-800" />
-                                  <select value={newFieldType} onChange={e => setNewFieldType(e.target.value as any)}
+                                  <select aria-label="New field type" value={newFieldType} onChange={e => setNewFieldType(e.target.value as any)}
                                     className="bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-[11px] outline-none cursor-pointer font-bold text-slate-700">
                                     <option value="text">Text</option>
                                     <option value="boolean">Check</option>
@@ -588,7 +588,7 @@ export function AnnotationSidebar({
                         {/* Bulk Class Label */}
                         <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
                           <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Class Label</label>
-                          <select
+                          <select aria-label="Bulk Class Label"
                             onChange={(e) => bulkApplyClass(e.target.value)}
                             className="w-full bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 cursor-pointer"
                             defaultValue=""
@@ -603,7 +603,7 @@ export function AnnotationSidebar({
                         {/* Bulk Border Width */}
                         <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
                           <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Border Thickness</label>
-                          <input
+                          <input aria-label="Bulk Border Thickness"
                             type="range"
                             min="1"
                             max="10"
@@ -647,7 +647,7 @@ export function AnnotationSidebar({
                         {/* Bulk Tags */}
                         <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
                           <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Tags</label>
-                          <input
+                          <input aria-label="Bulk Tags"
                             type="text"
                             placeholder="e.g. occluded, blurred"
                             onChange={(e) => bulkApplyTags(e.target.value)}
@@ -664,7 +664,7 @@ export function AnnotationSidebar({
                                   return (
                                     <div key={field.key} className="flex items-center justify-between py-1">
                                       <label className="text-xs text-slate-700 font-bold select-none">{field.label}</label>
-                                      <input
+                                      <input aria-label="Bulk Schema Fields"
                                         type="checkbox"
                                         onChange={(e) => bulkApplyMetadataField(field.key, e.target.checked)}
                                         className="h-4.5 w-4.5 rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer animate-none"
@@ -675,7 +675,7 @@ export function AnnotationSidebar({
                                   return (
                                     <div key={field.key} className="space-y-1">
                                       <label className="text-[9px] font-black uppercase text-slate-400 block select-none">{field.label}</label>
-                                      <input
+                                      <input aria-label="Value for all selected shapes"
                                         type="text"
                                         placeholder="Apply to all selected..."
                                         onChange={(e) => bulkApplyMetadataField(field.key, e.target.value)}

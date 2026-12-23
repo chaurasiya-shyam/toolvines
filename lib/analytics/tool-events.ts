@@ -85,6 +85,29 @@ export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
   analytics.track(type, properties);
 
   saveLocalEvent(type, payload.toolId, payload);
+
+  if (
+    type === 'tool_completed' &&
+    typeof window !== 'undefined' &&
+    window.location?.protocol?.startsWith('http')
+  ) {
+    try {
+      void fetch('/api/analytics/collect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'tool_completed',
+          toolId: payload.toolId,
+          path: window.location.pathname || '/',
+          host: window.location.hostname || 'toolvines.com',
+        }),
+        keepalive: true,
+        credentials: 'same-origin',
+      }).catch(() => {});
+    } catch {
+      // Never impact UX on telemetry failure
+    }
+  }
 }
 
 

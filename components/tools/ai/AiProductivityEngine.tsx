@@ -943,7 +943,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   />
                   <div className="mt-1 flex items-center justify-between">
                     <span className="text-[11px] text-slate-400">
-                      {inputText.length.toLocaleString()} chars
+                      {inputText.length.toLocaleString('en-US')} chars
                     </span>
                     {(inputTitle.length > 0 || inputText.length > 0 || inputKeywords.length > 0) && (
                       <button
@@ -1384,7 +1384,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                   />
                   <div className="mt-1 flex items-center justify-between">
                     <span className="text-[11px] text-slate-400">
-                      {inputText.length.toLocaleString()} chars
+                      {inputText.length.toLocaleString('en-US')} chars
                     </span>
                     {(inputTitle.length > 0 || inputText.length > 0 || inputKeywords.length > 0) && (
                       <button
@@ -1667,7 +1667,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                       <span className="text-xs text-slate-700 font-medium truncate">{entry.title}</span>
                     </div>
                     <span className="text-[10px] text-slate-400">
-                      {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {entry.output.length.toLocaleString()} chars
+                      {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {entry.output.length.toLocaleString('en-US')} chars
                     </span>
                   </div>
                   <button

@@ -245,7 +245,7 @@ export default function WordDocumentViewer({ tool }: ToolRendererProps) {
                   >
                     <ZoomOut className="h-4 w-4" />
                   </button>
-                  <input
+                  <input aria-label="Zoom"
                     type="range"
                     min="50"
                     max="200"

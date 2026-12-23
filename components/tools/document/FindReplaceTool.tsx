@@ -93,7 +93,7 @@ export default function FindReplaceTool() {
           {/* Find Text */}
           <div>
             <label className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">Find String</label>
-            <input
+            <input aria-label="Find String"
               type="text"
               value={findText}
               onChange={(e) => setFindText(e.target.value)}
@@ -105,7 +105,7 @@ export default function FindReplaceTool() {
           {/* Replace Text */}
           <div>
             <label className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">Replace With</label>
-            <input
+            <input aria-label="Replace With"
               type="text"
               value={replaceText}
               onChange={(e) => setReplaceText(e.target.value)}

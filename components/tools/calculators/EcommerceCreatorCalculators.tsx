@@ -1,12 +1,13 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 import { callAi, formatAiProviderLabel } from '@/lib/ai-service';
 import { useAiSettings } from '@/hooks/useAiSettings';
 import AiSettingsPanel from '@/components/tools/ai/AiSettingsPanel';
@@ -255,6 +256,33 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [invoiceTaxPct, setInvoiceTaxPct] = useState<number>(10);
   const [invoiceDiscountPct, setInvoiceDiscountPct] = useState<number>(0);
 
+  useRupeeDefaults(() => {
+    setStorageFee(20);
+    setGatewayPct(2);
+    setGatewayFixed(0);
+    setShippingWeight(0.5);
+    setFixedCosts(100000);
+    setVariableCost(220);
+    setTargetProfit(50000);
+    setInvestmentAmt(100000);
+    setReturnAmt(155000);
+    setDimUnitSystem('metric');
+    setDimDivisor(5000);
+    setPackageLength(30);
+    setPackageWidth(20);
+    setPackageHeight(15);
+    setFlatShippingCost(45);
+    setPerWeightRate(30);
+    setCpmBudget(10000);
+    setTargetCpmVal(100);
+    setAdRevenue(100000);
+    setAdSpend(25000);
+    setStartingCash(5000000);
+    setEndingCash(3500000);
+    setInvoiceTaxPct(18);
+    setLineItems((items) => (items.length === 1 && items[0].rate === 120 ? [{ ...items[0], rate: 1500 }] : items));
+  });
+
   const loadInvoiceExample = () => {
     setSenderName('Acme Digital Studio Ltd');
     setClientName('Global Ventures Inc.');
@@ -337,6 +365,10 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     }
   };
 
+  const isRupee = currencySymbol === '₹';
+  const money = (amount: number) =>
+    amount.toLocaleString(numberLocale(currencySymbol), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
   // Compute Structured Results
   const computed = useMemo(() => {
     switch (activeTab) {
@@ -355,7 +387,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
         return compareMarketplaces({
           sellingPrice,
           productCost,
-          weightLbs: shippingWeight,
+          weightLbs: isRupee ? shippingWeight / 0.4536 : shippingWeight,
+          rupees: isRupee,
           adCostPct,
           referralPctOverride: referralFeePct,
         });
@@ -364,7 +397,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           sellingPrice,
           productCost,
           referralPct: referralFeePct,
-          shippingWeightLbs: shippingWeight,
+          shippingWeightLbs: isRupee ? shippingWeight / 0.4536 : shippingWeight,
+          rupees: isRupee,
           storageFee,
           fulfillmentMode,
           adCostPct,
@@ -443,6 +477,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           platform: creatorPlatform,
           niche: creatorNiche,
           includeUsageRights,
+          currencySymbol,
         });
       case 'instagram-engagement-calculator':
       case 'tiktok-engagement-calculator':
@@ -453,6 +488,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           comments: commentsCount,
           shares: sharesCount,
           views: viewsCount,
+          currencySymbol,
         });
       case 'thumbnail-aspect-ratio-calculator':
         return calculateAspectRatio(aspectWidth, aspectHeight);
@@ -461,6 +497,8 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     }
   }, [
     activeTab,
+    currencySymbol,
+    isRupee,
     sellingPrice,
     productCost,
     referralFeePct,
@@ -611,7 +649,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     if (activeTab === 'invoice-generator' || activeTab === 'quote-generator') {
       const docType = activeTab === 'quote-generator' ? 'QUOTATION' : 'INVOICE';
       const defaultNum = activeTab === 'quote-generator' ? 'QT-2026-001' : 'INV-2026-001';
-      return `${docType} #${invoiceNumber || defaultNum}\nFrom: ${senderName || 'Your Business'}\nTo: ${clientName || 'Client'}\nIssue Date: ${issueDate} | Due: ${dueDate}\n\n${lineItems.map((i) => `- ${i.desc || 'Item'} x${i.qty} @ ${currencySymbol}${i.rate}`).join('\n')}\nTotal: ${currencySymbol}${invoiceSummary.grandTotal.toFixed(2)}`;
+      return `${docType} #${invoiceNumber || defaultNum}\nFrom: ${senderName || 'Your Business'}\nTo: ${clientName || 'Client'}\nIssue Date: ${issueDate} | Due: ${dueDate}\n\n${lineItems.map((i) => `- ${i.desc || 'Item'} x${i.qty} @ ${currencySymbol}${i.rate}`).join('\n')}\nTotal: ${currencySymbol}${money(invoiceSummary.grandTotal)}`;
     }
     return buildMetricsSummaryText(tool?.name || activeTab, metricsList, currencySymbol);
   }, [
@@ -729,13 +767,13 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 />
                 <RangeNumberField
                   id="marketplace-weight-input"
-                  label="Shipping Weight (lbs)"
+                  label={`Shipping Weight (${isRupee ? 'kg' : 'lbs'})`}
                   value={shippingWeight}
                   onChange={setShippingWeight}
                   min={0.1}
                   sliderMax={50}
                   step={0.25}
-                  suffix="lbs"
+                  suffix={isRupee ? 'kg' : 'lbs'}
                 />
                 <RangeNumberField
                   id="ad-cost-pct-input"
@@ -1395,18 +1433,18 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                           <tr key={it.id}>
                             <td className="py-1.5 font-medium">{it.desc || 'Services rendered'}</td>
                             <td className="py-1.5 text-center">{it.qty}</td>
-                            <td className="py-1.5 text-right font-bold">{currencySymbol}{(it.qty * it.rate).toLocaleString()}</td>
+                            <td className="py-1.5 text-right font-bold">{currencySymbol}{(it.qty * it.rate).toLocaleString(numberLocale(currencySymbol))}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                     <div className="border-t border-slate-200 dark:border-slate-800 pt-2 text-xs space-y-1">
-                      <div className="flex justify-between"><span>Subtotal</span><span>{currencySymbol}{invoiceSummary.rawSub.toFixed(2)}</span></div>
-                      {invoiceSummary.discAmt > 0 && <div className="flex justify-between text-emerald-600"><span>Discount ({invoiceDiscountPct}%)</span><span>-{currencySymbol}{invoiceSummary.discAmt.toFixed(2)}</span></div>}
-                      {invoiceSummary.taxAmt > 0 && <div className="flex justify-between"><span>Tax ({invoiceTaxPct}%)</span><span>{currencySymbol}{invoiceSummary.taxAmt.toFixed(2)}</span></div>}
+                      <div className="flex justify-between"><span>Subtotal</span><span>{currencySymbol}{money(invoiceSummary.rawSub)}</span></div>
+                      {invoiceSummary.discAmt > 0 && <div className="flex justify-between text-emerald-600"><span>Discount ({invoiceDiscountPct}%)</span><span>-{currencySymbol}{money(invoiceSummary.discAmt)}</span></div>}
+                      {invoiceSummary.taxAmt > 0 && <div className="flex justify-between"><span>Tax ({invoiceTaxPct}%)</span><span>{currencySymbol}{money(invoiceSummary.taxAmt)}</span></div>}
                       <div className="flex justify-between font-black text-sm pt-1 border-t border-slate-100 dark:border-slate-800">
                         <span>Grand Total</span>
-                        <span className="text-indigo-600 dark:text-indigo-400">{currencySymbol}{invoiceSummary.grandTotal.toFixed(2)}</span>
+                        <span className="text-indigo-600 dark:text-indigo-400">{currencySymbol}{money(invoiceSummary.grandTotal)}</span>
                       </div>
                     </div>
                   </div>
@@ -1566,7 +1604,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                           labelB="Net Profit"
                           labels={forecastRes.schedule.map((s) => s.label)}
                         />
-                        <div className="max-h-40 overflow-y-auto rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 text-[11px]">
+                        <div tabIndex={0} role="region" aria-label="Month by month forecast" className="max-h-40 overflow-y-auto rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 text-[11px]">
                           <table className="w-full border-collapse">
                             <thead>
                               <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-slate-400">
@@ -1580,9 +1618,9 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                               {forecastRes.schedule.map((s) => (
                                 <tr key={s.month}>
                                   <td className="py-1 font-mono">{s.label}</td>
-                                  <td className="py-1 text-right">{s.orders.toLocaleString()}</td>
-                                  <td className="py-1 text-right">{currencySymbol}{s.revenue.toLocaleString()}</td>
-                                  <td className={`py-1 text-right font-bold ${s.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{currencySymbol}{s.netProfit.toLocaleString()}</td>
+                                  <td className="py-1 text-right">{s.orders.toLocaleString(numberLocale(currencySymbol))}</td>
+                                  <td className="py-1 text-right">{currencySymbol}{s.revenue.toLocaleString(numberLocale(currencySymbol))}</td>
+                                  <td className={`py-1 text-right font-bold ${s.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{currencySymbol}{s.netProfit.toLocaleString(numberLocale(currencySymbol))}</td>
                                 </tr>
                               ))}
                             </tbody>

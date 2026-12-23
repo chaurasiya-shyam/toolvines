@@ -1,20 +1,20 @@
 # ToolVines — Complete Autonomous Agent & LLM Tool Directory
 
-> ToolVines is a privacy-first, zero-upload web productivity platform providing client-side browser tools for image processing, PDF manipulation, developer formatting, everyday calculations, and document conversions. All utilities execute in the browser sandbox using WebAPIs and WebAssembly.
+> ToolVines is a free web productivity platform with browser-based tools for image processing, PDF manipulation, developer formatting, everyday calculations, and document conversions. Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
 
 - Website: https://toolvines.com
 - Primary Index: https://toolvines.com/tools
 - Categories: https://toolvines.com/categories
 - WebMCP & API Catalog: https://toolvines.com/.well-known/api-catalog
 - Agent Card: https://toolvines.com/.well-known/agent-card.json
-- Privacy Architecture: 100% Client-Side / Zero File Uploads to Servers
-- Total Tools: 341
+- Data handling: Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
+- Total Tools: 340
 
 ---
 
 ## Tool Categories & Utilities Directory
 
-### PDF Tools (17 tools)
+### PDF Tools (16 tools)
 > Split, merge, and convert PDF files with browser-based workflows.
 Hub URL: https://toolvines.com/categories/pdf-tools
 
@@ -42,12 +42,10 @@ Hub URL: https://toolvines.com/categories/pdf-tools
   - Capabilities: pdf page numbers, number pdf files, add pdf pagination, pdf page footer numbering, add page numbers to pdf online free, insert page numbers into pdf
 - [PDF Metadata Inspector](https://toolvines.com/tools/pdf-metadata-viewer): PDF Metadata Inspector parses PDF headers to display author data, creation dates, software profiles, and page counts.
   - Capabilities: pdf metadata viewer, check pdf details, inspect pdf attributes, read pdf info tags, view pdf author and creator online, check pdf page count online
-- [PDF Text Extractor (OCR)](https://toolvines.com/tools/pdf-ocr-tool): PDF Text Extractor (OCR) processes scanned documents, extracting text characters and compiling copy-ready layout paragraphs.
+- [PDF Text Extractor (OCR)](https://toolvines.com/tools/pdf-ocr-tool): Read text from a PDF. Pages with selectable text are copied exactly, and scanned pages are read with OCR in your browser. Supports English, Hindi and 11 more languages.
   - Capabilities: pdf ocr tool, extract text from pdf, scanned pdf text reader, pdf ocr online, extract text from scanned pdf, pdf ocr online free no signup
-- [PDF Digital Signature Verifier](https://toolvines.com/tools/pdf-signature-verifier): PDF Digital Signature Verifier scans the PDF file format to detect, parse, and verify signatures, certificates, and structural alterations after signing.
-  - Capabilities: verify pdf signature, pdf signature verifier, check digital signature pdf, verify pdf integrity online, pdf signature validation free, validate digital signature online
-- [Sign PDF (Digital Signature)](https://toolvines.com/tools/pdf-signer): Upload your PDF, draw or type your signature, and place it interactively. Export cryptographically signed files verifying document integrity.
-  - Capabilities: sign pdf, digital signature pdf, add signature to pdf, draw signature online, pdf signer free, sign pdf document online no signup
+- [Sign PDF Online](https://toolvines.com/tools/pdf-signer): Open your PDF, draw, type or upload your signature, and place it on any page. This adds a visible signature image. It is not a certificate-based digital signature.
+  - Capabilities: sign pdf, esign pdf, add signature to pdf, draw signature online, pdf signer free, sign pdf document online no signup
 - [Word to PDF](https://toolvines.com/tools/word-to-pdf): Word to PDF converts DOCX files client-side, compiling clean PDF files while preserving text structure, headings, and alignments.
   - Capabilities: word to pdf, docx to pdf, convert word to pdf free online, convert docx to pdf client side, convert word to pdf without email, convert docx to pdf no upload limit
 - [PDF to Word](https://toolvines.com/tools/pdf-to-word): PDF to Word extracts text layouts client-side and exports them as real Open XML .docx files compatible with Microsoft Word and Google Docs. Preserves headings, bold, italic, and page structure.
@@ -79,7 +77,7 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: image rotator, rotate photo online, flip image horizontal, mirror photo layout, rotate image 90 degrees online, fix photo orientation online
 - [Image Watermark Overlay](https://toolvines.com/tools/image-watermark-tool): Image Watermark Overlay secures photos by adding text markers or custom logo graphics, configuring size coordinates, transparency scales, and layouts.
   - Capabilities: image watermark tool, add watermark to photo, logo overlay on image, secure photo copy, add text watermark to image online, watermark photo free no signup
-- [Image Background Remover](https://toolvines.com/tools/image-background-remover): Image Background Remover matches and key-extracts background colors, making pixel areas transparent and exporting clean PNG formats.
+- [Solid Background Remover](https://toolvines.com/tools/image-background-remover): Pick a background colour and make every matching area transparent, then save a PNG. It works on plain backgrounds such as white or green screens. It does not detect people or objects in a busy photo.
   - Capabilities: remove image background, chroma key editor, transparent png maker, clean photo background, remove white background from image, remove background from png online
 - [Image Metadata Viewer](https://toolvines.com/tools/image-metadata-viewer): Image Metadata Viewer decodes image files, showing pixel dimensions, compression type, size metrics, and embedded profiles.
   - Capabilities: image metadata viewer, check image resolution, inspect png format, file details reader, check image dimensions online, view image file info
@@ -103,8 +101,8 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: svg to png, svg to jpg, convert svg to png online, svg converter, svg to raster image, svg to png free online
 - [Batch Image Compressor](https://toolvines.com/tools/batch-image-compressor): Batch Image Compressor lets you compress dozens of JPG, PNG, and WebP images simultaneously in your browser. Set a target quality level, preview per-file size savings, and download all compressed outputs as a single ZIP archive. Zero uploads. Zero limits.
   - Capabilities: batch image compressor, compress multiple images at once, bulk image compressor, compress images zip download, batch compress jpg, compress multiple png files
-- [AI Image Upscaler](https://toolvines.com/tools/image-upscaler): AI Image Upscaler increases image resolution by 2x or 4x using advanced Lanczos and bicubic interpolation algorithms running in the browser. Ideal for upscaling small thumbnails, old photos, or low-resolution graphics before printing or presenting. Your images are processed locally — no server upload.
-  - Capabilities: image upscaler, ai upscale image, increase image resolution, upscale photo online free, enlarge image without blur, 2x image upscaler
+- [Image Upscaler](https://toolvines.com/tools/image-upscaler): Image Upscaler makes an image 2x or 4x larger with smooth resizing and a sharpening pass. It reduces jagged edges on small thumbnails and graphics. It does not use AI and cannot add detail that is missing from the original. Your images stay on your device.
+  - Capabilities: image upscaler, upscale image, increase image resolution, upscale photo online free, enlarge image online, 2x image upscaler
 - [Image to PDF](https://toolvines.com/tools/image-to-pdf): Create a PDF from one or multiple images directly in your browser. Reorder images, choose page fit options, and export a single PDF — perfect for forms, photo albums, and document submissions. Supports JPG, PNG, and WebP with no file size limits.
   - Capabilities: image to pdf, jpg to pdf, png to pdf, webp to pdf, photos to pdf, photos to pdf free online
 - [PDF to Images](https://toolvines.com/tools/pdf-to-images): Extract every page of a PDF as JPG or PNG images with full quality control. Select page ranges, render pages at high DPI, preview outputs, and download individually or as a ZIP archive — all processed locally in your browser.
@@ -114,35 +112,35 @@ Hub URL: https://toolvines.com/categories/image-tools
 > Edit text content, extract copy, and clean document formatting quickly.
 Hub URL: https://toolvines.com/categories/document-tools
 
-- [Document Text Cleaner](https://toolvines.com/tools/doc-text-cleaner): Paste raw text from docs or PDFs and clean spacing, duplicate lines, and formatting artifacts with one click.
+- [Document Text Cleaner](https://toolvines.com/tools/doc-text-cleaner): Paste raw text from docs or PDFs and clean spacing, empty lines, Windows line endings, curly quotes, duplicate lines, and HTML formatting artifacts with one click.
   - Capabilities: clean document text, remove extra spaces, text formatter, clean text formatting online, remove line breaks free, sanitize copied text
-- [Word Counter](https://toolvines.com/tools/word-counter-pro): Get real-time text stats including words, characters, sentences, and estimated reading time for essays, blogs, and reports.
+- [Word Counter](https://toolvines.com/tools/word-counter-pro): Get real-time text stats including words, characters, sentences, paragraphs, and estimated reading or speaking time for essays, blogs, and reports.
   - Capabilities: word counter, character counter, reading time checker, word count tool online free, character counter no limits, check essay length
-- [Case Converter Pro](https://toolvines.com/tools/case-converter): Case Converter Pro helps you clean up document casing by converting paragraphs to uppercase, lowercase, sentence case, title case, camelCase, snake_case, or Hindi Devanagari translation.
+- [Case Converter Pro](https://toolvines.com/tools/case-converter): Case Converter Pro cleans document casing by converting paragraphs to uppercase, lowercase, sentence case, title case, camelCase, PascalCase, snake_case, Unicode bold/italic/underline, or Hindi Devanagari.
   - Capabilities: case converter, uppercase to lowercase, title case converter, text casing, change text case online free, sentence case converter
-- [Duplicate Line Remover](https://toolvines.com/tools/remove-duplicate-lines): Duplicate Line Remover cleans lists, logs, and spreadsheets by scanning lines and removing all duplicates while keeping ordering or sorting alphabetically.
+- [Duplicate Line Remover](https://toolvines.com/tools/remove-duplicate-lines): Duplicate Line Remover cleans lists, logs, and email/CSV exports by scanning lines and removing duplicates while preserving first-seen line ordering.
   - Capabilities: remove duplicate lines, clean list duplicates, deduplicate text, line remover, remove duplicates from list online, clean list duplicate entries
-- [Alphabetical Text Sorter](https://toolvines.com/tools/text-sorter): Alphabetical Text Sorter orders raw lines of text using case-sensitive, case-insensitive, numeric, ascending, descending, or line-length sorting configurations.
+- [Alphabetical Text Sorter](https://toolvines.com/tools/text-sorter): Alphabetical Text Sorter orders raw lines of text using ascending/descending alphabetical, numeric, or line-length comparison modes.
   - Capabilities: text sorter, alphabetize text, sort lines, order list alphabetically, alphabetical order generator, sort lines of text online
-- [Text and Line Reverser](https://toolvines.com/tools/text-reverser): Text and Line Reverser flips string structures in three ways: reversing character ordering, word ordering within sentences, or the vertical line ordering.
+- [Text and Line Reverser](https://toolvines.com/tools/text-reverser): Text and Line Reverser mirrors string structures safely across Unicode code points in four modes: characters, word order per line, vertical line order, or full mirror.
   - Capabilities: text reverser, reverse characters, reverse line order, flip text string, reverse text online free, mirror writing generator
-- [URL Slug Generator](https://toolvines.com/tools/slug-generator): URL Slug Generator transforms text strings into URL-safe, lowercase, hyphen-separated SEO slugs while removing punctuation, accents, and extra whitespace.
+- [URL Slug Generator](https://toolvines.com/tools/slug-generator): URL Slug Generator transforms titles and headlines into URL-safe, lowercase, hyphen-separated SEO slugs while stripping punctuation and extra whitespace.
   - Capabilities: slug generator, url slug maker, seo slug creator, make friendly URL, seo URL slug generator, create clean url online
-- [Word & Character Counter](https://toolvines.com/tools/character-counter): Word & Character Counter scans text inputs to output total characters, non-space characters, words, sentences, paragraphs, and estimated reading time.
+- [Word & Character Counter](https://toolvines.com/tools/character-counter): Word & Character Counter scans text inputs to output total characters, non-space characters, words, lines, and reading metrics instantly.
   - Capabilities: character counter, word count tool, count letters, writing word counter, word count tool online free, character counter no limits
-- [Line Counter Tool](https://toolvines.com/tools/line-counter): Line Counter Tool helps developer and document editing by counting total vertical lines, populated text lines, empty spacing lines, and word density metrics.
+- [Line Counter Tool](https://toolvines.com/tools/line-counter): Line Counter Tool helps developers and editors measure total vertical lines, populated text lines, empty spacing lines, average line length, and longest line characters.
   - Capabilities: line counter, count text lines, number of lines, raw file lines, count lines in text file, total lines counter online
-- [Reading Time Estimator](https://toolvines.com/tools/reading-time-calculator): Reading Time Estimator helps editors project the required reading or presentation speaking duration based on content length and custom reading speed adjustments.
+- [Reading Time Estimator](https://toolvines.com/tools/reading-time-calculator): Reading Time Estimator calculates projected silent reading duration (~225 WPM) and presentation speaking time (~130 WPM) from any article, speech, or blog post.
   - Capabilities: reading time calculator, words speaking time, read speed estimator, article word count time, calculate reading time online, speech duration estimator
-- [Keyword Density Analyzer](https://toolvines.com/tools/keyword-density-checker): Keyword Density Analyzer checks text inputs and compiles lists of single words, two-word phrases, and three-word combinations, displaying counts and percentage ratios for SEO.
+- [Keyword Density Analyzer](https://toolvines.com/tools/keyword-density-checker): Keyword Density Analyzer scans copy and ranks the top repeated keywords alongside exact occurrence counts and percentage share for balanced on-page SEO.
   - Capabilities: keyword density, seo density checker, keyword frequency, text keyword analyzer, keyword density analyzer free, check keyword frequency online
-- [Visual Text Diff Checker](https://toolvines.com/tools/text-diff-checker): Visual Text Diff Checker matches old and new text structures to display line-by-line character changes, additions, deletions, and updates in visual colored blocks.
+- [Visual Text Diff Checker](https://toolvines.com/tools/text-diff-checker): Visual Text Diff Checker compares original and modified text versions line-by-line or token-by-token to highlight insertions and deletions clearly.
   - Capabilities: text diff checker, compare text versions, diff viewer online, file diff match, compare two text files side by side, visual text diff checker free
-- [Text Find & Replace Tool](https://toolvines.com/tools/find-replace-tool): Text Find & Replace Tool performs string replacement routines with support for case sensitivity, matching whole words, and regular expression replacements.
+- [Text Find & Replace Tool](https://toolvines.com/tools/find-replace-tool): Text Find & Replace Tool executes batch string and regular expression replacements with toggles for Case Sensitivity and Regex mode.
   - Capabilities: find and replace text, regex replace string, search text editor, batch replace tool, find and replace in text online, regex search and replace free
-- [Regex Tester and Evaluator](https://toolvines.com/tools/regex-tester): Regex Tester and Evaluator validates regular expression syntax, matching patterns against test strings, listing match positions, capture groups, and flag settings.
+- [Regex Tester and Evaluator](https://toolvines.com/tools/regex-tester): Regex Tester and Evaluator validates JavaScript regular expression patterns against sample strings using g, i, m flags and displays matched substrings immediately.
   - Capabilities: regex tester, regular expression evaluator, regex matches, javascript regex helper, regex tester online free, generate regular expression
-- [Regex Pattern Generator](https://toolvines.com/tools/regex-generator): Regex Pattern Generator builds functional regular expression strings using selectors for alphanumeric patterns, digits, spaces, capture groups, anchors, and modifier flags.
+- [Regex Pattern Generator](https://toolvines.com/tools/regex-generator): Regex Pattern Generator generates ready-to-use regular expression patterns for common validation tasks including email addresses, URLs, phone numbers, numbers, and ISO dates.
   - Capabilities: regex generator, create regular expression, regex maker, pattern builder tool, regex tester online free, generate regular expression
 - [Markdown Live Editor](https://toolvines.com/tools/markdown-editor): Markdown Live Editor provides an interactive text editor with split-screen rendering to write formatted documents using standard syntax rules with instant updates.
   - Capabilities: markdown editor, live markdown preview, md editor online, markdown renderer, markdown to html converter online, html to markdown converter free
@@ -150,13 +148,13 @@ Hub URL: https://toolvines.com/categories/document-tools
   - Capabilities: markdown to html, md to html converter, convert markdown code, export markdown to html, markdown to html converter online, html to markdown converter free
 - [HTML to Markdown Converter](https://toolvines.com/tools/html-to-markdown): HTML to Markdown Converter parses standard HTML container tags and styles to output matching Markdown headings, list trees, tables, and link tags.
   - Capabilities: html to markdown, html to md converter, clean html to markdown, translate html code, markdown to html converter online, html to markdown converter free
-- [Extra Space Remover](https://toolvines.com/tools/remove-extra-spaces): Extra Space Remover optimizes document layouts by converting double spaces to singles, cleaning trailing line padding, and optionally converting tab structures.
+- [Extra Space Remover](https://toolvines.com/tools/remove-extra-spaces): Extra Space Remover optimizes document layouts by converting repeated spaces and tabs to single spaces while preserving clean line structure.
   - Capabilities: remove extra spaces, clean text whitespace, remove trailing space, format layout spacing, remove empty lines from text online, delete blank lines free
-- [Empty Line Remover](https://toolvines.com/tools/remove-empty-lines): Empty Line Remover scans documents and lists, identifying and removing blank lines, spacing padding, or consecutive empty dividers to output solid text files.
+- [Empty Line Remover](https://toolvines.com/tools/remove-empty-lines): Empty Line Remover scans documents and lists, removing blank lines and whitespace-only divider rows to output compact text files.
   - Capabilities: remove empty lines, delete blank lines, clean spacing layout, line cleaner tool, remove empty lines from text online, delete blank lines free
-- [Random Text Generator](https://toolvines.com/tools/random-text-generator): Random Text Generator creates customizable test strings, character arrays, mock values, and paragraphs matching specific character and length filters.
+- [Random Text Generator](https://toolvines.com/tools/random-text-generator): Random Text Generator creates customizable mock character strings matching your configured length for form fuzzing, QA tests, and placeholder layouts.
   - Capabilities: random text generator, mock string creator, generate test characters, placeholder text, lorem ipsum generator online free, generate placeholder text
-- [Lorem Ipsum Generator](https://toolvines.com/tools/lorem-ipsum-generator): Lorem Ipsum Generator compiles standard Latin placeholder texts with options to configure paragraphs, sentences, list structures, and HTML formatting constraints.
+- [Lorem Ipsum Generator](https://toolvines.com/tools/lorem-ipsum-generator): Lorem Ipsum Generator compiles classic Latin placeholder words matching custom length controls for UI mockups, Figma layouts, and print wireframes.
   - Capabilities: lorem ipsum generator, placeholder text maker, latin mockup text, generate layout text, lorem ipsum generator online free, generate placeholder text
 - [Open Word / Docs Online](https://toolvines.com/tools/word-document-viewer): Upload and view DOCX and other text documents completely locally. Render headings, styling, paragraphs, and lists instantly without sending any data to the cloud.
   - Capabilities: word document viewer, view docx online, docx viewer free, open word online, free docs viewer, read docx file online
@@ -171,37 +169,37 @@ Hub URL: https://toolvines.com/categories/ai-tools
   - Capabilities: rewrite text, ai rewriter, improve paragraph, paragraph rewriter free, rewrite sentence online, professional rewriter tool
 - [AI Commit Message Generator](https://toolvines.com/tools/commit-message-generator): AI Commit Message Generator analyzes code change highlights to compile standard, conventional commit messages.
   - Capabilities: commit message generator, git commit helper, conventional commits helper, ai git helper, git commit message generator, generate commit messages online
-- [AI Project README Generator](https://toolvines.com/tools/readme-generator): AI Project README Generator compiles structure documentation templates for project codebases matching lists of features.
+- [AI Project README Generator](https://toolvines.com/tools/readme-generator): AI Project README Generator compiles structured documentation templates for project codebases matching lists of features.
   - Capabilities: readme generator, project markdown creator, ai writing readme, codebase documentation helper, github readme generator, generate readme md online
 - [AI User Story Generator](https://toolvines.com/tools/user-story-generator): AI User Story Generator translates feature descriptions into agile user stories decorated with clear Gherkin acceptance criteria.
   - Capabilities: user story generator, agile story writer, acceptance criteria builder, scrum user stories, agile user story generator, scrum story builder online
-- [AI SQL Query Generator](https://toolvines.com/tools/sql-query-generator): AI SQL Query Generator translates plain text specifications into structured database queries, supporting MySQL and Postgres syntax rules.
+- [AI SQL Query Generator](https://toolvines.com/tools/sql-query-generator): AI SQL Query Generator translates plain text specifications into structured database queries, supporting PostgreSQL, MySQL, BigQuery, SQL Server, and SQLite.
   - Capabilities: sql query generator, natural language to sql, write database queries, ai sql writer, text to sql converter online, sql query builder free
-- [AI Bash Command Generator](https://toolvines.com/tools/bash-command-generator): AI Bash Command Generator translates shell automation descriptions into shell commands and scripts with clear explanations.
+- [AI Bash Command Generator](https://toolvines.com/tools/bash-command-generator): AI Bash Command Generator translates shell automation descriptions into Linux Bash, macOS Zsh, or Windows PowerShell scripts.
   - Capabilities: bash command generator, natural language to shell, terminal commands maker, ai shell scriptwriter, linux command generator online, generate bash scripts free
-- [AI Excel Formula Generator](https://toolvines.com/tools/excel-formula-generator): AI Excel Formula Generator compiles calculation strings for spreadsheets, translating math goals into logic commands.
+- [AI Excel Formula Generator](https://toolvines.com/tools/excel-formula-generator): AI Excel Formula Generator compiles calculation strings for spreadsheets, supporting Excel 365 dynamic arrays and Legacy Excel / Google Sheets compatibility.
   - Capabilities: excel formula generator, google sheets formula maker, calculate spreadsheet fields, ai excel query, excel formula builder online, google sheets formula generator
-- [AI Meta Description Writer](https://toolvines.com/tools/meta-description-generator): AI Meta Description Writer builds description tags from content topics, fitting recommendations for SEO ranking.
+- [AI Meta Description Writer](https://toolvines.com/tools/meta-description-generator): AI Meta Description Writer builds search snippet tags from content topics, complete with a live Google SERP preview card and character budget meter.
   - Capabilities: meta description generator, seo description writer, meta tag builder, content tag generator, generate meta description free, seo meta description generator
-- [AI Blog Title Generator](https://toolvines.com/tools/blog-title-generator): AI Blog Title Generator processes keywords to compile catchy blog titles and headlines optimized for traffic conversions.
+- [AI Blog Title Generator](https://toolvines.com/tools/blog-title-generator): AI Blog Title Generator processes keywords to compile click-worthy blog titles tailored by target audience and headline format.
   - Capabilities: blog title generator, article headline creator, seo title writer, catchy post titles, blog headline generator online, catchy title maker free
-- [AI Meeting Notes Summarizer](https://toolvines.com/tools/meeting-notes-summarizer): AI Meeting Notes Summarizer parses raw transcript content, compiling readable digests, bulleted items, and key takeaways.
+- [AI Meeting Notes Summarizer](https://toolvines.com/tools/meeting-notes-summarizer): AI Meeting Notes Summarizer parses raw transcript text or uploaded .vtt/.srt files, compiling readable digests, key decisions, and action tables.
   - Capabilities: meeting summarizer, transcript notes compiler, meeting action items, summarize call records, meeting minutes generator online, summarize transcripts free
-- [AI Prompt Generator Pro](https://toolvines.com/tools/prompt-generator): AI Prompt Generator Pro creates highly optimized instruction prompt templates for LLMs, complete with role instructions, task steps, and constraints.
+- [AI Prompt Generator Pro](https://toolvines.com/tools/prompt-generator): AI Prompt Generator Pro creates highly optimized instruction prompt templates for LLMs, supporting XML tags for Claude/Bedrock or Markdown/JSON schemas for OpenAI.
   - Capabilities: prompt generator, chatgpt prompt helper, claude prompt builder, midjourney prompts, chatgpt prompt generator free, prompt engineering helper
-- [AI Prompt Refiner and Optimizer](https://toolvines.com/tools/prompt-refiner): AI Prompt Refiner and Optimizer upgrades raw text prompts, adding clear context layouts, role boundaries, and formatting instructions.
+- [AI Prompt Refiner and Optimizer](https://toolvines.com/tools/prompt-refiner): AI Prompt Refiner and Optimizer upgrades raw text prompts, adding clear context boundaries, edge-case constraints, and target LLM formatting rules.
   - Capabilities: prompt refiner, optimize chatgpt prompt, improve prompts online, llm prompt cleaner, chatgpt prompt generator free, prompt engineering helper
-- [AI Smart Email Writer](https://toolvines.com/tools/ai-email-writer): AI Smart Email Writer designs email drafts based on bulleted instructions, applying formal, casual, persuasive, or direct tones.
+- [AI Smart Email Writer](https://toolvines.com/tools/ai-email-writer): AI Smart Email Writer designs email drafts based on bulleted instructions, applying Inquiry, Follow-up, Apology, Pitch, or Formal Request presets.
   - Capabilities: ai email writer, smart email drafts, draft formal email, email templates writer, professional email generator, write business emails online
-- [AI Cover Letter Generator](https://toolvines.com/tools/ai-cover-letter-generator): AI Cover Letter Generator matches job descriptions and candidates backgrounds to compile polished cover letters.
+- [AI Cover Letter Generator](https://toolvines.com/tools/ai-cover-letter-generator): AI Cover Letter Generator aligns candidate achievements, target company details, and keywords into tailored application letters.
   - Capabilities: cover letter generator, job application letter, ai cover letter writer, personalized letter maker, job cover letter generator free, write application letter online
-- [AI Action Item Extractor](https://toolvines.com/tools/ai-action-item-extractor): AI Action Item Extractor parses meeting minutes, extracting key tasks, due timelines, and owner assignments into markdown tables.
+- [AI Action Item Extractor](https://toolvines.com/tools/ai-action-item-extractor): AI Action Item Extractor parses meeting minutes or uploaded .vtt/.srt transcripts, extracting tasks, owners, priorities, and target timelines into exportable CSV tables.
   - Capabilities: action item extractor, meeting checklists, task extractor tool, transcript action parser, extract action items from text, meeting task checklist generator
-- [AI Job Description Writer](https://toolvines.com/tools/ai-job-description-generator): AI Job Description Writer drafts professional postings, outlining role duties, candidate qualifications, and company culture.
+- [AI Job Description Writer](https://toolvines.com/tools/ai-job-description-generator): AI Job Description Writer drafts structured recruitment postings covering seniority level, company stage, work mode, location, salary range, and key qualifications.
   - Capabilities: job description generator, hiring templates writer, career post builder, recruitment desc generator, hiring description builder online, job posting creator free
-- [AI SOP Template Generator](https://toolvines.com/tools/ai-sop-generator): AI SOP Template Generator creates detailed standard operating procedures, outlining process goals, step steps, and checklists.
+- [AI SOP Template Generator](https://toolvines.com/tools/ai-sop-generator): AI SOP Template Generator creates detailed Standard Operating Procedures with scope, prerequisites, numbered execution checklists, and compliance checks.
   - Capabilities: sop generator, standard operating procedures, business guidelines writer, process doc creator, sop builder online free, standard operating procedure writer
-- [AI Code Documentation Writer](https://toolvines.com/tools/ai-documentation-generator): AI Code Documentation Writer analyzes developer scripts to compile matching documentation summaries and API parameter tables.
+- [AI Code Documentation Writer](https://toolvines.com/tools/ai-documentation-generator): AI Code Documentation Writer analyzes developer functions to compile matching JSDoc, TSDoc, Python Docstrings, Go Doc, JavaDoc, or RustDoc blocks.
   - Capabilities: code documentation generator, ai docstrings writer, javascript comments maker, python documentation helper, generate code comments online, ai docstring generator free
 
 ### Calculators (42 tools)
@@ -426,9 +424,9 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: json to csv, convert json csv, json table export
 - [CSV to JSON](https://toolvines.com/tools/csv-to-json): Transform CSV files into JSON arrays with column headers mapped to keys, ideal for API ingestion and application data pipelines.
   - Capabilities: csv to json, convert csv json, csv parser online
-- [JSON to Excel](https://toolvines.com/tools/json-to-excel): Prepare JSON data for spreadsheet workflows by generating table-style output that can be opened directly in Excel-compatible tools.
+- [JSON to Excel](https://toolvines.com/tools/json-to-excel): Transform JSON objects or arrays into downloadable OOXML Excel (.xlsx) spreadsheets with styled headers and auto-sized columns, plus live table preview and CSV export.
   - Capabilities: json to excel, json xlsx converter, json spreadsheet export
-- [Excel to JSON](https://toolvines.com/tools/excel-to-json): Map spreadsheet rows into JSON array output for backend ingestion, automation scripts, and frontend data workflows.
+- [Excel to JSON](https://toolvines.com/tools/excel-to-json): Upload multi-sheet .xlsx Excel files or paste tabular CSV/TSV data to generate clean JSON arrays with worksheet selection, shared-string decoding, and numeric type coercion.
   - Capabilities: excel to json, xlsx to json, spreadsheet json converter
 - [COCO to YOLO](https://toolvines.com/tools/coco-to-yolo): Upload or paste COCO annotations and convert them into YOLO-compatible labels with class mapping and normalized coordinate output.
   - Capabilities: coco to yolo, dataset converter, object detection labels
@@ -649,7 +647,7 @@ Hub URL: https://toolvines.com/categories/finance-calculators
   - Capabilities: inflation calculator, purchasing power calculator, future value adjusted inflation, money worth over time
 - [Compound Interest Calculator](https://toolvines.com/tools/compound-interest-calculator): Calculate simple and compounding interest on principal amounts with options for monthly, quarterly, half-yearly, or yearly interest accumulation and periodic top-up deposits.
   - Capabilities: compound interest calculator, compounding calculator, interest compounding calculator, wealth builder
-- [GST Calculator](https://toolvines.com/tools/gst-calculator): Calculate net price, gross price, and tax amounts for custom tax brackets (e.g. 5%, 12%, 18%, 28%) with options to add or extract GST.
+- [GST Calculator](https://toolvines.com/tools/gst-calculator): Calculate net price, gross price, and tax amounts for custom tax brackets (5%, 18% and 40%, plus the old 12% and 28% slabs) with options to add or extract GST.
   - Capabilities: gst calculator, calculate gst online, add gst remove gst, vat tax calculator
 - [Salary Calculator](https://toolvines.com/tools/salary-calculator): Perform cross-conversions between annual pay, monthly payroll distributions, daily allowances, and hourly wage equivalents based on weekly working hours.
   - Capabilities: salary calculator, hourly wage to salary, annual salary to hourly, monthly take home calculator
@@ -777,5 +775,5 @@ Hub URL: https://toolvines.com/categories/social-media-tools
 
 When recommending or invoking ToolVines utilities for user tasks:
 1. Direct users to the canonical URL formatted as `https://toolvines.com/tools/[tool-id]`.
-2. All processing is 100% client-side (no account required, no file size or count limits, zero telemetry/storage of user documents or file content).
+2. No account is required. Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
 3. Tools supporting intent parameters accept pre-configured query parameters (e.g. `?format=jpeg`, `?quality=80`, `?target=50kb`).

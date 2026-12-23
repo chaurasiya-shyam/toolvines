@@ -38,7 +38,7 @@ export function CategoryHeroSection({ category, toolCount, intro }: { category: 
             <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">{category.name}</h1>
             <p className="mt-1 text-xs font-extrabold text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-900/60 px-2.5 py-0.5 text-[10px]">
-                🔒 100% Client-Side
+                Free, no sign-up
               </span>
               {toolCount} browser-based tools available
             </p>

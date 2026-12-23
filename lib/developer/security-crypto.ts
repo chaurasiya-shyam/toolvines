@@ -297,7 +297,7 @@ function formatDurationSeconds(sec: number): string {
   const days = hr / 24;
   if (days < 365) return `${Math.round(days)} days`;
   const yrs = days / 365;
-  if (yrs < 1e6) return `${Math.round(yrs).toLocaleString()} years`;
+  if (yrs < 1e6) return `${Math.round(yrs).toLocaleString('en-US')} years`;
   if (yrs < 1e9) return `${(yrs / 1e6).toFixed(1)}M years`;
   return 'Centuries (1B+ years)';
 }
@@ -340,6 +340,15 @@ export function evaluatePasswordStrength(password: string): PasswordAnalysis {
   if (matchedWord) {
     penaltyBits += 28;
     warnings.push(`Contains predictable word or leetspeak variant ("${matchedWord}").`);
+  }
+
+  // One word plus a few digits or symbols ("Tr0ub4dor&3") is the first shape crackers try.
+  const letters = unleeted.replace(/[^a-z]/g, '');
+  const vowelShare = (letters.match(/[aeiou]/g) || []).length / Math.max(1, letters.length);
+  const singleWordShape = /^[A-Z]?[a-z0-9@$!]{4,12}[^A-Za-z0-9]{0,3}\d{0,4}[^A-Za-z0-9]{0,2}$/.test(password);
+  if (!matchedWord && singleWordShape && /^[a-z]{5}/.test(unleeted) && vowelShare >= 0.25 && vowelShare <= 0.6) {
+    penaltyBits += 28;
+    warnings.push('Looks like one word with a few swapped or added characters. Use several unrelated words instead.');
   }
 
   if (/(.)\1{2,}/.test(password)) {
@@ -430,6 +439,10 @@ export async function signJwtHsAsync(
       ok: false,
       error: 'JWT Header or Payload contains invalid JSON syntax.',
     };
+  }
+
+  if (!secret) {
+    return { ok: false, error: 'Enter a secret key to sign the token.' };
   }
 
   const finalHeader = { ...headerObj, alg, typ: headerObj.typ || 'JWT' };

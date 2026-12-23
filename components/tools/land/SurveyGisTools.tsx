@@ -137,7 +137,7 @@ export default function SurveyGisTools() {
       error: '',
       km: distKm.toFixed(2),
       miles: distMiles.toFixed(2),
-      meters: distMeters.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      meters: distMeters.toLocaleString('en-US', { maximumFractionDigits: 0 }),
     };
   }, [lat1, lng1, lat2, lng2]);
 
@@ -249,7 +249,7 @@ export default function SurveyGisTools() {
 
             {conversionResult.ddToDmsLat && (
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
-                <p className="text-[10px] font-bold text-emerald-400 uppercase">DMS Format</p>
+                <p className="text-[10px] font-bold text-emerald-700 uppercase">DMS Format</p>
                 <p className="font-mono text-sm text-emerald-700 mt-1 font-bold">
                   Latitude: {conversionResult.ddToDmsLat} <br />
                   Longitude: {conversionResult.ddToDmsLng}

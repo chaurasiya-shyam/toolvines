@@ -1,3 +1,4 @@
+import { CookiePreferencesWidget } from '@/components/ui/CookiePreferencesWidget';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -18,7 +19,7 @@ export default function CookiePolicyPage() {
           <header className="border-b border-slate-200 dark:border-slate-800 pb-6">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Legal</p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">Cookie Policy</h1>
-            <p className="mt-2 text-xs text-slate-500 font-medium">Last updated: June 22, 2026</p>
+            <p className="mt-2 text-xs text-slate-500 font-medium">Last updated: December 22, 2026</p>
           </header>
 
           <div className="space-y-6 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -50,7 +51,16 @@ export default function CookiePolicyPage() {
                   <strong>API Caching &amp; Rate Limit Protection:</strong> We store exchange rates, world clock time offsets, and rocket launch calendars in `localStorage` temporarily. This protects public APIs from being throttled and ensures tools load instantly.
                 </p>
                 <p>
-                  <strong>Analytics &amp; Performance Cookies:</strong> Used to understand site usability via privacy-conscious analytics. These cookies are loaded only with your consent to help us optimize UI clicks and identify broken tool scripts.
+                  <strong>First-Party Tool Engagement Cookie (`tv_vid`):</strong> A strictly functional, HTTP-only signed token used solely to prevent duplicate star ratings and helpfulness votes per tool.
+                </p>
+                <p>
+                  <strong>Analytics &amp; Performance Cookies:</strong> Used to understand site usability, aggregate traffic sources, and tool completion reliability. Google Analytics and Microsoft Clarity load only if you accept them. Our own page counters do not set a cookie.
+                </p>
+                <p>
+                  <strong>Advertising Cookies (Google AdSense):</strong> When enabled on supported content and tool pages (never inside embedded widgets), Google and its partners may store cookies to deliver non-personalized or personalized ads and measure ad frequency. You can adjust personalization at{' '}
+                  <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 font-semibold underline">
+                    Google Ad Settings
+                  </a>.
                 </p>
               </div>
             </section>
@@ -58,11 +68,10 @@ export default function CookiePolicyPage() {
             <section className="space-y-2">
               <h2 className="text-base font-black text-slate-900 dark:text-white">4. How to Control Cookies and Local Cache</h2>
               <p>
-                You can manage your analytics cookie preferences at any time through our{' '}
-                <Link href="/disclaimer#cookie-preferences" className="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-700">
-                  Cookie Settings &amp; Preferences Widget
-                </Link>, or configure your browser directly:
+                Change your choices here at any time:
               </p>
+              <CookiePreferencesWidget />
+              <p>You can also block or delete cookies in your browser:</p>
               <ul className="list-disc pl-6 space-y-1.5 mt-2">
                 <li><strong>Chrome:</strong> Settings &gt; Privacy and Security &gt; Cookies and other site data.</li>
                 <li><strong>Safari:</strong> Preferences &gt; Privacy &gt; Manage Website Data.</li>

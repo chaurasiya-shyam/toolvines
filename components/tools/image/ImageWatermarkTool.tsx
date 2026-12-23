@@ -659,7 +659,7 @@ export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendere
                         <span>Logo Scale (Width %)</span>
                         <span className="font-mono">{logoScale}%</span>
                       </div>
-                      <input
+                      <input aria-label="Logo Scale (Width %)"
                         type="range"
                         min="5"
                         max="80"
@@ -687,7 +687,7 @@ export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendere
                     <span>Watermark Opacity</span>
                     <span className="font-mono">{Math.round(opacity * 100)}%</span>
                   </div>
-                  <input
+                  <input aria-label="Watermark Opacity"
                     type="range"
                     min="10"
                     max="100"

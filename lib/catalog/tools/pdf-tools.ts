@@ -377,8 +377,8 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-ocr-tool',
     name: 'PDF Text Extractor (OCR)',
-    description: 'Extract readable text blocks from scanned PDF page files.',
-    fullDescription: 'PDF Text Extractor (OCR) processes scanned documents, extracting text characters and compiling copy-ready layout paragraphs.',
+    description: 'Extract text from scanned or digital PDFs, on every page, in 13 languages.',
+    fullDescription: 'Read text from a PDF. Pages with selectable text are copied exactly, and scanned pages are read with OCR in your browser. Supports English, Hindi and 11 more languages.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -400,13 +400,14 @@ export const pdfTools: Tool[] = [
   {
     id: 'pdf-signature-verifier',
     name: 'PDF Digital Signature Verifier',
-    description: 'Verify digital signatures and integrity of PDF documents client-side.',
-    fullDescription: 'PDF Digital Signature Verifier scans the PDF file format to detect, parse, and verify signatures, certificates, and structural alterations after signing.',
+    description: 'Read the signature fields stored in a PDF. Does not check validity.',
+    fullDescription: 'Lists the signer name, date and other signature fields stored in a PDF. It does not validate the signature or its certificate.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
     icon: '🔏',
-    available: true,
+    // Off until it can check the signature and certificate. It only reads the fields today.
+    available: false,
     keywords: [
       'verify pdf signature',
       'pdf signature verifier',
@@ -418,9 +419,9 @@ export const pdfTools: Tool[] = [
   },
   {
     id: 'pdf-signer',
-    name: 'Sign PDF (Digital Signature)',
-    description: 'Add digital or drawn signatures to your PDF documents securely.',
-    fullDescription: 'Upload your PDF, draw or type your signature, and place it interactively. Export cryptographically signed files verifying document integrity.',
+    name: 'Sign PDF Online',
+    description: 'Draw, type or upload your signature and place it on a PDF.',
+    fullDescription: 'Open your PDF, draw, type or upload your signature, and place it on any page. This adds a visible signature image. It is not a certificate-based digital signature.',
     categoryId: 'pdf-tools',
     category: 'PDF Tools',
     family: 'pdf',
@@ -428,12 +429,12 @@ export const pdfTools: Tool[] = [
     available: true,
     keywords: [
       'sign pdf',
-      'digital signature pdf',
+      'esign pdf',
       'add signature to pdf',
       'draw signature online',
       'pdf signer free',
       'sign pdf document online no signup',
-      'cryptographic pdf signature'
+      'add handwritten signature to pdf',
     ],
   },
   {

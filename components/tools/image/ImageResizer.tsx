@@ -2,6 +2,7 @@
 
 import { Download, FileImage, Link2, Link2Off, RefreshCcw, Sparkles, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
@@ -166,20 +167,18 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
         return processImage({ src: preview, width: nW, height: nH, mimeType, quality: clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, quality) });
       }
 
-      let best = await runQ(quality);
+      let best: Awaited<ReturnType<typeof runQ>> | null = null;
       let note = '';
 
       const parsed = useTargetSize ? Number(targetKb.trim()) : 0;
       if (useTargetSize && Number.isFinite(parsed) && parsed > 0) {
         const targetBytes = Math.round(parsed * 1024);
-        let found = false;
-        for (let q = 95; q >= 5; q -= 2) {
-          const trial = await runQ(q);
-          if (trial.blob.size <= targetBytes) { best = trial; found = true; note = `Best quality under ${parsed}KB.`; break; }
-          best = trial;
-        }
-        if (!found) note = `Best effort; couldn't reach under ${parsed}KB.`;
+        const fit = await fitToSize(runQ, (trial) => trial.blob.size, targetBytes);
+        best = fit.result;
+        note = fit.found ? `Best quality under ${parsed}KB.` : `Best effort; couldn't reach under ${parsed}KB.`;
       }
+
+      best ??= await runQ(quality);
 
       setSizeNote(note);
       setOutput(best.dataUrl);
@@ -413,7 +412,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Width (px)</label>
-                <input
+                <input aria-label="Width (px)"
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -438,7 +437,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Height (px)</label>
-                <input
+                <input aria-label="Height (px)"
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -491,7 +490,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                 <span className="text-[10px] font-semibold text-slate-500">Custom scale</span>
                 <span className="text-xs font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{scale}%</span>
               </div>
-              <input
+              <input aria-label="Custom scale"
                 type="range" min={5} max={200} value={scale}
                 onChange={(e) => onScaleChange(Number(e.target.value))}
                 className="w-full accent-indigo-600 cursor-pointer"
@@ -531,7 +530,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   <span className="text-xs font-semibold text-slate-600">Quality</span>
                   <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                 </div>
-                <input
+                <input aria-label="Quality"
                   type="range" min={10} max={100} value={quality}
                   onChange={(e) => { setQuality(Number(e.target.value)); if (status?.type === 'error') setStatus(null); }}
                   className="w-full accent-indigo-600 cursor-pointer"
@@ -562,7 +561,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
-                  <input
+                  <input aria-label="Custom target size in KB"
                     type="text" inputMode="decimal" value={targetKb}
                     onChange={(e) => { setTargetKb(e.target.value); if (status?.type === 'error') setStatus(null); }}
                     placeholder="Custom KB…"

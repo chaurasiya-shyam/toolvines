@@ -19,6 +19,9 @@ const EXCLUDED_INTERNAL_API_PREFIXES = [
   '/api/feedback',
   '/api/space-apod',
   '/api/og',
+  '/api/engagement',
+  '/api/analytics/',
+  '/api/admin/',
 ];
 
 function extractRequestMethod(input: RequestInfo | URL, init?: RequestInit): string {

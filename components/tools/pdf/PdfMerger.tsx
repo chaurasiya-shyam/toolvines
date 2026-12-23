@@ -424,6 +424,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   return (
     <div className="space-y-5 pb-20 md:pb-0">
       <DropZone accept="application/pdf,image/*" multiple onFiles={onFiles} label="Add PDF or Image files to merge" sublabel="Files are processed in your browser" icon={<FileText className="h-5 w-5" />} />
+      {files.length === 0 && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {files.length > 0 ? (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -557,7 +558,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="tv-label">Output filename</label>
-              <input type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
+              <input aria-label="Output filename" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
             </div>
           </div>
 

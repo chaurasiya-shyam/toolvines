@@ -61,12 +61,7 @@ if (runNode(tsxBin, ['scripts/generate-edge-maps.ts']) !== 0) {
   process.exit(1);
 }
 
-// 2. Build AWS Lambda Hono API bundle
-if (runNode(resolve(repoRoot, 'services', 'api', 'build.mjs')) !== 0) {
-  process.exit(1);
-}
-
-// 3. Export static site (temporarily parking server-only app/api and proxy.ts)
+// 2. Export static site FIRST so services/api/build.mjs can embed current Tailwind CSS hashes into Lambda SSR blog renderer
 let exportStatus = 1;
 parkServerOnlyFiles();
 try {
@@ -86,6 +81,11 @@ try {
 
 if (exportStatus !== 0) {
   process.exit(exportStatus);
+}
+
+// 3. Build AWS Lambda Hono API bundle (including live blog SSR stylesheet manifest from out/blog.html)
+if (runNode(resolve(repoRoot, 'services', 'api', 'build.mjs')) !== 0) {
+  process.exit(1);
 }
 
 console.log('AWS static export (out/), Lambda bundle (services/api/dist/index.mjs), and KVS map ready.');

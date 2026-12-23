@@ -591,7 +591,7 @@ export default function RocketLaunchSimulator() {
               )}
             </button>
           </div>
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest hidden sm:inline">
+          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest hidden sm:inline">
             Telemetry & Guidance System
           </span>
         </div>
@@ -608,8 +608,8 @@ export default function RocketLaunchSimulator() {
 
                 {/* Launcher Vehicle Selection */}
                 <div>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Launch Vehicle</label>
-                  <select
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Select Launch Vehicle</label>
+                  <select aria-label="Select Launch Vehicle"
                     value={selectedRocketId}
                     onChange={(e) => setSelectedRocketId(e.target.value)}
                     disabled={isRunning}
@@ -623,10 +623,10 @@ export default function RocketLaunchSimulator() {
 
                 {/* Engine Status Drawer */}
                 <div className="bg-slate-950/60 p-3.5 rounded-lg border border-slate-900 space-y-2">
-                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">MISSION STATUS</span>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">MISSION STATUS</span>
                   <div className="text-sm font-bold font-mono text-emerald-400">{status}</div>
                   {maxQTime && (
-                    <div className="text-[10px] text-slate-500 font-mono">
+                    <div className="text-[10px] text-slate-400 font-mono">
                       MAX-Q DETECTED: <span className="text-amber-400 font-semibold">{maxQTime}s</span> ({(maxQVal / 1000).toFixed(1)} kPa)
                     </div>
                   )}
@@ -656,10 +656,10 @@ export default function RocketLaunchSimulator() {
               </div>
 
               {/* Stage timing details */}
-              <div className="pt-4 border-t border-slate-850 text-xs font-mono text-slate-500 space-y-1 mt-4">
+              <div className="pt-4 border-t border-slate-850 text-xs font-mono text-slate-400 space-y-1 mt-4">
                 <div>VEHICLE SPEC SHEET:</div>
-                <div>• Initial Mass: {(rocket.totalMass / 1000).toLocaleString()} t</div>
-                <div>• Booster Thrust: {(rocket.thrust / 1000).toLocaleString()} kN</div>
+                <div>• Initial Mass: {(rocket.totalMass / 1000).toLocaleString('en-US')} t</div>
+                <div>• Booster Thrust: {(rocket.thrust / 1000).toLocaleString('en-US')} kN</div>
                 {rocket.srbSeparationTime && <div>• SRB Sep: {rocket.srbSeparationTime}s</div>}
                 <div>• Stage 1 separation: {rocket.stage1Time}s</div>
               </div>
@@ -683,14 +683,14 @@ export default function RocketLaunchSimulator() {
             {/* Real-time Telemetry values grid */}
             <div className="space-y-4 flex flex-col justify-between">
               {[
-                { label: 'Speed', val: `${(velocity * 3.6).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h`, icon: <Navigation className="w-3.5 h-3.5 text-cyan-400" /> },
+                { label: 'Speed', val: `${(velocity * 3.6).toLocaleString('en-US', { maximumFractionDigits: 0 })} km/h`, icon: <Navigation className="w-3.5 h-3.5 text-cyan-400" /> },
                 { label: 'Altitude', val: `${(altitude / 1000).toFixed(2)} km`, icon: <Activity className="w-3.5 h-3.5 text-indigo-400" /> },
-                { label: 'Mass', val: `${Math.round(mass / 1000).toLocaleString()} t`, icon: <Wind className="w-3.5 h-3.5 text-amber-500" /> },
+                { label: 'Mass', val: `${Math.round(mass / 1000).toLocaleString('en-US')} t`, icon: <Wind className="w-3.5 h-3.5 text-amber-500" /> },
                 { label: 'G-Force', val: `${gForce.toFixed(2)} G`, icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> }
               ].map((item, idx) => (
                 <div key={idx} className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-mono text-slate-500 uppercase block tracking-wider">{item.label}</span>
+                    <span className="text-[10px] font-mono text-slate-400 uppercase block tracking-wider">{item.label}</span>
                     <span className="text-xl font-bold font-mono text-slate-100 tracking-tight mt-1 block">
                       {item.val}
                     </span>
@@ -752,7 +752,7 @@ export default function RocketLaunchSimulator() {
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-850 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                    <div className="mt-4 pt-3 border-t border-slate-850 flex items-center justify-between text-[11px] text-slate-400 font-mono">
                       <div className="truncate pr-2">
                         📍 {launch.pad?.location?.name || 'Launch Complex'}
                       </div>
@@ -771,7 +771,7 @@ export default function RocketLaunchSimulator() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-slate-500 text-sm font-mono">
+              <div className="text-center py-12 text-slate-400 text-sm font-mono">
                 No upcoming launches scheduled in current feed.
               </div>
             )}
@@ -783,7 +783,7 @@ export default function RocketLaunchSimulator() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Altitude Profile SVG Chart */}
             <div className="bg-slate-900/40 border border-slate-850 p-4 rounded-xl space-y-2">
-              <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 uppercase">
                 <span>Altitude Flight Profile (km)</span>
                 <span className="text-indigo-400 font-bold">MAX: {(altitude / 1000).toFixed(1)} km</span>
               </div>
@@ -807,9 +807,9 @@ export default function RocketLaunchSimulator() {
 
             {/* Velocity Profile SVG Chart */}
             <div className="bg-slate-900/40 border border-slate-850 p-4 rounded-xl space-y-2">
-              <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 uppercase">
                 <span>Velocity Profile (km/h)</span>
-                <span className="text-cyan-400 font-bold">MAX: {(velocity * 3.6).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h</span>
+                <span className="text-cyan-400 font-bold">MAX: {(velocity * 3.6).toLocaleString('en-US', { maximumFractionDigits: 0 })} km/h</span>
               </div>
               <div className="h-24 w-full bg-slate-950 rounded-lg overflow-hidden border border-slate-900 relative">
                 <svg className="w-full h-full" viewBox="0 0 350 100" preserveAspectRatio="none">

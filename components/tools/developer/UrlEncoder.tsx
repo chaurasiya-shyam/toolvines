@@ -144,7 +144,7 @@ export default function UrlEncoder() {
             placeholder={PLACEHOLDERS[mode]}
           />
           <p className="mt-1.5 text-[10px] text-slate-400 text-right">
-            {input.length.toLocaleString()} / {TEXT_LIMITS.maxInputChars.toLocaleString()} chars
+            {input.length.toLocaleString('en-US')} / {TEXT_LIMITS.maxInputChars.toLocaleString('en-US')} chars
           </p>
         </div>
 
@@ -178,8 +178,8 @@ export default function UrlEncoder() {
 
               {/* Stats */}
               <div className="mt-2 flex gap-4 text-[10px] text-slate-400 font-mono">
-                <span>{charCount.toLocaleString()} chars</span>
-                <span>{byteSize.toLocaleString()} bytes</span>
+                <span>{charCount.toLocaleString('en-US')} chars</span>
+                <span>{byteSize.toLocaleString('en-US')} bytes</span>
               </div>
             </>
           ) : (

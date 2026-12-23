@@ -759,7 +759,7 @@ export default function HumanBodyExplorer({ tool: _tool }: Partial<ToolRendererP
                   <p className="leading-relaxed">{selectedStructure.description}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-900/40">
-                  <p className="text-[10px] font-mono font-bold text-emerald-400 uppercase mb-1">Physiological Function</p>
+                  <p className="text-[10px] font-mono font-bold text-emerald-300 uppercase mb-1">Physiological Function</p>
                   <p className="leading-relaxed">{selectedStructure.function}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-indigo-950/30 border border-indigo-900/40">
@@ -800,7 +800,7 @@ export default function HumanBodyExplorer({ tool: _tool }: Partial<ToolRendererP
           </div>
           <div>
             <h3 className="text-sm font-bold text-white">Guided 3D Anatomical Story Tour</h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-300">
               Automated camera sweeps across nervous, cardiac, pulmonary, digestive &amp; muscular systems.
             </p>
           </div>

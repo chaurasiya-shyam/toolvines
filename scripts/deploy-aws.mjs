@@ -120,21 +120,28 @@ function invalidateCloudFront(distId) {
   return false;
 }
 
-function getOrCreateOriginSecret() {
-  const paramName = '/toolvines/prod/origin-verify-secret';
+function getOrCreateSsmSecret(paramName, byteLength = 32, label = paramName) {
   try {
     const existing = aws(['ssm', 'get-parameter', '--name', paramName, '--with-decryption', '--query', 'Parameter.Value', '--output', 'text']).trim();
     if (existing) {
-      console.log(`Loaded existing origin verify secret from SSM ${paramName}.`);
+      console.log(`Loaded existing ${label} from SSM ${paramName}.`);
       return existing;
     }
   } catch {
     // Parameter does not exist yet
   }
-  const secret = randomBytes(32).toString('hex');
+  const secret = randomBytes(byteLength).toString('base64url');
   aws(['ssm', 'put-parameter', '--name', paramName, '--type', 'SecureString', '--value', secret, '--overwrite']);
-  console.log(`Created new origin verify secret in SSM ${paramName}.`);
+  console.log(`Created new ${label} in SSM ${paramName}.`);
   return secret;
+}
+
+function getOrCreateOriginSecret() {
+  return getOrCreateSsmSecret('/toolvines/prod/origin-verify-secret', 32, 'origin verify secret');
+}
+
+function getOrCreateAdminSecret() {
+  return getOrCreateSsmSecret('/toolvines/prod/admin-analytics-secret', 24, 'admin analytics secret');
 }
 
 function getStackOutputs(stackName) {
@@ -226,8 +233,9 @@ async function main() {
   const accountId = identity.Account;
   console.log(`Deploying ToolVines to AWS Account ${accountId} (profile=${profile || 'ambient'}, region=${region})`);
 
-  // 1. Get or create origin verification secret in SSM + resolve existing issued ACM cert
+  // 1. Get or create secrets in SSM + resolve existing issued ACM cert
   const originVerifySecret = getOrCreateOriginSecret();
+  const adminAnalyticsSecret = getOrCreateAdminSecret();
   const certInfo = ensureAcmCertificate();
   const resolvedCertArn =
     acmCertArn || (certInfo.status === 'ISSUED' ? certInfo.certArn : '');
@@ -236,6 +244,10 @@ async function main() {
     CDK_DEFAULT_ACCOUNT: accountId,
     CDK_DEFAULT_REGION: region,
     TV_ORIGIN_VERIFY_SECRET: originVerifySecret,
+    TV_ADMIN_ANALYTICS_SECRET: adminAnalyticsSecret,
+    ...(process.env.NEXT_PUBLIC_ADS_ENABLED ? { TV_ADS_ENABLED: process.env.NEXT_PUBLIC_ADS_ENABLED } : {}),
+    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ? { TV_ADSENSE_CLIENT_ID: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID } : {}),
+    ...(process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG ? { TV_ADSENSE_SLOT_BLOG: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG } : {}),
     ...(resolvedCertArn ? { TV_ACM_CERT_ARN: resolvedCertArn, TV_CUSTOM_DOMAINS: customDomains } : {}),
     ...(budgetEmail ? { TV_BUDGET_EMAIL: budgetEmail } : {}),
   };

@@ -1,12 +1,13 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useEffect, useSyncExternalStore } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 import { triggerDownload } from '@/lib/tool-utils';
 import { buildMetricsCsvBlob, buildMetricsSummaryText, formatMetricValue, type FormattedMetricRow } from '@/lib/calculators/metric-format';
 import {
@@ -132,6 +133,22 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
   const [rebarBarCount, setRebarBarCount] = useState<number>(20);
   const [rebarPriceKg, setRebarPriceKg] = useState<number>(68);
   const [soilSwellPct, setSoilSwellPct] = useState<number>(20);
+
+  useRupeeDefaults(() => {
+    // Keep the amounts from a shared link.
+    if (['p', 'dp', 'ir', 'lt', 'mr'].some((key) => searchParams.has(key))) return;
+    setPrice(6000000);
+    setInterestRate(8.5);
+    setMonthlyRent(18000);
+    setPropTaxRatePct(0.2);
+    setAnnualInsurance(6000);
+    setMonthlyHoa(2500);
+    setClosingCostPct(7);
+    setCurrentSavings(400000);
+    setMonthlySavings(40000);
+    setAnnualExpenses(30000);
+    setSellingCostPct(2);
+  });
 
   useEffect(() => {
     if (!FINANCE_TABS.includes(activeTab)) return;
@@ -799,7 +816,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                       <div key={b.label} className="space-y-1">
                         <div className="flex justify-between text-slate-600 dark:text-slate-300">
                           <span>{b.label}</span>
-                          <span className="font-bold">{currencySymbol}{b.amount.toLocaleString()}</span>
+                          <span className="font-bold">{currencySymbol}{b.amount.toLocaleString(numberLocale(currencySymbol))}</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                           <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${b.pct}%` }} />
@@ -814,7 +831,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
               {activeTab === 'property-appreciation-calculator' && 'schedule' in computed && (() => {
                 const apprRes = computed as ReturnType<typeof calculatePropertyAppreciationSchedule>;
                 return (
-                  <div className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 max-h-48 overflow-y-auto text-[11px]">
+                  <div tabIndex={0} role="region" aria-label="Year by year value" className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 max-h-48 overflow-y-auto text-[11px]">
                     <div className="font-bold text-slate-700 dark:text-slate-200 mb-2">Year-by-Year Property Equity Schedule</div>
                     <table className="w-full border-collapse">
                       <thead>
@@ -828,8 +845,8 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                         {apprRes.schedule.map((row) => (
                           <tr key={row.year}>
                             <td className="py-1 font-mono">Yr {row.year}</td>
-                            <td className="py-1 text-right font-bold">{currencySymbol}{row.propertyValue.toLocaleString()}</td>
-                            <td className="py-1 text-right text-emerald-600">+{currencySymbol}{row.equityGain.toLocaleString()}</td>
+                            <td className="py-1 text-right font-bold">{currencySymbol}{row.propertyValue.toLocaleString(numberLocale(currencySymbol))}</td>
+                            <td className="py-1 text-right text-emerald-600">+{currencySymbol}{row.equityGain.toLocaleString(numberLocale(currencySymbol))}</td>
                           </tr>
                         ))}
                       </tbody>

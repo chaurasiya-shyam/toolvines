@@ -5,6 +5,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import Link from 'next/link';
+import { computeIncomeTax, CURRENT_FISCAL_YEAR, getStandardDeduction } from '@/lib/finance/income-tax';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 type TabType = 'gst' | 'tax' | 'salary' | 'margin' | 'profit';
@@ -116,133 +117,21 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
     };
   }, [gstAmount, gstRate, gstAction]);
 
-  // Calculate Progressive Income Tax (Standard FY 24-25 India Regime Model)
+  // Income tax for the current year, using the shared slab data
   const taxResults = useMemo(() => {
-    const gross = taxIncome;
-    const stdDeduction = isSalaried ? (taxRegime === 'new' ? 75000 : 50000) : 0;
-    const deductions = taxRegime === 'old' ? (taxDeductions + stdDeduction) : stdDeduction;
-    const taxableIncome = Math.max(0, gross - deductions);
-
-    if (taxableIncome <= 0) {
-      return { taxableIncome: 0, totalTax: 0, surcharge: 0, cess: 0, netPay: 0, slabs: [] };
-    }
-
-    let totalTax = 0;
-    const slabs: Array<{ band: string; rate: string; taxPaid: number }> = [];
-
-    if (taxRegime === 'new') {
-      // FY 24-25 Revised New Tax Regime bands:
-      // Up to 300,000: NIL
-      // 300,001 to 700,000: 5%
-      // 700,001 to 1,000,000: 10%
-      // 1,000,001 to 1,200,000: 15%
-      // 1,200,001 to 1,500,000: 20%
-      // Above 1,500,000: 30%
-      // Tax rebate applies up to 7 Lakhs (NIL tax if taxableIncome <= 700000)
-      const limits = [300000, 700000, 1000000, 1200000, 1500000];
-      const rates = [0.05, 0.1, 0.15, 0.2, 0.3];
-
-      let balance = taxableIncome;
-
-      slabs.push({ band: '₹ 0 to ₹ 3 Lakhs', rate: '0%', taxPaid: 0 });
-      balance = Math.max(0, balance - 300000);
-
-      for (let i = 0; i < limits.length - 1; i++) {
-        const bandLimit = limits[i + 1] - limits[i];
-        const taxableInBand = Math.min(balance, bandLimit);
-        const tax = taxableInBand * rates[i];
-        totalTax += tax;
-        slabs.push({
-          band: `₹ ${(limits[i] / 100000).toLocaleString(undefined, { minimumFractionDigits: 0 })}L to ₹ ${(limits[i + 1] / 100000).toLocaleString(undefined, { minimumFractionDigits: 0 })}L`,
-          rate: `${rates[i] * 100}%`,
-          taxPaid: tax,
-        });
-        balance = Math.max(0, balance - bandLimit);
-        if (balance <= 0) break;
-      }
-
-      if (balance > 0) {
-        const tax = balance * 0.3;
-        totalTax += tax;
-        slabs.push({ band: 'Above ₹ 15 Lakhs', rate: '30%', taxPaid: tax });
-      }
-
-      // Rebate standard: Under Sec 87A, if taxable income <= 700000, tax is NIL
-      if (taxableIncome <= 700000) {
-        totalTax = 0;
-        slabs.forEach((s) => (s.taxPaid = 0));
-      }
-    } else {
-      // Old Tax Regime progressive bands:
-      // Up to 250,000: NIL
-      // 250,001 to 500,000: 5%
-      // 500,001 to 1,000,000: 20%
-      // Above 1,000,000: 30%
-      // Rebate up to 5 Lakhs
-      const limits = [250000, 500000, 1000000];
-      const rates = [0.05, 0.2, 0.3];
-
-      let balance = taxableIncome;
-      slabs.push({ band: '₹ 0 to ₹ 2.5 Lakhs', rate: '0%', taxPaid: 0 });
-      balance = Math.max(0, balance - 250000);
-
-      // 2.5L to 5L
-      let bandValue = Math.min(balance, 250000);
-      let tax = bandValue * rates[0];
-      totalTax += tax;
-      slabs.push({ band: '₹ 2.5L to ₹ 5L', rate: '5%', taxPaid: tax });
-      balance = Math.max(0, balance - 250000);
-
-      // 5L to 10L
-      if (balance > 0) {
-        bandValue = Math.min(balance, 500000);
-        tax = bandValue * rates[1];
-        totalTax += tax;
-        slabs.push({ band: '₹ 5L to ₹ 10L', rate: '20%', taxPaid: tax });
-        balance = Math.max(0, balance - 500000);
-      }
-
-      // Above 10L
-      if (balance > 0) {
-        tax = balance * rates[2];
-        totalTax += tax;
-        slabs.push({ band: 'Above ₹ 10 Lakhs', rate: '30%', taxPaid: tax });
-      }
-
-      if (taxableIncome <= 500000) {
-        totalTax = 0;
-        slabs.forEach((s) => (s.taxPaid = 0));
-      }
-    }
-
-    // Surcharge calculations
-    let surchargeRate = 0;
-    if (taxRegime === 'new') {
-      if (taxableIncome > 5000000 && taxableIncome <= 10000000) surchargeRate = 0.10;
-      else if (taxableIncome > 10000000 && taxableIncome <= 20000000) surchargeRate = 0.15;
-      else if (taxableIncome > 20000000) surchargeRate = 0.25;
-    } else {
-      if (taxableIncome > 5000000 && taxableIncome <= 10000000) surchargeRate = 0.10;
-      else if (taxableIncome > 10000000 && taxableIncome <= 20000000) surchargeRate = 0.15;
-      else if (taxableIncome > 20000000 && taxableIncome <= 50000000) surchargeRate = 0.25;
-      else if (taxableIncome > 50000000) surchargeRate = 0.37;
-    }
-
-    const surcharge = totalTax * surchargeRate;
-    const baseWithSurcharge = totalTax + surcharge;
-
-    // Health & Education Cess (4% of Tax + Surcharge)
-    const cess = baseWithSurcharge * 0.04;
-    const finalTax = baseWithSurcharge + cess;
-    const netPay = gross - finalTax;
+    const standardDeduction = getStandardDeduction(CURRENT_FISCAL_YEAR, taxRegime, isSalaried);
+    const deductions = standardDeduction + (taxRegime === 'old' ? taxDeductions : 0);
+    const taxableIncome = Math.max(0, taxIncome - deductions);
+    const result = computeIncomeTax(taxableIncome, taxRegime, CURRENT_FISCAL_YEAR);
 
     return {
       taxableIncome,
-      totalTax: Math.round(finalTax),
-      surcharge: Math.round(surcharge),
-      cess: Math.round(cess),
-      netPay: Math.round(netPay),
-      slabs,
+      totalTax: result.total,
+      rebate: Math.round(result.rebate),
+      surcharge: Math.round(result.surcharge),
+      cess: Math.round(result.cess),
+      netPay: Math.round(taxIncome - result.total),
+      slabs: result.slabs.map((row) => ({ band: row.slab, rate: `${row.rate}%`, taxPaid: row.taxAmt })),
     };
   }, [taxIncome, taxDeductions, taxRegime, isSalaried]);
 
@@ -329,9 +218,9 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
   }, [profitCost, profitSelling, profitOverheads]);
 
   // Copy strings
-  const gstCopy = `GST Tax Breakdown\nAction: ${gstAction === 'add' ? 'Added Tax' : 'Extracted Tax'}\nBase amount: ₹ ${gstAmount.toLocaleString()}\nRate: ${gstRate}%\nNet price: ₹ ${gstResults.net.toLocaleString()}\nTax sum: ₹ ${gstResults.tax.toLocaleString()}\nTotal gross: ₹ ${gstResults.gross.toLocaleString()}`;
-  const taxCopy = `Income Tax Projection\nAnnual Gross: ₹ ${taxIncome.toLocaleString()}\nRegime: ${taxRegime.toUpperCase()}\nTaxable Income: ₹ ${taxResults.taxableIncome.toLocaleString()}\nEstimated Income Tax: ₹ ${taxResults.totalTax.toLocaleString()}\nSurcharge: ₹ ${taxResults.surcharge}\nCess (4%): ₹ ${taxResults.cess}\nNet Take-home pay: ₹ ${taxResults.netPay.toLocaleString()}`;
-  const salaryCopy = `Salary Equivalences (${salaryValue} / ${salaryPeriod})\nYearly Rate: ₹ ${salaryResults.yearly.toLocaleString()}\nMonthly Rate: ₹ ${salaryResults.monthly.toLocaleString()}\nWeekly Rate: ₹ ${salaryResults.weekly.toLocaleString()}\nDaily Rate: ₹ ${salaryResults.daily.toLocaleString()}\nHourly Equivalent: ₹ ${salaryResults.hourly}`;
+  const gstCopy = `GST Tax Breakdown\nAction: ${gstAction === 'add' ? 'Added Tax' : 'Extracted Tax'}\nBase amount: ₹ ${gstAmount.toLocaleString('en-IN')}\nRate: ${gstRate}%\nNet price: ₹ ${gstResults.net.toLocaleString('en-IN')}\nTax sum: ₹ ${gstResults.tax.toLocaleString('en-IN')}\nTotal gross: ₹ ${gstResults.gross.toLocaleString('en-IN')}`;
+  const taxCopy = `Income Tax Projection\nAnnual Gross: ₹ ${taxIncome.toLocaleString('en-IN')}\nRegime: ${taxRegime.toUpperCase()}\nTaxable Income: ₹ ${taxResults.taxableIncome.toLocaleString('en-IN')}\nEstimated Income Tax: ₹ ${taxResults.totalTax.toLocaleString('en-IN')}\nSurcharge: ₹ ${taxResults.surcharge}\nCess (4%): ₹ ${taxResults.cess}\nNet Take-home pay: ₹ ${taxResults.netPay.toLocaleString('en-IN')}`;
+  const salaryCopy = `Salary Equivalences (${salaryValue} / ${salaryPeriod})\nYearly Rate: ₹ ${salaryResults.yearly.toLocaleString('en-IN')}\nMonthly Rate: ₹ ${salaryResults.monthly.toLocaleString('en-IN')}\nWeekly Rate: ₹ ${salaryResults.weekly.toLocaleString('en-IN')}\nDaily Rate: ₹ ${salaryResults.daily.toLocaleString('en-IN')}\nHourly Equivalent: ₹ ${salaryResults.hourly}`;
   const marginCopy = `Retail Margin Coordinates\nCost: ₹ ${marginCost}\nRevenue: ₹ ${marginRevenue}\nGross Profit: ₹ ${marginResults.profit}\nMargin: ${marginResults.margin}%\nMarkup: ${marginResults.markup}%`;
   const profitCopy = `Business Profit Metrics\nCost price: ₹ ${profitCost}\nSelling price: ₹ ${profitSelling}\nOverheads: ₹ ${profitOverheads}\nGross profit: ₹ ${profitResults.grossProfit}\nNet profit: ₹ ${profitResults.netProfit}\nProfit Margin: ${profitResults.margin}%\nROI: ${profitResults.roi}%`;
 
@@ -378,9 +267,10 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
                 className="tv-input"
               >
                 <option value="5">5% GST (Reduced)</option>
-                <option value="12">12% GST (Standard)</option>
+                <option value="12">12% GST (before 22 Sep 2025)</option>
                 <option value="18">18% GST (Standard Services)</option>
-                <option value="28">28% GST (Luxury Items)</option>
+                <option value="28">28% GST (before 22 Sep 2025)</option>
+                <option value="40">40% GST (Luxury Items)</option>
                 <option value="20">20% VAT (Standard Europe/UK)</option>
               </select>
             </div>
@@ -412,20 +302,20 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
           <div className="lg:col-span-6 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">
-                {gstAction === 'add' ? 'Total Gross Price (Incl. Tax)' : 'Net Base Price (Excl. Tax)'}
+                {gstAction === 'add' ? 'Total Gross Price (Incl. Tax)' : 'Price You Entered (Incl. Tax)'}
               </span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
                 <div>
                   <span className="block text-slate-500 font-sans">Pre-Tax Base Amount</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {gstResults.net.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {gstResults.net.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Tax Sum ({gstRate}%)</span>
-                  <span className="text-sm font-bold text-emerald-600">₹ {gstResults.tax.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-emerald-600">₹ {gstResults.tax.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -489,7 +379,7 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
                     taxRegime === 'new' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-slate-800'
                   }`}
                 >
-                  🚀 New Regime (FY 24-25)
+                  🚀 New Regime (FY {CURRENT_FISCAL_YEAR})
                 </button>
                 <button
                   onClick={() => setTaxRegime('old')}
@@ -508,27 +398,27 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Estimated Tax Payable</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {taxResults.totalTax.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {taxResults.totalTax.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
                 <div>
                   <span className="block text-slate-500 font-sans">Net Take-Home Pay</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {taxResults.netPay.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {taxResults.netPay.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Compulsory Cess (4%)</span>
-                  <span className="text-sm font-bold text-slate-700">₹ {taxResults.cess.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-700">₹ {taxResults.cess.toLocaleString('en-IN')}</span>
                 </div>
                 {taxResults.surcharge > 0 && (
                   <div>
                     <span className="block text-slate-500 font-sans">Surcharge</span>
-                    <span className="text-sm font-bold text-red-600">₹ {taxResults.surcharge.toLocaleString()}</span>
+                    <span className="text-sm font-bold text-red-600">₹ {taxResults.surcharge.toLocaleString('en-IN')}</span>
                   </div>
                 )}
                 <div>
                   <span className="block text-slate-500 font-sans">Taxable Income</span>
-                  <span className="text-sm font-bold text-slate-700">₹ {taxResults.taxableIncome.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-700">₹ {taxResults.taxableIncome.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -554,7 +444,7 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
                       <tr key={idx} className="hover:bg-slate-50 transition-colors">
                         <td className="py-2 font-semibold text-slate-700">{row.band}</td>
                         <td className="py-2 text-right">{row.rate}</td>
-                        <td className="py-2 text-right font-bold text-slate-700">₹ {Math.round(row.taxPaid).toLocaleString()}</td>
+                        <td className="py-2 text-right font-bold text-slate-700">₹ {Math.round(row.taxPaid).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -620,19 +510,19 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50">
                   <span className="text-slate-500 font-sans">Daily Equivalent Wage:</span>
-                  <span className="font-bold text-slate-800">₹ {salaryResults.daily.toLocaleString()} / day</span>
+                  <span className="font-bold text-slate-800">₹ {salaryResults.daily.toLocaleString('en-IN')} / day</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50">
                   <span className="text-slate-500 font-sans">Weekly Equivalent Wage:</span>
-                  <span className="font-bold text-slate-800">₹ {salaryResults.weekly.toLocaleString()} / week</span>
+                  <span className="font-bold text-slate-800">₹ {salaryResults.weekly.toLocaleString('en-IN')} / week</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50">
                   <span className="text-slate-500 font-sans">Monthly Equivalent Wage:</span>
-                  <span className="font-bold text-indigo-600 font-bold">₹ {salaryResults.monthly.toLocaleString()} / month</span>
+                  <span className="font-bold text-indigo-600 font-bold">₹ {salaryResults.monthly.toLocaleString('en-IN')} / month</span>
                 </div>
                 <div className="flex justify-between py-1.5">
                   <span className="text-slate-500 font-sans">Yearly Equivalent Wage:</span>
-                  <span className="font-bold text-indigo-700 font-black text-sm">₹ {salaryResults.yearly.toLocaleString()} / year</span>
+                  <span className="font-bold text-indigo-700 font-black text-sm">₹ {salaryResults.yearly.toLocaleString('en-IN')} / year</span>
                 </div>
               </div>
 
@@ -684,7 +574,7 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
                 <div>
                   <span className="block text-slate-500 font-sans">Gross Profit Earned</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {marginResults.profit.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {marginResults.profit.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Markup Percentage</span>
@@ -745,13 +635,13 @@ export default function BusinessTaxCalculators({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Profit Earned</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {profitResults.netProfit.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {profitResults.netProfit.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-3 gap-2 border-t border-indigo-100 pt-4 font-mono text-[10px]">
                 <div>
                   <span className="block text-slate-500 font-sans">Gross Profit</span>
-                  <span className="text-xs font-bold text-slate-800">₹ {profitResults.grossProfit.toLocaleString()}</span>
+                  <span className="text-xs font-bold text-slate-800">₹ {profitResults.grossProfit.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Net Margin</span>

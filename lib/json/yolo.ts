@@ -48,7 +48,13 @@ export function validateYoloLabels(input: string) {
   };
 }
 
-export function yoloToCoco(input: string) {
+/** YOLO boxes are fractions of the image, so other formats need its size in pixels. */
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+export function yoloToCoco(input: string, size: ImageSize = { width: 1, height: 1 }) {
   const validated = validateYoloLabels(input);
   if (!validated.ok) {
     return {
@@ -63,12 +69,12 @@ export function yoloToCoco(input: string) {
     image_id: 1,
     category_id: label.classId + 1,
     bbox: [
-      Number((label.xCenter - label.width / 2).toFixed(6)),
-      Number((label.yCenter - label.height / 2).toFixed(6)),
-      Number(label.width.toFixed(6)),
-      Number(label.height.toFixed(6)),
+      Number(((label.xCenter - label.width / 2) * size.width).toFixed(6)),
+      Number(((label.yCenter - label.height / 2) * size.height).toFixed(6)),
+      Number((label.width * size.width).toFixed(6)),
+      Number((label.height * size.height).toFixed(6)),
     ],
-    area: Number((label.width * label.height).toFixed(6)),
+    area: Number((label.width * size.width * label.height * size.height).toFixed(6)),
     iscrowd: 0,
   }));
 
@@ -80,7 +86,7 @@ export function yoloToCoco(input: string) {
   return {
     ok: true as const,
     output: JSON.stringify({
-      images: [{ id: 1, file_name: 'image.jpg', width: 1, height: 1 }],
+      images: [{ id: 1, file_name: 'image.jpg', width: size.width, height: size.height }],
       categories,
       annotations,
     }, null, 2),
@@ -98,19 +104,41 @@ export function labelmeToYolo(input: string) {
     };
   }
 
-  const data = parsed.data as { shapes?: Array<{ label: string; points: number[][] }> };
+  const data = parsed.data as {
+    imageWidth?: number;
+    imageHeight?: number;
+    shapes?: Array<{ label: string; points: number[][]; shape_type?: string }>;
+  };
+  const imageWidth = Number(data.imageWidth);
+  const imageHeight = Number(data.imageHeight);
+  if (!(imageWidth > 0) || !(imageHeight > 0)) {
+    return {
+      ok: false as const,
+      error: 'This LabelMe file has no imageWidth and imageHeight, which YOLO needs to scale the boxes.',
+      issues: [],
+    };
+  }
   const classMap = new Map<string, number>();
 
-  const rows = (data.shapes ?? []).map((shape) => {
+  const drawable = (data.shapes ?? []).filter((shape) => (shape.points ?? []).length >= 2);
+  const rows = drawable.map((shape) => {
     if (!classMap.has(shape.label)) {
       classMap.set(shape.label, classMap.size);
     }
 
-    const [p1, p2] = shape.points;
-    const xMin = Math.min(p1?.[0] ?? 0, p2?.[0] ?? 0);
-    const yMin = Math.min(p1?.[1] ?? 0, p2?.[1] ?? 0);
-    const xMax = Math.max(p1?.[0] ?? 0, p2?.[0] ?? 0);
-    const yMax = Math.max(p1?.[1] ?? 0, p2?.[1] ?? 0);
+    // A circle is stored as its centre and one point on the edge. Every other shape uses all its points.
+    let xs = shape.points.map((point) => point[0]);
+    let ys = shape.points.map((point) => point[1]);
+    if (shape.shape_type === 'circle') {
+      const radius = Math.hypot(xs[1] - xs[0], ys[1] - ys[0]);
+      xs = [xs[0] - radius, xs[0] + radius];
+      ys = [ys[0] - radius, ys[0] + radius];
+    }
+    const limit = (value: number, max: number) => Math.min(max, Math.max(0, value)) / max;
+    const xMin = limit(Math.min(...xs), imageWidth);
+    const xMax = limit(Math.max(...xs), imageWidth);
+    const yMin = limit(Math.min(...ys), imageHeight);
+    const yMax = limit(Math.max(...ys), imageHeight);
 
     const xCenter = (xMin + xMax) / 2;
     const yCenter = (yMin + yMax) / 2;

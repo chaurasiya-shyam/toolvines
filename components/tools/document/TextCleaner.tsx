@@ -279,7 +279,7 @@ export default function TextCleaner() {
             </div>
             <div>
               <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-                Cleaned {stats.charsRemoved.toLocaleString()} characters ({stats.reductionPercent}% size reduction)
+                Cleaned {stats.charsRemoved.toLocaleString('en-US')} characters ({stats.reductionPercent}% size reduction)
               </span>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Input: {stats.inputWords} words ({stats.inputChars} chars) &rarr; Output: {stats.outputWords} words ({stats.outputChars} chars)

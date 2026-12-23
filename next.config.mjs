@@ -65,11 +65,11 @@ const nextConfig = {
 
     config.plugins.push(
       new webpack.IgnorePlugin({
-        resourceRegExp: /wasm-build|pthreads-release|dist\/wasm/,
+        resourceRegExp: /wasm-build|pthreads-release|dist[\\/]wasm/,
         contextRegExp: /satellite\.js/,
       }),
       new webpack.NormalModuleReplacementPlugin(
-        /wasm-build|pthreads-release|dist\/wasm/,
+        /wasm-build|pthreads-release|dist[\\/]wasm/,
         path.resolve('./lib/empty-mock.js')
       )
     );
@@ -114,6 +114,8 @@ const nextConfig = {
   async redirects() {
     if (isStaticExport) return [];
     return [
+      { source: '/changelog', destination: '/blog', permanent: true },
+      { source: '/blog/engineering-search-intent-alias-engine', destination: '/blog', permanent: true },
       {
         source: '/sitemap_index.xml',
         destination: '/sitemap.xml',
@@ -171,7 +173,7 @@ const nextConfig = {
       },
       {
         source: '/tools/pdf-redactor',
-        destination: '/tools/pdf-watermark-tool',
+        destination: '/categories/pdf-tools',
         permanent: true,
       },
       {
@@ -332,7 +334,7 @@ const nextConfig = {
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(self)' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           { key: 'Vary', value: 'Accept' },
           { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=no' },
@@ -361,7 +363,7 @@ const nextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(self)' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           { key: 'Vary', value: 'Accept' },
           { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=no' },

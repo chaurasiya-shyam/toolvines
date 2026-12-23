@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { ClientOnly } from '@/components/ui/ClientOnly';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const JsonWorkbench = dynamic(() => import('@/components/tools/developer/JsonWorkbench'));
@@ -60,8 +61,8 @@ export const developerToolRenderers: ToolRendererMap = {
   'hash-generator': (props) => <EncodingSecurityEngine {...props} />,
   'sha256-generator': (props) => <EncodingSecurityEngine {...props} />,
   'md5-generator': (props) => <EncodingSecurityEngine {...props} />,
-  'uuid-generator': (props) => <EncodingSecurityEngine {...props} />,
-  'password-generator': (props) => <EncodingSecurityEngine {...props} />,
+  'uuid-generator': (props) => <ClientOnly><EncodingSecurityEngine {...props} /></ClientOnly>,
+  'password-generator': (props) => <ClientOnly><EncodingSecurityEngine {...props} /></ClientOnly>,
   'password-strength-checker': (props) => <EncodingSecurityEngine {...props} />,
   'jwt-decoder': (props) => <EncodingSecurityEngine {...props} />,
   'jwt-generator': (props) => <EncodingSecurityEngine {...props} />,
@@ -72,8 +73,8 @@ export const developerToolRenderers: ToolRendererMap = {
   'css-formatter': (props) => <DeveloperToolsEngine {...props} />,
   'js-formatter': (props) => <DeveloperToolsEngine {...props} />,
   'sql-formatter': (props) => <DeveloperToolsEngine {...props} />,
-  'xml-formatter': (props) => <DeveloperToolsEngine {...props} />,
-  'xml-validator': (props) => <DeveloperToolsEngine {...props} />,
+  'xml-formatter': (props) => <ClientOnly><DeveloperToolsEngine {...props} /></ClientOnly>,
+  'xml-validator': (props) => <ClientOnly><DeveloperToolsEngine {...props} /></ClientOnly>,
   'yaml-validator': (props) => <DeveloperToolsEngine {...props} />,
   'csv-viewer': (props) => <DeveloperToolsEngine {...props} />,
   'csv-formatter': (props) => <DeveloperToolsEngine {...props} />,

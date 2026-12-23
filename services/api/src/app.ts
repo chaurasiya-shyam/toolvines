@@ -14,6 +14,38 @@ import {
   handleWorldbank,
 } from '@/lib/server/handlers/proxy-feeds';
 import { handleFeedback, handleTelemetryError } from '@/lib/server/handlers/webhooks';
+import {
+  handleEngagementComment,
+  handleEngagementGet,
+  handleEngagementVote,
+} from '@/lib/server/handlers/engagement';
+import { handleAnalyticsCollect } from '@/lib/server/handlers/analytics';
+import {
+  handleAdminLogin,
+  handleAdminLogout,
+  handleAdminModerateComment,
+  handleAdminOverview,
+  handleAdminSession,
+} from '@/lib/server/handlers/admin';
+import {
+  handleAdminBlogDelete,
+  handleAdminBlogGetPost,
+  handleAdminBlogList,
+  handleAdminBlogSave,
+  handleAdminBooksDelete,
+  handleAdminBooksSave,
+  handleBlogIndexSsr,
+  handleBlogPostSsr,
+  handleBlogSitemapSsr,
+  handlePublicBlogDetail,
+  handlePublicBlogList,
+} from '@/lib/server/handlers/blog';
+import {
+  handleAdminSubmissionReview,
+  handleAdminSubmissionsList,
+  handleBlogSubmissionStatus,
+  handleBlogSubmit,
+} from '@/lib/server/handlers/blog-submissions';
 
 function resolveCorsOrigin(requestOrigin: string | undefined): string | null {
   if (!requestOrigin) return null;
@@ -32,7 +64,10 @@ export function createApiApp(): Hono {
   const app = new Hono();
 
   // Origin-verify enforcement so direct *.lambda-url calls bypassing CloudFront are rejected.
-  app.use('/api/*', async (c, next) => {
+  const verifyOriginAndCors = async (
+    c: Parameters<Parameters<Hono['use']>[1]>[0],
+    next: () => Promise<void>,
+  ) => {
     const expectedSecret = (process.env.ORIGIN_VERIFY_SECRET || '').trim();
     if (expectedSecret) {
       const provided = c.req.header('x-tv-origin-secret') || '';
@@ -44,7 +79,7 @@ export function createApiApp(): Hono {
     const corsOrigin = resolveCorsOrigin(c.req.header('origin'));
     if (c.req.method === 'OPTIONS') {
       const headers = new Headers({
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Access-Control-Max-Age': '86400',
       });
@@ -63,7 +98,12 @@ export function createApiApp(): Hono {
       c.res.headers.set('Access-Control-Allow-Credentials', 'true');
       c.res.headers.append('Vary', 'Origin');
     }
-  });
+  };
+
+  app.use('/api/*', verifyOriginAndCors);
+  app.use('/blog', verifyOriginAndCors);
+  app.use('/blog/*', verifyOriginAndCors);
+  app.use('/sitemaps/blog', verifyOriginAndCors);
 
   app.get('/api/health', (c) =>
     c.json(
@@ -97,6 +137,38 @@ export function createApiApp(): Hono {
   app.post('/api/feedback', (c) => handleFeedback(c.req.raw));
   app.post('/api/telemetry/error', (c) => handleTelemetryError(c.req.raw));
   app.get('/api/og', (c) => handleOgSvg(c.req.raw));
+
+  app.get('/api/engagement', (c) => handleEngagementGet(c.req.raw));
+  app.post('/api/engagement/vote', (c) => handleEngagementVote(c.req.raw));
+  app.post('/api/engagement/comment', (c) => handleEngagementComment(c.req.raw));
+
+  app.post('/api/analytics/collect', (c) => handleAnalyticsCollect(c.req.raw));
+
+  app.get('/api/admin/session', (c) => handleAdminSession(c.req.raw));
+  app.post('/api/admin/login', (c) => handleAdminLogin(c.req.raw));
+  app.post('/api/admin/logout', () => handleAdminLogout());
+  app.get('/api/admin/overview', (c) => handleAdminOverview(c.req.raw));
+  app.post('/api/admin/comments/moderate', (c) => handleAdminModerateComment(c.req.raw));
+
+  app.get('/api/blog/posts', (c) => handlePublicBlogList(c.req.raw));
+  app.get('/api/blog/posts/:slug', (c) => handlePublicBlogDetail(c.req.raw, c.req.param('slug')));
+
+  app.post('/api/blog/submissions', (c) => handleBlogSubmit(c.req.raw));
+  app.post('/api/blog/submissions/status', (c) => handleBlogSubmissionStatus(c.req.raw));
+  app.get('/api/admin/blog/submissions', (c) => handleAdminSubmissionsList(c.req.raw));
+  app.post('/api/admin/blog/submissions', (c) => handleAdminSubmissionReview(c.req.raw));
+
+  app.get('/api/admin/blog/posts', (c) => handleAdminBlogList(c.req.raw));
+  app.post('/api/admin/blog/posts', (c) => handleAdminBlogSave(c.req.raw));
+  app.get('/api/admin/blog/posts/:slug', (c) => handleAdminBlogGetPost(c.req.raw, c.req.param('slug')));
+  app.delete('/api/admin/blog/posts/:slug', (c) => handleAdminBlogDelete(c.req.raw, c.req.param('slug')));
+  app.post('/api/admin/blog/books', (c) => handleAdminBooksSave(c.req.raw));
+  app.delete('/api/admin/blog/books/:id', (c) => handleAdminBooksDelete(c.req.raw, c.req.param('id')));
+
+  app.get('/blog', (c) => handleBlogIndexSsr(c.req.raw));
+  app.get('/blog/', (c) => handleBlogIndexSsr(c.req.raw));
+  app.get('/blog/:slug', (c) => handleBlogPostSsr(c.req.raw, c.req.param('slug')));
+  app.get('/sitemaps/blog', () => handleBlogSitemapSsr());
 
   app.notFound((c) => c.json({ ok: false, message: 'API route not found.' }, 404));
 

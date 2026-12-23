@@ -283,7 +283,7 @@ export default function BatchImageCompressor({ tool }: ToolRendererProps) {
         <div>
           <h2 className="text-base font-bold text-slate-800 dark:text-white mb-3">Compression Quality</h2>
           <div className="flex items-center gap-4">
-            <input
+            <input aria-label="Compression Quality"
               type="range" min={10} max={100} step={1}
               value={quality}
               onChange={(e) => { setQuality(parseInt(e.target.value)); setResults([]); }}

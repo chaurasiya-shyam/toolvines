@@ -107,7 +107,7 @@ export const financeTools: Tool[] = [
     id: 'gst-calculator',
     name: 'GST Calculator',
     description: 'Add or remove GST/VAT rates from product prices quickly.',
-    fullDescription: 'Calculate net price, gross price, and tax amounts for custom tax brackets (e.g. 5%, 12%, 18%, 28%) with options to add or extract GST.',
+    fullDescription: 'Calculate net price, gross price, and tax amounts for custom tax brackets (5%, 18% and 40%, plus the old 12% and 28% slabs) with options to add or extract GST.',
     categoryId: 'finance-calculators',
     category: 'Finance Calculators',
     family: 'calculator',
@@ -173,7 +173,7 @@ export const financeTools: Tool[] = [
   {
     id: 'advanced-tax-calculator',
     name: 'Indian Income Tax & Deductions Engine',
-    description: 'Compare Old vs New tax regime (FY 2024-25), plan deductions under Sec 80C, 80D, 80CCD (NPS), and compute surcharges.',
+    description: 'Compare Old vs New tax regime for FY 2026-27 and earlier years, plan deductions under Sec 80C, 80D, 80CCD (NPS), and compute surcharges.',
     fullDescription: 'Calculate income tax liability comparing Old vs New tax regimes under latest Union Budget guidelines. Plan deductions like 80C, 80D, NPS, home loan interest, and estimate marginal relief and tax refunds.',
     categoryId: 'finance-calculators',
     category: 'Finance Calculators',

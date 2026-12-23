@@ -5,6 +5,7 @@ import {
   CpmSolveTarget,
   DimUnitSystem,
   FulfillmentMode,
+  amazonIndiaFulfilmentFee,
   round1,
   round2,
 } from '@/lib/calculators/ecommerce-creator-math';
@@ -14,6 +15,8 @@ export function calculateAmazonFees(params: {
   productCost: number;
   referralPct: number;
   shippingWeightLbs: number;
+  /** Use Indian fee estimates in rupees instead of US dollar ones. */
+  rupees?: boolean;
   storageFee: number;
   fulfillmentMode: FulfillmentMode;
   adCostPct: number;
@@ -21,8 +24,9 @@ export function calculateAmazonFees(params: {
 }): { metrics: FormattedMetricRow[]; warning?: string } {
   const price = Math.max(0, params.sellingPrice);
   const referralFee = price * (params.referralPct / 100);
-  const weightFee =
-    params.fulfillmentMode === 'fba'
+  const weightFee = params.rupees
+    ? amazonIndiaFulfilmentFee(params.shippingWeightLbs * 0.4536, params.fulfillmentMode)
+    : params.fulfillmentMode === 'fba'
       ? 3.22 + Math.max(0, params.shippingWeightLbs - 0.5) * 0.75
       : Math.max(0, params.shippingWeightLbs) * 1.15;
   const storageFee = params.fulfillmentMode === 'fba' ? Math.max(0, params.storageFee) : 0;
@@ -362,7 +366,18 @@ const NICHE_MULT: Record<CreatorNiche, { label: string; mult: number }> = {
   education: { label: 'Education / Career', mult: 1.3 },
 };
 
+/**
+ * Sponsor rates are market prices, not exchange rates: an Indian brand pays about ₹150 per
+ * 1,000 followers where a US brand pays about $10. Other currencies are close to par.
+ */
+const SPONSOR_MARKET_FACTOR: Record<string, number> = { '₹': 15, '£': 0.8, '€': 0.9, '¥': 150, '₩': 1400 };
+
+function sponsorMarketFactor(currencySymbol = '$'): number {
+  return SPONSOR_MARKET_FACTOR[currencySymbol] ?? 1;
+}
+
 export function calculateInfluencerRates(params: {
+  currencySymbol?: string;
   followers: number;
   likes: number;
   comments: number;
@@ -380,7 +395,7 @@ export function calculateInfluencerRates(params: {
 
   const baseUsdRate = (safeFollowers / 10000) * 100 * plat.factor * niche.mult * rightsMult;
   const engMultiplier = Math.max(0.75, Math.min(3.5, 1 + engRatePct / 8));
-  const postRate = Math.round(baseUsdRate * engMultiplier);
+  const postRate = Math.round(baseUsdRate * engMultiplier * sponsorMarketFactor(params.currencySymbol));
   const storyRate = Math.round(postRate * 0.55);
   const reelRate = Math.round(postRate * plat.reelsFactor);
 
@@ -391,7 +406,7 @@ export function calculateInfluencerRates(params: {
       { key: 'storyRate', label: 'Story / Short Mention Rate', value: storyRate, format: 'currency' },
       { key: 'videoRate', label: `${plat.label} Reel / Video Sponsorship`, value: reelRate, format: 'currency', highlight: 'positive' },
       { key: 'effectiveEng', label: 'Weighted Engagement Rate', value: round2(engRatePct), format: 'percent' },
-      { key: 'nicheNote', label: 'Pricing Basis Note (USD Baseline)', value: `${niche.label}${params.includeUsageRights ? ' + 30% Usage Rights' : ''}`, format: 'text' },
+      { key: 'nicheNote', label: 'Pricing Basis (Guide Only)', value: `${niche.label}${params.includeUsageRights ? ' + 30% Usage Rights' : ''}`, format: 'text' },
     ],
   };
 }
@@ -434,13 +449,14 @@ export function calculateEngagementMetrics(params: {
   comments: number;
   shares: number;
   views: number;
+  currencySymbol?: string;
 }): {
   totalEngagements: number;
   engByFollowersPct: number;
   engByViewsPct: number | null;
   ratingLabel: string;
-  estPerPostUsd: number;
-  estMonthlyUsd: number;
+  estPerPost: number;
+  estMonthly: number;
   metrics: FormattedMetricRow[];
 } {
   const safeFollowers = Math.max(1, params.followers);
@@ -462,16 +478,19 @@ export function calculateEngagementMetrics(params: {
           ? '👍 Healthy Average'
           : '⚠️ Below Benchmark';
 
-  const estPerPostUsd = Math.round(safeFollowers * (engByFollowersPct / 100) * 0.15 + (safeFollowers / 1000) * 8);
-  const estMonthlyUsd = estPerPostUsd * 4;
+  const estPerPost = Math.round(
+    (safeFollowers * (engByFollowersPct / 100) * 0.15 + (safeFollowers / 1000) * 8) *
+      sponsorMarketFactor(params.currencySymbol),
+  );
+  const estMonthly = estPerPost * 4;
 
   return {
     totalEngagements,
     engByFollowersPct,
     engByViewsPct,
     ratingLabel,
-    estPerPostUsd,
-    estMonthlyUsd,
+    estPerPost,
+    estMonthly,
     metrics: [
       { key: 'totalEngagements', label: 'Total Interactions per Post', value: totalEngagements, format: 'integer', unit: 'interactions' },
       { key: 'engByFollowers', label: 'Engagement Rate (by Followers)', value: round2(engByFollowersPct), format: 'percent', highlight: 'positive' },
@@ -479,8 +498,8 @@ export function calculateEngagementMetrics(params: {
         ? [{ key: 'engByViews', label: 'TikTok Engagement Rate (by Views)', value: round2(engByViewsPct), format: 'percent' as const, highlight: 'positive' as const }]
         : []),
       { key: 'health', label: 'Audience Health Tier', value: ratingLabel, format: 'text' },
-      { key: 'estPost', label: 'Est. Sponsor Value / Post', value: estPerPostUsd, format: 'currency' },
-      { key: 'estMonthly', label: 'Est. Monthly Value (4 Posts)', value: estMonthlyUsd, format: 'currency' },
+      { key: 'estPost', label: 'Est. Sponsor Value / Post', value: estPerPost, format: 'currency' },
+      { key: 'estMonthly', label: 'Est. Monthly Value (4 Posts)', value: estMonthly, format: 'currency' },
     ],
   };
 }

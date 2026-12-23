@@ -11,6 +11,11 @@ const originVerifySecret =
   process.env.TV_ORIGIN_VERIFY_SECRET ||
   String(app.node.tryGetContext('originVerifySecret') || '').trim();
 
+const adminAnalyticsSecret =
+  process.env.TV_ADMIN_ANALYTICS_SECRET ||
+  String(app.node.tryGetContext('adminAnalyticsSecret') || '').trim() ||
+  undefined;
+
 if (!originVerifySecret) {
   throw new Error(
     'Missing TV_ORIGIN_VERIFY_SECRET env or -c originVerifySecret=... context value.',
@@ -54,10 +59,22 @@ const dailyAiBudgetUsd =
 
 const reservedConcRaw = Number(
   process.env.TV_API_RESERVED_CONCURRENCY ||
-    String(app.node.tryGetContext('apiReservedConcurrency') || '0'),
+    String(app.node.tryGetContext('apiReservedConcurrency') || '30'),
 );
 const reservedConcurrentExecutions =
   Number.isFinite(reservedConcRaw) && reservedConcRaw > 0 ? Math.round(reservedConcRaw) : undefined;
+
+const wafWebAclArn =
+  process.env.TV_WAF_WEB_ACL_ARN ||
+  String(app.node.tryGetContext('wafWebAclArn') || '').trim() ||
+  undefined;
+
+const adsEnabled = (process.env.TV_ADS_ENABLED || process.env.NEXT_PUBLIC_ADS_ENABLED) === 'true';
+const googleCmpEnabled = process.env.NEXT_PUBLIC_GOOGLE_CMP_ENABLED === 'true';
+const adsenseClientId =
+  (process.env.TV_ADSENSE_CLIENT_ID || process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '').trim() || undefined;
+const adsenseSlotBlog =
+  (process.env.TV_ADSENSE_SLOT_BLOG || process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG || '').trim() || undefined;
 
 const env: cdk.Environment = account ? { account, region } : { region };
 
@@ -65,7 +82,12 @@ const backend = new ToolVinesBackendStack(app, 'ToolVinesBackendStack', {
   env,
   description: 'ToolVines DynamoDB AI State, Bedrock Guardrails, and Hono Streaming Lambda API',
   originVerifySecret,
+  adminAnalyticsSecret,
   allowedAiHosts,
+  adsEnabled,
+  adsenseClientId,
+  googleCmpEnabled,
+  adsenseSlotBlog,
   budgetAlertEmail,
   dailyAiBudgetUsd,
   dailyAwsAlertUsd: Math.min(15, Math.max(dailyAiBudgetUsd, dailyAiBudgetUsd + 2)),
@@ -79,4 +101,5 @@ new ToolVinesEdgeStack(app, 'ToolVinesEdgeStack', {
   originVerifySecret,
   acmCertificateArn,
   customDomains,
+  wafWebAclArn,
 });

@@ -9,7 +9,7 @@ import { createResilientTileLayer } from '@/lib/maps/leaflet-tiles';
 
 const SatelliteGlobe3D = dynamic(
   () => import('./SatelliteGlobe3D'),
-  { ssr: false, loading: () => <div className="flex items-center justify-center h-full text-slate-500 font-mono">Loading 3D Radar Globe...</div> }
+  { ssr: false, loading: () => <div className="flex items-center justify-center h-full text-slate-400 font-mono">Loading 3D Radar Globe...</div> }
 );
 
 // Pre-seeded satellite TLE data for offline fallback
@@ -712,7 +712,7 @@ export default function SatelliteTracker() {
                    </div>`,
             iconSize: [24, 24]
           });
-          markersRef.current[satId] = L.marker([lat, lon], { icon })
+          markersRef.current[satId] = L.marker([lat, lon], { icon, title: 'Satellite position', alt: 'Satellite position' })
             .bindPopup(popupContent)
             .addTo(map);
         } else {
@@ -853,9 +853,9 @@ export default function SatelliteTracker() {
                 </span>
               )}
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
+            <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
               Satellite Tracker & Orbit Visualizer
-            </h1>
+            </h2>
             <p className="text-slate-400 text-sm mt-1">
               Client-side aerospace telemetry dashboard & orbital mechanics engine.
             </p>
@@ -911,7 +911,7 @@ export default function SatelliteTracker() {
                 Satellite Search & Catalogue
               </h2>
               <div className="relative">
-                <input
+                <input aria-label="Satellite Search & Catalogue"
                   type="text"
                   placeholder="Search ISS, Starlink, NOAA..."
                   value={searchQuery}
@@ -940,7 +940,7 @@ export default function SatelliteTracker() {
                           className="w-full text-left px-4 py-2.5 text-sm hover:bg-cyan-500/10 hover:text-cyan-400 transition-colors border-b border-slate-900/60 last:border-0"
                         >
                           <div className="font-semibold">{sat.name}</div>
-                          <div className="text-xs text-slate-500 font-mono">NORAD ID: {sat.id} | Cat: {sat.cat}</div>
+                          <div className="text-xs text-slate-400 font-mono">NORAD ID: {sat.id} | Cat: {sat.cat}</div>
                         </button>
                       ))}
                   </div>
@@ -949,7 +949,7 @@ export default function SatelliteTracker() {
 
               {/* Quick Categories Filter */}
               <div className="mt-4">
-                <span className="text-xs font-mono text-slate-500">POPULAR CONSTELLATIONS</span>
+                <span className="text-xs font-mono text-slate-400">POPULAR CONSTELLATIONS</span>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {['ISS', 'Starlink', 'GPS', 'Science', 'Weather', 'Communications'].map((cat) => (
                     <button
@@ -976,7 +976,7 @@ export default function SatelliteTracker() {
             <div className="bg-slate-900/75 border border-slate-800/80 rounded-xl p-5 backdrop-blur-md">
               <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase mb-3 flex items-center justify-between">
                 <span>Selected Orbiters ({selectedIds.length})</span>
-                <span className="text-xs text-slate-500 font-mono">MAX 20</span>
+                <span className="text-xs text-slate-400 font-mono">MAX 20</span>
               </h2>
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                 {selectedIds.map((id) => {
@@ -995,7 +995,7 @@ export default function SatelliteTracker() {
                     >
                       <div className="truncate pr-2">
                         <div className="text-xs font-bold font-mono truncate">{sat.name}</div>
-                        <div className="text-[10px] text-slate-500 font-mono">NORAD: {id}</div>
+                        <div className="text-[10px] text-slate-400 font-mono">NORAD: {id}</div>
                       </div>
                       <div className="flex items-center gap-1">
                         <button
@@ -1008,7 +1008,7 @@ export default function SatelliteTracker() {
                               }
                             }
                           }}
-                          className="text-slate-600 hover:text-rose-400 px-1.5 py-0.5 text-[10px] border border-slate-800 hover:border-rose-500/40 rounded transition-colors"
+                          className="text-slate-400 hover:text-rose-400 px-1.5 py-0.5 text-[10px] border border-slate-800 hover:border-rose-500/40 rounded transition-colors"
                         >
                           REMOVE
                         </button>
@@ -1035,12 +1035,12 @@ export default function SatelliteTracker() {
 
                 {/* Timeline Slider / Orbit Timeline Scrubber */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
                     <span>-12h PAST</span>
                     <span className="text-cyan-400 font-bold">{scrubOffset}m OFFSET</span>
                     <span>+12h FUTURE</span>
                   </div>
-                  <input
+                  <input aria-label="Time offset in minutes"
                     type="range"
                     min="-720"
                     max="720"
@@ -1070,7 +1070,7 @@ export default function SatelliteTracker() {
                     RESET
                   </button>
 
-                  <select
+                  <select aria-label="Playback speed"
                     value={timeMultiplier}
                     onChange={(e) => setTimeMultiplier(parseInt(e.target.value, 10))}
                     className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-xs text-cyan-400 outline-none cursor-pointer"
@@ -1096,7 +1096,7 @@ export default function SatelliteTracker() {
                     className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-bold transition-all ${
                       viewMode === '2d'
                         ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                        : 'bg-slate-950 text-slate-500 border border-slate-900 hover:border-slate-800'
+                        : 'bg-slate-950 text-slate-400 border border-slate-900 hover:border-slate-800'
                     }`}
                   >
                     <MapIcon className="w-3.5 h-3.5" />
@@ -1107,7 +1107,7 @@ export default function SatelliteTracker() {
                     className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-bold transition-all ${
                       viewMode === '3d'
                         ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                        : 'bg-slate-950 text-slate-500 border border-slate-900 hover:border-slate-800'
+                        : 'bg-slate-950 text-slate-400 border border-slate-900 hover:border-slate-800'
                     }`}
                   >
                     <Globe className="w-3.5 h-3.5" />
@@ -1115,7 +1115,7 @@ export default function SatelliteTracker() {
                   </button>
                 </div>
 
-                <div className="text-xs font-mono text-slate-500 flex items-center gap-1.5">
+                <div className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                   FUTURE
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
@@ -1157,14 +1157,14 @@ export default function SatelliteTracker() {
                     { label: 'Latitude', val: `${activeStats.lat.toFixed(4)}°` },
                     { label: 'Longitude', val: `${activeStats.lon.toFixed(4)}°` },
                     { label: 'Altitude', val: `${Math.round(activeStats.alt)} km` },
-                    { label: 'Speed', val: `${(activeStats.speed * 3600).toLocaleString(undefined, { maximumFractionDigits: 0 })} km/h` },
+                    { label: 'Speed', val: `${(activeStats.speed * 3600).toLocaleString('en-US', { maximumFractionDigits: 0 })} km/h` },
                     { label: 'Apogee', val: `${Math.round(activeStats.apogee)} km` },
                     { label: 'Perigee', val: `${Math.round(activeStats.perigee)} km` },
                     { label: 'Period', val: `${activeStats.period.toFixed(2)} min` },
                     { label: 'Inclination', val: `${activeStats.incl.toFixed(2)}°` }
                   ].map((stat, idx) => (
                     <div key={idx} className="bg-slate-950/60 border border-slate-900 p-3 rounded-lg flex flex-col justify-between">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase">{stat.label}</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase">{stat.label}</span>
                       <span className="text-base font-bold font-mono text-cyan-400 tracking-tight mt-1">
                         {stat.val}
                       </span>
@@ -1192,19 +1192,19 @@ export default function SatelliteTracker() {
                 {/* User specific stats */}
                 <div className="grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-lg border border-slate-900">
                   <div className="text-center">
-                    <div className="text-[9px] font-mono text-slate-500 uppercase">Distance</div>
+                    <div className="text-[9px] font-mono text-slate-400 uppercase">Distance</div>
                     <div className="text-sm font-bold font-mono text-cyan-400 mt-0.5">
                       {activeStats?.distanceToUser ? `${Math.round(activeStats.distanceToUser)} km` : 'N/A'}
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-[9px] font-mono text-slate-500 uppercase">Elevation</div>
+                    <div className="text-[9px] font-mono text-slate-400 uppercase">Elevation</div>
                     <div className="text-sm font-bold font-mono text-cyan-400 mt-0.5">
                       {activeStats?.elevation ? `${activeStats.elevation.toFixed(1)}°` : 'N/A'}
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-[9px] font-mono text-slate-500 uppercase">Visibility</div>
+                    <div className="text-[9px] font-mono text-slate-400 uppercase">Visibility</div>
                     <div className="text-xs font-bold font-mono text-emerald-400 mt-1 truncate">
                       {activeStats?.visibility || 'Not Visible'}
                     </div>
@@ -1213,7 +1213,7 @@ export default function SatelliteTracker() {
 
                 {/* Upcoming passes table */}
                 <div className="space-y-2">
-                  <div className="text-xs font-mono text-slate-500 uppercase">Next 5 Pass Windows (24 Hours)</div>
+                  <div className="text-xs font-mono text-slate-400 uppercase">Next 5 Pass Windows (24 Hours)</div>
                   {passList.length > 0 ? (
                     <div className="divide-y divide-slate-800 border-t border-b border-slate-850">
                       {passList.map((pass, idx) => (
@@ -1222,13 +1222,13 @@ export default function SatelliteTracker() {
                             <div className="font-semibold text-slate-300">
                               {pass.riseTime.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                             </div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[10px] text-slate-400">
                               Dur: {Math.floor(pass.durationSeconds / 60)}m {pass.durationSeconds % 60}s
                             </div>
                           </div>
                           <div className="text-right">
                             <div className="font-semibold text-cyan-400">Max Elev: {pass.maxElev.toFixed(1)}°</div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[10px] text-slate-400">
                               Score: <span className="text-emerald-400 font-bold">{pass.maxElev > 30 ? 'Excellent' : 'Good'}</span>
                             </div>
                           </div>
@@ -1236,7 +1236,7 @@ export default function SatelliteTracker() {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-6 text-xs text-slate-600 font-mono">
+                    <div className="text-center py-6 text-xs text-slate-400 font-mono">
                       No high-elevation passes predicted in the next 24 hours.
                     </div>
                   )}
@@ -1244,7 +1244,7 @@ export default function SatelliteTracker() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
-                <p className="text-xs text-slate-500 max-w-xs font-mono">
+                <p className="text-xs text-slate-400 max-w-xs font-mono">
                   Share your geographical coordinates using the button in the header to estimate exact distance, elevation angles, and next pass schedules.
                 </p>
                 <button
@@ -1267,7 +1267,7 @@ export default function SatelliteTracker() {
               <div className="space-y-4">
                 {/* Altitude History Plot */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
                     <span>ALTITUDE HISTORY (km)</span>
                     <span className="text-cyan-400 font-bold">
                       RANGE: {Math.round(Math.min(...altitudeHistory.map((d) => d.y)))} - {Math.round(Math.max(...altitudeHistory.map((d) => d.y)))}
@@ -1320,7 +1320,7 @@ export default function SatelliteTracker() {
 
                 {/* Speed History Plot */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
                     <span>SPEED HISTORY (km/h)</span>
                     <span className="text-emerald-400 font-bold">
                       RANGE: {Math.round(Math.min(...speedHistory.map((d) => d.y)))} - {Math.round(Math.max(...speedHistory.map((d) => d.y)))}
@@ -1372,8 +1372,8 @@ export default function SatelliteTracker() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
-                <RefreshCw className="w-5 h-5 animate-spin text-slate-500" />
-                <p className="text-xs text-slate-600 font-mono">Initializing live stats tracking logs...</p>
+                <RefreshCw className="w-5 h-5 animate-spin text-slate-400" />
+                <p className="text-xs text-slate-400 font-mono">Initializing live stats tracking logs...</p>
               </div>
             )}
           </div>
@@ -1387,7 +1387,7 @@ export default function SatelliteTracker() {
                 <span className="w-2.5 h-2.5 bg-cyan-400 rounded-full animate-ping"></span>
                 ISS Commander Control Deck (Expedition 71)
               </h3>
-              <span className="text-xs font-mono text-slate-500">STATION PRESSURE: 101.3 kPa</span>
+              <span className="text-xs font-mono text-slate-400">STATION PRESSURE: 101.3 kPa</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1396,7 +1396,7 @@ export default function SatelliteTracker() {
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-slate-950/40 to-slate-950 pointer-events-none z-0"></div>
                 <div className="relative z-10 flex flex-col justify-between h-full">
                   <div>
-                    <div className="text-[10px] font-mono text-slate-500 uppercase">Earth View Simulation</div>
+                    <div className="text-[10px] font-mono text-slate-400 uppercase">Earth View Simulation</div>
                     <div className="text-sm font-semibold mt-1">Passing over Land & Cloud layer</div>
                   </div>
                   {activeStats && (
@@ -1413,12 +1413,12 @@ export default function SatelliteTracker() {
 
               {/* Crew List Card */}
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-900 md:col-span-2 space-y-3">
-                <div className="text-[10px] font-mono text-slate-500 uppercase">Active Crew Members</div>
+                <div className="text-[10px] font-mono text-slate-400 uppercase">Active Crew Members</div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   {crewMembers.map((crew, idx) => (
                     <div key={idx} className="bg-slate-900/40 border border-slate-850 p-2 rounded text-xs">
                       <div className="font-semibold text-slate-300">{crew.name}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">{crew.role}</div>
+                      <div className="text-[10px] text-slate-400 font-mono">{crew.role}</div>
                       <div className="text-[9px] text-cyan-400 font-mono">{crew.agency}</div>
                     </div>
                   ))}

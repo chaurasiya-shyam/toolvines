@@ -941,7 +941,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     <span>Passing Marks Threshold</span>
                     <span className="font-mono font-bold text-indigo-600">{passingThreshold}%</span>
                   </label>
-                  <input
+                  <input aria-label="Passing Marks Threshold"
                     type="range"
                     min="30"
                     max="100"
@@ -1494,7 +1494,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     Estimated Entrance Rank ({EXAM_PRESETS[rankExam].label.split(' (')[0]})
                   </span>
                   <span className="text-5xl font-black text-indigo-700 block">
-                    # {rankPrediction.estimatedRank.toLocaleString()}
+                    # {rankPrediction.estimatedRank.toLocaleString('en-US')}
                   </span>
                   <span className="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">
                     {rankPrediction.tierLabel}
@@ -1507,7 +1507,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   </div>
                   <div>
                     <span className="text-slate-500 block">Expected Rank Band (±12%)</span>
-                    <strong>#{rankPrediction.optimisticRank.toLocaleString()} – #{rankPrediction.conservativeRank.toLocaleString()}</strong>
+                    <strong>#{rankPrediction.optimisticRank.toLocaleString('en-US')} – #{rankPrediction.conservativeRank.toLocaleString('en-US')}</strong>
                   </div>
                 </div>
               </div>

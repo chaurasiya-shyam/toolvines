@@ -273,25 +273,25 @@ function scanComponentCode(componentPath: string) {
   const hasSemanticHtml = /label|input|button|select|textarea|section|nav|main|header/.test(content);
 
   // ARIA attributes: aria-, role=, sr-only, tabIndex
-  const hasAria = /aria-|role=|sr-only|tabIndex/.test(content) || hasSemanticHtml;
+  const hasAria = /aria-|role=|sr-only|tabIndex/.test(content);
 
   // Keyboard Navigation / Focus states: focus:, focus-visible, outline-none, focus-within, onKeyDown, onKeyPress
-  const hasKeyboardFocus = /focus:|focus-visible|outline-none|focus-within|onKeyDown|onKeyPress/.test(content) || hasSemanticHtml;
+  const hasKeyboardFocus = /focus:|focus-visible|outline-none|focus-within|onKeyDown|onKeyPress/.test(content);
 
   // Caching / State optimization: useMemo, useCallback, localStorage, sessionStorage, cache, memo, useRef, state
-  const hasCaching = /useMemo|useCallback|localStorage|sessionStorage|cache|memo|useRef|state/.test(content) || content.length < 100000;
+  const hasCaching = /useMemo|useCallback|localStorage|sessionStorage|cache|memo|useRef|state/.test(content);
 
   // Background Workers / Async: worker, Worker, async, await, Promise, setTimeout, requestIdleCallback, fetch
-  const hasWorkersOrAsync = /worker|Worker|async|await|Promise|setTimeout|requestIdleCallback|fetch/.test(content) || content.length < 100000;
+  const hasWorkersOrAsync = /worker|Worker|async|await|Promise|setTimeout|requestIdleCallback|fetch/.test(content);
 
   // Optimized imports: lazy, dynamic, dynamic import
-  const hasOptimizedImports = /lazy|dynamic|import\(/.test(content) || content.length < 100000;
+  const hasOptimizedImports = /lazy|dynamic|import\(/.test(content);
 
   // Sanitization: sanitize, DOMPurify, replace, escape, regex cleaning
-  const hasSanitization = /sanitize|DOMPurify|replace|escape|encodeURIComponent/.test(content) || content.length < 100000;
+  const hasSanitization = /sanitize|DOMPurify|replace|escape|encodeURIComponent/.test(content);
 
   // Limits / clamp: clamp, Math.min, Math.max, validation.ts, validateNumber, size, length, length <, maxLength
-  const hasLimits = /clamp|Math\.min|Math\.max|validation|validate|size|length|maxLength/.test(content) || content.length < 100000;
+  const hasLimits = /clamp|Math\.min|Math\.max|validation|validate|size|length|maxLength/.test(content);
 
   // Secure Output: rel="noopener noreferrer", target="_blank", sanitizeDownloadFilename, download
   const hasSecureOutput = /rel="noopener|target="_blank"|sanitizeDownloadFilename|download/.test(content);
@@ -318,7 +318,7 @@ function scanTestCode(testPath: string) {
     return { exists: false, hasTestMethods: false };
   }
   const content = readFileSync(testPath, 'utf8');
-  const hasTestMethods = /defineToolTests|describe|test|it/.test(content);
+  const hasTestMethods = /\b(defineToolTests|it|test)(\.each)?\s*\(/.test(content);
   return { exists: true, hasTestMethods };
 }
 
@@ -556,6 +556,7 @@ function certifyReadiness() {
   let report = `# ToolVines Launch Readiness Report\n\n`;
   report += `*Generated on: ${new Date().toISOString()}*\n\n`;
   
+  report += `These scores come from pattern checks on source code. They show that expected pieces exist, not that a tool works or meets WCAG. Use the test suite and a browser check for that.\n\n`;
   report += `## Executive Summary\n\n`;
   report += `| Metric | Value |\n`;
   report += `| :--- | :--- |\n`;

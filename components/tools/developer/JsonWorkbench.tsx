@@ -2,6 +2,9 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import { singularize, toCamelCase, toPascalCase } from '@/lib/json/naming';
+import { generatePrisma } from '@/lib/json/prisma';
+import type { AceMode } from '@/components/tools/json/ace-modes';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -115,30 +118,12 @@ function stringifyFallback(value: unknown) {
   return JSON.stringify(value, null, 2);
 }
 
-function toPascalCase(str: string): string {
-  if (!str) return 'RootModel';
-  return str
-    .replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase())
-    .replace(/^[a-z]/, (m) => m.toUpperCase());
-}
-
-function toCamelCase(str: string): string {
-  const pascal = toPascalCase(str);
-  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
-}
-
 function toSnakeCase(str: string): string {
   return str
     .replace(/([A-Z])/g, '_$1')
     .toLowerCase()
     .replace(/^_/, '')
     .replace(/[^a-z0-9_]/g, '_');
-}
-
-function singularize(name: string): string {
-  if (name.endsWith('ies')) return name.slice(0, -3) + 'y';
-  if (name.endsWith('s') && !name.endsWith('ss')) return name.slice(0, -1);
-  return name;
 }
 
 function generateGraphQL(data: any, rootName = 'RootModel'): string {
@@ -179,73 +164,6 @@ function generateGraphQL(data: any, rootName = 'RootModel'): string {
   buildType(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
 
   return types.reverse().join('\n\n');
-}
-
-function generatePrisma(data: any, rootName = 'RootModel'): string {
-  const models: string[] = [];
-  const generatedNames = new Set<string>();
-
-  function processValue(val: any, keyName: string): { type: string } {
-    if (val === null || val === undefined) return { type: 'String?' };
-    if (typeof val === 'boolean') return { type: 'Boolean' };
-    if (typeof val === 'number') return { type: Number.isInteger(val) ? 'Int' : 'Float' };
-    if (typeof val === 'string') {
-      if (/^\d{4}-\d{2}-\d{2}/.test(val)) return { type: 'DateTime' };
-      return { type: 'String' };
-    }
-    if (Array.isArray(val)) {
-      if (val.length === 0) return { type: 'String[]' };
-      const first = val[0];
-      if (typeof first === 'object' && first !== null) return { type: 'Json' };
-      const inner = processValue(first, singularize(keyName));
-      return { type: `${inner.type}[]` };
-    }
-    if (typeof val === 'object') {
-      const modelName = toPascalCase(keyName);
-      buildModel(val, modelName);
-      return { type: modelName };
-    }
-    return { type: 'String' };
-  }
-
-  function buildModel(obj: any, modelName: string) {
-    if (generatedNames.has(modelName) || typeof obj !== 'object' || !obj) return;
-    generatedNames.add(modelName);
-
-    const fields: string[] = [];
-    let hasId = false;
-
-    for (const [k, v] of Object.entries(obj)) {
-      const { type } = processValue(v, k);
-      let decoration = '';
-      const lk = k.toLowerCase();
-      if (!hasId && (lk === 'id' || lk === '_id')) {
-        decoration = ' @id @default(autoincrement())';
-        hasId = true;
-      } else if (!hasId && lk === 'uuid') {
-        decoration = ' @id @default(uuid())';
-        hasId = true;
-      } else if (lk === 'email') {
-        decoration = ' @unique';
-      } else if (lk === 'createdat' || lk === 'created_at') {
-        decoration = ' @default(now())';
-      } else if (lk === 'updatedat' || lk === 'updated_at') {
-        decoration = ' @updatedAt';
-      }
-      fields.push(`  ${k} ${type}${decoration}`);
-    }
-
-    if (!hasId) {
-      fields.unshift('  id Int @id @default(autoincrement())');
-    }
-
-    models.push(`model ${modelName} {\n${fields.join('\n')}\n}`);
-  }
-
-  const rootObj = Array.isArray(data) ? (data[0] || {}) : data;
-  buildModel(typeof rootObj === 'object' && rootObj !== null ? rootObj : { value: data }, rootName);
-
-  return models.reverse().join('\n\n');
 }
 
 function generateCSharp(data: any, rootName = 'RootModel'): string {
@@ -583,6 +501,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
   // Advanced Tool States
   const [editorTheme, setEditorTheme] = useState<'github' | 'one_dark'>('github');
+  const [yoloImageSize, setYoloImageSize] = useState({ width: 1920, height: 1080 });
   const [arrayOp, setArrayOp] = useState<'dedupe' | 'sort' | 'filter' | 'pluck' | 'flatten' | 'uniqueByKey' | 'slice'>('dedupe');
   const [arrayKey, setArrayKey] = useState('');
   const [arraySortDir, setArraySortDir] = useState<'asc' | 'desc'>('asc');
@@ -616,28 +535,28 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const analytics = useToolAnalytics(tool!);
 
   // Compute the language mode for the output editor based on mode
-  const outputLanguage = useMemo((): string => {
-    const map: Partial<Record<JsonWorkbenchMode, string>> = {
+  const outputLanguage = useMemo((): AceMode => {
+    const map: Partial<Record<JsonWorkbenchMode, AceMode>> = {
       'json-to-yaml': 'yaml',
       'yaml-to-json': 'json',
       'json-to-xml': 'xml',
       'xml-to-json': 'json',
-      'json-to-csv': 'plaintext',
+      'json-to-csv': 'text',
       'csv-to-json': 'json',
-      'json-to-excel': 'plaintext',
+      'json-to-excel': 'text',
       'excel-to-json': 'json',
-      graphql: 'graphql',
+      graphql: 'graphqlschema',
       typescript: 'typescript',
       zod: 'typescript',
       python: 'python',
-      go: 'go',
+      go: 'golang',
       rust: 'rust',
       java: 'java',
       csharp: 'csharp',
-      prisma: 'plaintext',
-      'coco-to-yolo': 'plaintext',
+      prisma: 'text',
+      'coco-to-yolo': 'text',
       'yolo-to-coco': 'json',
-      'labelme-to-yolo': 'plaintext',
+      'labelme-to-yolo': 'text',
       'yolo-to-labelme': 'json',
       'coco-validator': 'json',
       'yolo-validator': 'json',
@@ -648,15 +567,15 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   }, [mode]);
 
   // Compute the language mode for the input editor based on mode
-  const inputLanguage = useMemo((): string => {
-    const map: Partial<Record<JsonWorkbenchMode, string>> = {
+  const inputLanguage = useMemo((): AceMode => {
+    const map: Partial<Record<JsonWorkbenchMode, AceMode>> = {
       'yaml-to-json': 'yaml',
       'xml-to-json': 'xml',
-      'csv-to-json': 'plaintext',
-      'excel-to-json': 'plaintext',
-      'yolo-to-coco': 'plaintext',
-      'yolo-to-labelme': 'plaintext',
-      'yolo-validator': 'plaintext',
+      'csv-to-json': 'text',
+      'excel-to-json': 'text',
+      'yolo-to-coco': 'text',
+      'yolo-to-labelme': 'text',
+      'yolo-validator': 'text',
     };
     return map[mode] ?? 'json';
   }, [mode]);
@@ -1146,7 +1065,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'yolo-to-coco') {
-      const converted = yoloToCoco(input);
+      const converted = yoloToCoco(input, yoloImageSize);
       if (!converted.ok) {
         setError(converted.error);
         return;
@@ -1170,7 +1089,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     }
 
     if (mode === 'yolo-to-labelme') {
-      const converted = yoloToLabelMe(input);
+      const converted = yoloToLabelMe(input, yoloImageSize);
       setOutput(converted.output);
       setSuccess('YOLO converted to LabelMe.');
       return;
@@ -1357,6 +1276,10 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                   handleInputChange(`<catalog>\n  <book id="1"><title>Clean Code</title><price>39</price></book>\n  <book id="2"><title>Refactoring</title><price>44</price></book>\n</catalog>`);
                 } else if (mode === 'csv-to-json' || mode === 'excel-to-json') {
                   handleInputChange(`Name,Department,"City, State",Salary\n"Doe, Alice",Engineering,"Austin, TX",185000\n"Chen, Maya",Product,"Seattle, WA",168000`);
+                } else if (mode === 'coco-to-yolo' || mode === 'coco-validator') {
+                  handleInputChange(`{\n  "images": [{ "id": 1, "file_name": "street.jpg", "width": 1920, "height": 1080 }],\n  "categories": [{ "id": 1, "name": "person" }, { "id": 2, "name": "car" }],\n  "annotations": [\n    { "id": 1, "image_id": 1, "category_id": 1, "bbox": [480, 270, 192, 432], "area": 82944, "iscrowd": 0 },\n    { "id": 2, "image_id": 1, "category_id": 2, "bbox": [960, 540, 480, 216], "area": 103680, "iscrowd": 0 }\n  ]\n}`);
+                } else if (mode === 'labelme-to-yolo') {
+                  handleInputChange(`{\n  "version": "5.0.1",\n  "imagePath": "street.jpg",\n  "imageWidth": 1920,\n  "imageHeight": 1080,\n  "shapes": [\n    { "label": "person", "shape_type": "rectangle", "points": [[480, 270], [672, 702]] },\n    { "label": "car", "shape_type": "polygon", "points": [[960, 540], [1440, 560], [1400, 756], [980, 740]] }\n  ]\n}`);
                 } else if (mode === 'yolo-to-coco' || mode === 'yolo-to-labelme' || mode === 'yolo-validator') {
                   handleInputChange(`0 0.500000 0.500000 0.250000 0.300000\n1 0.250000 0.350000 0.150000 0.200000`);
                 } else {
@@ -1374,7 +1297,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none outline-none focus:border-indigo-500"
           >
             <option value="">💡 Load Sample...</option>
-            {['yaml-to-json', 'xml-to-json', 'csv-to-json', 'excel-to-json', 'yolo-to-coco', 'yolo-to-labelme', 'yolo-validator'].includes(mode) && (
+            {['yaml-to-json', 'xml-to-json', 'csv-to-json', 'excel-to-json', 'yolo-to-coco', 'yolo-to-labelme', 'yolo-validator', 'coco-to-yolo', 'coco-validator', 'labelme-to-yolo'].includes(mode) && (
               <option value="mode-sample">✨ Format-Specific Sample ({mode})</option>
             )}
             <option value="object">💡 User Object</option>
@@ -1395,6 +1318,25 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           >
             Clear
           </button>
+          {(mode === 'yolo-to-coco' || mode === 'yolo-to-labelme') && (
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 text-xs font-bold text-slate-600">
+              <span>Image size (px)</span>
+              {(['width', 'height'] as const).map((side) => (
+                <input
+                  key={side}
+                  type="number"
+                  min={1}
+                  aria-label={`Image ${side} in pixels`}
+                  title={`Image ${side} in pixels`}
+                  value={yoloImageSize[side]}
+                  onChange={(e) =>
+                    setYoloImageSize((size) => ({ ...size, [side]: Math.max(1, Math.round(Number(e.target.value)) || 1) }))
+                  }
+                  className="h-9 w-20 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+                />
+              ))}
+            </div>
+          )}
           {(mode === 'formatter' || mode === 'viewer') && (
             <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
               {/* Indent Dropdown */}
@@ -1507,7 +1449,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           {/* Array Tool Options Bar */}
           {mode === 'array' && (
             <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-3">
-              <select
+              <select aria-label="Array operation"
                 value={arrayOp}
                 onChange={(e) => setArrayOp(e.target.value as any)}
                 className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500 cursor-pointer"
@@ -1522,7 +1464,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               </select>
 
               {(arrayOp === 'sort' || arrayOp === 'pluck' || arrayOp === 'uniqueByKey' || arrayOp === 'filter') && (
-                <input
+                <input aria-label="Array field name"
                   type="text"
                   placeholder={arrayOp === 'filter' ? 'Search query...' : 'Object Key (e.g. id)'}
                   value={arrayOp === 'filter' ? arrayFilterVal : arrayKey}
@@ -1532,7 +1474,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               )}
 
               {arrayOp === 'sort' && (
-                <select
+                <select aria-label="Sort direction"
                   value={arraySortDir}
                   onChange={(e) => setArraySortDir(e.target.value as any)}
                   className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
@@ -1545,7 +1487,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               {arrayOp === 'slice' && (
                 <div className="flex items-center gap-1 text-xs">
                   <span className="text-[10px] font-bold text-slate-500">Offset:</span>
-                  <input
+                  <input aria-label="Offset"
                     type="number" placeholder="0"
                     min="0"
                     value={arraySliceOffset === 0 ? '' : arraySliceOffset}
@@ -1553,7 +1495,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                     className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
                   />
                   <span className="text-[10px] font-bold text-slate-500">Limit:</span>
-                  <input
+                  <input aria-label="Limit"
                     type="number"
                     min="1"
                     placeholder="10"
@@ -1572,7 +1514,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           {/* Escape Options */}
           {mode === 'escape' && (
             <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
-              <select
+              <select aria-label="Escape format"
                 value={escapeTarget}
                 onChange={(e) => setEscapeTarget(e.target.value as any)}
                 className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700"
@@ -1597,7 +1539,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           )}
 
           {mode === 'search' && (
-            <input
+            <input aria-label="Strip Outer Quotes"
               type="text"
               value={secondaryInput}
               onChange={(e) => setSecondaryInput(e.target.value)}

@@ -8,6 +8,7 @@ export function GET() {
   
   const sitemaps = [
     '/sitemaps/editorial',
+    '/sitemaps/blog',
     '/sitemaps/categories',
     '/sitemaps/tools',
     '/sitemaps/programmatic'

@@ -458,7 +458,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
                   <span>Number of Dominant Colors</span>
                   <span className="font-mono">{paletteCount}</span>
                 </div>
-                <input
+                <input aria-label="Number of Dominant Colors"
                   type="range"
                   min="2"
                   max="12"

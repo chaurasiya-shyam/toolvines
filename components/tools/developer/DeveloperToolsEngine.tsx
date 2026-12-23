@@ -449,7 +449,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Input Panel */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="min-w-0 lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
                 Configuration &amp; Input
@@ -1030,7 +1030,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
           </div>
 
           {/* Right Output Panel */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="min-w-0 lg:col-span-6 space-y-6">
             <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xs h-full flex flex-col">
               <div className="flex-1 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">

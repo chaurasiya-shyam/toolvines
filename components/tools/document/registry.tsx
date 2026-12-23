@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { ClientOnly } from '@/components/ui/ClientOnly';
 import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const TextCleaner = dynamic(() => import('@/components/tools/document/TextCleaner'));
@@ -40,6 +41,6 @@ export const documentToolRenderers: ToolRendererMap = {
   'html-to-markdown': (props) => <MarkdownEditor {...props} />,
   'remove-extra-spaces': () => <TextCleaner />,
   'remove-empty-lines': () => <TextCleaner />,
-  'random-text-generator': () => <LoremIpsumGenerator />,
-  'lorem-ipsum-generator': () => <LoremIpsumGenerator />,
+  'random-text-generator': () => <ClientOnly><LoremIpsumGenerator /></ClientOnly>,
+  'lorem-ipsum-generator': () => <ClientOnly><LoremIpsumGenerator /></ClientOnly>,
 };

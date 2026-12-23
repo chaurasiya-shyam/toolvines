@@ -60,7 +60,7 @@ export default function ProfessionalConstructionCalculator() {
 
     return {
       error: '',
-      cuFt: volumeCuFt.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      cuFt: volumeCuFt.toLocaleString('en-US', { maximumFractionDigits: 0 }),
       cuYd: volumeCuYd.toFixed(1),
       cuM: volumeCuM.toFixed(1),
       trucks: Math.ceil(truckLoads),
@@ -97,7 +97,7 @@ export default function ProfessionalConstructionCalculator() {
 
     return {
       error: '',
-      bricks: totalBricks.toLocaleString(),
+      bricks: totalBricks.toLocaleString('en-US'),
       cement: cementBags,
       sand: sandCuFt,
     };

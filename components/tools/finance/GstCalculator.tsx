@@ -88,7 +88,9 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
     return `₹ ${num.toLocaleString('en-IN')}`;
   };
 
-  const presets = [5, 12, 18, 28];
+  const presets = [5, 18, 40];
+  // Slabs that ended on 22 September 2025, still needed for older invoices.
+  const oldPresets = [12, 28];
 
   return (
     <div className="space-y-8">
@@ -106,7 +108,7 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
               <label htmlFor="gst-val" className="tv-label font-bold">Base Price / Amount</label>
               <span className="text-indigo-600 font-bold">{formatIndianCurrencyWords(gstAmount)}</span>
             </div>
-            <input
+            <input aria-label="Base Price / Amount"
               id="gst-val-slider"
               type="range"
               min="500"
@@ -135,8 +137,8 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
             </div>
             
             {/* Quick Presets */}
-            <div className="grid grid-cols-4 gap-2">
-              {presets.map((rate) => (
+            <div className="grid grid-cols-5 gap-2">
+              {[...presets, ...oldPresets].map((rate) => (
                 <button
                   key={rate}
                   type="button"
@@ -148,11 +150,15 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
                   }`}
                 >
                   {rate}%
+                  {oldPresets.includes(rate) && <span className="block text-[10px] font-medium">old rate</span>}
                 </button>
               ))}
             </div>
+            <p className="text-xs text-slate-500">
+              Since 22 September 2025 most goods and services are taxed at 5% or 18%, and luxury and sin goods at 40%. Use 12% or 28% only for invoices dated before then.
+            </p>
 
-            <input
+            <input aria-label="GST rate"
               id="gst-rate-slider"
               type="range"
               min="1"
@@ -203,7 +209,7 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
         <div className="lg:col-span-6 space-y-6">
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
             <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">
-              {gstAction === 'add' ? 'Total Gross Price (Incl. GST)' : 'Net Base Price (Excl. GST)'}
+              {gstAction === 'add' ? 'Total Gross Price (Incl. GST)' : 'Price You Entered (Incl. GST)'}
             </span>
             <div className="mt-1">
               <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>

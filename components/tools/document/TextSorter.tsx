@@ -111,7 +111,7 @@ export default function TextSorter() {
             <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 shrink-0 mr-2">
               Direction:
             </span>
-            <select
+            <select aria-label="Direction"
               value={sortDirection}
               onChange={(e) => setSortDirection(e.target.value as any)}
               className="h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-800 dark:text-slate-200"
@@ -126,7 +126,7 @@ export default function TextSorter() {
             <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 shrink-0 mr-2">
               Sort By:
             </span>
-            <select
+            <select aria-label="Sort By"
               value={sortType}
               onChange={(e) => setSortType(e.target.value as any)}
               className="h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-800 dark:text-slate-200"

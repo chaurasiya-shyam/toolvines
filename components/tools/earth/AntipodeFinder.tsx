@@ -328,7 +328,7 @@ export default function AntipodeFinder() {
         <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-xl backdrop-blur-md space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-800">
-              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-2">📍 BASE LOCATION</span>
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wide block mb-2">📍 BASE LOCATION</span>
               <div className="text-base font-bold text-sky-400 mb-1 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-sky-400" />
                 {baseLat.toFixed(4)}°, {baseLon.toFixed(4)}°
@@ -339,7 +339,7 @@ export default function AntipodeFinder() {
             </div>
 
             <div className="bg-slate-950/60 p-4 rounded-lg border border-slate-800">
-              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide block mb-2">🌀 ANTIPODE POINT (OPPOSITE)</span>
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wide block mb-2">🌀 ANTIPODE POINT (OPPOSITE)</span>
               <div className="text-base font-bold text-rose-400 mb-1 flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-rose-400" />
                 {antipode.lat.toFixed(4)}°, {antipode.lon.toFixed(4)}°
@@ -353,10 +353,10 @@ export default function AntipodeFinder() {
           <div className="bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 p-4 rounded-lg border border-emerald-800/50 text-center">
             <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wide block mb-1">🌍 STRAIGHT-LINE DISTANCE THROUGH EARTH&apos;S CORE</span>
             <div className="text-2xl font-bold font-mono text-emerald-300">
-              {Math.round(coreDistance).toLocaleString()} km
+              {Math.round(coreDistance).toLocaleString('en-US')} km
             </div>
             <div className="text-xs text-slate-400 mt-1">
-              {(Math.round(coreDistance * 0.621371)).toLocaleString()} miles
+              {(Math.round(coreDistance * 0.621371)).toLocaleString('en-US')} miles
             </div>
           </div>
         </div>
@@ -409,7 +409,7 @@ export default function AntipodeFinder() {
                 <span>HOW IT WORKS: THE MATH OF ANTIPODAL MAPPING</span>
               </div>
               <span className="transition-transform duration-300 group-open:rotate-180">
-                <ChevronDown className="h-5 w-5 text-slate-500" />
+                <ChevronDown className="h-5 w-5 text-slate-400" />
               </span>
             </summary>
 
@@ -425,7 +425,7 @@ export default function AntipodeFinder() {
                   <p>
                     An antipode represents the point on Earth&apos;s surface diametric to your current position. The coordinates are derived as follows:
                   </p>
-                  <ul className="list-disc pl-5 mt-2 space-y-2 text-xs text-slate-500 font-mono">
+                  <ul className="list-disc pl-5 mt-2 space-y-2 text-xs text-slate-400 font-mono">
                     <li>
                       <strong className="text-slate-450">Latitude:</strong> Invert the latitude sign:
                       <br /><span className="text-indigo-400">φ_antipode = -φ_base</span> (swap Northern & Southern hemispheres).
@@ -452,11 +452,11 @@ export default function AntipodeFinder() {
                     <div>x = R × cos(φ) × cos(θ)</div>
                     <div>y = R × cos(φ) × sin(θ)</div>
                     <div>z = R × sin(φ)</div>
-                    <div className="text-slate-500 mt-1.5 border-t border-slate-900 pt-1">
+                    <div className="text-slate-400 mt-1.5 border-t border-slate-900 pt-1">
                       Distance = √[ (x₁-x₂)² + (y₁-y₂)² + (z₁-z₂)² ]
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500 font-sans">
+                  <p className="text-xs text-slate-400 font-sans">
                     Where <strong>R</strong> is Earth&apos;s mean radius (~6,371.0 km). For perfect antipodes, the straight-line chord corresponds exactly to the Earth&apos;s diameter (~12,742 km).
                   </p>
                 </div>
@@ -464,7 +464,7 @@ export default function AntipodeFinder() {
 
               {/* Right Column: High Fidelity Drilling Cross-Section Animation */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-xl border border-slate-850 space-y-4">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest text-center">
                   Earth Drilling Model
                 </span>
                 
@@ -492,7 +492,7 @@ export default function AntipodeFinder() {
                   </svg>
                 </div>
 
-                <div className="text-center font-mono text-[9px] text-slate-500 space-y-1">
+                <div className="text-center font-mono text-[9px] text-slate-400 space-y-1">
                   <div className="text-indigo-400 font-bold text-[10px] animate-pulse">DRILLING PATH TRAVERSED</div>
                   <div>Crust/Mantle: ~5,780 km chord</div>
                   <div>Outer Core: ~4,520 km chord</div>

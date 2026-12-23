@@ -262,7 +262,7 @@ export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRender
                       <Copy className="h-3 w-3" /> Copy Summary
                     </button>
                   </div>
-                  <input
+                  <input aria-label="Copy Summary"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}

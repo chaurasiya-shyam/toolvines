@@ -38,32 +38,6 @@ export const blogPosts: BlogPost[] = [
     `
   },
   {
-    slug: 'engineering-search-intent-alias-engine',
-    title: 'The Evolution of ToolVines: Engineering a Search Intent Alias Engine for SEO',
-    excerpt: 'Technical details of how we built 500+ calculator intent aliases (like /acre-to-bigha) mapping to direct Next.js pages with proper schemas and 200 OK statuses.',
-    date: 'June 16, 2026',
-    author: 'Shyam Chaurasiya',
-    readTime: '6 min read',
-    category: 'SEO & Growth',
-    content: `
-      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">To scale a tools directory, search engine indexation is everything. We engineered a dynamic search intent alias engine for ToolVines that handles 500+ custom conversion intents directly on their own URL slugs, satisfying Google and Bing criteria for crawl budgets and content clarity.</p>
-
-      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">The Short Slug Redirect Problem</h3>
-      <p>In early iterations, requests to conversion intents like <code>/acre-to-bigha</code> would perform a 301 or 302 redirect to generic tool paths with query parameters (e.g. <code>/tools/land-unit-converter?intent=acre-to-bigha</code>). Redirects consume crawl budget and can dilute page ranking potential.</p>
-
-      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Our Direct-Rendering Resolution</h3>
-      <p>We restructured our Next.js routing schema to intercept alias slugs and render the specialized tool components directly with a <strong>200 OK</strong> status. Here is what we integrated:</p>
-
-      <ul class="list-disc pl-5 space-y-2 mt-4">
-        <li><strong>Canonical Optimization:</strong> Each dynamic alias outputs its clean slug as the canonical URL, avoiding duplicate indexation flags.</li>
-        <li><strong>Heading Hierarchy Matching:</strong> The tool page dynamically swaps the primary <code>&lt;h1&gt;</code> and metadata descriptions based on the active intent (e.g. "Acre to Bigha Converter" instead of "Land Unit Converter").</li>
-        <li><strong>JSON-LD Schema Aggregation:</strong> Structured calculator schema is generated in real-time, providing search engines with precise input/output specifications.</li>
-      </ul>
-
-      <p class="mt-4">By mapping direct URLs for specific searches, search visibility and page speeds increased across the board, providing a template for future tool deployment.</p>
-    `
-  },
-  {
     slug: 'raycast-tailwind-search-overlay-ux',
     title: 'Designing for Speed: How Raycast and Tailwind Inspired the New ToolVines Search Overlay',
     excerpt: 'Describing the keyboard-driven autocomplete and scored ranking algorithm we deployed. Details of scoring prioritizations, highlight text, and Arrow key listeners.',
@@ -210,7 +184,7 @@ Category Matches       -> +100 points
       <p>Compressing images individually is time-consuming. Using our client-side <a href="/tools/batch-image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Batch Image Compressor</a>, you can compress up to 100 JPG, PNG, and WebP images simultaneously in your browser and download them as a ZIP archive with 70–85% file size reductions.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">2. High-Quality Resolution Upscaling</h3>
-      <p>Small thumbnails or legacy images can look pixelated on Retina displays. By utilizing multi-pass Lanczos resampling via our <a href="/tools/image-upscaler" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">AI Image Upscaler</a>, you can enlarge images by 2x or 4x without jagged artifacts.</p>
+      <p>Small thumbnails or legacy images can look pixelated on Retina displays. With our <a href="/tools/image-upscaler" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Upscaler</a>, you can enlarge images by 2x or 4x with fewer jagged edges.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">3. Converting Vector SVGs to High-Res Rasters</h3>
       <p>Need PNG or WebP renders of vector logos or icons? Use the <a href="/tools/svg-to-png" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">SVG to PNG Converter</a> to rasterize vector files at any scale multiplier with pixel-perfect accuracy.</p>

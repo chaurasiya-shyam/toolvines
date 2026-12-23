@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { Suspense, useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import { Search } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { ToolCard } from '@/components/tool-card';
@@ -155,21 +155,23 @@ function calculateSearchScore(item: any, query: string): number {
   return score;
 }
 
-export function ToolsPageClient() {
+/** Kept apart so that only this empty part waits for the browser, and the list itself is prebuilt. */
+function SearchParamsSync({ onChange }: { onChange: (query: string, category: string) => void }) {
   const searchParams = useSearchParams();
-  
-  // Read params from search queries client-side
-  const queryParam = searchParams.get('query') || '';
-  const categoryParam = searchParams.get('category') || 'all';
-
-  const [searchQuery, setSearchQuery] = useState(queryParam);
-  const [activeCategory, setActiveCategory] = useState(categoryParam);
-
-  // Sync state if parameters change via route updates (e.g. from nav clicks)
   useEffect(() => {
-    setSearchQuery(searchParams.get('query') || '');
-    setActiveCategory(searchParams.get('category') || 'all');
-  }, [searchParams]);
+    onChange(searchParams.get('query') || '', searchParams.get('category') || 'all');
+  }, [searchParams, onChange]);
+  return null;
+}
+
+export function ToolsPageClient() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  const applyParams = useCallback((query: string, category: string) => {
+    setSearchQuery(query);
+    setActiveCategory(category);
+  }, []);
 
   // Progressive Lazy Loading Count
   const [visibleCount, setVisibleCount] = useState(12);
@@ -280,7 +282,10 @@ export function ToolsPageClient() {
   }, [filteredTools, visibleCount]);
 
   return (
-    <main className="min-h-screen py-10 sm:py-12">
+    <div className="py-10 sm:py-12">
+      <Suspense fallback={null}>
+        <SearchParamsSync onChange={applyParams} />
+      </Suspense>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden mb-9 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
           {/* 3D Celestial Shockwave Engine */}
@@ -301,7 +306,8 @@ export function ToolsPageClient() {
             <div className="relative mt-6 max-w-xl">
               <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-500 z-10" />
               <input
-                type="text"
+                type="search"
+                aria-label="Search tools"
                 placeholder="Search tools by name, keyword, or category..."
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -372,6 +378,6 @@ export function ToolsPageClient() {
           Showing {Math.min(visibleCount, filteredTools.length)} of {filteredTools.length} tools
         </div>
       </div>
-    </main>
+    </div>
   );
 }

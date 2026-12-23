@@ -131,6 +131,9 @@ export default function BirthdayUniverseExplorer() {
   const setPersonalMsg = (msg: string) => updateToolState({ msg });
 
   const [isGeneratingCard, setIsGeneratingCard] = useState<boolean>(false);
+  // A QR code at level H holds 1,273 bytes. Longer share links fall back to the plain page address.
+  const pageUrl = typeof window === 'undefined' ? '' : window.location.href;
+  const posterQrValue = new TextEncoder().encode(pageUrl).length > 1200 ? pageUrl.split('?')[0] : pageUrl;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // NASA APOD states
@@ -420,8 +423,8 @@ export default function BirthdayUniverseExplorer() {
     ctx.textAlign = 'right';
     ctx.font = 'bold 22px monospace';
     ctx.fillStyle = '#38bdf8';
-    ctx.fillText(Math.floor(stats.daysLived).toLocaleString() + ' Days', 1000, 965);
-    ctx.fillText(stats.heartbeats.toLocaleString(), 1000, 1010);
+    ctx.fillText(Math.floor(stats.daysLived).toLocaleString('en-US') + ' Days', 1000, 965);
+    ctx.fillText(stats.heartbeats.toLocaleString('en-US'), 1000, 1010);
     ctx.fillText(`${stats.moonName} (${(stats.moonPhase * 100).toFixed(0)}% Illuminated)`, 1000, 1050);
 
     // 4. Planetary Ages Calendar
@@ -560,13 +563,13 @@ export default function BirthdayUniverseExplorer() {
                 value={birthDate}
                 onChange={setBirthDate}
                 label="Birth Date"
-                id="birthDate"
+                id="birthDate" onDark
                 className="w-full text-slate-200"
               />
 
               <div>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Time (Optional)</label>
-                <input
+                <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Birth Time (Optional)</label>
+                <input aria-label="Birth Time (Optional)"
                   type="time"
                   value={birthTime}
                   onChange={(e) => setBirthTime(e.target.value)}
@@ -575,11 +578,11 @@ export default function BirthdayUniverseExplorer() {
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase flex items-center gap-1">
+                <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase flex items-center gap-1">
                   <User className="w-3.5 h-3.5 text-indigo-400" />
                   Your Name
                 </label>
-                <input
+                <input aria-label="Your Name"
                   type="text"
                   placeholder="Explorer Name"
                   value={userName}
@@ -589,7 +592,7 @@ export default function BirthdayUniverseExplorer() {
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase flex items-center gap-1">
+                <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase flex items-center gap-1">
                   <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />
                   Custom Message
                 </label>
@@ -611,7 +614,7 @@ export default function BirthdayUniverseExplorer() {
                   Days Lived
                 </span>
                 <span className="text-sm font-bold font-mono text-sky-400">
-                  {Math.floor(stats.daysLived).toLocaleString()}
+                  {Math.floor(stats.daysLived).toLocaleString('en-US')}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -620,7 +623,7 @@ export default function BirthdayUniverseExplorer() {
                   Heartbeats
                 </span>
                 <span className="text-sm font-bold font-mono text-rose-400">
-                  {stats.heartbeats.toLocaleString()}
+                  {stats.heartbeats.toLocaleString('en-US')}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -678,7 +681,7 @@ export default function BirthdayUniverseExplorer() {
                   )}
                 </button>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wide hidden sm:inline">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wide hidden sm:inline">
                 {activeTab === 'orbit' ? 'Positions at moment of birth' : 'Cosmic Snapshot'}
               </span>
             </div>
@@ -749,20 +752,20 @@ export default function BirthdayUniverseExplorer() {
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-1">
                           <span className="text-[10px] font-mono text-indigo-400 uppercase tracking-widest block">NASA Astronomy Pic of the Day</span>
                           {apodData.copyright && (
-                            <span className="text-[10px] font-mono text-slate-500 block truncate max-w-[200px]">© {apodData.copyright}</span>
+                            <span className="text-[10px] font-mono text-slate-400 block truncate max-w-[200px]">© {apodData.copyright}</span>
                           )}
                         </div>
                         
                         <p className="text-xs text-slate-400 leading-relaxed max-h-[145px] overflow-y-auto pr-1">
                           {apodData.explanation}
                         </p>
-                        <p className="text-[10px] text-slate-500 font-mono italic pt-1">
+                        <p className="text-[10px] text-slate-400 font-mono italic pt-1">
                           Data &amp; imagery sourced from NASA Open APIs.
                         </p>
                       </div>
                     </div>
                   ) : (
-                    <div className="flex-1 flex items-center justify-center text-slate-500 text-xs">
+                    <div className="flex-1 flex items-center justify-center text-slate-400 text-xs">
                       No birth date coordinates parsed yet.
                     </div>
                   )}
@@ -778,7 +781,7 @@ export default function BirthdayUniverseExplorer() {
             <h3 className="text-sm font-bold tracking-wider text-slate-300 uppercase">
               Your Planetary Ages Calendar
             </h3>
-            <span className="text-xs text-slate-500 font-mono">1 year = 1 solar orbit</span>
+            <span className="text-xs text-slate-400 font-mono">1 year = 1 solar orbit</span>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -798,7 +801,7 @@ export default function BirthdayUniverseExplorer() {
                   <span className="text-2xl font-bold font-mono tracking-tight text-white">
                     {p.age.toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono block mt-0.5">years old</span>
+                  <span className="text-[10px] text-slate-400 font-mono block mt-0.5">years old</span>
                 </div>
               </div>
             ))}
@@ -812,7 +815,7 @@ export default function BirthdayUniverseExplorer() {
         <div style={{ display: 'none' }}>
           <QRCodeCanvas
             id="poster-qrcode"
-            value={typeof window !== 'undefined' ? window.location.href : ''}
+            value={posterQrValue}
             size={128}
             bgColor="#ffffff"
             fgColor="#000000"

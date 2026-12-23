@@ -303,7 +303,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
               {/* Custom inputs */}
               {useCustom && (
                 <div className="flex items-center gap-1.5 pt-1.5">
-                  <input
+                  <input aria-label="Custom width"
                     type="number"
                     placeholder={String(naturalW)}
                     value={customW}
@@ -319,7 +319,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
                     className="w-20 rounded-xl border border-slate-200 dark:border-slate-850 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-250 focus:outline-none focus:ring-2 focus:ring-indigo-400"
                   />
                   <span className="text-slate-400 text-xs">×</span>
-                  <input
+                  <input aria-label="Custom height"
                     type="number"
                     placeholder={String(naturalH)}
                     value={customH}
@@ -386,7 +386,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
                   <span>Quality</span>
                   <span className="text-slate-650 dark:text-slate-350 text-xs">{Math.round(quality * 100)}%</span>
                 </div>
-                <input
+                <input aria-label="Quality"
                   type="range" min={0.1} max={1} step={0.01}
                   value={quality}
                   onChange={(e) => { setQuality(parseFloat(e.target.value)); setPreviewSrc(''); }}

@@ -71,3 +71,12 @@ export function getLocalCurrencySymbol(): string {
   // Default fallback (for India)
   return '₹';
 }
+
+/**
+ * Digit grouping for amounts in a currency: 12,34,567 for rupees, 1,234,567 otherwise.
+ * Always pass a locale to toLocaleString in tools. The default differs between the build
+ * server and the visitor, which makes React throw away the prebuilt page.
+ */
+export function numberLocale(currencySymbol: string): 'en-IN' | 'en-US' {
+  return currencySymbol === '₹' ? 'en-IN' : 'en-US';
+}

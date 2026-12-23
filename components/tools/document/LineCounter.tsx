@@ -69,27 +69,27 @@ export default function LineCounter() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-sm text-center">
           <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Total Lines</span>
-          <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1 block">{metrics.totalLines.toLocaleString()}</span>
+          <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1 block">{metrics.totalLines.toLocaleString('en-US')}</span>
         </div>
 
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-sm text-center">
           <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Populated Lines</span>
-          <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 block">{metrics.nonBlankLines.toLocaleString()}</span>
+          <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 block">{metrics.nonBlankLines.toLocaleString('en-US')}</span>
         </div>
 
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-sm text-center">
           <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Empty Lines</span>
-          <span className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 block">{metrics.emptyLines.toLocaleString()}</span>
+          <span className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 block">{metrics.emptyLines.toLocaleString('en-US')}</span>
         </div>
 
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-sm text-center">
           <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Avg Line Length</span>
-          <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400 mt-1 block">{metrics.avgCharsPerLine.toLocaleString()} ch</span>
+          <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400 mt-1 block">{metrics.avgCharsPerLine.toLocaleString('en-US')} ch</span>
         </div>
 
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-sm text-center">
           <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Max Line Length</span>
-          <span className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1 block">{metrics.maxLineLength.toLocaleString()} ch</span>
+          <span className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1 block">{metrics.maxLineLength.toLocaleString('en-US')} ch</span>
         </div>
       </div>
 
