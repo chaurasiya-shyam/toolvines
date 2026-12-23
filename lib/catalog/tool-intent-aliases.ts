@@ -164,31 +164,31 @@ const staticAliases: ToolIntentAlias[] = [
   // Google Search Console showed impressions for "pdf password remover" — a high-intent query.
   {
     slug: 'unlock-pdf',
-    canonicalToolId: 'pdf-password-remover',
+    canonicalToolId: 'pdf-unlocker',
     title: 'Unlock PDF Online Free - Remove PDF Password',
     description: 'Remove password protection from PDF files online. Unlock user-password protected PDFs securely in your browser — no file uploads, 100% private.',
   },
   {
     slug: 'remove-pdf-password',
-    canonicalToolId: 'pdf-password-remover',
+    canonicalToolId: 'pdf-unlocker',
     title: 'Remove PDF Password Online Free',
     description: 'Remove password from a PDF file without Adobe Acrobat. Free, private, and instant — works entirely in your browser with no server uploads.',
   },
   {
     slug: 'pdf-unlocker',
-    canonicalToolId: 'pdf-password-remover',
+    canonicalToolId: 'pdf-unlocker',
     title: 'PDF Unlocker - Unlock Password Protected PDF Online',
     description: 'Unlock password-protected PDFs instantly. Enter the PDF password and download an unrestricted copy. Browser-only processing, zero file uploads.',
   },
   {
     slug: 'pdf-password-remover-free',
-    canonicalToolId: 'pdf-password-remover',
+    canonicalToolId: 'pdf-unlocker',
     title: 'PDF Password Remover Free Online Without Adobe',
     description: 'Remove PDF password protection free online without Acrobat. Enter your password and unlock your PDF for printing, editing, and sharing.',
   },
   {
     slug: 'unlock-pdf-without-password',
-    canonicalToolId: 'pdf-password-remover',
+    canonicalToolId: 'pdf-unlocker',
     title: 'Unlock PDF Without Password - Remove Restrictions Online',
     description: 'Remove owner-level PDF restrictions (printing, copying, editing) without a password. Free online PDF permission remover.',
   },

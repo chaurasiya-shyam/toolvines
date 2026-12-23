@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import WordCounter from './WordCounter';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: WordCounter,
   toolId: 'keyword-density-checker',
 });

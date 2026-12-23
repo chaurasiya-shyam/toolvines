@@ -4,8 +4,8 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 
 const JsonWorkbench = dynamic(() => import('@/components/tools/developer/JsonWorkbench'));
 const UrlEncoder = dynamic(() => import('@/components/tools/developer/UrlEncoder'));
-const DemoMinifier = dynamic(() => import('@/components/tools/developer/DemoMinifier'));
-const DemoFormatter = dynamic(() => import('@/components/tools/developer/DemoFormatter'));
+const CodeMinifier = dynamic(() => import('@/components/tools/developer/CodeMinifier'));
+const CodeFormatter = dynamic(() => import('@/components/tools/developer/CodeFormatter'));
 const DeveloperToolsEngine = dynamic(() => import('@/components/tools/developer/DeveloperToolsEngine'));
 const EncodingSecurityEngine = dynamic(() => import('@/components/tools/developer/EncodingSecurityEngine'));
 const Base64EncoderDecoder = dynamic(() => import('@/components/tools/developer/Base64EncoderDecoder'));
@@ -55,8 +55,8 @@ export const developerToolRenderers: ToolRendererMap = {
   'dataset-merger': ({ tool }) => <JsonWorkbench tool={tool} mode="dataset-merger" />,
   'annotation-viewer': ({ tool }) => <UniversalAnnotationTool tool={tool} />,
   'url-encoder': () => <UrlEncoder />,
-  'demo-minifier': ({ tool }) => <DemoMinifier tool={tool} />,
-  'demo-formatter': ({ tool }) => <DemoFormatter tool={tool} />,
+  'code-minifier': ({ tool }) => <CodeMinifier tool={tool} />,
+  'code-formatter': ({ tool }) => <CodeFormatter tool={tool} />,
   'base64-encoder-decoder': (props) => <Base64EncoderDecoder {...props} />,
   'hash-generator': (props) => <EncodingSecurityEngine {...props} />,
   'sha256-generator': (props) => <EncodingSecurityEngine {...props} />,

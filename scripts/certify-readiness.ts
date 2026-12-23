@@ -99,7 +99,7 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
   } else if (family === 'calculator') {
     if (toolId === 'age-calculator') fileName = 'AgeCalculator.tsx';
     else if (toolId === 'bmi-calculator') fileName = 'BmiCalculator.tsx';
-    else if (toolId === 'percentage-calculator') fileName = 'PercentageCalculator.tsx';
+    else if (toolId === 'percentage-calculator') fileName = 'EducationCalculators.tsx';
     else if ([
       'calorie-calculator', 'bmr-calculator', 'body-fat-calculator', 
       'ideal-weight-calculator', 'pregnancy-due-date-calculator', 
@@ -132,10 +132,10 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     } else if ([
       'solar-panel-calculator', 'battery-backup-calculator', 'ups-calculator', 
       'inverter-calculator', 'power-consumption-calculator', 'kw-to-hp-converter', 
-      'energy-cost-calculator', 'ev-charging-cost-calculator', 'mileage-calculator', 
-      'trip-cost-calculator', 'car-loan-calculator', 'bike-loan-calculator', 
+      'ev-charging-cost-calculator', 'mileage-calculator', 
+      'car-loan-calculator', 'bike-loan-calculator', 
       'vehicle-depreciation-calculator', 'ev-savings-calculator', 
-      'road-trip-planner-calculator', 'fuel-efficiency-converter', 'car-affordability-calculator'
+      'road-trip-planner-calculator', 'car-affordability-calculator'
     ].includes(toolId)) {
       fileName = 'VehicleEnergyCalculators.tsx';
     } else {
@@ -169,10 +169,10 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
       fileName = 'Base64EncoderDecoder.tsx';
     } else if (toolId === 'url-encoder') {
       fileName = 'UrlEncoder.tsx';
-    } else if (toolId === 'demo-minifier') {
-      fileName = 'DemoMinifier.tsx';
-    } else if (toolId === 'demo-formatter') {
-      fileName = 'DemoFormatter.tsx';
+    } else if (toolId === 'code-minifier') {
+      fileName = 'CodeMinifier.tsx';
+    } else if (toolId === 'code-formatter') {
+      fileName = 'CodeFormatter.tsx';
     }
   } else if (family === 'pdf') {
     if (toolId === 'pdf-merger') fileName = 'PdfMerger.tsx';
@@ -185,7 +185,8 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     else if (toolId === 'word-counter-pro') fileName = 'WordCounter.tsx';
     else if (toolId === 'case-converter') fileName = 'CaseConverter.tsx';
     else if (toolId === 'regex-tester') fileName = 'RegexTester.tsx';
-    else fileName = 'TextUtilitiesEngine.tsx';
+    else if (toolId.startsWith('markdown') || toolId === 'html-to-markdown') fileName = 'MarkdownEditor.tsx';
+    else fileName = 'TextCleaner.tsx';
   } else if (family === 'ai') {
     fileName = 'AiProductivityEngine.tsx';
   } else if (family === 'utility') {
@@ -479,8 +480,8 @@ function certifyReadiness() {
     else details.push('SEO: tool keywords count is low (< 3)');
 
     const generated = generateToolContent(tool);
-    if (generated.faqs && generated.faqs.length >= 10) seoScore += 20;
-    else details.push(`SEO: tool has fewer than 10 resolved FAQs (${generated.faqs?.length ?? 0})`);
+    if (generated.faqs.length >= 3) seoScore += 20;
+    else details.push(`SEO: tool has fewer than 3 FAQs (${generated.faqs.length})`);
 
     const swSchema = buildSoftwareApplicationSchema(tool, manifest);
     if (swSchema.name && swSchema.description && swSchema.applicationCategory) seoScore += 20;

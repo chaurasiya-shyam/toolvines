@@ -23,7 +23,8 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeroStatsBar } from '@/components/sections/HeroStatsBar';
 import { WindFloatingPages } from '@/components/sections/WindFloatingPages';
 import { AINetworkBg } from '@/components/ui/ai-network-bg';
-import { Hero3DCanvas } from '@/components/hero/Hero3DCanvas';
+import { FileJourneySection } from '@/components/sections/FileJourneySection';
+import { getDataHandling } from '@/lib/catalog/data-handling';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 import { AdSlot } from '@/components/ads/AdSlot';
 
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
     description:
-      'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
+      'Fast, private, client-side online tools for images, PDFs, developers, and calculations. PDF and image files stay on your device.',
     url: 'https://toolvines.com',
     siteName: 'ToolVines',
     type: 'website',
@@ -66,7 +67,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
     description:
-      'Fast, private, client-side online tools for images, PDFs, developers, and calculations. Zero file uploads to servers.',
+      'Fast, private, client-side online tools for images, PDFs, developers, and calculations. PDF and image files stay on your device.',
     images: ['https://toolvines.com/og-image.png'],
   },
 };
@@ -108,6 +109,7 @@ export default function Home() {
   const dailyCuriosity = getDailyCuriosity();
   const accessibleTools = tools.filter((tool) => isToolAccessible(tool));
   const roundedToolCount = Math.floor(accessibleTools.length / 10) * 10;
+  const localCount = accessibleTools.filter((tool) => getDataHandling(tool).kind === 'local').length;
   const coreCategories = categories.filter((c) => c.isCore !== false);
 
   const popularToolIds = [
@@ -170,7 +172,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqJsonLd) }}
       />
-      {/* Animated wind-floating document icons across the full homepage background */}
+      {/* Soft page background */}
       <WindFloatingPages />
 
       {/* ═══════════════════════════════════════════════════════
@@ -181,28 +183,26 @@ export default function Home() {
         {/* 3D Celestial Universe & Cosmic Shockwave Canvas */}
         <AINetworkBg />
 
-        {/* Animated gradient orbs */}
-        <div className="pointer-events-none absolute -left-32 -top-8 h-96 w-96 rounded-full bg-indigo-500/20 blur-[80px] animate-float" />
-        <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-violet-400/25 blur-[70px] animate-float" style={{ animationDelay: '1.5s' }} />
-        <div className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-400/20 blur-[60px] animate-float" style={{ animationDelay: '3s' }} />
-        <div className="pointer-events-none absolute right-1/4 top-1/2 h-48 w-48 rounded-full bg-pink-400/15 blur-[50px] animate-float" style={{ animationDelay: '2s' }} />
+        {/* Still gradient orbs */}
+        <div className="pointer-events-none absolute -left-32 -top-8 h-96 w-96 rounded-full bg-indigo-500/20 blur-[80px]" />
+        <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-violet-400/25 blur-[70px]" />
+        <div className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-400/20 blur-[60px]" />
+        <div className="pointer-events-none absolute right-1/4 top-1/2 h-48 w-48 rounded-full bg-pink-400/15 blur-[50px]" />
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          {/* Left: headline + CTA with continuous swinging pendulum feel */}
+          {/* Left: headline + CTA */}
           <div className="space-y-4">
             {/* Badge row */}
-            <div className="mb-6 flex flex-wrap gap-2 animate-fade-in select-none">
+            <div className="mb-6 flex flex-wrap gap-2 select-none">
               <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 px-3.5 py-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 shadow-2xs hover:scale-105 transition-transform duration-300">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 Your files stay on your device
               </span>
             </div>
 
-            {/* Hero Text with Subtle Pendulum Swinging Motion */}
-            <div className="animate-hero-text-swing">
+            <div>
               <h1 className="max-w-2xl text-3xl font-black leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
                 <span className="block text-indigo-650 dark:text-indigo-400 font-extrabold text-2xl sm:text-3xl lg:text-4xl mb-1 tracking-normal">
                   ToolVines:
@@ -235,7 +235,7 @@ export default function Home() {
             </div>
 
             {/* Stats counter bar */}
-            <HeroStatsBar toolCount={roundedToolCount} categoryCount={coreCategories.length} />
+            <HeroStatsBar toolCount={roundedToolCount} categoryCount={coreCategories.length} localCount={Math.floor(localCount / 10) * 10} />
           </div>
 
           {/* Right: Search card */}
@@ -303,7 +303,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════
           CATEGORIES GRID — vibrant per-category color cards
           ═══════════════════════════════════════════════════════ */}
-      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800">
+      <section className="tv-defer px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
@@ -387,7 +387,7 @@ export default function Home() {
                       {/* Footer Row: Tool Count + Explore Link */}
                       <div className="mt-5 flex items-center justify-between pt-3.5 border-t border-slate-100/80 dark:border-slate-800/60 shrink-0">
                         <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
-                          {toolCount} tools
+                          {toolCount} {toolCount === 1 ? 'tool' : 'tools'}
                         </span>
                         <span className={`text-xs font-black flex items-center gap-1 transition-all group-hover:gap-1.5 ${arrowAccent}`}>
                           Explore <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
@@ -402,59 +402,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3D Visual Hero Tech Accent */}
-      <section className="px-4 py-10 sm:py-14 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-b from-slate-50/70 via-indigo-50/20 to-transparent dark:from-slate-900/60 dark:via-indigo-950/20 dark:to-transparent">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-200/50 dark:border-indigo-800/50 px-3 py-1 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-500 animate-pulse" />
-                Next-Gen Tool Architecture
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-                Engineered for <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-400">Tactile Speed</span> &amp; Zero Latency
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-                Experience physical click depressions, GPU-accelerated 3D perspective tilts, and zero-re-render mouse spotlighting powered by WebGL and OKLCH color dynamics.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-4 sm:p-5 pb-5 sm:pb-6 backdrop-blur-md">
-                  <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400">60+ FPS</p>
-                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">Hardware Accelerated 3D</p>
-                </div>
-                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-4 sm:p-5 pb-5 sm:pb-6 backdrop-blur-md">
-                  <p className="text-2xl font-black text-cyan-600 dark:text-cyan-400">0 ms</p>
-                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">Client-Side Data Latency</p>
-                </div>
-              </div>
-              <div className="pt-2">
-                <Link
-                  href="/tools"
-                  className="tv-btn-primary h-12 px-7 text-xs font-black uppercase tracking-wider"
-                >
-                  <span>Explore All Interactive Tools</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-            </div>
-
-            {/* 3D WebGL Canvas Interactive Core Container */}
-            <div className="relative rounded-3xl border border-indigo-200/60 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-500/10 via-slate-900/5 to-transparent dark:from-indigo-950/40 dark:via-slate-950/80 dark:to-slate-900 p-2 sm:p-4 shadow-2xl shadow-indigo-500/10 overflow-hidden">
-              <Hero3DCanvas />
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center pointer-events-none">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-indigo-200/50 dark:border-indigo-800/50 shadow-xs">
-                  ✨ Move Cursor to Tilt &amp; Interact in 3D
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <FileJourneySection localCount={localCount} onlineCount={accessibleTools.length - localCount} />
 
       <QuickAccessDashboard />
 
       {/* Daily Curiosity Section */}
-      <section className="px-4 py-8 sm:px-6 lg:px-8 bg-slate-50/10 dark:bg-slate-900/5">
+      <section className="tv-defer px-4 py-8 sm:px-6 lg:px-8 bg-slate-50/10 dark:bg-slate-900/5">
         <div className="mx-auto max-w-7xl">
           <Card3DTilt intensity={4}>
             <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-gradient-to-br from-indigo-50/40 via-white to-violet-50/30 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20 p-6 sm:p-8 pb-7 sm:pb-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md hover:border-indigo-300 dark:hover:border-indigo-700/60 transition-all duration-300">
@@ -468,7 +421,7 @@ export default function Home() {
                     {dailyCuriosity.badge}
                   </span>
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                    <Sparkles className="h-3.5 w-3.5 text-indigo-500 animate-pulse" /> Daily Curiosity
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-500" /> Daily Curiosity
                   </span>
                 </div>
                 <p className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-snug">
@@ -495,7 +448,7 @@ export default function Home() {
       </section>
 
       {/* Quick Tool Directories — category-accented 3D cards */}
-      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+      <section className="tv-defer px-4 py-16 sm:py-20 sm:px-6 lg:px-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
         <div className="mx-auto max-w-7xl space-y-10">
           <div className="text-center max-w-3xl mx-auto">
             <span className="inline-flex items-center rounded-full bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-100 dark:border-cyan-900/50 px-3 py-1 text-xs font-bold text-cyan-700 dark:text-cyan-400 mb-3">
@@ -618,7 +571,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
+      <section className="tv-defer px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
@@ -649,7 +602,7 @@ export default function Home() {
       </div>
 
       {/* WHY TOOLVINES — premium left-accented feature cards */}
-      <section className="bg-slate-50/50 dark:bg-slate-900/20 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
+      <section className="tv-defer bg-slate-50/50 dark:bg-slate-900/20 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900/50 px-3.5 py-1.5 text-xs font-bold text-teal-700 dark:text-teal-400 mb-3">
@@ -692,7 +645,7 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS — numbered steps with connecting flow */}
-      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 bg-white dark:bg-slate-950">
+      <section className="tv-defer px-4 py-16 sm:py-20 sm:px-6 lg:px-8 bg-white dark:bg-slate-950">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 mb-3">
@@ -734,7 +687,7 @@ export default function Home() {
       </section>
 
       {/* How Browser-Local Processing Works */}
-      <section className="bg-slate-50 dark:bg-slate-900/10 border-t border-slate-200 dark:border-slate-800 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
+      <section className="tv-defer bg-slate-50 dark:bg-slate-900/10 border-t border-slate-200 dark:border-slate-800 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 text-center">
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-3">
@@ -795,7 +748,7 @@ export default function Home() {
       </section>
 
       {/* PDF Tools Comparison Block */}
-      <section className="bg-white dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
+      <section className="tv-defer bg-white dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800 px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 text-center">
             <span className="inline-flex items-center gap-1 rounded-full bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 px-3 py-1 text-xs font-bold text-red-700 dark:text-red-400 mb-3">
@@ -857,7 +810,7 @@ export default function Home() {
       </section>
 
       {/* Short Homepage FAQ */}
-      <section className="px-4 py-16 sm:py-20 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-900/10">
+      <section className="tv-defer px-4 py-16 sm:py-20 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-900/10">
         <div className="mx-auto max-w-4xl">
           <div className="mb-10 text-center">
             <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900/60 px-3 py-1 text-xs font-black text-teal-700 dark:text-teal-400 mb-3 shadow-xs">
@@ -910,7 +863,7 @@ export default function Home() {
       <TestimonialsSection />
 
       {/* Final CTA — premium glassmorphic card with multi-stop radial spotlights */}
-      <section className="relative overflow-hidden border-t border-slate-200/80 dark:border-slate-800/80 px-4 py-20 sm:px-6 lg:px-8">
+      <section className="tv-defer relative overflow-hidden border-t border-slate-200/80 dark:border-slate-800/80 px-4 py-20 sm:px-6 lg:px-8">
         {/* Soft glowing ambient radial spotlights */}
         <div className="pointer-events-none absolute left-1/4 top-0 h-96 w-96 rounded-full bg-indigo-500/15 blur-[100px]" />
         <div className="pointer-events-none absolute right-1/4 bottom-0 h-96 w-96 rounded-full bg-violet-500/15 blur-[100px]" />

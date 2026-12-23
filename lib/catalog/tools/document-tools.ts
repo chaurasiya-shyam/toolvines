@@ -178,6 +178,11 @@ export const documentTools: Tool[] = [
     ],
     faq: [
       {
+        question: 'Are "Apple" and "apple" treated as the same line?',
+        answer:
+          'Yes, unless you turn on Case Sensitive. Spaces at the start and end of a line are ignored too, and you can switch that off.',
+      },
+      {
         question: 'Does Duplicate Line Remover reorder my unique lines?',
         answer:
           'No. Unique lines keep their first-seen sequence unless you specifically run the Text Sorter tool.',
@@ -348,7 +353,7 @@ export const documentTools: Tool[] = [
     name: 'Word & Character Counter',
     description: 'Count total words, characters, spaces, and paragraphs in real time.',
     fullDescription:
-      'Word & Character Counter scans text inputs to output total characters, non-space characters, words, lines, and reading metrics instantly.',
+      'Count characters with and without spaces, words and lines as you type, and see how long the text takes to read.',
     categoryId: 'document-tools',
     category: 'Document Tools',
     family: 'document',
@@ -390,54 +395,6 @@ export const documentTools: Tool[] = [
       'check essay length',
       'letter count tool',
       'words and characters counter',
-    ],
-  },
-  {
-    id: 'line-counter',
-    name: 'Line Counter Tool',
-    description: 'Count total lines, empty lines, average length, and non-empty lines.',
-    fullDescription:
-      'Line Counter Tool helps developers and editors measure total vertical lines, populated text lines, empty spacing lines, average line length, and longest line characters.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '↕️',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste text or upload code/CSV/log files',
-        text: 'Paste code blocks, server logs, or CSV exports, or click Upload File (.txt, .md, .csv).',
-      },
-      {
-        name: 'Inspect all 5 line metrics',
-        text: 'View Total Lines, Populated Lines, Empty Lines, Avg Line Length, and Max Line Length in real time.',
-      },
-      {
-        name: 'Copy text or export metrics report',
-        text: 'Click Copy Input or Export Report .txt to save the exact line audit breakdown.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Does Line Counter separate whitespace-only lines cleanly?',
-        answer:
-          'Yes. Any empty line or line containing only spaces/tabs is tallied under Empty Lines separately from Populated Lines.',
-      },
-      {
-        question: 'How does it treat Windows CRLF vs Unix LF line breaks?',
-        answer:
-          'It splits on both CRLF and LF identically so Windows and Linux files return exact line totals.',
-      },
-    ],
-    keywords: [
-      'line counter',
-      'count text lines',
-      'number of lines',
-      'raw file lines',
-      'count lines in text file',
-      'total lines counter online',
-      'line count checker free',
-      'source code line counter',
     ],
   },
   {
@@ -882,7 +839,7 @@ export const documentTools: Tool[] = [
     name: 'Empty Line Remover',
     description: 'Remove all blank lines or whitespace-only lines from document blocks.',
     fullDescription:
-      'Empty Line Remover scans documents and lists, removing blank lines and whitespace-only divider rows to output compact text files.',
+      'Paste a list or document and remove every blank line, including lines that only contain spaces. Copy the tidy text in one click.',
     categoryId: 'document-tools',
     category: 'Document Tools',
     family: 'document',
@@ -923,54 +880,6 @@ export const documentTools: Tool[] = [
       'delete blank lines free',
       'remove double spaces from document',
       'sanitize spacing whitespace',
-    ],
-  },
-  {
-    id: 'random-text-generator',
-    name: 'Random Text Generator',
-    description: 'Generate customizable strings of random alphanumeric characters.',
-    fullDescription:
-      'Random Text Generator creates customizable mock character strings matching your configured length for form fuzzing, QA tests, and placeholder layouts.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '🎲',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Set character length slider',
-        text: 'Choose how many random alphanumeric characters to generate.',
-      },
-      {
-        name: 'Preview generated string immediately',
-        text: 'Random characters update immediately when length changes.',
-      },
-      {
-        name: 'Copy into your test fixture or mockup',
-        text: 'Click Copy to transfer the string directly to your clipboard.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Should I use Random Text Generator for production cryptographic passwords?',
-        answer:
-          'No — for security secrets use a cryptographic Password Generator. Random Text Generator is designed for QA test inputs and UI stress testing.',
-      },
-      {
-        question: 'Does generation work without internet connectivity?',
-        answer:
-          'Yes, all mock character strings generate locally inside your browser.',
-      },
-    ],
-    keywords: [
-      'random text generator',
-      'mock string creator',
-      'generate test characters',
-      'placeholder text',
-      'lorem ipsum generator online free',
-      'generate placeholder text',
-      'mock latin text creator',
-      'random character generator',
     ],
   },
   {

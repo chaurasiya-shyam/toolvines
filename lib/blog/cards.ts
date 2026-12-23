@@ -1,5 +1,5 @@
-import type { Tool } from '@/lib/catalog/types';
-import { getToolById } from '@/lib/catalog/helpers';
+import type { LightTool as Tool } from '@/lib/catalog/light-tool';
+import { getLightToolById as getToolById } from '@/lib/catalog/light';
 import type { NeelStackBook } from '@/lib/blog/types';
 
 function escapeHtml(raw: string): string {

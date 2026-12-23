@@ -1,3 +1,4 @@
+import { getSearchTitle, trimDescription } from '@/lib/seo/search-text';
 import { test, expect } from 'vitest';
 import { getToolById } from '@/lib/catalog/helpers';
 import { buildToolMetadata } from '@/lib/seo/metadata';
@@ -15,8 +16,8 @@ export function runToolSeoTests(toolId: string) {
       // Metadata builder tests
       const toolMetadata = buildToolMetadata(tool);
       expect(toolMetadata).toBeDefined();
-      expect(toolMetadata.title).toContain(tool.name);
-      expect(toolMetadata.description).toBe(tool.fullDescription || tool.description);
+      expect(toolMetadata.title).toBe(getSearchTitle(tool));
+      expect(toolMetadata.description).toBe(trimDescription(tool.fullDescription || tool.description));
       const expectedCanonical = tool.subdomainSlug === 'image-resizer'
         ? 'https://image-resizer.toolvines.com/'
         : `/tools/${toolId}`;

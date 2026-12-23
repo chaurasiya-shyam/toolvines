@@ -32,10 +32,10 @@ import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type VehicleEnergyTab =
   | 'solar-panel-calculator' | 'battery-backup-calculator' | 'ups-calculator' | 'inverter-calculator'
-  | 'power-consumption-calculator' | 'kw-to-hp-converter' | 'energy-cost-calculator' | 'ev-charging-cost-calculator'
-  | 'mileage-calculator' | 'trip-cost-calculator' | 'car-loan-calculator' | 'bike-loan-calculator'
+  | 'power-consumption-calculator' | 'kw-to-hp-converter' | 'ev-charging-cost-calculator'
+  | 'mileage-calculator' | 'car-loan-calculator' | 'bike-loan-calculator'
   | 'vehicle-depreciation-calculator' | 'ev-savings-calculator' | 'road-trip-planner-calculator'
-  | 'fuel-efficiency-converter' | 'car-affordability-calculator';
+  | 'car-affordability-calculator';
 
 const CLASS_DEPRECIATION: Record<Exclude<VehicleClassPreset, 'custom'>, { yr1: number; annual: number }> = {
   sedan: { yr1: 18, annual: 14 },
@@ -185,7 +185,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           inverterEffPct,
         });
       case 'power-consumption-calculator':
-      case 'energy-cost-calculator':
         return calculatePowerAndEnergyCost({ loadWatts, hoursPerDay, elecRate, applianceCount });
       case 'kw-to-hp-converter':
         return calculateKwHpAll(kwValue);
@@ -208,19 +207,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           fuelPrice,
           roundTrip: false,
           travelers: 1,
-          nights: 0,
-          nightlyHotelCost: 0,
-          dailyFoodAndTolls: 0,
-        });
-      case 'trip-cost-calculator':
-        return calculateMileageAndTrip({
-          mode: 'trip-cost',
-          distance: tripDistance,
-          fuelUsed,
-          mileage: vehicleMileage,
-          fuelPrice,
-          roundTrip,
-          travelers,
           nights: 0,
           nightlyHotelCost: 0,
           dailyFoodAndTolls: 0,
@@ -255,8 +241,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           annualDropPct,
           annualKmOrMiles: annualDistance,
         });
-      case 'fuel-efficiency-converter':
-        return calculateFuelEfficiencyAll(fuelEfficiencyVal, fuelUnit);
       case 'car-affordability-calculator':
         return calculateCarAffordability({
           monthlyBudget,
@@ -335,18 +319,15 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
             ['battery-backup-calculator', '🔋 Battery Backup'],
             ['ups-calculator', '🔌 UPS Size'],
             ['inverter-calculator', '⚡ Inverter Cap.'],
-            ['power-consumption-calculator', '📉 Power Usage'],
+            ['power-consumption-calculator', '💵 Power & Cost'],
             ['kw-to-hp-converter', '⚙️ kW ⇄ HP'],
-            ['energy-cost-calculator', '💵 Energy Cost'],
             ['ev-charging-cost-calculator', '🚗 EV Charging'],
             ['mileage-calculator', '⛽ Mileage'],
-            ['trip-cost-calculator', '🗺️ Trip Fuel'],
             ['car-loan-calculator', '🚘 Car Loan'],
             ['bike-loan-calculator', '🏍️ Bike Loan'],
             ['vehicle-depreciation-calculator', '📉 Depreciation'],
             ['ev-savings-calculator', '🌳 EV vs Gas'],
             ['road-trip-planner-calculator', '🎒 Road Trip'],
-            ['fuel-efficiency-converter', '📏 MPG ⇄ L/100km'],
             ['car-affordability-calculator', '💰 Car Budget'],
           ] as const
         ).map(([tab, label]) => (
@@ -377,38 +358,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           </h3>
 
           <div className="space-y-4">
-            {/* Fuel Efficiency Converter (Fixed Source Selector + No Currency Symbol!) */}
-            {activeTab === 'fuel-efficiency-converter' && (
-              <>
-                <div>
-                  <label htmlFor="fuel-unit-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                    Source Fuel Economy Unit
-                  </label>
-                  <select
-                    id="fuel-unit-select"
-                    value={fuelUnit}
-                    onChange={(e) => setFuelUnit(e.target.value as FuelEfficiencyUnit)}
-                    className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2"
-                  >
-                    <option value="us_mpg">US Miles per Gallon (US MPG)</option>
-                    <option value="uk_mpg">UK Imperial MPG</option>
-                    <option value="km_l">Kilometers per Liter (km/L)</option>
-                    <option value="l_100km">Liters per 100 km (L/100km)</option>
-                  </select>
-                </div>
-                <RangeNumberField
-                  id="eff-value-input"
-                  label="Input Fuel Economy"
-                  value={fuelEfficiencyVal}
-                  onChange={setFuelEfficiencyVal}
-                  min={0.5}
-                  sliderMax={100}
-                  step={0.5}
-                  suffix={fuelUnit === 'km_l' ? 'km/L' : fuelUnit === 'l_100km' ? 'L/100km' : 'MPG'}
-                />
-              </>
-            )}
-
             {/* Car Affordability (APR, Term, Tax, Trade-In, 20/4/10 Income!) */}
             {activeTab === 'car-affordability-calculator' && (
               <>
@@ -493,8 +442,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
               </>
             )}
 
-            {/* Power / Battery / UPS / Inverter / Energy Cost */}
-            {['battery-backup-calculator', 'ups-calculator', 'inverter-calculator', 'power-consumption-calculator', 'energy-cost-calculator'].includes(activeTab) && (
+            {/* Power / Battery / UPS / Inverter / Power Use */}
+            {['battery-backup-calculator', 'ups-calculator', 'inverter-calculator', 'power-consumption-calculator'].includes(activeTab) && (
               <>
                 <RangeNumberField
                   id="load-watts-input"
@@ -545,7 +494,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                 {activeTab === 'inverter-calculator' && (
                   <RangeNumberField id="target-backup-hours" label="Desired Backup Target (Hours)" value={targetBackupHours} onChange={setTargetBackupHours} min={0.5} max={24} sliderMax={12} step={0.5} suffix="hrs" />
                 )}
-                {['power-consumption-calculator', 'energy-cost-calculator'].includes(activeTab) && (
+                {activeTab === 'power-consumption-calculator' && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
                       <RangeNumberField id="hours-per-day-input" label="Usage Hours / Day" value={hoursPerDay} onChange={setHoursPerDay} min={0.5} max={24} sliderMax={24} step={0.5} suffix="h" />
@@ -609,8 +558,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
               </>
             )}
 
-            {/* Mileage / Trip Cost / Road Trip */}
-            {['mileage-calculator', 'trip-cost-calculator', 'road-trip-planner-calculator'].includes(activeTab) && (
+            {/* Mileage / Road Trip */}
+            {['mileage-calculator', 'road-trip-planner-calculator'].includes(activeTab) && (
               <>
                 <RangeNumberField id="trip-distance-input" label="One-Way Distance (km / miles)" value={tripDistance} onChange={setTripDistance} min={1} sliderMax={5000} step={5} />
                 {activeTab === 'mileage-calculator' ? (

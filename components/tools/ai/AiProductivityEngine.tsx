@@ -383,8 +383,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
   const [streamingDraft, setStreamingDraft] = useState<string>('');
   const [providerLabel, setProviderLabel] = useState<string>('');
   const [error, setError] = useState<string>('');
-  const [jdSeniority, setJdSeniority] = useState<string>('Senior');
-  const [jdCompanyType, setJdCompanyType] = useState<string>('Fast-growing Startup');
+  const [jdSeniority, setJdSeniority] = useState<string>('');
+  const [jdCompanyType, setJdCompanyType] = useState<string>('');
 
   // Tone & Length states
   const [tone, setTone] = useState<string>('professional');
@@ -643,8 +643,8 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
           sysPrompt = `Write a detailed Standard Operating Procedure (SOP) for the ${sopDept} department complying with ${sopCompliance} guidelines.`;
           usrPrompt = `Goal: ${inputTitle}\nSteps: ${inputText}`;
         } else if (activeTab === 'ai-job-description-generator') {
-          sysPrompt = `You are an expert recruitment advisor. Generate a structured Job Description in markdown. Seniority: ${jdSeniority}, Company Type: ${jdCompanyType}, Work Mode: ${jobWorkMode}, Location: ${jobLocation || 'Flexible'}, Salary: ${jdSalary || 'Competitive'}. Tone: ${tone}. Length: ${lengthLimit}.`;
-          usrPrompt = `Job Title: ${inputTitle}\nSeniority: ${jdSeniority}\nCompany Type: ${jdCompanyType}\nWork Mode: ${jobWorkMode}\nLocation: ${jobLocation || 'Flexible'}\nSalary Range: ${jdSalary || 'Competitive'}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications:\n${inputText}`;
+          sysPrompt = `You are an expert recruitment advisor. Generate a structured Job Description in markdown. Seniority: ${jdSeniority || 'match the job title'}, Company Type: ${jdCompanyType || 'not specified'}, Work Mode: ${jobWorkMode}, Location: ${jobLocation || 'Flexible'}, Salary: ${jdSalary || 'Competitive'}. Tone: ${tone}. Length: ${lengthLimit}.`;
+          usrPrompt = `Job Title: ${inputTitle}\nSeniority: ${jdSeniority || 'match the job title'}\nCompany Type: ${jdCompanyType || 'not specified'}\nWork Mode: ${jobWorkMode}\nLocation: ${jobLocation || 'Flexible'}\nSalary Range: ${jdSalary || 'Competitive'}\nKey Skills: ${inputKeywords}\nPrimary Role Specifications:\n${inputText}`;
         }
 
         let liveModelLabel = 'AWS Bedrock';
@@ -864,6 +864,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                         className="tv-input mt-1"
                         disabled={isGenerating}
                       >
+                        <option value="">Match the job title</option>
                         <option value="Junior">Junior (1-2 years exp)</option>
                         <option value="Mid-Level">Mid-Level (3-5 years exp)</option>
                         <option value="Senior">Senior (5-8 years exp)</option>
@@ -880,6 +881,7 @@ export default function AiProductivityEngine({ tool }: ToolRendererProps) {
                         className="tv-input mt-1"
                         disabled={isGenerating}
                       >
+                        <option value="">Not specified</option>
                         <option value="Fast-growing Startup">Fast-growing Startup</option>
                         <option value="Venture-Backed Business">Venture-Backed Business</option>
                         <option value="Mid-Sized Enterprise">Mid-Sized Enterprise</option>

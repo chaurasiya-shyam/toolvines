@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Words in documents and tests are not classes. */
+@source not '../docs';
+@source not '../claude-seo';
+@source not '../infra';
+@source not '../test-utils';
+@source not '../**/*.md';
+@source not '../**/*.test.ts';
+@source not '../**/*.test.tsx';
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -871,6 +880,23 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+html[data-consent='saved'] [data-tv-consent-banner=''] {
+  display: none;
+}
+
+/* Sections below the first screen are laid out when they come near, not while the page is opening. */
+@utility tv-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+@utility tv-defer-children {
+  & > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
   }
 }
 

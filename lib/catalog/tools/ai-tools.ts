@@ -54,7 +54,7 @@ export const aiTools: Tool[] = [
     name: 'AI Paragraph Rewriter',
     description: 'Rewrite paragraphs in clear, concise, or professional tones.',
     fullDescription:
-      'Transform draft copy into cleaner wording with tone controls. Useful for emails, docs, and content edits.',
+      'Paste a paragraph and get a clearer version in the tone you choose. Useful for emails, documents and web pages. Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
@@ -103,7 +103,7 @@ export const aiTools: Tool[] = [
     name: 'AI Commit Message Generator',
     description: 'Generate standard git commit messages from code diff descriptions.',
     fullDescription:
-      'AI Commit Message Generator analyzes code change highlights to compile standard, conventional commit messages.',
+      'Describe your code change and get a commit message in the conventional commits style, ready to paste into Git. Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
@@ -152,7 +152,7 @@ export const aiTools: Tool[] = [
     name: 'AI Project README Generator',
     description: 'Generate detailed markdown README templates based on project features.',
     fullDescription:
-      'AI Project README Generator compiles structured documentation templates for project codebases matching lists of features.',
+      'List what your project does and get a structured README with the usual sections, ready to edit. Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
@@ -201,7 +201,7 @@ export const aiTools: Tool[] = [
     name: 'AI User Story Generator',
     description: 'Generate agile user stories and acceptance criteria from feature goals.',
     fullDescription:
-      'AI User Story Generator translates feature descriptions into agile user stories decorated with clear Gherkin acceptance criteria.',
+      'Turn a feature idea into agile user stories with Gherkin acceptance criteria (Given, When, Then). Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
@@ -299,7 +299,7 @@ export const aiTools: Tool[] = [
     name: 'AI Bash Command Generator',
     description: 'Generate terminal bash scripts from natural language definitions.',
     fullDescription:
-      'AI Bash Command Generator translates shell automation descriptions into Linux Bash, macOS Zsh, or Windows PowerShell scripts.',
+      'Say what you want to do in plain English and get the command for Linux Bash, macOS Zsh or Windows PowerShell. Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
@@ -446,7 +446,7 @@ export const aiTools: Tool[] = [
     name: 'AI Blog Title Generator',
     description: 'Generate catchy, SEO-friendly headline titles from focus keywords.',
     fullDescription:
-      'AI Blog Title Generator processes keywords to compile click-worthy blog titles tailored by target audience and headline format.',
+      'Enter your topic and audience to get a list of blog title ideas in the headline style you pick. Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
@@ -690,7 +690,7 @@ export const aiTools: Tool[] = [
     name: 'AI Cover Letter Generator',
     description: 'Draft customized cover letters matching job descriptions and resumes.',
     fullDescription:
-      'AI Cover Letter Generator aligns candidate achievements, target company details, and keywords into tailored application letters.',
+      'Enter your achievements and the job details to get a cover letter written for that company, ready to edit. Uses AI on a server.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',

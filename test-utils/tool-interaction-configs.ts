@@ -637,7 +637,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'demo-minifier': {
+  'code-minifier': {
     validPresets: [
       {
         inputs: [],
@@ -646,7 +646,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'demo-formatter': {
+  'code-formatter': {
     validPresets: [
       {
         inputs: [],
@@ -748,14 +748,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
   },
 
   // Image Tools
-  'jpg-png-converter': {
-    validPresets: [],
-    invalidPresets: [],
-  },
-  'jpg-webp-converter': {
-    validPresets: [],
-    invalidPresets: [],
-  },
   'image-compressor': {
     validPresets: [],
     invalidPresets: [],
@@ -1070,17 +1062,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'line-counter': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'reading-time-calculator': {
     validPresets: [
       {
@@ -1192,17 +1173,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'remove-empty-lines': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'random-text-generator': {
     validPresets: [
       {
         inputs: [
@@ -2332,17 +2302,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'energy-cost-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'ev-charging-cost-calculator': {
     validPresets: [
       {
@@ -2355,17 +2314,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'mileage-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'trip-cost-calculator': {
     validPresets: [
       {
         inputs: [
@@ -2411,17 +2359,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
   },
 
   'road-trip-planner-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'fuel-efficiency-converter': {
     validPresets: [
       {
         inputs: [

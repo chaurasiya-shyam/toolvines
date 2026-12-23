@@ -56,7 +56,10 @@ if (runNode(tscBin, ['--noEmit']) !== 0) {
   process.exit(1);
 }
 
-// 1. Generate CloudFront KeyValueStore seed map
+// 1. Refresh the small catalogue used by the browser, then the CloudFront KeyValueStore seed map
+if (runNode(tsxBin, ['scripts/generate-catalog-index.ts']) !== 0) {
+  process.exit(1);
+}
 if (runNode(tsxBin, ['scripts/generate-edge-maps.ts']) !== 0) {
   process.exit(1);
 }

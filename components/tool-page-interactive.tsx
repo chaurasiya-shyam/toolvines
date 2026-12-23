@@ -69,7 +69,8 @@ export function ToolPageInteractive({ tool, initialWorkflowConfig, assistantConf
           setWorkflowConfig(null);
         }}
       />
-      <section className="min-w-0">
+      <section className="min-w-0" aria-labelledby="tool-workspace-title">
+        <h2 id="tool-workspace-title" className="sr-only">{tool.name} workspace</h2>
         <ErrorBoundary key={tool.id}>
           <Suspense fallback={<div className="min-h-[320px] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-50/40 dark:bg-slate-900/40 animate-pulse" />}>
             <ToolInterface

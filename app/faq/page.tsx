@@ -68,10 +68,10 @@ export default function FaqPage() {
           {faqs.map((faq, index) => (
             <Card3DTilt key={index} intensity={4}>
               <div className="card-spotlight rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-6 pb-6.5 shadow-xs space-y-2.5">
-                <h3 className="text-base font-black text-slate-900 dark:text-white flex items-start gap-2.5">
+                <h2 className="text-base font-black text-slate-900 dark:text-white flex items-start gap-2.5">
                   <span className="text-indigo-600 dark:text-indigo-400 font-extrabold" aria-hidden="true">Q.</span>
                   <span>{faq.q}</span>
-                </h3>
+                </h2>
                 <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-350 pl-6 leading-relaxed border-l-2 border-indigo-100 dark:border-indigo-900/60 font-medium">
                   {faq.a}
                 </div>

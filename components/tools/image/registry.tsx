@@ -4,7 +4,6 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 const ImageResizer = dynamic(() => import('@/components/tools/image/ImageResizer'));
 const SocialMediaResizer = dynamic(() => import('@/components/tools/image/SocialMediaResizer'));
 const ImageCompressor = dynamic(() => import('@/components/tools/image/ImageCompressor'));
-const JpgPngConverter = dynamic(() => import('@/components/tools/image/JpgPngConverter'));
 const UniversalImageConverter = dynamic(() => import('@/components/tools/image/UniversalImageConverter'));
 const ImageCollageMaker = dynamic(() => import('./ImageCollageMaker'));
 const ImageCropper = dynamic(() => import('./ImageCropper'));
@@ -19,7 +18,6 @@ const QrCodeScanner = dynamic(() => import('./QrCodeScanner'));
 const BarcodeGenerator = dynamic(() => import('./BarcodeGenerator'));
 const ScreenshotMockupSuite = dynamic(() => import('@/components/tools/image/ScreenshotMockupSuite'));
 const ImageDiffViewer = dynamic(() => import('@/components/tools/image/ImageDiffViewer'));
-const HumanBodyExplorer = dynamic(() => import('./HumanBodyExplorer'));
 
 // Phase 2 new tools
 const ImageToText = dynamic(() => import('./ImageToText'));
@@ -60,13 +58,7 @@ export const imageToolRenderers: ToolRendererMap = {
     <ImageCompressor tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
 
-  'jpg-png-converter': ({ tool, workflowConfig, onResultChange }) => (
-    <JpgPngConverter tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
-  ),
 
-  'jpg-webp-converter': ({ tool, workflowConfig, onResultChange }) => (
-    <UniversalImageConverter tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
-  ),
 
   'universal-image-converter': ({ tool, workflowConfig, onResultChange }) => (
     <UniversalImageConverter tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
@@ -87,7 +79,6 @@ export const imageToolRenderers: ToolRendererMap = {
   'qr-code-scanner': (props) => <QrCodeScanner {...props} />,
   'barcode-generator': (props) => <BarcodeGenerator {...props} />,
   'image-diff-viewer': (props) => <ImageDiffViewer {...props} />,
-  'human-body-explorer': (props) => <HumanBodyExplorer {...props} />,
 
   // Phase 2
   'image-to-text': (props) => <ImageToText {...props} />,

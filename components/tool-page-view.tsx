@@ -1,17 +1,14 @@
-'use client';
-
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, ExternalLink, BookOpen, ArrowRight, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
 import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
 import { blogPosts } from '@/lib/blog-posts';
 import type { Tool } from '@/lib/catalog';
-import { faqs, getToolLinkingSections, getToolManifest } from '@/lib/catalog';
+import { getToolLinkingSections, getToolManifest } from '@/lib/catalog';
 import { getDataHandling } from '@/lib/catalog/data-handling';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buildBreadcrumbSchema, buildToolBreadcrumbs } from '@/lib/breadcrumbs';
-import { buildFaqSchema, buildHowToSchema, buildSoftwareApplicationSchema, buildWebApplicationSchema } from '@/lib/seo/schema';
-import { trackRecentTool } from '@/lib/user/favorites';
+import { buildFaqSchema, buildSoftwareApplicationSchema, buildWebApplicationSchema } from '@/lib/seo/schema';
+import { RecentToolTracker } from '@/components/tool/RecentToolTracker';
 import { ToolPageInteractive } from '@/components/tool-page-interactive';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
@@ -21,7 +18,6 @@ import {
   ToolHowToSection,
   ToolLinkSection,
   ToolIntroductionSection,
-  ToolFeaturesSection,
   ToolUseCasesSection,
 } from '@/components/tool-page-sections';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
@@ -32,6 +28,11 @@ import { ToolEngagementBar } from '@/components/tools/shared/ToolEngagementBar';
 import { compressImageTargetKbs } from '@/lib/seo-routes';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
+
+/** The page text is already in the HTML, so the browser does not need a second copy of it. */
+function toBrowserTool(tool: Tool): Tool {
+  return { ...tool, fullDescription: '', keywords: [], faq: undefined, howToSteps: undefined };
+}
 
 function getRelevantTutorials(tool: Tool) {
   return blogPosts
@@ -197,50 +198,41 @@ function OtherSizesNav({ currentKb }: { currentKb: number }) {
   );
 }
 
-function AlternateVariationsNav({ toolId, toolName }: { toolId: string; toolName: string }) {
-  const [isExpanded, setIsExpanded] = useState(false);
+function VariationLink({ alias }: { alias: (typeof toolIntentAliases)[number] }) {
+  return (
+    <Link
+      href={`/${alias.slug}`}
+      prefetch={false}
+      className="group flex flex-col rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-indigo-50/20 hover:border-indigo-100 dark:hover:bg-slate-800 p-2.5 transition"
+    >
+      <span className="text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition">{alias.title}</span>
+      <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{alias.description}</span>
+    </Link>
+  );
+}
 
+function AlternateVariationsNav({ toolId }: { toolId: string }) {
   const aliases = toolIntentAliases.filter((alias) => alias.canonicalToolId === toolId);
-
   if (aliases.length === 0) return null;
-
-  const displayLimit = isExpanded ? aliases.length : 4;
-  const visibleAliases = aliases.slice(0, displayLimit);
-  const hasMore = aliases.length > 4;
+  const more = aliases.slice(4);
 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-          <Link2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-          <h3 className="font-bold text-xs text-slate-900 dark:text-slate-100">Popular Variations &amp; Search Intents</h3>
-        </div>
-        {hasMore && (
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-          >
-            {isExpanded ? 'Show Less' : `+${aliases.length - 4} More`}
-          </button>
-        )}
-      </div>
+      <h2 className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-slate-100">
+        <Link2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+        Popular ways to use this tool
+      </h2>
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {visibleAliases.map((alias) => (
-          <Link
-            key={alias.slug}
-            href={`/${alias.slug}`}
-            className="group flex flex-col rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-indigo-50/20 hover:border-indigo-100 dark:hover:bg-slate-800 p-2.5 transition"
-          >
-            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition">
-              {alias.title}
-            </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-              {alias.description}
-            </span>
-          </Link>
-        ))}
+        {aliases.slice(0, 4).map((alias) => <VariationLink key={alias.slug} alias={alias} />)}
       </div>
+      {more.length > 0 && (
+        <details className="mt-3">
+          <summary className="cursor-pointer py-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">{more.length} more</summary>
+          <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {more.map((alias) => <VariationLink key={alias.slug} alias={alias} />)}
+          </div>
+        </details>
+      )}
     </div>
   );
 }
@@ -358,25 +350,13 @@ export function ToolPageView({
   const toolPresets = isImageOptimizationTool ? (manifest.presets ?? []) : [];
   const assistantConfig = isImageOptimizationTool ? (manifest.assistant ?? null) : null;
 
-  useEffect(() => {
-    trackRecentTool(tool.id);
-  }, [tool.id]);
-
   // Size-specific pages (compress-image-to/Nkb) get rich intent content;
   // all other pages fall back to the generic tool content generator.
   const intentContent = intentKb != null
     ? generateIntentContent({ targetKb: intentKb })
     : null;
   const generatedContent = generateToolContent(tool);
-  const activeContent = intentContent
-    ? {
-      introduction: intentContent.introduction,
-      features: generatedContent.features,
-      useCases: intentContent.useCases,
-      howToUse: intentContent.howToUse,
-      faqs: intentContent.faqs,
-    }
-    : generatedContent;
+  const activeContent = intentContent ?? generatedContent;
 
   const detected = detectIntentRoute(tool.id, initialWorkflowConfig);
   const activeTitle = titleOverride ?? detected?.title ?? tool.name;
@@ -404,13 +384,13 @@ export function ToolPageView({
     manifest,
     activeRoutePath
   );
-  const howToSchema = buildHowToSchema(tool, activeContent.howToUse);
 
   const tutorials = getRelevantTutorials(tool);
   const hasTutorials = tutorials.length > 0;
 
   return (
     <main data-testid="main-content" data-tv-tool-id={tool.id} className="min-h-screen py-8 sm:py-10">
+      <RecentToolTracker toolId={tool.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }} />
@@ -427,7 +407,7 @@ export function ToolPageView({
         <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
           <ErrorBoundary toolId={tool.id}>
             <ToolPageInteractive
-              tool={tool}
+              tool={toBrowserTool(tool)}
               initialWorkflowConfig={initialWorkflowConfig}
               assistantConfig={assistantConfig}
               toolPresets={toolPresets}
@@ -436,14 +416,14 @@ export function ToolPageView({
 
           <ToolEngagementBar toolId={tool.id} toolName={activeTitle} />
 
+          <div className="tv-defer-children space-y-6 sm:space-y-8">
           <ToolIntroductionSection introduction={activeContent.introduction} />
           <AdSlot placement="below-tool" />
-          <ToolFeaturesSection features={activeContent.features} />
           {intentKb != null && <OtherSizesNav currentKb={intentKb} />}
-          <ToolUseCasesSection useCases={activeContent.useCases} />
+          {intentContent && <ToolUseCasesSection useCases={intentContent.useCases} />}
           <ToolHowToSection toolName={tool.name} howToSteps={activeContent.howToUse} />
           <ToolFaqSection faqs={activeContent.faqs} />
-          <AlternateVariationsNav toolId={tool.id} toolName={tool.name} />
+          <AlternateVariationsNav toolId={tool.id} />
           <CategoryComparisonSection categoryId={tool.categoryId} />
           <AdSlot placement="footer-banner" />
           {[
@@ -461,6 +441,7 @@ export function ToolPageView({
             />
           ))}
           <ToolAboutSection tool={tool} titleOverride={activeTitle} />
+          </div>
         </div>
 
         <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">

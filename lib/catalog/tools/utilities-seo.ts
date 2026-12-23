@@ -433,7 +433,7 @@ export const UTILITIES_DEV_SEO_MAP: SeoEnrichmentMap = {
   },
 
   // ── 12 Demo & DeveloperToolsEngine Batch 2 Tools ──
-  'demo-formatter': {
+  'code-formatter': {
     howToSteps: [
       { name: 'Pick Language or Leave Auto-Detect', text: 'Select JavaScript, CSS, HTML, XML, SQL, or JSON — or let Auto-Detect classify the input.' },
       { name: 'Configure Indent Spaces & Max Length', text: 'Choose 2, 4, or 8 spaces indentation cleanly with string-safe tokenizing.' },
@@ -445,7 +445,7 @@ export const UTILITIES_DEV_SEO_MAP: SeoEnrichmentMap = {
       { question: 'Which code languages can Quick Code Formatter beautify?', answer: 'JavaScript/TypeScript, CSS/SCSS, HTML5, XML/SVG, SQL, and JSON.' },
     ],
   },
-  'demo-minifier': {
+  'code-minifier': {
     howToSteps: [
       { name: 'Select Source Language', text: 'Auto-detect or manually choose JavaScript, CSS, HTML, XML, SQL, or JSON.' },
       { name: 'Toggle Comment Preservation (HTML/XML)', text: 'Decide whether HTML/XML comments stay intact while safely compressing markup and scripts.' },

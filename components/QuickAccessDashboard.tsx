@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Star, Clock, Trash2, ArrowRight } from 'lucide-react';
-import { getToolById } from '@/lib/catalog';
+import { useLightTools } from '@/lib/hooks/useCatalogSearch';
 import { getRecentlyUsed, getFavorites, toggleFavorite } from '@/lib/cross-tool-history';
 import { getToolLink } from '@/lib/site-url';
-import { ToolIcon } from '@/components/ui/ToolIcon';
+import { LazyToolIcon as ToolIcon } from '@/components/ui/LazyToolIcon';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 export function QuickAccessDashboard() {
@@ -23,10 +23,10 @@ export function QuickAccessDashboard() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!isMounted) return null;
+  const activeRecents = useLightTools(recents);
+  const activeFavorites = useLightTools(favorites);
 
-  const activeRecents = recents.map((id) => getToolById(id)).filter((tool): tool is NonNullable<typeof tool> => !!tool);
-  const activeFavorites = favorites.map((id) => getToolById(id)).filter((tool): tool is NonNullable<typeof tool> => !!tool);
+  if (!isMounted) return null;
 
   if (activeRecents.length === 0 && activeFavorites.length === 0) {
     return null;

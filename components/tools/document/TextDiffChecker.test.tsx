@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import TextDiffChecker from './TextDiffChecker';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: TextDiffChecker,
   toolId: 'text-diff-checker',
 });

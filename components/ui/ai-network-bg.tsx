@@ -50,6 +50,7 @@ export function AINetworkBg({ className = '' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shockwavesRef = useRef<Shockwave[]>([]);
   const isReducedMotionRef = useRef<boolean>(false);
+  const redrawRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,7 +58,8 @@ export function AINetworkBg({ className = '' }: { className?: string }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    let running = false;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -73,6 +75,7 @@ export function AINetworkBg({ className = '' }: { className?: string }) {
     let isDark = document.documentElement.classList.contains('dark');
     const observer = new MutationObserver(() => {
       isDark = document.documentElement.classList.contains('dark');
+      redrawRef.current();
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
@@ -87,7 +90,11 @@ export function AINetworkBg({ className = '' }: { className?: string }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
+    const onResize = () => {
+      handleResize();
+      redrawRef.current();
+    };
+    window.addEventListener('resize', onResize);
 
     // Initialize cosmic dust & stars
     const particleCount = Math.min(Math.floor((width * height) / 12000), 80);
@@ -300,13 +307,21 @@ export function AINetworkBg({ className = '' }: { className?: string }) {
       }
 
       ctx.globalAlpha = 1.0;
-      animationFrameId = requestAnimationFrame(render);
+      // Draw one still picture. Only a click ripple needs more frames, so an idle page uses no processor time.
+      running = activeShockwaves.length > 0;
+      if (running) animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const redraw = () => {
+      if (running) return;
+      running = true;
+      animationFrameId = requestAnimationFrame(render);
+    };
+    redrawRef.current = redraw;
+    redraw();
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', onResize);
       mediaQuery.removeEventListener('change', motionHandler);
       observer.disconnect();
       cancelAnimationFrame(animationFrameId);
@@ -328,6 +343,7 @@ export function AINetworkBg({ className = '' }: { className?: string }) {
       intensity: 1.0,
       speed: 12,
     });
+    redrawRef.current();
   };
 
   return (

@@ -131,7 +131,7 @@ export default function AboutPage() {
               <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all">
                 <ShieldCheck className="h-6 w-6 text-indigo-600 dark:text-indigo-400 mb-2" />
                 <div>
-                  <h3 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">Privacy First</h3>
+                  <h2 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">Privacy First</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">Browser-focused client-side execution leaves files locally secure on your machine.</p>
                 </div>
               </div>
@@ -141,7 +141,7 @@ export default function AboutPage() {
               <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-cyan-500/10 hover:-translate-y-0.5 transition-all">
                 <Zap className="h-6 w-6 text-cyan-600 dark:text-cyan-400 mb-2" />
                 <div>
-                  <h3 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">High Velocity</h3>
+                  <h2 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">High Velocity</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">Direct-action templates bypass signup barriers, getting work done immediately.</p>
                 </div>
               </div>
@@ -151,7 +151,7 @@ export default function AboutPage() {
               <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all">
                 <Sparkles className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mb-2" />
                 <div>
-                  <h3 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">Precision Audits</h3>
+                  <h2 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">Precision Audits</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">Formulas and ratios are calibrated continuously against official data sources.</p>
                 </div>
               </div>
@@ -325,7 +325,7 @@ export default function AboutPage() {
         <section className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/30 dark:bg-indigo-950/20 p-6 flex flex-col sm:flex-row gap-4 items-center">
           <HeartHandshake className="h-8 w-8 text-indigo-650 dark:text-indigo-400 shrink-0" />
           <div className="text-center sm:text-left space-y-1">
-            <h3 className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">Our Trust Guarantee</h3>
+            <h2 className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">Our Trust Guarantee</h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
               Every formula, converter rate, and file parsing module on ToolVines is strictly open for validation. All calculations run with zero-tracking server models, supported by standard secure SSL/HTTPS encryption protocol.
             </p>

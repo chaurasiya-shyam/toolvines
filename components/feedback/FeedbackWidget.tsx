@@ -4,13 +4,21 @@ import { useState, useEffect } from 'react';
 import { MessageSquare, X, Send } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
 
-interface FeedbackWidgetProps {
+export interface FeedbackRequest {
+  rating?: number;
   toolId?: string;
+  toolName?: string;
 }
 
-export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
+interface FeedbackWidgetProps {
+  toolId?: string;
+  /** What the visitor clicked to open the form. Given when the form is loaded on demand. */
+  initialRequest?: FeedbackRequest;
+}
+
+export function FeedbackWidget({ toolId, initialRequest }: FeedbackWidgetProps) {
   const { success, error: toastError } = useToast();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(initialRequest));
   const [type, setType] = useState<'issue' | 'feature' | 'tool_request'>('issue');
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
@@ -18,7 +26,7 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [prevToolId, setPrevToolId] = useState(toolId);
-  const [activeToolId, setActiveToolId] = useState(toolId);
+  const [activeToolId, setActiveToolId] = useState(initialRequest?.toolId ?? toolId);
 
   if (toolId !== prevToolId) {
     setPrevToolId(toolId);
@@ -48,6 +56,14 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
       const savedMsg = localStorage.getItem('tv_feedback_draft_message');
       const savedEmail = localStorage.getItem('tv_feedback_draft_email');
       const savedType = localStorage.getItem('tv_feedback_draft_type');
+      if (initialRequest?.rating) {
+        const namePart = initialRequest.toolName ? ` for ${initialRequest.toolName}` : '';
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setMessage(`I rated this tool${namePart} ${initialRequest.rating}/5 stars. Here is my feedback: `);
+        setType('feature');
+        if (savedEmail) setEmail(savedEmail);
+        return;
+      }
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (savedMsg) setMessage(savedMsg);
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -55,7 +71,7 @@ export function FeedbackWidget({ toolId }: FeedbackWidgetProps) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (savedType) setType(savedType as any);
     }
-  }, []);
+  }, [initialRequest]);
 
   // Auto-save message draft on change
   useEffect(() => {

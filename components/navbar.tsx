@@ -6,25 +6,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Monitor, Share2, LayoutGrid, Tags, MessageSquare, FileText } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { categories, toolHasCategory, tools } from '@/lib/catalog';
+import { categories } from '@/lib/catalog/categories';
+import shell from '@/lib/catalog/generated/shell.json';
+import { useCatalogSearch, useLightTools } from '@/lib/hooks/useCatalogSearch';
 import { useNavigationProgress, triggerNavigationProgress } from '@/components/navigation-progress';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
-import { getAbsoluteUrl, getCategoryLink, getToolLink, getSiteUrl } from '@/lib/site-url';
+import { getAbsoluteUrl, getCategoryLink, getToolLink, getToolSubdomain, getSiteUrl } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { ToolIcon } from '@/components/ui/ToolIcon';
+import { LazyToolIcon as ToolIcon } from '@/components/ui/LazyToolIcon';
 
-
-interface SearchResultItem {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  type: 'tool' | 'category';
-  score: number;
-  url: string;
-  beta?: boolean;
-  categoryId?: string;
-}
 
 // Escapes regex characters
 function escapeRegExp(string: string) {
@@ -55,16 +45,6 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
     </span>
   );
 }
-
-const navigationGroups = [
-  'pdf-tools',
-  'image-tools',
-  'annotation-tools',
-  'document-tools',
-  'developer-tools',
-  'calculators',
-  'utilities',
-];
 
 const primaryGroupIds = ['pdf-tools', 'image-tools'];
 const RECENT_KEY = 'tv-recent-searches';
@@ -100,16 +80,6 @@ const categoryThemeColors: Record<string, { active: string; hover: string }> = {
   },
 };
 
-const pinnedToolsByCategory: Record<string, string[]> = {
-  'pdf-tools': ['pdf-merger', 'pdf-page-extractor', 'pdf-splitter'],
-  'image-tools': ['qr-code-generator', 'image-resizer', 'image-compressor', 'universal-image-converter'],
-  'annotation-tools': ['annotation-viewer'],
-  'document-tools': ['word-counter-pro', 'doc-text-cleaner', 'case-converter', 'text-diff-checker'],
-  'developer-tools': ['json-formatter', 'json-validator', 'jwt-decoder', 'base64-encoder-decoder'],
-  'calculators': ['age-calculator', 'bmi-calculator', 'pregnancy-due-date-calculator'],
-  'utilities': ['unix-timestamp-converter', 'world-clock', 'days-countdown-timer', 'business-days-calculator'],
-};
-
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -130,10 +100,9 @@ export function Navbar() {
         // Also check if pathname corresponds to a tool that has a subdomainSlug
         const toolMatch = targetUrl.pathname.match(/^\/tools\/([^/]+)/);
         if (toolMatch && toolMatch[1]) {
-          const tool = tools.find((t) => t.id === toolMatch[1]);
-          if (tool && tool.subdomainSlug) {
+          if (getToolSubdomain(toolMatch[1])) {
             // This tool has a dedicated subdomain — perform native navigation to avoid 301 SPA router crash
-            const subdomainUrl = getToolLink(tool.id, true);
+            const subdomainUrl = getToolLink(toolMatch[1], true);
             window.location.href = subdomainUrl;
             return;
           }
@@ -207,6 +176,8 @@ export function Navbar() {
   const handleThemeChange = (newTheme: 'light' | 'dark') => {
     setTheme(newTheme);
     localStorage.setItem('theme', newTheme);
+    // The server-rendered blog reads this older key.
+    localStorage.setItem('tv_theme', newTheme);
     applyTheme(newTheme);
   };
 
@@ -228,7 +199,7 @@ export function Navbar() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadFavorites();
-    const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    const saved = (localStorage.getItem('theme') || localStorage.getItem('tv_theme')) as 'light' | 'dark' | null;
     if (saved) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setTheme(saved);
@@ -271,42 +242,21 @@ export function Navbar() {
     }
   }, []);
 
-  const menuGroups = navigationGroups
-    .map((groupId) => {
-      const category = categories.find((item) => item.id === groupId);
-      if (!category) {
-        return null;
-      }
-
-      const pinned = pinnedToolsByCategory[groupId] ?? [];
-      const categoryTools = tools.filter((tool) => toolHasCategory(tool, groupId));
-      const ranked = [...categoryTools].sort((a, b) => {
-        const aPinned = pinned.includes(a.id) ? 1 : 0;
-        const bPinned = pinned.includes(b.id) ? 1 : 0;
-        if (aPinned !== bPinned) {
-          return bPinned - aPinned;
-        }
-
-        return a.name.localeCompare(b.name);
-      });
-
-      const items = ranked
-        .slice(0, 4)
-        .map((tool) => ({
-          label: tool.name,
-          href: getToolLink(tool.id, isMounted),
-          available: tool.available !== false,
-          beta: tool.beta,
-        }));
-
-      return {
-        id: category.id,
-        label: category.name,
-        href: getCategoryLink(category.id, isMounted),
-        items,
-      };
-    })
-    .filter((group): group is NonNullable<typeof group> => Boolean(group));
+  const menuGroups = shell.menu.flatMap(({ id, tools }) => {
+    const category = categories.find((item) => item.id === id);
+    if (!category) return [];
+    return {
+      id,
+      label: category.name,
+      href: getCategoryLink(id, isMounted),
+      items: tools.map((tool) => ({
+        label: tool.name,
+        href: getToolLink(tool.id, isMounted),
+        available: true,
+        beta: 'beta' in tool && Boolean(tool.beta),
+      })),
+    };
+  });
 
   const primaryGroups = menuGroups.filter((group) => primaryGroupIds.includes(group.id));
   const secondaryGroups = menuGroups.filter((group) => !primaryGroupIds.includes(group.id));
@@ -315,111 +265,8 @@ export function Navbar() {
     return ['image resizer', 'pdf merger', 'json formatter', 'word counter', 'bmi calculator'];
   }, []);
 
-  // Search logic and scoring
-  const searchResults = useMemo((): SearchResultItem[] => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return [];
-
-    const items: SearchResultItem[] = [];
-
-    // Filter accessible tools
-    const accessibleTools = tools.filter((t) => t.available !== false);
-
-    // Search Tools
-    accessibleTools.forEach((tool) => {
-      let score = 0;
-      const nameLower = tool.name.toLowerCase();
-      const descLower = tool.description.toLowerCase();
-      const categoryLower = tool.category.toLowerCase();
-
-      // 1. Exact Name Match
-      if (nameLower === normalized) {
-        score += 1000;
-      }
-      // 2. Starts With Name
-      else if (nameLower.startsWith(normalized)) {
-        score += 800;
-      }
-      // 3. Contains Name
-      else if (nameLower.includes(normalized)) {
-        score += 600;
-      }
-
-      // 4. Keyword matches
-      if (tool.keywords && Array.isArray(tool.keywords)) {
-        tool.keywords.forEach((keyword) => {
-          const kwLower = keyword.toLowerCase();
-          if (kwLower === normalized) {
-            score += 400;
-          } else if (kwLower.startsWith(normalized)) {
-            score += 300;
-          } else if (kwLower.includes(normalized)) {
-            score += 200;
-          }
-        });
-      }
-
-      // 5. Category matches
-      if (categoryLower.includes(normalized)) {
-        score += 100;
-      }
-
-      // 6. Description matches
-      if (descLower.includes(normalized)) {
-        score += 50;
-      }
-
-      if (score > 0) {
-        items.push({
-          id: tool.id,
-          name: tool.name,
-          description: tool.description,
-          icon: tool.icon || '⚙️',
-          type: 'tool',
-          categoryId: tool.categoryId,
-          score,
-          url: getToolLink(tool.id),
-          beta: tool.beta,
-        });
-      }
-    });
-
-    // Search Categories
-    categories.forEach((cat) => {
-      let score = 0;
-      const nameLower = cat.name.toLowerCase();
-      const descLower = cat.description.toLowerCase();
-
-      if (nameLower === normalized) {
-        score += 500;
-      } else if (nameLower.startsWith(normalized)) {
-        score += 400;
-      } else if (nameLower.includes(normalized)) {
-        score += 300;
-      }
-
-      if (descLower.includes(normalized)) {
-        score += 50;
-      }
-
-      if (score > 0) {
-        items.push({
-          id: cat.id,
-          name: `${cat.name} Category`,
-          description: cat.description,
-          icon: cat.icon || '📁',
-          type: 'category',
-          score,
-          url: getCategoryLink(cat.id),
-        });
-      }
-    });
-
-    // Sort by score descending, and alphabetically for ties
-    return items
-      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-      .slice(0, 10);
-  }, [query]);
+  const { results: searchResults, ready: searchReady } = useCatalogSearch(query, paletteOpen);
+  const favoriteTools = useLightTools(favorites);
 
   const saveRecent = useCallback((value: string) => {
     if (!value.trim()) {
@@ -654,11 +501,10 @@ export function Navbar() {
       // Check dedicated subdomain tool
       const toolMatch = targetUrl.pathname.match(/^\/tools\/([^/]+)/);
       if (toolMatch && toolMatch[1]) {
-        const tool = tools.find((t) => t.id === toolMatch[1]);
-        if (tool && tool.subdomainSlug) {
+        if (getToolSubdomain(toolMatch[1])) {
           event.preventDefault();
           triggerNavigationProgress('Opening...');
-          window.location.href = getToolLink(tool.id, true);
+          window.location.href = getToolLink(toolMatch[1], true);
           return;
         }
       }
@@ -712,9 +558,7 @@ export function Navbar() {
                     <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" /> Starred Bookmarks
                   </h3>
                   <div className="grid gap-2 grid-cols-2">
-                    {favorites.map((toolId) => {
-                      const tool = tools.find((t) => t.id === toolId);
-                      if (!tool) return null;
+                    {favoriteTools.map((tool) => {
                       return (
                         <Link
                           key={tool.id}
@@ -1004,9 +848,7 @@ export function Navbar() {
                   <div className="invisible absolute left-0 top-full z-20 mt-2 w-60 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 opacity-0 shadow-2xl shadow-slate-900/10 dark:shadow-black/30 transition-all group-hover:visible group-hover:opacity-100 2xl:mt-3 2xl:w-64 2xl:p-3">
                     <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Favorite Tools</p>
                     <div className="space-y-0.5 max-h-60 overflow-y-auto">
-                      {favorites.map((toolId) => {
-                        const tool = tools.find((t) => t.id === toolId);
-                        if (!tool) return null;
+                      {favoriteTools.map((tool) => {
                         return (
                           <Link
                             key={tool.id}
@@ -1308,7 +1150,7 @@ export function Navbar() {
                       })
                     ) : (
                       <div className="py-8 text-center text-sm font-bold text-slate-400">
-                        No tools found for &ldquo;<span className="text-slate-650 dark:text-slate-300">{query}</span>&rdquo;
+                        {searchReady ? 'No tools found for' : 'Searching for'} &ldquo;<span className="text-slate-650 dark:text-slate-300">{query}</span>&rdquo;
                       </div>
                     )}
 

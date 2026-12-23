@@ -20,8 +20,14 @@ export function CookieConsent() {
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
   }, []);
 
-  if (consent === undefined || pathname?.startsWith('/admin')) return null;
-  if (consent !== null && !reopened) return null;
+  // The layout script hides the question when an answer is stored. Show it again if there is no valid answer.
+  useEffect(() => {
+    if (consent === null) delete document.documentElement.dataset.consent;
+  }, [consent]);
+
+  if (pathname?.startsWith('/admin')) return null;
+  // `undefined` is the server and the first render: the question is in the HTML, so it shows straight away.
+  if (consent && !reopened) return null;
 
   const choose = (accepted: boolean) => {
     setReopened(false);
@@ -32,11 +38,12 @@ export function CookieConsent() {
     <section
       role="region"
       aria-label="Cookie choices"
+      data-tv-consent-banner={reopened ? 'open' : ''}
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[480px] rounded-2xl border border-slate-300 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-950"
     >
       <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
         May we use analytics cookies to improve ToolVines, and cookies for personalised ads? Every tool works either way.{' '}
-        <Link href="/cookie-policy#cookie-preferences" className="font-semibold text-indigo-700 underline dark:text-indigo-300">
+        <Link href="/cookie-policy#cookie-preferences" prefetch={false} className="font-semibold text-indigo-700 underline dark:text-indigo-300">
           Choose individually
         </Link>
       </p>

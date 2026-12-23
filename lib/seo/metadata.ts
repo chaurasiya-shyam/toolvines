@@ -1,3 +1,4 @@
+import { getSearchTitle, trimDescription } from '@/lib/seo/search-text';
 import type { Metadata } from 'next';
 import { getToolsByCategory } from '@/lib/catalog';
 import type { Category, Tool } from '@/lib/catalog';
@@ -84,8 +85,8 @@ export function buildToolMetadata(tool: Tool): Metadata {
   const metaDescription = tool.fullDescription || tool.description;
 
   return buildPageMetadata({
-    title: tool.name,
-    description: metaDescription,
+    title: getSearchTitle(tool),
+    description: trimDescription(metaDescription),
     canonicalPath,
     ogAlt: `${tool.name} on ${SITE_NAME}`,
     keywords: tool.keywords,

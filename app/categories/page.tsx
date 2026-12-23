@@ -111,7 +111,7 @@ export default function CategoriesPage() {
 
                       <div className="relative z-10 mt-5 flex items-center justify-between pt-3.5 border-t border-slate-100 dark:border-slate-800/60">
                         <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                          {getToolsByCategory(category.id).length} tools
+                          {getToolsByCategory(category.id).length} {getToolsByCategory(category.id).length === 1 ? 'tool' : 'tools'}
                         </span>
                         <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-0.5">
                           Explore &rarr;

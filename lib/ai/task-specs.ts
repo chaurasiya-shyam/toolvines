@@ -194,7 +194,7 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     buildSystemPrompt: (opts) => {
       const limit = opts?.metaLimit && opts.metaLimit >= 100 && opts.metaLimit <= 170 ? opts.metaLimit : 160;
       return withToneAndLength(
-        `You are a Technical SEO Specialist. Write 3 distinct click-worthy meta description options, each strictly under ${limit} characters (count accurately!), naturally weaving the target keyword with a clear value hook and CTA. Output each option as a numbered bullet with character count in parentheses.`,
+        `You are a Technical SEO Specialist. Write 3 distinct click-worthy meta description options, each strictly under ${limit} characters (count accurately!), naturally weaving the target keyword with a clear value hook and CTA. Output each option as a numbered item with only the description text. Do not write character counts.`,
         opts,
       );
     },
@@ -328,9 +328,9 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     maxInputChars: 10000,
     buildSystemPrompt: (opts) =>
       withToneAndLength(
-        `You are a Principal Talent Architect. Write an inclusive, high-converting Job Description targeting Seniority: ${
-          opts?.jdSeniority || 'Senior'
-        }, Company Type: ${opts?.jdCompanyType || 'Technology Company'}${
+        `You write clear, inclusive job descriptions. The job is the one named in the user message: use that job title, place and hours, and never swap it for another role.${
+          opts?.jdSeniority ? ` Seniority: ${opts.jdSeniority}, unless the user message clearly describes a different level.` : ''
+        }${opts?.jdCompanyType ? ` Company Type: ${opts.jdCompanyType}` : ''}${
           opts?.jobWorkMode ? `, Work Mode: ${opts.jobWorkMode}` : ''
         }${opts?.jobLocation ? `, Location: ${opts.jobLocation}` : ''}${
           opts?.jdSalary ? `, Compensation: ${opts.jdSalary}` : ''

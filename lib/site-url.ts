@@ -1,4 +1,5 @@
-import { categories, tools } from './catalog/data';
+import { categories } from './catalog/categories';
+import shell from './catalog/generated/shell.json';
 import { getSiteUrl, isProductionIndexableSite } from './site-url-base';
 
 export { getSiteUrl, isProductionIndexableSite };
@@ -114,11 +115,16 @@ export function getCategoryLink(categoryId: string, isClient = false): string {
   return `/categories/${categoryId}`;
 }
 
+/** The subdomain a tool has to itself, if any. */
+export function getToolSubdomain(toolId: string): string | undefined {
+  return (shell.subdomains as Record<string, string>)[toolId];
+}
+
 export function getToolLink(toolId: string, isClient = false): string {
   if (isClient) {
-    const tool = tools.find((t) => t.id === toolId);
-    if (tool && tool.subdomainSlug) {
-      return getAbsoluteUrl('/', tool.subdomainSlug, true);
+    const subdomain = getToolSubdomain(toolId);
+    if (subdomain) {
+      return getAbsoluteUrl('/', subdomain, true);
     }
   }
   return `/tools/${toolId}`;

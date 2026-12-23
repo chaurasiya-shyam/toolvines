@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import TextCleaner from './TextCleaner';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: TextCleaner,
   toolId: 'remove-empty-lines',
 });

@@ -27,7 +27,7 @@ test.describe('Platform Performance & Responsiveness Audits', () => {
     }
   });
 
-  test('asserts TextUtilitiesEngine cache hits on identical operations', async ({ page }) => {
+  test('asserts repeated text operations stay fast', async ({ page }) => {
     await page.goto('/tools/word-counter-pro');
     const textarea = page.locator('#text-input-field');
     

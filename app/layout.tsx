@@ -1,14 +1,15 @@
 import { VercelAnalyticsWrapper } from '@/components/analytics/VercelAnalyticsWrapper'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
-import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
+import { FeedbackLauncher } from '@/components/feedback/FeedbackLauncher'
 import { getSiteUrl, isProductionIndexableSite } from '@/lib/site-url'
 import { WebMcpProvider } from '@/components/WebMcpProvider'
 import { ConsentGate } from '@/components/analytics/ConsentGate'
+import { CONSENT_KEY } from '@/lib/consent'
 import { CookieConsent } from '@/components/ui/CookieConsent'
 import { AdSenseScript } from '@/components/ads/AdSenseScript'
 import { FirstPartyAnalytics } from '@/components/analytics/FirstPartyAnalytics'
@@ -22,14 +23,15 @@ import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import { BrandThemeProvider } from '@/lib/contexts/BrandThemeContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
-import { GlobalCommandPalette } from '@/components/search/GlobalCommandPalette'
 import { MouseSpotlight } from '@/components/effects/mouse-spotlight'
 import { tools } from '@/lib/catalog'
 import { isToolAccessible } from '@/lib/catalog/availability'
 import './globals.css'
 
-const sansFont = Inter({ variable: '--font-inter', subsets: ['latin'] })
-const jakartaFont = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] })
+// Inter and Plus Jakarta Sans, both under the SIL Open Font License. Only the Latin file is kept: with
+// next/font/google, one rupee sign on a page downloaded another 108 KB. Other signs use the device's font.
+const sansFont = localFont({ src: './fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
+const jakartaFont = localFont({ src: './fonts/plus-jakarta-sans-latin.woff2', variable: '--font-jakarta', weight: '200 800', display: 'swap' })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
@@ -260,8 +262,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sansFont.variable} ${jakartaFont.variable} bg-background`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {IS_INDEXABLE_SITE && HAS_ADSENSE_CLIENT ? (
           <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
         ) : null}
@@ -273,8 +273,16 @@ export default function RootLayout({
             __html: JSON.stringify({
               prefetch: [
                 {
-                  source: 'list',
-                  urls: ['/tools', '/categories', '/tools/image-resizer', '/tools/pdf-merger'],
+                  // Only a page someone is about to open. Fetching pages up front delayed the current one.
+                  source: 'document',
+                  where: {
+                    and: [
+                      { href_matches: '/*' },
+                      { not: { href_matches: '/api/*' } },
+                      { not: { href_matches: '/admin*' } },
+                    ],
+                  },
+                  eagerness: 'moderate',
                 },
               ],
             }),
@@ -285,7 +293,8 @@ export default function RootLayout({
             __html: `
               try {
                 function tv_applyTheme() {
-                  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  const saved = localStorage.getItem('theme') || localStorage.getItem('tv_theme');
+                  const isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
                   if (isDark) {
                     document.documentElement.classList.add('dark');
                   } else {
@@ -293,6 +302,8 @@ export default function RootLayout({
                   }
                 }
                 tv_applyTheme();
+                // The cookie question is part of the page. Hide it before it is drawn if it was answered already.
+                if (localStorage.getItem('${CONSENT_KEY}')) document.documentElement.dataset.consent = 'saved';
                 const mq = window.matchMedia('(prefers-color-scheme: dark)');
                 if (mq.addEventListener) {
                   mq.addEventListener('change', tv_applyTheme);
@@ -320,7 +331,6 @@ export default function RootLayout({
                 </a>
               </HideOnEmbed>
               <ShortcutListener />
-              <GlobalCommandPalette />
               <MouseSpotlight />
               <NavigationProgressProvider>
                 <HideOnEmbed>
@@ -331,7 +341,7 @@ export default function RootLayout({
                 </div>
                 <HideOnEmbed>
                   <Footer />
-                  <FeedbackWidget />
+                  <FeedbackLauncher />
                   <CookieConsent />
                 </HideOnEmbed>
               </NavigationProgressProvider>

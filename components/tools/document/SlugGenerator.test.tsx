@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import SlugGenerator from './SlugGenerator';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: SlugGenerator,
   toolId: 'slug-generator',
 });

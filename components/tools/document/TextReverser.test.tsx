@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import TextReverser from './TextReverser';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: TextReverser,
   toolId: 'text-reverser',
 });

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { categories, getToolsByCategory } from '@/lib/catalog';
+import { categories, getToolsByCategory, type Tool } from '@/lib/catalog';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -13,12 +13,13 @@ import {
   CategoryFaqSection,
   CategoryFeaturedToolsSection,
   CategoryHeroSection,
-  CategoryQuickRoutesSection,
-  CategoryToolGridSection,
   RelatedCategoriesSection,
   CategoryGuideSection,
   CategoryComparisonSection,
 } from '@/components/category-page-sections';
+import { CategoryQuickRoutesSection, CategoryToolGridSection } from '@/components/category-page-interactive';
+import { CATEGORY_FILTERS } from '@/lib/catalog/category-filters';
+import { toLightTool } from '@/lib/catalog/light-tool';
 import { generateCategoryContent } from '@/lib/seo/category-content-generator';
 import { AdSlot } from '@/components/ads/AdSlot';
 
@@ -27,6 +28,18 @@ interface CategoryPageProps {
 }
 
 export const dynamicParams = false;
+
+function getFilterOptions(categoryId: string, categoryTools: Tool[]) {
+  return (CATEGORY_FILTERS[categoryId] ?? []).map(({ label, keyword }) => {
+    const wanted = keyword.toLowerCase();
+    return {
+      label,
+      toolIds: categoryTools
+        .filter((tool) => [tool.name, tool.id, tool.description, ...tool.keywords].some((text) => text.toLowerCase().includes(wanted)))
+        .map((tool) => tool.id),
+    };
+  });
+}
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { id } = await params;
@@ -141,7 +154,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
         <CategoryHeroSection category={category} toolCount={categoryTools.length} intro={seoContent?.intro ?? null} />
 
-        <CategoryFeaturedToolsSection tools={featuredTools} />
+        <CategoryFeaturedToolsSection tools={featuredTools.map(toLightTool)} />
 
         {popularImageRoutes.length > 0 && (
           <CategoryQuickRoutesSection
@@ -151,7 +164,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           />
         )}
 
-        <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} categoryId={category.id} />
+        <CategoryToolGridSection
+          tools={remainingCategoryTools.map(toLightTool)}
+          hasFeaturedTools={featuredTools.length > 0}
+          filters={getFilterOptions(category.id, remainingCategoryTools)}
+        />
 
         <CategoryComparisonSection categoryId={category.id} />
 

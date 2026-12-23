@@ -25,7 +25,7 @@ export default function ToolsPage() {
   return (
     <main className="min-h-screen">
       <ToolsPageClient />
-      <section aria-labelledby="all-tools-heading" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+      <section aria-labelledby="all-tools-heading" className="tv-defer mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
         <h2 id="all-tools-heading" className="text-2xl font-bold text-slate-900 dark:text-white">
           Every tool by category
         </h2>

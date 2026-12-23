@@ -106,7 +106,7 @@ function renderDocumentShell(options: {
   <script type="application/ld+json">${jsonForScript(options.jsonLd)}</script>
   <script>
     try {
-      var pref = localStorage.getItem('tv_theme');
+      var pref = localStorage.getItem('theme') || localStorage.getItem('tv_theme');
       var dark = pref === 'dark' || (!pref && window.matchMedia('(prefers-color-scheme: dark)').matches);
       if (dark) document.documentElement.classList.add('dark');
     } catch (e) {}
@@ -163,7 +163,7 @@ function renderDocumentShell(options: {
       if (btn) {
         btn.addEventListener('click', function () {
           var isDark = document.documentElement.classList.toggle('dark');
-          try { localStorage.setItem('tv_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+          try { localStorage.setItem('tv_theme', isDark ? 'dark' : 'light'); localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
         });
       }
       var bar = document.getElementById('tv-read-progress');

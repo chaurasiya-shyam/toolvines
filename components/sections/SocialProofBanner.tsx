@@ -1,5 +1,3 @@
-'use client';
-
 import { ShieldCheck, Lock, Zap, CheckCircle2 } from 'lucide-react';
 
 export function SocialProofBanner() {

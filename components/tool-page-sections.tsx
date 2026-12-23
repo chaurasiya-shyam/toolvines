@@ -1,10 +1,9 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
-import { trackToolEvent } from '@/lib/analytics/tool-events';
+import { RecommendationTracker } from '@/components/tool/RecommendationTracker';
+import { getDataHandling, type DataHandlingKind } from '@/lib/catalog/data-handling';
+import { toLightTool, type LightTool } from '@/lib/catalog/light-tool';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
 import { getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -31,6 +30,19 @@ function getCategoryTokenKey(catId: string): string {
   };
   return map[catId] ?? 'default';
 }
+
+const SLATE = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+const GREEN = 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400';
+const INDIGO = 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400';
+const FREE = { label: '✓ Free, no sign-up', className: GREEN };
+
+/** Must match lib/catalog/data-handling.ts: only local tools may promise that nothing leaves the device. */
+const HERO_CHIPS: Record<DataHandlingKind, { label: string; className: string }[]> = {
+  local: [{ label: '🔒 100% Private (No Uploads)', className: SLATE }, FREE, { label: '⚡ Runs in your browser', className: INDIGO }],
+  network: [{ label: '🌐 Uses online data', className: SLATE }, FREE, { label: '⚡ Results in your browser', className: INDIGO }],
+  'optional-ai': [{ label: '🔒 Private unless you use AI', className: SLATE }, FREE, { label: '✨ Optional cloud AI', className: INDIGO }],
+  ai: [{ label: '🔒 Encrypted connection', className: SLATE }, FREE, { label: '✨ Cloud AI', className: INDIGO }],
+};
 
 export function ToolHeroSection({
   tool,
@@ -90,45 +102,11 @@ export function ToolHeroSection({
 
           {/* Feature Chips */}
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            {tool.categoryId === 'ai-tools' ? (
-              <>
-                <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 dark:bg-violet-950/40 px-2.5 py-1 text-[11px] font-bold text-violet-700 dark:text-violet-400">
-                  🔒 Encrypted TLS Transit
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                  ✓ 100% Free Access
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
-                  🤖 Cloud AI Inference
-                </span>
-              </>
-            ) : tool.categoryId === 'space-astronomy-tools' ||
-              tool.categoryId === 'earth-simulation-tools' ||
-              tool.id === 'currency-converter' ? (
-              <>
-                <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 dark:bg-sky-950/40 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-400">
-                  📡 Live Telemetry Data
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                  ✓ 100% Free Access
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
-                  ⚡ Real-Time Processing
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                  🔒 100% Private (No Uploads)
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                  ✓ 100% Free Forever
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
-                  ⚡ Native In-Browser Speed
-                </span>
-              </>
-            )}
+            {HERO_CHIPS[getDataHandling(tool).kind].map(({ label, className }) => (
+              <span key={label} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${className}`}>
+                {label}
+              </span>
+            ))}
           </div>
         </div>
         <div className="shrink-0">
@@ -136,29 +114,6 @@ export function ToolHeroSection({
         </div>
       </div>
 
-      <details className="group mt-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-3">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
-          About this tool
-          <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="mt-3">
-          <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base">{tool.fullDescription}</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-              <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              Browser-based workflow
-            </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-              <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              Clear, practical controls
-            </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-              <LockKeyhole className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-              No sign-up required
-            </div>
-          </div>
-        </div>
-      </details>
     </section>
   );
 }
@@ -190,28 +145,6 @@ export function ToolIntroductionSection({ introduction }: { introduction: string
       <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
       <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Overview</h2>
       <p className="relative z-10 mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base whitespace-pre-line font-medium">{introduction}</p>
-    </section>
-  );
-}
-
-export function ToolFeaturesSection({ features }: { features: string[] }) {
-  return (
-    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
-      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Key Features &amp; Capabilities</h2>
-      <ul className="relative z-10 mt-4 space-y-4">
-        {features.map((feature, index) => {
-          const parts = feature.split('**');
-          return (
-            <li key={index} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 sm:text-base font-medium">
-              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400 shadow-xs" />
-              <span>
-                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-extrabold text-slate-900 dark:text-white">{part}</strong> : part))}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }
@@ -259,7 +192,7 @@ export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; h
   );
 }
 
-export function ToolLinkSection({ sectionId, sourceTool, title, items }: { sectionId: string; sourceTool: Tool; title: string; items: Tool[] }) {
+export function ToolLinkSection({ sectionId, sourceTool, title, items }: { sectionId: string; sourceTool: Tool; title: string; items: LightTool[] }) {
   if (items.length === 0) return null;
 
   return (
@@ -267,22 +200,20 @@ export function ToolLinkSection({ sectionId, sourceTool, title, items }: { secti
       <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">{title}</h2>
       <div className="grid gap-4 grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3">
         {items.map((linkedTool, index) => (
-          <div
-            key={`${title}-${linkedTool.id}`}
-            onClick={() => {
-              trackToolEvent('tool_recommendation_clicked', {
-                toolId: sourceTool.id,
-                categoryId: sourceTool.categoryId,
-                family: sourceTool.family,
-                source: 'tool-page-recommendations',
-                recommendationSection: sectionId,
-                recommendedToolId: linkedTool.id,
-                recommendationRank: index + 1,
-              });
+          <RecommendationTracker
+            key={linkedTool.id}
+            details={{
+              toolId: sourceTool.id,
+              categoryId: sourceTool.categoryId,
+              family: sourceTool.family,
+              source: 'tool-page-recommendations',
+              recommendationSection: sectionId,
+              recommendedToolId: linkedTool.id,
+              recommendationRank: index + 1,
             }}
           >
-            <ToolCard {...linkedTool} />
-          </div>
+            <ToolCard {...toLightTool(linkedTool)} />
+          </RecommendationTracker>
         ))}
       </div>
     </section>

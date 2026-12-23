@@ -5,14 +5,12 @@ import type { ToolRendererMap } from '@/components/tools/registry-types';
 const TextCleaner = dynamic(() => import('@/components/tools/document/TextCleaner'));
 const WordCounter = dynamic(() => import('@/components/tools/document/WordCounter'));
 const CaseConverter = dynamic(() => import('@/components/tools/document/CaseConverter'));
-const TextUtilitiesEngine = dynamic(() => import('@/components/tools/document/TextUtilitiesEngine'));
 const RegexTester = dynamic(() => import('@/components/tools/document/RegexTester'));
 const WordDocumentViewer = dynamic(() => import('@/components/tools/document/WordDocumentViewer'));
 const DuplicateLineRemover = dynamic(() => import('@/components/tools/document/DuplicateLineRemover'));
 const TextSorter = dynamic(() => import('@/components/tools/document/TextSorter'));
 const TextReverser = dynamic(() => import('@/components/tools/document/TextReverser'));
 const SlugGenerator = dynamic(() => import('@/components/tools/document/SlugGenerator'));
-const LineCounter = dynamic(() => import('@/components/tools/document/LineCounter'));
 const TextDiffChecker = dynamic(() => import('@/components/tools/document/TextDiffChecker'));
 const FindReplaceTool = dynamic(() => import('@/components/tools/document/FindReplaceTool'));
 
@@ -29,7 +27,6 @@ export const documentToolRenderers: ToolRendererMap = {
   'text-reverser': () => <TextReverser />,
   'slug-generator': () => <SlugGenerator />,
   'character-counter': () => <WordCounter />,
-  'line-counter': () => <LineCounter />,
   'reading-time-calculator': () => <WordCounter />,
   'keyword-density-checker': () => <WordCounter />,
   'text-diff-checker': () => <TextDiffChecker />,
@@ -41,6 +38,5 @@ export const documentToolRenderers: ToolRendererMap = {
   'html-to-markdown': (props) => <MarkdownEditor {...props} />,
   'remove-extra-spaces': () => <TextCleaner />,
   'remove-empty-lines': () => <TextCleaner />,
-  'random-text-generator': () => <ClientOnly><LoremIpsumGenerator /></ClientOnly>,
   'lorem-ipsum-generator': () => <ClientOnly><LoremIpsumGenerator /></ClientOnly>,
 };

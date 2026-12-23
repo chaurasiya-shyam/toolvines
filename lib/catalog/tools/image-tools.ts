@@ -230,148 +230,6 @@ export const imageTools: Tool[] = [
     ],
   },
   {
-    id: 'jpg-png-converter',
-    name: 'JPG PNG Converter',
-    description: 'Convert JPG to PNG or PNG to JPG with batch processing and ZIP download in your browser.',
-    fullDescription:
-      'Switch image formats quickly with client-side conversion for JPG and PNG files. Convert one file or many at once, flatten PNG transparency to JPG with background controls, preview results, and download individually or as a ZIP package.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '🔄',
-    available: true,
-    // hidden: these URLs 301-redirect to /tools/universal-image-converter
-    // Keeping in sitemap wastes crawl budget — the canonical destination is indexed instead
-    hidden: true,
-    keywords: [
-      'jpg to png',
-      'png to jpg',
-      'convert jpg to png',
-      'convert png to jpg',
-      'image format converter',
-      'jpg image converter',
-      'png image converter',
-      'image format conversion utility',
-      'jpg to png transparent background',
-      'png to jpg with white background',
-      'convert image format without photoshop',
-      'free jpg to png no watermark',
-      'batch jpg to png converter',
-      'convert screenshot to jpg',
-    ],
-    faq: [
-      {
-        question: 'Can I convert multiple JPG and PNG files at once?',
-        answer: 'Yes. The converter supports batch uploads and can export converted outputs together as a ZIP download.',
-      },
-      {
-        question: 'Does PNG to JPG conversion handle transparent backgrounds?',
-        answer: 'Yes. PNG to JPG conversion flattens transparency and supports white, black, or custom background colors.',
-      },
-      {
-        question: 'Is conversion done on the server?',
-        answer: 'No. Conversion runs client-side in your browser with no backend upload required for processing.',
-      },
-      {
-        question: 'Will image dimensions change during conversion?',
-        answer: 'No. The converter preserves original width and height while changing only the output format.',
-      },
-    ],
-    howToSteps: [
-      {
-        name: 'Upload JPG or PNG files',
-        text: 'Drag and drop one or more JPG or PNG files, or use the file picker to select them.',
-      },
-      {
-        name: 'Choose direction and JPG background options',
-        text: 'Use Auto mode for mixed files, or force all files to PNG or JPG. For JPG output, select white, black, or custom background.',
-      },
-      {
-        name: 'Run conversion and review preview panels',
-        text: 'Convert files, then compare original and converted previews, file sizes, resolution, and format labels.',
-      },
-      {
-        name: 'Download outputs',
-        text: 'Download single converted files or use ZIP download for batch outputs.',
-      },
-    ],
-  },
-  {
-  id: 'jpg-webp-converter',
-  name: 'JPG WEBP Converter',
-  description: 'Convert JPG to WEBP or WEBP to JPG with batch processing and ZIP download.',
-  fullDescription:
-    'Convert JPG images to modern WEBP format or convert WEBP files back to JPG directly in your browser. Process single files or batches, preserve image dimensions, control JPG quality settings, preview results, and download individually or as a ZIP archive.',
-  categoryId: 'image-tools',
-  category: 'Image Tools',
-  family: 'image',
-  icon: '🖼️',
-  available: true,
-  // hidden: these URLs 301-redirect to /tools/universal-image-converter
-  // Keeping in sitemap wastes crawl budget — the canonical destination is indexed instead
-  hidden: true,
-  keywords: [
-    'jpg to webp',
-    'webp to jpg',
-    'convert jpg to webp',
-    'convert webp to jpg',
-    'webp converter',
-    'jpg converter',
-    'image format converter',
-    'batch webp conversion',
-    'webp image converter',
-    'jpg webp conversion utility',
-    'webp to jpg no watermark',
-    'convert image to webp online free',
-    'webp to png converter',
-    'reduce image size with webp',
-  ],
-  faq: [
-    {
-      question: 'Can I convert multiple JPG and WEBP files at once?',
-      answer:
-        'Yes. The converter supports batch uploads and can package all converted files into a ZIP download.',
-    },
-    {
-      question: 'Will image quality be preserved during conversion?',
-      answer:
-        'The converter preserves image dimensions and allows quality settings when exporting JPG or WEBP files.',
-    },
-    {
-      question: 'Is conversion performed on the server?',
-      answer:
-        'No. All image conversion is performed directly in your browser without uploading files to a server.',
-    },
-    {
-      question: 'Will image dimensions change after conversion?',
-      answer:
-        'No. Width and height remain unchanged unless you explicitly resize the image before conversion.',
-    },
-  ],
-  howToSteps: [
-    {
-      name: 'Upload JPG or WEBP files',
-      text:
-        'Drag and drop one or more JPG or WEBP files, or choose them using the file picker.',
-    },
-    {
-      name: 'Choose conversion direction',
-      text:
-        'Select JPG to WEBP, WEBP to JPG, or Auto mode to process mixed file types automatically.',
-    },
-    {
-      name: 'Convert and review results',
-      text:
-        'Run the conversion and compare file size, format, dimensions, and preview images.',
-    },
-    {
-      name: 'Download converted files',
-      text:
-        'Download individual files or export all converted results together as a ZIP archive.',
-    },
-  ],
-},
-  {
     id: 'universal-image-converter',
     name: 'Universal Image Converter',
     description: 'Convert JPG, PNG, WebP, AVIF, BMP, and TIFF with batch processing in your browser.',
@@ -548,7 +406,7 @@ export const imageTools: Tool[] = [
     id: 'image-watermark-tool',
     name: 'Image Watermark Overlay',
     description: 'Apply text or logo watermarks to images, adjusting positioning and opacity.',
-    fullDescription: 'Image Watermark Overlay secures photos by adding text markers or custom logo graphics, configuring size coordinates, transparency scales, and layouts.',
+    fullDescription: 'Add your name or logo to a photo. Set the size, position and transparency, then download the marked image. Your photo stays in your browser.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -592,7 +450,7 @@ export const imageTools: Tool[] = [
     id: 'image-metadata-viewer',
     name: 'Image Metadata Viewer',
     description: 'Inspect image file size, dimensions, mime-type, and configuration parameters.',
-    fullDescription: 'Image Metadata Viewer decodes image files, showing pixel dimensions, compression type, size metrics, and embedded profiles.',
+    fullDescription: 'Check an image’s width and height, file type, file size, aspect ratio, megapixels, transparency and print size at 300 DPI.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -638,7 +496,7 @@ export const imageTools: Tool[] = [
     id: 'color-palette-extractor',
     name: 'Image Color Palette Extractor',
     description: 'Extract dominant color palettes and HEX codes from any uploaded photo.',
-    fullDescription: 'Image Color Palette Extractor processes images, identifying dominant color coordinates and compiling HEX codes for designers.',
+    fullDescription: 'Upload a picture and get its main colors as HEX codes you can copy into a design, a slide or a website.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -660,7 +518,7 @@ export const imageTools: Tool[] = [
     id: 'qr-code-generator',
     name: 'Dynamic QR Code Generator',
     description: 'Generate customizable QR codes for links, text, emails, and wifi configurations.',
-    fullDescription: 'Dynamic QR Code Generator outputs QR codes for texts, links, email contacts, and wifi details with color and sizing options.',
+    fullDescription: 'Make a QR code for a link, text, email address or Wi-Fi password. Choose the colors and size, then download it. No sign-up needed.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',

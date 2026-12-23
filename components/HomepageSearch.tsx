@@ -1,26 +1,17 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, CornerDownLeft, Sparkles, Clock, Compass, ArrowRight, CornerRightDown } from 'lucide-react';
-import { tools, categories } from '@/lib/catalog';
-import { isToolAccessible } from '@/lib/catalog/availability';
-import { getToolLink, getCategoryLink, getAbsoluteUrl, getSiteUrl } from '@/lib/site-url';
+import { Search, CornerDownLeft, ArrowRight } from 'lucide-react';
+import { categories } from '@/lib/catalog/categories';
+import type { CatalogSearchResult as SearchResultItem } from '@/lib/search/catalog-search';
+import { useCatalogSearch } from '@/lib/hooks/useCatalogSearch';
+import { getToolLink, getToolSubdomain, getCategoryLink } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { ToolIcon } from '@/components/ui/ToolIcon';
+import { LazyToolIcon as ToolIcon } from '@/components/ui/LazyToolIcon';
 import { triggerNavigationProgress } from '@/components/navigation-progress';
 
-interface SearchResultItem {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  type: 'tool' | 'category';
-  score: number;
-  url: string;
-  categoryId?: string;
-}
 
 // Escapes regex characters
 function escapeRegExp(string: string) {
@@ -57,21 +48,9 @@ export function HomepageSearch() {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [recentToolIds, setRecentToolIds] = useState<string[]>([]);
   
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // Load recently used tools from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('tv_recently_used_tools');
-      if (saved) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setRecentToolIds(JSON.parse(saved));
-      }
-    } catch (e) {}
-  }, [isOpen]);
 
   // Handle global keydown for ⌘K or / shortcut to focus search
   useEffect(() => {
@@ -107,131 +86,7 @@ export function HomepageSearch() {
     return () => window.removeEventListener('pageshow', syncValue);
   }, []);
 
-  // Filter accessible tools
-  const accessibleTools = useMemo(() => {
-    return tools.filter((t) => isToolAccessible(t));
-  }, []);
-
-  // Search logic and scoring
-  const searchResults = useMemo((): SearchResultItem[] => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return [];
-
-    const items: SearchResultItem[] = [];
-
-    // Search Tools
-    accessibleTools.forEach((tool) => {
-      let score = 0;
-      const nameLower = tool.name.toLowerCase();
-      const descLower = tool.description.toLowerCase();
-      const categoryLower = tool.category.toLowerCase();
-
-      // 1. Exact Name Match
-      if (nameLower === normalized) {
-        score += 1000;
-      }
-      // 2. Starts With Name
-      else if (nameLower.startsWith(normalized)) {
-        score += 800;
-      }
-      // 3. Contains Name
-      else if (nameLower.includes(normalized)) {
-        score += 600;
-      }
-
-      // 4. Keyword matches
-      if (tool.keywords && Array.isArray(tool.keywords)) {
-        tool.keywords.forEach((keyword) => {
-          const kwLower = keyword.toLowerCase();
-          if (kwLower === normalized) {
-            score += 400;
-          } else if (kwLower.startsWith(normalized)) {
-            score += 300;
-          } else if (kwLower.includes(normalized)) {
-            score += 200;
-          }
-        });
-      }
-
-      // 5. Category matches
-      if (categoryLower.includes(normalized)) {
-        score += 100;
-      }
-
-      // 6. Description matches
-      if (descLower.includes(normalized)) {
-        score += 50;
-      }
-
-      if (score > 0) {
-        items.push({
-          id: tool.id,
-          name: tool.name,
-          description: tool.description,
-          icon: tool.icon,
-          type: 'tool',
-          categoryId: tool.categoryId,
-          score,
-          url: getToolLink(tool.id),
-        });
-      }
-    });
-
-    // Search Categories
-    categories.forEach((cat) => {
-      let score = 0;
-      const nameLower = cat.name.toLowerCase();
-      const descLower = cat.description.toLowerCase();
-
-      if (nameLower === normalized) {
-        score += 500;
-      } else if (nameLower.startsWith(normalized)) {
-        score += 400;
-      } else if (nameLower.includes(normalized)) {
-        score += 300;
-      }
-
-      if (descLower.includes(normalized)) {
-        score += 50;
-      }
-
-      if (score > 0) {
-        items.push({
-          id: cat.id,
-          name: `${cat.name} Category`,
-          description: cat.description,
-          icon: cat.icon,
-          type: 'category',
-          score,
-          url: getCategoryLink(cat.id),
-        });
-      }
-    });
-
-    // Sort by score descending, and alphabetically for ties
-    return items
-      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-      .slice(0, 10);
-  }, [query, accessibleTools]);
-
-  // Empty state recommendations
-  const popularTools = useMemo(() => {
-    const popularIds = ['age-calculator', 'pdf-merger', 'image-compressor', 'case-converter', 'json-formatter'];
-    return popularIds
-      .map((id) => accessibleTools.find((t) => t.id === id))
-      .filter((t): t is typeof tools[number] => !!t);
-  }, [accessibleTools]);
-
-  const recentTools = useMemo(() => {
-    return recentToolIds
-      .map((id) => accessibleTools.find((t) => t.id === id))
-      .filter((t): t is typeof tools[number] => !!t)
-      .slice(0, 5);
-  }, [recentToolIds, accessibleTools]);
-
-  const topCategories = useMemo(() => {
-    return categories.slice(0, 5);
-  }, []);
+  const { results: searchResults, ready: searchReady } = useCatalogSearch(query, isOpen || query !== '');
 
   // Track tool visits in localStorage
   const trackVisit = useCallback((toolId: string) => {
@@ -258,10 +113,9 @@ export function HomepageSearch() {
         // Also check if pathname corresponds to a tool that has a subdomainSlug
         const toolMatch = targetUrl.pathname.match(/^\/tools\/([^/]+)/);
         if (toolMatch && toolMatch[1]) {
-          const tool = tools.find((t) => t.id === toolMatch[1]);
-          if (tool && tool.subdomainSlug) {
+          if (getToolSubdomain(toolMatch[1])) {
             // This tool has a dedicated subdomain — perform native navigation to avoid 301 SPA router crash
-            const subdomainUrl = getToolLink(tool.id, true);
+            const subdomainUrl = getToolLink(toolMatch[1], true);
             window.location.href = subdomainUrl;
             return;
           }
@@ -291,7 +145,7 @@ export function HomepageSearch() {
   }, [router]);
 
   // Handle select/navigate
-  const handleSelectResult = useCallback((item: SearchResultItem | typeof tools[number] | typeof categories[number], type: 'tool' | 'category') => {
+  const handleSelectResult = useCallback((item: SearchResultItem, type: 'tool' | 'category') => {
     if (type === 'tool') {
       trackVisit(item.id);
       safeNavigate(getToolLink(item.id));
@@ -455,7 +309,7 @@ export function HomepageSearch() {
               })
             ) : (
               <div className="py-8 text-center text-sm font-bold text-slate-400">
-                No tools found for &ldquo;<span className="text-slate-600 dark:text-slate-300">{query}</span>&rdquo;
+                {searchReady ? 'No tools found for' : 'Searching for'} &ldquo;<span className="text-slate-600 dark:text-slate-300">{query}</span>&rdquo;
               </div>
             )}
 

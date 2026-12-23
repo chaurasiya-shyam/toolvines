@@ -25,8 +25,6 @@ import { youtubeResizerManifest } from '@/lib/catalog/manifests/youtube-resizer.
 import { linkedinResizerManifest } from '@/lib/catalog/manifests/linkedin-resizer.manifest';
 import { twitterResizerManifest } from '@/lib/catalog/manifests/twitter-resizer.manifest';
 import { imageToPdfManifest } from '@/lib/catalog/manifests/image-to-pdf.manifest';
-import { jpgPngConverterManifest } from '@/lib/catalog/manifests/jpg-png-converter.manifest';
-import { jpgWebpConverterManifest } from '@/lib/catalog/manifests/jpg-webp-converter.manifest';
 import { jsonArrayToolManifest } from '@/lib/catalog/manifests/json-array-tool.manifest';
 import { jsonCompareManifest } from '@/lib/catalog/manifests/json-compare.manifest';
 import { jsonEscapeManifest } from '@/lib/catalog/manifests/json-escape.manifest';
@@ -71,8 +69,8 @@ import { yamlToJsonManifest } from '@/lib/catalog/manifests/yaml-to-json.manifes
 import { yoloToCocoManifest } from '@/lib/catalog/manifests/yolo-to-coco.manifest';
 import { yoloToLabelmeManifest } from '@/lib/catalog/manifests/yolo-to-labelme.manifest';
 import { yoloValidatorManifest } from '@/lib/catalog/manifests/yolo-validator.manifest';
-import { demoMinifierManifest } from '@/lib/catalog/manifests/demo-minifier.manifest';
-import { demoFormatterManifest } from '@/lib/catalog/manifests/demo-formatter.manifest';
+import { codeMinifierManifest } from '@/lib/catalog/manifests/code-minifier.manifest';
+import { codeFormatterManifest } from '@/lib/catalog/manifests/code-formatter.manifest';
 import { imageDiffViewerManifest } from '@/lib/catalog/manifests/image-diff-viewer.manifest';
 import { aesEncryptionDecryptionManifest } from '@/lib/catalog/manifests/aes-encryption-decryption.manifest';
 import { hmacGeneratorManifest } from '@/lib/catalog/manifests/hmac-generator.manifest';
@@ -158,7 +156,6 @@ import { textSorterManifest } from '@/lib/catalog/manifests/text-sorter.manifest
 import { textReverserManifest } from '@/lib/catalog/manifests/text-reverser.manifest';
 import { slugGeneratorManifest } from '@/lib/catalog/manifests/slug-generator.manifest';
 import { characterCounterManifest } from '@/lib/catalog/manifests/character-counter.manifest';
-import { lineCounterManifest } from '@/lib/catalog/manifests/line-counter.manifest';
 import { readingTimeCalculatorManifest } from '@/lib/catalog/manifests/reading-time-calculator.manifest';
 import { keywordDensityCheckerManifest } from '@/lib/catalog/manifests/keyword-density-checker.manifest';
 import { textDiffCheckerManifest } from '@/lib/catalog/manifests/text-diff-checker.manifest';
@@ -170,7 +167,6 @@ import { markdownToHtmlManifest } from '@/lib/catalog/manifests/markdown-to-html
 import { htmlToMarkdownManifest } from '@/lib/catalog/manifests/html-to-markdown.manifest';
 import { removeExtraSpacesManifest } from '@/lib/catalog/manifests/remove-extra-spaces.manifest';
 import { removeEmptyLinesManifest } from '@/lib/catalog/manifests/remove-empty-lines.manifest';
-import { randomTextGeneratorManifest } from '@/lib/catalog/manifests/random-text-generator.manifest';
 import { loremIpsumGeneratorManifest } from '@/lib/catalog/manifests/lorem-ipsum-generator.manifest';
 import { base64EncoderDecoderManifest } from '@/lib/catalog/manifests/base64-encoder-decoder.manifest';
 import { hashGeneratorManifest } from '@/lib/catalog/manifests/hash-generator.manifest';
@@ -227,9 +223,7 @@ import { pdfWatermarkToolManifest } from '@/lib/catalog/manifests/pdf-watermark-
 import { pdfPageNumberingManifest } from '@/lib/catalog/manifests/pdf-page-numbering.manifest';
 import { pdfMetadataViewerManifest } from '@/lib/catalog/manifests/pdf-metadata-viewer.manifest';
 import { pdfOcrToolManifest } from '@/lib/catalog/manifests/pdf-ocr-tool.manifest';
-import { pdfSignatureVerifierManifest } from '@/lib/catalog/manifests/pdf-signature-verifier.manifest';
 import { pdfSignerManifest } from '@/lib/catalog/manifests/pdf-signer.manifest';
-import { pdfPasswordRemoverManifest } from '@/lib/catalog/manifests/pdf-password-remover.manifest';
 import { commitMessageGeneratorManifest } from '@/lib/catalog/manifests/commit-message-generator.manifest';
 import { readmeGeneratorManifest } from '@/lib/catalog/manifests/readme-generator.manifest';
 import { userStoryGeneratorManifest } from '@/lib/catalog/manifests/user-story-generator.manifest';
@@ -273,16 +267,13 @@ import { upsCalculatorManifest } from '@/lib/catalog/manifests/ups-calculator.ma
 import { inverterCalculatorManifest } from '@/lib/catalog/manifests/inverter-calculator.manifest';
 import { powerConsumptionCalculatorManifest } from '@/lib/catalog/manifests/power-consumption-calculator.manifest';
 import { kwToHpConverterManifest } from '@/lib/catalog/manifests/kw-to-hp-converter.manifest';
-import { energyCostCalculatorManifest } from '@/lib/catalog/manifests/energy-cost-calculator.manifest';
 import { evChargingCostCalculatorManifest } from '@/lib/catalog/manifests/ev-charging-cost-calculator.manifest';
 import { mileageCalculatorManifest } from '@/lib/catalog/manifests/mileage-calculator.manifest';
-import { tripCostCalculatorManifest } from '@/lib/catalog/manifests/trip-cost-calculator.manifest';
 import { carLoanCalculatorManifest } from '@/lib/catalog/manifests/car-loan-calculator.manifest';
 import { bikeLoanCalculatorManifest } from '@/lib/catalog/manifests/bike-loan-calculator.manifest';
 import { vehicleDepreciationCalculatorManifest } from '@/lib/catalog/manifests/vehicle-depreciation-calculator.manifest';
 import { evSavingsCalculatorManifest } from '@/lib/catalog/manifests/ev-savings-calculator.manifest';
 import { roadTripPlannerCalculatorManifest } from '@/lib/catalog/manifests/road-trip-planner-calculator.manifest';
-import { fuelEfficiencyConverterManifest } from '@/lib/catalog/manifests/fuel-efficiency-converter.manifest';
 import { carAffordabilityCalculatorManifest } from '@/lib/catalog/manifests/car-affordability-calculator.manifest';
 import { amazonFeeCalculatorManifest } from '@/lib/catalog/manifests/amazon-fee-calculator.manifest';
 import { flipkartFeeCalculatorManifest } from '@/lib/catalog/manifests/flipkart-fee-calculator.manifest';
@@ -381,8 +372,6 @@ const manifests: ToolManifest[] = [
   linkedinResizerManifest,
   twitterResizerManifest,
   imageToPdfManifest,
-  jpgPngConverterManifest,
-  jpgWebpConverterManifest,
   jsonArrayToolManifest,
   jsonCompareManifest,
   jsonEscapeManifest,
@@ -426,8 +415,8 @@ const manifests: ToolManifest[] = [
   yoloToCocoManifest,
   yoloToLabelmeManifest,
   yoloValidatorManifest,
-  demoMinifierManifest,
-  demoFormatterManifest,
+  codeMinifierManifest,
+  codeFormatterManifest,
   worldClockManifest,
   meetingTimezoneCoordinatorManifest,
   unixTimestampConverterManifest,
@@ -510,7 +499,6 @@ const manifests: ToolManifest[] = [
   textReverserManifest,
   slugGeneratorManifest,
   characterCounterManifest,
-  lineCounterManifest,
   readingTimeCalculatorManifest,
   keywordDensityCheckerManifest,
   textDiffCheckerManifest,
@@ -522,7 +510,6 @@ const manifests: ToolManifest[] = [
   htmlToMarkdownManifest,
   removeExtraSpacesManifest,
   removeEmptyLinesManifest,
-  randomTextGeneratorManifest,
   loremIpsumGeneratorManifest,
   base64EncoderDecoderManifest,
   hashGeneratorManifest,
@@ -574,13 +561,11 @@ const manifests: ToolManifest[] = [
   pdfRotatorManifest,
   pdfPageRemoverManifest,
   pdfUnlockerManifest,
-  pdfPasswordRemoverManifest,
   pdfProtectorManifest,
   pdfWatermarkToolManifest,
   pdfPageNumberingManifest,
   pdfMetadataViewerManifest,
   pdfOcrToolManifest,
-  pdfSignatureVerifierManifest,
   pdfSignerManifest,
   commitMessageGeneratorManifest,
   readmeGeneratorManifest,
@@ -625,16 +610,13 @@ const manifests: ToolManifest[] = [
   inverterCalculatorManifest,
   powerConsumptionCalculatorManifest,
   kwToHpConverterManifest,
-  energyCostCalculatorManifest,
   evChargingCostCalculatorManifest,
   mileageCalculatorManifest,
-  tripCostCalculatorManifest,
   carLoanCalculatorManifest,
   bikeLoanCalculatorManifest,
   vehicleDepreciationCalculatorManifest,
   evSavingsCalculatorManifest,
   roadTripPlannerCalculatorManifest,
-  fuelEfficiencyConverterManifest,
   carAffordabilityCalculatorManifest,
   amazonFeeCalculatorManifest,
   flipkartFeeCalculatorManifest,

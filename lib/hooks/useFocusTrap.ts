@@ -12,6 +12,11 @@ import { useEffect, useRef } from 'react';
  */
 export function useFocusTrap(isOpen: boolean, onClose: () => void) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  // Kept in a ref so a new callback on every render does not move the focus back to the start.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,18 +50,13 @@ export function useFocusTrap(isOpen: boolean, onClose: () => void) {
     const originalActiveElement = document.activeElement as HTMLElement | null;
 
     const focusable = getFocusableElements();
-    if (focusable.length > 0) {
-      // Small timeout to allow animation or DOM updates to finish
-      const timer = setTimeout(() => {
-        focusable[0].focus();
-      }, 50);
-      return () => clearTimeout(timer);
-    }
+    // Small timeout to allow animation or DOM updates to finish
+    const timer = setTimeout(() => focusable[0]?.focus(), 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -89,13 +89,14 @@ export function useFocusTrap(isOpen: boolean, onClose: () => void) {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
       // Return focus to the triggering element
       if (originalActiveElement && typeof originalActiveElement.focus === 'function') {
         originalActiveElement.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return containerRef;
 }

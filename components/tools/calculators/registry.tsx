@@ -7,7 +7,6 @@ const BmiCalculator = dynamic(() => import('@/components/tools/calculators/BmiCa
 
 const HealthFamilyCalculators = dynamic(() => import('@/components/tools/calculators/HealthFamilyCalculators'));
 const EducationCalculators = dynamic(() => import('@/components/tools/calculators/EducationCalculators'));
-const PercentageCalculator = dynamic(() => import('@/components/tools/calculators/PercentageCalculator'));
 const BusinessCreatorCalculators = dynamic(() => import('@/components/tools/calculators/BusinessCreatorCalculators'));
 const PropertyConstructionCalculators = dynamic(() => import('@/components/tools/calculators/PropertyConstructionCalculators'));
 const RentVsBuySimulator = dynamic(() => import('@/components/tools/calculators/RentVsBuySimulator'));
@@ -71,17 +70,14 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'inverter-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'power-consumption-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'kw-to-hp-converter': (props) => <VehicleEnergyCalculators {...props} />,
-  'energy-cost-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'ev-charging-cost-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'mileage-calculator': (props) => <VehicleEnergyCalculators {...props} />,
-  'trip-cost-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'car-loan-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'bike-loan-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'vehicle-depreciation-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'ev-savings-calculator': (props) => <EvVsPetrolSimulator {...props} />,
   'life-timeline-simulator': (props) => <ClientOnly><LifeTimelineSimulator {...props} /></ClientOnly>,
   'road-trip-planner-calculator': (props) => <VehicleEnergyCalculators {...props} />,
-  'fuel-efficiency-converter': (props) => <VehicleEnergyCalculators {...props} />,
   'car-affordability-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'amazon-fee-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
   'flipkart-fee-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
