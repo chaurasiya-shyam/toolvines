@@ -16,6 +16,7 @@ const eslintConfig = [
       'services/api/dist/**',
       'node_modules/**',
       'dist/**',
+      'integrations/**/dist/**',
       'public/**'
     ]
   },

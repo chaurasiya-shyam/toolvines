@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-const updatedOn = 'June 21, 2026';
+const updatedOn = 'December 28, 2026';
 
 export default function PrivacyPage() {
   return (
@@ -79,8 +79,19 @@ export default function PrivacyPage() {
                 Most ToolVines tools process files directly in your browser. This means your files (such as PDFs, images, or document uploads) do not leave your device during processing, which reduces privacy risk and improves user control.
               </p>
               <p className="mt-2">
-                If a tool workflow ever requires server-side processing in the future, we will update this policy and clearly disclose processing behavior in the interface.
+                Some AI and live-data workflows require server-side or third-party processing. Review the tool’s data-handling notice before sharing information; do not assume every website feature runs locally.
               </p>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-semibold text-slate-900">3a. Form Assistant and ChatGPT Image Studio</h2>
+              <p className="mt-2">These separate integrations are designed for user-controlled processing. Availability depends on the browser or platform review and publication; this notice does not imply official endorsement or that an integration has been approved.</p>
+              <ul className="mt-2 list-disc space-y-1 pl-6">
+                <li><strong>Form Assistant extension:</strong> When you explicitly activate the extension, it reads supported field labels and constraints on the selected page, not your browsing history. Text and selected ordinary images are processed in your panel session. No customer profile is saved to persistent storage or sent to a ToolVines server. Local OCR, if bundled, runs on your device. After your explicit review, approved values or a separately approved ordinary photo are inserted into the selected website, whose own scripts may transmit the information and whose privacy terms apply. Closing or clearing the panel discards its session data; it does not remove values already entered on that website.</li>
+                <li><strong>Image Studio for ChatGPT:</strong> The MCP service receives requested transform settings such as output dimensions, format and byte limits. The image is selected locally inside the widget; the service does not accept image uploads, chat attachments, arbitrary file URLs or credentials. Image processing and output verification occur in the widget. OpenAI independently operates the ChatGPT host and its own data practices apply to the conversation. Do not supply restricted documents, government identifiers, payment-card data, protected medical information or authentication secrets.</li>
+                <li>Neither integration uses advertising, behavioral analytics, or user data for model training. The MCP service does not store request bodies or user images; the production host must separately verify and disclose limited operational access-log retention before public release. Downloaded files remain on your device until you delete them.</li>
+              </ul>
+              <p className="mt-2">For the browser extension, our use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. You can remove access by disabling or uninstalling the extension. Contact us below for questions about either integration.</p>
             </section>
 
             <section>

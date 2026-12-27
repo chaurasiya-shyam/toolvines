@@ -44,6 +44,8 @@ jobs:
       - name: Smoke routes
         run: pnpm smoke-routes
       - name: Build
+        env:
+          TOOLVINES_BUILD_WORKERS: 2
         run: pnpm build
       - name: Rendered SEO smoke
         run: pnpm seo-render-smoke

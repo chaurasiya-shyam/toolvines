@@ -47,6 +47,7 @@
     ".next",
     "coverage",
     "infra",
+    "integrations/**/dist",
     "out",
     ".aws-build-parked"
   ]

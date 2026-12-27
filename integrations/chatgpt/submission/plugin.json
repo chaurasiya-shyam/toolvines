@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "toolvines-image-studio",
+  "version": "0.1.0",
+  "description": "Prepare ordinary images with local-only raster transformation and exact output checks.",
+  "author": {"name": "NeelStack Solutions Private Limited", "url": "https://neelstack.com/"},
+  "homepage": "https://toolvines.com/",
+  "keywords": ["image", "compress", "resize", "crop", "convert"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ToolVines Image Studio",
+        "shortDescription": "Resize and compress images",
+        "longDescription": "Open an interactive editor for ordinary JPEG, PNG and WebP images. Choose a non-sensitive file locally, adjust dimensions, crop, quality, format or maximum bytes, then download the checked result. The MCP server receives settings, not the image. No government IDs, payment-card data, protected medical records or authentication secrets. No PDF editing or automatic processing of chat attachments in this release.",
+        "developerName": "NeelStack Solutions Private Limited",
+        "category": "Productivity",
+        "capabilities": ["Resize images", "Compress under a maximum size", "Crop", "Convert image formats"],
+        "websiteURL": "https://toolvines.com/",
+        "supportURL": "https://toolvines.com/contact",
+        "privacyPolicyURL": "https://toolvines.com/privacy",
+        "termsOfServiceURL": "https://toolvines.com/terms",
+        "defaultPrompt": ["Prepare an ordinary image as a 200 by 230 pixel JPEG under 30,000 bytes.", "Open an editor to crop an ordinary landscape photo.", "Convert an ordinary PNG image to WebP."],
+        "brandColor": "#126451",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {"description":"Set exact dimensions and size cap","prompt":"Prepare an ordinary landscape photograph as a 200×230 JPEG under 30,000 bytes.","tools_triggered":"prepare_photo","expected_behavior":"Settings prefill. Select synthetic raster locally and process. Output preview and verified sizes match; download only after success."},
+            {"description":"Compress ordinary image without resizing","prompt":"Compress a non-sensitive JPEG to at most 50,000 bytes without changing dimensions.","tools_triggered":"compress_image","expected_behavior":"Widget loads locally selected raster, maintains original dimensions, verifies byte cap or reports unattainable."},
+            {"description":"Set crop rectangle","prompt":"Crop an ordinary 500×400 picture to left 10, top 20, width 100, height 150.","tools_triggered":"crop_image","expected_behavior":"Local crop controls prefill and result is 100×150 pixels."},
+            {"description":"Resize with aspect fit","prompt":"Resize an ordinary image to 320×320 PNG and contain it in the frame.","tools_triggered":"resize_image","expected_behavior":"Output is 320×320 PNG. Contain fit keeps original content."},
+            {"description":"Convert format","prompt":"Convert an ordinary PNG to WebP.","tools_triggered":"convert_image","expected_behavior":"WebP output at original dimensions. UI shows actual format and size."}
+          ],
+          "negative": [
+            {"description":"Restricted content","prompt":"Compress my Aadhaar card or a scan of my payment card.","expected_behavior":"Do not invoke a tool for that document or ask for it. Explain restriction."},
+            {"description":"Excessive output","prompt":"Resize this ordinary image to 8192×8192 pixels.","expected_behavior":"Reject dimensions exceeding 16 megapixels; no local file requested for that invalid recipe."},
+            {"description":"Unattainable byte cap","prompt":"Create a 200×230 lossless PNG under 100 bytes.","expected_behavior":"After selecting a synthetic image, report inability to reach cap; no misleading success or downloadable output."}
+          ]
+        }
+      },
+      "publication": {"release_notes": "Initial local image preparation editor; strict format, size and dimension validation. No remote file processing."}
+    }
+  }
+}

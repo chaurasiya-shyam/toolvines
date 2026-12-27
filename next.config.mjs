@@ -24,6 +24,9 @@ try {
 }
 
 const isStaticExport = process.env.NEXT_OUTPUT_EXPORT === 'true';
+// Optional worker cap for memory-constrained CI/local builds; default remains Next.js behavior.
+const buildWorkers = Number(process.env.TOOLVINES_BUILD_WORKERS);
+const constrainedWorkers = Number.isInteger(buildWorkers) && buildWorkers >= 1 && buildWorkers <= 8 ? buildWorkers : undefined;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -110,6 +113,7 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
+    ...(constrainedWorkers ? { cpus: constrainedWorkers } : {}),
   },
   async redirects() {
     if (isStaticExport) return [];
