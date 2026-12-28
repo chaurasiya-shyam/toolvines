@@ -153,7 +153,9 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   // Revoke thumbnail URLs only when the tool unmounts. A cleanup keyed on `items` would
   // revoke the URLs of images that are still queued every time one is removed or moved.
   const itemsRef = useRef<Item[]>([]);
-  itemsRef.current = items;
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
   useEffect(() => () => {
     itemsRef.current.forEach((item) => {
       if (item.src) URL.revokeObjectURL(item.src);
