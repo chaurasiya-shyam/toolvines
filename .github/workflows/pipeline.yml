@@ -7,6 +7,9 @@ on:
       - dev
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: 'pipeline-${{ github.ref }}'
   cancel-in-progress: true
@@ -39,6 +42,8 @@ jobs:
         run: pnpm test
       - name: Audit tools
         run: pnpm audit-tools
+      - name: Validate SEO
+        run: pnpm validate-seo
       - name: Audit SEO
         run: pnpm audit-seo
       - name: Smoke routes

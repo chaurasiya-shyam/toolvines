@@ -3,6 +3,7 @@
 import React, { Component, type ReactNode } from 'react';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 import { readConsent } from '@/lib/consent';
+import { reloadOnceForChunkError } from '@/lib/runtime/chunk-reload';
 
 interface Props {
   children?: ReactNode;
@@ -23,7 +24,9 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true };
   }
 
-  public componentDidCatch() {
+  public componentDidCatch(error: Error) {
+    // A chunk from an older deploy: one reload fetches the current build.
+    if (reloadOnceForChunkError(error)) return;
     // No exception messages, stack traces, filenames or document contents leave
     // the render boundary. Optional telemetry records only the aggregate event.
     console.warn('A ToolVines tool could not render.');

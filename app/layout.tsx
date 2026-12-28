@@ -16,6 +16,7 @@ import { AdSenseScript } from '@/components/ads/AdSenseScript'
 import { FirstPartyAnalytics } from '@/components/analytics/FirstPartyAnalytics'
 import { SensitiveWorkspaceGate } from '@/components/analytics/SensitiveWorkspaceGate'
 import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
+import { ChunkErrorRecovery } from '@/components/monitoring/ChunkErrorRecovery'
 import { getAdSenseClientId, isValidAdSenseClientId } from '@/lib/ads/config'
 
 import { NavigationProgressProvider } from '../components/navigation-progress'
@@ -328,6 +329,7 @@ export default function RootLayout({
                 <SkipToMainLink />
               </HideOnEmbed>
               <ShortcutListener />
+              <ChunkErrorRecovery />
               <MouseSpotlight />
               <NavigationProgressProvider>
                 <HideOnEmbed>

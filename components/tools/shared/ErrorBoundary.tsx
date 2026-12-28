@@ -3,6 +3,7 @@
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertCircle, RotateCcw } from 'lucide-react';
 import { ActionBtn } from './ActionBtn';
+import { reloadOnceForChunkError } from '@/lib/runtime/chunk-reload';
 
 interface Props {
   children: ReactNode;
@@ -26,6 +27,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    if (reloadOnceForChunkError(error)) return;
     console.error('[ErrorBoundary caught an error]:', error, errorInfo);
   }
 

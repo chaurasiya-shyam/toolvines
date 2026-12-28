@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -118,6 +118,67 @@ function invalidateCloudFront(distId) {
     }
   }
   return false;
+}
+
+const STATIC_CHUNK_RETENTION_DAYS = 30;
+
+function listLocalFiles(rootDir) {
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = resolve(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push(relative(rootDir, full).split(sep).join('/'));
+    }
+  };
+  if (existsSync(rootDir)) walk(rootDir);
+  return files;
+}
+
+/**
+ * Deletes _next/static objects that the current build no longer references AND that are older
+ * than STATIC_CHUNK_RETENTION_DAYS, so pages cached from recent deploys keep working.
+ * Never throws: a failed prune only leaves extra immutable files in the bucket.
+ */
+function pruneOldStaticChunks(bucketName, localStaticDir) {
+  try {
+    const current = new Set(listLocalFiles(localStaticDir).map((f) => `_next/static/${f}`));
+    const cutoff = Date.now() - STATIC_CHUNK_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const raw = aws([
+      's3api',
+      'list-objects-v2',
+      '--bucket',
+      bucketName,
+      '--prefix',
+      '_next/static/',
+      '--query',
+      'Contents[].[Key,LastModified]',
+      '--output',
+      'json',
+    ]);
+    const rows = JSON.parse(raw || '[]') || [];
+    const stale = rows
+      .filter(([key, lastModified]) => !current.has(key) && Date.parse(lastModified) < cutoff)
+      .map(([key]) => key);
+    if (stale.length === 0) {
+      console.log('No expired _next/static chunks to prune.');
+      return;
+    }
+    for (let i = 0; i < stale.length; i += 1000) {
+      const batch = stale.slice(i, i + 1000).map((Key) => ({ Key }));
+      aws([
+        's3api',
+        'delete-objects',
+        '--bucket',
+        bucketName,
+        '--delete',
+        JSON.stringify({ Objects: batch, Quiet: true }),
+      ]);
+    }
+    console.log(`Pruned ${stale.length} _next/static objects older than ${STATIC_CHUNK_RETENTION_DAYS} days.`);
+  } catch (err) {
+    console.warn(`::warning::Skipped pruning old _next/static chunks: ${err instanceof Error ? err.message : err}`);
+  }
 }
 
 function getOrCreateSsmSecret(paramName, byteLength = 32, label = paramName) {
@@ -286,7 +347,10 @@ async function main() {
   // 5. Sync static export to private S3 bucket with tailored cache headers and MIME types
   console.log(`Syncing static files from ${outDir} to s3://${bucketName}...`);
 
-  // Pass A: long-lived immutable bundles (exclude *.wasm so Pass C sets application/wasm explicitly)
+  // Pass A: long-lived immutable bundles (exclude *.wasm so Pass C sets application/wasm explicitly).
+  // _next/static is content-hashed and is NOT synced with --delete: HTML cached at the edge (or an
+  // open tab) from the previous deploy still requests the previous chunks. Old chunks are pruned
+  // separately once they are older than STATIC_CHUNK_RETENTION_DAYS (see pruneOldStaticChunks).
   for (const dir of ['_next/static', 'libs', 'fonts', 'icons']) {
     const localDir = resolve(outDir, dir);
     if (!existsSync(localDir)) continue;
@@ -298,7 +362,7 @@ async function main() {
       'sync',
       localDir,
       `s3://${bucketName}/${dir}`,
-      '--delete',
+      ...(dir === '_next/static' ? [] : ['--delete']),
       '--exclude',
       '*.wasm',
       '--cache-control',
@@ -384,6 +448,9 @@ async function main() {
 
   // 6. Report ACM cert & invalidate CloudFront edge cache (with retry on transient 503s)
   const invalidated = invalidateCloudFront(distId);
+
+  // 7. Prune _next/static chunks that are unused by this build and older than the retention window
+  pruneOldStaticChunks(bucketName, resolve(outDir, '_next/static'));
 
   const backendOutputs = getStackOutputs('ToolVinesBackendStack');
   console.log('\n=== ToolVines AWS Deployment Complete ===');
