@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 const LOREM_WORDS = [
   'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit',
@@ -61,8 +62,8 @@ export default function LoremIpsumGenerator() {
   const wordCount = useMemo(() => outputText.split(/\s+/).filter(Boolean).length, [outputText]);
   const charCount = outputText.length;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(outputText);
+  const handleCopy = async () => {
+    if (!(await copyText(outputText))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

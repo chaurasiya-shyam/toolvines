@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 export default function FindReplaceTool() {
   const [input, setInput] = useState('');
@@ -45,15 +46,17 @@ export default function FindReplaceTool() {
     }
   }, [input, findText, replaceText, matchCase, useRegex]);
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!outputText) return;
-    navigator.clipboard.writeText(outputText);
+    if (!(await copyText(outputText))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {

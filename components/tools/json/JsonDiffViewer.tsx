@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { diffJson, toJsonPatch } from '@/lib/json/diff';
 import { Plus, Minus, Edit3, Check, Copy } from 'lucide-react';
+import { copyText } from '@/lib/clipboard';
 
 function CopyPathBtn({ path }: { path: string }) {
   const [copied, setCopied] = useState(false);
-  const copy = () => {
-    navigator.clipboard.writeText(path).catch(() => {});
+  const copy = async () => {
+    if (!(await copyText(path))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1200);
   };

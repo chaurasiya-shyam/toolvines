@@ -2453,11 +2453,13 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       onClick={(e) => {
                         e.stopPropagation();
                         setPhotos((p) => p.filter((x) => x.id !== photo.id));
+                        // Keep the same photo selected when an earlier one is removed.
                         if (selectedCellIdx === idx) setSelectedCellIdx(null);
+                        else if (selectedCellIdx !== null && selectedCellIdx > idx) setSelectedCellIdx(selectedCellIdx - 1);
                         triggerStateChange();
                       }}
-                      className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 p-1"
-                      aria-label="Delete photo"
+                      className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 text-slate-400 hover:text-red-500 p-1"
+                      aria-label={`Delete ${photo.file.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

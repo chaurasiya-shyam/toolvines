@@ -46,6 +46,7 @@ import { StickyActionBar } from '@/components/tools/shared/StickyActionBar';
 import { jsonFormatWorkerCode } from '@/src/workers/jsonFormat.worker';
 import { jsonValidateWorkerCode } from '@/src/workers/jsonValidate.worker';
 import { cocoValidateWorkerCode } from '@/src/workers/cocoValidate.worker';
+import { copyText } from '@/lib/clipboard';
 
 function createWorker(code: string): Worker {
   const blob = new Blob([code], { type: 'application/javascript' });
@@ -1749,8 +1750,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               onPaste={handleBeautifyOnPaste}
               onCopy={() => {
                 if (output) {
-                  navigator.clipboard.writeText(output);
-                  setSuccess('Copied output to clipboard.');
+                  void copyText(output).then((ok) => { if (ok) setSuccess('Copied output to clipboard.'); });
                 }
               }}
               onSearch={() => setShowSearchModal(true)}

@@ -7,6 +7,7 @@ import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
 import { trackUpload, trackSuccess, trackError, trackDownload } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { copyText } from '@/lib/clipboard';
 
 interface ScanHistoryItem {
   id: string;
@@ -88,10 +89,9 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
     info('Scan history cleared.');
   };
 
-  const handleCopyResult = (text: string = scanResult) => {
+  const handleCopyResult = async (text: string = scanResult) => {
     if (!text) return;
-    navigator.clipboard.writeText(text);
-    success('Copied scan result to clipboard.');
+    if (await copyText(text)) success('Copied scan result to clipboard.');
   };
 
   // Decode QR from Image Source using canvas rendering

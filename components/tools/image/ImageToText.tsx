@@ -97,7 +97,12 @@ export default function ImageToText({ tool }: ToolRendererProps) {
           }
         },
       });
-      setExtractedText(data.text.trim());
+      const text = data.text.trim();
+      setExtractedText(text);
+      if (!text) {
+        toastError('No readable text was found in this image. Try a sharper photo, or turn the scan boost off or on.');
+        return;
+      }
       trackSuccess(tool.id);
       success('Text extracted successfully!');
     } catch (err) {
