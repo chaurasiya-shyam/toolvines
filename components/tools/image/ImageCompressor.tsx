@@ -262,6 +262,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       <div className="min-w-0 w-full max-w-full space-y-5">
         <DropZone
           accept="image/png,image/jpeg,image/webp"
+          imageValidation="tool"
           multiple
           maxFiles={20}
           maxSize={IMAGE_PREPARATION_LIMITS.inputBytes}
