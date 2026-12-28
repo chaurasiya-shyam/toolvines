@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import type { MouseEvent } from "react";
 import {
   dictionary,
   type Locale,
@@ -385,7 +386,9 @@ export function LocalWork({ locale }: { locale: Locale }) {
     setMessage(t.routed);
     setQuery("");
   }
-  function preference(next: Locale) {
+  function preference(event: MouseEvent<HTMLAnchorElement>, next: Locale) {
+    if (next === locale) { event.preventDefault(); return; }
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !window.confirm(t.switchWarning)) { event.preventDefault(); return; }
     try {
       localStorage.setItem("tv_locale", next);
       window.dispatchEvent(new Event("tv-locale-changed"));
@@ -404,7 +407,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
             lang="hi"
             href="/hi"
             hrefLang="hi"
-            onClick={() => preference("hi")}
+            onClick={(event) => preference(event,"hi")}
             aria-current={locale === "hi" ? "page" : undefined}
             className="underline"
           >
@@ -414,7 +417,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
             lang="en"
             href="/local-work"
             hrefLang="en"
-            onClick={() => preference("en")}
+            onClick={(event) => preference(event,"en")}
             aria-current={locale === "en" ? "page" : undefined}
             className="underline"
           >

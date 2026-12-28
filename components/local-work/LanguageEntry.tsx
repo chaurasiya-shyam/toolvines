@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- full-document navigation isolates sensitive local work from scripts already loaded on another route. */
 import { useSyncExternalStore } from "react";
 function subscribe(change: () => void) {
   window.addEventListener("storage", change);
@@ -19,14 +19,13 @@ function snapshot() {
 export function LanguageEntry() {
   const locale = useSyncExternalStore(subscribe, snapshot, () => "hi");
   return (
-    <Link
+    <a
       href={locale === "hi" ? "/hi" : "/local-work"}
       lang={locale}
       hrefLang={locale}
-      prefetch={false}
       className="shrink-0 rounded-lg px-2 py-3 font-semibold text-sm text-indigo-700 dark:text-indigo-300 hover:underline"
     >
       {locale === "hi" ? "हिंदी" : "Local work"}
-    </Link>
+    </a>
   );
 }

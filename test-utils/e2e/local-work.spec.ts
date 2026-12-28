@@ -21,13 +21,11 @@ test("Hindi work routes a local photo recipe and returns verified output", async
     ctx.fillRect(0, 0, 500, 500);
     return c.toDataURL("image/png").split(",")[1];
   });
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "synthetic.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(image, "base64"),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "synthetic.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image, "base64"),
+  });
   await page.getByRole("button", { name: "फाइल तैयार करें" }).click();
   await expect(page.getByText(/जाँची हुई फाइल: 300 × 400/)).toBeVisible({
     timeout: 15000,
@@ -45,40 +43,108 @@ test("Hindi work routes a local photo recipe and returns verified output", async
   await page.getByLabel("स्थानीय एक बीघा में वर्ग मीटर").fill("2500");
   await page.getByRole("button", { name: "इकाई बदलें" }).click();
   await expect(page.getByText(/गणना का नतीजा: 2,500/)).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Tell us what you need" }),
   ).toBeVisible();
 });
 
-test('Hindi PDF worker merges trusted synthetic PDFs and calculators use shared arithmetic', async({page})=>{
- await page.goto('/hi');
- const reject = page.getByRole('button',{name:'Reject',exact:true});if(await reject.isVisible())await reject.click();
- await page.getByRole('button',{name:'PDF तैयार करें',exact:true}).click();
- const pdfs=await page.evaluate(async()=>{
-  await new Promise<void>((resolve,reject)=>{const s=document.createElement('script');s.src='/libs/pdf/pdf-lib.min.js';s.onload=()=>resolve();s.onerror=()=>reject(Error('library'));document.head.appendChild(s)});
-  const files:number[][]=[];
-  for(const pages of [2,3]){const doc=await window.PDFLib!.PDFDocument.create();for(let i=0;i<pages;i++)doc.addPage([100,100]);files.push(Array.from(await doc.save()));}return files;
- });
- await page.locator('input[type=file]').setInputFiles(pdfs.map((bytes,i)=>({name:'test-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(bytes)})));
- await page.getByRole('button',{name:'PDF तैयार करें',exact:true}).last().click();
- await expect(page.getByText(/जाँची हुई PDF के पन्ने और आकार: 5 पन्ने/)).toBeVisible({timeout:35000});
- await expect(page.getByRole('link',{name:'PDF की कॉपी सेव करें'})).toBeVisible();
- await page.getByLabel('PDF तैयार करें',{exact:true}).selectOption('extract');
- await page.locator('input[type=file]').setInputFiles({name:'extract.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdfs[1])});
- await page.getByLabel('निकालने वाले पन्ने (जैसे १-३,५)').fill('२-३');
- await page.getByRole('button',{name:'PDF तैयार करें',exact:true}).last().click();
- await expect(page.getByText(/जाँची हुई PDF के पन्ने और आकार: 2 पन्ने/)).toBeVisible({timeout:35000});
- await page.getByLabel('PDF तैयार करें',{exact:true}).selectOption('photos');
- const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=100;c.height=100;const ctx=c.getContext('2d')!;ctx.fillStyle='#a3e635';ctx.fillRect(0,0,100,100);return c.toDataURL('image/png').split(',')[1]});
- await page.locator('input[type=file]').setInputFiles([1,2].map(i=>({name:'photo-'+i+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})));
- await page.getByRole('button',{name:'PDF तैयार करें',exact:true}).last().click();
- await expect(page.getByText(/जाँची हुई PDF के पन्ने और आकार: 2 पन्ने/)).toBeVisible({timeout:35000});
+test("Hindi PDF worker merges trusted synthetic PDFs and calculators use shared arithmetic", async ({
+  page,
+}) => {
+  await page.goto("/hi");
+  const reject = page.getByRole("button", { name: "Reject", exact: true });
+  if (await reject.isVisible()) await reject.click();
+  await page
+    .getByRole("button", { name: "PDF तैयार करें", exact: true })
+    .click();
+  const pdfs = await page.evaluate(async () => {
+    await new Promise<void>((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "/libs/pdf/pdf-lib.min.js";
+      s.onload = () => resolve();
+      s.onerror = () => reject(Error("library"));
+      document.head.appendChild(s);
+    });
+    const files: number[][] = [];
+    for (const pages of [2, 3]) {
+      const doc = await window.PDFLib!.PDFDocument.create();
+      for (let i = 0; i < pages; i++) doc.addPage([100, 100]);
+      files.push(Array.from(await doc.save()));
+    }
+    return files;
+  });
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(
+      pdfs.map((bytes, i) => ({
+        name: "test-" + i + ".pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from(bytes),
+      })),
+    );
+  await page
+    .getByRole("button", { name: "PDF तैयार करें", exact: true })
+    .last()
+    .click();
+  await expect(
+    page.getByText(/जाँची हुई PDF के पन्ने और आकार: 5 पन्ने/),
+  ).toBeVisible({ timeout: 35000 });
+  await expect(
+    page.getByRole("link", { name: "PDF की कॉपी सेव करें" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("PDF तैयार करें", { exact: true })
+    .selectOption("extract");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "extract.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(pdfs[1]),
+    });
+  await page.getByLabel("निकालने वाले पन्ने (जैसे १-३,५)").fill("२-३");
+  await page
+    .getByRole("button", { name: "PDF तैयार करें", exact: true })
+    .last()
+    .click();
+  await expect(
+    page.getByText(/जाँची हुई PDF के पन्ने और आकार: 2 पन्ने/),
+  ).toBeVisible({ timeout: 35000 });
+  await page
+    .getByLabel("PDF तैयार करें", { exact: true })
+    .selectOption("photos");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 100;
+    c.height = 100;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#a3e635";
+    ctx.fillRect(0, 0, 100, 100);
+    return c.toDataURL("image/png").split(",")[1];
+  });
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(
+      [1, 2].map((i) => ({
+        name: "photo-" + i + ".png",
+        mimeType: "image/png",
+        buffer: Buffer.from(png, "base64"),
+      })),
+    );
+  await page
+    .getByRole("button", { name: "PDF तैयार करें", exact: true })
+    .last()
+    .click();
+  await expect(
+    page.getByText(/जाँची हुई PDF के पन्ने और आकार: 2 पन्ने/),
+  ).toBeVisible({ timeout: 35000 });
 
- await page.getByRole('button',{name:'उम्र, GST, EMI'}).click();
- await page.getByLabel('रोजमर्रा की गणना').selectOption('gst');
- await page.getByLabel('GST से पहले की राशि (₹)').fill('1000');
- await page.getByLabel('GST दर (%)').fill('18');
- await page.getByRole('button',{name:'गणना करें'}).click();
- await expect(page.getByText(/नतीजा: ₹1,180.00/)).toBeVisible();
+  await page.getByRole("button", { name: "उम्र, GST, EMI" }).click();
+  await page.getByLabel("रोजमर्रा की गणना").selectOption("gst");
+  await page.getByLabel("GST से पहले की राशि (₹)").fill("1000");
+  await page.getByLabel("GST दर (%)").fill("18");
+  await page.getByRole("button", { name: "गणना करें" }).click();
+  await expect(page.getByText(/नतीजा: ₹1,180.00/)).toBeVisible();
 });
