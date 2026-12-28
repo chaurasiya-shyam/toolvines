@@ -42,3 +42,14 @@ describe('DropZone image validation ownership', () => {
     expect(checkImageReadable).not.toHaveBeenCalled();
   });
 });
+
+describe('DropZone duplicate files', () => {
+  test('keeps different files that share a name and skips the same file picked twice', () => {
+    const onFiles = vi.fn();
+    const { container } = render(<DropZone accept="application/pdf" multiple onFiles={onFiles} />);
+    const first = new File(['first'], 'page1.pdf', { type: 'application/pdf', lastModified: 1 });
+    const other = new File(['other file'], 'page1.pdf', { type: 'application/pdf', lastModified: 2 });
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [first, other, first] } });
+    expect(onFiles).toHaveBeenCalledWith([first, other]);
+  });
+});

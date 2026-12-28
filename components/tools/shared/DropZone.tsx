@@ -101,15 +101,18 @@ export function DropZone({
       return;
     }
 
-    const uniqueNames = new Set<string>();
+    // Skip the same file picked twice, but keep different files that share a name
+    // (for example page1.jpg from two folders dropped together).
+    const uniqueKeys = new Set<string>();
     const uniqueFiles: File[] = [];
     const limitBytes = maxSize ?? DEFAULT_MAX_SIZE_BYTES;
 
     for (const f of selectedFiles) {
-      if (uniqueNames.has(f.name)) {
+      const key = `${f.name}\u0000${f.size}\u0000${f.lastModified}`;
+      if (uniqueKeys.has(key)) {
         continue;
       }
-      uniqueNames.add(f.name);
+      uniqueKeys.add(key);
 
       if (minSize && f.size < minSize) {
         setError(`File "${f.name}" is smaller than the minimum required size of ${formatBytes(minSize)}.`);
@@ -208,7 +211,11 @@ export function DropZone({
 
   return (
     <div
-      onClick={openPicker}
+      onClick={() => {
+        // The camera shortcut sets `capture`; a normal click should open the file picker.
+        inputRef.current?.removeAttribute('capture');
+        openPicker();
+      }}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
@@ -226,6 +233,7 @@ export function DropZone({
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
+          inputRef.current?.removeAttribute('capture');
           openPicker();
         }
       }}
