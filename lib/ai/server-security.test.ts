@@ -51,6 +51,12 @@ describe('input boundary', () => {
     const origin = (o: string) => new Request('https://toolvines.com/api/ai/process', { method: 'POST', headers: { origin: o } });
     expect(validateAiRequestOrigin(origin('https://pdf.toolvines.com')).ok).toBe(true);
     expect(validateAiRequestOrigin(origin('http://toolvines.com')).ok).toBe(false);
+    expect(validateAiRequestOrigin(origin('http://[::1]:3000')).ok).toBe(true);
+    vi.stubEnv('ALLOWED_AI_HOSTS', '192.168.1.20');
+    expect(validateAiRequestOrigin(origin('http://192.168.1.20:3000')).ok).toBe(true);
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(validateAiRequestOrigin(origin('http://192.168.1.20:3000')).ok).toBe(false);
+    vi.unstubAllEnvs();
     expect(validateAiRequestOrigin(origin('https://toolvines.com.evil.test')).ok).toBe(false);
     expect(validateAiRequestOrigin(new Request('https://toolvines.com/api/ai/process', { method: 'POST', headers: { origin: 'https://toolvines.com', 'sec-fetch-site': 'cross-site' } })).ok).toBe(false);
   });

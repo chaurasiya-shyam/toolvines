@@ -1,6 +1,18 @@
-import { AIProvider, logStructured, requireAttemptAdmission, type AiAttemptAdmission } from '../types';
+import {
+  AIProvider,
+  isRejectedBeforeBilling,
+  logStructured,
+  requireAttemptAdmission,
+  settleAttempt,
+  type AiAttemptAdmission,
+  type AiAttemptSettlement,
+} from '../types';
 
-const GROQ_CANDIDATE_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768'];
+// The Llama 3.x and Mixtral models were shut down by Groq; these are the
+// recommended replacements. GPT-OSS models reason before answering, so reasoning
+// is kept low, left out of the reply, and given a small separate allowance.
+export const GROQ_CANDIDATE_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+export const GROQ_REASONING_ALLOWANCE_TOKENS = 512;
 
 export class GroqProvider implements AIProvider {
   private apiKey: string;
@@ -11,7 +23,13 @@ export class GroqProvider implements AIProvider {
     this.timeoutMs = timeoutMs;
   }
 
-  async generate(prompt: string, systemPrompt?: string, maxTokens = 1000, admit?: AiAttemptAdmission): Promise<string> {
+  async generate(
+    prompt: string,
+    systemPrompt?: string,
+    maxTokens = 1000,
+    admit?: AiAttemptAdmission,
+    settle?: AiAttemptSettlement,
+  ): Promise<string> {
     requireAttemptAdmission(admit);
     if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > 4000) throw new Error('Invalid output limit.');
     if (!this.apiKey) {
@@ -50,13 +68,17 @@ export class GroqProvider implements AIProvider {
             model,
             messages,
             temperature: 0.7,
-            max_completion_tokens: maxTokens,
+            reasoning_effort: 'low',
+            include_reasoning: false,
+            max_completion_tokens: maxTokens + GROQ_REASONING_ALLOWANCE_TOKENS,
           }),
           signal: controller.signal,
         });
 
         if (!response.ok) {
           const errorMsg = `HTTP status ${response.status}`;
+          await settleAttempt(settle, isRejectedBeforeBilling(response.status)
+            ? { model, kind: 'rejected' } : { model, kind: 'unknown' });
 
           if (response.status === 429 || response.status === 503 || response.status === 404) {
             lastError = new Error(`Groq ${model} failed [Status ${response.status}]: ${errorMsg}`);
@@ -67,6 +89,10 @@ export class GroqProvider implements AIProvider {
         }
 
         const data = await response.json();
+        const inputTokens = data?.usage?.prompt_tokens;
+        const outputTokens = data?.usage?.completion_tokens;
+        await settleAttempt(settle, Number.isSafeInteger(inputTokens) && Number.isSafeInteger(outputTokens)
+          ? { model, kind: 'usage', inputTokens, outputTokens } : { model, kind: 'unknown' });
         const text = data?.choices?.[0]?.message?.content;
         if (typeof text !== 'string' || !text.trim()) {
           lastError = new Error(`Groq ${model} response did not return message content.`);

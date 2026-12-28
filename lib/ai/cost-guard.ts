@@ -23,7 +23,18 @@ const MODEL_RATES_USD_PER_1M: { match: string; inUsd: number; outUsd: number }[]
   { match: 'claude-3-5-sonnet', inUsd: 3.0, outUsd: 15.0 },
   { match: 'claude-3-7-sonnet', inUsd: 3.0, outUsd: 15.0 },
   { match: 'claude-sonnet', inUsd: 3.0, outUsd: 15.0 },
+  // Paid-tier list prices checked 28 Dec 2026 (ai.google.dev/gemini-api/docs/pricing,
+  // console.groq.com model pages). More specific ids must come first.
+  { match: 'gemini-2.5-flash-lite', inUsd: 0.1, outUsd: 0.4 },
+  { match: 'gemini-2.5-flash', inUsd: 0.3, outUsd: 2.5 },
+  { match: 'gpt-oss-120b', inUsd: 0.33, outUsd: 0.71 },
+  { match: 'gpt-oss-20b', inUsd: 0.17, outUsd: 0.36 },
 ];
+
+function knownModelRate(modelId: string | undefined) {
+  const lower = (modelId || '').toLowerCase();
+  return MODEL_RATES_USD_PER_1M.find((r) => lower.includes(r.match));
+}
 
 export function estimateCostMicroUsd(
   modelId: string | undefined,
@@ -35,8 +46,7 @@ export function estimateCostMicroUsd(
   const safeOut = Math.max(0, outputTokens);
   if (safeIn === 0 && safeOut === 0) return 0;
 
-  const lower = (modelId || '').toLowerCase();
-  const matched = MODEL_RATES_USD_PER_1M.find((r) => lower.includes(r.match));
+  const matched = knownModelRate(modelId);
   // Unknown or changed provider tariffs use the highest configured rate floor.
   // This is still an estimate; provider budgets and invoice reconciliation are mandatory.
   const inRate = matched?.inUsd ?? 3.0;
@@ -487,7 +497,9 @@ function tryReserveLocalCountersSync(
 }
 
 /**
- * Reconciles a successful model attempt with validated usage; ambiguous attempts retain their reservation.
+ * Reconciles a model attempt with validated usage. An attempt the provider
+ * refused before doing any work (`notBilled`) releases its reservation; timeouts,
+ * errors, missing metering or unknown pricing are ambiguous and keep it.
  */
 export async function reconcileGlobalAiSpend(params: {
   tool: string;
@@ -498,16 +510,18 @@ export async function reconcileGlobalAiSpend(params: {
   inputTokens?: number;
   outputTokens?: number;
   failed?: boolean;
+  notBilled?: boolean;
 }): Promise<number> {
   if (params.reservedMicroUsd <= 0) return 0;
-  // Timeouts, errors, missing metering or unknown model pricing are ambiguous.
-  // Retain the reservation rather than fabricating usage or refunding a billed attempt.
-  const knownBedrockModel = params.provider === 'bedrock' &&
-    MODEL_RATES_USD_PER_1M.some((rate) => (params.model ?? '').toLowerCase().includes(rate.match));
-  if (params.failed || !knownBedrockModel ||
-      !Number.isSafeInteger(params.inputTokens) || !Number.isSafeInteger(params.outputTokens) ||
-      (params.inputTokens ?? 0) <= 0 || (params.outputTokens ?? 0) <= 0) return params.reservedMicroUsd;
-  const actualMicroUsd = estimateCostMicroUsd(params.model, params.provider, params.inputTokens!, params.outputTokens!);
+  let actualMicroUsd: number;
+  if (params.notBilled && !params.failed) {
+    actualMicroUsd = 0;
+  } else {
+    if (params.failed || !knownModelRate(params.model) ||
+        !Number.isSafeInteger(params.inputTokens) || !Number.isSafeInteger(params.outputTokens) ||
+        (params.inputTokens ?? 0) <= 0 || (params.outputTokens ?? 0) <= 0) return params.reservedMicroUsd;
+    actualMicroUsd = estimateCostMicroUsd(params.model, params.provider, params.inputTokens!, params.outputTokens!);
+  }
   const diff = actualMicroUsd - params.reservedMicroUsd;
   const ttl = secondsUntilMidnightUtc() + 3600;
   const usdKey = `ai_global_usd:${params.dateStr}`;
@@ -523,6 +537,8 @@ export async function reconcileGlobalAiSpend(params: {
       return atomicAdjustCounter(key, delta, ttl);
     };
     if (diff !== 0) await adjust(usdKey, diff);
+    // A refused attempt also gives back its slot in the daily request cap.
+    if (actualMicroUsd === 0) await adjust(`ai_global_reqs:${params.dateStr}`, -1);
 
   } catch (err: unknown) {
     logStructured({

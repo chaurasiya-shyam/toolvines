@@ -194,6 +194,25 @@ describe('AI Cost-Guard, Anti-Abuse & Usage Shield', () => {
     expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(cost);
   });
 
+  test('a refused attempt releases its reservation and request slot; Gemini and Groq usage is priced', async () => {
+    const before = await checkGlobalAiBudget();
+    const held = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'gemini', model: 'gemini-2.5-flash-lite', inputBytes: 900, maxOutputTokens: 900 });
+    expect(held.allowed).toBe(true);
+    const args = { tool: 'sql-query-generator', provider: 'gemini', model: 'gemini-2.5-flash-lite', dateStr: held.dateStr, reservedMicroUsd: held.reservedMicroUsd };
+    expect(await reconcileGlobalAiSpend({ ...args, notBilled: true })).toBe(0);
+    const after = await checkGlobalAiBudget();
+    expect(after.spentMicroUsd).toBe(before.spentMicroUsd);
+    expect(after.requestsToday).toBe(before.requestsToday);
+    // A failed attempt is never treated as unbilled.
+    const again = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'gemini', model: 'gemini-2.5-flash-lite', inputBytes: 900, maxOutputTokens: 900 });
+    expect(await reconcileGlobalAiSpend({ ...args, reservedMicroUsd: again.reservedMicroUsd, failed: true, notBilled: true })).toBe(again.reservedMicroUsd);
+    // Measured usage at list price: 1000 in × $0.10 + 500 out × $0.40 per 1M.
+    expect(estimateCostMicroUsd('gemini-2.5-flash-lite', 'gemini', 1000, 500)).toBe(300);
+    expect(estimateCostMicroUsd('gemini-2.5-flash', 'gemini', 1000, 500)).toBe(1550);
+    expect(estimateCostMicroUsd('openai/gpt-oss-120b', 'groq', 1000, 500)).toBe(685);
+    expect(estimateCostMicroUsd('openai/gpt-oss-20b', 'groq', 1000, 500)).toBe(350);
+  });
+
   test('defaults global cloud cap to $12/day and prevents concurrent spikes from overshooting', async () => {
     delete process.env.AI_GLOBAL_DAILY_USD_CAP;
     delete process.env.AI_GLOBAL_DAILY_REQ_CAP;
