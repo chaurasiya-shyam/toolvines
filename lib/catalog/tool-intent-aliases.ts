@@ -160,38 +160,9 @@ const staticAliases: ToolIntentAlias[] = [
     title: 'Fuel Economy Unit Converter - MPG, L/100km, km/L',
     description: 'Convert between all major fuel economy units: US MPG, Imperial MPG, L/100km, and km/L. Free online fuel efficiency converter with formula table.',
   },
-  // ── PDF Password Remover / Unlock PDF ─────────────────────────────────────
-  // Google Search Console showed impressions for "pdf password remover" — a high-intent query.
-  {
-    slug: 'unlock-pdf',
-    canonicalToolId: 'pdf-unlocker',
-    title: 'Unlock PDF Online Free - Remove PDF Password',
-    description: 'Remove password protection from PDF files online. Unlock user-password protected PDFs securely in your browser — no file uploads, 100% private.',
-  },
-  {
-    slug: 'remove-pdf-password',
-    canonicalToolId: 'pdf-unlocker',
-    title: 'Remove PDF Password Online Free',
-    description: 'Remove password from a PDF file without Adobe Acrobat. Free, private, and instant — works entirely in your browser with no server uploads.',
-  },
-  {
-    slug: 'pdf-unlocker',
-    canonicalToolId: 'pdf-unlocker',
-    title: 'PDF Unlocker - Unlock Password Protected PDF Online',
-    description: 'Unlock password-protected PDFs instantly. Enter the PDF password and download an unrestricted copy. Browser-only processing, zero file uploads.',
-  },
-  {
-    slug: 'pdf-password-remover-free',
-    canonicalToolId: 'pdf-unlocker',
-    title: 'PDF Password Remover Free Online Without Adobe',
-    description: 'Remove PDF password protection free online without Acrobat. Enter your password and unlock your PDF for printing, editing, and sharing.',
-  },
-  {
-    slug: 'unlock-pdf-without-password',
-    canonicalToolId: 'pdf-unlocker',
-    title: 'Unlock PDF Without Password - Remove Restrictions Online',
-    description: 'Remove owner-level PDF restrictions (printing, copying, editing) without a password. Free online PDF permission remover.',
-  },
+  // PDF unlock aliases (unlock-pdf, remove-pdf-password, pdf-password-remover-free,
+  // unlock-pdf-without-password) were five indexable copies of one tool. They now 301 to
+  // /tools/pdf-unlocker via lib/catalog/retired-tools.json.
   // ── AI Tools Aliases ──────────────────────────────────────────────────────
   {
     slug: 'paragraph-rewriter',
@@ -829,37 +800,6 @@ function generateCountryAliases(): ToolIntentAlias[] {
 }
 
 /**
- * Generates format-specific image compression intent pages.
- * e.g. compress-jpg-to-30kb, compress-jpeg-to-30kb, compress-png-to-50kb
- * Google already surfaces ToolVines for these queries — these pages convert impressions → clicks.
- */
-function generateImageCompressionAliases(): ToolIntentAlias[] {
-  const list: ToolIntentAlias[] = [];
-
-  const sizes = [10, 20, 30, 50, 100, 150, 200, 300];
-  const formats: { slug: string; label: string; format: 'jpeg' | 'png' | 'webp' }[] = [
-    { slug: 'jpg', label: 'JPG', format: 'jpeg' },
-    { slug: 'jpeg', label: 'JPEG', format: 'jpeg' },
-    { slug: 'png', label: 'PNG', format: 'png' },
-  ];
-
-  for (const { slug: fSlug, label: fLabel, format } of formats) {
-    for (const kb of sizes) {
-      const sizeLabel = `${kb}KB`;
-      list.push({
-        slug: `compress-${fSlug}-to-${kb}kb`,
-        canonicalToolId: 'image-compressor',
-        title: `Compress ${fLabel} to ${sizeLabel} Online Free | ToolVines`,
-        description: `Reduce ${fLabel} file size to under ${sizeLabel} without losing quality. Free online ${fLabel} compressor — no upload, 100% private, instant download.`,
-        query: { maxKb: String(kb), format },
-      });
-    }
-  }
-
-  return list;
-}
-
-/**
  * Generates use-case-specific image compression intent pages.
  * Targets high-intent searches like "passport photo to 30kb", "signature to 30kb", etc.
  * These dominate government exam and application form search queries.
@@ -1082,7 +1022,8 @@ export const toolIntentAliases: ToolIntentAlias[] = [
   ...generateFinanceAliases(),
   ...generateRequiredSeoAliases(),
   ...generateCountryAliases(),
-  ...generateImageCompressionAliases(),
+  // generateImageCompressionAliases() is intentionally not listed: /compress-{jpg,jpeg,png}-to-NNkb
+  // duplicated /compress-{jpg,png}-to/NNkb and now 301 there at the edge (infra/edge/viewer-request.js).
   ...generateUseCaseCompressionAliases(),
 ];
 

@@ -7,6 +7,9 @@ on:
       - dev
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: 'pipeline-${{ github.ref }}'
   cancel-in-progress: true
@@ -33,12 +36,33 @@ jobs:
         run: pnpm typecheck
       - name: Lint
         run: pnpm lint
+      - name: Typecheck and synth AWS infra (CDK)
+        # infra/ is outside the root tsconfig, so without this a CDK error only shows up in the
+        # production deploy. Dummy values: synth never talks to AWS here.
+        env:
+          CDK_DEFAULT_ACCOUNT: '123456789012'
+          CDK_DEFAULT_REGION: ap-south-1
+          TV_ORIGIN_VERIFY_SECRET: ci-only-origin-verify-secret-0123456789abcdef
+          TV_AI_SESSION_SECRET: ci-only-ai-session-secret-0123456789abcdef
+          TV_ADMIN_ANALYTICS_SECRET: ci-only-admin-analytics-secret-0123456789abcdef
+        run: |
+          pnpm --dir infra install --frozen-lockfile --ignore-workspace
+          pnpm --dir infra build
+          mkdir -p services/api/dist
+          if [ ! -f services/api/dist/index.mjs ]; then
+            echo 'export const handler = async () => ({ statusCode: 200 });' > services/api/dist/index.mjs
+            STUB_API=1
+          fi
+          (cd infra && node node_modules/aws-cdk/bin/cdk synth --quiet --output /tmp/cdk.out)
+          if [ -n "${STUB_API:-}" ]; then rm -f services/api/dist/index.mjs; fi
       - name: Validate tools
         run: pnpm validate-tools
       - name: Run unit & component tests
         run: pnpm test
       - name: Audit tools
         run: pnpm audit-tools
+      - name: Validate SEO
+        run: pnpm validate-seo
       - name: Audit SEO
         run: pnpm audit-seo
       - name: Smoke routes

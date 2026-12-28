@@ -101,7 +101,9 @@ for (const t of tools) {
   }
 }
 for (const c of categories) {
-  put(`r301:/${c.id}`, `/categories/${c.id}`);
+  // Straight to the canonical hub: a subdomain hub would otherwise take two hops (/x -> /categories/x -> subdomain).
+  const hubSub = c.subdomain && c.subdomain in CATEGORY_SUBDOMAINS ? c.subdomain : '';
+  put(`r301:/${c.id}`, hubSub ? `https://${hubSub}.toolvines.com/` : `/categories/${c.id}`);
 }
 
 mkdirSync(dirname(outPath), { recursive: true });

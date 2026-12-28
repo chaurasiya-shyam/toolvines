@@ -221,7 +221,7 @@ This automatically verifies:
 - File upload/dropzone handlers (if applicable).
 
 ### B) Interaction Presets Configuration
-For the contract runner to test your tool's input-to-output workflow, you must register its fields and expected outputs in [test-utils/tool-interaction-configs.ts](file:///d:/poc/TVREPO/test-utils/tool-interaction-configs.ts):
+For the contract runner to test your tool's input-to-output workflow, you must register its fields and expected outputs in [test-utils/tool-interaction-configs.ts](test-utils/tool-interaction-configs.ts):
 ```typescript
   'my-tool': {
     validPresets: [
@@ -323,21 +323,21 @@ To preserve search engine indexation, accessibility conformance, and application
 ### A) Relative Canonical URLs
 - **Always Use Relative Paths in Metadata:** Define `alternates.canonical` and `openGraph.url` in individual page metadata exports using relative paths (e.g., `canonical: '/about'`, `canonical: '/blog'`) instead of environment-dependent absolute URLs (e.g., `${SITE_URL}/about`).
 - **Dynamic Resolution:** Next.js resolves these relative paths against `metadataBase` at build/render time, outputting absolute URLs in the HTML head.
-- **Preview Safeguard:** The root layout `metadataBase` in [app/layout.tsx](file:///d:/poc/TVREPO/app/layout.tsx) is configured to return the primary domain `https://toolvines.com` in all production and Vercel environments (while falling back to `localhost` in local development). This prevents Vercel preview environments from being crawled and indexed as duplicates.
+- **Preview Safeguard:** The root layout `metadataBase` in [app/layout.tsx](app/layout.tsx) is configured to return the primary domain `https://toolvines.com` in all production and Vercel environments (while falling back to `localhost` in local development). This prevents Vercel preview environments from being crawled and indexed as duplicates.
 
 ### B) Sequentially Descending Headings (Accessibility)
 - **Do Not Skip Heading Levels:** Ensure headings decrease sequentially (e.g., `<h1>` followed by `<h2>`, followed by `<h3>`). Skipping levels (such as jumping from `<h2>` directly to `<h4>`) violates accessibility audits.
-- **Card and Listing Elements:** Reusable cards (such as `ToolCard` in [components/tool-card.tsx](file:///d:/poc/TVREPO/components/tool-card.tsx)) must use `<h3>` elements for their titles rather than `<h4>` tags to maintain a valid document structure when listed directly inside `<h2>` section grids (e.g., "Popular Tools").
+- **Card and Listing Elements:** Reusable cards (such as `ToolCard` in [components/tool-card.tsx](components/tool-card.tsx)) must use `<h3>` elements for their titles rather than `<h4>` tags to maintain a valid document structure when listed directly inside `<h2>` section grids (e.g., "Popular Tools").
 
 ### C) Content Security Policy (CSP) White-listing
-- **Telemetry and External Scripts:** Any third-party scripts, tracking systems, or APIs (such as Microsoft Clarity or Google Tag Manager) must be authorized in [next.config.mjs](file:///d:/poc/TVREPO/next.config.mjs) CSP headers.
+- **Telemetry and External Scripts:** Any third-party scripts, tracking systems, or APIs (such as Microsoft Clarity or Google Tag Manager) must be authorized in [next.config.mjs](next.config.mjs) CSP headers.
 - **Clarity Scope:** Microsoft Clarity requires both script and connection endpoints. The script loader and backend telemetry endpoints must be whitelisted:
   - Add `https://*.clarity.ms` and `https://scripts.clarity.ms` to the `script-src` directive.
   - Add `https://*.clarity.ms` and `https://c.bing.com` to the `connect-src` directive.
 - **Embed Isolation:** Ensure CSP updates are replicated across both the standard layout header rules and the embedded route (`/embed/:path*`) rules.
 
 ### D) Public Root Assets
-- **Root-served Assets:** Place files that must be served directly at the site root (such as `/ads.txt` or `/llms.txt`) inside the [public/](file:///d:/poc/TVREPO/public/) directory.
+- **Root-served Assets:** Place files that must be served directly at the site root (such as `/ads.txt` or `/llms.txt`) inside the [public/](public/) directory.
 - **ads.txt:** Maintains advertising authorization. If programmatic ads are not active, a static placeholder with a contact line must be maintained to prevent programmatic spoofing.
 - **llms.txt:** Maintains AI agent accessibility by mapping key developer endpoints and privacy/architecture constraints, ensuring an optimized experience for agentic crawlers.
 

@@ -263,28 +263,28 @@ function detectIntentRoute(toolId: string, config?: ToolAssistantSuggestion | nu
     if (config.maxKb === 20) {
       return {
         title: 'Compress JPG to 20KB Online',
-        routePath: '/compress-jpg-to-20kb',
+        routePath: '/compress-jpg-to/20kb',
         label: 'Compress JPG to 20KB',
       };
     }
     if (config.maxKb === 50) {
       return {
         title: 'Compress JPG to 50KB Online',
-        routePath: '/compress-jpg-to-50kb',
+        routePath: '/compress-jpg-to/50kb',
         label: 'Compress JPG to 50KB',
       };
     }
     if (config.maxKb === 100) {
       return {
         title: 'Compress JPG to 100KB Online',
-        routePath: '/compress-jpg-to-100kb',
+        routePath: '/compress-jpg-to/100kb',
         label: 'Compress JPG to 100KB',
       };
     }
     if (config.maxKb === 200) {
       return {
         title: 'Compress JPG to 200KB Online',
-        routePath: '/compress-jpg-to-200kb',
+        routePath: '/compress-jpg-to/200kb',
         label: 'Compress JPG to 200KB',
       };
     }

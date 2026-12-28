@@ -1,5 +1,5 @@
 import type { Tool } from '@/lib/catalog';
-import { getSiteUrl, getAbsoluteUrl, getCategoryLink } from '@/lib/site-url';
+import { getSiteUrl, getAbsoluteUrl, getCategoryCanonicalUrl } from '@/lib/site-url';
 
 export type BreadcrumbItem = {
   label: string;
@@ -10,7 +10,8 @@ export function buildToolBreadcrumbs(tool: Tool): BreadcrumbItem[] {
   return [
     { label: 'Home', href: getAbsoluteUrl('/') },
     { label: 'Categories', href: getAbsoluteUrl('/categories') },
-    { label: tool.category, href: getCategoryLink(tool.categoryId) },
+    // Link straight to the hub's canonical URL (its subdomain, where it has one) to avoid a 301 hop.
+    { label: tool.category, href: getCategoryCanonicalUrl(tool.categoryId) },
     { label: tool.name },
   ];
 }

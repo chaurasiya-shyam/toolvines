@@ -8,7 +8,13 @@ type AliasConfig = {
   targetFormat: ConverterFormat;
 };
 
-const ROUTE_TOKENS: RouteToken[] = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'tiff', 'tif'];
+// One token per format: jpeg-* and tif-* twins 301 to the jpg-* / tiff-* pages at the edge
+// (infra/edge/viewer-request.js). jpg-to-jpeg and jpeg-to-jpg stay as real search queries.
+const ROUTE_TOKENS: RouteToken[] = ['jpg', 'png', 'webp', 'avif', 'bmp', 'tiff'];
+const EXTRA_ALIAS_PAIRS: Array<[RouteToken, RouteToken]> = [
+  ['jpg', 'jpeg'],
+  ['jpeg', 'jpg'],
+];
 
 function normalizeToken(token: RouteToken): ConverterFormat {
   if (token === 'jpg' || token === 'jpeg') {
@@ -39,6 +45,18 @@ for (const sourceToken of ROUTE_TOKENS) {
       },
     ]);
   }
+}
+
+for (const [sourceToken, targetToken] of EXTRA_ALIAS_PAIRS) {
+  aliasEntries.push([
+    `${sourceToken}-to-${targetToken}`,
+    {
+      sourceToken,
+      targetToken,
+      sourceFormat: normalizeToken(sourceToken),
+      targetFormat: normalizeToken(targetToken),
+    },
+  ]);
 }
 
 const aliasMap = new Map(aliasEntries);

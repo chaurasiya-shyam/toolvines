@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -97,6 +97,22 @@ for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs', 'LICENSE']) {
   if (!existsSync(to) || !readFileSync(from).equals(readFileSync(to))) {
     console.error(`Static export PDF.js asset missing or changed: ${relative}`);
     process.exit(1);
+  }
+}
+
+// ads.txt: write the real authorized-seller line once the AdSense publisher ID is configured
+// (GitHub variable NEXT_PUBLIC_ADSENSE_CLIENT_ID = ca-pub-...). Until then the placeholder stays.
+{
+  const clientId = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '').trim();
+  const match = clientId.match(/^ca-(pub-\d{10,20})$/);
+  if (match) {
+    writeFileSync(
+      resolve(repoRoot, 'out', 'ads.txt'),
+      `# ToolVines ads.txt - Authorized Digital Sellers\ngoogle.com, ${match[1]}, DIRECT, f08c47fec0942fa0\n`,
+    );
+    console.log(`ads.txt written for ${match[1]}.`);
+  } else if (clientId) {
+    console.warn('::warning::NEXT_PUBLIC_ADSENSE_CLIENT_ID is not a ca-pub-... ID; ads.txt keeps the placeholder.');
   }
 }
 

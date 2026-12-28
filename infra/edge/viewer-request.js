@@ -43,6 +43,40 @@ function redirectResponse(statusCode, location) {
   };
 }
 
+// One canonical page per search intent (see docs: SEO consolidation). Each helper returns the
+// canonical path for a legacy/duplicate URL, or '' when the URL is already canonical.
+var CONVERTER_TOKEN = { jpg: 'jpg', jpeg: 'jpg', png: 'png', webp: 'webp', avif: 'avif', bmp: 'bmp', tiff: 'tiff', tif: 'tiff' };
+
+function canonicalIntentPath(uri) {
+  // /compress-jpg-to-50kb, /compress-jpeg-to-50kb -> /compress-jpg-to/50kb ; /compress-png-to-50kb -> /compress-png-to/50kb
+  var kb = uri.match(/^\/compress-(jpg|jpeg|png)-to-(\d+)kb$/i);
+  if (kb) {
+    var fmt = kb[1].toLowerCase() === 'png' ? 'png' : 'jpg';
+    return '/compress-' + fmt + '-to/' + kb[2] + 'kb';
+  }
+  // /image-to/50kb, /image-to-50kb, /compress-image-to-50kb -> /compress-image-to/50kb
+  var imageTo = uri.match(/^\/(?:image-to\/|image-to-|compress-image-to-)(\d+kb)$/i);
+  if (imageTo) {
+    return '/compress-image-to/' + imageTo[1].toLowerCase();
+  }
+  // Converter twins: jpeg-* -> jpg-*, tif -> tiff (jpg-to-jpeg and jpeg-to-jpg stay: real searches)
+  var conv = uri.match(/^\/([a-z]+)-to-([a-z]+)$/i);
+  if (conv) {
+    var src = conv[1].toLowerCase();
+    var dst = conv[2].toLowerCase();
+    if (CONVERTER_TOKEN[src] && CONVERTER_TOKEN[dst]) {
+      var pair = src + '-to-' + dst;
+      if (pair === 'jpg-to-jpeg' || pair === 'jpeg-to-jpg') return '';
+      var nSrc = CONVERTER_TOKEN[src];
+      var nDst = CONVERTER_TOKEN[dst];
+      if (nSrc === src && nDst === dst) return '';
+      if (nSrc === nDst) return '/tools/universal-image-converter';
+      return '/' + nSrc + '-to-' + nDst;
+    }
+  }
+  return '';
+}
+
 function hasFileExtension(uri) {
   const lastSlash = uri.lastIndexOf('/');
   const segment = lastSlash >= 0 ? uri.slice(lastSlash + 1) : uri;
@@ -80,17 +114,20 @@ async function handler(event) {
     return redirectResponse(308, appendQs(`https://toolvines.com${uri}`));
   }
 
-  // Strip trailing slash except root
+  // Trailing slash: one URL per page. Pages 301 to the slash-less form; assets are only normalized.
   if (uri.length > 1 && uri.endsWith('/')) {
     uri = uri.slice(0, -1);
+    if (!isStaticS3PassThrough(uri)) {
+      return redirectResponse(301, appendQs(uri));
+    }
   }
 
   // 2. Skip asset/extension requests cleanly unless static redirect applies
   if (!isStaticS3PassThrough(uri)) {
-    // Pattern redirects from next.config.mjs
-    const imageToMatch = uri.match(/^\/(?:compress-)?image-to-(\d+kb)$/i);
-    if (imageToMatch) {
-      return redirectResponse(301, appendQs(`/image-to/${imageToMatch[1].toLowerCase()}`));
+    // Pattern redirects (mirrored in next.config.mjs redirects())
+    const intentTarget = canonicalIntentPath(uri);
+    if (intentTarget) {
+      return redirectResponse(301, appendQs(intentTarget));
     }
 
     if (uri === '/studio' || uri.startsWith('/studio/')) {

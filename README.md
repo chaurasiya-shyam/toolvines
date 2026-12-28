@@ -55,11 +55,9 @@ Configured workflow:
 
 Behavior:
 
-1. CI runs on pull_request to main and dev.
-2. CI executes typecheck, lint, validation, audits, and production build checks.
-3. Vercel Git Integration handles deployments.
-4. main deploys to production.
-5. dev deploys to preview.
+1. CI (`pipeline.yml`) runs on pull requests to `main` and `dev`: typecheck, lint, validators, unit tests, audits, build, rendered SEO smoke and Playwright E2E.
+2. A push to `main` runs `.github/workflows/deploy-aws.yml`: a `verify` job (typecheck, lint, validators, unit tests) gates the AWS deploy (CDK stacks, S3 static export, CloudFront invalidation, IndexNow).
+3. Production runs on AWS (S3 + CloudFront + Lambda in ap-south-1), not Vercel.
 
 ## Required Environment Variables
 

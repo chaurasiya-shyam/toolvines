@@ -204,7 +204,11 @@ export class AIServiceOrchestrator {
     return null;
   }
 
-  async processRequest(input: ProcessAiRequestInput): Promise<AIResponse> {
+  async processRequest(
+    input: ProcessAiRequestInput,
+    /** The streaming path has just tried Bedrock; do not pay for a second Bedrock attempt. */
+    options: { skipBedrock?: boolean } = {},
+  ): Promise<AIResponse> {
     const startTime = Date.now();
     const cleanTool = (input.tool || '').trim();
     const cleanPrompt = (input.prompt || '').trim();
@@ -319,7 +323,7 @@ export class AIServiceOrchestrator {
       message: budgetDeniedMessage });
 
     // 3. Primary provider: Amazon Bedrock (Converse API with tier routing & structured tool-use)
-    if (this.bedrockAvailable) {
+    if (this.bedrockAvailable && !options.skipBedrock) {
       const tierProfile = BEDROCK_TIER_PROFILES[spec.tier];
       try {
         const bedrockResult = await this.bedrockProvider.invokeConverse({
@@ -664,7 +668,7 @@ export class AIServiceOrchestrator {
       return;
     }
 
-    const fallbackResult = await this.processRequest(input);
+    const fallbackResult = await this.processRequest(input, { skipBedrock: this.bedrockAvailable });
     if (!fallbackResult.success || !fallbackResult.data) {
       yield { type: 'error', message: fallbackResult.message ?? AI_UNAVAILABLE_MESSAGE };
       return;

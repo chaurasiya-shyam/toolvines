@@ -9,6 +9,11 @@ import {
 const ALLOWED_HOST_SUFFIX = '.toolvines.com';
 export const MAX_AI_BODY_BYTES = 100_000;
 
+/** True only on the real deployed backends (AWS Lambda or Vercel production), never on `next start` locally. */
+function isDeployedBackend(): boolean {
+  return Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) || process.env.VERCEL_ENV === 'production';
+}
+
 function configuredAiHosts(): string[] {
   return (process.env.ALLOWED_AI_HOSTS || '')
     .split(',')
@@ -18,12 +23,12 @@ function configuredAiHosts(): string[] {
 
 export function isAllowedAiHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
-  if (
-    host === 'toolvines.com' ||
-    host.endsWith(ALLOWED_HOST_SUFFIX) ||
-    host === 'localhost' ||
-    host === '127.0.0.1'
-  ) {
+  if (host === 'toolvines.com' || host.endsWith(ALLOWED_HOST_SUFFIX)) {
+    return true;
+  }
+  // Loopback origins are for local development only; in production a page on the visitor's own
+  // machine must not be able to spend the shared AI quota with the visitor's cookies.
+  if (!isDeployedBackend() && (host === 'localhost' || host === '127.0.0.1')) {
     return true;
   }
 
@@ -38,7 +43,7 @@ function isTrustedBrowserUrl(url: URL): boolean {
   if (url.username || url.password) return false;
   if (url.protocol === 'https:') return isAllowedAiHost(url.hostname);
   if (url.protocol !== 'http:') return false;
-  if (isLoopbackHost(url.hostname)) return true;
+  if (isLoopbackHost(url.hostname)) return !isDeployedBackend();
   // Plain http is only for explicitly configured LAN/staging hosts outside production.
   return process.env.NODE_ENV !== 'production' && configuredAiHosts().includes(url.hostname.toLowerCase());
 }
@@ -94,45 +99,54 @@ export function validateAiRequestOrigin(
   return { ok: true };
 }
 
+function parseCloudFrontViewerAddress(value: string): string {
+  const bracketedIpv6 = value.match(/^\[([^\]]+)\]/);
+  if (bracketedIpv6?.[1]) return bracketedIpv6[1];
+  const lastColon = value.lastIndexOf(':');
+  if (lastColon > 0 && !value.slice(0, lastColon).includes(':')) {
+    return value.slice(0, lastColon).trim();
+  }
+  return value.trim();
+}
+
+function rightmostHop(value: string | null): string | null {
+  if (!value) return null;
+  const parts = value.split(',').map((s) => s.trim()).filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : null;
+}
+
+/** Shared bucket used when the trusted edge header is missing on AWS (misconfigured edge). */
+export const UNRESOLVED_VIEWER_IP = '0.0.0.0';
+
 /**
- * Resolves viewer IP safely:
- * 1) Tamper-proof CloudFront / Cloudflare / Vercel edge viewer IP headers.
- * 2) Rightmost hop in X-Forwarded-For (proxy-appended, resists client left-side spoofing).
+ * Resolves the viewer IP from the one header the current platform's edge sets itself.
+ *
+ * - AWS Lambda behind CloudFront: only `CloudFront-Viewer-Address`. The /api/* origin request
+ *   policy forwards it from CloudFront and drops client-supplied IP headers, and the origin-secret
+ *   check guarantees the request came through CloudFront. Any other header (x-real-ip,
+ *   cf-connecting-ip, x-forwarded-for) can be forged by the client and is ignored, otherwise a
+ *   script could rotate fake IPs to skip per-IP AI limits.
+ * - Vercel: Vercel overwrites `x-vercel-forwarded-for` / `x-real-ip` at its edge.
+ * - Local development and tests: best effort, rightmost X-Forwarded-For hop.
  */
 export function resolveClientIp(request: Request): string {
   const cfViewer = request.headers.get('cloudfront-viewer-address');
-  if (cfViewer) {
-    const bracketedIpv6 = cfViewer.match(/^\[([^\]]+)\]/);
-    if (bracketedIpv6?.[1]) return bracketedIpv6[1];
-    const lastColon = cfViewer.lastIndexOf(':');
-    if (lastColon > 0 && !cfViewer.slice(0, lastColon).includes(':')) {
-      return cfViewer.slice(0, lastColon).trim();
-    }
-    return cfViewer.trim();
+
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return cfViewer ? parseCloudFrontViewerAddress(cfViewer) : UNRESOLVED_VIEWER_IP;
   }
 
-  const cfConnecting = request.headers.get('cf-connecting-ip');
-  if (cfConnecting) return cfConnecting.trim();
-
-  const vercelIp = request.headers.get('x-vercel-ip');
-  if (vercelIp) return vercelIp.trim();
-
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-
-  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
-  if (vercelForwarded) {
-    const parts = vercelForwarded.split(',').map((s) => s.trim()).filter(Boolean);
-    if (parts.length > 0) return parts[parts.length - 1];
+  if (process.env.VERCEL) {
+    return (
+      rightmostHop(request.headers.get('x-vercel-forwarded-for')) ||
+      request.headers.get('x-real-ip')?.trim() ||
+      rightmostHop(request.headers.get('x-forwarded-for')) ||
+      UNRESOLVED_VIEWER_IP
+    );
   }
 
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const parts = forwarded.split(',').map((s) => s.trim()).filter(Boolean);
-    if (parts.length > 0) return parts[parts.length - 1];
-  }
-
-  return '127.0.0.1';
+  if (cfViewer) return parseCloudFrontViewerAddress(cfViewer);
+  return rightmostHop(request.headers.get('x-forwarded-for')) || '127.0.0.1';
 }
 
 

@@ -115,6 +115,21 @@ export function getCategoryLink(categoryId: string, isClient = false): string {
   return `/categories/${categoryId}`;
 }
 
+/**
+ * The category hub's canonical URL. Hubs with their own subdomain are canonical there, so a link to
+ * `/categories/<id>` costs a 301 hop and splits link signals. Deterministic on server and client
+ * (it never reads window), so it is safe in server-rendered links and JSON-LD.
+ */
+export function getCategoryCanonicalUrl(categoryId: string): string {
+  const category = categories.find((c) => c.id === categoryId);
+  if (category?.subdomain) {
+    const url = getAbsoluteUrl('/', category.subdomain);
+    // Preview hosts have no subdomains: getAbsoluteUrl then falls back to the site root.
+    if (url.includes(`//${category.subdomain}.`)) return url;
+  }
+  return `/categories/${categoryId}`;
+}
+
 /** The subdomain a tool has to itself, if any. */
 export function getToolSubdomain(toolId: string): string | undefined {
   return (shell.subdomains as Record<string, string>)[toolId];

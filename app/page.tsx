@@ -29,7 +29,8 @@ import { Card3DTilt } from '@/components/effects/Card3DTilt';
 import { AdSlot } from '@/components/ads/AdSlot';
 
 export const metadata: Metadata = {
-  title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
+  // absolute: the layout template would otherwise append "| ToolVines" a second time.
+  title: { absolute: 'ToolVines — Free Online PDF, Image, AI & Developer Tools' },
   description:
     'ToolVines provides 100% free, private online tools for PDFs, image compression, developer utilities, calculators, and document conversions. No sign-up required.',
   keywords: [
@@ -206,7 +207,7 @@ export default function Home() {
               <h1 className="max-w-2xl text-3xl font-black leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
                 <span className="block text-indigo-650 dark:text-indigo-400 font-extrabold text-2xl sm:text-3xl lg:text-4xl mb-1 tracking-normal">
                   ToolVines:
-                </span>
+                </span>{' '}
                 100% Free Online{' '}
                 <span className="gradient-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">PDF, Image &amp; AI</span>{' '}
                 Tools
@@ -316,7 +317,7 @@ export default function Home() {
               <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Every tool organized by what it does — click to explore.</p>
             </div>
             <Link href="/categories" className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center gap-1.5 shrink-0 group">
-              View all 18 categories
+              View all categories
               <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
@@ -877,7 +878,7 @@ export default function Home() {
             <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500">Browser-only.</span>{' '}Zero compromise.
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-350 font-medium">
-            ToolVines gives you 300+ professional-grade tools across PDF, image, calculator, developer, and AI categories — all running privately in your browser.
+            ToolVines gives you {roundedToolCount}+ professional-grade tools across PDF, image, calculator, developer, and AI categories — all running privately in your browser.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link

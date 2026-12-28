@@ -10,10 +10,12 @@ export function runToolAccessibilityTests(config: ToolTestConfig) {
   const { Component, toolId } = config;
   const tool = getToolById(toolId);
 
-  test('contains keyboard-navigable page regions or headings', () => {
+  test('renders at least one keyboard-reachable control', () => {
     const { container } = render(React.createElement(Component, getComponentProps(toolId, tool)));
-    const focusable = container.querySelectorAll('button, input, textarea, a, select');
-    expect(focusable.length).toBeGreaterThanOrEqual(0);
+    const focusable = Array.from(
+      container.querySelectorAll<HTMLElement>('button, input, textarea, a[href], select, [tabindex]'),
+    ).filter((el) => el.getAttribute('tabindex') !== '-1' && !el.hasAttribute('disabled'));
+    expect(focusable.length, `${toolId} renders no keyboard-reachable control`).toBeGreaterThan(0);
   });
 
   test('all rendered buttons have text content or accessible labels', () => {
@@ -25,17 +27,26 @@ export function runToolAccessibilityTests(config: ToolTestConfig) {
     }
   });
 
-  test('all input text fields have descriptive attributes or labels nearby', () => {
+  test('every text field has its own accessible name', () => {
     const { container } = render(React.createElement(Component, getComponentProps(toolId, tool)));
     const textboxes = screen.queryAllByRole('textbox');
+    const unnamed: string[] = [];
     for (const box of textboxes) {
+      if (box.getAttribute('data-testid') === 'mock-ace-editor') continue;
       const id = box.getAttribute('id');
-      const hasAria = box.getAttribute('aria-label') || box.getAttribute('aria-labelledby');
-      const hasPlaceholder = box.getAttribute('placeholder');
-      const hasLabelElement = container.querySelector('label') !== null;
-      const isAceMock = box.getAttribute('data-testid') === 'mock-ace-editor';
-      
-      expect(Boolean(id || hasAria || hasPlaceholder || hasLabelElement || isAceMock)).toBe(true);
+      const labelledBy = (box.getAttribute('aria-labelledby') || '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .some((ref) => (container.ownerDocument.getElementById(ref)?.textContent || '').trim().length > 0);
+      const named =
+        Boolean(box.getAttribute('aria-label')?.trim()) ||
+        labelledBy ||
+        Boolean(box.getAttribute('title')?.trim()) ||
+        Boolean(box.getAttribute('placeholder')?.trim()) ||
+        Boolean(box.closest('label')) ||
+        Boolean(id && Array.from(container.querySelectorAll('label')).some((label) => label.htmlFor === id));
+      if (!named) unnamed.push(box.outerHTML.slice(0, 120));
     }
+    expect(unnamed, `${toolId}: text fields without a label, aria-label or placeholder`).toEqual([]);
   });
 }

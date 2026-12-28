@@ -57,7 +57,7 @@ export function ToolSwitcher({ currentToolId, menu }: { currentToolId: string; m
 
       <div className="absolute left-0 top-full mt-2 w-full rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:w-[min(40rem,calc(100vw-3rem))] dark:border-slate-700 dark:bg-slate-900">
         {items.length >= SEARCH_FROM && (
-          <label className="mb-2 flex items-center gap-2 rounded-lg border border-slate-300 px-3 dark:border-slate-700">
+          <label className="mb-2 flex items-center gap-2 rounded-lg border border-slate-300 px-3 focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-600/40 dark:border-slate-700 dark:focus-within:border-indigo-400">
             <Search aria-hidden className="h-4 w-4 text-slate-500" />
             <span className="sr-only">Find a tool in {menu.title}</span>
             <input

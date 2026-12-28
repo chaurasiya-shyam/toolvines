@@ -16,6 +16,19 @@ const adminAnalyticsSecret =
   String(app.node.tryGetContext('adminAnalyticsSecret') || '').trim() ||
   undefined;
 
+const aiSessionSecretInput =
+  process.env.TV_AI_SESSION_SECRET ||
+  String(app.node.tryGetContext('aiSessionSecret') || '').trim();
+if (!aiSessionSecretInput) {
+  console.warn(
+    'TV_AI_SESSION_SECRET is not set: AI session cookies are signed with the origin-verify secret. ' +
+      'scripts/deploy-aws.mjs sets a separate secret from SSM.',
+  );
+}
+
+const geminiApiKey = (process.env.TV_GEMINI_API_KEY || '').trim() || undefined;
+const groqApiKey = (process.env.TV_GROQ_API_KEY || '').trim() || undefined;
+
 if (!originVerifySecret) {
   throw new Error(
     'Missing TV_ORIGIN_VERIFY_SECRET env or -c originVerifySecret=... context value.',
@@ -27,8 +40,12 @@ if (!originVerifySecret) {
 const MIN_SECRET_BYTES = 32;
 if (Buffer.byteLength(originVerifySecret) < MIN_SECRET_BYTES) {
   throw new Error(
-    `TV_ORIGIN_VERIFY_SECRET must be at least ${MIN_SECRET_BYTES} bytes (it also signs AI session cookies).`,
+    `TV_ORIGIN_VERIFY_SECRET must be at least ${MIN_SECRET_BYTES} bytes.`,
   );
+}
+const aiSessionSecret = aiSessionSecretInput || originVerifySecret;
+if (Buffer.byteLength(aiSessionSecret) < MIN_SECRET_BYTES) {
+  throw new Error(`TV_AI_SESSION_SECRET must be at least ${MIN_SECRET_BYTES} bytes.`);
 }
 if (adminAnalyticsSecret && Buffer.byteLength(adminAnalyticsSecret) < MIN_SECRET_BYTES) {
   throw new Error(`TV_ADMIN_ANALYTICS_SECRET must be at least ${MIN_SECRET_BYTES} bytes.`);
@@ -94,7 +111,10 @@ const backend = new ToolVinesBackendStack(app, 'ToolVinesBackendStack', {
   env,
   description: 'ToolVines DynamoDB AI State, Bedrock Guardrails, and Hono Streaming Lambda API',
   originVerifySecret,
+  aiSessionSecret,
   adminAnalyticsSecret,
+  geminiApiKey,
+  groqApiKey,
   allowedAiHosts,
   adsEnabled,
   adsenseClientId,

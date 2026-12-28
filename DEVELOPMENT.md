@@ -55,7 +55,7 @@ Every new tool page added to the catalog must fulfill the following automated te
 
 ### 1) Unit and Component Tests
 1. Create `[ToolName].test.tsx` in the same directory as the component.
-2. Register the tool's interaction settings inside [tool-interaction-configs.ts](file:///d:/poc/TVREPO/test-utils/tool-interaction-configs.ts).
+2. Register the tool's interaction settings inside [tool-interaction-configs.ts](test-utils/tool-interaction-configs.ts).
 3. Call the contract test helper:
    ```typescript
    import { defineToolTests } from '@/test-utils/tool-test-factory';
