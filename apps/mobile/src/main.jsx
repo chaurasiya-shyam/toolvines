@@ -264,21 +264,37 @@ const tools = [
   "gst",
   "land",
 ];
-const icons = {
-  image: "▧",
-  photoPdf: "▤",
-  reader: "▥",
-  merge: "⊕",
-  edit: "↕",
-  pdfCompress: "↘",
-  pdfImage: "▨",
-  pack: "☑",
-  ocr: "Aa",
-  age: "◷",
-  emi: "₹",
-  gst: "%",
-  land: "▱",
+const iconPaths = {
+  image: "M4 4h16v16H4z M4 15l5-5 4 4 3-3 4 4 M16 8h.1",
+  photoPdf: "M5 3h10l4 4v14H5z M15 3v5h4 M8 17l3-4 2 2 2-2 2 4z",
+  reader:
+    "M3 5h7a2 2 0 0 1 2 2v14a4 4 0 0 0-4-3H3z M21 5h-7a2 2 0 0 0-2 2v14a4 4 0 0 1 4-3h5z",
+  merge: "M3 4h7v12H3z M14 8h7v12h-7z M10 13h4 M12 11v4",
+  edit: "M6 3v18 M3 6l3-3 3 3 M3 18l3 3 3-3 M15 4h6 M15 10h6 M15 16h6",
+  pdfCompress: "M3 3h18v18H3z M6 6l4 4 M6 10h4V6 M18 18l-4-4 M18 14h-4v4",
+  pdfImage: "M5 3h10l4 4v14H5z M15 3v5h4 M8 17l4-5 5 5 M15 11h.1",
+  pack: "M5 4h14v17H5z M9 4V2h6v2 M8 13l3 3 5-6",
+  ocr: "M4 4h4 M4 4v4 M20 4h-4 M20 4v4 M4 20h4 M4 20v-4 M20 20h-4 M20 20v-4 M8 8h8 M12 8v8",
+  age: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l3 2",
+  emi: "M7 5h10 M7 9h10 M8 5c9 0 9 8 0 8h-1l10 7",
+  gst: "M5 19L19 5 M6 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z M18 13a3 3 0 1 0 0 6a3 3 0 0 0 0-6z",
+  land: "M3 6l12-3 6 5-4 13-14-4z M4 12l14 4 M12 4l-3 15",
 };
+function ToolIcon({ id }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={iconPaths[id]} />
+    </svg>
+  );
+}
 function stored(key, fallback) {
   try {
     const v = JSON.parse(localStorage.getItem(key));
@@ -458,7 +474,7 @@ function App() {
             <div className="grid">
               {tools.map((id) => (
                 <button className="tile" key={id} onClick={() => open(id)}>
-                  <span aria-hidden>{icons[id]}</span>
+                  <ToolIcon id={id} />
                   {t(id)}
                 </button>
               ))}
@@ -521,9 +537,10 @@ function FilePicker({
     [captureError, setCaptureError] = useState(false);
   return (
     <div className="pick">
-      <label>
+      <label className="file-pick">
         {t("files")}
         <input
+          aria-label={t("files")}
           type="file"
           accept={accept}
           multiple={multiple}
@@ -553,9 +570,10 @@ function FilePicker({
         </>
       )}
       {camera && !native && (
-        <label>
+        <label className="file-pick">
           {t("camera")}
           <input
+            aria-label={t("camera")}
             type="file"
             accept="image/*"
             capture="environment"
