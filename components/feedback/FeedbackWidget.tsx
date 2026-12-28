@@ -96,6 +96,8 @@ export function FeedbackWidget({ toolId, initialRequest }: FeedbackWidgetProps) 
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {

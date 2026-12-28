@@ -150,14 +150,15 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [optimizeImages, setOptimizeImages] = useState(true);
 
-  // Cleanup object URLs to prevent memory leaks
-  useEffect(() => {
-    return () => {
-      items.forEach((item) => {
-        if (item.src) URL.revokeObjectURL(item.src);
-      });
-    };
-  }, [items]);
+  // Revoke thumbnail URLs only when the tool unmounts. A cleanup keyed on `items` would
+  // revoke the URLs of images that are still queued every time one is removed or moved.
+  const itemsRef = useRef<Item[]>([]);
+  itemsRef.current = items;
+  useEffect(() => () => {
+    itemsRef.current.forEach((item) => {
+      if (item.src) URL.revokeObjectURL(item.src);
+    });
+  }, []);
 
   async function onFiles(files: File[]) {
     const valid = files.filter((file) => file.type.startsWith('image/'));
@@ -168,14 +169,15 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
 
     setPdfBlob(null);
 
-    // Create object URLs for thumbnails & preview popups
+    // Create object URLs for thumbnails & preview popups. New images join the queue.
+    const stamp = Date.now();
     const nextItems = valid.map((file, index) => ({
-      id: `${Date.now()}-${index}-${file.name}`,
+      id: `${stamp}-${index}-${file.name}`,
       file,
       src: URL.createObjectURL(file),
     }));
 
-    setItems(nextItems);
+    setItems((previous) => [...previous, ...nextItems]);
     setStatus(null);
   }
 
@@ -192,13 +194,14 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
     setItems(next);
   }
 
-  function remove(index: number) {
+  function remove(id: string) {
     setPdfBlob(null);
-    const item = items[index];
+    const item = items.find((entry) => entry.id === id);
     if (item?.src) {
       URL.revokeObjectURL(item.src);
     }
-    setItems((previous) => previous.filter((_, currentIndex) => currentIndex !== index));
+    if (previewItem?.id === id) setPreviewItem(null);
+    setItems((previous) => previous.filter((entry) => entry.id !== id));
   }
 
   function clearAllItems() {
@@ -360,9 +363,9 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                 >
                   <Eye className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => move(index, -1)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><ArrowUp className="h-4 w-4" /></button>
-                <button type="button" onClick={() => move(index, 1)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><ArrowDown className="h-4 w-4" /></button>
-                <button type="button" onClick={() => remove(index)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><Trash2 className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Move ${item.file.name} up`} onClick={() => move(index, -1)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><ArrowUp className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Move ${item.file.name} down`} onClick={() => move(index, 1)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><ArrowDown className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Remove ${item.file.name}`} onClick={() => remove(item.id)} disabled={isProcessing} className={`tv-icon-btn ${isProcessing ? 'opacity-30 cursor-not-allowed' : ''}`}><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>

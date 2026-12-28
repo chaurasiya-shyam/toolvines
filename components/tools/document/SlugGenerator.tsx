@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 export default function SlugGenerator() {
   const [input, setInput] = useState('');
@@ -40,9 +41,9 @@ export default function SlugGenerator() {
     return text.replace(edgeRegex, '');
   }, [input, separator, lowercase, removeNumbers]);
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!generatedSlug) return;
-    navigator.clipboard.writeText(generatedSlug);
+    if (!(await copyText(generatedSlug))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

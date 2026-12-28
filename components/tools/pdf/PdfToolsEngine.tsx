@@ -21,6 +21,7 @@ type PdfTab =
   | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signer';
 
 import { loadPdfJs } from '@/lib/pdf/loader';
+import { copyText } from '@/lib/clipboard';
 
 function toRoman(num: number, uppercase = false): string {
   if (num <= 0 || num > 3999) return String(num);
@@ -1520,9 +1521,14 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   const [running, setRunning] = useState(false);
 
   // Reset tool configurations on file changes or tab shifts
+  // Each load gets a number so a slow page count from an earlier file can't overwrite the new one.
+  const loadTokenRef = useRef(0);
+
   const resetFileState = () => {
     setProcessedBlob(null);
     setStatus(null);
+    setPdfPagesCount(0);
+    setPageRange('');
     setSelectedPages(new Set());
     setDeletedPages(new Set());
     setRotations({});
@@ -1542,6 +1548,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   };
 
   const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
+    const token = ++loadTokenRef.current;
+    const isCurrent = () => token === loadTokenRef.current;
     try {
       const buffer = await file.arrayBuffer();
       const rawBytes = new Uint8Array(buffer);
@@ -1560,11 +1568,12 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           const pdfLib = await loadPdfLib();
           const doc = await pdfLib.PDFDocument.load(docBytes.buffer as ArrayBuffer, { ignoreEncryption: true });
           const count = doc.getPageCount();
+          if (!isCurrent()) return true;
           setPdfPagesCount(count);
           setPageRange(`1-${count}`);
           setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
         } catch {
-          setPdfPagesCount(0);
+          if (isCurrent()) setPdfPagesCount(0);
         }
       } else {
         // Plain PDF — let PdfViewer handle rendering immediately.
@@ -1574,12 +1583,13 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         loadPdfLib().then(pdfLib =>
           pdfLib.PDFDocument.load(rawBytes.buffer as ArrayBuffer, { ignoreEncryption: true })
             .then((doc: any) => {
+              if (!isCurrent()) return;
               const count = doc.getPageCount();
               setPdfPagesCount(count);
               setPageRange(`1-${count}`);
               setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
             })
-            .catch(() => setPdfPagesCount(0))
+            .catch(() => { if (isCurrent()) setPdfPagesCount(0); })
         ).catch(() => {});
       }
       return true;
@@ -1599,6 +1609,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
   const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so choosing the same file again (after Start Over) still loads it.
+    e.target.value = '';
     if (file) {
       const err = await validatePdfFile(file);
       if (err) {
@@ -2553,7 +2565,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         <Upload className="w-5 h-5 text-slate-500 mb-1" />
                         <span className="text-[10px] text-slate-500">Click to upload PNG/JPG</span>
                         <input type="file" accept="image/*" className="hidden" onChange={e => {
-                          const f = e.target.files?.[0]; if (!f) return;
+                          const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
                           const reader = new FileReader();
                           reader.onload = (ev) => {
                             setSignatureImagePreview(ev.target?.result as string || '');
@@ -2639,10 +2651,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     )}
                   </button>
                   {processedBlob && (
-                    <a href={URL.createObjectURL(processedBlob)} download={`signed-${pdfFile?.name || 'document.pdf'}`}
+                    <button type="button" onClick={handleDownload}
                       className="mt-2 w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition-all flex items-center justify-center gap-2">
                       ⬇ Download Signed PDF
-                    </a>
+                    </button>
                   )}
                 </div>
               </div>
@@ -3840,8 +3852,11 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 <ActionBtn
                   variant="ghost"
                   onClick={() => {
+                    loadTokenRef.current += 1;
                     setPdfFile(null);
                     resetFileState();
+                    setPdfPassword('');
+                    setRequiresPassword(false);
                   }}
                   icon={<RotateCcw className="h-4 w-4" />}
                   className="text-slate-500 text-xs hover:bg-slate-200/60"
@@ -4005,8 +4020,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           <button
                             type="button"
                             aria-label={`Copy ${label}`}
-                            onClick={() => navigator.clipboard.writeText(value)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded"
+                            onClick={() => { void copyText(value); }}
+                            className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded"
                           >
                             <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
                           </button>
@@ -4069,8 +4084,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           type="button"
                           onClick={() => {
                             const textToCopy = showFormatted ? formattedOcrText : ocrText;
-                            navigator.clipboard.writeText(textToCopy);
-                            setStatus(successStatus('Text copied to clipboard!'));
+                            void copyText(textToCopy).then((ok) => setStatus(ok ? successStatus('Text copied to clipboard!') : errorStatus('Copy failed. Please select the text and copy it manually.')));
                           }}
                           className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
                         >

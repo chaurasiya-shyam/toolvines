@@ -367,6 +367,8 @@ function processData(items) {
   // ─── Input Upload Handlers ──────────────────────────────────────────────────
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, isAfter: boolean = false) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (file) {
       processUpload(file, isAfter);
     }

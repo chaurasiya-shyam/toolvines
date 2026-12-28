@@ -561,8 +561,9 @@ export default function MeetingTimezoneCoordinator() {
                       </div>
                       <button
                         onClick={() => handleRemoveMember(member.id)}
-                        className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 text-xs px-1"
+                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 text-slate-300 hover:text-red-500 text-xs px-1"
                         title="Remove member"
+                        aria-label={`Remove ${member.name}`}
                       >
                         ✕
                       </button>

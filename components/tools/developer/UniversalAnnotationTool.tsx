@@ -17,6 +17,7 @@ import {
   Shape, Category, CustomFieldSchema, DEFAULT_BACKDROP,
   saveSessionImages, loadSessionImages, loadPdfJs
 } from './utils/annotationTypes';
+import { copyText } from '@/lib/clipboard';
 
 export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   const [, startTransition] = useTransition();
@@ -149,6 +150,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
 
     state.setImageName(file.name);
@@ -225,6 +228,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
   const handleJsonUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
 
     const reader = new FileReader();
@@ -567,9 +572,9 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     link.click();
   };
 
-  const copyJsonToClipboard = () => {
-    navigator.clipboard.writeText(state.jsonText);
-    state.setStatusMessage('JSON copied to clipboard!');
+  const copyJsonToClipboard = async () => {
+    const ok = await copyText(state.jsonText);
+    state.setStatusMessage(ok ? 'JSON copied to clipboard!' : 'Copy failed. Please select the JSON and copy it manually.');
     setTimeout(() => state.setStatusMessage(null), 2000);
   };
 

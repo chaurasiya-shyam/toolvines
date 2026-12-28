@@ -10,6 +10,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
+import { copyText } from '@/lib/clipboard';
 
 // Helper function to tokenize string into words and delimiters
 function tokenize(text: string): string[] {
@@ -110,7 +111,7 @@ export default function TextDiffChecker() {
     return { linesA, linesB, wordsAdded: totalWordsAdded, wordsRemoved: totalWordsRemoved };
   }, [textA, textB]);
 
-  const handleCopyDiffPatch = () => {
+  const handleCopyDiffPatch = async () => {
     const summary = linesA.map((lineObjA, idx) => {
       const lineObjB = linesB[idx];
       const strA = lineObjA.tokens.map((t) => t.text).join('');
@@ -119,7 +120,7 @@ export default function TextDiffChecker() {
       return `- ${strA}\n+ ${strB}`;
     }).join('\n');
 
-    navigator.clipboard.writeText(summary);
+    if (!(await copyText(summary))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -132,6 +133,8 @@ export default function TextDiffChecker() {
 
   const handleFileUploadA = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
@@ -143,6 +146,8 @@ export default function TextDiffChecker() {
 
   const handleFileUploadB = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {

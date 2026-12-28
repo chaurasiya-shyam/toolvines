@@ -138,8 +138,13 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const totalAfter = useMemo(() => doneItems.reduce((s, i) => s + i.outputSize, 0), [doneItems]);
   const totalSaving = savingPct(totalBefore, totalAfter);
 
-  async function onFiles(files: File[]) {
+  async function onFiles(files: File[], append = false) {
     if (!files.length) return;
+    const kept = append ? rawItems : [];
+    if (append && (kept.length + files.length > 20 || [...kept.map((item) => item.file), ...files].reduce((sum, file) => sum + file.size, 0) > 80 * 1024 * 1024)) {
+      setStatus(errorStatus('Choose up to 20 images and 80 MB total.'), null);
+      return;
+    }
     job.current?.abort();
     const controller = new AbortController(); job.current = controller; setLoading(true);
     try {
@@ -158,12 +163,20 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             status: 'pending' as const,
           });
       }
+      if (append && kept.length) {
+        // "Add more" keeps the images already queued, with their results.
+        setItems([...kept, ...loaded]);
+        setActiveId(loaded[0]?.id ?? activeId);
+        return;
+      }
       setItems(loaded);
       setActiveId(loaded[0]?.id ?? '');
       setFormat(getValidImageFormat(workflowConfig?.format, (loaded[0]?.file.type === 'image/png' ? 'png' : 'jpeg')));
       onResultChange?.(null);
     } catch (e) {
-      if (!controller.signal.aborted) { setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read files.'), null); setItems([]); setActiveId(''); onResultChange?.(null); }
+      if (controller.signal.aborted) return;
+      if (append && kept.length) { setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read files.'), null); return; }
+      setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read files.'), null); setItems([]); setActiveId(''); onResultChange?.(null);
     } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
   }
 
@@ -216,6 +229,16 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       const ok = next.filter(i => i.status === 'done').length;
       setStatus(ok === next.length ? {type: 'success', message: `${ok} image${ok > 1 ? 's' : ''} compressed.`} : errorStatus(`${ok}/${next.length} images prepared. ${next.find(i=>i.status==='error')?.message ?? 'Check file requirements.'}`));
     } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
+  }
+
+  function removeItem(id: string) {
+    if (loading) return;
+    const index = rawItems.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    const next = rawItems.filter((item) => item.id !== id);
+    if (!next.length) { reset(); return; }
+    setItems(next);
+    if (activeId === id) setActiveId(next[Math.min(index, next.length - 1)].id);
   }
 
   function reset() {
@@ -302,8 +325,8 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 const isActive = activeId === item.id;
                 const itemPct = item.outputSize > 0 ? savingPct(item.file.size, item.outputSize) : null;
                 return (
+                  <div key={item.id} className="relative shrink-0">
                   <button
-                    key={item.id}
                     type="button"
                     onClick={() => setActiveId(item.id)}
                     className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-all duration-150 w-[72px] ${
@@ -340,6 +363,17 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                       {itemPct !== null ? `−${itemPct.toFixed(0)}%` : item.status === 'error' ? 'Error' : item.status === 'processing' ? '…' : 'Pending'}
                     </span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id)}
+                    disabled={loading}
+                    aria-label={`Remove ${item.file.name}`}
+                    title="Remove image"
+                    className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-[11px] font-bold leading-none text-slate-500 shadow-sm hover:border-red-200 hover:text-red-600 disabled:opacity-40"
+                  >
+                    ×
+                  </button>
+                  </div>
                 );
               })}
 
@@ -347,8 +381,8 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white">
                 <span className="text-lg leading-none font-light">+</span>
                 <span className="text-[9px] font-semibold">Add more</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only"
-                  onChange={(e) => e.target.files && onFiles(Array.from(e.target.files))} />
+                <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" aria-label="Add more images" disabled={loading}
+                  onChange={(e) => { const picked = e.target.files ? Array.from(e.target.files) : []; e.target.value = ''; void onFiles(picked, true); }} />
               </label>
             </div>
           )}

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { Upload, Copy, Trash2, Check, Maximize2, Minimize2, ArrowUpDown } from 'lucide-react';
 import { validateJsonInput } from '@/lib/json/validator';
 import { ACE_MODE_LOADERS, type AceMode } from './ace-modes';
+import { copyText } from '@/lib/clipboard';
 
 const AceEditor = dynamic(
   async () => {
@@ -128,9 +129,9 @@ export function JsonEditor({
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
-  function handleCopy() {
+  async function handleCopy() {
     if (!value) return;
-    navigator.clipboard.writeText(value).catch(() => {});
+    if (!(await copyText(value))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   }

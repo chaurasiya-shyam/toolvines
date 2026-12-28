@@ -257,6 +257,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
     const validationError = await validatePdfFile(nextFile);
     if (validationError) {
+      // Don't leave the previous file on screen as if it were still loaded.
+      setFile(null);
       setStatus(errorStatus(validationError));
       return;
     }

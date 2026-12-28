@@ -20,6 +20,7 @@ import {
   Search,
   RotateCcw,
 } from 'lucide-react';
+import { copyText } from '@/lib/clipboard';
 
 // Common English Stop Words for Keyword Density Filtering
 const STOP_WORDS = new Set([
@@ -193,9 +194,9 @@ export default function WordCounter() {
   }, [analytics.wordCount, targetWordCount]);
 
   // Handlers
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!input) return;
-    navigator.clipboard.writeText(input);
+    if (!(await copyText(input))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -208,6 +209,8 @@ export default function WordCounter() {
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (event) => {
