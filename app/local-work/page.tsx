@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { LocalWork } from "@/components/local-work/LocalWork";
 export const metadata: Metadata = {
-  title: "Local work: photo preparation, application files and land conversion",
+  title: "Local work: photo, PDF, application files and calculators",
   description:
-    "Prepare images to specified KB and pixel dimensions, prepare application photos and signatures, and convert land units from local factors.",
+    "Prepare images to specified KB and pixel dimensions, prepare application photos and signatures, join or extract PDF pages, and calculate land units, age, GST and EMI.",
   alternates: {
     canonical: "/local-work",
     languages: {

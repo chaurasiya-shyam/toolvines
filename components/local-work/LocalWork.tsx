@@ -7,7 +7,6 @@ import {
   type WorkText,
 } from "@/lib/local-work/dictionary";
 import {
-  recognizeRecipe,
   convertLand,
   normalizeDigits,
   type Recipe,
@@ -19,6 +18,12 @@ import {
   type RasterFormat,
   type ImageFit,
 } from "@/lib/image-processing/browser";
+import { PdfWork } from "./PdfWork";
+import { CalculatorWork } from "./CalculatorWork";
+import {
+  routeWorkspace,
+  type WorkspaceRecipe,
+} from "@/lib/local-work/workspace";
 const control =
   "w-full rounded-lg border border-slate-400 dark:border-slate-600 bg-background px-3 py-3 min-h-12";
 const button =
@@ -32,11 +37,13 @@ function ImageWork({
   title,
   seed,
   requireLimit = false,
+  fileKind = "photo",
 }: {
   t: WorkText;
   title: string;
   seed?: Extract<Recipe, { kind: "image" }>;
   requireLimit?: boolean;
+  fileKind?: "photo" | "signature";
 }) {
   const [file, setFile] = useState<File | null>(null),
     [max, setMax] = useState(
@@ -250,7 +257,7 @@ function ImageWork({
           <a
             href={url}
             download={
-              "toolvines-prepared." +
+              "toolvines-" + fileKind + "." +
               (output.format === "jpeg" ? "jpg" : output.format)
             }
             className={button + " inline-block"}
@@ -360,16 +367,16 @@ function LandWork({ t, locale }: { t: WorkText; locale: Locale }) {
 export function LocalWork({ locale }: { locale: Locale }) {
   const t = dictionary[locale];
   const [query, setQuery] = useState(""),
-    [recipe, setRecipe] = useState<Recipe>({ kind: "image" }),
+    [recipe, setRecipe] = useState<WorkspaceRecipe>({ kind: "image" }),
     [revision, setRevision] = useState(0),
     [message, setMessage] = useState("");
-  function choose(next: Recipe) {
+  function choose(next: WorkspaceRecipe) {
     setRecipe(next);
     setRevision((i) => i + 1);
     setMessage("");
   }
   function route() {
-    const next = recognizeRecipe(query);
+    const next = routeWorkspace(query);
     if (!next) {
       setMessage(t.noMatch);
       return;
@@ -468,6 +475,30 @@ export function LocalWork({ locale }: { locale: Locale }) {
           </button>
         ))}
       </div>
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          className={button}
+          aria-pressed={recipe.kind === "pdf"}
+          onClick={() => choose({ kind: "pdf" })}
+        >
+          {locale === "hi" ? "PDF तैयार करें" : "PDF preparation"}
+        </button>
+        <button
+          type="button"
+          className={button}
+          aria-pressed={recipe.kind === "calculator"}
+          onClick={() => choose({ kind: "calculator" })}
+        >
+          {locale === "hi" ? "उम्र, GST, EMI" : "Age, GST, EMI"}
+        </button>
+      </div>
+      {recipe.kind === "pdf" && (
+        <PdfWork key={revision} locale={locale} initial={recipe.task} />
+      )}
+      {recipe.kind === "calculator" && (
+        <CalculatorWork key={revision} locale={locale} initial={recipe.task} />
+      )}
       {recipe.kind === "image" && (
         <ImageWork key={revision} title={t.image} t={t} seed={recipe} />
       )}
@@ -477,7 +508,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
           <p>{t.packHelp}</p>
           <p className="border border-amber-500 rounded-lg p-3">{t.packNote}</p>
           <ImageWork title={t.photo} t={t} requireLimit />
-          <ImageWork title={t.signature} t={t} requireLimit />
+          <ImageWork title={t.signature} t={t} requireLimit fileKind="signature" />
           <fieldset className={panel}>
             <legend>{t.checklist}</legend>
             {[t.checkSource, t.checkPhoto, t.checkSign, t.checkPortal].map(

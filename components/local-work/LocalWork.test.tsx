@@ -34,7 +34,7 @@ describe("localized workspace", () => {
     render(<LocalWork locale="en" />);
     fireEvent.click(screen.getByRole("button", { name: "Application pack" }));
     expect(
-      screen.getByRole("heading", { name: "Photo", exact: true }),
+      screen.getByRole("heading", { name: /^Photo$/ }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Signature image" }),
