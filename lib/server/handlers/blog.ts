@@ -1,7 +1,7 @@
 import { tools } from '@/lib/catalog';
 import { getRelevantToolsForPost, getToolById, isToolAvailable } from '@/lib/catalog/helpers';
 import { isDynamoAiStateConfigured } from '@/lib/ai/dynamodb-store';
-import { validateAiRequestOrigin } from '@/lib/ai/http-security';
+import { validateAiRequestOrigin, readBoundedJsonObject, RequestBodyTooLarge } from '@/lib/ai/http-security';
 import {
   deleteBook,
   deleteOrResetBlogPost,
@@ -269,8 +269,9 @@ export async function handleAdminBlogSave(request: Request): Promise<Response> {
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 800_000);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 
@@ -316,8 +317,9 @@ export async function handleAdminBooksSave(request: Request): Promise<Response> 
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 800_000);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 

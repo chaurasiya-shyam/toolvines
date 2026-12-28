@@ -27,17 +27,25 @@ export function isAllowedAiHost(hostname: string): boolean {
   return configuredHosts.includes(host);
 }
 
+function isTrustedBrowserUrl(url: URL): boolean {
+  return isAllowedAiHost(url.hostname) && !url.username && !url.password &&
+    (url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)));
+}
+
 /**
  * Validates Origin/Referer/Fetch-Metadata to prevent cross-site quota theft and unauthenticated script scraping.
  */
 export function validateAiRequestOrigin(
   request: Request,
 ): { ok: true } | { ok: false; status: number; message: string } {
+  if ((request.headers.get('sec-fetch-site') || '').toLowerCase() === 'cross-site') {
+    return { ok: false, status: 403, message: 'Forbidden cross-site request.' };
+  }
   const origin = request.headers.get('origin');
   if (origin) {
     try {
       const originUrl = new URL(origin);
-      if (!isAllowedAiHost(originUrl.hostname)) {
+      if (!isTrustedBrowserUrl(originUrl)) {
         return { ok: false, status: 403, message: 'Forbidden origin.' };
       }
       return { ok: true };
@@ -50,7 +58,7 @@ export function validateAiRequestOrigin(
   if (referer) {
     try {
       const refererUrl = new URL(referer);
-      if (!isAllowedAiHost(refererUrl.hostname)) {
+      if (!isTrustedBrowserUrl(refererUrl)) {
         return { ok: false, status: 403, message: 'Forbidden referer.' };
       }
       return { ok: true };
@@ -114,6 +122,43 @@ export function resolveClientIp(request: Request): string {
   }
 
   return '127.0.0.1';
+}
+
+
+export class RequestBodyTooLarge extends Error {}
+
+/** Bound actual streamed bytes, including chunked requests without Content-Length. */
+export async function readBoundedJson(request: Request, maxBytes = MAX_AI_BODY_BYTES): Promise<unknown> {
+  const length = request.headers.get('content-length');
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes)) throw new RequestBodyTooLarge();
+  if (!request.body) throw new SyntaxError('Empty JSON payload');
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        void reader.cancel().catch(() => {});
+        throw new RequestBodyTooLarge();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const data = new Uint8Array(bytes);
+  let offset = 0;
+  for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(data)) as unknown;
+}
+
+export async function readBoundedJsonObject(request: Request, maxBytes = MAX_AI_BODY_BYTES): Promise<Record<string, unknown>> {
+  const parsed = await readBoundedJson(request, maxBytes);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SyntaxError('Object required');
+  return parsed as Record<string, unknown>;
 }
 
 export function checkBodySizeLimit(request: Request): boolean {

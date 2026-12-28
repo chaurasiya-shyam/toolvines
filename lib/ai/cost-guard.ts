@@ -395,45 +395,30 @@ export async function tryReserveGlobalAiBudget(params: {
         capMicroUsd,
       };
     } catch {
-      // Fall through to secondary counter backends
+      // Never switch to an independent budget ledger after a shared reservation
+      // fails: the first update may have succeeded before a transport failure.
+      return { allowed: false, dateStr, reservedMicroUsd: 0, spentMicroUsd: 0,
+        capMicroUsd, reason: 'Free AI is temporarily unavailable. Please try again later.' };
     }
   }
 
   if (redisClient.hasConfig()) {
-    const budget = await checkGlobalAiBudget();
-    if (budget.exceeded || budget.spentMicroUsd + reservedMicroUsd > capMicroUsd) {
-      return {
-        allowed: false,
-        dateStr,
-        reservedMicroUsd: 0,
-        spentMicroUsd: budget.spentMicroUsd,
-        capMicroUsd,
-        reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-      };
+    try {
+      const result = await redisClient.reserveBudget(usdKey, reqsKey, reservedMicroUsd, capMicroUsd, reqCap, ttl);
+      if (result) return { allowed: result.allowed, dateStr,
+        reservedMicroUsd: result.allowed ? reservedMicroUsd : 0, spentMicroUsd: result.spent, capMicroUsd,
+        ...(result.allowed ? {} : { reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE }) };
+    } catch {
+      // Do not retry a possibly committed reservation on an independent ledger.
     }
-    const postUsd = await atomicIncrCounter(usdKey, reservedMicroUsd, ttl);
-    const postReqs = await atomicIncrCounter(reqsKey, 1, ttl);
-    if (postUsd > capMicroUsd || postReqs > reqCap) {
-      await Promise.all([
-        atomicAdjustCounter(usdKey, -reservedMicroUsd, ttl),
-        atomicAdjustCounter(reqsKey, -1, ttl),
-      ]).catch(() => {});
-      return {
-        allowed: false,
-        dateStr,
-        reservedMicroUsd: 0,
-        spentMicroUsd: capMicroUsd,
-        capMicroUsd,
-        reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-      };
-    }
-    return {
-      allowed: true,
-      dateStr,
-      reservedMicroUsd,
-      spentMicroUsd: postUsd,
-      capMicroUsd,
-    };
+    return { allowed: false, dateStr, reservedMicroUsd: 0, spentMicroUsd: 0, capMicroUsd,
+      reason: 'Free AI is temporarily unavailable. Please try again later.' };
+  }
+
+  // A process-local counter cannot enforce a global ceiling across production instances.
+  if (process.env.NODE_ENV === 'production' && !process.env.VITEST) {
+    return { allowed: false, dateStr, reservedMicroUsd: 0, spentMicroUsd: 0,
+      capMicroUsd, reason: 'Free AI is temporarily unavailable. Please try again later.' };
   }
 
   return tryReserveLocalCountersSync(
@@ -524,12 +509,17 @@ export async function reconcileGlobalAiSpend(params: {
   const reqsKey = `ai_global_reqs:${params.dateStr}`;
 
   try {
-    if (diff !== 0) {
-      await atomicAdjustCounter(usdKey, diff, ttl);
-    }
-    if (params.failed) {
-      await atomicAdjustCounter(reqsKey, -1, ttl);
-    }
+    const adjust = async (key: string, delta: number) => {
+      if (isDynamoAiStateConfigured()) return dynamoAdjustBy(key, delta, ttl);
+      if (redisClient.hasConfig()) {
+        const result = await redisClient.adjustBudget(key, delta, ttl);
+        if (result === null) throw new Error('Budget reconciliation unavailable');
+        return result;
+      }
+      return atomicAdjustCounter(key, delta, ttl);
+    };
+    if (diff !== 0) await adjust(usdKey, diff);
+    if (params.failed) await adjust(reqsKey, -1);
   } catch (err: unknown) {
     logStructured({
       timestamp: new Date().toISOString(),

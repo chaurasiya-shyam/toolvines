@@ -146,7 +146,7 @@ export function createApiApp(): Hono {
 
   app.get('/api/admin/session', (c) => handleAdminSession(c.req.raw));
   app.post('/api/admin/login', (c) => handleAdminLogin(c.req.raw));
-  app.post('/api/admin/logout', () => handleAdminLogout());
+  app.post('/api/admin/logout', (c) => handleAdminLogout(c.req.raw));
   app.get('/api/admin/overview', (c) => handleAdminOverview(c.req.raw));
   app.post('/api/admin/comments/moderate', (c) => handleAdminModerateComment(c.req.raw));
 

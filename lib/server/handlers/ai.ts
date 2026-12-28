@@ -15,6 +15,7 @@ import {
 import {
   createSignedAiSessionCookie,
   extractSignedAiSessionId,
+  hasSessionSigningSecret,
 } from '@/lib/ai/session-token';
 import { AI_UNAVAILABLE_MESSAGE, aiService } from '@/lib/ai/orchestrator';
 import { logStructured } from '@/lib/ai/types';
@@ -24,6 +25,8 @@ import { getDynamoAiTableName, isDynamoAiStateConfigured } from '@/lib/ai/dynamo
 import {
   aiProcessRequestSchema,
   checkBodySizeLimit,
+  readBoundedJson,
+  RequestBodyTooLarge,
   resolveClientIp,
   sanitizePromptText,
   validateAiRequestOrigin,
@@ -160,6 +163,7 @@ async function enforceAiUsageShield(params: {
 }
 
 export async function handleAiStatus(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 503);
   const originCheck = validateAiRequestOrigin(request);
   if (!originCheck.ok) {
     return jsonResponse({ ok: false, message: originCheck.message }, originCheck.status);
@@ -218,6 +222,7 @@ export async function handleAiStatus(request: Request): Promise<Response> {
 }
 
 export async function handleAiProcess(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 503);
   const requestTime = Date.now();
   let clientIp = '127.0.0.1';
   let dedupKey = '';
@@ -240,8 +245,9 @@ export async function handleAiProcess(request: Request): Promise<Response> {
 
     let body: unknown;
     try {
-      body = await request.json();
-    } catch {
+      body = await readBoundedJson(request);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) return jsonResponse({ success: false, message: 'Payload too large (max 100 KB).' }, 413);
       return jsonResponse({ success: false, message: 'Invalid JSON request payload.' }, 400);
     }
 
@@ -369,6 +375,7 @@ export async function handleAiProcess(request: Request): Promise<Response> {
 }
 
 export async function handleAiStream(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 503);
   if (!checkBodySizeLimit(request)) {
     return jsonResponse({ success: false, message: 'Payload too large (max 100 KB).' }, 413);
   }
@@ -386,8 +393,9 @@ export async function handleAiStream(request: Request): Promise<Response> {
 
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
+    body = await readBoundedJson(request);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return jsonResponse({ success: false, message: 'Payload too large (max 100 KB).' }, 413);
     return jsonResponse({ success: false, message: 'Invalid JSON request payload.' }, 400);
   }
 

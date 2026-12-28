@@ -10,7 +10,7 @@ import {
 } from '@/lib/ai/dynamodb-store';
 import { resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
-import { createSignedCookie, extractSignedCookie } from '@/lib/ai/session-token';
+import { createSignedCookie, extractSignedCookie, hasSessionSigningSecret } from '@/lib/ai/session-token';
 import type { ToolComment, ToolEngagementSummary, VoteReaction } from '@/lib/engagement/types';
 
 const VOTER_COOKIE_NAME = 'tv_vid';
@@ -278,6 +278,7 @@ export async function handleEngagementGet(request: Request): Promise<Response> {
 }
 
 export async function handleEngagementVote(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return Response.json({ ok: false, message: 'Voting temporarily unavailable.' }, { status: 503 });
   const originCheck = validateAiRequestOrigin(request);
   if (!originCheck.ok) {
     return Response.json({ ok: false, message: originCheck.message }, { status: originCheck.status });

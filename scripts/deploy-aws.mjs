@@ -141,7 +141,7 @@ function getOrCreateOriginSecret() {
 }
 
 function getOrCreateAdminSecret() {
-  return getOrCreateSsmSecret('/toolvines/prod/admin-analytics-secret', 24, 'admin analytics secret');
+  return getOrCreateSsmSecret('/toolvines/prod/admin-analytics-secret', 32, 'admin analytics secret');
 }
 
 function getStackOutputs(stackName) {
