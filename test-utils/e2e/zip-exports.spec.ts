@@ -1,30 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { createMockPdf, unzipBuffer } from './e2e-helpers';
+import { unzipBuffer } from './e2e-helpers';
+import { createRequire } from 'node:module';
 import fs from 'fs';
 
 test.describe('ZIP Archive Exports E2E Tests', () => {
   test('converts PDF pages to images and validates ZIP contents', async ({ page }) => {
-    await page.addInitScript(() => {
-      const mockPage = {
-        getViewport: () => ({ width: 100, height: 100 }),
-        render: ({ canvasContext }: any) => {
-          canvasContext.fillStyle = 'red';
-          canvasContext.fillRect(0, 0, 100, 100);
-          return { promise: Promise.resolve() };
-        }
-      };
-      const mockDoc = {
-        numPages: 2,
-        getPage: async () => mockPage
-      };
-      (window as any).pdfjsLib = {
-        GlobalWorkerOptions: { workerSrc: '' },
-        getDocument: () => ({
-          promise: Promise.resolve(mockDoc)
-        })
-      };
-    });
-
     await page.goto('/tools/pdf-to-images');
 
     // Wait for the dropzone to be interactive and hydrated
@@ -32,8 +12,15 @@ test.describe('ZIP Archive Exports E2E Tests', () => {
     await expect(dropzone).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 20000 });
 
-    // 1. Generate a valid 2-page mock PDF
-    const pdfBuffer = createMockPdf(2, 'ZipTest');
+    // Use a well-formed two-page PDF with actual font resources and xref.
+    const { PDFDocument, StandardFonts } = createRequire(process.cwd() + '/package.json')('./public/libs/pdf/pdf-lib.min.js');
+    const inputPdf = await PDFDocument.create();
+    const font = await inputPdf.embedFont(StandardFonts.Helvetica);
+    for (let i = 0; i < 2; i++) {
+      const sheet = inputPdf.addPage([300, 300]);
+      sheet.drawText(`Zip test page ${i + 1}`, { x: 12, y: 260, font, size: 12 });
+    }
+    const pdfBuffer = Buffer.from(await inputPdf.save());
 
     // 2. Upload file
     const fileInput = page.locator('input[type="file"]').first();

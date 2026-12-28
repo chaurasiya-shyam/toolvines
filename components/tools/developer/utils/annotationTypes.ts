@@ -87,36 +87,4 @@ export async function loadSessionImages(): Promise<string[] | null> {
   } catch { return null; }
 }
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-export async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  const win = window as any;
-  if (win.pdfjsLib) {
-    return win.pdfjsLib;
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = PDF_JS_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.head.appendChild(script);
-  });
-
-  const pdfjs = win.pdfjsLib as any;
-  if (!pdfjs) {
-    throw new Error('Could not initialize PDF rendering engine.');
-  }
-
-  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-  return pdfjs;
-}
+export { loadPdfJs } from '@/lib/pdf/loader';

@@ -7,9 +7,9 @@
     "node": ">=20.11.0"
   },
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "node scripts/prepare-pdfjs.mjs && next dev --webpack",
     "generate-catalog": "tsx scripts/generate-catalog-index.ts",
-    "build": "pnpm generate-catalog && next build --webpack",
+    "build": "node scripts/prepare-pdfjs.mjs && pnpm generate-catalog && next build --webpack",
     "build:aws": "node scripts/build-aws-static.mjs",
     "start": "next start",
     "clean:tsbuildinfo": "node -e \"const fs=require('fs');const p='tsconfig.tsbuildinfo';if(fs.existsSync(p))fs.rmSync(p);\"",
@@ -35,11 +35,12 @@
     "test:e2e": "playwright test",
     "accessibility": "playwright test test-utils/e2e/accessibility.spec.ts",
     "performance": "playwright test test-utils/e2e/performance.spec.ts",
-    "postinstall": "node scripts/patch-next-font.mjs",
+    "postinstall": "node scripts/patch-next-font.mjs && node scripts/prepare-pdfjs.mjs",
     "indexnow": "tsx scripts/submit-indexnow.ts",
     "indexnow:dry": "tsx scripts/submit-indexnow.ts --dry-run",
     "build-countries": "node scripts/build-countries.js",
-    "generate-og": "node scripts/generate-og-image.mjs"
+    "generate-og": "node scripts/generate-og-image.mjs",
+    "test:pdf-renderer": "node scripts/prepare-pdfjs.mjs && node scripts/test-pdf-renderer.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1191.0",
@@ -64,6 +65,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.93.0",
     "next": "16.5.2",
+    "pdfjs-dist": "6.5.438",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-ace": "^14.0.1",

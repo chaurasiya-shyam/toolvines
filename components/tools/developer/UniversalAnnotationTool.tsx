@@ -195,7 +195,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         canvas.height = viewport.height;
         const context = canvas.getContext('2d');
         if (context) {
-          await page.render({ canvasContext: context, viewport }).promise;
+          await page.render({ canvas: null, canvasContext: context, viewport }).promise;
           pageUrls.push(canvas.toDataURL('image/png'));
         }
       }

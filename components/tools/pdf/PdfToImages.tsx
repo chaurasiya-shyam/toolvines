@@ -25,58 +25,7 @@ interface ConvertedPage {
 
 type OutputFormat = 'png' | 'jpg' | 'webp';
 
-declare global {
-  interface PdfJsPageLike {
-    getViewport: (params: { scale: number }) => { width: number; height: number };
-    render: (params: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> };
-  }
-
-  interface PdfJsDocLike {
-    numPages: number;
-    getPage: (pageNumber: number) => Promise<PdfJsPageLike>;
-  }
-
-  interface PdfJsLibLike {
-    GlobalWorkerOptions: { workerSrc: string };
-    getDocument: (params: { data: ArrayBuffer; password?: string; isEvalSupported?: boolean }) => { promise: Promise<PdfJsDocLike> };
-  }
-
-  interface Window {
-    pdfjsLib?: PdfJsLibLike;
-  }
-}
-
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (window.pdfjsLib) {
-    return window.pdfjsLib;
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = PDF_JS_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.head.appendChild(script);
-  });
-
-  const pdfjs = window.pdfjsLib as PdfJsLibLike | undefined;
-  if (!pdfjs) {
-    throw new Error('Could not initialize PDF rendering engine.');
-  }
-
-  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-  return pdfjs;
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 function parseRanges(input: string, maxPages: number): number[] | null {
   const parts = input.split(',').map((value) => value.trim()).filter(Boolean);
@@ -226,7 +175,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
         const context = canvas.getContext('2d');
         if (!context) return;
 
-        await page.render({ canvasContext: context, viewport }).promise;
+        await page.render({ canvas: null, canvasContext: context, viewport }).promise;
       } catch (err) {
         console.error('Error rendering PDF preview page:', err);
       } finally {
@@ -344,7 +293,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           if (!context) {
             throw new Error('OffscreenCanvas context not available.');
           }
-          await page.render({ canvasContext: context as any, viewport }).promise;
+          await page.render({ canvas: null, canvasContext: context as any, viewport }).promise;
           blob = await offscreen.convertToBlob({
             type: outputFormat === 'png' ? 'image/png' : outputFormat === 'webp' ? 'image/webp' : 'image/jpeg',
             quality: outputFormat === 'png' ? undefined : quality / 100
@@ -357,7 +306,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           if (!context) {
             throw new Error('Canvas context not available.');
           }
-          await page.render({ canvasContext: context, viewport }).promise;
+          await page.render({ canvas: null, canvasContext: context, viewport }).promise;
           blob = await canvasToBlob(canvas, outputFormat, quality);
           canvas.width = 0;
           canvas.height = 0;
