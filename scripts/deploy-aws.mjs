@@ -201,6 +201,27 @@ function getOrCreateOriginSecret() {
   return getOrCreateSsmSecret('/toolvines/prod/origin-verify-secret', 32, 'origin verify secret');
 }
 
+function getOrCreateAiSessionSecret() {
+  // Signs AI session cookies. Kept separate from the origin-verify header secret so a leak of one
+  // (the origin header is visible in CloudFront config) cannot forge the other.
+  return getOrCreateSsmSecret('/toolvines/prod/ai-session-secret', 48, 'AI session signing secret');
+}
+
+/** Reads an optional SecureString (e.g. a provider API key you created by hand). Never creates it. */
+function readOptionalSsmSecret(paramName, label = paramName) {
+  try {
+    const value = aws(['ssm', 'get-parameter', '--name', paramName, '--with-decryption', '--query', 'Parameter.Value', '--output', 'text']).trim();
+    if (value && value !== 'None') {
+      console.log(`Loaded ${label} from SSM ${paramName}.`);
+      return value;
+    }
+  } catch {
+    // Not configured: the matching fallback provider stays off.
+  }
+  console.log(`${label} not set in SSM ${paramName}; that AI fallback provider stays off.`);
+  return '';
+}
+
 function getOrCreateAdminSecret() {
   return getOrCreateSsmSecret('/toolvines/prod/admin-analytics-secret', 32, 'admin analytics secret');
 }
@@ -297,6 +318,9 @@ async function main() {
   // 1. Get or create secrets in SSM + resolve existing issued ACM cert
   const originVerifySecret = getOrCreateOriginSecret();
   const adminAnalyticsSecret = getOrCreateAdminSecret();
+  const aiSessionSecret = getOrCreateAiSessionSecret();
+  const geminiApiKey = readOptionalSsmSecret('/toolvines/prod/gemini-api-key', 'Gemini API key');
+  const groqApiKey = readOptionalSsmSecret('/toolvines/prod/groq-api-key', 'Groq API key');
   const certInfo = ensureAcmCertificate();
   const resolvedCertArn =
     acmCertArn || (certInfo.status === 'ISSUED' ? certInfo.certArn : '');
@@ -306,6 +330,9 @@ async function main() {
     CDK_DEFAULT_REGION: region,
     TV_ORIGIN_VERIFY_SECRET: originVerifySecret,
     TV_ADMIN_ANALYTICS_SECRET: adminAnalyticsSecret,
+    TV_AI_SESSION_SECRET: aiSessionSecret,
+    ...(geminiApiKey ? { TV_GEMINI_API_KEY: geminiApiKey } : {}),
+    ...(groqApiKey ? { TV_GROQ_API_KEY: groqApiKey } : {}),
     ...(process.env.NEXT_PUBLIC_ADS_ENABLED ? { TV_ADS_ENABLED: process.env.NEXT_PUBLIC_ADS_ENABLED } : {}),
     ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ? { TV_ADSENSE_CLIENT_ID: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID } : {}),
     ...(process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG ? { TV_ADSENSE_SLOT_BLOG: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG } : {}),

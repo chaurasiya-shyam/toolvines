@@ -15,7 +15,12 @@ import { Construct } from 'constructs';
 
 export interface ToolVinesBackendStackProps extends cdk.StackProps {
   originVerifySecret: string;
+  /** Signs AI session cookies; separate from the origin-verify header secret. */
+  aiSessionSecret: string;
   adminAnalyticsSecret?: string;
+  /** Optional fallback providers when Bedrock fails; read from SSM by scripts/deploy-aws.mjs. */
+  geminiApiKey?: string;
+  groqApiKey?: string;
   allowedAiHosts?: string[];
   adsEnabled?: boolean;
   adsenseClientId?: string;
@@ -139,7 +144,9 @@ export class ToolVinesBackendStack extends cdk.Stack {
         OPS_ALERTS_SNS_TOPIC_ARN: opsAlertsTopic.topicArn,
         OPS_ALERTS_SNS_REGION: this.region,
         ORIGIN_VERIFY_SECRET: props.originVerifySecret,
-        AI_SESSION_SECRET: props.originVerifySecret,
+        AI_SESSION_SECRET: props.aiSessionSecret,
+        ...(props.geminiApiKey ? { GEMINI_API_KEY: props.geminiApiKey } : {}),
+        ...(props.groqApiKey ? { GROQ_API_KEY: props.groqApiKey } : {}),
         ...(props.adminAnalyticsSecret ? { ADMIN_ANALYTICS_SECRET: props.adminAnalyticsSecret } : {}),
         ...(props.adsEnabled ? { ADS_ENABLED: 'true' } : {}),
         ...(props.adsenseClientId ? { ADSENSE_CLIENT_ID: props.adsenseClientId } : {}),

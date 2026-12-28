@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { isAllowedAiHost } from '@/lib/ai/http-security';
+import { safeEqualToken } from '@/lib/ai/session-token';
 import { getBedrockRegion, isBedrockConfigured } from '@/lib/ai/providers/bedrock-provider';
 import { getDynamoAiTableName, isDynamoAiStateConfigured } from '@/lib/ai/dynamodb-store';
 import { handleAiProcess, handleAiStatus, handleAiStream } from '@/lib/server/handlers/ai';
@@ -71,7 +72,7 @@ export function createApiApp(): Hono {
     const expectedSecret = (process.env.ORIGIN_VERIFY_SECRET || '').trim();
     if (expectedSecret) {
       const provided = c.req.header('x-tv-origin-secret') || '';
-      if (provided !== expectedSecret) {
+      if (!safeEqualToken(provided, expectedSecret)) {
         return c.json({ ok: false, message: 'Forbidden direct origin access.' }, 403);
       }
     }

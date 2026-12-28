@@ -128,13 +128,43 @@ export class ToolVinesEdgeStack extends cdk.Stack {
     const embedSecurityHeaders = buildSecurityHeaders('EmbedSecurityHeaders', 'embed', '*', false);
 
     // 5. Origins
-    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(siteBucket);
+    // LIST lets S3 answer 404 (not 403) for a missing page, so only 404 needs the custom error page
+    // and /api/* JSON 403 responses reach the browser unchanged (CloudFront error pages are
+    // distribution-wide and cannot be limited to the S3 behaviors).
+    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(siteBucket, {
+      originAccessLevels: [cloudfront.AccessLevel.READ, cloudfront.AccessLevel.LIST],
+    });
     const apiOrigin = new origins.HttpOrigin(props.apiDomainName, {
       protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
       readTimeout: cdk.Duration.seconds(60),
       customHeaders: {
         'x-tv-origin-secret': props.originVerifySecret,
       },
+    });
+
+    // /api/* origin request policy. The managed ALL_VIEWER_EXCEPT_HOST_HEADER policy forwards
+    // client-controlled IP headers (x-real-ip, cf-connecting-ip, even a forged
+    // cloudfront-viewer-address) and never adds the real CloudFront-Viewer-Address, so per-IP AI
+    // limits could be bypassed. This allow list forwards only what the API reads; CloudFront itself
+    // sets CloudFront-Viewer-Address/-Country, overwriting anything the viewer sent.
+    // Max 10 headers per policy (CloudFront quota).
+    const apiOriginRequestPolicy = new cloudfront.OriginRequestPolicy(this, 'ApiOriginRequestPolicy', {
+      originRequestPolicyName: `${cdk.Stack.of(this).stackName}-api-origin`,
+      comment: 'ToolVines /api/*: trusted viewer IP and only the headers the API reads',
+      headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList(
+        'CloudFront-Viewer-Address',
+        'CloudFront-Viewer-Country',
+        'origin',
+        'referer',
+        'sec-fetch-site',
+        'content-type',
+        'accept',
+        'authorization',
+        'user-agent',
+        'x-tv-viewer-host',
+      ),
+      cookieBehavior: cloudfront.OriginRequestCookieBehavior.all(),
+      queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
     });
 
     // Optional validated ACM certificate (us-east-1) + custom domains
@@ -205,7 +235,7 @@ export class ToolVinesEdgeStack extends cdk.Stack {
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          originRequestPolicy: apiOriginRequestPolicy,
           compress: false,
         },
         // Keep Next.js 16 static RSC .txt payloads on S3 while SSR document requests hit Lambda
@@ -309,15 +339,11 @@ export class ToolVinesEdgeStack extends cdk.Stack {
           compress: true,
         },
       },
+      // Only 404: a 403 from S3 no longer means "missing page" (see s3Origin), and mapping 403 would
+      // turn the API's JSON "forbidden" answers into an HTML page.
       errorResponses: [
         {
           httpStatus: 404,
-          responseHttpStatus: 404,
-          responsePagePath: '/404.html',
-          ttl: cdk.Duration.minutes(5),
-        },
-        {
-          httpStatus: 403,
           responseHttpStatus: 404,
           responsePagePath: '/404.html',
           ttl: cdk.Duration.minutes(5),
