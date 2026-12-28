@@ -258,7 +258,9 @@ function ImageWork({
           <a
             href={url}
             download={
-              "toolvines-" + fileKind + "." +
+              "toolvines-" +
+              fileKind +
+              "." +
               (output.format === "jpeg" ? "jpg" : output.format)
             }
             className={button + " inline-block"}
@@ -387,8 +389,20 @@ export function LocalWork({ locale }: { locale: Locale }) {
     setQuery("");
   }
   function preference(event: MouseEvent<HTMLAnchorElement>, next: Locale) {
-    if (next === locale) { event.preventDefault(); return; }
-    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !window.confirm(t.switchWarning)) { event.preventDefault(); return; }
+    if (next === locale) {
+      event.preventDefault();
+      return;
+    }
+    if (
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !window.confirm(t.switchWarning)
+    ) {
+      event.preventDefault();
+      return;
+    }
     try {
       localStorage.setItem("tv_locale", next);
       window.dispatchEvent(new Event("tv-locale-changed"));
@@ -407,7 +421,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
             lang="hi"
             href="/hi"
             hrefLang="hi"
-            onClick={(event) => preference(event,"hi")}
+            onClick={(event) => preference(event, "hi")}
             aria-current={locale === "hi" ? "page" : undefined}
             className="underline"
           >
@@ -417,7 +431,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
             lang="en"
             href="/local-work"
             hrefLang="en"
-            onClick={(event) => preference(event,"en")}
+            onClick={(event) => preference(event, "en")}
             aria-current={locale === "en" ? "page" : undefined}
             className="underline"
           >
@@ -431,6 +445,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
         {t.local}
       </p>
       <form
+        id="work-command"
         onSubmit={(e) => {
           e.preventDefault();
           route();
@@ -465,7 +480,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
         </p>
         {message && <p role="status">{message}</p>}
       </form>
-      <div className="flex flex-wrap gap-3">
+      <div id="work-tools" className="flex flex-wrap gap-3">
         {(["image", "application", "land"] as const).map((kind) => (
           <button
             key={kind}
@@ -511,7 +526,12 @@ export function LocalWork({ locale }: { locale: Locale }) {
           <p>{t.packHelp}</p>
           <p className="border border-amber-500 rounded-lg p-3">{t.packNote}</p>
           <ImageWork title={t.photo} t={t} requireLimit />
-          <ImageWork title={t.signature} t={t} requireLimit fileKind="signature" />
+          <ImageWork
+            title={t.signature}
+            t={t}
+            requireLimit
+            fileKind="signature"
+          />
           <fieldset className={panel}>
             <legend>{t.checklist}</legend>
             {[t.checkSource, t.checkPhoto, t.checkSign, t.checkPortal].map(
@@ -528,6 +548,54 @@ export function LocalWork({ locale }: { locale: Locale }) {
       {recipe.kind === "land" && (
         <LandWork key={revision} t={t} locale={locale} />
       )}
+      <section
+        id="work-help"
+        className={panel}
+        aria-labelledby="work-help-title"
+      >
+        <h2 id="work-help-title" className="text-xl font-bold">
+          {locale === "hi" ? "काम कैसे करें" : "How to use the workspace"}
+        </h2>
+        {locale === "hi" ? (
+          <ol className="list-decimal pl-6 space-y-2">
+            <li>
+              ऊपर काम लिखें या कोई टूल चुनें। नाम, पहचान संख्या और पासवर्ड न
+              लिखें।
+            </li>
+            <li>
+              फाइल चुनें और सही पिक्सेल, आकार या पन्नों की जानकारी भरें। आवेदन
+              के लिए ताजा आधिकारिक सूचना पढ़ें।
+            </li>
+            <li>
+              बना हुआ नतीजा जाँचें और कॉपी सेव करें। मूल फाइल नहीं बदलती। किसी
+              सरकारी पोर्टल पर आवेदन अपने आप नहीं भेजा जाता।
+            </li>
+            <li>
+              भूमि, GST या ऋण की गणना को अनुमान मानें और स्थानीय नियम या सही दर
+              जाँचें।
+            </li>
+          </ol>
+        ) : (
+          <ol className="list-decimal pl-6 space-y-2">
+            <li>
+              Describe a task or choose a tool. Do not enter names, identity
+              numbers or passwords.
+            </li>
+            <li>
+              Choose files and enter your requested dimensions, size or page
+              range. Check current official instructions for applications.
+            </li>
+            <li>
+              Review the result and save a copy. Originals stay unchanged. No
+              automatic government portal submission.
+            </li>
+            <li>
+              Use land, GST and loan calculations as estimates and verify local
+              rules and rates.
+            </li>
+          </ol>
+        )}
+      </section>
     </div>
   );
 }

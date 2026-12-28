@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { HindiNavbar } from '@/components/local-work/HindiShell';
 import { LanguageEntry } from '@/components/local-work/LanguageEntry';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -82,6 +83,11 @@ const categoryThemeColors: Record<string, { active: string; hover: string }> = {
 };
 
 export function Navbar() {
+  const pathname = usePathname();
+  return pathname === "/hi" || pathname?.startsWith("/hi/") ? <HindiNavbar /> : <EnglishNavbar />;
+}
+
+function EnglishNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { isNavigating, startNavigation } = useNavigationProgress();

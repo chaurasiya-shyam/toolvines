@@ -75,15 +75,13 @@ test("Hindi PDF worker merges trusted synthetic PDFs and calculators use shared 
     }
     return files;
   });
-  await page
-    .locator("input[type=file]")
-    .setInputFiles(
-      pdfs.map((bytes, i) => ({
-        name: "test-" + i + ".pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from(bytes),
-      })),
-    );
+  await page.locator("input[type=file]").setInputFiles(
+    pdfs.map((bytes, i) => ({
+      name: "test-" + i + ".pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(bytes),
+    })),
+  );
   await page
     .getByRole("button", { name: "PDF तैयार करें", exact: true })
     .last()
@@ -97,13 +95,11 @@ test("Hindi PDF worker merges trusted synthetic PDFs and calculators use shared 
   await page
     .getByLabel("PDF तैयार करें", { exact: true })
     .selectOption("extract");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "extract.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(pdfs[1]),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "extract.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdfs[1]),
+  });
   await page.getByLabel("निकालने वाले पन्ने (जैसे १-३,५)").fill("२-३");
   await page
     .getByRole("button", { name: "PDF तैयार करें", exact: true })
@@ -124,15 +120,13 @@ test("Hindi PDF worker merges trusted synthetic PDFs and calculators use shared 
     ctx.fillRect(0, 0, 100, 100);
     return c.toDataURL("image/png").split(",")[1];
   });
-  await page
-    .locator("input[type=file]")
-    .setInputFiles(
-      [1, 2].map((i) => ({
-        name: "photo-" + i + ".png",
-        mimeType: "image/png",
-        buffer: Buffer.from(png, "base64"),
-      })),
-    );
+  await page.locator("input[type=file]").setInputFiles(
+    [1, 2].map((i) => ({
+      name: "photo-" + i + ".png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    })),
+  );
   await page
     .getByRole("button", { name: "PDF तैयार करें", exact: true })
     .last()
@@ -147,4 +141,30 @@ test("Hindi PDF worker merges trusted synthetic PDFs and calculators use shared 
   await page.getByLabel("GST दर (%)").fill("18");
   await page.getByRole("button", { name: "गणना करें" }).click();
   await expect(page.getByText(/नतीजा: ₹1,180.00/)).toBeVisible();
+});
+
+test("Hindi route displays localized shell with honest English fallback links", async ({
+  page,
+}) => {
+  await page.goto("/hi");
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य मेनू" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "काम खोजें" })).toHaveAttribute(
+    "href",
+    "#work-command",
+  );
+  await expect(
+    page.getByRole("heading", { name: "काम कैसे करें" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "गोपनीयता नीति (अंग्रेजी)" }),
+  ).toHaveAttribute("href", "/privacy");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(
+    page.locator("link[rel=alternate][hreflang=hi-IN]"),
+  ).toHaveAttribute("href", /\/hi$/);
+  await expect(
+    page.locator("link[rel=alternate][hreflang=en-IN]"),
+  ).toHaveAttribute("href", /\/local-work$/);
 });
