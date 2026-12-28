@@ -137,7 +137,7 @@ export function DropZone({
       return;
     }
     // Say so when an image is damaged, and carry on with the ones that open.
-    void Promise.all(uniqueFiles.map(checkImageReadable)).then((problems) => {
+    void Promise.all(uniqueFiles.map((file) => checkImageReadable(file))).then((problems) => {
       const problem = problems.find((message) => message !== null);
       if (problem) setError(problem);
       const readable = uniqueFiles.filter((_, index) => problems[index] === null);
