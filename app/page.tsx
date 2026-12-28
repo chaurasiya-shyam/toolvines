@@ -29,7 +29,8 @@ import { Card3DTilt } from '@/components/effects/Card3DTilt';
 import { AdSlot } from '@/components/ads/AdSlot';
 
 export const metadata: Metadata = {
-  title: 'ToolVines — Free Online PDF, Image, AI & Developer Tools',
+  // absolute: the layout template would otherwise append "| ToolVines" a second time.
+  title: { absolute: 'ToolVines — Free Online PDF, Image, AI & Developer Tools' },
   description:
     'ToolVines provides 100% free, private online tools for PDFs, image compression, developer utilities, calculators, and document conversions. No sign-up required.',
   keywords: [

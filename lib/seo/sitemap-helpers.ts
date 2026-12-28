@@ -2,16 +2,16 @@ import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getSiteUrl } from '@/lib/site-url';
-import { blogPosts } from '@/lib/blog-posts';
 import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
 import type { ToolFamily } from '@/lib/catalog/types';
+import { programmaticSeoPages } from '@/lib/catalog/programmatic-seo';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
 // Stable date — update this when deploying a significant content change.
 // Using a fixed date prevents Google from thinking every page was modified
 // on every crawl (which would be confusing and waste crawl budget).
-const SITEMAP_LAST_BUILD_DATE = '2026-12-23';
+const SITEMAP_LAST_BUILD_DATE = '2026-12-28';
 
 export function formatLastMod(dateVal?: string | Date): string {
   if (!dateVal) return SITEMAP_LAST_BUILD_DATE;
@@ -107,14 +107,8 @@ export function buildEditorialSitemap(): SitemapEntry[] {
     priority: r.priority,
   }));
 
-  const blogEntries: SitemapEntry[] = blogPosts.map((post) => ({
-    url: `${base}/blog/${post.slug}`,
-    lastModified: formatLastMod(post.date),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
-
-  return [...editorialEntries, ...blogEntries];
+  // Blog posts are listed once, in /sitemaps/blog (served live so new posts appear at once).
+  return editorialEntries;
 }
 
 /** Short addresses that redirect to the tool itself, such as /sip-calculator, do not belong in a sitemap. */
@@ -125,7 +119,9 @@ function redirectsElsewhere(path: string): boolean {
 
 export function buildIntentPageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
-  return getPopularIntentRoutes().filter((path) => !redirectsElsewhere(path)).map((path) => ({
+  const programmaticRoutes = programmaticSeoPages.map((page) => `/${page.toolId}/${page.intent}`);
+  const routes = [...new Set([...getPopularIntentRoutes(), ...programmaticRoutes])];
+  return routes.filter((path) => !redirectsElsewhere(path)).map((path) => ({
     url: `${base}${path}`,
     lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'monthly' as const,

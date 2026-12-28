@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImageUrl = '/og-image.png';
 
   return {
-    title: `${post.title} | ToolVines Blog`,
+    // absolute: the layout template would otherwise make it "| ToolVines Blog | ToolVines".
+    title: { absolute: `${post.title} | ToolVines Blog` },
     description: post.excerpt,
     alternates: {
       canonical: `/blog/${slug}`,
@@ -97,11 +98,10 @@ export default async function BlogPostPage({ params }: Props) {
     description: post.excerpt,
     datePublished: iso,
     dateModified: iso,
-    author: {
-      '@type': 'Person',
-      name: post.author,
-      url: 'https://toolvines.com/team',
-    },
+    // A team byline is an organization, not a person (Google's author markup guidance).
+    author: /team$/i.test(post.author ?? '')
+      ? { '@type': 'Organization', name: post.author, url: 'https://toolvines.com/team' }
+      : { '@type': 'Person', name: post.author, url: 'https://toolvines.com/team' },
     publisher: {
       '@type': 'Organization',
       name: 'ToolVines',
