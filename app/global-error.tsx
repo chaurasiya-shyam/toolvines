@@ -32,7 +32,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             {/* A full page load, not client navigation: client navigation may be what failed. */}
             <button
               type="button"
-              onClick={() => window.location.assign('/')}
+              onClick={() => {
+                window.location.href = window.location.origin
+              }}
               style={{ height: 44, padding: '0 20px', borderRadius: 12, border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}
             >
               Go to home page
