@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
 };
 
-const updatedOn = 'December 22, 2026';
+const updatedOn = 'December 28, 2026';
 
 export default function PrivacyPage() {
   return (
@@ -83,6 +83,17 @@ export default function PrivacyPage() {
               <p className="mt-2">
                 Some tools do send data over the network. AI tools send the text you submit to our server, which passes it to our AI provider. Tools that show live data, such as exchange rates, request it from the services listed below. Each of these tools says so on its page.
               </p>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-semibold text-slate-900">3a. Form Assistant and ChatGPT Image Studio</h2>
+              <p className="mt-2">These separate integrations are designed for user-controlled processing. Availability depends on the browser or platform review and publication; this notice does not imply official endorsement or that an integration has been approved.</p>
+              <ul className="mt-2 list-disc space-y-1 pl-6">
+                <li><strong>Form Assistant extension:</strong> When you explicitly activate the extension, it reads supported field labels and constraints on the selected page, not your browsing history. Text and selected ordinary images are processed in your panel session. No customer profile is saved to persistent storage or sent to a ToolVines server. Local OCR, if bundled, runs on your device. After your explicit review, approved values or a separately approved ordinary photo are inserted into the selected website, whose own scripts may transmit the information and whose privacy terms apply. Closing or clearing the panel discards its session data; it does not remove values already entered on that website.</li>
+                <li><strong>Image Studio for ChatGPT:</strong> The MCP service receives requested transform settings such as output dimensions, format and byte limits. The image is selected locally inside the widget; the service does not accept image uploads, chat attachments, arbitrary file URLs or credentials. Image processing and output verification occur in the widget. OpenAI independently operates the ChatGPT host and its own data practices apply to the conversation. Do not supply restricted documents, government identifiers, payment-card data, protected medical information or authentication secrets.</li>
+                <li>Neither integration uses advertising, behavioral analytics, or user data for model training. The MCP service does not store request bodies or user images; the production host must separately verify and disclose limited operational access-log retention before public release. Downloaded files remain on your device until you delete them.</li>
+              </ul>
+              <p className="mt-2">For the browser extension, our use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. You can remove access by disabling or uninstalling the extension. Contact us below for questions about either integration.</p>
             </section>
 
             <section>

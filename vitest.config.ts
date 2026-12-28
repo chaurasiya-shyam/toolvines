@@ -16,6 +16,7 @@ export default defineConfig({
       '**/claude-seo/**',
       '**/.next/**',
       '**/infra/**',
+      '**/integrations/**', // Independent Node test runners and browser integration suite.
       '**/out/**',
       '**/.aws-build-parked/**',
       '**/test-utils/e2e/**',
