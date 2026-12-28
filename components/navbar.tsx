@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { LanguageEntry } from '@/components/local-work/LanguageEntry';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Monitor, Share2, LayoutGrid, Tags, MessageSquare, FileText } from 'lucide-react';
@@ -735,6 +736,7 @@ export function Navbar() {
               </span>
             </Link>
 
+            <LanguageEntry />
             <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex 2xl:gap-3">
               {primaryGroups.map((group) => (
                 <div key={group.label} className="group relative">

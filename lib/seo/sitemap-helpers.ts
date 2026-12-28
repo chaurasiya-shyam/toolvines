@@ -84,6 +84,8 @@ export function buildEditorialSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   const staticRoutes: { path: string; priority: number; changeFrequency: SitemapEntry['changeFrequency'] }[] = [
     { path: '', priority: 1.0, changeFrequency: 'daily' },
+    { path: '/hi', priority: 0.8, changeFrequency: 'weekly' },
+    { path: '/local-work', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/tools', priority: 0.9, changeFrequency: 'daily' },
     { path: '/categories', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
