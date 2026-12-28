@@ -5,14 +5,14 @@ import { test, expect, type Page } from '@playwright/test';
 /**
  * Opens every public tool page in a real browser and checks the basics a visitor
  * notices first: the page doesn't crash, no error card shows, and the tool never
- * prints "NaN" or "[object Object]", even after its number fields are emptied or
+ * prints "NaN", "Infinity" or "[object Object]", even after its number fields are emptied or
  * set to 0. One test per tool so a failure names the tool.
  */
 const tools = JSON.parse(
   readFileSync(join(__dirname, '../../lib/catalog/generated/light-tools.json'), 'utf8'),
 ) as Array<{ id: string; name: string }>;
 
-const BROKEN_TEXT = /\bNaN\b|\[object Object\]/;
+const BROKEN_TEXT = /\bNaN\b|\bInfinity\b|\[object Object\]/;
 
 async function brokenText(page: Page) {
   const text = await page.locator('main').first().innerText().catch(() => '');

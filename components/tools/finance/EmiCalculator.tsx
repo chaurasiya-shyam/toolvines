@@ -247,10 +247,11 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
     const P = loanAmount;
     const r = interestRate / 12 / 100;
     const n = tenureYears * 12;
-    if (P <= 0 || r <= 0 || n <= 0) {
+    if (P <= 0 || r < 0 || n <= 0) {
       return { emi: 0, totalPayment: 0, totalInterest: 0, principalPct: 50, interestPct: 50, schedule: [] as ScheduleRow[], effectiveRate: 0 };
     }
-    const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    // A 0% loan (for example a no-cost EMI) is the principal split evenly over the months.
+    const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
     const totalPayment = emi * n;
     const totalInterest = totalPayment - P;
     const principalPct = Math.round((P / totalPayment) * 100);
@@ -283,8 +284,8 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
       const r = rate / 12 / 100;
       const n = tenureYears * 12;
       const P = loanAmount;
-      if (P <= 0 || r <= 0 || n <= 0) return { rate, emi: 0, totalInterest: 0 };
-      const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      if (P <= 0 || r < 0 || n <= 0) return { rate, emi: 0, totalInterest: 0 };
+      const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
       return { rate, emi: Math.round(emi), totalInterest: Math.round(emi * n - P) };
     });
   }, [loanAmount, interestRate, tenureYears]);
