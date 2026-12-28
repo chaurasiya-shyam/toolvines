@@ -136,14 +136,30 @@ const nextConfig = {
         destination: '/sitemap.xml',
         permanent: true,
       },
+      // One canonical page per intent; mirrors canonicalIntentPath() in infra/edge/viewer-request.js
       {
         source: '/image-to-:target(\\d+kb)',
-        destination: '/image-to/:target',
+        destination: '/compress-image-to/:target',
+        permanent: true,
+      },
+      {
+        source: '/image-to/:target(\\d+kb)',
+        destination: '/compress-image-to/:target',
         permanent: true,
       },
       {
         source: '/compress-image-to-:target(\\d+kb)',
-        destination: '/image-to/:target',
+        destination: '/compress-image-to/:target',
+        permanent: true,
+      },
+      {
+        source: '/compress-:fmt(jpg|jpeg)-to-:target(\\d+kb)',
+        destination: '/compress-jpg-to/:target',
+        permanent: true,
+      },
+      {
+        source: '/compress-png-to-:target(\\d+kb)',
+        destination: '/compress-png-to/:target',
         permanent: true,
       },
       {

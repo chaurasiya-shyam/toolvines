@@ -241,7 +241,7 @@ export function HomepageSearch() {
             }
           }}
           onKeyDown={handleKeyDown}
-          className="w-full h-13.5 pl-13.5 pr-22 bg-transparent text-base sm:text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none rounded-2xl"
+          className="w-full h-13.5 pl-13.5 pr-22 bg-transparent text-base sm:text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-500 outline-none rounded-2xl focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950"
         />
 
         {/* Keyboard shortcut hint */}

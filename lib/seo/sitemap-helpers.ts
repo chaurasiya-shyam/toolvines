@@ -120,7 +120,7 @@ export function buildEditorialSitemap(): SitemapEntry[] {
 /** Short addresses that redirect to the tool itself, such as /sip-calculator, do not belong in a sitemap. */
 function redirectsElsewhere(path: string): boolean {
   const slug = path.slice(1);
-  return /^image-to-\d+kb$/.test(slug) || tools.some((tool) => tool.id === slug && isToolAccessible(tool));
+  return tools.some((tool) => tool.id === slug && isToolAccessible(tool));
 }
 
 export function buildIntentPageSitemap(): SitemapEntry[] {

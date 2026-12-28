@@ -37,5 +37,9 @@
   "site-development-calculator": "/tools/excavation-calculator",
   "fence-length-calculator": "/tools/land-area-calculator",
   "internet-route-simulator": "/tools/how-internet-works",
-  "flood-simulator": "/categories/earth-simulation-tools"
+  "flood-simulator": "/categories/earth-simulation-tools",
+  "unlock-pdf": "/tools/pdf-unlocker",
+  "remove-pdf-password": "/tools/pdf-unlocker",
+  "pdf-password-remover-free": "/tools/pdf-unlocker",
+  "unlock-pdf-without-password": "/tools/pdf-unlocker"
 }

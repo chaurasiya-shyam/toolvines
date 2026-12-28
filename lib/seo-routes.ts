@@ -3,12 +3,6 @@ import { imageConverterAliasSlugs } from './catalog/image-converter-aliases';
 import { toolIntentAliasSlugs } from './catalog/tool-intent-aliases';
 
 /**
- * Sizes used for the legacy `/image-to/[target]` dynamic route.
- * Kept broad so build-time static params cover the most-searched sizes.
- */
-export const popularImageTargetKbs = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 500] as const;
-
-/**
  * Sizes statically pre-rendered for the primary `/compress-image-to/[target]` route family.
  * Includes every priority target from Google Search Console data.
  */
@@ -25,7 +19,6 @@ export const dedicatedIntentRoutes = [
 
 export function getPopularIntentRoutes() {
   return [
-    ...popularImageTargetKbs.map((value) => `/image-to/${value}kb`),
     ...compressImageTargetKbs.map((value) => `/compress-image-to/${value}kb`),
     ...compressImageTargetKbs.map((value) => `/resize-image-to/${value}kb`),
     ...compressImageTargetKbs.map((value) => `/compress-jpg-to/${value}kb`),
