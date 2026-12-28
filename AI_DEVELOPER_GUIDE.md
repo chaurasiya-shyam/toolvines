@@ -622,7 +622,7 @@ These contract tests automatically cover:
 - File drop and drag-and-drop operations for image and PDF tools.
 
 ### 2) Writing Interaction Config Presets
-To make the contract test run your tool's basic workflow, you must register a preset in [tool-interaction-configs.ts](file:///d:/poc/TVREPO/test-utils/tool-interaction-configs.ts):
+To make the contract test run your tool's basic workflow, you must register a preset in [tool-interaction-configs.ts](test-utils/tool-interaction-configs.ts):
 ```typescript
   'my-tool': {
     validPresets: [
@@ -747,7 +747,7 @@ ToolVines includes a fully structured, SEO-optimized blog system:
 - **File**: `lib/blog-posts.ts`
 - **Purpose**: Houses the database of all blog posts, containing parameters like `slug`, `title`, `excerpt`, `date`, `author`, `readTime`, `category`, and HTML/Markdown `content`.
 - **Workflow for New Blogs**:
-  To add a new article in the future, simply append a new object entry into the `blogPosts` array inside [blog-posts.ts](file:///d:/poc/TVREPO/lib/blog-posts.ts).
+  To add a new article in the future, simply append a new object entry into the `blogPosts` array inside [blog-posts.ts](lib/blog-posts.ts).
   
   Example structure:
   ```typescript
@@ -768,13 +768,13 @@ ToolVines includes a fully structured, SEO-optimized blog system:
   ```
 
 ### 2. Page & Dynamic Route Architecture
-- **Listing Page**: [app/blog/page.tsx](file:///d:/poc/TVREPO/app/blog/page.tsx) renders the list cards, mapped from the central `blogPosts` database.
-- **Dynamic Detail Page**: [app/blog/[slug]/page.tsx](file:///d:/poc/TVREPO/app/blog/[slug]/page.tsx) dynamically loads posts using Next.js static generation params.
+- **Listing Page**: [app/blog/page.tsx](app/blog/page.tsx) renders the list cards, mapped from the central `blogPosts` database.
+- **Dynamic Detail Page**: [app/blog/[slug]/page.tsx](app/blog/[slug]/page.tsx) dynamically loads posts using Next.js static generation params.
   - **Next.js 15 Async Params Constraints**: Dynamic route parameters are Promises in Next.js 15. The `params` parameter must be typed as `Promise<{ slug: string }>` and unwrapped using `const { slug } = await params;` inside both `generateMetadata` and the `BlogPostPage` component function (which must be defined as an `async` function).
   - Pre-renders static files during build using `generateStaticParams`.
 
 ### 3. Sitemap Autodiscovery
-- **Sitemap**: [app/sitemap.ts](file:///d:/poc/TVREPO/app/sitemap.ts) automatically maps over `blogPosts` and appends their canonical `/blog/[slug]` URLs to the generated XML sitemap. No manual sitemap registration is necessary when adding new articles.
+- **Sitemap**: [app/sitemap.ts](app/sitemap.ts) automatically maps over `blogPosts` and appends their canonical `/blog/[slug]` URLs to the generated XML sitemap. No manual sitemap registration is necessary when adding new articles.
 
 
 ## 23) SEO, Accessibility & CSP Compliance Standards
@@ -784,21 +784,21 @@ To preserve search engine indexation, accessibility conformance, and application
 ### 1) Relative Canonical URLs
 - **Always Use Relative Paths in Metadata:** Define `alternates.canonical` and `openGraph.url` in individual page metadata exports using relative paths (e.g., `canonical: '/about'`, `canonical: '/blog'`) instead of environment-dependent absolute URLs (e.g., `${SITE_URL}/about`).
 - **Dynamic Resolution:** Next.js resolves these relative paths against `metadataBase` at build/render time, outputting absolute URLs in the HTML head.
-- **Preview Safeguard:** The root layout `metadataBase` in [app/layout.tsx](file:///d:/poc/TVREPO/app/layout.tsx) is configured to return the primary domain `https://toolvines.com` in all production and Vercel environments (while falling back to `localhost` in local development). This prevents Vercel preview environments from being crawled and indexed as duplicates.
+- **Preview Safeguard:** The root layout `metadataBase` in [app/layout.tsx](app/layout.tsx) is configured to return the primary domain `https://toolvines.com` in all production and Vercel environments (while falling back to `localhost` in local development). This prevents Vercel preview environments from being crawled and indexed as duplicates.
 
 ### 2) Sequentially Descending Headings (Accessibility)
 - **Do Not Skip Heading Levels:** Ensure headings decrease sequentially (e.g., `<h1>` followed by `<h2>`, followed by `<h3>`). Skipping levels (such as jumping from `<h2>` directly to `<h4>`) violates accessibility audits.
-- **Card and Listing Elements:** Reusable cards (such as `ToolCard` in [components/tool-card.tsx](file:///d:/poc/TVREPO/components/tool-card.tsx)) must use `<h3>` elements for their titles rather than `<h4>` tags to maintain a valid document structure when listed directly inside `<h2>` section grids (e.g., "Popular Tools").
+- **Card and Listing Elements:** Reusable cards (such as `ToolCard` in [components/tool-card.tsx](components/tool-card.tsx)) must use `<h3>` elements for their titles rather than `<h4>` tags to maintain a valid document structure when listed directly inside `<h2>` section grids (e.g., "Popular Tools").
 
 ### 3) Content Security Policy (CSP) White-listing
-- **Telemetry and External Scripts:** Any third-party scripts, tracking systems, or APIs (such as Microsoft Clarity or Google Tag Manager) must be authorized in [next.config.mjs](file:///d:/poc/TVREPO/next.config.mjs) CSP headers.
+- **Telemetry and External Scripts:** Any third-party scripts, tracking systems, or APIs (such as Microsoft Clarity or Google Tag Manager) must be authorized in [next.config.mjs](next.config.mjs) CSP headers.
 - **Clarity Scope:** Microsoft Clarity requires both script and connection endpoints. The script loader and backend telemetry endpoints must be whitelisted:
   - Add `https://*.clarity.ms` and `https://scripts.clarity.ms` to the `script-src` directive.
   - Add `https://*.clarity.ms` and `https://c.bing.com` to the `connect-src` directive.
 - **Embed Isolation:** Ensure CSP updates are replicated across both the standard layout header rules and the embedded route (`/embed/:path*`) rules.
 
 ### 4) Public Root Assets
-- **Root-served Assets:** Place files that must be served directly at the site root (such as `/ads.txt` or `/llms.txt`) inside the [public/](file:///d:/poc/TVREPO/public/) directory.
+- **Root-served Assets:** Place files that must be served directly at the site root (such as `/ads.txt` or `/llms.txt`) inside the [public/](public/) directory.
 - **ads.txt:** Maintains advertising authorization. If programmatic ads are not active, a static placeholder with a contact line must be maintained to prevent programmatic spoofing.
 - **llms.txt:** Maintains AI agent accessibility by mapping key developer endpoints and privacy/architecture constraints, ensuring an optimized experience for agentic crawlers.
 

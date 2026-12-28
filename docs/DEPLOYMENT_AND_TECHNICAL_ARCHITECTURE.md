@@ -60,18 +60,18 @@ Two AWS CDK TypeScript stacks (`aws-cdk-lib ^2.177.0`) provisioned in **`ap-sout
 
 | Stack | AWS Resource | Purpose & Exact Configuration | Source |
 |---|---|---|---|
-| **ToolVinesBackendStack** | DynamoDB `tv-ai-state` | Single-table store (`pk` STRING, `PAY_PER_REQUEST`, TTL `expiresAt`, `RemovalPolicy.RETAIN`, **PITR enabled**) | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | Bedrock Guardrail `tv-prod-guardrail` | Content safety (`HATE`, `VIOLENCE`, `SEXUAL` HIGH; `INSULTS`, `MISCONDUCT` MEDIUM; `PROMPT_ATTACK` HIGH input) + immutable Version | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | Lambda Function `tv-api` | `NODEJS_22_X`, `ARM_64`, `1024 MB`, `60s` timeout, **default `reservedConcurrentExecutions: 30`** (`TV_API_RESERVED_CONCURRENCY`), Lambda Function URL (`AuthType.NONE`, `RESPONSE_STREAM`), Log Group retention `1 month` | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | CloudWatch Alarms | `tv-api-errors-high` (`>5/5m`), `tv-api-throttles` (`>0/5m`), `tv-api-duration-p95-high` (`>15s` for 2×5m), `tv-ai-state-throttles` (Read+Write `>0/5m`) → SNS `tv-ops-alerts` | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | SNS Topic `tv-ops-alerts` | Email subscription (`support@neelstack.com`) for bug reports, feature requests, and actionable server/API errors | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | SSM Parameters | Stores config & secrets under `/toolvines/prod/origin-verify-secret`, `/toolvines/prod/admin-analytics-secret`, `/toolvines/prod/dynamodb-ai-table`, `/toolvines/prod/bedrock-guardrail-id`, `/toolvines/prod/api-function-url`, `/toolvines/prod/ops-alerts-topic-arn` | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts), [deploy-aws.mjs](file:///d:/NeelStack/toolvines/scripts/deploy-aws.mjs) |
-| **ToolVinesBackendStack** | AWS Budgets | Tracks **gross spend** (`includeCredit: false`): Daily budget alert (80% & 100% of `$14`/day default) and Monthly budget alert (80% actual & 100% forecasted of `$360`/mo default) | [backend-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/backend-stack.ts), [toolvines.ts](file:///d:/NeelStack/toolvines/infra/bin/toolvines.ts) |
-| **ToolVinesEdgeStack** | S3 Bucket `StaticSiteBucket` | Private (`BLOCK_ALL`), OAC-only, S3-managed encryption, versioned (`30d` noncurrent expiry), `RemovalPolicy.RETAIN` | [edge-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/edge-stack.ts) |
-| **ToolVinesEdgeStack** | CloudFront KeyValueStore `EdgeRouterKvs` | Holds **399** edge lookup entries (`sub:*`, `subredir:*`, `r301:*`) generated from catalog | [generate-edge-maps.ts](file:///d:/NeelStack/toolvines/scripts/generate-edge-maps.ts) |
-| **ToolVinesEdgeStack** | CloudFront Functions (`JS 2.0`) | `tv-viewer-request`, `tv-blog-viewer-request`, `tv-viewer-response` | [infra/edge/](file:///d:/NeelStack/toolvines/infra/edge) |
-| **ToolVinesEdgeStack** | Response Headers Policies | `HtmlSecurityHeaders` (`frame-ancestors 'self'`, AdSense + Analytics CSP) & `EmbedSecurityHeaders` (`frame-ancestors *`, ad scripts omitted) | [edge-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/edge-stack.ts) |
-| **ToolVinesEdgeStack** | CloudFront Distribution | `toolvines.com` & `*.toolvines.com` via `us-east-1` ACM cert; custom `404`/`403` -> `/404.html` (`404` status, 5m TTL) | [edge-stack.ts](file:///d:/NeelStack/toolvines/infra/lib/edge-stack.ts) |
+| **ToolVinesBackendStack** | DynamoDB `tv-ai-state` | Single-table store (`pk` STRING, `PAY_PER_REQUEST`, TTL `expiresAt`, `RemovalPolicy.RETAIN`, **PITR enabled**) | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | Bedrock Guardrail `tv-prod-guardrail` | Content safety (`HATE`, `VIOLENCE`, `SEXUAL` HIGH; `INSULTS`, `MISCONDUCT` MEDIUM; `PROMPT_ATTACK` HIGH input) + immutable Version | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | Lambda Function `tv-api` | `NODEJS_22_X`, `ARM_64`, `1024 MB`, `60s` timeout, **default `reservedConcurrentExecutions: 30`** (`TV_API_RESERVED_CONCURRENCY`), Lambda Function URL (`AuthType.NONE`, `RESPONSE_STREAM`), Log Group retention `1 month` | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | CloudWatch Alarms | `tv-api-errors-high` (`>5/5m`), `tv-api-throttles` (`>0/5m`), `tv-api-duration-p95-high` (`>15s` for 2×5m), `tv-ai-state-throttles` (Read+Write `>0/5m`) → SNS `tv-ops-alerts` | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | SNS Topic `tv-ops-alerts` | Email subscription (`support@neelstack.com`) for bug reports, feature requests, and actionable server/API errors | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | SSM Parameters | Stores config & secrets under `/toolvines/prod/origin-verify-secret`, `/toolvines/prod/admin-analytics-secret`, `/toolvines/prod/dynamodb-ai-table`, `/toolvines/prod/bedrock-guardrail-id`, `/toolvines/prod/api-function-url`, `/toolvines/prod/ops-alerts-topic-arn` | [backend-stack.ts](infra/lib/backend-stack.ts), [deploy-aws.mjs](scripts/deploy-aws.mjs) |
+| **ToolVinesBackendStack** | AWS Budgets | Tracks **gross spend** (`includeCredit: false`): Daily budget alert (80% & 100% of `$14`/day default) and Monthly budget alert (80% actual & 100% forecasted of `$360`/mo default) | [backend-stack.ts](infra/lib/backend-stack.ts), [toolvines.ts](infra/bin/toolvines.ts) |
+| **ToolVinesEdgeStack** | S3 Bucket `StaticSiteBucket` | Private (`BLOCK_ALL`), OAC-only, S3-managed encryption, versioned (`30d` noncurrent expiry), `RemovalPolicy.RETAIN` | [edge-stack.ts](infra/lib/edge-stack.ts) |
+| **ToolVinesEdgeStack** | CloudFront KeyValueStore `EdgeRouterKvs` | Holds **399** edge lookup entries (`sub:*`, `subredir:*`, `r301:*`) generated from catalog | [generate-edge-maps.ts](scripts/generate-edge-maps.ts) |
+| **ToolVinesEdgeStack** | CloudFront Functions (`JS 2.0`) | `tv-viewer-request`, `tv-blog-viewer-request`, `tv-viewer-response` | [infra/edge/](infra/edge) |
+| **ToolVinesEdgeStack** | Response Headers Policies | `HtmlSecurityHeaders` (`frame-ancestors 'self'`, AdSense + Analytics CSP) & `EmbedSecurityHeaders` (`frame-ancestors *`, ad scripts omitted) | [edge-stack.ts](infra/lib/edge-stack.ts) |
+| **ToolVinesEdgeStack** | CloudFront Distribution | `toolvines.com` & `*.toolvines.com` via `us-east-1` ACM cert; custom `404`/`403` -> `/404.html` (`404` status, 5m TTL) | [edge-stack.ts](infra/lib/edge-stack.ts) |
 
 ---
 
@@ -95,22 +95,22 @@ CloudFront evaluates behaviors cleanly before hitting origin:
 
 ## 5. Application & API Modules (`services/api` + `lib/`)
 
-The Hono app ([services/api/src/app.ts](file:///d:/NeelStack/toolvines/services/api/src/app.ts)) and Next.js App Router (`app/api/**/route.ts`) share the exact same pure Web-Standard handlers under `lib/server/handlers/`:
+The Hono app ([services/api/src/app.ts](services/api/src/app.ts)) and Next.js App Router (`app/api/**/route.ts`) share the exact same pure Web-Standard handlers under `lib/server/handlers/`:
 
 ### 5.1 Endpoint Inventory
 
 | Area | Route(s) | Auth / Security | Persistence / Integration | Handler |
 |---|---|---|---|---|
-| **Health** | `GET /api/health` | `x-tv-origin-secret` | Reports Bedrock/DynamoDB readiness | [app.ts](file:///d:/NeelStack/toolvines/services/api/src/app.ts) |
-| **AI Tools** | `GET /api/ai/status`, `POST /api/ai/process`, `POST /api/ai/stream` | Origin/Referer + HMAC Cookie `tv_ai_sid` + Burst & Daily Quotas + Global USD Cap + Bedrock Guardrail | DynamoDB cache (`24h`), Bedrock (`converse` / `converseStream`) | [ai.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/ai.ts), [orchestrator.ts](file:///d:/NeelStack/toolvines/lib/ai/orchestrator.ts) |
-| **Data Proxies** | `GET /api/countries`, `/api/worldbank`, `/api/space-apod`, `/api/space/launches`, `/api/satellite-data`, `/api/geocoding/reverse`, `/api/network/geolocate` | Origin/Rate protection | DynamoDB/in-memory cache + multi-upstream fallbacks | [proxy-feeds.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/proxy-feeds.ts) |
-| **Dynamic OG** | `GET /api/og?title=...` | Origin verify | Pure SVG card image generation (`1200×630`) | [og.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/og.ts) |
-| **Feedback & Alerts** | `POST /api/feedback`, `POST /api/telemetry/error` | IP hourly throttle (`5/hr` feedback) + alert noise suppression | DynamoDB (`feedback:*`, `feedback:recent_index`), AWS SNS `tv-ops-alerts` | [webhooks.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/webhooks.ts) |
-| **Tool Ratings & Comments** | `GET /api/engagement`, `POST /api/engagement/vote`, `POST /api/engagement/comment` | Origin verify + HMAC voter cookie `tv_vid` + spam link/HTML filter + IP throttles | Atomic DynamoDB counters (`likes`, `dislikes`, `star_sum`, `star_count`) + comments JSON | [engagement.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/engagement.ts) |
-| **Analytics Beacon** | `POST /api/analytics/collect` | Origin verify + Bot UA skip + `120/min` IP limit | Single `UpdateItem ADD` per event on `analytics:day:YYYY-MM-DD` (90d TTL) | [analytics.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/analytics.ts) |
-| **Admin Auth & Overview** | `GET /api/admin/session`, `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/overview`, `POST /api/admin/comments/moderate` | `ADMIN_ANALYTICS_SECRET` + `10 attempts/15m` login throttle + HttpOnly HMAC `tv_admin` cookie (`7d`) | Batched read (`BatchGetItem`) of daily metrics, tool ratings/views/completions, AI budget, feedback, comments | [admin.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/admin.ts) |
-| **Blog & Books CMS** | `GET /api/blog/posts`, `GET /api/blog/posts/:slug`, `GET/POST /api/admin/blog/posts`, `GET/DELETE /api/admin/blog/posts/:slug`, `POST /api/admin/blog/books`, `DELETE /api/admin/blog/books/:id` | Admin routes require `tv_admin` cookie (`timingSafeEqual` login); HTML sanitizer | Seeded from [lib/blog-posts.ts](file:///d:/NeelStack/toolvines/lib/blog-posts.ts) + overrides/custom posts & books in DynamoDB (10y TTL) + optional IndexNow ping | [blog.ts](file:///d:/NeelStack/toolvines/lib/server/handlers/blog.ts), [store.ts](file:///d:/NeelStack/toolvines/lib/blog/store.ts) |
-| **Blog SSR & Sitemap** | `GET /blog`, `GET /blog/:slug`, `GET /sitemaps/blog` | `x-tv-origin-secret` + host `noindex` check on preview origins | Renders live DynamoDB posts + NeelStack Books + AdSense + GA4/Clarity + Tailwind CSS | [ssr-renderer.ts](file:///d:/NeelStack/toolvines/lib/blog/ssr-renderer.ts) |
+| **Health** | `GET /api/health` | `x-tv-origin-secret` | Reports Bedrock/DynamoDB readiness | [app.ts](services/api/src/app.ts) |
+| **AI Tools** | `GET /api/ai/status`, `POST /api/ai/process`, `POST /api/ai/stream` | Origin/Referer + HMAC Cookie `tv_ai_sid` + Burst & Daily Quotas + Global USD Cap + Bedrock Guardrail | DynamoDB cache (`24h`), Bedrock (`converse` / `converseStream`) | [ai.ts](lib/server/handlers/ai.ts), [orchestrator.ts](lib/ai/orchestrator.ts) |
+| **Data Proxies** | `GET /api/countries`, `/api/worldbank`, `/api/space-apod`, `/api/space/launches`, `/api/satellite-data`, `/api/geocoding/reverse`, `/api/network/geolocate` | Origin/Rate protection | DynamoDB/in-memory cache + multi-upstream fallbacks | [proxy-feeds.ts](lib/server/handlers/proxy-feeds.ts) |
+| **Dynamic OG** | `GET /api/og?title=...` | Origin verify | Pure SVG card image generation (`1200×630`) | [og.ts](lib/server/handlers/og.ts) |
+| **Feedback & Alerts** | `POST /api/feedback`, `POST /api/telemetry/error` | IP hourly throttle (`5/hr` feedback) + alert noise suppression | DynamoDB (`feedback:*`, `feedback:recent_index`), AWS SNS `tv-ops-alerts` | [webhooks.ts](lib/server/handlers/webhooks.ts) |
+| **Tool Ratings & Comments** | `GET /api/engagement`, `POST /api/engagement/vote`, `POST /api/engagement/comment` | Origin verify + HMAC voter cookie `tv_vid` + spam link/HTML filter + IP throttles | Atomic DynamoDB counters (`likes`, `dislikes`, `star_sum`, `star_count`) + comments JSON | [engagement.ts](lib/server/handlers/engagement.ts) |
+| **Analytics Beacon** | `POST /api/analytics/collect` | Origin verify + Bot UA skip + `120/min` IP limit | Single `UpdateItem ADD` per event on `analytics:day:YYYY-MM-DD` (90d TTL) | [analytics.ts](lib/server/handlers/analytics.ts) |
+| **Admin Auth & Overview** | `GET /api/admin/session`, `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/overview`, `POST /api/admin/comments/moderate` | `ADMIN_ANALYTICS_SECRET` + `10 attempts/15m` login throttle + HttpOnly HMAC `tv_admin` cookie (`7d`) | Batched read (`BatchGetItem`) of daily metrics, tool ratings/views/completions, AI budget, feedback, comments | [admin.ts](lib/server/handlers/admin.ts) |
+| **Blog & Books CMS** | `GET /api/blog/posts`, `GET /api/blog/posts/:slug`, `GET/POST /api/admin/blog/posts`, `GET/DELETE /api/admin/blog/posts/:slug`, `POST /api/admin/blog/books`, `DELETE /api/admin/blog/books/:id` | Admin routes require `tv_admin` cookie (`timingSafeEqual` login); HTML sanitizer | Seeded from [lib/blog-posts.ts](lib/blog-posts.ts) + overrides/custom posts & books in DynamoDB (10y TTL) + optional IndexNow ping | [blog.ts](lib/server/handlers/blog.ts), [store.ts](lib/blog/store.ts) |
+| **Blog SSR & Sitemap** | `GET /blog`, `GET /blog/:slug`, `GET /sitemaps/blog` | `x-tv-origin-secret` + host `noindex` check on preview origins | Renders live DynamoDB posts + NeelStack Books + AdSense + GA4/Clarity + Tailwind CSS | [ssr-renderer.ts](lib/blog/ssr-renderer.ts) |
 
 ---
 
@@ -118,14 +118,14 @@ The Hono app ([services/api/src/app.ts](file:///d:/NeelStack/toolvines/services/
 
 AI requests flow through a deterministic 5-stage protection funnel before invoking Amazon Bedrock:
 
-1. **Origin & Session Validation:** Rejects non-ToolVines cross-site POSTs ([http-security.ts](file:///d:/NeelStack/toolvines/lib/ai/http-security.ts)) and binds callers to an HttpOnly HMAC-signed `tv_ai_sid` cookie + IP + `/24` subnet key ([rate-limiter-service.ts](file:///d:/NeelStack/toolvines/lib/ai/rate-limiter-service.ts)).
+1. **Origin & Session Validation:** Rejects non-ToolVines cross-site POSTs ([http-security.ts](lib/ai/http-security.ts)) and binds callers to an HttpOnly HMAC-signed `tv_ai_sid` cookie + IP + `/24` subnet key ([rate-limiter-service.ts](lib/ai/rate-limiter-service.ts)).
 2. **Per-User & Subnet Quotas:** Default **5 req/min** burst limit, **20 req/day** per user/IP, and **100 req/day** subnet ceiling.
 3. **24h Semantic Response Cache:** Repeated normalized `(tool + tier + options + prompt)` hashes serve straight from DynamoDB (`ai_cache:*`) at `$0` Bedrock cost.
-4. **Atomic Daily Global Spend Cap ([cost-guard.ts](file:///d:/NeelStack/toolvines/lib/ai/cost-guard.ts)):**
+4. **Atomic Daily Global Spend Cap ([cost-guard.ts](lib/ai/cost-guard.ts)):**
    * Defaults to **`$12.00/day`** (`AI_GLOBAL_DAILY_USD_CAP`) and **`8,000 req/day`** (`AI_GLOBAL_DAILY_REQ_CAP`).
    * Reserves estimated worst-case micro-USD **atomically before inference** using DynamoDB `ConditionExpression` (`reqCount <= :maxBefore`) and reconciles actual input/output token spend immediately after completion (releasing reservation on failure).
    * When the daily pool is full, users receive a polite recovery message (`COMMUNITY_DAILY_POOL_FULL_MESSAGE`).
-5. **Model Tier Routing & Fallbacks ([task-specs.ts](file:///d:/NeelStack/toolvines/lib/ai/task-specs.ts), [bedrock-provider.ts](file:///d:/NeelStack/toolvines/lib/ai/providers/bedrock-provider.ts)):**
+5. **Model Tier Routing & Fallbacks ([task-specs.ts](lib/ai/task-specs.ts), [bedrock-provider.ts](lib/ai/providers/bedrock-provider.ts)):**
    * `micro`: `apac.amazon.nova-micro-v1:0` -> fallback `apac.amazon.nova-lite-v1:0`
    * `lite`: `apac.amazon.nova-lite-v1:0` -> fallback `in.anthropic.claude-haiku-4-5-20251001-v1:0`
    * `haiku`: `in.anthropic.claude-haiku-4-5-20251001-v1:0` -> fallback `apac.amazon.nova-pro-v1:0`
@@ -155,27 +155,27 @@ All operational state shares one table (`pk` STRING, TTL attribute `expiresAt`):
 
 ## 8. Monetization (Google AdSense) & Analytics Readiness
 
-* **Zero-Clutter Config ([lib/ads/config.ts](file:///d:/NeelStack/toolvines/lib/ads/config.ts)):** Controlled strictly via GitHub Repository Variables (`vars.NEXT_PUBLIC_ADS_ENABLED`, `vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID`, and `NEXT_PUBLIC_ADSENSE_SLOT_*`). Until approved & enabled, zero placeholder ad containers render (`CLS = 0`).
+* **Zero-Clutter Config ([lib/ads/config.ts](lib/ads/config.ts)):** Controlled strictly via GitHub Repository Variables (`vars.NEXT_PUBLIC_ADS_ENABLED`, `vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID`, and `NEXT_PUBLIC_ADSENSE_SLOT_*`). Until approved & enabled, zero placeholder ad containers render (`CLS = 0`).
 * **Strict Excluded Routes:** Never loads AdSense scripts or units on `/embed/*`, `/admin`, `/dashboard`, legal/policy routes, or `404` pages.
 * **Subdomain Coverage:** Verification applies at root `toolvines.com` (`<meta name="google-adsense-account">`, `public/ads.txt`, `adsbygoogle.js`) and covers `*.toolvines.com` once approved.
 * **Owner Access Control (`/admin`):**
-  * Protected by `noindex, nofollow` in both Next metadata ([app/admin/page.tsx](file:///d:/NeelStack/toolvines/app/admin/page.tsx)) and CloudFront `tv-viewer-response` ([viewer-response.js](file:///d:/NeelStack/toolvines/infra/edge/viewer-response.js)), plus `Disallow: /admin/` in [app/robots.ts](file:///d:/NeelStack/toolvines/app/robots.ts).
+  * Protected by `noindex, nofollow` in both Next metadata ([app/admin/page.tsx](app/admin/page.tsx)) and CloudFront `tv-viewer-response` ([viewer-response.js](infra/edge/viewer-response.js)), plus `Disallow: /admin/` in [app/robots.ts](app/robots.ts).
   * Login verifies against SSM `/toolvines/prod/admin-analytics-secret` using constant-time HMAC verification.
 
 ---
 
 ## 9. CI/CD Build & AWS Deployment Pipeline
 
-### 9.1 PR Verification Gate ([.github/workflows/pipeline.yml](file:///d:/NeelStack/toolvines/.github/workflows/pipeline.yml))
+### 9.1 PR Verification Gate ([.github/workflows/pipeline.yml](.github/workflows/pipeline.yml))
 Triggers on PRs to `main` or `dev`:
 `typecheck` → `lint (--max-warnings=0)` → `validate-tools` → `vitest run` (`test`) → `audit-tools` → `audit-seo` → `smoke-routes` → `next build` → `seo-render-smoke` → Playwright E2E (`test:e2e`).
 
-### 9.2 AWS Production Deployment ([.github/workflows/deploy-aws.yml](file:///d:/NeelStack/toolvines/.github/workflows/deploy-aws.yml) + [scripts/build-aws-static.mjs](file:///d:/NeelStack/toolvines/scripts/build-aws-static.mjs) + [scripts/deploy-aws.mjs](file:///d:/NeelStack/toolvines/scripts/deploy-aws.mjs))
+### 9.2 AWS Production Deployment ([.github/workflows/deploy-aws.yml](.github/workflows/deploy-aws.yml) + [scripts/build-aws-static.mjs](scripts/build-aws-static.mjs) + [scripts/deploy-aws.mjs](scripts/deploy-aws.mjs))
 Triggers on push to `main` (uses GitHub OIDC role `secrets.AWS_DEPLOY_ROLE_ARN`, zero static IAM keys):
 
 1. **Pre-flight & KVS Map:** `tsc --noEmit` (with API routes restored) → `generate-edge-maps.ts` (`infra/generated/kvs-seed.json`).
 2. **Static Export (`out/`):** Parks server-only `app/api` and `proxy.ts` temporarily, runs `next build --webpack` (`NEXT_OUTPUT_EXPORT=true`), restores parked files in `finally`.
-3. **Lambda Bundle ([services/api/build.mjs](file:///d:/NeelStack/toolvines/services/api/build.mjs)):** Extracts compiled Tailwind CSS stylesheet paths from `out/blog.html` via `__TV_BLOG_ASSETS__` and bundles `services/api/src/lambda.ts` → `services/api/dist/index.mjs` using `esbuild` (`node22`, `esm`).
+3. **Lambda Bundle ([services/api/build.mjs](services/api/build.mjs)):** Extracts compiled Tailwind CSS stylesheet paths from `out/blog.html` via `__TV_BLOG_ASSETS__` and bundles `services/api/src/lambda.ts` → `services/api/dist/index.mjs` using `esbuild` (`node22`, `esm`).
 4. **SSM Secrets & ACM Resolution:** Reads or provisions `/toolvines/prod/origin-verify-secret` and `/toolvines/prod/admin-analytics-secret`; resolves `ISSUED` `us-east-1` ACM cert for `toolvines.com` & `*.toolvines.com`.
 5. **CDK Stack Deploy:** Deploys `ToolVinesBackendStack` and `ToolVinesEdgeStack`, then updates `ALLOWED_AI_HOSTS` with the staging CloudFront domain.
 6. **Three-Pass S3 Sync (`--delete`):**
