@@ -237,9 +237,9 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
   const goalSIP = useMemo(() => {
     const r = returnRate / 12 / 100;
     const n = tenureYears * 12;
-    if (goalAmount <= 0 || r <= 0 || n <= 0) return { sip: 0, lumpsum: 0 };
-    // SIP needed
-    const sip = (goalAmount * r) / (((Math.pow(1 + r, n) - 1) / r) * (1 + r));
+    if (goalAmount <= 0 || r < 0 || n <= 0) return { sip: 0, lumpsum: 0 };
+    // SIP needed (at 0% the goal is simply split over the months)
+    const sip = r === 0 ? goalAmount / n : (goalAmount * r) / (((Math.pow(1 + r, n) - 1) / r) * (1 + r));
     // Lumpsum needed
     const lumpsum = goalAmount / Math.pow(1 + returnRate / 100, tenureYears);
     return { sip: Math.ceil(sip), lumpsum: Math.ceil(lumpsum) };

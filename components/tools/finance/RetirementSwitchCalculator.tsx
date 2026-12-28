@@ -64,7 +64,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
     let projectedNpsCorpus = 0;
     if (yrsToRetire > 0) {
       const nTotalMonths = yrsToRetire * 12;
-      projectedNpsCorpus = npsMonthly * ((Math.pow(1 + monthlyRatePre, nTotalMonths) - 1) / monthlyRatePre) * (1 + monthlyRatePre);
+      projectedNpsCorpus = monthlyRatePre === 0
+        ? npsMonthly * nTotalMonths
+        : npsMonthly * ((Math.pow(1 + monthlyRatePre, nTotalMonths) - 1) / monthlyRatePre) * (1 + monthlyRatePre);
     }
 
     const annuityAmt = projectedNpsCorpus * (annuityPurchasePct / 100);
