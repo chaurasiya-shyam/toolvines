@@ -276,15 +276,19 @@ export class AIServiceOrchestrator {
       }
     }
 
-    // 2b. Atomically reserve worst-case budget BEFORE calling any billable LLM API
+    // 2b. Atomically reserve estimated budget BEFORE calling any billable LLM API
     const plannedProvider = this.bedrockAvailable ? 'bedrock' : this.geminiAvailable ? 'gemini' : 'groq';
     const plannedModel = this.bedrockAvailable ? BEDROCK_TIER_PROFILES[spec.tier].primary : plannedProvider;
-    const totalInputChars = conversationMessages.reduce((acc, m) => acc + m.content.length, 0) || boundedPrompt.length;
+    const totalInputBytes = new TextEncoder().encode(JSON.stringify({
+      systemPrompt, messages: conversationMessages, boundedPrompt,
+      ...(cleanTool === 'requirement-parser' || input.mode === 'json' ? { tool: REQUIREMENT_PARSER_TOOL_CONFIG } : {}),
+    })).byteLength;
     const budgetReservation = await tryReserveGlobalAiBudget({
       tool: cleanTool,
       provider: plannedProvider,
       model: plannedModel,
-      inputChars: totalInputChars,
+      inputBytes: totalInputBytes,
+      ...(this.bedrockAvailable ? { fallbackModel: BEDROCK_TIER_PROFILES[spec.tier].fallback } : {}),
       maxOutputTokens: spec.maxTokens,
     });
     if (!budgetReservation.allowed) {
@@ -535,12 +539,13 @@ export class AIServiceOrchestrator {
     // 2. Real token streaming via Amazon Bedrock ConverseStream
     if (this.bedrockAvailable) {
       const tierProfile = BEDROCK_TIER_PROFILES[spec.tier];
-      const streamInputChars = conversationMessages.reduce((acc, m) => acc + m.content.length, 0) || boundedPrompt.length;
+      const streamInputBytes = new TextEncoder().encode(JSON.stringify({ systemPrompt, messages: conversationMessages, boundedPrompt })).byteLength;
       const streamReservation = await tryReserveGlobalAiBudget({
         tool: cleanTool,
         provider: 'bedrock',
         model: tierProfile.primary,
-        inputChars: streamInputChars,
+        inputBytes: streamInputBytes,
+        fallbackModel: tierProfile.fallback,
         maxOutputTokens: spec.maxTokens,
       });
 

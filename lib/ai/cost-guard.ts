@@ -74,14 +74,22 @@ export function estimateMaxRequestMicroUsd(params: {
   provider: string;
   model?: string;
   inputChars?: number;
+  inputBytes?: number;
+  fallbackModel?: string;
   maxOutputTokens?: number;
 }): number {
   if (params.provider === 'heuristic' || params.provider === 'heuristic_engine' || params.provider === 'byok') {
     return 0;
   }
-  const estimatedInputTokens = Math.max(150, Math.ceil((params.inputChars ?? 1000) / 4) + 250);
+  // Byte-based estimate accounts for Devanagari and other multibyte scripts.
+  // Callers pass the actual UTF-8 envelope; legacy character-only callers use
+  // a conservative three-byte-per-UTF-16-code-unit upper estimate.
+  const estimatedInputTokens = Math.max(150, Math.ceil(params.inputBytes ?? (params.inputChars ?? 1000) * 3) + 512);
   const maxOutTokens = Math.max(100, params.maxOutputTokens ?? 600);
-  return estimateCostMicroUsd(params.model, params.provider, estimatedInputTokens, maxOutTokens);
+  return Math.max(
+    estimateCostMicroUsd(params.model, params.provider, estimatedInputTokens, maxOutTokens),
+    params.fallbackModel ? estimateCostMicroUsd(params.fallbackModel, params.provider, estimatedInputTokens, maxOutTokens) : 0,
+  );
 }
 
 export function getBurstLimitPerMinute(): number {
@@ -315,14 +323,18 @@ export async function checkGlobalAiBudget(): Promise<{
 }
 
 /**
- * Atomically reserves worst-case estimated request spend BEFORE invoking any cloud LLM so
- * concurrent spikes across users/bots cannot push total daily spend past the configured ceiling.
+ * Atomically reserves estimated request spend BEFORE invoking cloud LLMs so
+ * concurrent admissions cannot push the reservation ledger past its configured ceiling.
+ * This is an estimate, not a hard provider invoice cap (retries, pricing, tokenization and
+ * unreported usage vary).
  */
 export async function tryReserveGlobalAiBudget(params: {
   tool: string;
   provider: string;
   model?: string;
   inputChars?: number;
+  inputBytes?: number;
+  fallbackModel?: string;
   maxOutputTokens?: number;
 }): Promise<{
   allowed: boolean;
