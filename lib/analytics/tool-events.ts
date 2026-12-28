@@ -24,7 +24,11 @@ type ToolEventPayload = {
   recommendationSection?: string;
   recommendedToolId?: string;
   recommendationRank?: number;
-  [key: string]: any;
+  fileSize?: number;
+  textLength?: number;
+  processingTimeMs?: number;
+  conversionTimeMs?: number;
+  platform?: string;
 };
 
 interface LocalAnalyticsEvent {
@@ -35,56 +39,74 @@ interface LocalAnalyticsEvent {
   [key: string]: any;
 }
 
-function pushToDataLayer(event: string, payload: Record<string, unknown>) {
-  if (typeof window === 'undefined') {
-    return;
-  }
+// Only known, non-content measurements leave this module. Discard the old
+// unfiltered local history rather than preserving document names/error text.
+const LOCAL_KEY = 'tv_analytics_events_v2';
+const LEGACY_KEY = 'tv_analytics_events';
+const eventNames = new Set<string>([
+  'tool_viewed', 'tool_started', 'tool_completed', 'tool_failed',
+  'tool_recommendation_clicked', 'tool_open', 'upload', 'download', 'copy',
+  'error', 'success', 'processing_time', 'conversion_time',
+]);
 
-  const runtimeWindow = window as Window & { dataLayer?: unknown[] };
-  runtimeWindow.dataLayer = runtimeWindow.dataLayer ?? [];
-  runtimeWindow.dataLayer.push({ event, ...payload });
+function readLocalEvents(): LocalAnalyticsEvent[] {
+  localStorage.removeItem(LEGACY_KEY);
+  const result = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+  return Array.isArray(result) ? result : [];
 }
 
-function saveLocalEvent(event: string, toolId: string, extra: Record<string, any> = {}) {
+function safeToken(value: unknown): string | undefined {
+  return typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(value)
+    ? value : undefined;
+}
+
+function safeNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? value : undefined;
+}
+
+function saveLocalEvent(event: string, toolId: string, processingTimeMs?: number) {
   if (typeof window === 'undefined') return;
   try {
-    const listRaw = localStorage.getItem('tv_analytics_events') || '[]';
-    const list: LocalAnalyticsEvent[] = JSON.parse(listRaw);
-    list.push({ event, toolId, timestamp: Date.now(), ...extra });
-    // Keep last 500 events
-    localStorage.setItem('tv_analytics_events', JSON.stringify(list.slice(-500)));
-  } catch (err) {
-    console.error('Failed to log analytics locally:', err);
+    const list = readLocalEvents();
+    list.push({ event, toolId, timestamp: Date.now(), processingTimeMs });
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(-500)));
+  } catch {
+    // Do not log potentially sensitive browser storage errors.
   }
 }
 
 export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
-  const rawProps: Record<string, any> = {
-    tool_id: payload.toolId,
-    category_id: payload.categoryId ?? 'none',
-    family: payload.family ?? 'none',
+  const toolId = safeToken(payload.toolId);
+  if (!toolId || !eventNames.has(type)) return;
+  const properties: Record<string, string | number | boolean> = {
+    tool_id: toolId, timestamp: Date.now(),
+  };
+  const tokens = {
+    category_id: payload.categoryId,
+    family: payload.family,
     source: payload.source ?? 'tool-page',
-    status: payload.status,
     recommendation_section: payload.recommendationSection,
     recommended_tool_id: payload.recommendedToolId,
-    recommendation_rank: payload.recommendationRank,
-    timestamp: Date.now(),
-    ...payload,
   };
-
-  const properties: Record<string, string | number | boolean> = {};
-  Object.entries(rawProps).forEach(([key, val]) => {
-    if (val !== undefined && val !== null) {
-      if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
-        properties[key] = val;
-      }
-    }
-  });
-
-  // Dispatch via multi-provider manager
+  for (const [key, value] of Object.entries(tokens)) {
+    const safe = safeToken(value);
+    if (safe !== undefined) properties[key] = safe;
+  }
+  if (payload.status === 'success' || payload.status === 'error') {
+    properties.status = payload.status;
+  }
+  const measurements = {
+    recommendation_rank: payload.recommendationRank,
+    processing_time_ms: payload.processingTimeMs,
+    conversion_time_ms: payload.conversionTimeMs,
+  };
+  for (const [key, value] of Object.entries(measurements)) {
+    const safe = safeNumber(value);
+    if (safe !== undefined) properties[key] = safe;
+  }
   analytics.track(type, properties);
-
-  saveLocalEvent(type, payload.toolId, payload);
+  saveLocalEvent(type, toolId, safeNumber(payload.processingTimeMs));
 
   if (
     type === 'tool_completed' &&
@@ -97,8 +119,8 @@ export function trackToolEvent(type: ToolEventType, payload: ToolEventPayload) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: 'tool_completed',
-          toolId: payload.toolId,
-          path: window.location.pathname || '/',
+          toolId,
+          path: `/tools/${toolId}`,
           host: window.location.hostname || 'toolvines.com',
         }),
         keepalive: true,
@@ -115,20 +137,20 @@ export function trackToolOpen(toolId: string, categoryId: string, family: string
   trackToolEvent('tool_open', { toolId, categoryId, family });
 }
 
-export function trackUpload(toolId: string, fileName: string, fileSize: number) {
-  trackToolEvent('upload', { toolId, fileName, fileSize });
+export function trackUpload(toolId: string, _fileName: string, _fileSize: number) {
+  trackToolEvent('upload', { toolId });
 }
 
-export function trackDownload(toolId: string, fileName: string, fileSize: number, processingTimeMs?: number) {
-  trackToolEvent('download', { toolId, fileName, fileSize, processingTimeMs });
+export function trackDownload(toolId: string, _fileName: string, _fileSize: number, processingTimeMs?: number) {
+  trackToolEvent('download', { toolId, processingTimeMs });
 }
 
-export function trackCopy(toolId: string, textLength: number) {
-  trackToolEvent('copy', { toolId, textLength });
+export function trackCopy(toolId: string, _textLength: number) {
+  trackToolEvent('copy', { toolId });
 }
 
-export function trackError(toolId: string, errorMessage: string) {
-  trackToolEvent('error', { toolId, errorMessage, status: 'error' });
+export function trackError(toolId: string, _errorMessage: string) {
+  trackToolEvent('error', { toolId, status: 'error' });
 }
 
 export function trackSuccess(toolId: string, processingTimeMs?: number) {
@@ -155,8 +177,7 @@ export function getLocalAnalyticsMetrics(): AnalyticsMetricsSummary {
     return { mostUsedTools: [], failureRate: 0, conversionSuccessRate: 100, averageProcessingTimeMs: 0 };
   }
   try {
-    const listRaw = localStorage.getItem('tv_analytics_events') || '[]';
-    const list: LocalAnalyticsEvent[] = JSON.parse(listRaw);
+    const list = readLocalEvents();
 
     if (list.length === 0) {
       return { mostUsedTools: [], failureRate: 0, conversionSuccessRate: 100, averageProcessingTimeMs: 0 };

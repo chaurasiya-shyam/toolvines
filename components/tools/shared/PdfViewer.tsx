@@ -228,7 +228,7 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
           data = { url: file };
           if (password) data.password = password;
         }
-        const doc = await pdfjs.getDocument(data).promise;
+        const doc = await pdfjs.getDocument({ ...data, isEvalSupported: false }).promise;
         if (!isMounted) return;
 
         // Cache natural page width for fit-width calculation

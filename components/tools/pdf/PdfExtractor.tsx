@@ -75,7 +75,7 @@ function PdfSelectedPagesPreviewModal({
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         const buffer = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: buffer, password: pdfPassword }).promise;
+        const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: buffer, password: pdfPassword }).promise;
         setDoc(pdfDoc);
       } catch (err) {
         console.error(err);

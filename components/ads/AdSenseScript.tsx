@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useConsent } from '@/hooks/useConsent';
 import { getAdMode, getTimeZone, isGoogleCmpEnabled } from '@/lib/consent';
@@ -13,6 +13,12 @@ export function AdSenseScript({ indexable = true }: { indexable?: boolean }) {
   const consent = useConsent();
   const clientId = getAdSenseClientId();
   const shouldLoad = shouldRenderAdSenseScript(pathname, indexable);
+
+  // A loaded third-party script cannot be safely unloaded in an SPA.
+  // Re-enter a clean document when leaving eligible content.
+  useLayoutEffect(() => {
+    if (!shouldLoad && document.getElementById(SCRIPT_ID)) window.location.reload();
+  }, [shouldLoad]);
 
   useEffect(() => {
     if (!shouldLoad || !clientId || consent === undefined) {

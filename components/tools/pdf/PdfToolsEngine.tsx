@@ -1047,7 +1047,7 @@ function LiveWatermarkPreview({
         if (!pdfjs) return;
         
         const buffer = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: buffer, password }).promise;
+        const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: buffer, password }).promise;
         pdfDoc._file = file;
         setDoc(pdfDoc);
       } catch (err) {
@@ -1836,7 +1836,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           const runCompressionPass = async (s: number, q: number) => {
             const tempDoc = await pdfLib.PDFDocument.create();
             const pdfjs = await loadPdfJs();
-            const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+            const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
 
             for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
               setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages} (quality: ${Math.round(q * 100)}%)...`));
@@ -1912,7 +1912,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         } else {
           outputDoc = await pdfLib.PDFDocument.create();
           const pdfjs = await loadPdfJs();
-          const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+          const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
           
           for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
             setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages}...`));
@@ -2176,7 +2176,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         return;
       } else if (activeTab === 'pdf-ocr-tool') {
         const pdfjs = await loadPdfJs();
-        const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+        const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
         const controller = new AbortController();
         ocrAbortRef.current = controller;
         try {

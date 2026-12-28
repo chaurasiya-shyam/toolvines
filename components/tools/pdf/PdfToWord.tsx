@@ -114,7 +114,7 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
         setRequiresPassword(false);
       }
 
-      const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+      const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer }).promise;
       const totalPages = pdfDoc.numPages;
 
       let fullText = '';

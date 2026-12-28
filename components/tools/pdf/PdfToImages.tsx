@@ -206,7 +206,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       try {
         const pdfjs = await loadPdfJs();
         const fileData = await currentFile.arrayBuffer();
-        const doc = await pdfjs.getDocument({ data: fileData, password: pdfPassword }).promise;
+        const doc = await pdfjs.getDocument({ isEvalSupported: false, data: fileData, password: pdfPassword }).promise;
         if (!active) return;
 
         const page = await doc.getPage(pdfPreviewActivePage);
@@ -255,7 +255,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       setStatus(infoStatus('Loading PDF pages...'));
       const pdfjs = await loadPdfJs();
       const fileData = await fileToLoad.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: fileData, password: passwordKey }).promise;
+      const doc = await pdfjs.getDocument({ isEvalSupported: false, data: fileData, password: passwordKey }).promise;
       setPageCount(doc.numPages);
       setRanges(`1-${doc.numPages}`);
       if (doc.numPages === 1) {
@@ -325,7 +325,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
     try {
       const pdfjs = await loadPdfJs();
-      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer(), password: pdfPassword }).promise;
+      const doc = await pdfjs.getDocument({ isEvalSupported: false, data: await file.arrayBuffer(), password: pdfPassword }).promise;
       const JSZip = (await import('jszip')).default;
       const zip = new JSZip();
 

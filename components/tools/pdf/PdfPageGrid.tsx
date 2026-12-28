@@ -213,7 +213,7 @@ export default function PdfPageGrid({
             if (!pdfjs) continue;
             const arrayBuffer = await f.arrayBuffer();
             const docPassword = passwords?.[f.name] || password;
-            const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer, password: docPassword }).promise;
+            const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer, password: docPassword }).promise;
             nextCache.set(f, pdfDoc);
             updated = true;
           } catch (err) {
@@ -566,7 +566,7 @@ function PdfLargePagePreview({
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         const arrayBuffer = await file.arrayBuffer();
-        const doc = await pdfjs.getDocument({ data: arrayBuffer, password }).promise;
+        const doc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer, password }).promise;
         const page = await doc.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 1.2 });
         const canvas = canvasRef.current;

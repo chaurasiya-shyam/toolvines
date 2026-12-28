@@ -179,7 +179,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       const pdfjs = await loadPdfJs();
       if (!pdfjs) return;
       const fileData = await file.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: fileData }).promise;
+      const doc = await pdfjs.getDocument({ isEvalSupported: false, data: fileData }).promise;
 
       const numPages = doc.numPages;
       if (numPages === 0) throw new Error('PDF has no pages.');

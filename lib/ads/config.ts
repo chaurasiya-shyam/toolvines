@@ -6,22 +6,6 @@ export type AdPlacement =
   | 'blog-bottom'
   | 'home-mid';
 
-const AD_EXCLUDED_EXACT_OR_PREFIXES = [
-  '/embed',
-  '/admin',
-  '/dashboard',
-  '/auth',
-  '/privacy',
-  '/terms',
-  '/cookie-policy',
-  '/disclaimer',
-  '/contact',
-  '/editorial-policy',
-  '/ai-usage-policy',
-  '/404',
-  '/not-found',
-] as const;
-
 export function normalizeAdPathname(pathname: string | null | undefined): string {
   if (!pathname) return '/';
   const clean = pathname.split('?')[0]?.split('#')[0] || '/';
@@ -33,8 +17,11 @@ export function normalizeAdPathname(pathname: string | null | undefined): string
 
 export function isAdExcludedRoute(pathname: string | null | undefined): boolean {
   const normalized = normalizeAdPathname(pathname);
-  return AD_EXCLUDED_EXACT_OR_PREFIXES.some(
-    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
+  // Fail closed: only discovery/content routes, never tool workspaces.
+  if (!pathname) return true;
+  return !(
+    normalized === '/' || normalized === '/tools' ||
+    /^\/(?:categories|blog)(?:\/[a-z0-9-]+)?$/.test(normalized)
   );
 }
 
@@ -67,7 +54,7 @@ export function getAdSenseSlotId(placement: AdPlacement): string {
 }
 
 export function shouldRenderAdSenseScript(pathname: string | null | undefined, indexable = true): boolean {
-  if (!indexable) return false;
+  if (!indexable || !areAdsEnabled()) return false;
   if (isAdExcludedRoute(pathname)) return false;
   return isValidAdSenseClientId(getAdSenseClientId());
 }

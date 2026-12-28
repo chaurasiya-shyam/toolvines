@@ -57,7 +57,7 @@ export default function CookiePolicyPage() {
                   <strong>Analytics &amp; Performance Cookies:</strong> Used to understand site usability, aggregate traffic sources, and tool completion reliability. Google Analytics and Microsoft Clarity load only if you accept them. Our own page counters do not set a cookie.
                 </p>
                 <p>
-                  <strong>Advertising Cookies (Google AdSense):</strong> When enabled on supported content and tool pages (never inside embedded widgets), Google and its partners may store cookies to deliver non-personalized or personalized ads and measure ad frequency. You can adjust personalization at{' '}
+                  <strong>Advertising Cookies (Google AdSense):</strong> When enabled on supported public content pages after advertising opt-in (never inside tool workspaces or embedded widgets), Google and its partners may store cookies to deliver non-personalized or personalized ads and measure ad frequency. You can adjust personalization at{' '}
                   <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 font-semibold underline">
                     Google Ad Settings
                   </a>.
