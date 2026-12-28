@@ -1,8 +1,8 @@
 # ToolVines Mobile (Android release candidate)
-A separate offline-first Capacitor 9 + Vite/React app, implementing the high-intent document/photo workflows. The existing ToolVines Next.js website, blog, AdSense, consent and AWS deployment are unchanged.
+A separate offline-first Capacitor 8 + Vite/React app, implementing the high-intent document/photo workflows. The existing ToolVines Next.js website, blog, AdSense, consent and AWS deployment are unchanged.
 
 ## Build and test
-Node 22 LTS and Java 21; Android Gradle platform 37 and SDK tools as selected by the generated Capacitor platform. Use the **isolated** npm lockfile so the root pnpm 9 website lockfile doesn't need changing.
+Node 22 LTS and Java 21; Android Gradle platform 36 and SDK tools as selected by the generated Capacitor platform. Use the **isolated** npm lockfile so the root pnpm 9 website lockfile doesn't need changing.
 ```sh
 cd apps/mobile
 npm ci --ignore-scripts
@@ -13,7 +13,7 @@ npm run android
 cd android
 ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
 ```
-`npm run build` copies immutable local OCR models/worker, PDF CMaps, fonts and WASM from the locked dependencies. Do not manually add CDN endpoints. Both Gradle and Node package retrieval need internet at build time; no runtime AI API is needed. CI installs the official Android SDK Linux command-line tools with the published SHA-256 from https://developer.android.com/studio/#command-line-tools-only and the exact API 37 platform before Gradle. Android code is kept in this repository; do not rerun `cap add` over it.
+`npm run build` copies immutable local OCR models/worker, PDF CMaps, fonts and WASM from the locked dependencies. Do not manually add CDN endpoints. Both Gradle and Node package retrieval need internet at build time; no runtime AI API is needed. CI installs the official Android SDK Linux command-line tools with the published SHA-256 from https://developer.android.com/studio/#command-line-tools-only and the exact API 36 platform before Gradle. The official API37 SDK catalog was unavailable on the observed CI runner, so the supported Capacitor 8/API36 pairing is used rather than lowering Capacitor 9’s requested platform. New Play apps currently require API36 or higher: https://support.google.com/googleplay/android-developer/answer/11926878 . Android code is kept in this repository; do not rerun `cap add` over it.
 
 Debug APK is for internal testing; release bundle is unsigned, requires owner-managed Play App Signing and organization developer account verification. No credentials are checked in. Do not publish without user approval and device/review gates.
 
@@ -39,6 +39,6 @@ Debug APK is for internal testing; release bundle is unsigned, requires owner-ma
 `tests`: synthetic Playwright mobile viewport coverage. Dedicated GitHub Actions workflow builds and tests package separately and produces APK/AAB.
 
 ## Release gates
-See [SECURITY_AND_RELEASE.md](SECURITY_AND_RELEASE.md). Store launch is not verified by a passing browser build alone. Review licenses and model provenance, actual Android 8+/current physical devices, low-memory behavior, Hindi proofreading, OS share/save/open and camera fallback, accessible screen-reader behavior, cold first launch in airplane mode, Android signing setup and merged-manifest output. Native automatic scan/camera enhancement, PDF annotation/form editing, cloud sync, e-signature certification, billing, ads and iOS remain separate gated phases.
+See [SECURITY_AND_RELEASE.md](SECURITY_AND_RELEASE.md). Store launch is not verified by a passing browser build alone. Review licenses and model provenance, actual Android 7+/current physical devices, low-memory behavior, Hindi proofreading, OS share/save/open and camera fallback, accessible screen-reader behavior, cold first launch in airplane mode, Android signing setup and merged-manifest output. Native automatic scan/camera enhancement, PDF annotation/form editing, cloud sync, e-signature certification, billing, ads and iOS remain separate gated phases.
 
 Existing source code versioned independently of this app; no main/dev push or production deployment from this draft candidate.

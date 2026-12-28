@@ -67,7 +67,8 @@ jobs:
           set +o pipefail
           yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
           set -o pipefail
-          "$manager" --sdk_root="$sdk" 'platform-tools' 'platforms;android-37' 'build-tools;37.0.0'
+          # API 37 was not available in CI SDK repository; maintained Capacitor 8 uses API 36.
+          "$manager" --sdk_root="$sdk" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"

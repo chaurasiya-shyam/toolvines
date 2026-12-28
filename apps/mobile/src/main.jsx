@@ -44,6 +44,8 @@ const strings = {
     clearCache: "Clear temporary shared files",
     done: "Verified output",
     saved: "Copy export completed.",
+    saveFailure:
+      "Export cancelled or unsuccessful. If a file was created at your destination, check it before use.",
     sharedDone: "Share chooser opened. Receiving app handles the copy.",
     processingTimeout: "Processing timed out. Try a smaller file.",
     busy: "Working locally…",
@@ -154,6 +156,8 @@ const strings = {
     clearCache: "अस्थायी साझा फ़ाइलें हटाएं",
     done: "जाँचा गया आउटपुट",
     saved: "कॉपी एक्सपोर्ट पूरी हुई।",
+    saveFailure:
+      "एक्सपोर्ट रद्द हुआ या पूरा नहीं हुआ। चुनी जगह पर फ़ाइल बनी हो तो इस्तेमाल से पहले जाँचें।",
     sharedDone: "साझा करने का विकल्प खुला। दूसरी ऐप कॉपी संभालती है।",
     processingTimeout: "काम में अधिक समय लगा। छोटी फ़ाइल चुनें।",
     busy: "फ़ोन पर काम हो रहा है…",
@@ -568,6 +572,7 @@ function Tool({ tool, preset, t, imported }) {
     [status, setStatus] = useState(""),
     [busy, setBusy] = useState(false),
     [output, setOutput] = useState(null),
+    [exporting, setExporting] = useState(false),
     [format, setFormat] = useState("jpeg"),
     [width, setWidth] = useState(preset.width || ""),
     [height, setHeight] = useState(preset.height || ""),
@@ -714,7 +719,7 @@ function Tool({ tool, preset, t, imported }) {
   if (tool === "reader") return <Reader t={t} imported={imported} />;
   return (
     <section className="panel">
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || exporting}>
         {fileTool && (
           <>
             <FilePicker
@@ -917,12 +922,16 @@ function Tool({ tool, preset, t, imported }) {
           <Preview blob={output.blob} />
           <button
             className="primary wide"
+            disabled={exporting}
             onClick={async () => {
+              setExporting(true);
               try {
                 await exportFile(output.blob, output.name);
                 setStatus("saved");
               } catch {
-                setStatus("error");
+                setStatus("saveFailure");
+              } finally {
+                setExporting(false);
               }
             }}
           >
@@ -931,12 +940,16 @@ function Tool({ tool, preset, t, imported }) {
           {native && (
             <button
               className="wide"
+              disabled={exporting}
               onClick={async () => {
+                setExporting(true);
                 try {
-                  await shareFile(output.blob, output.name);
+                  await shareFile(output.blob, output.name, t("share"));
                   setStatus("sharedDone");
                 } catch {
                   setStatus("error");
+                } finally {
+                  setExporting(false);
                 }
               }}
             >

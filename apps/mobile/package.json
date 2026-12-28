@@ -16,10 +16,10 @@
   },
   "type": "module",
   "dependencies": {
-    "@capacitor/android": "9.2.1",
-    "@capacitor/core": "9.2.1",
-    "@capacitor/filesystem": "9.0.0",
-    "@capacitor/share": "9.0.3",
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.4",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/hin": "1.0.0",
     "pdf-lib": "1.17.1",
@@ -30,7 +30,7 @@
   },
   "private": true,
   "devDependencies": {
-    "@capacitor/cli": "9.2.1",
+    "@capacitor/cli": "8.7.2",
     "@playwright/test": "1.66.1",
     "eslint": "9.39.4",
     "prettier": "3.8.1",
