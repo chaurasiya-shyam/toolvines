@@ -204,7 +204,17 @@ function getOrCreateOriginSecret() {
 function getOrCreateAiSessionSecret() {
   // Signs AI session cookies. Kept separate from the origin-verify header secret so a leak of one
   // (the origin header is visible in CloudFront config) cannot forge the other.
-  return getOrCreateSsmSecret('/toolvines/prod/ai-session-secret', 48, 'AI session signing secret');
+  // If the deploy role may not read or create this parameter, keep the old behaviour (sessions signed
+  // with the origin-verify secret) instead of failing the deploy.
+  try {
+    return getOrCreateSsmSecret('/toolvines/prod/ai-session-secret', 48, 'AI session signing secret');
+  } catch (err) {
+    console.warn(
+      `::warning::Could not read or create SSM /toolvines/prod/ai-session-secret (${err instanceof Error ? err.message : err}); ` +
+        'AI sessions stay signed with the origin-verify secret. Allow ssm:GetParameter/PutParameter on it to separate them.',
+    );
+    return '';
+  }
 }
 
 /** Reads an optional SecureString (e.g. a provider API key you created by hand). Never creates it. */
@@ -330,7 +340,7 @@ async function main() {
     CDK_DEFAULT_REGION: region,
     TV_ORIGIN_VERIFY_SECRET: originVerifySecret,
     TV_ADMIN_ANALYTICS_SECRET: adminAnalyticsSecret,
-    TV_AI_SESSION_SECRET: aiSessionSecret,
+    ...(aiSessionSecret ? { TV_AI_SESSION_SECRET: aiSessionSecret } : {}),
     ...(geminiApiKey ? { TV_GEMINI_API_KEY: geminiApiKey } : {}),
     ...(groqApiKey ? { TV_GROQ_API_KEY: groqApiKey } : {}),
     ...(process.env.NEXT_PUBLIC_ADS_ENABLED ? { TV_ADS_ENABLED: process.env.NEXT_PUBLIC_ADS_ENABLED } : {}),

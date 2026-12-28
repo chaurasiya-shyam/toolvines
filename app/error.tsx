@@ -14,7 +14,7 @@ export default function RootError({ error, reset }: { error: Error & { digest?: 
   }, [error])
 
   return (
-    <main id="main-content" className="min-h-[60vh] py-16 sm:py-20" role="alert">
+    <main className="min-h-[60vh] py-16 sm:py-20" role="alert">
       <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">Something went wrong</p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">This page could not load</h1>

@@ -123,7 +123,9 @@ export function getCategoryLink(categoryId: string, isClient = false): string {
 export function getCategoryCanonicalUrl(categoryId: string): string {
   const category = categories.find((c) => c.id === categoryId);
   if (category?.subdomain) {
-    return getAbsoluteUrl('/', category.subdomain);
+    const url = getAbsoluteUrl('/', category.subdomain);
+    // Preview hosts have no subdomains: getAbsoluteUrl then falls back to the site root.
+    if (url.includes(`//${category.subdomain}.`)) return url;
   }
   return `/categories/${categoryId}`;
 }
