@@ -255,6 +255,23 @@ describe('DynamoDB AI state store & Hono Lambda API', () => {
     });
   });
 
+  test('admin login refuses when the authoritative throttle fails; logout checks origin', async () => {
+    process.env.ADMIN_ANALYTICS_SECRET = 'owner-test-secret-999';
+    const app = createApiApp();
+    sendMock.mockRejectedValueOnce(new Error('Shared counter unavailable'));
+    const login = await app.request('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://toolvines.com' },
+      body: JSON.stringify({ token: process.env.ADMIN_ANALYTICS_SECRET }),
+    });
+    expect(login.status).toBe(503);
+    expect(login.headers.get('set-cookie')).toBeNull();
+    const logout = await app.request('/api/admin/logout', {
+      method: 'POST', headers: { Origin: 'https://untrusted.example' },
+    });
+    expect(logout.status).toBe(403);
+  });
+
   test('Hono API handles engagement votes/comments, traffic analytics, and secret-protected admin overview', async () => {
     delete process.env.DYNAMODB_AI_TABLE;
     delete process.env.ORIGIN_VERIFY_SECRET;
