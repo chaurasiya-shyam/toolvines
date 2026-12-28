@@ -38,7 +38,7 @@ declare global {
 
   interface PdfJsLibLike {
     GlobalWorkerOptions: { workerSrc: string };
-    getDocument: (params: { data: ArrayBuffer; password?: string }) => { promise: Promise<PdfJsDocLike> };
+    getDocument: (params: { data: ArrayBuffer; password?: string; isEvalSupported?: boolean }) => { promise: Promise<PdfJsDocLike> };
   }
 
   interface Window {
