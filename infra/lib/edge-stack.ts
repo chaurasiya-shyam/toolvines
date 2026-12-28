@@ -147,7 +147,8 @@ export class ToolVinesEdgeStack extends cdk.Stack {
     // cloudfront-viewer-address) and never adds the real CloudFront-Viewer-Address, so per-IP AI
     // limits could be bypassed. This allow list forwards only what the API reads; CloudFront itself
     // sets CloudFront-Viewer-Address/-Country, overwriting anything the viewer sent.
-    // Max 10 headers per policy (CloudFront quota).
+    // Max 10 headers per policy (CloudFront quota). Authorization cannot be listed here; it is
+    // forwarded through apiCachePolicy below.
     const apiOriginRequestPolicy = new cloudfront.OriginRequestPolicy(this, 'ApiOriginRequestPolicy', {
       originRequestPolicyName: `${cdk.Stack.of(this).stackName}-api-origin`,
       comment: 'ToolVines /api/*: trusted viewer IP and only the headers the API reads',
@@ -159,12 +160,29 @@ export class ToolVinesEdgeStack extends cdk.Stack {
         'sec-fetch-site',
         'content-type',
         'accept',
-        'authorization',
         'user-agent',
         'x-tv-viewer-host',
       ),
-      cookieBehavior: cloudfront.OriginRequestCookieBehavior.all(),
-      queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
+      // Cookies and query strings reach the API through apiCachePolicy's cache key.
+      cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
+      queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.none(),
+    });
+
+    // /api/* cache policy: nothing is cached unless the API itself sends s-maxage (capped at 1s).
+    // A cache policy (not CACHING_DISABLED) is needed only so the Authorization header reaches the
+    // admin API; CloudFront refuses Authorization in an origin request policy. Cookies and query
+    // strings are part of the key so a 1s cached answer can never be served to another session.
+    const apiCachePolicy = new cloudfront.CachePolicy(this, 'ApiPassThroughCachePolicy', {
+      cachePolicyName: `${cdk.Stack.of(this).stackName}-api-passthrough`,
+      comment: 'ToolVines /api/*: no caching by default, forwards Authorization',
+      defaultTtl: cdk.Duration.seconds(0),
+      minTtl: cdk.Duration.seconds(0),
+      maxTtl: cdk.Duration.seconds(1),
+      headerBehavior: cloudfront.CacheHeaderBehavior.allowList('Authorization'),
+      cookieBehavior: cloudfront.CacheCookieBehavior.all(),
+      queryStringBehavior: cloudfront.CacheQueryStringBehavior.all(),
+      enableAcceptEncodingGzip: false,
+      enableAcceptEncodingBrotli: false,
     });
 
     // Optional validated ACM certificate (us-east-1) + custom domains
@@ -234,7 +252,7 @@ export class ToolVinesEdgeStack extends cdk.Stack {
           origin: apiOrigin,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+          cachePolicy: apiCachePolicy,
           originRequestPolicy: apiOriginRequestPolicy,
           compress: false,
         },
