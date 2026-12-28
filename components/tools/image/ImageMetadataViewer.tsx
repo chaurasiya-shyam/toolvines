@@ -199,7 +199,7 @@ export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRender
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload Image to Inspect"
-              sublabel="Supports all standard image file formats up to 25MB"
+              sublabel="Supports all standard image file formats (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">

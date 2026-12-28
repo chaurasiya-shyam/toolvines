@@ -453,7 +453,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
           accept="image/*"
           onFilesSelected={handleFilesSelected}
           label="Upload source image to crop"
-          sublabel="Supports JPG, JPEG, PNG, and WEBP formats up to 25MB"
+          sublabel="Supports JPG, JPEG, PNG, and WEBP formats (best under 25 MB)"
         />
       ) : (
         <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_340px]">

@@ -53,3 +53,44 @@ describe('DropZone duplicate files', () => {
     expect(onFiles).toHaveBeenCalledWith([first, other]);
   });
 });
+
+describe('DropZone large files', () => {
+  function sized(name: string, megabytes: number) {
+    const file = new File(['%PDF-'], name, { type: 'application/pdf' });
+    Object.defineProperty(file, 'size', { value: megabytes * 1024 * 1024 });
+    return file;
+  }
+
+  test('a file over 25 MB asks first, and Continue anyway hands it to the tool', () => {
+    const onFiles = vi.fn();
+    const { container, getByRole } = render(<DropZone accept="application/pdf" onFiles={onFiles} />);
+    const big = sized('scan.pdf', 60);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [big] } });
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('scan.pdf');
+    expect(container.textContent).toContain('on a phone');
+    fireEvent.click(getByRole('button', { name: 'Continue anyway' }));
+    expect(onFiles).toHaveBeenCalledWith([big]);
+  });
+
+  test('Cancel drops the large file', () => {
+    const onFiles = vi.fn();
+    const { container, getByRole } = render(<DropZone accept="application/pdf" onFiles={onFiles} />);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [sized('scan.pdf', 30)] } });
+    fireEvent.click(getByRole('button', { name: 'Cancel' }));
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(container.querySelector('input[type="file"]')).not.toBeNull();
+  });
+
+  test('files over 100 MB are refused, and a tool limit stays a hard limit', () => {
+    const onFiles = vi.fn();
+    const { container, rerender } = render(<DropZone accept="application/pdf" onFiles={onFiles} />);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [sized('huge.pdf', 120)] } });
+    expect(container.textContent).toContain('exceeds the maximum size');
+    rerender(<DropZone accept="application/pdf" onFiles={onFiles} maxSize={30 * 1024 * 1024} />);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [sized('scan.pdf', 40)] } });
+    expect(container.textContent).toContain('exceeds the maximum size');
+    expect(container.textContent).not.toContain('Continue anyway');
+    expect(onFiles).not.toHaveBeenCalled();
+  });
+});

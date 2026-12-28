@@ -323,7 +323,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload image to remove background"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP files up to 25MB"
+              sublabel="Supports JPG, JPEG, PNG, and WEBP files (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">

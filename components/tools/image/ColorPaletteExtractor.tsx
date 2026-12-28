@@ -445,7 +445,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload Image to Extract Palette"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP files up to 25MB"
+              sublabel="Supports JPG, JPEG, PNG, and WEBP files (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">
