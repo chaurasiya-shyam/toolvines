@@ -109,7 +109,7 @@ export function WebMcpProvider() {
       {
         name: 'signPdf',
         description:
-          'Navigate to the ToolVines PDF Signer tool. The user can upload a PDF and add a typed, drawn, or image-based digital signature.',
+          'Navigate to the ToolVines PDF Signer tool. The user can upload a PDF and add a visible typed, drawn, or image-based signature mark. This is not a certificate-based digital signature.',
         inputSchema: {
           type: 'object',
           properties: {},

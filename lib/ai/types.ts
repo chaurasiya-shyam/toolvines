@@ -42,13 +42,23 @@ export interface AiGenerateOptions {
   toolFamilyContext?: string;
 }
 
+export type AiAttemptAdmission = (modelId: string) => Promise<boolean>;
+
+/** All production network model attempts must have an authoritative admission callback. */
+export function requireAttemptAdmission(admit?: AiAttemptAdmission): void {
+  if (!admit && process.env.NODE_ENV === 'production' && !process.env.VITEST) {
+    throw new Error('Model attempt requires budget admission.');
+  }
+}
+
 export interface AIProvider {
-  generate(prompt: string, systemPrompt?: string): Promise<string>;
+  generate(prompt: string, systemPrompt?: string, maxTokens?: number, admit?: AiAttemptAdmission): Promise<string>;
 }
 
 export interface BedrockInvokeParams {
   modelId: string;
   fallbackModelId?: string;
+  admit?: AiAttemptAdmission;
   systemPrompt: string;
   messages: AiChatMessage[];
   maxTokens: number;
@@ -120,5 +130,13 @@ export interface LogPayload {
  * Structured logger utility
  */
 export function logStructured(payload: LogPayload): void {
-  console.log(JSON.stringify(payload));
+  // Never forward arbitrary exception text, remote response details, network
+  // identifiers or user-supplied strings. Include only stable categorical labels
+  // from internal call sites and bounded numeric metrics.
+  const { timestamp, level, event, tool, provider, model, cached, durationMs, inputTokens, outputTokens, costMicroUsd, error } = payload;
+  const token = (value: unknown) => typeof value === 'string' && /^[a-z0-9._:-]{1,100}$/i.test(value) ? value : undefined;
+  const metric = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+  console.log(JSON.stringify({ timestamp, level, event: token(event) ?? 'ai_event', tool: token(tool), provider: token(provider),
+    model: token(model), cached, durationMs: metric(durationMs), inputTokens: metric(inputTokens), outputTokens: metric(outputTokens),
+    costMicroUsd: metric(costMicroUsd), ...(error ? { error: 'operation_failed' } : {}) }));
 }

@@ -24,7 +24,6 @@ import {
 } from './task-specs';
 import {
   COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-  estimateCostMicroUsd,
   reconcileGlobalAiSpend,
   tryReserveGlobalAiBudget,
 } from './cost-guard';
@@ -276,36 +275,26 @@ export class AIServiceOrchestrator {
       }
     }
 
-    // 2b. Atomically reserve estimated budget BEFORE calling any billable LLM API
-    const plannedProvider = this.bedrockAvailable ? 'bedrock' : this.geminiAvailable ? 'gemini' : 'groq';
-    const plannedModel = this.bedrockAvailable ? BEDROCK_TIER_PROFILES[spec.tier].primary : plannedProvider;
+    // Admit each real network attempt. Failed/ambiguous earlier attempts
+    // retain their reserve; a fallback must acquire its own reservation.
     const totalInputBytes = new TextEncoder().encode(JSON.stringify({
       systemPrompt, messages: conversationMessages, boundedPrompt,
       ...(cleanTool === 'requirement-parser' || input.mode === 'json' ? { tool: REQUIREMENT_PARSER_TOOL_CONFIG } : {}),
     })).byteLength;
-    const budgetReservation = await tryReserveGlobalAiBudget({
-      tool: cleanTool,
-      provider: plannedProvider,
-      model: plannedModel,
-      inputBytes: totalInputBytes,
-      ...(this.bedrockAvailable ? { fallbackModel: BEDROCK_TIER_PROFILES[spec.tier].fallback } : {}),
-      maxOutputTokens: spec.maxTokens,
-    });
-    if (!budgetReservation.allowed) {
-      logStructured({
-        timestamp: new Date().toISOString(),
-        level: 'WARN',
-        event: 'global_ai_budget_circuit_open',
-        tool: cleanTool,
-        costMicroUsd: budgetReservation.spentMicroUsd,
-      });
-      return {
-        success: false,
-        cached: false,
-        budgetShieldActive: true,
-        message: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-      };
-    }
+    let lastReservation: Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+    let lastReservedModel: string | undefined;
+    let budgetDenied = false;
+    const admit = (provider: AiProviderType) => async (model: string) => {
+      if (budgetDenied) return false;
+      const reservation = await tryReserveGlobalAiBudget({ tool: cleanTool, provider, model,
+        inputBytes: totalInputBytes, maxOutputTokens: spec.maxTokens });
+      if (!reservation.allowed) { budgetDenied = true; return false; }
+      lastReservation = reservation;
+      lastReservedModel = model;
+      return true;
+    };
+    const budgetFailure = (): AIResponse => ({ success: false, cached: false, budgetShieldActive: true,
+      message: COMMUNITY_DAILY_POOL_FULL_MESSAGE });
 
     // 3. Primary provider: Amazon Bedrock (Converse API with tier routing & structured tool-use)
     if (this.bedrockAvailable) {
@@ -314,6 +303,7 @@ export class AIServiceOrchestrator {
         const bedrockResult = await this.bedrockProvider.invokeConverse({
           modelId: tierProfile.primary,
           fallbackModelId: tierProfile.fallback,
+          admit: admit('bedrock'),
           systemPrompt,
           messages: conversationMessages,
           maxTokens: spec.maxTokens,
@@ -324,15 +314,12 @@ export class AIServiceOrchestrator {
               : undefined,
         });
 
-        const costMicroUsd = await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: budgetReservation.dateStr,
-          reservedMicroUsd: budgetReservation.reservedMicroUsd,
-          provider: 'bedrock',
-          model: bedrockResult.modelId,
-          inputTokens: bedrockResult.usage?.inputTokens,
-          outputTokens: bedrockResult.usage?.outputTokens,
-        });
+        const reservation = lastReservation as Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+        const costMicroUsd = reservation && lastReservedModel === bedrockResult.modelId
+          ? await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: reservation.dateStr,
+              reservedMicroUsd: reservation.reservedMicroUsd, provider: 'bedrock', model: bedrockResult.modelId,
+              inputTokens: bedrockResult.usage?.inputTokens, outputTokens: bedrockResult.usage?.outputTokens })
+          : undefined;
 
         logStructured({
           timestamp: new Date().toISOString(),
@@ -385,16 +372,10 @@ export class AIServiceOrchestrator {
     // 4. Secondary fallback chain: Gemini, then Groq
     const flattenedPrompt = flattenMessagesForSingleTurn(conversationMessages, boundedPrompt);
 
+    if (budgetDenied) return budgetFailure();
     if (this.geminiAvailable) {
       try {
-        const geminiResult = await this.geminiProvider.generate(flattenedPrompt, systemPrompt);
-        await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: budgetReservation.dateStr,
-          reservedMicroUsd: budgetReservation.reservedMicroUsd,
-          provider: 'gemini',
-          model: 'gemini',
-        });
+        const geminiResult = await this.geminiProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens, admit('gemini'));
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
@@ -429,16 +410,10 @@ export class AIServiceOrchestrator {
       }
     }
 
+    if (budgetDenied) return budgetFailure();
     if (this.groqAvailable) {
       try {
-        const groqResult = await this.groqProvider.generate(flattenedPrompt, systemPrompt);
-        await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: budgetReservation.dateStr,
-          reservedMicroUsd: budgetReservation.reservedMicroUsd,
-          provider: 'groq',
-          model: 'groq',
-        });
+        const groqResult = await this.groqProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens, admit('groq'));
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
@@ -471,15 +446,8 @@ export class AIServiceOrchestrator {
       }
     }
 
-    // Release unused budget reservation cleanly when all upstream providers failed
-    await reconcileGlobalAiSpend({
-      tool: cleanTool,
-      dateStr: budgetReservation.dateStr,
-      reservedMicroUsd: budgetReservation.reservedMicroUsd,
-      provider: plannedProvider,
-      failed: true,
-    });
-
+    if (budgetDenied) return budgetFailure();
+    // Every attempted reservation remains charged unless validated usage was received.
     return { success: false, cached: false, message: AI_UNAVAILABLE_MESSAGE };
   }
 
@@ -540,19 +508,18 @@ export class AIServiceOrchestrator {
     if (this.bedrockAvailable) {
       const tierProfile = BEDROCK_TIER_PROFILES[spec.tier];
       const streamInputBytes = new TextEncoder().encode(JSON.stringify({ systemPrompt, messages: conversationMessages, boundedPrompt })).byteLength;
-      const streamReservation = await tryReserveGlobalAiBudget({
-        tool: cleanTool,
-        provider: 'bedrock',
-        model: tierProfile.primary,
-        inputBytes: streamInputBytes,
-        fallbackModel: tierProfile.fallback,
-        maxOutputTokens: spec.maxTokens,
-      });
-
-      if (!streamReservation.allowed) {
-        yield { type: 'error', message: COMMUNITY_DAILY_POOL_FULL_MESSAGE };
-        return;
-      }
+      let lastReservation: Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+      let lastReservedModel: string | undefined;
+      let budgetDenied = false;
+      const admitStream = async (model: string) => {
+        if (budgetDenied) return false;
+        const reservation = await tryReserveGlobalAiBudget({ tool: cleanTool, provider: 'bedrock', model,
+          inputBytes: streamInputBytes, maxOutputTokens: spec.maxTokens });
+        if (!reservation.allowed) { budgetDenied = true; return false; }
+        lastReservation = reservation;
+        lastReservedModel = model;
+        return true;
+      };
 
       let accumulated = '';
       try {
@@ -564,6 +531,7 @@ export class AIServiceOrchestrator {
         for await (const event of this.bedrockProvider.invokeConverseStream({
           modelId: tierProfile.primary,
           fallbackModelId: tierProfile.fallback,
+          admit: admitStream,
           systemPrompt,
           messages: conversationMessages,
           maxTokens: spec.maxTokens,
@@ -589,15 +557,12 @@ export class AIServiceOrchestrator {
           }
         }
 
-        const costMicroUsd = await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: streamReservation.dateStr,
-          reservedMicroUsd: streamReservation.reservedMicroUsd,
-          provider: 'bedrock',
-          model: resolvedModel,
-          inputTokens: usage?.inputTokens,
-          outputTokens: usage?.outputTokens,
-        });
+        const reservation = lastReservation as Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+        const costMicroUsd = reservation && lastReservedModel === resolvedModel
+          ? await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: reservation.dateStr,
+              reservedMicroUsd: reservation.reservedMicroUsd, provider: 'bedrock', model: resolvedModel,
+              inputTokens: usage?.inputTokens, outputTokens: usage?.outputTokens })
+          : undefined;
 
         logStructured({
           timestamp: new Date().toISOString(),
@@ -628,13 +593,11 @@ export class AIServiceOrchestrator {
         };
         return;
       } catch (err: unknown) {
-        await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: streamReservation.dateStr,
-          reservedMicroUsd: streamReservation.reservedMicroUsd,
-          provider: 'bedrock',
-          failed: true,
-        });
+        if (budgetDenied) {
+          yield { type: 'error', message: COMMUNITY_DAILY_POOL_FULL_MESSAGE };
+          return;
+        }
+        // Ambiguous stream failure conservatively retains its reservation.
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',

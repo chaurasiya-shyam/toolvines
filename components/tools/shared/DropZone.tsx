@@ -26,6 +26,8 @@ interface DropZoneProps {
   onRemoveFile?: (index: number) => void;
   onRetry?: () => void;
   errorMessage?: string | null;
+  /** Set only when the consuming tool validates encoded headers before its own decoder. */
+  imageValidation?: 'default' | 'tool';
 }
 
 export function DropZone({
@@ -45,6 +47,7 @@ export function DropZone({
   onRemoveFile,
   onRetry,
   errorMessage,
+  imageValidation = 'default',
 }: DropZoneProps) {
   const [error, setError] = useState<string | null>(null);
   const [pendingLargeFiles, setPendingLargeFiles] = useState<File[] | null>(null);
@@ -128,18 +131,19 @@ export function DropZone({
       return;
     }
 
-    if (!uniqueFiles.some((file) => file.type.startsWith('image/')) || typeof createImageBitmap !== 'function') {
+    // Strict raster tools own validation; pre-decoding here would bypass their pixel/header bounds.
+    if (imageValidation === 'tool' || !uniqueFiles.some((file) => file.type.startsWith('image/')) || typeof createImageBitmap !== 'function') {
       resolvedOnFiles(uniqueFiles);
       return;
     }
     // Say so when an image is damaged, and carry on with the ones that open.
-    void Promise.all(uniqueFiles.map(checkImageReadable)).then((problems) => {
+    void Promise.all(uniqueFiles.map((file) => checkImageReadable(file))).then((problems) => {
       const problem = problems.find((message) => message !== null);
       if (problem) setError(problem);
       const readable = uniqueFiles.filter((_, index) => problems[index] === null);
       if (readable.length > 0) resolvedOnFiles(readable);
     });
-  }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize, minSize]);
+  }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize, minSize, imageValidation]);
 
   useEffect(() => {
     if (!allowPaste) return;

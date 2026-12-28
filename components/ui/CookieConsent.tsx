@@ -12,6 +12,7 @@ const BUTTON =
 export function CookieConsent() {
   const consent = useConsent();
   const pathname = usePathname();
+  const hindi = pathname === '/hi' || pathname?.startsWith('/hi/');
   const [reopened, setReopened] = useState(false);
 
   useEffect(() => {
@@ -37,22 +38,22 @@ export function CookieConsent() {
   return (
     <section
       role="region"
-      aria-label="Cookie choices"
+      aria-label={hindi ? 'कुकी विकल्प' : 'Cookie choices'}
       data-tv-consent-banner={reopened ? 'open' : ''}
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[480px] rounded-2xl border border-slate-300 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-950"
     >
       <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-        May we use analytics cookies to improve ToolVines, and cookies for personalised ads? Every tool works either way.{' '}
+        {hindi ? 'क्या हम ToolVines सुधारने के लिए उपयोग के आँकड़े और व्यक्तिगत विज्ञापनों के लिए कुकी इस्तेमाल करें? सभी टूल दोनों विकल्पों में काम करते हैं।' : 'May we use analytics cookies to improve ToolVines, and cookies for personalised ads? Every tool works either way.'}{' '}
         <Link href="/cookie-policy#cookie-preferences" prefetch={false} className="font-semibold text-indigo-700 underline dark:text-indigo-300">
-          Choose individually
+          {hindi ? 'अलग-अलग विकल्प चुनें (अंग्रेज़ी)' : 'Choose individually'}
         </Link>
       </p>
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => choose(false)} className={BUTTON}>
-          Reject
+          {hindi ? 'अस्वीकार करें' : 'Reject'}
         </button>
         <button type="button" onClick={() => choose(true)} className={BUTTON}>
-          Accept
+          {hindi ? 'स्वीकार करें' : 'Accept'}
         </button>
       </div>
     </section>

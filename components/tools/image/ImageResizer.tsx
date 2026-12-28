@@ -211,6 +211,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       <div className="min-w-0 w-full max-w-full">
         <DropZone
           accept="image/png,image/jpeg,image/webp"
+          imageValidation="tool"
           maxSize={IMAGE_PREPARATION_LIMITS.inputBytes}
           onFiles={onFiles}
           label="Drop an image to resize"

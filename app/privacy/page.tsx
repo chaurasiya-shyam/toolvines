@@ -65,7 +65,7 @@ export default function PrivacyPage() {
               <p className="mt-2">We collect limited information required to operate and improve the website, including:</p>
               <ul className="mt-2 list-disc space-y-1 pl-6">
                 <li>Basic analytics events (page views, referrers, device/browser type, and approximate region).</li>
-                <li>Technical logs for performance, uptime monitoring, and error diagnostics.</li>
+                <li>Technical logs for performance, uptime monitoring, and error diagnostics. If you accept analytics, browser outage reports contain only a predefined API label, error category and HTTP status (no URLs, query strings, file names or error messages). Shared daily counts expire after 30 days; configured operations alerts receive aggregate counts only.</li>
                 <li>Information you explicitly share through email support requests.</li>
                 <li>If you send us an article for the blog: the article, the author name and short bio you enter, and your email address if you give one. We publish the article, name and bio only if we accept it. We never publish your email address, and you can ask us to delete your submission at any time.</li>
               </ul>

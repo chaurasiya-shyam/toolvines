@@ -1,11 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { SkipToMainLink } from '@/components/ui/SkipToMainLink';
 import { CookieConsent } from '@/components/ui/CookieConsent';
-import { saveConsent } from '@/lib/consent';
+import { readConsent, saveConsent } from '@/lib/consent';
 import { ConsentGate } from './ConsentGate';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
-beforeEach(() => localStorage.clear());
+const route = vi.hoisted(() => ({ path: '/' }));
+vi.mock('next/navigation', () => ({ usePathname: () => route.path }));
+beforeEach(() => { localStorage.clear(); route.path = '/'; });
 
 function page() {
   return render(
@@ -36,5 +38,16 @@ it('stays off after Reject and does not ask again', () => {
 it('respects a saved choice for ads only', () => {
   saveConsent({ analytics: false, ads: true });
   page();
+  expect(screen.queryByText('analytics loaded')).toBeNull();
+});
+
+it('uses Hindi consent and keyboard navigation labels without activating analytics on private routes', () => {
+  route.path = '/hi';
+  page();
+  render(<SkipToMainLink />);
+  expect(screen.getByRole('link', { name: 'मुख्य सामग्री पर जाएं' })).toHaveAttribute('href', '#main-content');
+  expect(screen.getByRole('region', { name: 'कुकी विकल्प' })).toBeInTheDocument();
+  act(() => screen.getByRole('button', { name: 'अस्वीकार करें' }).click());
+  expect(readConsent()).toEqual({ analytics: false, ads: false });
   expect(screen.queryByText('analytics loaded')).toBeNull();
 });

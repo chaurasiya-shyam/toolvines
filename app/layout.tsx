@@ -11,6 +11,7 @@ import { WebMcpProvider } from '@/components/WebMcpProvider'
 import { ConsentGate } from '@/components/analytics/ConsentGate'
 import { CONSENT_KEY } from '@/lib/consent'
 import { CookieConsent } from '@/components/ui/CookieConsent'
+import { SkipToMainLink } from '@/components/ui/SkipToMainLink'
 import { AdSenseScript } from '@/components/ads/AdSenseScript'
 import { FirstPartyAnalytics } from '@/components/analytics/FirstPartyAnalytics'
 import { SensitiveWorkspaceGate } from '@/components/analytics/SensitiveWorkspaceGate'
@@ -324,12 +325,7 @@ export default function RootLayout({
           <ToastProvider>
             <CurrencyProvider>
               <HideOnEmbed>
-                <a
-                  href="#main-content"
-                  className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-99999 focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
-                >
-                  Skip to Main Content
-                </a>
+                <SkipToMainLink />
               </HideOnEmbed>
               <ShortcutListener />
               <MouseSpotlight />

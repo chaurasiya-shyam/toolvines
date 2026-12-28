@@ -14,7 +14,7 @@ ToolVines is a Next.js 16 application for browser-based tools across image, PDF,
 
 ## Runtime Requirements
 
-- Node.js 20.11.0 or higher
+- Node.js 22.13.0 or higher (Node 22 LTS recommended)
 - pnpm 9+
 
 ## Local Development

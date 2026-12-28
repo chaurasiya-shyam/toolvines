@@ -8,7 +8,9 @@ import {
 } from '@aws-sdk/client-bedrock-runtime';
 import {
   logStructured,
+  requireAttemptAdmission,
   type AIProvider,
+  type AiAttemptAdmission,
   type AiChatMessage,
   type BedrockInvokeParams,
   type BedrockInvokeResult,
@@ -156,6 +158,7 @@ export class BedrockProvider implements AIProvider {
       this.region = currentRegion;
       this.client = new BedrockRuntimeClient({
         region: this.region,
+        maxAttempts: 1,
       });
     }
     return this.client;
@@ -196,23 +199,26 @@ export class BedrockProvider implements AIProvider {
     return input;
   }
 
-  async generate(prompt: string, systemPrompt = ''): Promise<string> {
+  async generate(prompt: string, systemPrompt = '', maxTokens = 1000, admit?: AiAttemptAdmission): Promise<string> {
     const res = await this.invokeConverse({
       modelId: BEDROCK_TIER_PROFILES.lite.primary,
       fallbackModelId: BEDROCK_TIER_PROFILES.lite.fallback,
       systemPrompt,
       messages: [{ role: 'user', content: prompt }],
-      maxTokens: 1000,
+      maxTokens,
+      admit,
       temperature: 0.4,
     });
     return res.text;
   }
 
   async invokeConverse(params: BedrockInvokeParams): Promise<BedrockInvokeResult> {
+    requireAttemptAdmission(params.admit);
     const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
 
     for (const candidateModel of uniqueCandidates) {
+      if (params.admit && !await params.admit(candidateModel)) throw new Error('AI budget admission refused.');
       const controller = new AbortController();
       const timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
 
@@ -281,11 +287,13 @@ export class BedrockProvider implements AIProvider {
   }
 
   async *invokeConverseStream(params: BedrockInvokeParams): AsyncGenerator<BedrockStreamEvent> {
+    requireAttemptAdmission(params.admit);
     const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
     const deadline = Date.now() + STREAM_DEADLINE_MS;
 
     for (const candidateModel of uniqueCandidates) {
+      if (params.admit && !await params.admit(candidateModel)) throw new Error('AI budget admission refused.');
       const controller = new AbortController();
       let timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
       let emittedAny = false;

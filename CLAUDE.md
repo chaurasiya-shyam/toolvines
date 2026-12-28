@@ -14,7 +14,7 @@
 
 ## 2. Node.js & Runtime Versions
 
-- **Target Node Version**: Node.js **22 LTS** (`>=20.11.0`).
+- **Target Node Version**: Node.js **22 LTS** (`>=22.13.0`).
 - Both [.nvmrc](file:///d:/NeelStack/toolvines/.nvmrc) and [.node-version](file:///d:/NeelStack/toolvines/.node-version) are pinned to `22` to ensure consistent builds across Vercel, GitHub Actions CI, and local development.
 - Package manager: `pnpm` (v9). Always run `pnpm install` with lockfile integrity (`pnpm install --frozen-lockfile` in CI).
 
@@ -22,8 +22,8 @@
 
 ## 3. SEO, Search Engines & IndexNow
 
-- **IndexNow API Key**: `739ffa9e9af344ebb8bd675accc45aa4`
-- **Hosted Verification File**: `public/739ffa9e9af344ebb8bd675accc45aa4.txt` (must contain only the key string).
+- **IndexNow verification token**: use the existing configured value from the deployment setup; never paste it into documentation or logs.
+- **Hosted Verification File**: preserve the existing public verification filename and its content; verify it against the configured value before indexing.
 - **Bing Webmaster Verification**: Configured in `app/layout.tsx` via `msvalidate.01` meta tag and the hosted root text file.
 - **IndexNow Submission**:
   - Test run: `pnpm indexnow:dry`

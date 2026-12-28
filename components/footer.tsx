@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { HindiFooter } from '@/components/local-work/HindiShell';
 import { categories } from '@/lib/catalog/categories';
 import shell from '@/lib/catalog/generated/shell.json';
 import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
@@ -10,6 +12,11 @@ import { Linkedin, Facebook, Instagram, Youtube, Twitter } from '@/components/so
 import { FileText } from 'lucide-react';
 
 export function Footer() {
+  const pathname = usePathname();
+  return pathname === "/hi" || pathname?.startsWith("/hi/") ? <HindiFooter /> : <EnglishFooter />;
+}
+
+function EnglishFooter() {
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => {

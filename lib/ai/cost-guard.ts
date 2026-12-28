@@ -27,7 +27,7 @@ const MODEL_RATES_USD_PER_1M: { match: string; inUsd: number; outUsd: number }[]
 
 export function estimateCostMicroUsd(
   modelId: string | undefined,
-  provider: string,
+  _provider: string,
   inputTokens: number,
   outputTokens: number,
 ): number {
@@ -37,16 +37,10 @@ export function estimateCostMicroUsd(
 
   const lower = (modelId || '').toLowerCase();
   const matched = MODEL_RATES_USD_PER_1M.find((r) => lower.includes(r.match));
-  let inRate = matched?.inUsd ?? 0.1;
-  let outRate = matched?.outUsd ?? 0.4;
-
-  if (!matched && provider === 'groq') {
-    inRate = 0.05;
-    outRate = 0.1;
-  } else if (!matched && provider === 'gemini') {
-    inRate = 0.1;
-    outRate = 0.4;
-  }
+  // Unknown or changed provider tariffs use the highest configured rate floor.
+  // This is still an estimate; provider budgets and invoice reconciliation are mandatory.
+  const inRate = matched?.inUsd ?? 3.0;
+  const outRate = matched?.outUsd ?? 15.0;
 
   // microUSD = USD * 1,000,000 => (tokens * usdPer1M) gives exact microUSD directly!
   return Math.max(1, Math.ceil(safeIn * inRate + safeOut * outRate));
@@ -493,7 +487,7 @@ function tryReserveLocalCountersSync(
 }
 
 /**
- * Reconciles pre-reserved worst-case spend with actual LLM token usage (or releases 100% if failed).
+ * Reconciles a successful model attempt with validated usage; ambiguous attempts retain their reservation.
  */
 export async function reconcileGlobalAiSpend(params: {
   tool: string;
@@ -506,19 +500,17 @@ export async function reconcileGlobalAiSpend(params: {
   failed?: boolean;
 }): Promise<number> {
   if (params.reservedMicroUsd <= 0) return 0;
-
-  const actualMicroUsd = params.failed
-    ? 0
-    : estimateCostMicroUsd(
-        params.model,
-        params.provider,
-        params.inputTokens ?? 350,
-        params.outputTokens ?? 350,
-      );
+  // Timeouts, errors, missing metering or unknown model pricing are ambiguous.
+  // Retain the reservation rather than fabricating usage or refunding a billed attempt.
+  const knownBedrockModel = params.provider === 'bedrock' &&
+    MODEL_RATES_USD_PER_1M.some((rate) => (params.model ?? '').toLowerCase().includes(rate.match));
+  if (params.failed || !knownBedrockModel ||
+      !Number.isSafeInteger(params.inputTokens) || !Number.isSafeInteger(params.outputTokens) ||
+      (params.inputTokens ?? 0) <= 0 || (params.outputTokens ?? 0) <= 0) return params.reservedMicroUsd;
+  const actualMicroUsd = estimateCostMicroUsd(params.model, params.provider, params.inputTokens!, params.outputTokens!);
   const diff = actualMicroUsd - params.reservedMicroUsd;
   const ttl = secondsUntilMidnightUtc() + 3600;
   const usdKey = `ai_global_usd:${params.dateStr}`;
-  const reqsKey = `ai_global_reqs:${params.dateStr}`;
 
   try {
     const adjust = async (key: string, delta: number) => {
@@ -531,7 +523,7 @@ export async function reconcileGlobalAiSpend(params: {
       return atomicAdjustCounter(key, delta, ttl);
     };
     if (diff !== 0) await adjust(usdKey, diff);
-    if (params.failed) await adjust(reqsKey, -1);
+
   } catch (err: unknown) {
     logStructured({
       timestamp: new Date().toISOString(),
@@ -555,8 +547,12 @@ export async function recordGlobalAiSpend(params: {
     return 0;
   }
 
-  const inTok = params.inputTokens ?? 350;
-  const outTok = params.outputTokens ?? 350;
+  if (!Number.isSafeInteger(params.inputTokens) || !Number.isSafeInteger(params.outputTokens) ||
+      (params.inputTokens ?? 0) < 0 || (params.outputTokens ?? 0) < 0) {
+    throw new Error('Actual usage is required for spend recording.');
+  }
+  const inTok = params.inputTokens!;
+  const outTok = params.outputTokens!;
   const microUsd = estimateCostMicroUsd(params.model, params.provider, inTok, outTok);
   const dateStr = getTodayUtcDateStr();
   const ttl = secondsUntilMidnightUtc() + 3600;
