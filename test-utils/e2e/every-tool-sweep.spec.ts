@@ -6,7 +6,8 @@ import { test, expect, type Page } from '@playwright/test';
  * Opens every public tool page in a real browser and checks the basics a visitor
  * notices first: the page doesn't crash, no error card shows, and the tool never
  * prints "NaN", "Infinity" or "[object Object]", even after its number fields are emptied or
- * set to 0. One test per tool so a failure names the tool.
+ * set to 0, after typing in its text boxes and after its Clear / Reset buttons.
+ * One test per tool so a failure names the tool.
  */
 const tools = JSON.parse(
   readFileSync(join(__dirname, '../../lib/catalog/generated/light-tools.json'), 'utf8'),
@@ -65,6 +66,23 @@ test.describe('Every tool page', () => {
         await expect(page.getByText('Something went wrong'), `error card after numbers set to "${value}"`).toHaveCount(0);
         expect(await brokenText(page), `text after numbers set to "${value}"`).toBeNull();
       }
+
+      // Type into the text boxes, then press the tool's own Clear / Reset / Start over buttons.
+      const boxes = page.locator('main textarea:visible:not([disabled]):not([readonly])');
+      const boxCount = Math.min(await boxes.count(), 4);
+      for (let index = 0; index < boxCount; index += 1) {
+        await boxes.nth(index).fill('Hello ToolVines 123\nsecond line', { timeout: 2000 }).catch(() => {});
+      }
+      await page.waitForTimeout(150);
+      expect(await brokenText(page), 'text after typing').toBeNull();
+      const resets = page.locator('main button:visible:not([disabled])').filter({ hasText: /^\s*(clear|clear all|reset|start over)\s*$/i });
+      const resetCount = Math.min(await resets.count(), 3);
+      for (let index = 0; index < resetCount; index += 1) {
+        await resets.nth(index).click({ timeout: 2000 }).catch(() => {});
+      }
+      await page.waitForTimeout(150);
+      await expect(page.getByText('Something went wrong'), 'error card after Clear / Reset').toHaveCount(0);
+      expect(await brokenText(page), 'text after Clear / Reset').toBeNull();
 
       expect(errors, 'uncaught page errors').toEqual([]);
     });
