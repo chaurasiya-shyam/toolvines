@@ -181,6 +181,19 @@ describe('AI Cost-Guard, Anti-Abuse & Usage Shield', () => {
     expect(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi, fallbackModel: 'claude-haiku' })).toBeGreaterThan(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi }));
   });
 
+  test('retains admission on ambiguous provider outcome or missing usage; reconciles actual usage above 350', async () => {
+    const first = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'bedrock', model: 'claude-haiku', inputBytes: 900, maxOutputTokens: 900 });
+    expect(first.allowed).toBe(true);
+    const saved = (await checkGlobalAiBudget()).spentMicroUsd;
+    const args = { tool: 'sql-query-generator', provider: 'bedrock', model: 'claude-haiku', dateStr: first.dateStr, reservedMicroUsd: first.reservedMicroUsd };
+    expect(await reconcileGlobalAiSpend({ ...args, failed: true })).toBe(first.reservedMicroUsd);
+    expect(await reconcileGlobalAiSpend(args)).toBe(first.reservedMicroUsd);
+    expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(saved);
+    const cost = await reconcileGlobalAiSpend({ ...args, inputTokens: 1000, outputTokens: 500 });
+    expect(cost).toBe(3500);
+    expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(cost);
+  });
+
   test('defaults global cloud cap to $12/day and prevents concurrent spikes from overshooting', async () => {
     delete process.env.AI_GLOBAL_DAILY_USD_CAP;
     delete process.env.AI_GLOBAL_DAILY_REQ_CAP;

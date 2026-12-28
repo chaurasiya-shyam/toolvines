@@ -126,7 +126,7 @@ describe('AI Service Orchestrator', () => {
       data: 'gemini output',
     });
 
-    expect(geminiMock.generate).toHaveBeenCalledWith('test prompt', expect.any(String));
+    expect(geminiMock.generate).toHaveBeenCalledWith('test prompt', expect.any(String), expect.any(Number), expect.any(Function));
     expect(redisClient.set).toHaveBeenCalled();
   });
 
@@ -151,7 +151,7 @@ describe('AI Service Orchestrator', () => {
     });
 
     expect(geminiMock.generate).toHaveBeenCalled();
-    expect(groqMock.generate).toHaveBeenCalledWith('test prompt', expect.any(String));
+    expect(groqMock.generate).toHaveBeenCalledWith('test prompt', expect.any(String), expect.any(Number), expect.any(Function));
     expect(redisClient.set).toHaveBeenCalled();
   });
 
