@@ -16,7 +16,8 @@ const eslintConfig = [
       'services/api/dist/**',
       'node_modules/**',
       'dist/**',
-      'public/**'
+      'public/**',
+      'apps/mobile/**'
     ]
   },
   ...nextCoreWebVitals,

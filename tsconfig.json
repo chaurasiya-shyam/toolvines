@@ -48,6 +48,7 @@
     "coverage",
     "infra",
     "out",
+    "apps/mobile",
     ".aws-build-parked"
   ]
 }

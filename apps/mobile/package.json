@@ -1,0 +1,40 @@
+{
+  "name": "@toolvines/mobile",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "test": "playwright test",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "android": "cap sync android",
+    "prebuild": "node scripts/assets.mjs",
+    "predev": "node scripts/assets.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4177",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc -p tsconfig.json",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"tests/mobile.spec.js\" \"scripts/*.mjs\" \"*.mjs\" tsconfig.json capacitor.config.json index.html"
+  },
+  "type": "module",
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.3",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "@playwright/test": "1.66.1",
+    "eslint": "9.39.4",
+    "prettier": "3.8.1",
+    "typescript": "5.7.3",
+    "vite": "8.4.6"
+  }
+}

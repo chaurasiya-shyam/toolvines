@@ -1,0 +1,79 @@
+name: ToolVines Mobile (Android candidate)
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: ['apps/mobile/**', 'lib/image-processing/**', 'lib/local-work/**', '.github/workflows/toolvines-mobile.yml']
+  push:
+    branches: ['feat/mobile-android-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-browser-test-results
+          path: apps/mobile/test-results/
+          if-no-files-found: ignore
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install requested Android platform
+        run: sdkmanager 'platforms;android-37'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run android
+      - name: Build unsigned release bundle and debug APK
+        run: cd android && ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
+      - name: Check merged manifest permissions
+        run: |
+          python3 - <<'PY'
+          import glob, pathlib
+          files=glob.glob('android/app/build/intermediates/merged_manifests/debug/**/AndroidManifest.xml',recursive=True)
+          assert files, 'No merged debug manifest found'
+          xml=pathlib.Path(files[0]).read_text()
+          for permission in ('INTERNET','MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_MEDIA_IMAGES','READ_MEDIA_VIDEO'):
+              assert 'android.permission.'+permission+'"' not in xml, permission
+          assert 'android:allowBackup="false"' in xml
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolvines-android-candidate
+          path: |
+            apps/mobile/android/app/build/outputs/apk/debug/*.apk
+            apps/mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
