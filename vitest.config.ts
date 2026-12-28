@@ -16,10 +16,12 @@ export default defineConfig({
       '**/claude-seo/**',
       '**/.next/**',
       '**/infra/**',
+      '**/integrations/**', // Independent Node test runners and browser integration suite.
       '**/out/**',
       '**/.aws-build-parked/**',
       '**/test-utils/e2e/**',
       '**/scripts/**',
+      '**/apps/mobile/**',
     ],
     alias: {
       '@': path.resolve(__dirname, './'),
@@ -39,6 +41,7 @@ export default defineConfig({
         'playwright.config.ts',
         'vitest.config.ts',
         'test-utils/**',
+        'apps/mobile/**',
         'scripts/**',
         'app/**',
         'components/**',

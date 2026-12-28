@@ -21,11 +21,11 @@ describe('consent rules', () => {
   });
 
   it('never personalises ads without consent, and shows none in Europe without the Google message', () => {
-    expect(getAdMode(null, 'Asia/Kolkata', false)).toBe('non-personalized');
-    expect(getAdMode({ analytics: true, ads: false }, 'Asia/Kolkata', false)).toBe('non-personalized');
+    expect(getAdMode(null, 'Asia/Kolkata', false)).toBe('none');
+    expect(getAdMode({ analytics: true, ads: false }, 'Asia/Kolkata', false)).toBe('none');
     expect(getAdMode({ analytics: false, ads: true }, 'Asia/Kolkata', false)).toBe('personalized');
     expect(getAdMode({ analytics: true, ads: true }, 'Europe/Paris', false)).toBe('none');
-    expect(getAdMode(null, 'Europe/Paris', true)).toBe('personalized');
+    expect(getAdMode(null, 'Europe/Paris', true)).toBe('none');
   });
 
   it('saves and reads a choice', () => {
@@ -48,10 +48,10 @@ describe('blog consent script', () => {
 
   it('loads no analytics before a choice, then loads it on accept', () => {
     const hosts = run('Asia/Kolkata');
-    expect(hosts()).toEqual(['pagead2.googlesyndication.com']);
-    expect((window as any).adsbygoogle.requestNonPersonalizedAds).toBe(1);
+    expect(hosts()).toEqual([]);
     expect(banner().hidden).toBe(false);
     banner().querySelector<HTMLButtonElement>('[data-tv-consent="1"]')!.click();
+    expect(hosts()).toContain('pagead2.googlesyndication.com');
     expect(hosts()).toContain('www.googletagmanager.com');
     expect(hosts()).toContain('www.clarity.ms');
     expect(readConsent()).toEqual({ analytics: true, ads: true });
@@ -61,7 +61,7 @@ describe('blog consent script', () => {
   it('remembers a rejection', () => {
     const hosts = run('Asia/Kolkata');
     banner().querySelector<HTMLButtonElement>('[data-tv-consent="0"]')!.click();
-    expect(hosts()).toEqual(['pagead2.googlesyndication.com']);
+    expect(hosts()).toEqual([]);
     expect(readConsent()).toEqual({ analytics: false, ads: false });
   });
 

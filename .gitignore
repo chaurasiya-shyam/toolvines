@@ -43,3 +43,6 @@ services/api/dist/
 infra/cdk.out/
 infra/generated/
 infra/node_modules/
+
+# Generated from the locked PDF.js package by scripts/prepare-pdfjs.mjs
+public/libs/pdfjs-*/

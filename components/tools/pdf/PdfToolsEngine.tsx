@@ -20,37 +20,7 @@ type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
   | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signer';
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-
-  const loadScript = (src: string) => {
-    return new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`Failed to load ${src}`));
-      document.head.appendChild(script);
-    });
-  };
-
-  try {
-    await loadScript(PDF_JS_SRC);
-    const pdfjs = (window as any).pdfjsLib;
-    if (pdfjs) {
-      pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-      return pdfjs;
-    }
-  } catch {
-    throw new Error('Failed to load PDF engine. Check your connection.');
-  }
-  throw new Error('Could not initialize PDF rendering engine.');
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 function toRoman(num: number, uppercase = false): string {
   if (num <= 0 || num > 3999) return String(num);
@@ -259,7 +229,7 @@ function SinglePagePreview({
           } catch (e) {}
         }
 
-        const renderTask = page.render({ canvasContext: ctx, viewport });
+        const renderTask = page.render({ canvas: null, canvasContext: ctx, viewport });
         activeRenderTaskRef.current = renderTask;
         await renderTask.promise;
 
@@ -1036,28 +1006,29 @@ function LiveWatermarkPreview({
   const [imagesLoadedTrigger, setImagesLoadedTrigger] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    let loadedTask: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
     async function load() {
-      if (doc && doc._file === file) {
-        setLoading(false);
-        return;
-      }
       try {
         setLoading(true);
+        setDoc(null);
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         
         const buffer = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: buffer, password }).promise;
-        pdfDoc._file = file;
-        setDoc(pdfDoc);
+        if (!active) return;
+        loadedTask = pdfjs.getDocument({ isEvalSupported: false, data: buffer, password });
+        const pdfDoc = await loadedTask.promise;
+        if (active) setDoc(pdfDoc);
       } catch (err) {
-        console.error(err);
+        if (active) console.error(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     if (file) load();
-  }, [file, password, doc]);
+    return () => { active = false; void loadedTask?.destroy().catch(() => {}); };
+  }, [file, password]);
 
   useEffect(() => {
     if (watermarkType !== 'image' || !watermarkImagePreview) {
@@ -1836,7 +1807,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           const runCompressionPass = async (s: number, q: number) => {
             const tempDoc = await pdfLib.PDFDocument.create();
             const pdfjs = await loadPdfJs();
-            const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+            const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
 
             for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
               setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages} (quality: ${Math.round(q * 100)}%)...`));
@@ -1852,7 +1823,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-              await page.render({ canvasContext: ctx, viewport }).promise;
+              await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
 
               const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', q));
               if (!imgBlob) throw new Error('Failed to generate page compressed image');
@@ -1912,7 +1883,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         } else {
           outputDoc = await pdfLib.PDFDocument.create();
           const pdfjs = await loadPdfJs();
-          const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+          const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
           
           for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
             setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages}...`));
@@ -1943,7 +1914,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            await page.render({ canvasContext: ctx, viewport }).promise;
+            await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
             
             const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
             if (!imgBlob) throw new Error('Failed to generate page compressed image');
@@ -2176,7 +2147,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         return;
       } else if (activeTab === 'pdf-ocr-tool') {
         const pdfjs = await loadPdfJs();
-        const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+        const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
         const controller = new AbortController();
         ocrAbortRef.current = controller;
         try {
@@ -2199,7 +2170,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           }
         } finally {
           ocrAbortRef.current = null;
-          await pdoc.destroy?.();
+          await pdoc.loadingTask.destroy();
         }
         setRunning(false);
         return;

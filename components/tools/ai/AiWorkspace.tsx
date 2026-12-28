@@ -105,6 +105,7 @@ export default function AiWorkspace({ tool, onResultChange }: ToolRendererProps)
   const resultRef = useRef<HTMLElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const lastRequest = useRef<AiRequest | null>(null);
+  const creditsRevision = useRef(0);
 
   const [values, setValues] = useState(() => initialValues(config));
   const [versions, setVersions] = useState<{ text: string; truncated: boolean }[]>([]);
@@ -122,8 +123,10 @@ export default function AiWorkspace({ tool, onResultChange }: ToolRendererProps)
   useEffect(() => {
     forgetOldStorage();
     let active = true;
+    const initialRevision = creditsRevision.current;
     void fetchAiCredits().then((next) => {
-      if (active) setCredits(next);
+      // A slow initial status request must not overwrite a newer completed AI response.
+      if (active && creditsRevision.current === initialRevision) setCredits(next);
     });
     return () => {
       active = false;
@@ -159,7 +162,10 @@ export default function AiWorkspace({ tool, onResultChange }: ToolRendererProps)
         },
       });
       keep(result.text, result.truncated);
-      if (result.credits) setCredits(result.credits);
+      if (result.credits) {
+        creditsRevision.current += 1;
+        setCredits(result.credits);
+      }
       setChange('');
       onResultChange?.({ title: tool.name, status: 'success' });
     } catch (cause) {

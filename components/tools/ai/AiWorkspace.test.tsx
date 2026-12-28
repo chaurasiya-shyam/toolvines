@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AiWorkspace from '@/components/tools/ai/AiWorkspace';
 import { AI_TOOLS } from '@/components/tools/ai/ai-tools';
 import { getToolById } from '@/lib/catalog/helpers';
@@ -63,6 +63,26 @@ describe('AI workspace', () => {
     expect(sent[1].messages).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: 'Earlier version' }));
     expect(screen.getByText('First answer')).toBeTruthy();
+  });
+
+  test('does not overwrite response credits with a delayed initial status', async () => {
+    let finishStatus!: (response: Response) => void;
+    const status = new Promise<Response>((resolve) => { finishStatus = resolve; });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === '/api/ai/status') return status;
+      return sse([['done', { text: 'Latest answer', quotaRemaining: 17, quotaLimit: 20 }]]);
+    }));
+    show('ai-text-summarizer');
+    fireEvent.click(screen.getByText('Try an example'));
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
+    await screen.findByText('Latest answer');
+    expect(await screen.findByText(/17 of 20 free credits/)).toBeTruthy();
+    await act(async () => {
+      finishStatus(Response.json({ quota: { remaining: 18, limit: 20 } }));
+      await status;
+    });
+    expect(screen.getByText(/17 of 20 free credits/)).toBeTruthy();
+    expect(screen.queryByText(/18 of 20 free credits/)).toBeNull();
   });
 
   test('shows the real reason when the AI fails, and can try again', async () => {

@@ -63,12 +63,11 @@ function renderDocumentShell(options: {
 
   const adSectionHtml =
     options.includeAdSenseUnit && options.isIndexable && adsEnabled && hasAdsClient && blogSlot
-      ? `<aside aria-label="Advertisement" class="my-6 overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-50/40 px-3 py-3 text-center dark:border-slate-800/70 dark:bg-slate-900/30">
+      ? `<aside hidden data-tv-ad-unit aria-label="Advertisement" class="my-6 overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-50/40 px-3 py-3 text-center dark:border-slate-800/70 dark:bg-slate-900/30">
            <p class="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Advertisement</p>
            <div class="min-h-[100px] w-full flex items-center justify-center">
              <ins class="adsbygoogle block w-full" style="display:block;min-height:90px" data-ad-client="${escapeHtml(adsClient)}" data-ad-slot="${escapeHtml(blogSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>
            </div>
-           <script>(window.adsbygoogle=window.adsbygoogle||[]).push({});</script>
          </aside>`
       : '';
 
@@ -191,7 +190,7 @@ function renderDocumentShell(options: {
       } catch (e) {}
     })();
   </script>
-  ${options.isIndexable ? buildBlogConsentHtml({ gaId, clarityId, adsClientId: hasAdsClient ? adsClient : '' }) : ''}
+  ${options.isIndexable ? buildBlogConsentHtml({ gaId, clarityId, adsClientId: adsEnabled && hasAdsClient ? adsClient : '' }) : ''}
 </body>
 </html>`;
 }

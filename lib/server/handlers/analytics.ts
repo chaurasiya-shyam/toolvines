@@ -29,13 +29,6 @@ function getUtcDateStr(offsetDays = 0): string {
   return dt.toISOString().slice(0, 10);
 }
 
-function sanitizeSlugToken(raw: string, maxLen = 40): string {
-  return raw
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]/g, '')
-    .slice(0, maxLen);
-}
-
 export function classifyReferrerSource(rawReferrer: string | undefined): {
   channel: string;
   referrerDomain: string | null;
@@ -61,7 +54,7 @@ export function classifyReferrerSource(rawReferrer: string | undefined): {
   }
 
   if (/^(?:www\.)?(?:google\.[a-z.]+|lens\.google\.com)$/.test(parsedHost)) {
-    return { channel: 'google', referrerDomain: parsedHost };
+    return { channel: 'google', referrerDomain: 'google.com' };
   }
   if (parsedHost === 'bing.com' || parsedHost.endsWith('.bing.com')) {
     return { channel: 'bing', referrerDomain: 'bing.com' };
@@ -73,7 +66,9 @@ export function classifyReferrerSource(rawReferrer: string | undefined): {
     return { channel: 'yahoo', referrerDomain: 'yahoo.com' };
   }
   if (parsedHost === 'search.brave.com' || parsedHost.startsWith('yandex.')) {
-    return { channel: parsedHost.startsWith('yandex.') ? 'yandex' : 'brave', referrerDomain: parsedHost };
+    return parsedHost.startsWith('yandex.')
+      ? { channel: 'yandex', referrerDomain: 'yandex.com' }
+      : { channel: 'brave', referrerDomain: 'search.brave.com' };
   }
   if (
     parsedHost === 'chatgpt.com' ||
@@ -112,7 +107,7 @@ export function classifyReferrerSource(rawReferrer: string | undefined): {
     return { channel: 'social', referrerDomain: parsedHost };
   }
 
-  return { channel: 'referral', referrerDomain: parsedHost };
+  return { channel: 'referral', referrerDomain: null };
 }
 
 function normalizeCountryCode(request: Request, countryHint: unknown): string {
@@ -158,12 +153,10 @@ function normalizePageBucket(rawPath: string): string {
   if (clean === '/blog') return 'blog_index';
 
   if (clean.startsWith('/categories/')) {
-    const slug = sanitizeSlugToken(clean.slice('/categories/'.length), 40);
-    return slug ? `cat_${slug}` : 'categories_index';
+    return 'categories_index';
   }
   if (clean.startsWith('/blog/')) {
-    const slug = sanitizeSlugToken(clean.slice('/blog/'.length), 44);
-    return slug ? `blog_${slug}` : 'blog_index';
+    return 'blog_index';
   }
   if (clean.startsWith('/tools/')) {
     const maybeId = clean.slice('/tools/'.length).split('/')[0] || '';
@@ -294,12 +287,6 @@ export async function handleAnalyticsCollect(request: Request): Promise<Response
       increments[`ref__${referrerDomain}`] = 1;
     }
 
-    if (typeof body.utmSource === 'string') {
-      const utm = sanitizeSlugToken(body.utmSource, 32);
-      if (utm.length >= 2) {
-        increments[`utm__${utm}`] = 1;
-      }
-    }
   } else if (eventType === 'tool_completed') {
     increments['metric__completions'] = 1;
     if (validTool) {

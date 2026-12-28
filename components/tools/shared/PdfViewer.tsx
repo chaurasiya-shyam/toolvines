@@ -12,35 +12,7 @@ interface PdfViewerProps {
   pageRotations?: Record<number, number>;
 }
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  if ((window as any).pdfjsLib) return (window as any).pdfjsLib;
-
-  const loadScript = (src: string) => {
-    return new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`Failed to load ${src}`));
-      document.head.appendChild(script);
-    });
-  };
-
-  try {
-    await loadScript(PDF_JS_SRC);
-    const pdfjs = (window as any).pdfjsLib;
-    if (pdfjs) {
-      pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-      return pdfjs;
-    }
-  } catch {
-    throw new Error('PDF engine failed to load. Check your internet connection.');
-  }
-  throw new Error('Could not initialize PDF rendering engine.');
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 // ─── PageCanvas: renders lazily, only when isNear === true ───────────────────
 interface PageCanvasProps {
@@ -96,7 +68,7 @@ function PageCanvas({ doc, pageNum, effectiveScale, rotation, pageRotations, isN
         if (!ctx || cancelled) return;
         ctx.setTransform(pr, 0, 0, pr, 0, 0);
 
-        const task = page.render({ canvasContext: ctx, viewport });
+        const task = page.render({ canvas: null, canvasContext: ctx, viewport });
         renderTaskRef.current = task;
         await task.promise;
         renderTaskRef.current = null;
@@ -163,7 +135,6 @@ function PageSlot({
 // ─── PdfViewer ───────────────────────────────────────────────────────────────
 export default function PdfViewer({ file, filename, password, onLoaded, pageRotations }: PdfViewerProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const pdfDocRef = useRef<any>(null);
   const renderObserverRef = useRef<IntersectionObserver | null>(null);
   const trackObserverRef = useRef<IntersectionObserver | null>(null);
   const isProgrammaticRef = useRef(false);
@@ -213,10 +184,10 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
       return;
     }
     let isMounted = true;
-    setDocLoading(true); setError(null);
+    let loadingTask: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
+    setPdfDoc(null); setDocLoading(true); setError(null);
 
     async function load() {
-      if (pdfDocRef.current?._file === file) { setDocLoading(false); return; }
       try {
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
@@ -228,15 +199,16 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
           data = { url: file };
           if (password) data.password = password;
         }
-        const doc = await pdfjs.getDocument(data).promise;
+        if (!isMounted) return;
+        loadingTask = pdfjs.getDocument({ ...data, isEvalSupported: false });
+        const doc = await loadingTask.promise;
         if (!isMounted) return;
 
         // Cache natural page width for fit-width calculation
         const p1 = await doc.getPage(1);
+        if (!isMounted) return;
         naturalWidthRef.current = p1.getViewport({ scale: 1, rotation: 0 }).width;
 
-        doc._file = file;
-        pdfDocRef.current = doc;
         setPdfDoc(doc);
         setNumPages(doc.numPages);
         setCurrentPage(1); setPageInput('1');
@@ -249,7 +221,7 @@ export default function PdfViewer({ file, filename, password, onLoaded, pageRota
       }
     }
     load();
-    return () => { isMounted = false; };
+    return () => { isMounted = false; void loadingTask?.destroy().catch(() => {}); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file, password]);
 

@@ -254,3 +254,11 @@ Check for:
 ## License
 
 Internal project for ToolVines platform.
+
+## Experimental integrations (release candidates)
+
+- [Form Assistant](integrations/form-assistant/README.md): user-reviewed, local-first desktop extension. No autonomous form submission.
+- [ChatGPT Image Studio](integrations/chatgpt/README.md): separate MCP service and local-only ordinary-image widget; no public listing or deployment yet.
+- [Integration architecture, test and release gates](docs/TOOLVINES_INTEGRATIONS.md).
+
+These share the strict raster preparation engine with the existing image compression and resizing tools. The website and integration builds have separate output locations.

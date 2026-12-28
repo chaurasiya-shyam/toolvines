@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useConsent } from '@/hooks/useConsent';
 import { getAdMode, getTimeZone, isGoogleCmpEnabled } from '@/lib/consent';
 import { getAdSenseClientId, shouldRenderAdSenseScript } from '@/lib/ads/config';
+import { markOptionalScriptStarted, requestCleanDocument } from '@/lib/optional-script-session';
 
 const SCRIPT_ID = 'tv-google-adsense-script';
 
@@ -19,11 +20,11 @@ export function AdSenseScript({ indexable = true }: { indexable?: boolean }) {
       return;
     }
 
+    const mode = getAdMode(consent, getTimeZone(), isGoogleCmpEnabled());
     if (document.getElementById(SCRIPT_ID)) {
+      if (mode === 'none') requestCleanDocument();
       return;
     }
-
-    const mode = getAdMode(consent, getTimeZone(), isGoogleCmpEnabled());
     if (mode === 'none') {
       return;
     }
@@ -36,6 +37,7 @@ export function AdSenseScript({ indexable = true }: { indexable?: boolean }) {
     script.async = true;
     script.crossOrigin = 'anonymous';
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
+    markOptionalScriptStarted();
     document.head.appendChild(script);
   }, [shouldLoad, clientId, consent]);
 

@@ -1,14 +1,13 @@
 'use client';
 
 import { Download, FileImage, Link2, Link2Off, RefreshCcw, Sparkles, Zap } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { fitToSize } from '@/lib/image/target-size';
+import { useEffect, useRef, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
 import { StatRow } from '@/components/tools/shared/StatRow';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { useImageProcessor } from '@/lib/hooks/useImageProcessor';
+import { inspectImage, prepareImage, IMAGE_PREPARATION_LIMITS } from '@/lib/image-processing/browser';
 import { formatBytes, formatPercentChange, triggerDownload } from '@/lib/tool-utils';
 import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
 import { errorStatus, type UiStatus } from '@/lib/ui-status';
@@ -34,14 +33,18 @@ const SIZE_PRESETS = [
   { label: '500 KB', value: '500' },
 ] as const;
 
+function asDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('Preview failed.')); reader.readAsDataURL(blob); });
+}
+
 export default function ImageResizer({ tool, workflowConfig, onResultChange }: Props) {
-  const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
+  const [loading, setLoading] = useState(false);
+  const job = useRef<AbortController | null>(null);
+  useEffect(() => () => job.current?.abort(), []);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
-  const [output, setOutput] = useState('');
-
-  const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
+  const [prepared, setPrepared] = useState<{ dataUrl: string; blob: Blob; settingsKey: string; note: string } | null>(null);
   const [origW, setOrigW] = useState(0);
   const [origH, setOrigH] = useState(0);
   const [width, setWidth] = useState(0);
@@ -53,10 +56,17 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [outputFormat, setOutputFormat] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
   const [useTargetSize, setUseTargetSize] = useState(true);
   const [targetKb, setTargetKb] = useState('');
-  const [sizeNote, setSizeNote] = useState('');
   const [locked, setLocked] = useState(true);
-  const [status, setStatus] = useState<UiStatus>(null);
+  const [rawStatus, setRawStatus] = useState<UiStatus>(null);
+  const [statusKey, setStatusKey] = useState<string | null>(null);
 
+  const settingsKey = JSON.stringify([widthInput.trim(), heightInput.trim(), outputFormat, quality, useTargetSize, targetKb.trim()]);
+  const status = statusKey === null || statusKey === settingsKey ? rawStatus : null;
+  function setStatus(next: UiStatus, key: string | null = settingsKey) { setRawStatus(next); setStatusKey(key); }
+  const current = prepared?.settingsKey === settingsKey ? prepared : null;
+  const output = current?.dataUrl ?? '';
+  const outputBlob = current?.blob ?? null;
+  const sizeNote = current?.note ?? '';
   const ratio = origW / Math.max(origH, 1);
 
   useEffect(() => {
@@ -64,8 +74,8 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
     const { width: w, height: h, quality: q, format: fmt, maxKb } = workflowConfig;
     const timer = setTimeout(() => {
       if (file && origW > 0 && origH > 0) {
-        const nW = clampInteger(w ?? origW, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, origW);
-        const nH = clampInteger(h ?? origH, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, origH);
+        const nW = clampInteger(w ?? origW, IMAGE_LIMITS.minDimension, IMAGE_PREPARATION_LIMITS.maxDimension, origW);
+        const nH = clampInteger(h ?? origH, IMAGE_LIMITS.minDimension, IMAGE_PREPARATION_LIMITS.maxDimension, origH);
         setWidth(nW);
         setHeight(nH);
         setWidthInput(String(nW));
@@ -90,13 +100,16 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   async function onFiles(files: File[]) {
     const next = files[0];
     if (!next) return;
+    job.current?.abort(); const controller = new AbortController(); job.current = controller; setLoading(true);
     try {
-      clearError(); setStatus(null);
-      const img = await readFile(next);
-      setFile(next); setPreview(img.src);
+      setStatus(null);
+      const img = await inspectImage(next);
+      const src = await asDataUrl(next);
+      if (controller.signal.aborted) return;
+      setFile(next); setPreview(src);
       setOrigW(img.width); setOrigH(img.height);
-      const nW = clampInteger(workflowConfig?.width ?? img.width, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, img.width);
-      const nH = clampInteger(workflowConfig?.height ?? img.height, IMAGE_LIMITS.minDimension, IMAGE_LIMITS.maxDimension, img.height);
+      const nW = clampInteger(workflowConfig?.width ?? img.width, IMAGE_LIMITS.minDimension, IMAGE_PREPARATION_LIMITS.maxDimension, img.width);
+      const nH = clampInteger(workflowConfig?.height ?? img.height, IMAGE_LIMITS.minDimension, IMAGE_PREPARATION_LIMITS.maxDimension, img.height);
       setWidth(nW); setHeight(nH);
       setWidthInput(String(nW)); setHeightInput(String(nH));
       setScale(Math.round((nW / img.width) * 100));
@@ -112,16 +125,14 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           setUseTargetSize(false);
         }
       }
-      setOutput(''); setOutputBlob(null);
+      setPrepared(null);
     } catch (e) {
-      setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read this image file.'));
-      setFile(null); setPreview(''); setOutput(''); setOutputBlob(null);
-      setWidthInput(''); setHeightInput(''); onResultChange?.(null);
-    }
+      if (!controller.signal.aborted) { setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read this image file.'), null); setFile(null); setPreview(''); setPrepared(null); setWidthInput(''); setHeightInput(''); onResultChange?.(null); }
+    } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
   }
 
   function commitWidth(raw: string) {
-    const { value, error } = parseIntegerInput(raw, { label: 'Width', min: IMAGE_LIMITS.minDimension, max: IMAGE_LIMITS.maxDimension });
+    const { value, error } = parseIntegerInput(raw, { label: 'Width', min: IMAGE_LIMITS.minDimension, max: IMAGE_PREPARATION_LIMITS.maxDimension });
     if (error || value === null) return { error: error ?? 'Invalid width.', value: null as number | null };
     setWidth(value); setWidthInput(String(value));
     if (locked) { const nH = Math.max(1, Math.round(value / ratio)); setHeight(nH); setHeightInput(String(nH)); }
@@ -130,7 +141,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   }
 
   function commitHeight(raw: string) {
-    const { value, error } = parseIntegerInput(raw, { label: 'Height', min: IMAGE_LIMITS.minDimension, max: IMAGE_LIMITS.maxDimension });
+    const { value, error } = parseIntegerInput(raw, { label: 'Height', min: IMAGE_LIMITS.minDimension, max: IMAGE_PREPARATION_LIMITS.maxDimension });
     if (error || value === null) return { error: error ?? 'Invalid height.', value: null as number | null };
     setHeight(value); setHeightInput(String(value));
     if (locked) { const nW = Math.max(1, Math.round(value * ratio)); setWidth(nW); setWidthInput(String(nW)); }
@@ -150,55 +161,40 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   }
 
   async function resizeImage() {
-    if (!preview || !file) { setStatus(errorStatus('Upload an image first.')); return; }
-    const wr = commitWidth(widthInput);
-    if (wr.error || wr.value === null) { setStatus(errorStatus(wr.error ?? 'Invalid width.')); return; }
-    const hr = commitHeight(heightInput);
-    if (hr.error || hr.value === null) { setStatus(errorStatus(hr.error ?? 'Invalid height.')); return; }
+    if (!preview || !file || loading) return;
+    setPrepared(null); setStatus(null);
+    const wr = parseIntegerInput(widthInput, {label:'Width',min:1,max:IMAGE_PREPARATION_LIMITS.maxDimension});
+    const hr = parseIntegerInput(heightInput, {label:'Height',min:1,max:IMAGE_PREPARATION_LIMITS.maxDimension});
+    if (wr.error || hr.error || wr.value === null || hr.value === null) { setStatus(errorStatus(wr.error ?? hr.error ?? 'Invalid dimensions.')); return; }
     const nW = wr.value, nH = hr.value;
     const optErr = validateImageProcessingOptions(nW, nH, quality);
     if (optErr) { setStatus(errorStatus(optErr)); return; }
-
-    const mimeType = `image/${outputFormat}`;
+    const parsed = Number(targetKb.trim());
+    if (useTargetSize && targetKb.trim() && (!Number.isFinite(parsed) || parsed <= 0 || parsed*1000 > IMAGE_PREPARATION_LIMITS.outputBytes)) { setStatus(errorStatus('Enter a valid file-size limit (up to 20 MB).')); return; }
+    const maxBytes = useTargetSize && targetKb.trim() ? Math.floor(parsed * 1000) : undefined;
+    const controller = new AbortController(); job.current?.abort(); job.current = controller; setLoading(true);
+    setWidth(nW); setHeight(nH);
     try {
-      setStatus(null);
-
-      async function runQ(q: number) {
-        return processImage({ src: preview, width: nW, height: nH, mimeType, quality: clampInteger(q, IMAGE_LIMITS.minQuality, IMAGE_LIMITS.maxQuality, quality) });
-      }
-
-      let best: Awaited<ReturnType<typeof runQ>> | null = null;
-      let note = '';
-
-      const parsed = useTargetSize ? Number(targetKb.trim()) : 0;
-      if (useTargetSize && Number.isFinite(parsed) && parsed > 0) {
-        const targetBytes = Math.round(parsed * 1024);
-        const fit = await fitToSize(runQ, (trial) => trial.blob.size, targetBytes);
-        best = fit.result;
-        note = fit.found ? `Best quality under ${parsed}KB.` : `Best effort; couldn't reach under ${parsed}KB.`;
-      }
-
-      best ??= await runQ(quality);
-
-      setSizeNote(note);
-      setOutput(best.dataUrl);
-      setOutputBlob(best.blob);
+      const result = await prepareImage(file, {format: outputFormat,width:nW,height:nH,fit:'stretch',maxBytes,quality:maxBytes && !workflowConfig?.quality ? .95 : quality/100,signal:controller.signal});
+      const dataUrl = await asDataUrl(result.blob);
+      if (controller.signal.aborted) return;
+      setPrepared({ dataUrl, blob: result.blob, settingsKey, note: maxBytes ? `Verified: ${result.bytes.toLocaleString()} bytes within the ${maxBytes.toLocaleString()} byte limit.` : `Prepared ${result.width} × ${result.height}px.` });
     } catch (e) {
-      setStatus(errorStatus(e instanceof Error ? e.message : 'Resize failed. Please try again.'));
-    }
+      if (!controller.signal.aborted) setStatus(errorStatus(e instanceof Error ? e.message : 'Resize failed. Please try again.'));
+    } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
   }
 
   function reset() {
-    clearError(); setStatus(null); setFile(null); setPreview(''); setOutput('');
-    setOutputBlob(null); setWidthInput(''); setHeightInput(''); setScale(100); setSizeNote('');
-    onResultChange?.(null);
+    job.current?.abort(); job.current = null; setLoading(false); setStatus(null); setFile(null); setPreview(''); setPrepared(null);
+    setWidthInput(''); setHeightInput(''); setScale(100); onResultChange?.(null);
   }
 
   const outputSize = outputBlob?.size ?? 0;
   const inputSize = file?.size ?? 0;
 
   useEffect(() => {
-    if (!onResultChange || !file || !outputBlob) return;
+    if (!onResultChange) return;
+    if (!file || !outputBlob) { onResultChange(null); return; }
     onResultChange({
       title: `${tool.name} output ready`,
       inputSizeBytes: file.size, outputSizeBytes: outputBlob.size,
@@ -215,11 +211,14 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       <div className="min-w-0 w-full max-w-full">
         <DropZone
           accept="image/png,image/jpeg,image/webp"
+          maxSize={IMAGE_PREPARATION_LIMITS.inputBytes}
           onFiles={onFiles}
           label="Drop an image to resize"
           sublabel="JPG · PNG · WebP · Runs 100% in your browser"
           icon={<FileImage className="h-5 w-5" />}
         />
+        {loading && <p role="status" className="mt-2 text-sm">Reading image locally…</p>}
+        {status && <div className="mt-3"><StatusBadge type={status.type}>{status.message}</StatusBadge></div>}
       </div>
     );
   }
@@ -246,7 +245,9 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                 src={preview}
                 alt="Original"
                 emptyLabel="Original"
-                onCrop={(croppedBlob, croppedDataUrl) => {
+                onCrop={loading ? undefined : (croppedBlob, croppedDataUrl) => {
+                  if (job.current) return;
+                  setPrepared(null);
                   const croppedFile = new File([croppedBlob], file.name, { type: croppedBlob.type });
                   setFile(croppedFile);
                   setPreview(croppedDataUrl);
@@ -361,7 +362,6 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           )}
 
           {status && <StatusBadge type={status.type}>{status.message}</StatusBadge>}
-          {processorError && !status && <StatusBadge type="error">{processorError}</StatusBadge>}
         </div>
 
         {/* ════════════════════════════════════════════════════════
@@ -412,10 +412,11 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Width (px)</label>
-                <input aria-label="Width (px)"
+                <input
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
+                  aria-label="Output width in pixels"
                   value={widthInput}
                   onChange={(e) => { setWidthInput(e.target.value); if (status?.type === 'error') setStatus(null); }}
                   onBlur={() => {
@@ -437,10 +438,11 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Height (px)</label>
-                <input aria-label="Height (px)"
+                <input
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
+                  aria-label="Output height in pixels"
                   value={heightInput}
                   onChange={(e) => { setHeightInput(e.target.value); if (status?.type === 'error') setStatus(null); }}
                   onBlur={() => {
@@ -561,8 +563,8 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
-                  <input aria-label="Custom target size in KB"
-                    type="text" inputMode="decimal" value={targetKb}
+                  <input
+                    type="text" inputMode="decimal" aria-label="Maximum file size in KB" value={targetKb}
                     onChange={(e) => { setTargetKb(e.target.value); if (status?.type === 'error') setStatus(null); }}
                     placeholder="Custom KB…"
                     className="tv-input flex-1 text-sm font-bold text-indigo-700"

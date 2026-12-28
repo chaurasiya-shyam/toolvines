@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 const TIMEZONE_COUNTRY_HINTS: Record<string, string> = {
   'Asia/Kolkata': 'IN',
@@ -63,7 +63,6 @@ function detectDeviceType(): 'mobile' | 'tablet' | 'desktop' {
 
 export function FirstPartyAnalytics() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const prevPathRef = useRef<string | null>(null);
   const lastSentKeyRef = useRef<string | null>(null);
 
@@ -79,18 +78,33 @@ export function FirstPartyAnalytics() {
     }
 
     const host = window.location.hostname || 'toolvines.com';
-    const utmSource = searchParams?.get('utm_source') || undefined;
-    const dedupKey = `${host}:${cleanPath}:${utmSource || ''}`;
+    const dedupKey = `${host}:${cleanPath}`;
 
     if (lastSentKeyRef.current === dedupKey) {
       return;
     }
     lastSentKeyRef.current = dedupKey;
 
-    const referrer =
-      prevPathRef.current !== null
-        ? `${window.location.origin}${prevPathRef.current}`
-        : document.referrer || '';
+    // Only the origin is required for source classification; never send URL paths or query strings.
+    let referrer = '';
+    try {
+      const source = prevPathRef.current !== null ? window.location.origin : document.referrer;
+      const url = new URL(source);
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        const host = url.hostname.toLowerCase().replace(/^www\./, '');
+        const known = ['bing.com', 'duckduckgo.com', 'yahoo.com', 'search.brave.com',
+          'chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'claude.ai', 'gemini.google.com',
+          'copilot.microsoft.com', 'reddit.com', 'old.reddit.com', 'redd.it', 't.co', 'x.com',
+          'twitter.com', 'linkedin.com', 'lnkd.in', 'youtube.com', 'm.youtube.com', 'youtu.be',
+          'facebook.com', 'l.facebook.com', 'm.facebook.com', 'instagram.com', 'news.ycombinator.com',
+          'github.com', 'dev.to', 'pinterest.com', 'medium.com'];
+        if (host === 'toolvines.com' || host.endsWith('.toolvines.com')) referrer = 'https://toolvines.com';
+        else if (/^google\.[a-z.]+$/.test(host) || host === 'lens.google.com') referrer = 'https://google.com';
+        else if (host.startsWith('yandex.')) referrer = 'https://yandex.com';
+        else if (known.includes(host)) referrer = `https://${host}`;
+        else referrer = 'https://referral.invalid';
+      }
+    } catch { /* no valid referrer */ }
     prevPathRef.current = cleanPath;
 
     const domToolId =
@@ -99,10 +113,14 @@ export function FirstPartyAnalytics() {
 
     const payload = {
       type: 'pageview' as const,
-      path: cleanPath,
+      path: cleanPath === '/' || ['/tools', '/categories', '/blog'].includes(cleanPath)
+        ? cleanPath
+        : cleanPath.startsWith('/tools/') && domToolId && /^[a-z0-9-]{1,80}$/.test(domToolId)
+          ? `/tools/${domToolId}`
+          : cleanPath.startsWith('/categories/') ? '/categories'
+            : cleanPath.startsWith('/blog/') ? '/blog' : '/other',
       toolId: domToolId || undefined,
       referrer,
-      utmSource,
       device: detectDeviceType(),
       host,
       countryHint: detectClientCountryHint(),
@@ -119,7 +137,7 @@ export function FirstPartyAnalytics() {
     } catch {
       // Never block UI or surface errors
     }
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   return null;
 }

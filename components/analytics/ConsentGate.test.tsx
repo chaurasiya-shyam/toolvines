@@ -1,9 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { CookieConsent } from '@/components/ui/CookieConsent';
 import { saveConsent } from '@/lib/consent';
 import { ConsentGate } from './ConsentGate';
 
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 beforeEach(() => localStorage.clear());
 
 function page() {

@@ -8,7 +8,7 @@ import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
 import { StatRow } from '@/components/tools/shared/StatRow';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { useImageProcessor } from '@/lib/hooks/useImageProcessor';
+import { inspectImage, prepareImage, IMAGE_PREPARATION_LIMITS } from '@/lib/image-processing/browser';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
 import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
 import { errorStatus, type UiStatus } from '@/lib/ui-status';
@@ -36,6 +36,8 @@ type BatchItem = {
   outputHeight: number;
   status: 'pending' | 'processing' | 'done' | 'error';
   message?: string;
+  note?: string;
+  settingsKey?: string;
 };
 
 const SIZE_PRESETS = [
@@ -54,8 +56,8 @@ const QUALITY_PRESETS: { label: string; desc: string; quality: number; targetKb:
 
 const DPI_OPTIONS: { label: string; desc: string; value: DpiMode; maxPx: number | null }[] = [
   { label: 'Original', desc: 'Keep full resolution', value: 'original', maxPx: null },
-  { label: 'Web (72dpi)', desc: 'Up to 1920px — ideal for websites & social', value: 'web', maxPx: 1920 },
-  { label: 'Print (300dpi)', desc: 'Up to 3840px — for high-quality printing', value: 'print', maxPx: 3840 },
+  { label: 'Web resolution', desc: 'Up to 1920px — useful for websites & social', value: 'web', maxPx: 1920 },
+  { label: 'Large resolution', desc: 'Up to 3840px — retains more pixels; no print DPI guarantee', value: 'print', maxPx: 3840 },
 ];
 
 function toHuman(bytes: number) {
@@ -68,11 +70,6 @@ function savingPct(before: number, after: number) {
   return ((before - after) / before) * 100;
 }
 
-function qualityFromTarget(targetBytes: number, inputBytes: number) {
-  const ratio = targetBytes / Math.max(inputBytes, 1);
-  return Math.min(95, Math.max(5, Math.round(ratio * 100)));
-}
-
 async function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -82,65 +79,14 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-async function compressWithSearch(
-  processImage: (p: { src: string; width: number; height: number; mimeType: string; quality: number }) => Promise<{ blob: Blob; dataUrl: string; width: number; height: number }>,
-  p: { src: string; width: number; height: number; mimeType: string; startQuality: number; useTargetSize: boolean; targetBytes?: number },
-): Promise<{ blob: Blob; dataUrl: string; quality: number; note: string; width: number; height: number }> {
-  const { src, width, height, mimeType, startQuality, useTargetSize, targetBytes } = p;
-  const isPng = mimeType === 'image/png';
-
-  if (!useTargetSize || !targetBytes) {
-    // PNG is lossless — quality param is ignored by canvas.toDataURL; just encode at full quality
-    const effectiveQuality = isPng ? 100 : startQuality;
-    const r = await processImage({ src, width, height, mimeType, quality: effectiveQuality });
-    const note = isPng
-      ? 'PNG is lossless — encoded at maximum quality. Use dimension scaling to reduce file size.'
-      : `Quality ${startQuality}% applied.`;
-    return { ...r, quality: effectiveQuality, note };
-  }
-
-  // PNG: quality loop is meaningless (browser ignores it). Progressively scale dimensions instead.
-  if (isPng) {
-    const scaled = await fitToSize(
-      (percent) => processImage({
-        src,
-        width: Math.max(1, Math.round((width * percent) / 100)),
-        height: Math.max(1, Math.round((height * percent) / 100)),
-        mimeType,
-        quality: 100,
-      }),
-      (result) => result.blob.size,
-      targetBytes,
-      { min: 10, max: 100 },
-    );
-    const note = !scaled.found
-      ? `PNG best effort at smallest scale — could not reach under ${toHuman(targetBytes)}.`
-      : scaled.percent === 100
-        ? `PNG already fits under ${toHuman(targetBytes)}.`
-        : `PNG scaled to ${scaled.percent}% dimensions to fit under ${toHuman(targetBytes)}.`;
-    return { ...scaled.result, quality: 100, note };
-  }
-
-  // JPEG / WebP: pick the highest quality from 5 to 95 that fits the target
-  const fit = await fitToSize(
-    (quality) => processImage({ src, width, height, mimeType, quality }),
-    (result) => result.blob.size,
-    targetBytes,
-  );
-  const note = fit.found
-    ? `Best quality under ${toHuman(targetBytes)}.`
-    : `Best effort — could not reach under ${toHuman(targetBytes)}.`;
-  return { ...fit.result, quality: fit.percent, note };
-}
-
-function getValidImageFormat(fmt: any, fallback: OutputFormat): OutputFormat {
-  return (fmt && ['jpeg', 'png', 'webp'].includes(fmt)) ? (fmt as OutputFormat) : fallback;
+function getValidImageFormat(fmt: unknown, fallback: OutputFormat): OutputFormat {
+  return fmt === 'jpeg' || fmt === 'png' || fmt === 'webp' ? fmt : fallback;
 }
 
 export default function ImageCompressor({ tool, workflowConfig, onResultChange }: Props) {
-  const { readFile, processImage, loading, error: processorError, clearError } = useImageProcessor();
-
-  const [items, setItems] = useState<BatchItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const job = useRef<AbortController | null>(null);
+  const [rawItems, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
 
   const [format, setFormat] = useState<OutputFormat>(() => getValidImageFormat(workflowConfig?.format, 'jpeg'));
@@ -152,8 +98,8 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const [maxWInput, setMaxWInput] = useState('');
   const [maxHInput, setMaxHInput] = useState('');
   const [showDimensions, setShowDimensions] = useState(false);
-  const [status, setStatus] = useState<UiStatus>(null);
-  const [lastNote, setLastNote] = useState('');
+  const [rawStatus, setRawStatus] = useState<UiStatus>(null);
+  const [statusKey, setStatusKey] = useState<string | null>(null);
   const [splitPos, setSplitPos] = useState(50);
   const [containerWidth, setContainerWidth] = useState(500);
   const splitContainerRef = useRef<HTMLDivElement>(null);
@@ -178,6 +124,13 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
     return () => clearTimeout(timer);
   }, [workflowConfig]);
 
+  const settingsKey = JSON.stringify([format, workflowConfig?.format, quality, workflowConfig?.quality, useTargetSize, targetKb, dpiMode, maxWInput, maxHInput]);
+  const status = statusKey === null || statusKey === settingsKey ? rawStatus : null;
+  function setStatus(next: UiStatus, key: string | null = settingsKey) { setRawStatus(next); setStatusKey(key); }
+  const items = useMemo(() => rawItems.map(item => item.settingsKey !== undefined && item.settingsKey !== settingsKey
+    ? { ...item, outputBlob: null, outputDataUrl: '', outputSize: 0, status: 'pending' as const, note: undefined, message: undefined }
+    : item), [rawItems, settingsKey]);
+  useEffect(() => () => job.current?.abort(), []);
   const activeItem = useMemo(() => items.find((i) => i.id === activeId) ?? null, [activeId, items]);
   const doneItems = useMemo(() => items.filter((i) => i.status === 'done' && i.outputBlob), [items]);
   const doneCount = doneItems.length;
@@ -187,108 +140,90 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
   async function onFiles(files: File[]) {
     if (!files.length) return;
+    job.current?.abort();
+    const controller = new AbortController(); job.current = controller; setLoading(true);
     try {
-      clearError();
       setStatus(null);
-      const loaded = await Promise.all(
-        files.map(async (file, i) => {
-          const img = await readFile(file);
-          return {
+      if (files.length > 20 || files.reduce((sum, file) => sum + file.size, 0) > 80 * 1024 * 1024) throw new Error('Choose up to 20 images and 80 MB total.');
+      const loaded: BatchItem[] = [];
+      for (const [i, file] of files.entries()) {
+          const img = await inspectImage(file);
+          const src = await blobToDataUrl(file);
+          if (controller.signal.aborted) return;
+          loaded.push({
             id: `${Date.now()}-${i}-${file.name}`,
-            file, src: img.src, width: img.width, height: img.height,
+            file, src, width: img.width, height: img.height,
             outputBlob: null, outputDataUrl: '', outputSize: 0,
             outputWidth: img.width, outputHeight: img.height,
             status: 'pending' as const,
-          };
-        }),
-      );
+          });
+      }
       setItems(loaded);
       setActiveId(loaded[0]?.id ?? '');
       setFormat(getValidImageFormat(workflowConfig?.format, (loaded[0]?.file.type === 'image/png' ? 'png' : 'jpeg')));
-      setLastNote('');
       onResultChange?.(null);
     } catch (e) {
-      setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read files.'));
-      setItems([]); setActiveId(''); onResultChange?.(null);
-    }
+      if (!controller.signal.aborted) { setStatus(errorStatus(e instanceof Error ? e.message : 'Could not read files.'), null); setItems([]); setActiveId(''); onResultChange?.(null); }
+    } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
   }
 
-  async function compressOne(item: BatchItem) {
-    // Apply DPI-based dimension cap
+  async function compressOne(item: BatchItem, signal: AbortSignal) {
     const dpiOpt = DPI_OPTIONS.find((d) => d.value === dpiMode)!;
     let outW = item.width, outH = item.height;
-    if (dpiOpt.maxPx) {
-      const longest = Math.max(item.width, item.height);
-      if (longest > dpiOpt.maxPx) {
-        const s = dpiOpt.maxPx / longest;
-        outW = Math.round(item.width * s);
-        outH = Math.round(item.height * s);
-      }
-    }
-
-    // Apply explicit max-dimension cap if set
-    const mW = parseInt(maxWInput.trim(), 10);
-    const mH = parseInt(maxHInput.trim(), 10);
-    if (Number.isFinite(mW) && mW > 0 && outW > mW) {
-      const s = mW / outW;
-      outH = Math.round(outH * s);
-      outW = mW;
-    }
-    if (Number.isFinite(mH) && mH > 0 && outH > mH) {
-      const s = mH / outH;
-      outW = Math.round(outW * s);
-      outH = mH;
-    }
-
-    const parsedKb = useTargetSize ? Number(targetKb.trim()) : 0;
-    const targetBytes = useTargetSize && parsedKb > 0 ? Math.round(parsedKb * 1024) : undefined;
-    const fmt: OutputFormat = getValidImageFormat(workflowConfig?.format, format);
+    const parseCap = (value: string) => {
+      if (!value.trim()) return undefined;
+      const parsed = Number(value);
+      if (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(parsed) || parsed < 1 || parsed > IMAGE_PREPARATION_LIMITS.maxDimension) throw new Error('Invalid maximum dimension.');
+      return parsed;
+    };
+    const mW = parseCap(maxWInput), mH = parseCap(maxHInput);
+    const ratio = Math.min(1, (dpiOpt.maxPx ?? Infinity) / Math.max(outW, outH), (mW ?? Infinity) / outW, (mH ?? Infinity) / outH);
+    outW = Math.max(1, Math.round(outW * ratio)); outH = Math.max(1, Math.round(outH * ratio));
+    const parsedKb = Number(targetKb.trim());
+    if (useTargetSize && (!targetKb.trim() || !Number.isFinite(parsedKb) || parsedKb <= 0 || parsedKb * 1000 > IMAGE_PREPARATION_LIMITS.outputBytes)) throw new Error('Enter a valid file-size limit (up to 20 MB).');
+    const targetBytes = useTargetSize ? Math.floor(parsedKb * 1000) : undefined;
+    const fmt = getValidImageFormat(workflowConfig?.format, format);
     const q = workflowConfig?.quality ? clampInteger(workflowConfig.quality, 5, 100, quality) : quality;
-
-    const r = await compressWithSearch(processImage, {
-      src: item.src, width: outW, height: outH,
-      mimeType: `image/${fmt}`,
-      startQuality: useTargetSize && targetBytes ? qualityFromTarget(targetBytes, item.file.size) : q,
-      useTargetSize, targetBytes,
-    });
-
-    setLastNote(r.note);
-    const url = r.dataUrl || (await blobToDataUrl(r.blob));
-    return { blob: r.blob, dataUrl: url, size: r.blob.size, w: outW, h: outH };
+    const r = await prepareImage(item.file, {format: fmt, width: outW, height: outH, fit: 'stretch', maxBytes: targetBytes, quality: useTargetSize && !workflowConfig?.quality ? .95 : q / 100, signal});
+    const dataUrl = await blobToDataUrl(r.blob);
+    return { blob: r.blob, dataUrl, size: r.bytes, w: r.width, h: r.height, note: targetBytes ? `Verified: ${r.bytes.toLocaleString()} bytes ≤ ${targetBytes.toLocaleString()} bytes at ${r.width} × ${r.height}px.` : `Prepared ${r.format.toUpperCase()} at ${r.width} × ${r.height}px.` };
   }
 
   async function runCompression() {
-    if (!items.length) { setStatus(errorStatus('Upload at least one image first.')); return; }
+    if (!items.length || loading) return;
+    job.current?.abort();
+    const controller = new AbortController(); job.current = controller;
+    setLoading(true); setStatus(null);
+    const next: BatchItem[] = items.map(item => ({...item, outputBlob: null, outputDataUrl: '', outputSize: 0, status: 'pending' as BatchItem['status'], settingsKey, note: undefined, message: undefined}));
+    setItems([...next]);
     try {
-      setStatus(null);
-      const next = [...items];
       for (let i = 0; i < next.length; i++) {
-        next[i] = { ...next[i], status: 'processing' };
-        setItems([...next]);
+        if (controller.signal.aborted) return;
+        next[i] = {...next[i], status: 'processing'}; setItems([...next]);
         try {
-          const c = await compressOne(next[i]);
-          next[i] = { ...next[i], outputBlob: c.blob, outputDataUrl: c.dataUrl, outputSize: c.size, outputWidth: c.w, outputHeight: c.h, status: 'done' };
+          const c = await compressOne(next[i], controller.signal);
+          if (controller.signal.aborted) return;
+          next[i] = {...next[i], outputBlob: c.blob, outputDataUrl: c.dataUrl, outputSize: c.size, outputWidth: c.w, outputHeight: c.h, status: 'done', note: c.note};
         } catch (e) {
-          next[i] = { ...next[i], status: 'error', message: e instanceof Error ? e.message : 'Compression failed.' };
+          if (controller.signal.aborted) return;
+          next[i] = {...next[i], status: 'error', message: e instanceof Error ? e.message : 'Compression failed.'};
         }
         setItems([...next]);
       }
-      const ok = next.filter((i) => i.status === 'done').length;
-      setStatus(ok ? { type: 'success', message: `${ok} image${ok > 1 ? 's' : ''} compressed.` } : errorStatus('No images could be compressed.'));
-    } catch (e) {
-      setStatus(errorStatus(e instanceof Error ? e.message : 'Compression failed.'));
-    }
+      const ok = next.filter(i => i.status === 'done').length;
+      setStatus(ok === next.length ? {type: 'success', message: `${ok} image${ok > 1 ? 's' : ''} compressed.`} : errorStatus(`${ok}/${next.length} images prepared. ${next.find(i=>i.status==='error')?.message ?? 'Check file requirements.'}`));
+    } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
   }
 
   function reset() {
-    clearError(); setItems([]); setActiveId(''); setStatus(null); setLastNote(''); onResultChange?.(null);
+    job.current?.abort(); job.current = null; setLoading(false); setItems([]); setActiveId(''); setStatus(null); onResultChange?.(null);
   }
 
   function ext(f: OutputFormat) { return f === 'jpeg' ? 'jpg' : f; }
 
   function dlOne(item: BatchItem) {
     if (!item.outputBlob) return;
-    const f: OutputFormat = getValidImageFormat(workflowConfig?.format, format);
+    const f = getValidImageFormat(item.outputBlob.type.replace('image/', ''), 'jpeg');
     triggerDownload(item.outputBlob, sanitizeDownloadFilename(`${item.file.name.replace(/\.[^.]+$/, '')}-compressed.${ext(f)}`, `compressed.${ext(f)}`));
   }
 
@@ -297,9 +232,11 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
     if (doneItems.length === 1) { dlOne(doneItems[0]); return; }
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
-    const f: OutputFormat = getValidImageFormat(workflowConfig?.format, format);
-    doneItems.forEach((item) => {
-      if (item.outputBlob) zip.file(`${item.file.name.replace(/\.[^.]+$/, '')}-compressed.${ext(f)}`, item.outputBlob);
+    doneItems.forEach((item, index) => {
+      if (item.outputBlob) {
+        const f = getValidImageFormat(item.outputBlob.type.replace('image/', ''), 'jpeg');
+        zip.file(sanitizeDownloadFilename(`${index + 1}-${item.file.name.replace(/\.[^.]+$/, '')}-compressed.${ext(f)}`, `image-${index + 1}.${ext(f)}`), item.outputBlob);
+      }
     });
     const blob = await zip.generateAsync({ type: 'blob' });
     triggerDownload(blob, `compressed-images.zip`);
@@ -313,7 +250,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
       percentSaved: totalSaving ?? 0,
       outputFormat: workflowConfig?.format ?? format,
       modeLabel: useTargetSize ? 'Target Size' : 'Manual Quality',
-      targetLabel: useTargetSize ? `< ${targetKb}KB` : `Quality ${quality}%`,
+      targetLabel: useTargetSize ? `≤ ${targetKb} KB` : `Quality ${quality}%`,
       statusLabel: `${doneCount}/${items.length} done`,
       outputCount: doneCount,
     });
@@ -326,11 +263,15 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
         <DropZone
           accept="image/png,image/jpeg,image/webp"
           multiple
+          maxFiles={20}
+          maxSize={IMAGE_PREPARATION_LIMITS.inputBytes}
           onFiles={onFiles}
           label="Drop images to compress"
           sublabel="JPG · PNG · WebP · Batch supported · 100% private, runs in your browser"
           icon={<FileImage className="h-5 w-5" />}
         />
+        {loading && <p role="status" className="mt-2 text-sm">Reading image locally…</p>}
+        {status && <div className="mt-3"><StatusBadge type={status.type}>{status.message}</StatusBadge></div>}
       </div>
     );
   }
@@ -486,10 +427,12 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     src={activeItem.src}
                     alt="Original"
                     emptyLabel="Original"
-                    onCrop={(croppedBlob, croppedDataUrl) => {
+                    onCrop={loading ? undefined : (croppedBlob, croppedDataUrl) => {
+                      if (job.current) return;
                       const croppedFile = new File([croppedBlob], activeItem.file.name, { type: croppedBlob.type });
                       const img = new Image();
                       img.onload = () => {
+                        if (job.current) return;
                         setItems((prev) =>
                           prev.map((item) =>
                             item.id === activeItem.id
@@ -543,7 +486,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                       <PreviewPanel title="Compressed" src={activeItem.outputDataUrl} alt="Compressed" emptyLabel="" />
                       <div className="px-3 py-2.5 space-y-1 border-t border-slate-50">
                         <StatRow label="Dimensions" value={`${activeItem.outputWidth} × ${activeItem.outputHeight}px`} highlight />
-                        <StatRow label="Format" value={(workflowConfig?.format ?? format).replace('jpeg', 'jpg').toUpperCase()} />
+                        <StatRow label="Format" value={activeItem.outputBlob?.type.replace('image/', '').replace('jpeg', 'jpg').toUpperCase() ?? '—'} />
                       </div>
                     </>
                   ) : (
@@ -598,10 +541,10 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                       Download
                     </button>
                   </div>
-                  {lastNote && (
+                  {activeItem.note && (
                     <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
                       <Sparkles className="h-3 w-3 shrink-0" />
-                      {lastNote}
+                      {activeItem.note}
                     </p>
                   )}
                 </div>
@@ -642,7 +585,6 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
           {/* Status messages */}
           {status && <StatusBadge type={status.type}>{status.message}</StatusBadge>}
-          {processorError && !status && <StatusBadge type="error">{processorError}</StatusBadge>}
         </div>
 
         {/* ════════════════════════════════════════════════════════
@@ -673,7 +615,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
           {(workflowConfig?.format ?? format) === 'png' && (
             <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] text-amber-700 leading-snug font-medium">
               <span className="shrink-0 mt-0.5">ℹ️</span>
-              PNG is lossless — quality slider has no effect. Use Target Size to scale dimensions, or switch to WebP/JPG for lossy compression.
+              PNG is lossless. Set a smaller dimension cap or choose JPEG/WebP if the byte limit cannot be reached.
             </p>
           )}
           </div>
@@ -757,9 +699,10 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 </div>
                 {/* Custom input */}
                 <div className="flex items-center gap-2">
-                  <input aria-label="Custom target size in KB"
+                  <input
                     type="text"
                     inputMode="decimal"
+                    aria-label="Maximum file size in KB"
                     value={targetKb}
                     onChange={(e) => { setTargetKb(e.target.value); if (status?.type === 'error') setStatus(null); }}
                     placeholder="Custom KB…"
@@ -768,7 +711,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                   <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none">KB</span>
                 </div>
                 <p className="text-[10px] text-slate-400 leading-snug">
-                  ✨ Automatically finds the highest quality that fits under your target.
+                  ✨ Searches for a verified result under your byte limit (1 KB = 1000 bytes), without silently changing dimensions.
                 </p>
               </div>
             ) : (
@@ -790,7 +733,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             )}
           </div>
 
-          {/* ── Resolution / DPI ── */}
+          {/* ── Pixel resolution ── */}
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <button
               type="button"
@@ -799,7 +742,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             >
               <div className="flex items-center gap-2">
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resolution / DPI</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pixel resolution</span>
                 {dpiMode !== 'original' && (
                   <span className="text-[9px] font-bold bg-indigo-100 text-indigo-600 px-1.5 rounded-full">{DPI_OPTIONS.find(d => d.value === dpiMode)?.label}</span>
                 )}

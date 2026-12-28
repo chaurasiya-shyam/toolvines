@@ -13,6 +13,7 @@ import { CONSENT_KEY } from '@/lib/consent'
 import { CookieConsent } from '@/components/ui/CookieConsent'
 import { AdSenseScript } from '@/components/ads/AdSenseScript'
 import { FirstPartyAnalytics } from '@/components/analytics/FirstPartyAnalytics'
+import { SensitiveWorkspaceGate } from '@/components/analytics/SensitiveWorkspaceGate'
 import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
 import { getAdSenseClientId, isValidAdSenseClientId } from '@/lib/ads/config'
 
@@ -337,7 +338,7 @@ export default function RootLayout({
                   <Navbar />
                 </HideOnEmbed>
                 <div id="main-content" tabIndex={-1} className="outline-none">
-                  {children}
+                  <SensitiveWorkspaceGate>{children}</SensitiveWorkspaceGate>
                 </div>
                 <HideOnEmbed>
                   <Footer />

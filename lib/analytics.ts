@@ -34,10 +34,9 @@ export function trackToolView(toolId: string, toolName: string) {
   });
 }
 
-export function trackCalculate(toolId: string, inputs: Record<string, any>) {
+export function trackCalculate(toolId: string, _inputs: Record<string, any>) {
   logEvent('calculate_submitted', {
     tool_id: toolId,
-    ...inputs,
   });
 }
 
