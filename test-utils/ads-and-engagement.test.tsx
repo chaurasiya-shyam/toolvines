@@ -25,7 +25,9 @@ describe('AdSense policy guards & UI components', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    usePathnameMock.mockReturnValue('/tools/json-formatter');
+    localStorage.setItem('tv_consent_v1', JSON.stringify({ analytics: false, ads: true }));
+    vi.spyOn(Intl, 'DateTimeFormat').mockImplementation((() => ({ resolvedOptions: () => ({ timeZone: 'Asia/Kolkata' }) })) as any);
+    usePathnameMock.mockReturnValue('/categories/pdf-tools');
     document.head.querySelectorAll('#tv-google-adsense-script').forEach((el) => el.remove());
     delete (window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle;
   });
@@ -34,6 +36,8 @@ describe('AdSense policy guards & UI components', () => {
     cleanup();
     process.env = { ...originalEnv };
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    localStorage.removeItem('tv_consent_v1');
   });
 
   test('excludes ads and AdSense script from embed, admin, dashboard, and legal pages', () => {
@@ -46,16 +50,18 @@ describe('AdSense policy guards & UI components', () => {
     expect(isAdExcludedRoute('/dashboard')).toBe(true);
     expect(isAdExcludedRoute('/privacy')).toBe(true);
     expect(isAdExcludedRoute('/cookie-policy')).toBe(true);
-    expect(isAdExcludedRoute('/tools/json-formatter')).toBe(false);
+    expect(isAdExcludedRoute('/tools/json-formatter')).toBe(true);
     expect(isAdExcludedRoute('/')).toBe(false);
 
     expect(shouldRenderAdSenseScript('/embed/json-formatter', true)).toBe(false);
     expect(shouldRenderAdSenseScript('/admin', true)).toBe(false);
     expect(shouldRenderAdSenseScript('/tools/json-formatter', false)).toBe(false);
-    expect(shouldRenderAdSenseScript('/tools/json-formatter', true)).toBe(true);
+    expect(shouldRenderAdSenseScript('/tools/json-formatter', true)).toBe(false)
+    expect(shouldRenderAdSenseScript('/categories/pdf-tools', true)).toBe(true);
 
     expect(shouldRenderAdSlot('below-tool', '/privacy')).toBe(false);
-    expect(shouldRenderAdSlot('below-tool', '/tools/json-formatter')).toBe(true);
+    expect(shouldRenderAdSlot('below-tool', '/tools/json-formatter')).toBe(false)
+    expect(shouldRenderAdSlot('below-tool', '/categories/pdf-tools')).toBe(true);
   });
 
   test('AdSlot renders nothing when disabled and pushes adsbygoogle once when enabled', () => {
@@ -77,17 +83,28 @@ describe('AdSense policy guards & UI components', () => {
   });
 
   test('AdSenseScript appends script tag cleanly once on eligible pages and skips embeds', () => {
+    process.env.NEXT_PUBLIC_ADS_ENABLED = 'true';
     process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = 'ca-pub-1234567890123456';
     usePathnameMock.mockReturnValue('/embed/json-formatter');
     render(React.createElement(AdSenseScript, { indexable: true }));
     expect(document.getElementById('tv-google-adsense-script')).toBeNull();
     cleanup();
 
-    usePathnameMock.mockReturnValue('/tools/json-formatter');
+    usePathnameMock.mockReturnValue('/categories/pdf-tools');
     render(React.createElement(AdSenseScript, { indexable: true }));
     const scriptEl = document.getElementById('tv-google-adsense-script') as HTMLScriptElement | null;
     expect(scriptEl).not.toBeNull();
     expect(scriptEl?.src).toContain('ca-pub-1234567890123456');
+  });
+
+  test('rejecting ads prevents scripts and slots even with configuration', () => {
+    process.env.NEXT_PUBLIC_ADS_ENABLED = 'true';
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = 'ca-pub-1234567890123456';
+    process.env.NEXT_PUBLIC_ADSENSE_SLOT_BELOW_TOOL = '9876543210';
+    localStorage.setItem('tv_consent_v1', JSON.stringify({ analytics: false, ads: false }));
+    render(React.createElement(AdSenseScript, { indexable: true }));
+    expect(document.getElementById('tv-google-adsense-script')).toBeNull();
+    expect(render(React.createElement(AdSlot, { placement: 'below-tool' })).container.firstChild).toBeNull();
   });
 
   test('ToolEngagementBar supports voting and plain-text comments cleanly', async () => {

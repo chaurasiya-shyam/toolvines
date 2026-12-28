@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +51,9 @@ function restoreServerOnlyFiles() {
   }
 }
 
+// Prepare the same lockfile-pinned local PDF engine used by the Next build.
+if (runNode(resolve(repoRoot, 'scripts', 'prepare-pdfjs.mjs')) !== 0) process.exit(1);
+
 // 0. Strict TypeScript check with full repo (including app/api and proxy.ts) before static export
 if (runNode(tscBin, ['--noEmit']) !== 0) {
   process.exit(1);
@@ -84,6 +87,17 @@ try {
 
 if (exportStatus !== 0) {
   process.exit(exportStatus);
+}
+
+// Static export must include the exact package-built assets, not a stale renderer.
+for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs', 'LICENSE']) {
+  const relative = `libs/pdfjs-6.5.438/${file}`;
+  const from = resolve(repoRoot, 'public', relative);
+  const to = resolve(repoRoot, 'out', relative);
+  if (!existsSync(to) || !readFileSync(from).equals(readFileSync(to))) {
+    console.error(`Static export PDF.js asset missing or changed: ${relative}`);
+    process.exit(1);
+  }
 }
 
 // 3. Build AWS Lambda Hono API bundle (including live blog SSR stylesheet manifest from out/blog.html)

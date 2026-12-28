@@ -37,38 +37,7 @@ interface PdfPageGridProps {
   onRotationChange?: (rotations: Record<number, number>) => void;
 }
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = PDF_JS_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.head.appendChild(script);
-  });
-
-  const pdfjs = (window as any).pdfjsLib;
-  if (!pdfjs) {
-    throw new Error('Could not initialize PDF rendering engine.');
-  }
-
-  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-  return pdfjs;
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 function PdfPageThumbnail({
   doc,
@@ -110,7 +79,7 @@ function PdfPageThumbnail({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        await page.render({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
         setRendered(true);
       } catch (err) {
         console.error('Thumbnail render error:', err);
@@ -213,7 +182,7 @@ export default function PdfPageGrid({
             if (!pdfjs) continue;
             const arrayBuffer = await f.arrayBuffer();
             const docPassword = passwords?.[f.name] || password;
-            const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer, password: docPassword }).promise;
+            const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer, password: docPassword }).promise;
             nextCache.set(f, pdfDoc);
             updated = true;
           } catch (err) {
@@ -566,7 +535,7 @@ function PdfLargePagePreview({
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         const arrayBuffer = await file.arrayBuffer();
-        const doc = await pdfjs.getDocument({ data: arrayBuffer, password }).promise;
+        const doc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer, password }).promise;
         const page = await doc.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 1.2 });
         const canvas = canvasRef.current;
@@ -577,7 +546,7 @@ function PdfLargePagePreview({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        await page.render({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
         if (active) {
           setDimensions({ width: viewport.width, height: viewport.height });
           setLoading(false);

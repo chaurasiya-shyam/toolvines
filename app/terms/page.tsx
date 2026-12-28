@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-const updatedOn = 'June 21, 2026';
+const updatedOn = 'December 28, 2026';
 
 export default function TermsPage() {
   return (
@@ -78,6 +78,11 @@ export default function TermsPage() {
                 <li>Use the service for any unlawful, harmful, defamatory, or abusive activity.</li>
               </ul>
               <p className="mt-2">You must retain your own backups of files processed on the website, as we do not store user files on our servers.</p>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-semibold text-slate-900">3a. Assisted Forms and Image Preparation</h2>
+              <p className="mt-2">ToolVines Form Assistant is a user-controlled helper, not a government filing service, identity verifier or official representative. Only use it on forms you are authorized to complete and where permitted by the site. Suggestions may be incomplete or wrong: review the documents, every field, and the destination before filling, then personally complete declarations, authentication, payment and submission. We do not guarantee an application&apos;s acceptance or eligibility. Do not use the tools to falsify documents, impersonate others, bypass access controls, or manipulate benefits. The ChatGPT Image Studio is for ordinary non-sensitive images only; restricted identifiers, secrets, protected medical records and payment-card data are outside its scope.</p>
             </section>
 
             <section>

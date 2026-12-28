@@ -70,3 +70,31 @@ describe('UpstashRedis Client', () => {
     expect(getRes).toBeNull();
   });
 });
+
+test('atomic budget calls validate Redis responses and do not authorize a failed request', async () => {
+  const oldFetch = globalThis.fetch;
+  const oldUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const oldToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  try {
+    process.env.UPSTASH_REDIS_REST_URL = 'https://mock-redis.upstash.io';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+    const client = new UpstashRedis();
+    const mock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ result: [1, 5] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ result: [0, 5] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ result: null }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ result: 3 }) });
+    globalThis.fetch = mock;
+    expect(await client.reserveBudget('spend', 'reqs', 5, 10, 3, 100)).toEqual({ allowed: true, spent: 5 });
+    expect(await client.reserveBudget('spend', 'reqs', 5, 10, 3, 100)).toEqual({ allowed: false, spent: 5 });
+    expect(await client.reserveBudget('spend', 'reqs', 5, 10, 3, 100)).toBeNull();
+    expect(await client.adjustBudget('spend', -2, 100)).toBe(3);
+    const command = JSON.parse(mock.mock.calls[0][1].body);
+    expect(command.slice(2)).toEqual([2, 'spend', 'reqs', 5, 10, 3, 100]);
+    expect(command[0]).toBe('EVAL');
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = oldUrl;
+    if (oldToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = oldToken;
+  }
+});

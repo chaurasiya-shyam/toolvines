@@ -1,0 +1,100 @@
+name: ToolVines Mobile (Android candidate)
+on:
+  pull_request:
+    branches: [dev, main]
+    paths: ['apps/mobile/**', 'lib/image-processing/**', 'lib/local-work/**', '.github/workflows/toolvines-mobile.yml']
+  push:
+    branches: ['feat/mobile-android-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-browser-test-results
+          path: apps/mobile/test-results/
+          if-no-files-found: ignore
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install pinned Android SDK command-line tools and platform
+        shell: bash
+        run: |
+          # Official Android Developers Linux command-line tools package.
+          # https://developer.android.com/studio/#command-line-tools-only
+          sdk="$RUNNER_TEMP/toolvines-android-sdk"
+          mkdir -p "$sdk/cmdline-tools"
+          curl -fSL --retry 3 --max-time 300 'https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip' -o "$RUNNER_TEMP/android-sdk.zip"
+          echo '4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  '"$RUNNER_TEMP/android-sdk.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/android-sdk.zip" -d "$sdk/cmdline-tools"
+          mv "$sdk/cmdline-tools/cmdline-tools" "$sdk/cmdline-tools/latest"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
+          set -o pipefail
+          # API 37 was not available in CI SDK repository; maintained Capacitor 8 uses API 36.
+          "$manager" --sdk_root="$sdk" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          # Hosted runner also defines deprecated ANDROID_SDK_ROOT; keep both paths identical.
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run android
+      - name: Build unsigned release bundle and debug APK
+        run: cd android && ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
+      - name: Check merged manifest permissions
+        run: |
+          python3 - <<'PY'
+          import glob, pathlib
+          files=glob.glob('android/app/build/intermediates/merged_manifests/debug/**/AndroidManifest.xml',recursive=True)
+          assert files, 'No merged debug manifest found'
+          xml=pathlib.Path(files[0]).read_text()
+          for permission in ('INTERNET','MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_MEDIA_IMAGES','READ_MEDIA_VIDEO'):
+              assert 'android.permission.'+permission+'"' not in xml, permission
+          assert 'android:allowBackup="false"' in xml
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolvines-android-candidate
+          path: |
+            apps/mobile/android/app/build/outputs/apk/debug/*.apk
+            apps/mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

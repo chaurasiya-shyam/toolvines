@@ -38,10 +38,12 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
         usage: { inputTokens: 42, outputTokens: 12 },
       });
 
+    const admit = vi.fn().mockResolvedValue(true);
     const provider = new BedrockProvider(5000, { send: mockSend } as any);
     const res = await provider.invokeConverse({
       modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
       fallbackModelId: 'apac.amazon.nova-pro-v1:0',
+      admit,
       systemPrompt: 'Write SQL.',
       messages: [{ role: 'user', content: 'Get active users' }],
       maxTokens: 300,
@@ -49,9 +51,24 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     });
 
     expect(mockSend).toHaveBeenCalledTimes(2);
+    expect(admit).toHaveBeenNthCalledWith(1, 'in.anthropic.claude-haiku-4-5-20251001-v1:0');
+    expect(admit).toHaveBeenNthCalledWith(2, 'apac.amazon.nova-pro-v1:0');
     expect(res.modelId).toBe('apac.amazon.nova-pro-v1:0');
     expect(res.text).toContain('SELECT id FROM users');
     expect(res.usage).toEqual({ inputTokens: 42, outputTokens: 12 });
+  });
+
+  test('Bedrock refuses unadmitted fallback after an ambiguous failure', async () => {
+    const mockSend = vi.fn().mockRejectedValueOnce(Object.assign(new Error('timeout'), { name: 'ModelTimeoutException' }));
+    const admit = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const provider = new BedrockProvider(5000, { send: mockSend } as any);
+    await expect(provider.invokeConverse({
+      modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
+      fallbackModelId: 'apac.amazon.nova-pro-v1:0', admit, systemPrompt: 'Write SQL.',
+      messages: [{ role: 'user', content: 'Get active users' }], maxTokens: 300, temperature: 0.1,
+    })).rejects.toThrow('AI budget admission refused');
+    expect(admit).toHaveBeenCalledTimes(2);
+    expect(mockSend).toHaveBeenCalledTimes(1);
   });
 
   test('BedrockProvider extracts strict structured JSON from Converse toolUse blocks', async () => {
@@ -288,11 +305,20 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
   });
 
   test('isBedrockConfigured detects explicit enablement cleanly', () => {
-    delete process.env.AWS_BEDROCK_ENABLED;
-    delete process.env.BEDROCK_ENABLED;
+    vi.stubEnv('AWS_BEDROCK_ENABLED', '');
+    vi.stubEnv('BEDROCK_ENABLED', '');
+    // Keep the result independent of credentials present on the test machine.
+    vi.stubEnv('AWS_ACCESS_KEY_ID', '');
+    vi.stubEnv('AWS_SECRET_ACCESS_KEY', '');
+    vi.stubEnv('AWS_LAMBDA_FUNCTION_NAME', '');
+    vi.stubEnv('AWS_EXECUTION_ENV', '');
+    vi.stubEnv('ECS_CONTAINER_METADATA_URI', '');
+    vi.stubEnv('ECS_CONTAINER_METADATA_URI_V4', '');
+    vi.stubEnv('AWS_WEB_IDENTITY_TOKEN_FILE', '');
     expect(isBedrockConfigured()).toBe(false);
-    process.env.AWS_BEDROCK_ENABLED = 'true';
+    vi.stubEnv('AWS_BEDROCK_ENABLED', 'true');
     expect(isBedrockConfigured()).toBe(true);
+    vi.unstubAllEnvs();
   });
 
   test('AiMarkdown renders Markdown pipe tables into HTML tables', () => {

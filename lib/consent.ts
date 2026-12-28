@@ -1,6 +1,6 @@
 /**
  * Cookie choices. Google Analytics and Clarity load only after opt-in. Ads can load
- * without it, but stay non-personalised, and never load in Europe until Google's
+ * only after explicit opt-in, and never load in Europe until Google's
  * certified consent message is switched on.
  *
  * The blog is served as plain HTML without React, so buildBlogConsentHtml() repeats
@@ -40,9 +40,10 @@ export function isConsentRegion(timeZone: string | null | undefined): boolean {
 export type AdMode = 'none' | 'non-personalized' | 'personalized';
 
 export function getAdMode(consent: Consent | null, timeZone: string | undefined, googleCmpEnabled: boolean): AdMode {
-  // With Google's message on, its own script collects and applies the visitor's choice there.
-  if (isConsentRegion(timeZone)) return googleCmpEnabled ? 'personalized' : 'none';
-  return consent?.ads ? 'personalized' : 'non-personalized';
+  if (!consent?.ads) return 'none';
+  // Explicit ToolVines consent is necessary, not sufficient for regions requiring a CMP.
+  if (isConsentRegion(timeZone) && !googleCmpEnabled) return 'none';
+  return 'personalized';
 }
 
 export function isGoogleCmpEnabled(): boolean {
@@ -126,11 +127,17 @@ export function buildBlogConsentHtml(options: { gaId: string; clarityId: string;
       var consentRegion = (${isConsentRegion.toString()});
       var zone; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
       var choice = read(), europe = consentRegion(zone);
-      if (ADS && (!europe || CMP)) {
+      function ads() {
+        if (!ADS || (europe && !CMP)) return;
         window.adsbygoogle = window.adsbygoogle || [];
-        if (!europe && !(choice && choice.ads === true)) window.adsbygoogle.requestNonPersonalizedAds = 1;
         load('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS), true);
+        var units = document.querySelectorAll('[data-tv-ad-unit]');
+        for (var i = 0; i < units.length; i++) {
+          units[i].hidden = false;
+          window.adsbygoogle.push({});
+        }
       }
+      if (choice && choice.ads === true) ads();
       if (choice && choice.analytics === true) analytics();
       if (!choice) {
         var box = document.getElementById('tv-consent');
@@ -141,7 +148,7 @@ export function buildBlogConsentHtml(options: { gaId: string; clarityId: string;
           var yes = value === '1';
           try { localStorage.setItem(KEY, JSON.stringify({ analytics: yes, ads: yes })); } catch (e) {}
           box.hidden = true;
-          if (yes) analytics();
+          if (yes && read() && read().ads === true) { analytics(); ads(); }
         });
       }
     })();

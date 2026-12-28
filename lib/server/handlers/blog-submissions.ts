@@ -1,4 +1,4 @@
-import { resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
+import { resolveClientIp, validateAiRequestOrigin, readBoundedJsonObject, RequestBodyTooLarge } from '@/lib/ai/http-security';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
 import {
   createSubmission,
@@ -27,15 +27,12 @@ const refuse = (status: number, message: string) => reply(status, { ok: false, m
 async function readBody(request: Request): Promise<Record<string, unknown> | Response> {
   const origin = validateAiRequestOrigin(request);
   if (!origin.ok) return refuse(origin.status, origin.message);
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_CHARS) return refuse(413, 'This article is too large.');
   try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
-  } catch {
-    // Handled below
+    return await readBoundedJsonObject(request, MAX_BODY_CHARS * 4);
+  } catch (error) {
+    return error instanceof RequestBodyTooLarge
+      ? refuse(413, 'This article is too large.') : refuse(400, 'Malformed JSON payload.');
   }
-  return refuse(400, 'Malformed JSON payload.');
 }
 
 async function overLimit(request: Request, name: string, max: number): Promise<boolean> {

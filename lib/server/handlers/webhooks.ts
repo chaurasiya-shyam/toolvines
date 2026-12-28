@@ -6,7 +6,8 @@ import {
   dynamoSetCache,
   isDynamoAiStateConfigured,
 } from '@/lib/ai/dynamodb-store';
-import { resolveClientIp } from '@/lib/ai/http-security';
+import { resolveClientIp, readBoundedJsonObject, RequestBodyTooLarge, validateAiRequestOrigin } from '@/lib/ai/http-security';
+import { validateOutageEvent } from '@/lib/monitoring/telemetry-policy';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
 
 let snsClient: SNSClient | null = null;
@@ -50,8 +51,11 @@ export async function handleFeedback(request: Request): Promise<Response> {
   try {
     let body: Record<string, any>;
     try {
-      body = (await request.json()) as Record<string, any>;
-    } catch {
+      body = await readBoundedJsonObject(request, 3_145_728 /* 2 MiB image as base64 plus text */);
+    } catch (err) {
+      if (err instanceof RequestBodyTooLarge) {
+        return Response.json({ success: false, error: 'Payload too large.' }, { status: 413 });
+      }
       return Response.json({ success: false, error: 'Malformed JSON payload.' }, { status: 400 });
     }
 
@@ -285,191 +289,63 @@ export async function handleFeedback(request: Request): Promise<Response> {
   }
 }
 
-export function isActionableTelemetryAlert(params: {
-  errorType?: string;
-  statusCode?: number | null;
-  url?: string;
-  message?: string;
-}): boolean {
-  const errorType = String(params.errorType || '').trim();
-  const statusCode =
-    typeof params.statusCode === 'number' && Number.isFinite(params.statusCode)
-      ? params.statusCode
-      : null;
-  const rawUrl = String(params.url || '').trim();
-  const message = String(params.message || '').trim();
-
-  // Ignore aborts/cancellations and expected 429 throttles
-  if (statusCode === 429 || /abort|cancell?ed/i.test(message)) {
-    return false;
-  }
-
-  // Classify ToolVines URLs vs external API URLs
-  if (rawUrl) {
-    try {
-      const parsed = new URL(rawUrl, 'https://toolvines.com');
-      const host = parsed.hostname.toLowerCase();
-      const isToolVinesHost =
-        host === 'toolvines.com' ||
-        host.endsWith('.toolvines.com') ||
-        host === 'localhost' ||
-        host === '127.0.0.1';
-
-      if (isToolVinesHost) {
-        // Ignore stale-client Next.js <Link> prefetch/navigation failures on HTML/RSC page routes
-        if (!parsed.pathname.startsWith('/api/')) {
-          if (errorType === 'API_NETWORK_FAILURE') return false;
-          if (statusCode === 404 && parsed.pathname.endsWith('.txt')) return false;
-        }
-
-        // Ignore expected user validation / auth rejections on AI endpoints (empty input, blocked origin)
-        if (
-          parsed.pathname.startsWith('/api/ai/') &&
-          statusCode !== null &&
-          (statusCode === 400 || statusCode === 401 || statusCode === 403)
-        ) {
-          return false;
-        }
-      }
-    } catch {
-      // Unparseable URL string — continue default checks
-    }
-  }
-
-  return true;
-}
-
 export async function handleTelemetryError(request: Request): Promise<Response> {
+  if (!validateAiRequestOrigin(request).ok || request.headers.get('sec-fetch-site') === 'cross-site') {
+    return Response.json({ success: false }, { status: 403 });
+  }
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
+    return Response.json({ success: false }, { status: 415 });
+  }
+  let input: unknown;
   try {
-    let body: Record<string, any>;
-    try {
-      body = (await request.json()) as Record<string, any>;
-    } catch {
-      return Response.json({ success: false, error: 'Malformed JSON payload.' }, { status: 400 });
-    }
+    input = await readBoundedJsonObject(request, 1024);
+  } catch (error) {
+    return Response.json({ success: false }, { status: error instanceof RequestBodyTooLarge ? 413 : 400 });
+  }
+  const event = validateOutageEvent(input);
+  if (!event) return Response.json({ success: false }, { status: 400 });
 
-    const { toolId, errorType, message, statusCode, url } = body;
-    if (!message || typeof message !== 'string') {
-      return Response.json({ success: false, error: 'Error message is required.' }, { status: 400 });
-    }
-
-    const actionable = isActionableTelemetryAlert({ errorType, statusCode, url, message });
-    if (!actionable) {
-      return Response.json({ success: true, suppressed: true });
-    }
-
-    const webhookUrl = (process.env.TELEMETRY_WEBHOOK_URL || process.env.FEEDBACK_WEBHOOK_URL || '').trim();
-    const snsTopicArn = (process.env.OPS_ALERTS_SNS_TOPIC_ARN || '').trim();
-    const dynamoEnabled = isDynamoAiStateConfigured();
-
-    if (!dynamoEnabled && !snsTopicArn && !webhookUrl) {
-      console.warn('[TELEMETRY API] Telemetry storage and webhooks are unconfigured. Skipping notification.');
-      return Response.json({
-        success: true,
-        warning: 'Environment webhook URL is not configured. Telemetry recorded in server logs.',
-      });
-    }
-
-    let persisted = false;
-    let alertedViaSns = false;
-
-    if (dynamoEnabled && !process.env.VITEST) {
-      const ipHash = await sha256(resolveClientIp(request));
-      const minuteBucket = new Date().toISOString().slice(0, 16);
-      const reqCount = await dynamoIncrBy(`tele_limit:${ipHash}:${minuteBucket}`, 1, 120).catch(() => 0);
-      if (reqCount > 30) {
-        return Response.json({ success: true, throttled: true });
-      }
-
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const sigHash = (await sha256(`${toolId || 'earth-tools'}:${errorType || 'unknown'}:${statusCode || ''}`)).slice(0, 20);
-      const occurrenceCount = await dynamoIncrBy(`telemetry_count:${dateStr}:${sigHash}`, 1, 30 * 86400).catch(() => 1);
-      persisted = await dynamoSetCache(
-        `telemetry_sample:${dateStr}:${sigHash}`,
-        JSON.stringify({
-          toolId: toolId || 'earth-tools',
-          errorType: errorType || 'Unknown Alert',
-          statusCode: statusCode || null,
-          url: String(url || '').slice(0, 300),
-          message: message.slice(0, 1000),
-          occurrencesToday: occurrenceCount,
-          lastSeenAt: new Date().toISOString(),
-        }),
-        30 * 86400,
-      );
-
-      // For transient single-client network failures, alert starting at 3 occurrences/day;
-      // alert on the first 5xx/404/API HTTP error and repeat only at major milestones (50, 250).
-      const shouldEmail =
-        errorType === 'API_NETWORK_FAILURE'
-          ? occurrenceCount === 3 || occurrenceCount === 50 || occurrenceCount === 250
-          : occurrenceCount === 1 || occurrenceCount === 50 || occurrenceCount === 250;
-
-      if (shouldEmail) {
-        alertedViaSns = await publishOpsAlert(
-          `ToolVines API Alert [${toolId || 'earth-tools'}]: ${errorType || 'Error'} (x${occurrenceCount})`,
-          [
-            `Tool ID: ${toolId || 'earth-tools'}`,
-            `Error Type: ${errorType || 'Unknown Alert'}`,
-            `Status Code: ${statusCode || 'N/A'}`,
-            `Target URL: ${url || 'N/A'}`,
-            `Occurrences Today: ${occurrenceCount}`,
-            '',
-            `Message:\n${message.slice(0, 1000)}`,
-          ].join('\n'),
-        );
-      }
-    } else if (snsTopicArn && !process.env.VITEST) {
-      alertedViaSns = await publishOpsAlert(
-        `ToolVines API Alert [${toolId || 'earth-tools'}]: ${errorType || 'Error'}`,
-        `URL: ${url || 'N/A'}\nStatus: ${statusCode || 'N/A'}\nMessage: ${message.slice(0, 1000)}`,
-      );
-    }
-
-    if (!webhookUrl) {
-      return Response.json({ success: true, persisted, alerted: alertedViaSns });
-    }
-
-    const discordPayload = {
-      username: 'Earth Telemetry Alerts',
-      avatar_url: 'https://raw.githubusercontent.com/lucide-react/lucide/main/icons/globe.png',
-      embeds: [
-        {
-          title: `API Outage / Error: ${errorType || 'Unknown Alert'}`,
-          description: 'An error occurred while interacting with a third-party API dataset.',
-          color: 15680580,
-          fields: [
-            { name: 'Tool ID', value: toolId || 'earth-tools', inline: true },
-            { name: 'Status Code', value: String(statusCode || 'N/A'), inline: true },
-            { name: 'Target URL', value: url || 'N/A', inline: false },
-            { name: 'Error Message', value: `\`\`\`\n${message.substring(0, 1000)}\n\`\`\``, inline: false },
-            { name: 'Environment', value: process.env.NODE_ENV || 'production', inline: true },
-            { name: 'Timestamp', value: new Date().toISOString(), inline: true },
-          ],
-          footer: { text: 'System Telemetry Agent' },
-        },
-      ],
-    };
-
-    const response = await fetch(webhookUrl, {
+  // Shared limits are mandatory, even for installations with SNS/webhook only.
+  // No independent local fallback and no raw IP or individual error sample.
+  if (!isDynamoAiStateConfigured()) return Response.json({ success: true, suppressed: true });
+  try {
+    const time = new Date().toISOString();
+    const minuteBucket = time.slice(0, 16);
+    const date = time.slice(0, 10);
+    // Per-client buckets first, so one client cannot crowd out real reports
+    // or trigger an ops alert alone. Only a salted hash of the IP is stored.
+    const client = (await sha256(`telemetry:${resolveClientIp(request)}`)).slice(0, 24);
+    const clientMinute = await dynamoIncrBy(`telemetry_v2_client_rate:${minuteBucket}:${client}`, 1, 180);
+    if (!Number.isSafeInteger(clientMinute) || clientMinute <= 0) throw new Error('Unavailable quota');
+    if (clientMinute > 6) return Response.json({ success: false }, { status: 429 });
+    const clientDay = await dynamoIncrBy(`telemetry_v2_client_day:${date}:${client}`, 1, 2 * 86400);
+    if (!Number.isSafeInteger(clientDay) || clientDay <= 0) throw new Error('Unavailable quota');
+    if (clientDay > 3) return Response.json({ success: true, suppressed: true });
+    const rate = await dynamoIncrBy(`telemetry_v2_rate:${minuteBucket}`, 1, 180);
+    if (!Number.isSafeInteger(rate) || rate <= 0) throw new Error('Unavailable quota');
+    if (rate > 120) return Response.json({ success: false }, { status: 429 });
+    const signature = `${event.endpoint}:${event.kind}:${event.status ?? 'none'}`;
+    const count = await dynamoIncrBy(`telemetry_v2_count:${date}:${signature}`, 1, 30 * 86400);
+    if (!Number.isSafeInteger(count) || count <= 0) throw new Error('Unavailable quota');
+    // Browser reports are unverified, not an authoritative uptime measurement.
+    // Aggregate across at least three reports, repeat only at milestones.
+    if (![3, 50, 250].includes(count)) return Response.json({ success: true });
+    const alertCount = await dynamoIncrBy(`telemetry_v2_alerts:${date}`, 1, 2 * 86400);
+    if (!Number.isSafeInteger(alertCount) || alertCount <= 0) throw new Error('Unavailable quota');
+    if (alertCount > 20) return Response.json({ success: true, suppressed: true });
+    const text = `Unverified browser outage reports: ${event.endpoint}; ${event.kind}; HTTP ${event.status ?? 'none'}; count today: ${count}. Investigate using server-side monitoring.`;
+    const alerted = await publishOpsAlert('ToolVines aggregate outage signal', text);
+    const webhookUrl = (process.env.TELEMETRY_WEBHOOK_URL || '').trim();
+    if (!webhookUrl) return Response.json({ success: true, alerted });
+    const result = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(discordPayload),
+      body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
+      signal: AbortSignal.timeout(5000),
     });
-
-    if (!response.ok) {
-      return Response.json(
-        { success: false, error: `Discord rejected webhook with status ${response.status}` },
-        { status: 502 },
-      );
-    }
-
-    return Response.json({ success: true });
-  } catch (error: unknown) {
-    console.error('[TELEMETRY API] Error sending notification:', error);
-    return Response.json(
-      { success: false, error: error instanceof Error ? error.message : 'Internal Server Error' },
-      { status: 500 },
-    );
+    return Response.json({ success: result.ok }, { status: result.ok ? 200 : 502 });
+  } catch {
+    // Suppress all raw exceptions; they can contain provider URLs and credentials.
+    return Response.json({ success: false }, { status: 503 });
   }
 }

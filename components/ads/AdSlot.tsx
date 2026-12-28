@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { useConsent } from '@/hooks/useConsent';
+import { getAdMode, getTimeZone, isGoogleCmpEnabled } from '@/lib/consent';
 import {
   type AdPlacement,
   getAdSenseClientId,
@@ -33,7 +35,9 @@ export function AdSlot({
 
   const clientId = getAdSenseClientId();
   const slotId = getAdSenseSlotId(placement);
-  const canRender = shouldRenderAdSlot(placement, pathname);
+  const consent = useConsent();
+  const canRender = shouldRenderAdSlot(placement, pathname) &&
+    getAdMode(consent ?? null, getTimeZone(), isGoogleCmpEnabled()) !== 'none';
   const renderKey = `${pathname || '/'}:${placement}:${slotId}`;
 
   useEffect(() => {

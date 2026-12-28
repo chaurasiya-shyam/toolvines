@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
+import { redisClient } from '@/lib/ai/redis';
 import { checkGlobalAiBudget } from '@/lib/ai/cost-guard';
 import { dynamoIncrBy, isDynamoAiStateConfigured } from '@/lib/ai/dynamodb-store';
-import { resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
+import { resolveClientIp, validateAiRequestOrigin, readBoundedJsonObject, RequestBodyTooLarge } from '@/lib/ai/http-security';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
 import {
   clearCookieHeader,
@@ -49,7 +50,8 @@ const CHANNEL_LABELS: Record<string, string> = {
 const localLoginAttemptMap = new Map<string, number>();
 
 export function getAdminSecret(): string {
-  return (process.env.ADMIN_ANALYTICS_SECRET || '').trim();
+  const value = (process.env.ADMIN_ANALYTICS_SECRET || '').trim();
+  return process.env.NODE_ENV === 'production' && !process.env.VITEST && Buffer.byteLength(value) < 32 ? '' : value;
 }
 
 function getAdminCookieSigningSecret(): string {
@@ -96,7 +98,7 @@ export async function handleAdminLogin(request: Request): Promise<Response> {
   const adminSecret = getAdminSecret();
   if (!adminSecret) {
     return Response.json(
-      { ok: false, message: 'Admin analytics is not configured on this server (missing ADMIN_ANALYTICS_SECRET).' },
+      { ok: false, message: 'Admin analytics is not configured on this server (ADMIN_ANALYTICS_SECRET is missing or shorter than 32 bytes).' },
       { status: 503 },
     );
   }
@@ -104,13 +106,28 @@ export async function handleAdminLogin(request: Request): Promise<Response> {
   const ipHash = await sha256(resolveClientIp(request));
   const bucket15m = Math.floor(Date.now() / (15 * 60 * 1000));
   const rlKey = `admin:login_rl:${ipHash}:${bucket15m}`;
-  const attempts = isDynamoAiStateConfigured()
-    ? await dynamoIncrBy(rlKey, 1, 900).catch(() => 1)
-    : (() => {
-        const next = (localLoginAttemptMap.get(rlKey) ?? 0) + 1;
-        localLoginAttemptMap.set(rlKey, next);
-        return next;
-      })();
+  let attempts: number;
+  try {
+    if (isDynamoAiStateConfigured()) {
+      attempts = await dynamoIncrBy(rlKey, 1, 900);
+      if (!Number.isSafeInteger(attempts) || attempts < 1) throw new Error('Rate limiter unavailable');
+    } else if (redisClient.hasConfig()) {
+      const count = await redisClient.incrementWithTtl(rlKey, 900);
+      if (count === null) throw new Error('Rate limiter unavailable');
+      attempts = count;
+    } else {
+      if (process.env.NODE_ENV === 'production' && !process.env.VITEST) throw new Error('Shared rate limiter unavailable');
+      // Bound memory and retain live buckets; refuse new keys when full.
+      for (const key of localLoginAttemptMap.keys()) {
+        if (!key.endsWith(`:${bucket15m}`)) localLoginAttemptMap.delete(key);
+      }
+      if (!localLoginAttemptMap.has(rlKey) && localLoginAttemptMap.size >= 4096) throw new Error('Rate limiter full');
+      attempts = (localLoginAttemptMap.get(rlKey) ?? 0) + 1;
+      localLoginAttemptMap.set(rlKey, attempts);
+    }
+  } catch {
+    return Response.json({ ok: false, message: 'Login temporarily unavailable.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   if (attempts > 10) {
     return Response.json(
@@ -121,8 +138,9 @@ export async function handleAdminLogin(request: Request): Promise<Response> {
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 16_384);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 
@@ -157,7 +175,9 @@ export async function handleAdminLogin(request: Request): Promise<Response> {
   );
 }
 
-export async function handleAdminLogout(): Promise<Response> {
+export async function handleAdminLogout(request: Request): Promise<Response> {
+  const originCheck = validateAiRequestOrigin(request);
+  if (!originCheck.ok) return Response.json({ ok: false, message: originCheck.message }, { status: originCheck.status, headers: { 'Cache-Control': 'no-store' } });
   return Response.json(
     { ok: true, authenticated: false },
     {
@@ -458,8 +478,9 @@ export async function handleAdminModerateComment(request: Request): Promise<Resp
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 16_384);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 

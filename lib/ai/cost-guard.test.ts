@@ -6,6 +6,7 @@ import {
   checkSubnetDailyLimit,
   COMMUNITY_DAILY_POOL_FULL_MESSAGE,
   estimateCostMicroUsd,
+  estimateMaxRequestMicroUsd,
   extractSubnetPrefix,
   getGlobalDailyRequestCap,
   getGlobalDailyUsdCapMicro,
@@ -170,6 +171,27 @@ describe('AI Cost-Guard, Anti-Abuse & Usage Shield', () => {
     const s1 = await checkSessionRateLimit('sid-abc123456789', 5);
     expect(s1.allowed).toBe(true);
     expect(s1.remaining).toBe(15);
+  });
+
+  test('reserves more headroom for multibyte text and a more expensive fallback model', () => {
+    const base = { provider: 'bedrock', model: 'nova-micro', maxOutputTokens: 400 };
+    const ascii = new TextEncoder().encode('a'.repeat(200)).byteLength;
+    const hindi = new TextEncoder().encode('अ'.repeat(200)).byteLength;
+    expect(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi })).toBeGreaterThan(estimateMaxRequestMicroUsd({ ...base, inputBytes: ascii }));
+    expect(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi, fallbackModel: 'claude-haiku' })).toBeGreaterThan(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi }));
+  });
+
+  test('retains admission on ambiguous provider outcome or missing usage; reconciles actual usage above 350', async () => {
+    const first = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'bedrock', model: 'claude-haiku', inputBytes: 900, maxOutputTokens: 900 });
+    expect(first.allowed).toBe(true);
+    const saved = (await checkGlobalAiBudget()).spentMicroUsd;
+    const args = { tool: 'sql-query-generator', provider: 'bedrock', model: 'claude-haiku', dateStr: first.dateStr, reservedMicroUsd: first.reservedMicroUsd };
+    expect(await reconcileGlobalAiSpend({ ...args, failed: true })).toBe(first.reservedMicroUsd);
+    expect(await reconcileGlobalAiSpend(args)).toBe(first.reservedMicroUsd);
+    expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(saved);
+    const cost = await reconcileGlobalAiSpend({ ...args, inputTokens: 1000, outputTokens: 500 });
+    expect(cost).toBe(3500);
+    expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(cost);
   });
 
   test('defaults global cloud cap to $12/day and prevents concurrent spikes from overshooting', async () => {

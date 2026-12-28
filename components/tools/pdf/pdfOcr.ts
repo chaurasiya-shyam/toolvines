@@ -75,7 +75,7 @@ async function renderPage(page: any): Promise<HTMLCanvasElement> {
   canvas.height = Math.ceil(viewport.height);
   const canvasContext = canvas.getContext('2d');
   if (!canvasContext) throw new Error('This browser could not prepare the page for OCR.');
-  await page.render({ canvasContext, viewport }).promise;
+  await page.render({ canvas: null, canvasContext, viewport }).promise;
   return canvas;
 }
 
