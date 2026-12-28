@@ -533,6 +533,14 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   }, [indentation, sortKeys, input, mode]);
 
   const inputEditorRef = useRef<any>(null);
+  // The full .xlsx workbook is built after the quick CSV preview; skip that late update if the tool has unmounted.
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const analytics = useToolAnalytics(tool!);
 
   // Compute the language mode for the output editor based on mode
@@ -1005,7 +1013,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       setOutput(table.csv);
       setSuccess(`Generated spreadsheet (${table.rows.length} rows × ${table.headers.length} columns).`);
       void jsonToXlsxWorkbook(input, 'Export').then((res) => {
-        if (res.ok) {
+        if (res.ok && mountedRef.current) {
           setExcelPreviewTable({ headers: res.headers, rows: res.rows, blob: res.blob });
         }
       });
