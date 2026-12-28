@@ -145,12 +145,15 @@ describe('Private-safe aggregate telemetry', () => {
   });
 
   test('valid event increments only finite aggregate counters and notifies at milestone', async () => {
-    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(3).mockResolvedValueOnce(1);
+    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(1)
+      .mockResolvedValueOnce(1).mockResolvedValueOnce(3).mockResolvedValueOnce(1);
     stores.sns.mockResolvedValueOnce({});
     const result = await handleTelemetryError(request({ endpoint: 'worldbank', kind: 'http', status: 502 }));
     expect(result.status).toBe(200);
-    expect(stores.incr).toHaveBeenCalledTimes(3);
-    expect(stores.incr.mock.calls[1][0]).toMatch(/^telemetry_v2_count:.*:worldbank:http:502$/);
+    expect(stores.incr).toHaveBeenCalledTimes(5);
+    expect(stores.incr.mock.calls[0][0]).toMatch(/^telemetry_v2_client_rate:.*:[0-9a-f]{24}$/);
+    expect(stores.incr.mock.calls.some(([key]) => String(key).includes('127.0.0.1'))).toBe(false);
+    expect(stores.incr.mock.calls[3][0]).toMatch(/^telemetry_v2_count:.*:worldbank:http:502$/);
     expect(stores.sns).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledTimes(1);
     const [, init] = vi.mocked(fetch).mock.calls[0];
@@ -160,13 +163,27 @@ describe('Private-safe aggregate telemetry', () => {
     });
   });
 
+  test('one client cannot flood the shared limit or raise an alert alone', async () => {
+    const body = { endpoint: 'worldbank', kind: 'http', status: 502 };
+    stores.incr.mockResolvedValueOnce(7);
+    expect((await handleTelemetryError(request(body))).status).toBe(429);
+    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(4);
+    const suppressed = await handleTelemetryError(request(body));
+    expect(suppressed.status).toBe(200);
+    expect(await suppressed.json()).toEqual({ success: true, suppressed: true });
+    expect(stores.incr).toHaveBeenCalledTimes(3);
+    expect(stores.sns).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   test('shared limit unavailable, exceeded or absent: suppress external alerts', async () => {
     const body = { endpoint: 'ai-status', kind: 'network' };
     stores.incr.mockRejectedValueOnce(new Error('SECRET'));
     expect((await handleTelemetryError(request(body))).status).toBe(503);
-    stores.incr.mockResolvedValueOnce(121);
+    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(1).mockResolvedValueOnce(121);
     expect((await handleTelemetryError(request(body))).status).toBe(429);
-    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(3).mockResolvedValueOnce(21);
+    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(1)
+      .mockResolvedValueOnce(1).mockResolvedValueOnce(3).mockResolvedValueOnce(21);
     expect((await handleTelemetryError(request(body))).status).toBe(200);
     stores.configured.mockReturnValue(false);
     expect((await handleTelemetryError(request(body))).status).toBe(200);

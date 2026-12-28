@@ -39,3 +39,21 @@ test('structured logs discard raw IP and remote error contents', () => {
   expect(output).not.toHaveProperty('ip');
   expect(JSON.stringify(output)).not.toContain('private-document');
 });
+
+test('structured logs keep only a fixed error category', () => {
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  const cases: [string, string][] = [
+    ['Groq HTTP 429 for user secret-prompt', 'http_429'],
+    ['ThrottlingException: Rate exceeded', 'throttled'],
+    ['The operation was aborted due to timeout', 'timeout'],
+    ['fetch failed: ECONNRESET 10.0.0.1', 'unavailable'],
+    ['private text only', 'operation_failed'],
+  ];
+  for (const [error, expected] of cases) {
+    log.mockClear();
+    logStructured({ timestamp: '2026-12-28T00:00:00Z', level: 'WARN', event: 'provider_error', error });
+    const output = JSON.parse(log.mock.calls[0][0]);
+    expect(output.error).toBe(expected);
+    expect(JSON.stringify(output)).not.toMatch(/secret-prompt|10\.0\.0\.1|private text/);
+  }
+});

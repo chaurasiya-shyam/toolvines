@@ -5,7 +5,7 @@ import {
   dynamoIncrCounters,
   isDynamoAiStateConfigured,
 } from '@/lib/ai/dynamodb-store';
-import { isAllowedAiHost, resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
+import { isAllowedAiHost, readBoundedJsonObject, RequestBodyTooLarge, resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
 
 const ANALYTICS_TTL_SECONDS = 90 * 86400;
@@ -217,8 +217,11 @@ export async function handleAnalyticsCollect(request: Request): Promise<Response
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 4_096);
+  } catch (err) {
+    if (err instanceof RequestBodyTooLarge) {
+      return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
+    }
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 

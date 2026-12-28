@@ -17,7 +17,10 @@ describe('server-side signed cookie protocol', () => {
     expect(extractSignedCookie(requestFor(pair), 'one', secret)).toBe(result.id);
     expect(extractSignedCookie(requestFor(pair.replace('one=', 'two=')), 'two', secret)).toBeNull();
     expect(extractSignedCookie(requestFor(pair), 'one', secret + '-rotated')).toBeNull();
+    // Small clock differences between server instances are tolerated.
     vi.setSystemTime(+now - 1000);
+    expect(extractSignedCookie(requestFor(pair), 'one', secret)).toBe(result.id);
+    vi.setSystemTime(+now - 61_000);
     expect(extractSignedCookie(requestFor(pair), 'one', secret)).toBeNull();
     vi.setSystemTime(+now + 10000);
     expect(extractSignedCookie(requestFor(pair), 'one', secret)).toBeNull();

@@ -22,6 +22,18 @@ if (!originVerifySecret) {
   );
 }
 
+// The runtime refuses signing secrets shorter than 32 bytes in production
+// (AI sessions and admin login would answer 503), so fail the deploy instead.
+const MIN_SECRET_BYTES = 32;
+if (Buffer.byteLength(originVerifySecret) < MIN_SECRET_BYTES) {
+  throw new Error(
+    `TV_ORIGIN_VERIFY_SECRET must be at least ${MIN_SECRET_BYTES} bytes (it also signs AI session cookies).`,
+  );
+}
+if (adminAnalyticsSecret && Buffer.byteLength(adminAnalyticsSecret) < MIN_SECRET_BYTES) {
+  throw new Error(`TV_ADMIN_ANALYTICS_SECRET must be at least ${MIN_SECRET_BYTES} bytes.`);
+}
+
 const allowedAiHostsRaw =
   process.env.TV_ALLOWED_AI_HOSTS ||
   String(app.node.tryGetContext('allowedAiHosts') || '').trim();

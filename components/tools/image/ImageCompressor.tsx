@@ -8,7 +8,7 @@ import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
 import { StatRow } from '@/components/tools/shared/StatRow';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { inspectImage, prepareImage, IMAGE_PREPARATION_LIMITS } from '@/lib/image-processing/browser';
+import { inspectImage, prepareImage, fitWithinOutputLimit, IMAGE_PREPARATION_LIMITS } from '@/lib/image-processing/browser';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
 import type { ToolAssistantSuggestion, ToolResultSummary } from '@/lib/tool-types';
 import { errorStatus, type UiStatus } from '@/lib/ui-status';
@@ -179,6 +179,9 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
     const mW = parseCap(maxWInput), mH = parseCap(maxHInput);
     const ratio = Math.min(1, (dpiOpt.maxPx ?? Infinity) / Math.max(outW, outH), (mW ?? Infinity) / outW, (mH ?? Infinity) / outH);
     outW = Math.max(1, Math.round(outW * ratio)); outH = Math.max(1, Math.round(outH * ratio));
+    // Very large photos are reduced to the shared output limit; the result note shows the final size.
+    const fitted = fitWithinOutputLimit(outW, outH);
+    outW = fitted.width; outH = fitted.height;
     const parsedKb = Number(targetKb.trim());
     if (useTargetSize && (!targetKb.trim() || !Number.isFinite(parsedKb) || parsedKb <= 0 || parsedKb * 1000 > IMAGE_PREPARATION_LIMITS.outputBytes)) throw new Error('Enter a valid file-size limit (up to 20 MB).');
     const targetBytes = useTargetSize ? Math.floor(parsedKb * 1000) : undefined;

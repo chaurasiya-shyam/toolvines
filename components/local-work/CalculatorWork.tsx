@@ -143,21 +143,23 @@ export function CalculatorWork({
         {t.calculate}
       </button>
       {error && <p role="alert">{t.invalid}</p>}
-      {result !== null && (
-        <p aria-live="polite">
-          {t.result}:{" "}
-          {kind === "age"
-            ? new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN").format(
-                result,
-              ) +
-              " " +
-              t.years
-            : new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
-                style: "currency",
-                currency: "INR",
-              }).format(result)}
-        </p>
-      )}
+      <div aria-live="polite">
+        {result !== null && (
+          <p>
+            {t.result}:{" "}
+            {kind === "age"
+              ? new Intl.NumberFormat(
+                  locale === "hi" ? "hi-IN" : "en-IN",
+                ).format(result) +
+                " " +
+                t.years
+              : new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                }).format(result)}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

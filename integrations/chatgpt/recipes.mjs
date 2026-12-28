@@ -10,10 +10,10 @@ const format = formats.default('jpeg');
 const notSensitive = 'Only ordinary non-sensitive raster images. Never use government ID documents, payment cards, medical records, passwords, authentication codes, or other restricted data. This opens a local processing widget; no file is uploaded to ToolVines.';
 
 export const definitions = {
-  compress_image: { title: 'Compress image', description: 'Create a new image that does not exceed the specified byte cap, preserving dimensions. ' + notSensitive, schema: z.object({ maxBytes: bytes, format, quality }).strict() },
+  compress_image: { title: 'Compress image', description: 'Create a new image that does not exceed the specified byte cap, preserving dimensions (source up to 16 megapixels; use resize_image first for larger photos). ' + notSensitive, schema: z.object({ maxBytes: bytes, format, quality }).strict() },
   resize_image: { title: 'Resize image', description: 'Resize an ordinary image to exact pixel dimensions with an explicit fit. ' + notSensitive, schema: z.object({ width: dimension, height: dimension, fit, format, quality }).strict() },
   crop_image: { title: 'Crop image', description: 'Crop an ordinary image by an explicit rectangle in its oriented pixel coordinates, or open the editor to choose one. ' + notSensitive, schema: z.object({ crop: crop.optional(), format, quality }).strict() },
-  convert_image: { title: 'Convert image format', description: 'Convert JPEG, PNG, or WebP to the selected format. ' + notSensitive, schema: z.object({ format: formats, quality }).strict() },
+  convert_image: { title: 'Convert image format', description: 'Convert JPEG, PNG, or WebP up to 16 megapixels to the selected format. ' + notSensitive, schema: z.object({ format: formats, quality }).strict() },
   prepare_photo: { title: 'Prepare ordinary photo', description: 'Prepare a non-sensitive ordinary photo with exact dimensions and optional maximum bytes. Not identity-document creation or verification. ' + notSensitive, schema: z.object({ width: dimension, height: dimension, maxBytes: bytes.optional(), fit, format, quality }).strict() },
 };
 export const recipeSchema = z.object({

@@ -138,5 +138,19 @@ export function logStructured(payload: LogPayload): void {
   const metric = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
   console.log(JSON.stringify({ timestamp, level, event: token(event) ?? 'ai_event', tool: token(tool), provider: token(provider),
     model: token(model), cached, durationMs: metric(durationMs), inputTokens: metric(inputTokens), outputTokens: metric(outputTokens),
-    costMicroUsd: metric(costMicroUsd), ...(error ? { error: 'operation_failed' } : {}) }));
+    costMicroUsd: metric(costMicroUsd), ...(error ? { error: classifyLogError(error) } : {}) }));
+}
+
+/**
+ * Map raw error text to a fixed category so operators can tell throttling,
+ * timeouts and HTTP failures apart without logging the text itself.
+ */
+export function classifyLogError(error: string): string {
+  const status = /\b(?:http|status)[\s:=_-]*([1-5]\d\d)\b/i.exec(error);
+  if (status) return `http_${status[1]}`;
+  if (/throttl|too many requests|rate.?limit/i.test(error)) return 'throttled';
+  if (/time(?:d)?\s?out|abort/i.test(error)) return 'timeout';
+  if (/budget|quota/i.test(error)) return 'budget';
+  if (/unavailable|econn|enotfound|network|fetch failed/i.test(error)) return 'unavailable';
+  return 'operation_failed';
 }

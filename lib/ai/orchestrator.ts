@@ -284,17 +284,23 @@ export class AIServiceOrchestrator {
     let lastReservation: Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
     let lastReservedModel: string | undefined;
     let budgetDenied = false;
+    let budgetDeniedMessage = COMMUNITY_DAILY_POOL_FULL_MESSAGE;
     const admit = (provider: AiProviderType) => async (model: string) => {
       if (budgetDenied) return false;
       const reservation = await tryReserveGlobalAiBudget({ tool: cleanTool, provider, model,
         inputBytes: totalInputBytes, maxOutputTokens: spec.maxTokens });
-      if (!reservation.allowed) { budgetDenied = true; return false; }
+      if (!reservation.allowed) {
+        budgetDenied = true;
+        // A budget-store outage must not tell users the daily pool is used up.
+        budgetDeniedMessage = reservation.reason || COMMUNITY_DAILY_POOL_FULL_MESSAGE;
+        return false;
+      }
       lastReservation = reservation;
       lastReservedModel = model;
       return true;
     };
     const budgetFailure = (): AIResponse => ({ success: false, cached: false, budgetShieldActive: true,
-      message: COMMUNITY_DAILY_POOL_FULL_MESSAGE });
+      message: budgetDeniedMessage });
 
     // 3. Primary provider: Amazon Bedrock (Converse API with tier routing & structured tool-use)
     if (this.bedrockAvailable) {
@@ -511,11 +517,16 @@ export class AIServiceOrchestrator {
       let lastReservation: Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
       let lastReservedModel: string | undefined;
       let budgetDenied = false;
+      let budgetDeniedMessage = COMMUNITY_DAILY_POOL_FULL_MESSAGE;
       const admitStream = async (model: string) => {
         if (budgetDenied) return false;
         const reservation = await tryReserveGlobalAiBudget({ tool: cleanTool, provider: 'bedrock', model,
           inputBytes: streamInputBytes, maxOutputTokens: spec.maxTokens });
-        if (!reservation.allowed) { budgetDenied = true; return false; }
+        if (!reservation.allowed) {
+          budgetDenied = true;
+          budgetDeniedMessage = reservation.reason || COMMUNITY_DAILY_POOL_FULL_MESSAGE;
+          return false;
+        }
         lastReservation = reservation;
         lastReservedModel = model;
         return true;
@@ -594,7 +605,7 @@ export class AIServiceOrchestrator {
         return;
       } catch (err: unknown) {
         if (budgetDenied) {
-          yield { type: 'error', message: COMMUNITY_DAILY_POOL_FULL_MESSAGE };
+          yield { type: 'error', message: budgetDeniedMessage };
           return;
         }
         // Ambiguous stream failure conservatively retains its reservation.

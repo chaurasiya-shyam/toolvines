@@ -62,6 +62,8 @@ public class ToolVinesImportPlugin extends Plugin {
             try {
                 Uri uri = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getData() : intent.getParcelableExtra(Intent.EXTRA_STREAM);
                 if (uri == null || !"content".equals(uri.getScheme())) throw new IllegalArgumentException();
+                // Another app must not make us read our own private provider files on its behalf.
+                if ((getContext().getPackageName() + ".fileprovider").equals(uri.getAuthority())) throw new IllegalArgumentException();
                 String mime = intent.getType();
                 if (mime == null) mime = getContext().getContentResolver().getType(uri);
                 if (!"application/pdf".equals(mime) && !"image/jpeg".equals(mime) && !"image/png".equals(mime) && !"image/webp".equals(mime))

@@ -8,7 +8,7 @@ import {
   dynamoSetCache,
   isDynamoAiStateConfigured,
 } from '@/lib/ai/dynamodb-store';
-import { resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
+import { readBoundedJsonObject, RequestBodyTooLarge, resolveClientIp, validateAiRequestOrigin } from '@/lib/ai/http-security';
 import { sha256 } from '@/lib/ai/rate-limiter-service';
 import { createSignedCookie, extractSignedCookie, hasSessionSigningSecret } from '@/lib/ai/session-token';
 import type { ToolComment, ToolEngagementSummary, VoteReaction } from '@/lib/engagement/types';
@@ -286,8 +286,11 @@ export async function handleEngagementVote(request: Request): Promise<Response> 
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 16_384);
+  } catch (err) {
+    if (err instanceof RequestBodyTooLarge) {
+      return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
+    }
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 
@@ -426,8 +429,11 @@ export async function handleEngagementComment(request: Request): Promise<Respons
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+    body = await readBoundedJsonObject(request, 16_384);
+  } catch (err) {
+    if (err instanceof RequestBodyTooLarge) {
+      return Response.json({ ok: false, message: 'Payload too large.' }, { status: 413 });
+    }
     return Response.json({ ok: false, message: 'Malformed JSON payload.' }, { status: 400 });
   }
 

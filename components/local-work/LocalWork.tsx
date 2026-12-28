@@ -354,15 +354,17 @@ function LandWork({ t, locale }: { t: WorkText; locale: Locale }) {
         {t.convert}
       </button>
       {error && <p role="alert">{t.landInvalid}</p>}
-      {value !== null && (
-        <p aria-live="polite">
-          {t.result}:{" "}
-          {new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
-            maximumSignificantDigits: 10,
-          }).format(value)}{" "}
-          {t.units[to]}
-        </p>
-      )}
+      <div aria-live="polite">
+        {value !== null && (
+          <p>
+            {t.result}:{" "}
+            {new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+              maximumSignificantDigits: 10,
+            }).format(value)}{" "}
+            {t.units[to]}
+          </p>
+        )}
+      </div>
       <p>{t.approx}</p>
     </section>
   );

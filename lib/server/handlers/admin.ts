@@ -98,7 +98,7 @@ export async function handleAdminLogin(request: Request): Promise<Response> {
   const adminSecret = getAdminSecret();
   if (!adminSecret) {
     return Response.json(
-      { ok: false, message: 'Admin analytics is not configured on this server (missing ADMIN_ANALYTICS_SECRET).' },
+      { ok: false, message: 'Admin analytics is not configured on this server (ADMIN_ANALYTICS_SECRET is missing or shorter than 32 bytes).' },
       { status: 503 },
     );
   }

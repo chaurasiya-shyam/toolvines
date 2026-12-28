@@ -43,5 +43,12 @@ describe("expanded local workspace", () => {
     expect(() =>
       validatePdfSelection("extract", [new Blob(["a"])], "1,2"),
     ).not.toThrow();
+    // Phone photos are re-encoded first, so originals above the 12 MiB PDF cap are accepted.
+    const photo = { size: 15 * 1024 * 1024 } as Blob;
+    expect(() => validatePdfSelection("photos", [photo, photo], "")).not.toThrow();
+    expect(() => validatePdfSelection("merge", [photo, photo], "")).toThrow();
+    expect(() =>
+      validatePdfSelection("photos", [{ size: 21 * 1024 * 1024 } as Blob], ""),
+    ).toThrow();
   });
 });

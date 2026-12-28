@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { drawingGeometry, encodeWithinLimit, IMAGE_PREPARATION_LIMITS, readRasterHeader, validatePreparationOptions } from './browser';
+import { drawingGeometry, encodeWithinLimit, fitWithinOutputLimit, IMAGE_PREPARATION_LIMITS, readRasterHeader, validatePreparationOptions } from './browser';
 
 const png = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+p6d8AAAAASUVORK5CYII=', 'base64'));
 function jpeg(width: number, height: number) {
@@ -65,5 +65,21 @@ describe('strict byte budget', () => {
     const c=new AbortController(); c.abort(); const encode=vi.fn(encoder);
     await expect(encodeWithinLimit(encode,{format:'jpeg',signal:c.signal})).rejects.toMatchObject({name:'AbortError'});
     expect(encode).not.toHaveBeenCalled();
+  });
+});
+
+describe('large photo output sizing', () => {
+  it('asks for an explicit size instead of failing late on a 24 MP photo kept at original size', () => {
+    expect(() => drawingGeometry(6000, 4000, { format: 'jpeg' })).toThrow(/smaller width and height or crop/);
+    expect(drawingGeometry(6000, 4000, { format: 'jpeg', crop: { x: 0, y: 0, width: 600, height: 800 } }).width).toBe(600);
+  });
+  it('fits the output limit and an optional long side while keeping the aspect ratio', () => {
+    const fitted = fitWithinOutputLimit(6000, 4000);
+    expect(fitted.scaled).toBe(true);
+    expect(fitted.width * fitted.height).toBeLessThanOrEqual(IMAGE_PREPARATION_LIMITS.outputPixels);
+    expect(Math.abs(fitted.width / fitted.height - 1.5)).toBeLessThan(0.01);
+    expect(drawingGeometry(6000, 4000, { format: 'jpeg', width: fitted.width, height: fitted.height }).width).toBe(fitted.width);
+    expect(fitWithinOutputLimit(4000, 3000, 3508)).toEqual({ width: 3508, height: 2631, scaled: true });
+    expect(fitWithinOutputLimit(1200, 1600)).toEqual({ width: 1200, height: 1600, scaled: false });
   });
 });

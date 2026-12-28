@@ -305,11 +305,20 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
   });
 
   test('isBedrockConfigured detects explicit enablement cleanly', () => {
-    delete process.env.AWS_BEDROCK_ENABLED;
-    delete process.env.BEDROCK_ENABLED;
+    vi.stubEnv('AWS_BEDROCK_ENABLED', '');
+    vi.stubEnv('BEDROCK_ENABLED', '');
+    // Keep the result independent of credentials present on the test machine.
+    vi.stubEnv('AWS_ACCESS_KEY_ID', '');
+    vi.stubEnv('AWS_SECRET_ACCESS_KEY', '');
+    vi.stubEnv('AWS_LAMBDA_FUNCTION_NAME', '');
+    vi.stubEnv('AWS_EXECUTION_ENV', '');
+    vi.stubEnv('ECS_CONTAINER_METADATA_URI', '');
+    vi.stubEnv('ECS_CONTAINER_METADATA_URI_V4', '');
+    vi.stubEnv('AWS_WEB_IDENTITY_TOKEN_FILE', '');
     expect(isBedrockConfigured()).toBe(false);
-    process.env.AWS_BEDROCK_ENABLED = 'true';
+    vi.stubEnv('AWS_BEDROCK_ENABLED', 'true');
     expect(isBedrockConfigured()).toBe(true);
+    vi.unstubAllEnvs();
   });
 
   test('AiMarkdown renders Markdown pipe tables into HTML tables', () => {

@@ -1,9 +1,19 @@
-import { prepareImage } from "@/lib/image-processing/browser";
+import {
+  fitWithinOutputLimit,
+  IMAGE_PREPARATION_LIMITS,
+  inspectImage,
+  prepareImage,
+} from "@/lib/image-processing/browser";
 import { normalizeDigits } from "./recipes";
 export type PdfTask = "merge" | "extract" | "photos";
 type PdfFile = { bytes: ArrayBuffer; width?: number; height?: number };
 export type PdfResult = { blob: Blob; pages: number; bytes: number };
 const MAX_INPUT = 12 * 1024 * 1024;
+/** Photos are re-encoded (≤1.5 MB each) before the PDF step, so originals may be larger. */
+const MAX_PHOTO_INPUT = IMAGE_PREPARATION_LIMITS.inputBytes;
+const MAX_PHOTO_TOTAL = 8 * IMAGE_PREPARATION_LIMITS.inputBytes;
+/** A4 at 300 dpi on the long side; enough for printing, small enough to encode reliably. */
+const PHOTO_LONG_SIDE = 3508;
 export function validatePdfSelection(
   task: PdfTask,
   files: readonly Blob[],
@@ -16,9 +26,11 @@ export function validatePdfSelection(
     (task === "extract" && files.length !== 1)
   )
     throw new Error("invalid");
+  const perFile = task === "photos" ? MAX_PHOTO_INPUT : MAX_INPUT;
+  const total = task === "photos" ? MAX_PHOTO_TOTAL : MAX_INPUT;
   if (
-    files.some((f) => !f.size || f.size > MAX_INPUT) ||
-    files.reduce((n, f) => n + f.size, 0) > MAX_INPUT
+    files.some((f) => !f.size || f.size > perFile) ||
+    files.reduce((n, f) => n + f.size, 0) > total
   )
     throw new Error("invalid");
   if (task === "extract" && !/^\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*$/.test(range))
@@ -42,7 +54,16 @@ export async function preparePdf(
   for (const file of files) {
     if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
     if (task === "photos") {
+      const info = await inspectImage(file);
+      const size = fitWithinOutputLimit(
+        info.width,
+        info.height,
+        PHOTO_LONG_SIDE,
+      );
       const result = await prepareImage(file, {
+        width: size.width,
+        height: size.height,
+        fit: "stretch",
         format: "jpeg",
         maxBytes: 1500000,
         quality: 0.85,

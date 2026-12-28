@@ -19,6 +19,16 @@ export function pageTask(action, request) {
       const target=(form.getAttribute('target')||document.querySelector('base[target]')?.getAttribute('target')||'_self').trim().toLowerCase();
       const method=(form.getAttribute('method')||'get').trim().toLowerCase();
       if (destination.origin!==location.origin || !/^https?:$/.test(destination.protocol) || destination.username || destination.password || !['_self',''].includes(target) || !['get','post'].includes(method)) return null;
+      // Submit buttons can override the form's own destination, target and method.
+      for (const submitter of form.elements) {
+        if (!['submit','image'].includes(submitter.type) || !['BUTTON','INPUT'].includes(submitter.tagName)) continue;
+        if (submitter.hasAttribute('formaction')) {
+          const override=new URL(submitter.getAttribute('formaction')||location.href, document.baseURI);
+          if (override.origin!==location.origin || !/^https?:$/.test(override.protocol) || override.username || override.password) return null;
+        }
+        if (submitter.hasAttribute('formtarget') && !['_self',''].includes(submitter.getAttribute('formtarget').trim().toLowerCase())) return null;
+        if (submitter.hasAttribute('formmethod') && !['get','post'].includes(submitter.getAttribute('formmethod').trim().toLowerCase())) return null;
+      }
       return {form,action:destination.href,method,target,enctype:Object.getOwnPropertyDescriptor(HTMLFormElement.prototype,'enctype').get.call(form)};
     } catch {return null;}
   }

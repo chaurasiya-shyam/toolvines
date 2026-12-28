@@ -101,3 +101,19 @@ test('unsecured remote HTTP pages are excluded; loopback development remains ava
   assert.equal(run('scan',{token:'b'}).ok,true);
  } finally {dom.window.close();}
 });
+test('submit-button overrides to another origin, window or method exclude the form',()=>{
+ const {dom,w,run}=mock();
+ try{
+  const submit=w.document.querySelector('#submit');
+  assert.ok(run('scan',{token:'a'}).fields.length>0,'baseline form is offered');
+  submit.setAttribute('formaction','/same-origin-save');
+  assert.ok(run('scan',{token:'b'}).fields.length>0,'same-origin formaction is allowed');
+  submit.setAttribute('formaction','https://foreign.test/collect');
+  assert.equal(run('scan',{token:'c'}).fields.length,0,'foreign formaction excluded');
+  submit.removeAttribute('formaction');submit.setAttribute('formtarget','_blank');
+  assert.equal(run('scan',{token:'d'}).fields.length,0,'new-window formtarget excluded');
+  submit.removeAttribute('formtarget');run('scan',{token:'e'});
+  submit.setAttribute('formmethod','dialog');
+  assert.equal(run('apply',{token:'e',changes:[{id:'0',value:'X'}]}).ok,false,'override added after scan blocks the fill');
+ }finally{dom.window.close()}
+});

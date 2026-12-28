@@ -51,8 +51,11 @@ export async function handleFeedback(request: Request): Promise<Response> {
   try {
     let body: Record<string, any>;
     try {
-      body = (await request.json()) as Record<string, any>;
-    } catch {
+      body = await readBoundedJsonObject(request, 3_145_728 /* 2 MiB image as base64 plus text */);
+    } catch (err) {
+      if (err instanceof RequestBodyTooLarge) {
+        return Response.json({ success: false, error: 'Payload too large.' }, { status: 413 });
+      }
       return Response.json({ success: false, error: 'Malformed JSON payload.' }, { status: 400 });
     }
 
@@ -309,6 +312,15 @@ export async function handleTelemetryError(request: Request): Promise<Response> 
     const time = new Date().toISOString();
     const minuteBucket = time.slice(0, 16);
     const date = time.slice(0, 10);
+    // Per-client buckets first, so one client cannot crowd out real reports
+    // or trigger an ops alert alone. Only a salted hash of the IP is stored.
+    const client = (await sha256(`telemetry:${resolveClientIp(request)}`)).slice(0, 24);
+    const clientMinute = await dynamoIncrBy(`telemetry_v2_client_rate:${minuteBucket}:${client}`, 1, 180);
+    if (!Number.isSafeInteger(clientMinute) || clientMinute <= 0) throw new Error('Unavailable quota');
+    if (clientMinute > 6) return Response.json({ success: false }, { status: 429 });
+    const clientDay = await dynamoIncrBy(`telemetry_v2_client_day:${date}:${client}`, 1, 2 * 86400);
+    if (!Number.isSafeInteger(clientDay) || clientDay <= 0) throw new Error('Unavailable quota');
+    if (clientDay > 3) return Response.json({ success: true, suppressed: true });
     const rate = await dynamoIncrBy(`telemetry_v2_rate:${minuteBucket}`, 1, 180);
     if (!Number.isSafeInteger(rate) || rate <= 0) throw new Error('Unavailable quota');
     if (rate > 120) return Response.json({ success: false }, { status: 429 });

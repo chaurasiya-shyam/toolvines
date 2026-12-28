@@ -3,6 +3,8 @@ import crypto from 'crypto';
 const COOKIE_NAME = 'tv_ai_sid';
 const LOCAL_SECRET = crypto.randomBytes(32);
 const MAX_COOKIE_LIFETIME_SECONDS = 366 * 86400;
+/** Tolerate small clock differences between server instances. */
+const CLOCK_SKEW_SECONDS = 60;
 
 function isProduction(): boolean {
   return process.env.NODE_ENV === 'production' && !process.env.VITEST;
@@ -54,7 +56,7 @@ export function extractSignedCookie(
     const [, id, issuedRaw, expiresRaw, sig] = match;
     const issued = Number(issuedRaw);
     const expires = Number(expiresRaw);
-    if (!idPattern.test(id) || issued > now || expires <= now ||
+    if (!idPattern.test(id) || issued > now + CLOCK_SKEW_SECONDS || expires <= now ||
         expires <= issued || expires - issued > MAX_COOKIE_LIFETIME_SECONDS) continue;
     if (safeEqualToken(signPayload(cookieName, `v2.${id}.${issuedRaw}.${expiresRaw}`, secret), sig)) return id;
   }

@@ -101,11 +101,21 @@ async function transform(data) {
       const indexes =
         kind === "extract" ? parseRange(range, pages) : source.getPageIndices();
       if (result.getPageCount() + indexes.length > MAX_PAGES) fail();
+      // Remove these from the source pages before copying: the copier follows
+      // every reference, so links/widgets would otherwise pull unselected pages,
+      // comments and form values into the saved file even if deleted afterwards.
+      for (const index of indexes) {
+        const node = source.getPage(index).node;
+        node.delete(PDFName.of("Annots"));
+        node.delete(PDFName.of("AA"));
+        node.delete(PDFName.of("B"));
+      }
       for (const page of await result.copyPages(source, indexes)) {
         // Deliberately omit annotations (including interactive form fields and links) and page actions.
         // This is not a certified sanitization or redaction engine.
         page.node.delete(PDFName.of("Annots"));
         page.node.delete(PDFName.of("AA"));
+        page.node.delete(PDFName.of("B"));
         result.addPage(page);
       }
     }

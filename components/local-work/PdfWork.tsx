@@ -169,20 +169,22 @@ export function PdfWork({
         </button>
       </div>
       {error && <p role="alert">{text.error}</p>}
-      {output && url && (
-        <div aria-live="polite">
-          <p>
-            {text.ready}: {output.pages} {text.pages}, {output.bytes} B
-          </p>
-          <a
-            className={button + " inline-block"}
-            href={url}
-            download="toolvines-prepared.pdf"
-          >
-            {text.save}
-          </a>
-        </div>
-      )}
+      <div aria-live="polite">
+        {output && url && (
+          <div>
+            <p>
+              {text.ready}: {output.pages} {text.pages}, {output.bytes} B
+            </p>
+            <a
+              className={button + " inline-block"}
+              href={url}
+              download="toolvines-prepared.pdf"
+            >
+              {text.save}
+            </a>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

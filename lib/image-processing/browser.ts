@@ -158,12 +158,30 @@ export function validatePreparationOptions(options: PrepareImageOptions) {
   }
 }
 
+/**
+ * Largest size with the same aspect ratio that fits the output pixel limit
+ * (and an optional longest side). Callers that keep "original size" use this
+ * explicitly and show the resulting dimensions, so nothing changes silently.
+ */
+export function fitWithinOutputLimit(width: number, height: number, maxLongSide: number = L.maxDimension): { width: number; height: number; scaled: boolean } {
+  integer(width, 1, L.maxDimension, 'Width');
+  integer(height, 1, L.maxDimension, 'Height');
+  integer(maxLongSide, 1, L.maxDimension, 'Longest side');
+  let scale = Math.min(1, maxLongSide / Math.max(width, height), Math.sqrt(L.outputPixels / (width * height)));
+  let w = Math.max(1, Math.floor(width * scale)), h = Math.max(1, Math.floor(height * scale));
+  while (w * h > L.outputPixels) { scale *= 0.999; w = Math.max(1, Math.floor(width * scale)); h = Math.max(1, Math.floor(height * scale)); }
+  return { width: w, height: h, scaled: w !== width || h !== height };
+}
+
 export function drawingGeometry(sourceWidth: number, sourceHeight: number, options: PrepareImageOptions) {
   validatePreparationOptions(options);
   bounds(sourceWidth, sourceHeight, L.inputPixels);
   const crop = options.crop ?? { x: 0, y: 0, width: sourceWidth, height: sourceHeight };
   if (crop.x + crop.width > sourceWidth || crop.y + crop.height > sourceHeight) throw new Error('Crop extends outside the source image.');
   const width = options.width ?? crop.width, height = options.height ?? crop.height;
+  if (options.width === undefined && options.height === undefined && width * height > L.outputPixels) {
+    throw new Error(`Output would exceed the ${L.outputPixels / 1_000_000} megapixel limit. Choose a smaller width and height or crop the image.`);
+  }
   bounds(width, height, L.outputPixels);
   const fit = options.fit ?? 'contain';
   const ratio = fit === 'cover' ? Math.max(width / crop.width, height / crop.height) : Math.min(width / crop.width, height / crop.height);
