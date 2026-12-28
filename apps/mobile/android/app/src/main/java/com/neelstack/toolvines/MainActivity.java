@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ToolVinesSavePlugin.class);
         registerPlugin(ToolVinesImportPlugin.class);
+        registerPlugin(ToolVinesCapturePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

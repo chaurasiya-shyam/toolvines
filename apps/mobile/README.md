@@ -13,13 +13,13 @@ npm run android
 cd android
 ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
 ```
-`npm run build` copies immutable local OCR models/worker, PDF CMaps, fonts and WASM from the locked dependencies. Do not manually add CDN endpoints. Both Gradle and Node package retrieval need internet at build time; no runtime AI API is needed. Android code is kept in this repository; do not rerun `cap add` over it.
+`npm run build` copies immutable local OCR models/worker, PDF CMaps, fonts and WASM from the locked dependencies. Do not manually add CDN endpoints. Both Gradle and Node package retrieval need internet at build time; no runtime AI API is needed. CI installs the official Android SDK Linux command-line tools with the published SHA-256 from https://developer.android.com/studio/#command-line-tools-only and the exact API 37 platform before Gradle. Android code is kept in this repository; do not rerun `cap add` over it.
 
 Debug APK is for internal testing; release bundle is unsigned, requires owner-managed Play App Signing and organization developer account verification. No credentials are checked in. Do not publish without user approval and device/review gates.
 
 ## What works in this candidate
 - Photo compress/resize/crop/convert JPEG, PNG, WebP. Verified actual format, pixels and maximum decimal KB; impossible limits fail instead of silently shrinking or returning above cap. EXIF removed by fresh raster encoding.
-- Photo/gallery or system camera file-input fallback to PDF; one or many selected images, letter-style pages. Crop/rotate images before packing. Native automatic edge-detection/deskew and page capture loop deferred.
+- Photo/gallery or explicit Android system camera capture to PDF; one or many selected images and repeated captures (up to 20 total), letter-style pages. Native camera intermediate stored in private cache and deleted after read (8 MB limit); crop/rotate images before packing. Native automatic edge-detection/deskew deferred.
 - PDF first-page preview, page navigation and bounded zoom, merge, extract/reorder/rotate pages, page to JPG, lossless compression (fails safely if requested limit cannot be achieved; not raster compression).
 - Hindi/English OCR with bundled Tesseract 7 and two locked models; read only local files; review and save plain text. Not a verified identity or signature check.
 - Application preparation with role, user-entered file-size and pixel rules, actual image header/decode/format or PDF validity and explicit user confirmation. No government claim, portal automation, credential fields or auto-submit.

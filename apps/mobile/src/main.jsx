@@ -12,6 +12,7 @@ import {
   clearExportCache,
 } from "./platform/export";
 import { pendingImport, discardImport, readImport } from "./platform/import";
+import { capturePhoto, clearCaptureCache } from "./platform/capture";
 import "./style.css";
 const pdf = () => import("./core/pdf");
 const merge = (...a) => pdf().then((m) => m.merge(...a));
@@ -35,6 +36,8 @@ const strings = {
     back: "All tools",
     files: "Choose local files",
     camera: "Capture photo",
+    captureError:
+      "Camera cancelled or unavailable. Choose a gallery image (camera limit 8 MB).",
     run: "Process",
     save: "Save copy",
     share: "Share copy",
@@ -143,6 +146,8 @@ const strings = {
     back: "सभी टूल",
     files: "फ़ोन से फ़ाइल चुनें",
     camera: "फ़ोटो खींचें",
+    captureError:
+      "कैमरा बंद हुआ या उपलब्ध नहीं है। गैलरी से फ़ोटो चुनें (कैमरा सीमा 8 MB)।",
     run: "तैयार करें",
     save: "कॉपी सेव करें",
     share: "कॉपी साझा करें",
@@ -302,6 +307,7 @@ function App() {
     [imported, setImported] = useState(null);
   useEffect(() => {
     void clearExportCache();
+    void clearCaptureCache();
     if (!native) return;
     let active = true;
     const check = () =>
@@ -457,7 +463,12 @@ function App() {
               <summary>{t("privacy")}</summary>
               <p>{t("local")}</p>
               {native && (
-                <button onClick={() => clearExportCache()}>
+                <button
+                  onClick={() => {
+                    void clearExportCache();
+                    void clearCaptureCache();
+                  }}
+                >
                   {t("clearCache")}
                 </button>
               )}
@@ -494,7 +505,16 @@ function App() {
     </>
   );
 }
-function FilePicker({ t, accept, multiple = false, onFiles, camera = false }) {
+function FilePicker({
+  t,
+  accept,
+  multiple = false,
+  onFiles,
+  onCapture = onFiles,
+  camera = false,
+}) {
+  const [capturing, setCapturing] = useState(false),
+    [captureError, setCaptureError] = useState(false);
   return (
     <div className="pick">
       <label>
@@ -506,14 +526,36 @@ function FilePicker({ t, accept, multiple = false, onFiles, camera = false }) {
           onChange={(e) => onFiles(Array.from(e.target.files ?? []))}
         />
       </label>
-      {camera && (
+      {camera && native && (
+        <>
+          <button
+            type="button"
+            disabled={capturing}
+            onClick={async () => {
+              setCapturing(true);
+              setCaptureError(false);
+              try {
+                onCapture([await capturePhoto()]);
+              } catch {
+                setCaptureError(true);
+              } finally {
+                setCapturing(false);
+              }
+            }}
+          >
+            {t(capturing ? "busy" : "camera")}
+          </button>
+          {captureError && <p role="status">{t("captureError")}</p>}
+        </>
+      )}
+      {camera && !native && (
         <label>
           {t("camera")}
           <input
             type="file"
             accept="image/*"
             capture="environment"
-            onChange={(e) => onFiles(Array.from(e.target.files ?? []))}
+            onChange={(e) => onCapture(Array.from(e.target.files ?? []))}
           />
         </label>
       )}
@@ -687,6 +729,13 @@ function Tool({ tool, preset, t, imported }) {
               multiple={["merge", "photoPdf"].includes(tool)}
               camera={["photoPdf", "image", "ocr"].includes(tool)}
               onFiles={choose}
+              onCapture={(newFiles) =>
+                choose(
+                  tool === "photoPdf"
+                    ? [...files, ...newFiles].slice(0, 20)
+                    : newFiles,
+                )
+              }
             />
             <p role="status">
               {t("fileCount")}: {files.length}
