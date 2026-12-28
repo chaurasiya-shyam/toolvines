@@ -528,7 +528,7 @@ export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendere
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload image to watermark"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP files up to 25MB"
+              sublabel="Supports JPG, JPEG, PNG, and WEBP files (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">

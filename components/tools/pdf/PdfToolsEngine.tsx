@@ -9,7 +9,7 @@ import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
-import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
+import { LARGE_FILE_WARNING_BYTES, PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
 import { extractPdfText, OCR_LANGUAGES } from './pdfOcr';
 import { encryptPDF, decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
@@ -1622,6 +1622,9 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
       resetFileState();
       setRequiresPassword(false);
       setPdfPassword('');
+      if (file.size > LARGE_FILE_WARNING_BYTES) {
+        setStatus(infoStatus(`This PDF is ${formatBytes(file.size)}. Large files can be slow in the browser, especially on a phone.`));
+      }
 
       try {
         await tryLoadPdf(file, '');

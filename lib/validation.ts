@@ -13,8 +13,12 @@ export const IMAGE_LIMITS = {
   maxMegapixels: 40,
 } as const;
 
+/** PDFs over this size still open, but the tools warn that they may be slow. */
+export const LARGE_FILE_WARNING_BYTES = 25 * 1024 * 1024;
+
 export const PDF_LIMITS = {
-  maxFileBytes: 40 * 1024 * 1024,
+  // Same ceiling as the shared upload box: big scans can be tried after a warning.
+  maxFileBytes: 100 * 1024 * 1024,
   maxFilesInMerge: 20,
   maxTotalBytesInMerge: 120 * 1024 * 1024,
   maxPageSelection: 500,
