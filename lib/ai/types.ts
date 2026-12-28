@@ -148,7 +148,8 @@ export function logStructured(payload: LogPayload): void {
 export function classifyLogError(error: string): string {
   const status = /\b(?:http|status)[\s:=_-]*([1-5]\d\d)\b/i.exec(error);
   if (status) return `http_${status[1]}`;
-  if (/throttl|too many requests|rate.?limit/i.test(error)) return 'throttled';
+  if (/\bis missing\b|not configured|\bmissing\b.*(?:env|key|token|url|secret)/i.test(error)) return 'not_configured';
+  if (/throttl|too many requests|rate exceeded|rate limit exceeded/i.test(error)) return 'throttled';
   if (/time(?:d)?\s?out|abort/i.test(error)) return 'timeout';
   if (/budget|quota/i.test(error)) return 'budget';
   if (/unavailable|econn|enotfound|network|fetch failed/i.test(error)) return 'unavailable';

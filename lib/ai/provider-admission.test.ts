@@ -47,6 +47,8 @@ test('structured logs keep only a fixed error category', () => {
     ['ThrottlingException: Rate exceeded', 'throttled'],
     ['The operation was aborted due to timeout', 'timeout'],
     ['fetch failed: ECONNRESET 10.0.0.1', 'unavailable'],
+    ['UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN is missing. Redis caching and rate limiting will fall back', 'not_configured'],
+    ['Rate limit exceeded for this key', 'throttled'],
     ['private text only', 'operation_failed'],
   ];
   for (const [error, expected] of cases) {
