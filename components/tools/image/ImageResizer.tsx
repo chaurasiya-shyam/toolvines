@@ -412,7 +412,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Width (px)</label>
-                <input aria-label="Width (px)"
+                <input
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -438,7 +438,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
               <div>
                 <label className="text-[10px] font-semibold text-slate-500 block mb-1">Height (px)</label>
-                <input aria-label="Height (px)"
+                <input
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
