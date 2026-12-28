@@ -651,7 +651,6 @@ export default function BirthdayUniverseExplorer() {
             </div>
           </div>
 
-          {/* Main Visual Panel: 3D Orbit or APOD Photo */}
           <div className="lg:col-span-2 relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden min-h-[400px] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-850 px-4 py-2 bg-slate-950/80 z-20">
               <div className="flex gap-2">
@@ -730,7 +729,7 @@ export default function BirthdayUniverseExplorer() {
                           <img
                             src={apodData.url}
                             alt={apodData.title}
-                            className="w-full max-h-[220px] object-cover transition-transform duration-300 group-hover:scale-102"
+                            className="w-full max-h-[220px] object-cover transition-transform duration-300"
                           />
                         )}
                         <div className="absolute top-2 right-2 flex gap-1.5">

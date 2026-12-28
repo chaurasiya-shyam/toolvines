@@ -410,7 +410,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
 
               {/* ── Export Preferences ── */}
               <div className="border-t border-slate-100 pt-3 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
                   Export Preferences
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -487,7 +487,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
           {/* Batch image strip */}
           {images.length > 0 && (
             <div className="bg-slate-100 p-2.5 rounded-2xl flex items-center gap-2 overflow-x-auto max-w-full">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 pl-2 pr-4 shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-2 pr-4 shrink-0">
                 Queue ({images.length})
               </span>
               <div className="flex gap-2">

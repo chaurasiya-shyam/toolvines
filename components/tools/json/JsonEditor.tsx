@@ -266,7 +266,7 @@ export function JsonEditor({
                 title="Copy content"
                 aria-label={`Copy ${ariaLabel}`}
                 className={[
-                  'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150 hover:scale-105',
+                  'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150',
                   copied
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
                     : 'border-slate-200 bg-white hover:border-indigo-300 hover:text-indigo-600',
@@ -283,7 +283,7 @@ export function JsonEditor({
                 onClick={handleClear}
                 title="Clear content"
                 aria-label={`Clear ${ariaLabel}`}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-105 hover:border-red-300 hover:text-red-500"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-red-300 hover:text-red-500"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -297,7 +297,7 @@ export function JsonEditor({
                   onClick={() => uploadInputRef.current?.click()}
                   title={uploadLabel ?? 'Upload file'}
                   aria-label={uploadLabel ?? `Upload ${ariaLabel}`}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:scale-105 hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-indigo-300 hover:text-indigo-600"
                 >
                   <Upload className="h-3.5 w-3.5" />
                 </button>

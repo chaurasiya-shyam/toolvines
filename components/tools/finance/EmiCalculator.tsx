@@ -537,9 +537,9 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
             {/* Outputs */}
             <div className="lg:col-span-7 space-y-5">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Equated Monthly Installment (EMI)</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Equated Monthly Installment (EMI)</span>
                 <div className="mt-1">
-                  <span className="text-4xl font-black text-indigo-700">{fmt(emiResults.emi)}</span>
+                  <span className="text-4xl font-bold text-indigo-700">{fmt(emiResults.emi)}</span>
                   <span className="text-xs text-slate-500 font-medium ml-1">/ month</span>
                 </div>
                 <div className="mt-5 grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4">
@@ -656,7 +656,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     </div>
                     <div className="bg-white rounded-xl p-3 border border-amber-200 text-center flex flex-col justify-center">
                       <span className="block text-[10px] text-slate-500">Annual Tax Saved</span>
-                      <span className="text-xl font-black text-amber-700">{fmt(taxBenefit.taxSaved)}</span>
+                      <span className="text-xl font-bold text-amber-700">{fmt(taxBenefit.taxSaved)}</span>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
@@ -782,8 +782,8 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
               {prepayResults ? (
                 <>
                   <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm">
-                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Total Interest Saved</span>
-                    <div className="mt-1"><span className="text-4xl font-black text-emerald-700">{fmtW(prepayResults.savedInterest)}</span></div>
+                    <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Total Interest Saved</span>
+                    <div className="mt-1"><span className="text-4xl font-bold text-emerald-700">{fmtW(prepayResults.savedInterest)}</span></div>
                     <div className="mt-5 grid grid-cols-2 gap-4 border-t border-emerald-100 pt-4">
                       <div>
                         <span className="block text-[10px] text-slate-500">New Loan Tenure</span>
@@ -895,11 +895,11 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
               {btResults ? (
                 <>
                   <div className={`rounded-2xl border p-6 shadow-sm ${btResults.worthIt ? 'border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50' : 'border-red-100 bg-gradient-to-br from-red-50 to-rose-50'}`}>
-                    <span className={`text-[10px] font-black uppercase tracking-widest ${btResults.worthIt ? 'text-emerald-600' : 'text-red-600'}`}>
+                    <span className={`text-[10px] font-bold uppercase tracking-widest ${btResults.worthIt ? 'text-emerald-600' : 'text-red-600'}`}>
                       {btResults.worthIt ? '✅ Balance Transfer is Worth It!' : '❌ Transfer Not Recommended'}
                     </span>
                     <div className="mt-1">
-                      <span className={`text-4xl font-black ${btResults.worthIt ? 'text-emerald-700' : 'text-red-700'}`}>{fmtW(Math.abs(btResults.netSaving))}</span>
+                      <span className={`text-4xl font-bold ${btResults.worthIt ? 'text-emerald-700' : 'text-red-700'}`}>{fmtW(Math.abs(btResults.netSaving))}</span>
                       <span className="text-xs text-slate-500 ml-1 font-medium">{btResults.worthIt ? 'net savings' : 'net loss after fees'}</span>
                     </div>
                     <div className={`mt-5 grid grid-cols-2 gap-4 border-t pt-4 ${btResults.worthIt ? 'border-emerald-100' : 'border-red-100'}`}>

@@ -396,7 +396,7 @@ export default function BusinessDaysCalculator() {
               { label: 'Holidays Excl.', value: result.holidays.length, color: 'rose' },
             ].map((s) => (
               <div key={s.label} className={`rounded-xl border p-4 text-center bg-${s.color}-50 border-${s.color}-100`}>
-                <p className={`text-3xl font-black text-${s.color}-700`}>{s.value}</p>
+                <p className={`text-3xl font-bold text-${s.color}-700`}>{s.value}</p>
                 <p className={`mt-1 text-xs font-medium text-${s.color}-500`}>{s.label}</p>
               </div>
             ))}

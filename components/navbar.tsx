@@ -37,7 +37,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
     <span>
       {parts.map((part, i) =>
         regex.test(part) ? (
-          <strong key={i} className="text-indigo-650 dark:text-indigo-400 font-extrabold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
+          <strong key={i} className="text-indigo-650 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
             {part}
           </strong>
         ) : (
@@ -561,7 +561,7 @@ function EnglishNavbar() {
               {/* Starred Bookmarks Section */}
               {isMounted && favorites.length > 0 && (
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 p-4 space-y-3">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" /> Starred Bookmarks
                   </h3>
                   <div className="grid gap-2 grid-cols-2">
@@ -668,7 +668,7 @@ function EnglishNavbar() {
                   setIsOpen(false);
                   setPaletteOpen(true);
                 }}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 backdrop-blur-md bg-indigo-50/50 dark:bg-indigo-950/30 py-2.5 text-sm font-extrabold text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 backdrop-blur-md bg-indigo-50/50 dark:bg-indigo-950/30 py-2.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer"
               >
                 <Search className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                 Open Search (⌘K)
@@ -679,7 +679,7 @@ function EnglishNavbar() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-200/80 dark:border-cyan-900/50 backdrop-blur-md bg-cyan-50/50 dark:bg-cyan-950/30 py-2.5 text-xs font-black text-cyan-700 dark:text-cyan-300 hover:border-cyan-400 transition-all cursor-pointer"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-200/80 dark:border-cyan-900/50 backdrop-blur-md bg-cyan-50/50 dark:bg-cyan-950/30 py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:border-cyan-400 transition-all cursor-pointer"
                 >
                   <Share2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                   Share Page
@@ -696,8 +696,8 @@ function EnglishNavbar() {
                         className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all cursor-pointer flex-1 ${
                           isActive
                             ? t === 'light'
-                              ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md scale-105'
-                              : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md scale-105'
+                              ? 'bg-slate-900 text-white shadow-sm'
+                              : 'bg-indigo-600 text-white shadow-sm'
                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
                         }`}
                         title={`${t.charAt(0).toUpperCase() + t.slice(1)} Mode`}
@@ -717,7 +717,7 @@ function EnglishNavbar() {
 
   return (
     <>
-      <nav ref={navRef} className={`${isOpen ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 min-h-[64px] xl:min-h-[72px] border-b border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/90 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_24px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-colors`}>
+      <nav ref={navRef} className={`${isOpen ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 min-h-[64px] xl:min-h-[72px] border-b border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/90 backdrop-blur-xl transition-colors`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-2 xl:h-18 xl:py-0">
             <Link
@@ -726,19 +726,18 @@ function EnglishNavbar() {
               onClick={(event) => handleNavigationClick(event)}
               className="group shrink-0 pr-2 flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-xl xl:text-[22px] cursor-pointer"
             >
-              <div className="relative shrink-0 transition-all duration-300 ease-out group-hover:scale-108 group-hover:-rotate-3 group-active:scale-95">
+              <div className="relative shrink-0">
                 <Image
                   src={theme === 'dark' ? '/icon-light.svg' : '/icon.svg'}
                   alt="ToolVines logo"
-                  width={42}
-                  height={42}
-                  className="h-[42px] w-[42px] drop-shadow-sm transition-all duration-300 group-hover:drop-shadow-md"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9"
                   priority
                 />
               </div>
-              <span className="whitespace-nowrap select-none tracking-tight transition-transform duration-300 group-hover:translate-x-0.5">
-                <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 dark:from-blue-400 dark:to-cyan-400">Tool</span>
-                <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 via-violet-600 to-purple-700 dark:from-indigo-400 dark:to-violet-400">Vines</span>
+              <span className="whitespace-nowrap select-none font-heading font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+                ToolVines
               </span>
             </Link>
 
@@ -897,7 +896,7 @@ function EnglishNavbar() {
                   <Search className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   Search tools...
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white">
                   <Command className="h-3 w-3" />K
                 </span>
               </button>
@@ -906,7 +905,7 @@ function EnglishNavbar() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-cyan-200/80 dark:border-cyan-900/50 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 text-cyan-600 dark:text-cyan-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:shadow-md hover:shadow-cyan-500/20 hover:scale-110 hover:-rotate-6 transition-all cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-cyan-200/80 dark:border-cyan-900/50 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 text-cyan-600 dark:text-cyan-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:shadow-md hover:shadow-cyan-500/20 transition-all cursor-pointer"
                 title="Share Page"
               >
                 <Share2 className="h-4 w-4" />
@@ -925,8 +924,8 @@ function EnglishNavbar() {
                       className={`flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer ${
                         isActive
                           ? t === 'light'
-                            ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/30 scale-105'
-                            : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30 scale-105'
+                            ? 'bg-slate-900 text-white shadow-sm'
+                            : 'bg-indigo-600 text-white shadow-sm'
                           : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                       }`}
                       title={`${t.charAt(0).toUpperCase() + t.slice(1)} Mode`}
@@ -1029,7 +1028,7 @@ function EnglishNavbar() {
                   <>
                     {recent.length > 0 && (
                       <div>
-                        <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">Recent Searches</p>
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">Recent Searches</p>
                         <div className="flex flex-wrap gap-2">
                           {recent.map((item) => (
                             <button
@@ -1049,7 +1048,7 @@ function EnglishNavbar() {
                     )}
 
                     <div>
-                      <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">Popular Searches</p>
+                      <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">Popular Searches</p>
                       <div className="flex flex-wrap gap-2">
                         {popularSearches.map((item) => (
                           <button
@@ -1068,7 +1067,7 @@ function EnglishNavbar() {
                     </div>
 
                     <div>
-                      <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">Popular Categories</p>
+                      <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">Popular Categories</p>
                       <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
                         {categories.slice(0, 4).map((cat) => (
                           <Link
@@ -1084,7 +1083,7 @@ function EnglishNavbar() {
                           >
                             <CategoryIcon categoryId={cat.id} size="sm" />
                             <div className="min-w-0">
-                              <p className="text-xs font-black text-slate-900 dark:text-slate-100">{cat.name}</p>
+                              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">{cat.name}</p>
                               <p className="text-[10px] text-slate-450 dark:text-slate-400 truncate">{cat.description}</p>
                             </div>
                           </Link>
@@ -1094,7 +1093,7 @@ function EnglishNavbar() {
                   </>
                 ) : (
                   <div className="space-y-1.5">
-                    <div className="px-1 py-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    <div className="px-1 py-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                       Search Results ({searchResults.length})
                     </div>
 
@@ -1136,7 +1135,7 @@ function EnglishNavbar() {
                                 <ToolIcon toolId={item.id} categoryId={item.categoryId} size="sm" />
                               )}
                               <div className="min-w-0">
-                                <p className={`text-xs font-black leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
+                                <p className={`text-xs font-bold leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
                                   <HighlightedText text={item.name} query={query} />
                                 </p>
                                 <p className={`text-[10px] mt-0.5 leading-snug truncate ${isSelected ? 'text-indigo-150' : 'text-slate-450 dark:text-slate-400'}`}>
@@ -1170,7 +1169,7 @@ function EnglishNavbar() {
                             setPaletteOpen(false);
                             setQuery('');
                           }}
-                          className="inline-flex items-center gap-1 text-[11px] font-black text-indigo-650 hover:text-indigo-850 dark:text-indigo-400 dark:hover:text-indigo-300 hover:underline"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-650 hover:text-indigo-850 dark:text-indigo-400 dark:hover:text-indigo-300 hover:underline"
                         >
                           View all matching tools <ArrowRight className="h-3 w-3" />
                         </Link>

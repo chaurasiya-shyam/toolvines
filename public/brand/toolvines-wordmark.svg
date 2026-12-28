@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64" fill="none">
+  <title>ToolVines</title>
+  <g transform="scale(0.125)">
+    <rect width="512" height="512" rx="116" fill="#147A5C"/>
+    <path d="M102 150 L210 376 C236 314 264 238 318 186" stroke="#FFFFFF" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M316 188 C316 138 356 102 410 98 C410 150 374 188 316 188 Z" fill="#E9A23B"/>
+  </g>
+  <text x="80" y="44" font-family="'Plus Jakarta Sans', Inter, system-ui, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.7" fill="#0F1A16">ToolVines</text>
+</svg>

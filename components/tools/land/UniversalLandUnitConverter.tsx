@@ -469,9 +469,9 @@ export default function UniversalLandUnitConverter() {
           {/* Main Converted Output */}
           {result && (
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <p className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Converted Value</p>
+              <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Converted Value</p>
               <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">{result}</span>
+                <span className="text-4xl font-bold text-indigo-700">{result}</span>
                 <span className="text-sm font-bold text-indigo-600">{UNIT_LABELS[toUnit] || toUnit}</span>
               </div>
               <p className="mt-2 text-xs text-slate-500 font-medium">
@@ -560,7 +560,7 @@ export default function UniversalLandUnitConverter() {
             {scaleComparisons.map((item) => (
               <div key={item.name} className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
                 <div>
-                  <span className="block text-2xl font-black text-slate-700 font-mono">{item.ratio}x</span>
+                  <span className="block text-2xl font-bold text-slate-700 font-mono">{item.ratio}x</span>
                   <span className="block text-xs font-semibold text-slate-500 mt-1">{item.name}</span>
                 </div>
                 <span className="text-[10px] text-slate-400 mt-2 block leading-snug">

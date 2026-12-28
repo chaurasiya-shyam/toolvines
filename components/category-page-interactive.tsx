@@ -23,7 +23,7 @@ export function CategoryToolGridSection({
 
   if (tools.length === 0) {
     return (
-      <div className="rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 py-14 text-center">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-14 text-center">
         <p className="text-lg font-bold text-slate-600 dark:text-slate-400">
           {hasFeaturedTools ? 'All tools in this category are listed in Featured above.' : 'No tools available in this category yet.'}
         </p>
@@ -42,10 +42,10 @@ export function CategoryToolGridSection({
             type="button"
             aria-pressed={activeLabel === ''}
             onClick={() => setActiveLabel('')}
-            className={`min-h-9 rounded-xl border px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+            className={`min-h-9 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all ${
               activeLabel === ''
-                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-md scale-105'
-                : 'tv-glass-pill bg-white/70 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:scale-105'
+                ? 'bg-indigo-600 text-white border-transparent shadow-md scale-105'
+                : 'tv-glass-pill bg-white/70 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
             }`}
           >
             All Filters
@@ -58,10 +58,10 @@ export function CategoryToolGridSection({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActiveLabel(isActive ? '' : f.label)}
-                className={`min-h-9 rounded-xl border px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                className={`min-h-9 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   isActive
-                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-md scale-105'
-                    : 'tv-glass-pill bg-white/70 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:scale-105'
+                    ? 'bg-indigo-600 text-white border-transparent shadow-md scale-105'
+                    : 'tv-glass-pill bg-white/70 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
                 }`}
               >
                 {f.label}
@@ -132,10 +132,10 @@ export function CategoryQuickRoutesSection({
   const hasMore = filteredItems.length > 6;
 
   return (
-    <section className="mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-6 shadow-md">
+    <section className="mb-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
             {title}
           </h2>
@@ -193,7 +193,7 @@ export function CategoryQuickRoutesSection({
               >
                 <div className="flex items-center justify-between gap-2">
                   {hasArrow ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-black text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 transition">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 transition">
                       <span className="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200/60 dark:border-indigo-800">
                         {parts[0]}
                       </span>
@@ -229,7 +229,7 @@ export function CategoryQuickRoutesSection({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-black transition cursor-pointer border border-slate-200 dark:border-slate-700"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-bold transition cursor-pointer border border-slate-200 dark:border-slate-700"
           >
             {isExpanded
               ? 'Show Less Routes'

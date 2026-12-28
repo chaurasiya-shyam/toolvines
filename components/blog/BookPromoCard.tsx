@@ -69,11 +69,11 @@ export function BookPromoCard({ book }: { book: NeelStackBook }) {
           <div
             className={`h-36 w-28 sm:h-40 sm:w-32 shrink-0 rounded-xl bg-gradient-to-br ${styles.coverBg} p-3 flex flex-col justify-between text-white shadow-md border border-white/20`}
           >
-            <span className="text-[9px] font-black uppercase tracking-widest opacity-85">
+            <span className="text-[9px] font-bold uppercase tracking-widest opacity-85">
               NeelStack
             </span>
             <div className="space-y-1">
-              <p className="text-xs font-black leading-tight line-clamp-3">{book.title}</p>
+              <p className="text-xs font-bold leading-tight line-clamp-3">{book.title}</p>
               <p className="text-[9px] font-semibold opacity-80 truncate">{book.author}</p>
             </div>
           </div>
@@ -82,7 +82,7 @@ export function BookPromoCard({ book }: { book: NeelStackBook }) {
         <div className="flex-1 space-y-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${styles.badge}`}
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${styles.badge}`}
             >
               {book.badge || 'NeelStack Book'}
             </span>
@@ -93,7 +93,7 @@ export function BookPromoCard({ book }: { book: NeelStackBook }) {
             )}
           </div>
 
-          <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
             {book.title}
           </h3>
           {book.subtitle && (

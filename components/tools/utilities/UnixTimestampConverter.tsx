@@ -151,7 +151,7 @@ export default function UnixTimestampConverter() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium text-violet-500">Current Unix Epoch</p>
-          <p className="font-mono text-2xl font-black tracking-tight text-violet-700">{liveEpoch}</p>
+          <p className="font-mono text-2xl font-bold tracking-tight text-violet-700">{liveEpoch}</p>
         </div>
         <button
           type="button"
@@ -283,7 +283,7 @@ export default function UnixTimestampConverter() {
         {unixFromDate !== null && (
           <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4 space-y-1">
             <p className="text-xs font-medium text-emerald-600">Unix Timestamp (seconds)</p>
-            <p className="font-mono text-3xl font-black text-emerald-700">{unixFromDate}</p>
+            <p className="font-mono text-3xl font-bold text-emerald-700">{unixFromDate}</p>
             <p className="font-mono text-xs text-emerald-600">
               ms: {unixFromDate * 1000} · µs: {unixFromDate * 1000000}
             </p>

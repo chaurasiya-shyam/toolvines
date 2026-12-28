@@ -115,7 +115,7 @@ export default function SalaryCalculator() {
             </div>
             <div className="flex justify-between py-1.5">
               <span className="text-slate-500 font-sans">Yearly Equivalent Wage:</span>
-              <span className="font-bold text-indigo-700 font-black text-sm">₹ {salaryResults.yearly.toLocaleString('en-IN')} / year</span>
+              <span className="font-bold text-indigo-700 font-bold text-sm">₹ {salaryResults.yearly.toLocaleString('en-IN')} / year</span>
             </div>
           </div>
 

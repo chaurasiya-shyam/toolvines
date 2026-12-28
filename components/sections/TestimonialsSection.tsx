@@ -59,7 +59,7 @@ export function TestimonialsSection() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 mb-3">
             🛡️ Platform Standards
           </span>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Engineered for Security, Speed &amp; Transparency
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
@@ -73,14 +73,13 @@ export function TestimonialsSection() {
             return (
               <article
                 key={p.title}
-                className={`group relative flex flex-col rounded-2xl border border-l-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs hover:-translate-y-1 hover:shadow-xl transition-all duration-300 overflow-hidden ${p.borderAccent}`}
+                className={`group relative flex flex-col rounded-2xl border border-l-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden ${p.borderAccent}`}
               >
-                {/* Background gradient glow on hover */}
                 <div className={`absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-500 bg-gradient-to-br ${p.gradient}`} />
 
                 {/* Header row */}
                 <div className="flex items-start justify-between gap-3 mb-5 relative">
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 ${p.iconBg}`}>
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition-transform duration-300 ${p.iconBg}`}>
                     <Icon className="h-6 w-6" />
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold leading-none ${p.badgeTone}`}>
@@ -89,7 +88,7 @@ export function TestimonialsSection() {
                 </div>
 
                 <div className="relative flex-1">
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{p.title}</h3>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">{p.title}</h3>
                   <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5 mb-3">{p.subtitle}</p>
                   <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">{p.content}</p>
                 </div>

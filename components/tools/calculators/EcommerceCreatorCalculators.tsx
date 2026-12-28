@@ -1251,7 +1251,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Calculation Output</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Calculation Output</span>
                 {metricsList.length > 0 && (
                   <button
                     type="button"
@@ -1273,7 +1273,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
                     <div className="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                       <div>
-                        <span className="text-lg font-black text-slate-900 dark:text-white uppercase">
+                        <span className="text-lg font-bold text-slate-900 dark:text-white uppercase">
                           {activeTab === 'quote-generator' ? 'QUOTATION' : 'INVOICE'}
                         </span>
                         <div className="text-xs font-mono text-slate-500">
@@ -1311,7 +1311,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                       <div className="flex justify-between"><span>Subtotal</span><span>{currencySymbol}{money(invoiceSummary.rawSub)}</span></div>
                       {invoiceSummary.discAmt > 0 && <div className="flex justify-between text-emerald-600"><span>Discount ({invoiceDiscountPct}%)</span><span>-{currencySymbol}{money(invoiceSummary.discAmt)}</span></div>}
                       {invoiceSummary.taxAmt > 0 && <div className="flex justify-between"><span>Tax ({invoiceTaxPct}%)</span><span>{currencySymbol}{money(invoiceSummary.taxAmt)}</span></div>}
-                      <div className="flex justify-between font-black text-sm pt-1 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex justify-between font-bold text-sm pt-1 border-t border-slate-100 dark:border-slate-800">
                         <span>Grand Total</span>
                         <span className="text-indigo-600 dark:text-indigo-400">{currencySymbol}{money(invoiceSummary.grandTotal)}</span>
                       </div>

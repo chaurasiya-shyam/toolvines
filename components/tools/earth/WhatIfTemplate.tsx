@@ -1143,7 +1143,7 @@ export default function WhatIfTemplate({ scenario }: WhatIfTemplateProps) {
     return (
       <div className="flex-1 w-full p-5 flex flex-col justify-between space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Time Period:</span>
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Time Period:</span>
           {Object.keys(ERA_DATA).map(k => (
             <button key={k} onClick={() => setSelectedDinoEra(k)} className={`px-2.5 py-0.5 rounded-lg text-[9px] font-bold border transition-all uppercase cursor-pointer ${selectedDinoEra === k ? 'bg-amber-600 border-amber-600 text-white' : 'border-slate-800 text-slate-400 hover:text-slate-300'}`}>{ERA_DATA[k].label}</button>
           ))}

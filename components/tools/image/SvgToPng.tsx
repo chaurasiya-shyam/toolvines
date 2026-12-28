@@ -169,7 +169,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
             {/* ORIGINAL */}
             <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Original SVG</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Original SVG</span>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-350 tabular-nums">{formatBytes(svgFile.size)}</span>
               </div>
               <div className="flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 h-64 border-b border-slate-100 dark:border-slate-800/60 [background-image:radial-gradient(#cbd5e1_1px,transparent_1px)] dark:[background-image:radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px]">
@@ -193,7 +193,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
               previewSrc ? 'border-emerald-250 dark:border-emerald-950 bg-emerald-50/5 dark:bg-emerald-950/5' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
             }`}>
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Converted</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Converted</span>
                 {previewSrc ? (
                   <span className="text-xs font-bold text-emerald-700 dark:text-emerald-450 tabular-nums">{formatBytes(outputSize)}</span>
                 ) : (
@@ -232,7 +232,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
           {/* Workflow Chain / Results action */}
           {previewSrc && !isConverting && (
             <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-550 dark:text-slate-400">Ready to save?</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-550 dark:text-slate-400">Ready to save?</h3>
               <div className="flex flex-wrap items-center gap-2.5">
                 <ActionBtn
                   onClick={() => {
@@ -271,7 +271,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
 
             {/* Size scale preset options */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Scale / Size</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Scale / Size</label>
               <div className="flex flex-wrap gap-1.5">
                 {SCALE_OPTIONS.map((s) => (
                   <button
@@ -341,7 +341,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
 
             {/* Output formats preset pills */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Format</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Format</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {FORMAT_OPTIONS.map((f) => (
                   <button
@@ -363,7 +363,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
             {/* Background Color selector */}
             {format !== 'image/png' && (
               <div className="space-y-1.5">
-                <label htmlFor="svg-bg-2" className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                <label htmlFor="svg-bg-2" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                   Background Color
                 </label>
                 <div className="flex items-center gap-2">
@@ -382,7 +382,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
             {/* Quality control slider */}
             {format !== 'image/png' && (
               <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <span>Quality</span>
                   <span className="text-slate-650 dark:text-slate-350 text-xs">{Math.round(quality * 100)}%</span>
                 </div>

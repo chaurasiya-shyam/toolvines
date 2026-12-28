@@ -470,7 +470,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
 
               {extractedColors.length > 0 && (
                 <div className="border-t border-slate-100 pt-3 space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                     Export Options
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -506,7 +506,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
               <div className="space-y-5 w-full">
                 {/* Dominant Palette strip */}
                 <div>
-                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                     Dominant Colors Extracted
                   </h4>
                   <div className="h-14 w-full rounded-xl overflow-hidden flex shadow border border-slate-200/50 bg-white">
@@ -536,7 +536,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
                         style={{ backgroundColor: selectedColor.hex }}
                         className="h-16 w-16 rounded-full shadow border border-slate-200/50"
                       />
-                      <span className="text-sm font-black text-slate-800 mt-2">{selectedColor.hex}</span>
+                      <span className="text-sm font-bold text-slate-800 mt-2">{selectedColor.hex}</span>
                       {selectedColor.pct > 0 && (
                         <span className="text-[10px] font-bold text-slate-400 mt-0.5">{selectedColor.pct}% of Image</span>
                       )}
@@ -564,7 +564,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
                 {/* Harmonics / Secondary palettes */}
                 {generatedHarmonics.length > 0 && (
                   <div className="border-t border-slate-200/80 pt-4">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                       Design Harmonics Palettes
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -577,7 +577,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
                                 key={i}
                                 onClick={() => setSelectedColor(hexToColorObj(c))}
                                 style={{ backgroundColor: c }}
-                                className="h-10 flex-1 rounded-lg border border-slate-200/40 cursor-pointer transition hover:scale-105"
+                                className="h-10 flex-1 rounded-lg border border-slate-200/40 cursor-pointer transition"
                                 title={c}
                               />
                             ))}

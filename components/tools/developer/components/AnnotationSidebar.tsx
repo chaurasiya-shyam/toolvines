@@ -83,11 +83,11 @@ export function AnnotationSidebar({
           {/* Sidebar Header */}
           <div className="flex justify-between items-center border-b border-slate-100 pb-2 shrink-0 select-none">
             <div className="flex items-center gap-1">
-              <span className="text-xs font-black uppercase text-slate-700 tracking-wider">Parameters</span>
+              <span className="text-xs font-bold uppercase text-slate-700 tracking-wider">Parameters</span>
             </div>
             <button
               onClick={() => setIsRightSidebarOpen(false)}
-              className="text-[10px] text-slate-400 hover:text-slate-600 font-extrabold cursor-pointer"
+              className="text-[10px] text-slate-400 hover:text-slate-600 font-semibold cursor-pointer"
               aria-label="Close Sidebar"
             >
               ✕
@@ -108,7 +108,7 @@ export function AnnotationSidebar({
                   key={tab.id}
                   type="button"
                   onClick={() => setSidebarTab(tab.id as any)}
-                  className={`flex-1 py-1 text-[10px] font-black rounded-lg cursor-pointer transition ${active
+                  className={`flex-1 py-1 text-[10px] font-bold rounded-lg cursor-pointer transition ${active
                       ? 'bg-white text-indigo-650 shadow-sm border border-slate-200/30'
                       : 'text-slate-500 hover:text-slate-750'
                     }`}
@@ -126,7 +126,7 @@ export function AnnotationSidebar({
               <div className="space-y-4 animate-in fade-in duration-200">
                 {/* Active categories class tags list */}
                 <div className="space-y-2.5">
-                  <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Classification Classes</h3>
+                  <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Classification Classes</h3>
                   <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
                     {categories.map((cat) => {
                       const isActive = cat.id === activeCategoryId;
@@ -184,7 +184,7 @@ export function AnnotationSidebar({
 
                 {/* Section: Grid & Filter Settings */}
                 <div className="space-y-3 border-t border-slate-100 pt-3 select-none">
-                  <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Guides & Filters</h3>
+                  <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Guides & Filters</h3>
                   
                   {/* Grid Toggle */}
                   <div className="flex items-center justify-between text-xs text-slate-700">
@@ -246,7 +246,7 @@ export function AnnotationSidebar({
                 {/* Section: Layers & Shapes mapping list */}
                 <div className="space-y-2 border-t border-slate-100 pt-3">
                   <div className="flex items-center justify-between select-none">
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Layers Map</h3>
+                    <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Layers Map</h3>
                     <div className="relative">
                       <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-450" />
                       <input aria-label="Layers Map"
@@ -346,7 +346,7 @@ export function AnnotationSidebar({
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="bg-indigo-100 text-indigo-700 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">{activeShape.type}</span>
+                            <span className="bg-indigo-100 text-indigo-700 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">{activeShape.type}</span>
                             {activeShape.locked && <span className="bg-amber-100 text-amber-700 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5"><Lock className="h-2.5 w-2.5" />Locked</span>}
                           </div>
                           <button onClick={deleteActiveShape} className="text-[10px] text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1 cursor-pointer hover:bg-rose-50 px-2 py-0.5 rounded-lg transition">
@@ -415,7 +415,7 @@ export function AnnotationSidebar({
                                     <button key={hex} type="button"
                                       onClick={() => { const n = shapes.map(s => s.id === selectedShapeId ? { ...s, metadata: { ...(s.metadata || {}), color: hex } } : s); setShapes(n); saveHistory(n); }}
                                       disabled={activeShape.locked}
-                                      className={`w-5 h-5 rounded-full border-2 transition cursor-pointer shrink-0 ${active ? 'border-slate-800 ring-2 ring-offset-1 ring-indigo-400 scale-110' : 'border-white hover:scale-110 shadow-sm'}`}
+                                      className={`w-5 h-5 rounded-full border-2 transition cursor-pointer shrink-0 ${active ? 'border-slate-800 ring-2 ring-offset-1 ring-indigo-400 scale-110' : 'border-white shadow-sm'}`}
                                       style={{ backgroundColor: hex }}
                                     />
                                   );
@@ -423,7 +423,7 @@ export function AnnotationSidebar({
                                 
                                 {/* Custom Color Picker Swatch */}
                                 <div 
-                                  className="relative flex items-center justify-center w-5 h-5 rounded-full border border-slate-350 hover:border-indigo-500 hover:scale-110 shadow-sm cursor-pointer overflow-hidden transition shrink-0 bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500"
+                                  className="relative flex items-center justify-center w-5 h-5 rounded-full border border-slate-350 hover:border-indigo-500 shadow-sm cursor-pointer overflow-hidden transition shrink-0 bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500"
                                   title="Custom Color"
                                 >
                                   <input aria-label="Shape color"
@@ -572,10 +572,10 @@ export function AnnotationSidebar({
                     ) : selectedShapeIds.length > 1 ? (
                       <div className="space-y-3.5 bg-slate-50/50 p-3.5 border border-slate-200/60 rounded-2xl">
                         <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                          <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Bulk Edit ({selectedShapeIds.length} items)</h3>
+                          <h3 className="text-xs font-bold uppercase text-slate-805 tracking-wider">Bulk Edit ({selectedShapeIds.length} items)</h3>
                           <button
                             onClick={deleteActiveShape}
-                            className="text-xs text-rose-650 hover:text-rose-700 font-extrabold flex items-center gap-1.5 cursor-pointer"
+                            className="text-xs text-rose-650 hover:text-rose-700 font-semibold flex items-center gap-1.5 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" /> Delete All
                           </button>
@@ -587,7 +587,7 @@ export function AnnotationSidebar({
 
                         {/* Bulk Class Label */}
                         <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Class Label</label>
+                          <label className="text-[9px] font-bold uppercase text-slate-400 block select-none">Bulk Class Label</label>
                           <select aria-label="Bulk Class Label"
                             onChange={(e) => bulkApplyClass(e.target.value)}
                             className="w-full bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 cursor-pointer"
@@ -602,7 +602,7 @@ export function AnnotationSidebar({
 
                         {/* Bulk Border Width */}
                         <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Border Thickness</label>
+                          <label className="text-[9px] font-bold uppercase text-slate-400 block select-none">Bulk Border Thickness</label>
                           <input aria-label="Bulk Border Thickness"
                             type="range"
                             min="1"
@@ -614,7 +614,7 @@ export function AnnotationSidebar({
 
                         {/* Bulk Color Override */}
                         <div className="space-y-2 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Color Override</label>
+                          <label className="text-[9px] font-bold uppercase text-slate-400 block select-none">Bulk Color Override</label>
                           <div className="flex flex-wrap gap-2 items-center">
                             {[
                               { hex: '#4f46e5', label: 'Indigo' },
@@ -630,7 +630,7 @@ export function AnnotationSidebar({
                                 type="button"
                                 onClick={() => bulkApplyColor(colorOpt.hex)}
                                 title={colorOpt.label}
-                                className="w-5 h-5 rounded-full border border-slate-200 hover:scale-110 transition cursor-pointer"
+                                className="w-5 h-5 rounded-full border border-slate-200 transition cursor-pointer"
                                 style={{ backgroundColor: colorOpt.hex }}
                               />
                             ))}
@@ -646,7 +646,7 @@ export function AnnotationSidebar({
 
                         {/* Bulk Tags */}
                         <div className="space-y-1 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                          <label className="text-[9px] font-black uppercase text-slate-400 block select-none">Bulk Tags</label>
+                          <label className="text-[9px] font-bold uppercase text-slate-400 block select-none">Bulk Tags</label>
                           <input aria-label="Bulk Tags"
                             type="text"
                             placeholder="e.g. occluded, blurred"
@@ -658,7 +658,7 @@ export function AnnotationSidebar({
                         {/* Bulk Custom Metadata Fields */}
                         {customFieldSchema.length > 0 && (
                           <div className="space-y-3 bg-white p-3 border border-slate-200/50 rounded-xl shadow-sm">
-                            <h4 className="text-[10px] font-black uppercase text-slate-405 tracking-wider block select-none">Bulk Schema Fields</h4>
+                            <h4 className="text-[10px] font-bold uppercase text-slate-405 tracking-wider block select-none">Bulk Schema Fields</h4>
                             {customFieldSchema.map((field) => {
                               if (field.type === 'boolean') {
                                   return (
@@ -674,7 +674,7 @@ export function AnnotationSidebar({
                               } else {
                                   return (
                                     <div key={field.key} className="space-y-1">
-                                      <label className="text-[9px] font-black uppercase text-slate-400 block select-none">{field.label}</label>
+                                      <label className="text-[9px] font-bold uppercase text-slate-400 block select-none">{field.label}</label>
                                       <input aria-label="Value for all selected shapes"
                                         type="text"
                                         placeholder="Apply to all selected..."
@@ -696,7 +696,7 @@ export function AnnotationSidebar({
 
                     {/* Document Actions inside tab */}
                     <div className="space-y-3.5 border-t border-slate-100 pt-3.5">
-                      <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Document Actions</h3>
+                      <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Document Actions</h3>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           onClick={() => jsonFileInputRef.current?.click()}
@@ -734,7 +734,7 @@ export function AnnotationSidebar({
                 ) : (
                   <>
                     <div className="bg-slate-50/55 p-3.5 border border-slate-200/80 rounded-2xl space-y-2.5">
-                      <h3 className="text-xs font-black uppercase text-slate-850 tracking-wider select-none">Export Format Guide</h3>
+                      <h3 className="text-xs font-bold uppercase text-slate-850 tracking-wider select-none">Export Format Guide</h3>
                       <ul className="text-[10px] space-y-1.5 text-slate-650 list-disc pl-4 font-medium">
                         <li><strong>COCO JSON</strong>: bbox + segmentation for object detection</li>
                         <li><strong>LabelMe</strong>: All polygon paths and tags</li>
@@ -746,25 +746,25 @@ export function AnnotationSidebar({
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider select-none">AI Training Formats</h3>
+                      <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider select-none">AI Training Formats</h3>
                       <div className="grid grid-cols-3 gap-1.5">
                         <button onClick={exportCOCO} disabled={shapes.length === 0}
-                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">COCO</button>
+                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-semibold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">COCO</button>
                         <button onClick={exportLabelMe} disabled={shapes.length === 0}
-                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">LabelMe</button>
+                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-semibold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">LabelMe</button>
                         <button onClick={exportYOLO} disabled={shapes.length === 0}
-                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">YOLO</button>
+                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-semibold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">YOLO</button>
                         <button onClick={exportPascalVOC} disabled={shapes.length === 0}
-                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">VOC XML</button>
+                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-semibold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">VOC XML</button>
                         <button onClick={exportCSV} disabled={shapes.length === 0}
-                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-extrabold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">CSV</button>
+                          className="py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-semibold text-slate-700 disabled:opacity-40 shadow-sm transition cursor-pointer">CSV</button>
                         <button onClick={exportAsPng}
-                          className="py-2.5 bg-indigo-600 hover:bg-indigo-700 border border-indigo-700 rounded-xl text-[10px] font-extrabold text-white shadow-sm transition cursor-pointer">PNG ✦</button>
+                          className="py-2.5 bg-indigo-600 hover:bg-indigo-700 border border-indigo-700 rounded-xl text-[10px] font-semibold text-white shadow-sm transition cursor-pointer">PNG ✦</button>
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider select-none">Clipboard</h3>
+                      <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider select-none">Clipboard</h3>
                       <button onClick={copyJsonToClipboard} disabled={shapes.length === 0}
                         className="w-full py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-705 disabled:opacity-40 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
                         Copy JSON
@@ -792,7 +792,7 @@ export function AnnotationSidebar({
                         { label: 'Classes', value: categories.length, color: 'text-emerald-600' },
                       ].map(s => (
                         <div key={s.label} className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center gap-0.5 select-none">
-                          <div className={`text-xl font-black ${s.color}`}>{s.value}</div>
+                          <div className={`text-xl font-bold ${s.color}`}>{s.value}</div>
                           <div className="text-[9px] text-slate-500 font-bold text-center leading-tight">{s.label}</div>
                         </div>
                       ))}
@@ -800,7 +800,7 @@ export function AnnotationSidebar({
 
                     {categories.length > 0 && (
                       <div className="space-y-2">
-                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider select-none">Per-Class Breakdown</h3>
+                        <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider select-none">Per-Class Breakdown</h3>
                         <div className="space-y-1.5">
                           {categories.map(cat => {
                             const count = Object.values(pageShapes).flat().filter(s => s.categoryId === cat.id).length;
@@ -826,7 +826,7 @@ export function AnnotationSidebar({
                       Object.values(pageShapes).flat().forEach(s => { typeCounts[s.type] = (typeCounts[s.type] || 0) + 1; });
                       return (
                         <div className="space-y-2">
-                          <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider select-none">By Shape Type</h3>
+                          <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider select-none">By Shape Type</h3>
                           <div className="flex flex-wrap gap-1.5">
                             {Object.entries(typeCounts).map(([type, cnt]) => (
                               <span key={type} className="bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg text-[9px] font-bold text-slate-705 capitalize select-none">
@@ -843,7 +843,7 @@ export function AnnotationSidebar({
                       return (
                         <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3 flex items-center justify-between select-none">
                           <span className="text-xs font-bold text-emerald-800">Avg Confidence (page)</span>
-                          <span className="text-sm font-black text-emerald-700">{Math.round(avgConf * 100)}%</span>
+                          <span className="text-sm font-bold text-emerald-700">{Math.round(avgConf * 100)}%</span>
                         </div>
                       );
                     })()}

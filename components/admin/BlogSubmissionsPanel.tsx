@@ -87,7 +87,7 @@ export function BlogSubmissionsPanel({
       className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="reader-articles" className="text-sm font-extrabold text-slate-900 dark:text-white">
+        <h2 id="reader-articles" className="text-sm font-semibold text-slate-900 dark:text-white">
           Reader articles ({waiting} waiting)
         </h2>
         <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">

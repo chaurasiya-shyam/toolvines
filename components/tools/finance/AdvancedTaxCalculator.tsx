@@ -259,9 +259,9 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
             {/* Summary Cards */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">New Regime Net Tax</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">New Regime Net Tax</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">{fmtIN(taxResults.finalTaxNew)}</span>
+                  <span className="text-3xl font-bold text-indigo-700">{fmtIN(taxResults.finalTaxNew)}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-indigo-100/50 pt-3">
                   <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700">{fmtK(taxResults.taxableNew)}</span></div>
@@ -273,9 +273,9 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Old Regime Net Tax</span>
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">Old Regime Net Tax</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">{fmtIN(taxResults.finalTaxOld)}</span>
+                  <span className="text-3xl font-bold text-violet-700">{fmtIN(taxResults.finalTaxOld)}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-violet-100/50 pt-3">
                   <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700">{fmtK(taxResults.taxableOld)}</span></div>
@@ -408,12 +408,12 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center rounded-xl bg-indigo-50 border border-indigo-100 p-4">
                   <div className="text-[10px] font-bold text-indigo-500 uppercase">New Regime</div>
-                  <div className="text-2xl font-black text-indigo-700 mt-1">{fmtK(taxResults.finalTaxNew)}</div>
+                  <div className="text-2xl font-bold text-indigo-700 mt-1">{fmtK(taxResults.finalTaxNew)}</div>
                   <div className="text-[10px] text-slate-500 mt-1">{taxResults.effectiveRateNew.toFixed(1)}% effective</div>
                 </div>
                 <div className="text-center rounded-xl bg-violet-50 border border-violet-100 p-4">
                   <div className="text-[10px] font-bold text-violet-500 uppercase">Old Regime</div>
-                  <div className="text-2xl font-black text-violet-700 mt-1">{fmtK(taxResults.finalTaxOld)}</div>
+                  <div className="text-2xl font-bold text-violet-700 mt-1">{fmtK(taxResults.finalTaxOld)}</div>
                   <div className="text-[10px] text-slate-500 mt-1">{taxResults.effectiveRateOld.toFixed(1)}% effective</div>
                 </div>
               </div>
@@ -447,7 +447,7 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
           <div className="lg:col-span-7 space-y-5">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <h4 className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Self-Assessment / Refund Status</h4>
-              <div className="mt-2 text-2xl font-black text-indigo-700">
+              <div className="mt-2 text-2xl font-bold text-indigo-700">
                 {taxResults.saTaxOwed > 0
                   ? `${fmtIN(taxResults.saTaxOwed)} Tax Owed`
                   : taxResults.refundOwed > 0

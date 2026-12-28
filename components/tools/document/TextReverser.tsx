@@ -68,10 +68,10 @@ export default function TextReverser() {
   return (
     <div className="space-y-6">
       {/* Reverser Mode Controls Bar */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 shadow-md">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <RotateCcw className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
               Reverse Transformation Modes
             </h3>
@@ -84,7 +84,7 @@ export default function TextReverser() {
             type="button"
             onClick={handleCopy}
             disabled={!reversedOutput}
-            className="inline-flex items-center gap-1.5 min-h-9 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 text-xs font-extrabold shadow-sm hover:scale-105 disabled:opacity-40 transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-9 rounded-xl bg-indigo-600 text-white px-4 text-xs font-semibold shadow-sm disabled:opacity-40 transition cursor-pointer shrink-0"
           >
             <Copy className="h-3.5 w-3.5" />
             {copied ? 'Copied Reversed Text!' : 'Copy Reversed Text'}
@@ -104,11 +104,11 @@ export default function TextReverser() {
               onClick={() => setMode(m.id as ReverseMode)}
               className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                 mode === m.id
-                  ? 'border-transparent bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md font-extrabold scale-[1.02]'
+                  ? 'border-transparent bg-indigo-600 text-white shadow-md font-semibold scale-[1.02]'
                   : 'border-slate-200/90 dark:border-slate-800/80 bg-white/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
               }`}
             >
-              <span className="block text-xs font-extrabold">{m.label}</span>
+              <span className="block text-xs font-semibold">{m.label}</span>
               <span className={`block text-[10px] mt-0.5 ${mode === m.id ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}`}>{m.desc}</span>
             </button>
           ))}
@@ -119,7 +119,7 @@ export default function TextReverser() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Original Text Input
             </span>
             <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export default function TextReverser() {
             </div>
           </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md focus-within:border-indigo-500 transition-all">
+          <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 focus-within:border-indigo-500 transition-all">
             <textarea
               value={input}
               onChange={(e) => setInput(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
@@ -154,17 +154,17 @@ export default function TextReverser() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Reversed Output Text
             </span>
             {reversedOutput && (
-              <button type="button" onClick={() => setInput(reversedOutput)} className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+              <button type="button" onClick={() => setInput(reversedOutput)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                 <ArrowRightLeft className="h-3 w-3" /> Swap as Input
               </button>
             )}
           </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md">
+          <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <textarea
               value={reversedOutput}
               readOnly
@@ -179,7 +179,7 @@ export default function TextReverser() {
               type="button"
               onClick={handleCopy}
               disabled={!reversedOutput}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-extrabold shadow-sm hover:scale-105 disabled:opacity-40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-sm disabled:opacity-40 transition cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" />
               {copied ? 'Copied Reversed Text!' : 'Copy Result'}
@@ -188,7 +188,7 @@ export default function TextReverser() {
               type="button"
               onClick={() => triggerDownload(new Blob([reversedOutput], { type: 'text/plain;charset=utf-8' }), 'reversed-text.txt')}
               disabled={!reversedOutput}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold hover:border-indigo-400 disabled:opacity-40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:border-indigo-400 disabled:opacity-40 transition cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               Download .txt

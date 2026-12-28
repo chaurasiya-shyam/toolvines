@@ -728,7 +728,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                     className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2.5 bg-slate-50/60 dark:bg-slate-950/40"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                         Layer {idx + 1}
                       </span>
                       {shadowLayers.length > 1 && (
@@ -1674,7 +1674,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
             {/* Output Tabs */}
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest font-sans">
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest font-sans">
                   {isSvgTab
                     ? 'SVG Markup'
                     : outputTab === 'tailwind'

@@ -212,7 +212,7 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
                     onClick={() => handleStarClick(star)}
                     aria-label={`Rate ${star} out of 5 stars`}
                     aria-pressed={summary.viewerVote.stars === star}
-                    className="p-1 rounded-md hover:scale-110 transition cursor-pointer"
+                    className="p-1 rounded-md transition cursor-pointer"
                   >
                     <Star
                       className={`h-4 w-4 ${

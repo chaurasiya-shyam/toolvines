@@ -732,7 +732,7 @@ export default function RocketLaunchSimulator() {
                     
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider block">
+                        <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider block">
                           {launch.provider?.name || 'Unknown Provider'}
                         </span>
                         <LaunchCountdown t0={launch.t0} />

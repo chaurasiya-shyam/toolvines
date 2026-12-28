@@ -218,15 +218,15 @@ export default function BatchTimestampConverter() {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
-          <p className="text-2xl font-black text-slate-700">{rows.filter((r) => r.raw).length}</p>
+          <p className="text-2xl font-bold text-slate-700">{rows.filter((r) => r.raw).length}</p>
           <p className="text-xs text-slate-500">Lines</p>
         </div>
         <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-center">
-          <p className="text-2xl font-black text-emerald-700">{validRows.length}</p>
+          <p className="text-2xl font-bold text-emerald-700">{validRows.length}</p>
           <p className="text-xs text-emerald-600">Converted</p>
         </div>
         <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-center">
-          <p className="text-2xl font-black text-rose-600">{errorRows.length}</p>
+          <p className="text-2xl font-bold text-rose-600">{errorRows.length}</p>
           <p className="text-xs text-rose-700">Errors</p>
         </div>
       </div>

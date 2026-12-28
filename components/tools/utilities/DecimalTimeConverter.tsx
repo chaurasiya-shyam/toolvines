@@ -202,17 +202,17 @@ export default function DecimalTimeConverter() {
               <p className="mb-1 text-xs font-medium text-indigo-500">Result</p>
               <div className="flex flex-wrap items-end gap-3">
                 <div className="text-center">
-                  <p className="text-4xl font-black text-indigo-700">{decResult.hours}</p>
+                  <p className="text-4xl font-bold text-indigo-700">{decResult.hours}</p>
                   <p className="text-xs text-indigo-400">hours</p>
                 </div>
                 <p className="mb-3 text-2xl font-bold text-indigo-300">:</p>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-indigo-700">{String(decResult.minutes).padStart(2, '0')}</p>
+                  <p className="text-4xl font-bold text-indigo-700">{String(decResult.minutes).padStart(2, '0')}</p>
                   <p className="text-xs text-indigo-400">minutes</p>
                 </div>
                 <p className="mb-3 text-2xl font-bold text-indigo-300">:</p>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-indigo-700">{String(decResult.seconds).padStart(2, '0')}</p>
+                  <p className="text-4xl font-bold text-indigo-700">{String(decResult.seconds).padStart(2, '0')}</p>
                   <p className="text-xs text-indigo-400">seconds</p>
                 </div>
               </div>
@@ -268,7 +268,7 @@ export default function DecimalTimeConverter() {
           {hmResult !== null && !hmError && (
             <div className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-5">
               <p className="mb-1 text-xs font-medium text-emerald-600">Decimal Hours</p>
-              <p className="text-5xl font-black text-emerald-700">{hmResult}</p>
+              <p className="text-5xl font-bold text-emerald-700">{hmResult}</p>
               <p className="mt-1 text-sm text-emerald-600">hours</p>
               {roundingMode > 0 && (
                 <p className="mt-1 text-xs text-emerald-400">Rounded to nearest {roundingMode}h</p>

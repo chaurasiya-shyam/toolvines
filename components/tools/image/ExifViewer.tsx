@@ -360,7 +360,7 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
 
               {exifData && Object.keys(exifData).length > 0 && (
                 <div className="border-t border-slate-100 pt-4 space-y-3">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                     Export Metadata Summary
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -406,7 +406,7 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
             ) : (
               <div className="space-y-4 w-full">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Extracted Tag Records
                   </h4>
                   <input aria-label="Extracted Tag Records"

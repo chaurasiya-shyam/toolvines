@@ -225,7 +225,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
             onClick={() => {
               if (mode !== 'md-to-html') handleSwapDirection();
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
               mode === 'md-to-html'
                 ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -238,7 +238,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
             onClick={() => {
               if (mode !== 'html-to-md') handleSwapDirection();
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
               mode === 'html-to-md'
                 ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -321,7 +321,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
             <label
               htmlFor="md-html-source-input"
-              className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5"
             >
               {mode === 'html-to-md' ? (
                 <>
@@ -517,7 +517,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
                 role="tab"
                 aria-selected={outputTab === 'code'}
                 onClick={() => setOutputTab('code')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   outputTab === 'code'
                     ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -531,7 +531,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
                 role="tab"
                 aria-selected={outputTab === 'preview'}
                 onClick={() => setOutputTab('preview')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   outputTab === 'preview'
                     ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -566,7 +566,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
           ) : (
             <div
               tabIndex={0} role="region" aria-label="Preview" className="min-h-[380px] max-h-[520px] flex-1 overflow-y-auto p-5 prose prose-sm sm:prose-base dark:prose-invert max-w-none
-                prose-headings:font-extrabold prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl
+                prose-headings:font-semibold prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl
                 prose-table:border-collapse prose-th:border prose-th:border-slate-300 dark:prose-th:border-slate-700 prose-th:px-3 prose-th:py-1.5 prose-th:bg-slate-100 dark:prose-th:bg-slate-800
                 prose-td:border prose-td:border-slate-300 dark:prose-td:border-slate-700 prose-td:px-3 prose-td:py-1.5
                 prose-blockquote:border-l-4 prose-blockquote:border-indigo-500 prose-blockquote:pl-4 prose-blockquote:italic"
@@ -580,7 +580,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
               type="button"
               onClick={handleDownloadOutput}
               disabled={!convertedOutput}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-extrabold hover:opacity-90 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               Download {mode === 'html-to-md' ? '.md' : '.html'}

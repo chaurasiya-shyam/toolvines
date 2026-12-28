@@ -676,7 +676,7 @@ export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendere
               <div className="border-t border-slate-100 pt-4 space-y-4">
                 <div className="flex items-center gap-2">
                   <Sliders className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Sizing & Layouts
                   </span>
                 </div>
@@ -751,7 +751,7 @@ export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendere
                         key={p.value}
                         type="button"
                         onClick={() => setPosition(p.value)}
-                        className={`rounded-xl border py-1.5 text-center text-[10px] font-black tracking-wide uppercase transition-all ${
+                        className={`rounded-xl border py-1.5 text-center text-[10px] font-bold tracking-wide uppercase transition-all ${
                           p.value === 'tiled' ? 'col-span-3' : ''
                         } ${
                           position === p.value
@@ -767,7 +767,7 @@ export default function ImageWatermarkTool({ tool, workflowConfig }: ToolRendere
 
                 {/* Export Format Preferences */}
                 <div className="border-t border-slate-100 pt-3 space-y-3">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
                     Export Preferences
                   </label>
                   <div className="grid grid-cols-2 gap-2">

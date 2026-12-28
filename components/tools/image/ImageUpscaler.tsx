@@ -249,7 +249,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
             {/* ORIGINAL */}
             <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Original</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Original</span>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-350 tabular-nums">{formatBytes(imageFile.size)}</span>
               </div>
               <PreviewPanel
@@ -287,7 +287,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               previewSrc ? 'border-emerald-250 dark:border-emerald-950 bg-emerald-50/5 dark:bg-emerald-950/5' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
             }`}>
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Upscaled</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Upscaled</span>
                 {previewSrc ? (
                   <span className="text-xs font-bold text-emerald-700 dark:text-emerald-450 tabular-nums">{formatBytes(outputSize)}</span>
                 ) : (
@@ -325,7 +325,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
           {/* Download Action button */}
           {previewSrc && !isProcessing && (
             <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-550 dark:text-slate-400 font-semibold">Ready to save?</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-550 dark:text-slate-400 font-semibold">Ready to save?</h3>
               <div className="flex flex-wrap items-center gap-2.5">
                 <ActionBtn
                   onClick={() => {
@@ -364,7 +364,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
             {/* Scale Factor Preset pills */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Scale Factor</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Scale Factor</label>
               <div className="grid grid-cols-3 gap-2">
                 {([2, 3, 4] as ScaleFactor[]).map((s) => (
                   <button
@@ -377,7 +377,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-indigo-300'
                     }`}
                   >
-                    <span className="block text-base font-black">{s}×</span>
+                    <span className="block text-base font-bold">{s}×</span>
                     <span className="block text-[9px] text-slate-500 mt-0.5">{naturalW * s}px</span>
                   </button>
                 ))}
@@ -386,7 +386,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
             {/* Output format pills */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Format</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Format</label>
               <div className="grid grid-cols-3 gap-2">
                 {([
                   { value: 'image/png' as OutputFormat, label: 'PNG' },
@@ -411,7 +411,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
             {/* Resampling Mode */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Resampling Mode</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Resampling Mode</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { value: 'stepped', label: 'Stepped (Smooth)' },
@@ -437,7 +437,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
             {/* Sharpen Strength Slider */}
             {scalingMode !== 'nearest' && (
               <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <span>Sharpen Strength</span>
                   <span className="text-slate-600 dark:text-slate-350">{sharpenStrength}%</span>
                 </div>
@@ -453,7 +453,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
             {/* Quality Slider for JPEG / WebP */}
             {(format === 'image/jpeg' || format === 'image/webp') && (
               <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <span>Quality</span>
                   <span className="text-slate-600 dark:text-slate-350">{Math.round(quality * 100)}%</span>
                 </div>

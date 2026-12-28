@@ -446,7 +446,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     setPdfPreviewActivePage(1);
                     setPdfPreviewModalOpen(true);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 active:scale-95 transition-all self-start sm:self-auto shrink-0 shadow-xs cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 transition-all self-start sm:self-auto shrink-0 shadow-xs cursor-pointer"
                 >
                   <Eye className="h-3.5 w-3.5" /> Preview PDF Pages
                 </button>
@@ -488,7 +488,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 {/* Conversion Summary Card */}
                 <div className="rounded-2xl border border-emerald-250 bg-emerald-50/40 p-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4 animate-fade-in">
                   <div className="space-y-1">
-                    <p className="text-xs font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4 text-emerald-600 animate-pulse" />
                       Conversion Success
                     </p>
@@ -504,7 +504,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     <button
                       type="button"
                       onClick={() => triggerDownload(zipBlob, zipName)}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-black text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-md shadow-emerald-200 cursor-pointer self-start md:self-auto shrink-0"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-700 transition-all shadow-md shadow-emerald-200 cursor-pointer self-start md:self-auto shrink-0"
                     >
                       <Download className="h-4 w-4" /> Download All as ZIP
                     </button>
@@ -535,7 +535,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           className="h-full w-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
                         />
                         <div className="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="bg-white/95 p-2 rounded-full text-slate-800 shadow-md transform scale-90 group-hover:scale-100 transition-all duration-200">
+                          <span className="bg-white/95 p-2 rounded-full text-slate-800 shadow-md transform scale-90 transition-all duration-200">
                             <Maximize2 className="h-4 w-4" />
                           </span>
                         </div>
@@ -614,7 +614,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                       const unlocked = await tryLoadPdf(file, pdfPassword);
                       if (!unlocked) setStatus(errorStatus('Incorrect password. Please try again.'));
                     }}
-                    className="rounded-xl bg-amber-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-amber-750 active:scale-95 transition-all"
+                    className="rounded-xl bg-amber-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-amber-750 transition-all"
                   >
                     Unlock
                   </button>
@@ -627,7 +627,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 {/* Format Settings */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
                   <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Output Format</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">Output Format</label>
                     <div className="flex gap-2">
                       {(['png', 'jpg', 'webp'] as const).map((fmt) => (
                         <button
@@ -648,7 +648,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
                   {/* Range select */}
                   <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Page Ranges</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">Page Ranges</label>
                     <input aria-label="Page Ranges"
                       type="text"
                       value={ranges}
@@ -663,8 +663,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   {(outputFormat === 'jpg' || outputFormat === 'webp') && (
                     <div className="space-y-2 pt-1">
                       <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{outputFormat.toUpperCase()} Quality</span>
-                        <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{outputFormat.toUpperCase()} Quality</span>
+                        <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                       </div>
                       <input aria-label="Image quality"
                         type="range"
@@ -687,7 +687,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   type="button"
                   onClick={convert}
                   disabled={running || loading || pageCount === 0}
-                  className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {running ? (
                     <><div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Converting…</>
@@ -715,7 +715,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={() => triggerDownload(zipBlob, zipName)}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white shadow-md shadow-emerald-250 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-bold text-white shadow-md shadow-emerald-250 hover:bg-emerald-700 transition-all cursor-pointer"
                 >
                   <Download className="h-4 w-4" /> Download ZIP
                 </button>
@@ -740,7 +740,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 setProgressTotal(0);
                 setLightboxPage(null);
               }}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-505 hover:text-rose-600 hover:border-rose-250 active:scale-95 transition-all shadow-sm cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-505 hover:text-rose-600 hover:border-rose-250 transition-all shadow-sm cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Start over
             </button>
@@ -771,7 +771,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           type="button"
                           disabled={pdfPreviewScale <= 0.5}
                           onClick={() => setPdfPreviewScale((s) => Math.max(0.5, s - 0.25))}
-                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-655 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-655 hover:bg-slate-50 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom -
                         </button>
@@ -782,7 +782,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           type="button"
                           disabled={pdfPreviewScale >= 3.0}
                           onClick={() => setPdfPreviewScale((s) => Math.min(3.0, s + 0.25))}
-                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-655 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-slate-655 hover:bg-slate-50 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom +
                         </button>
@@ -832,7 +832,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                       type="button"
                       disabled={pdfPreviewActivePage <= 1}
                       onClick={() => setPdfPreviewActivePage((p) => Math.max(1, p - 1))}
-                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition cursor-pointer"
+                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition cursor-pointer"
                     >
                       Previous
                     </button>
@@ -845,7 +845,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                       type="button"
                       disabled={pdfPreviewActivePage >= pageCount}
                       onClick={() => setPdfPreviewActivePage((p) => Math.min(pageCount, p + 1))}
-                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition cursor-pointer"
+                      className="rounded-xl border border-slate-250 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 transition cursor-pointer"
                     >
                       Next
                     </button>
@@ -884,7 +884,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           type="button"
                           disabled={lightboxZoom <= 0.5}
                           onClick={() => setLightboxZoom((s) => Math.max(0.5, s - 0.1))}
-                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom -
                         </button>
@@ -895,7 +895,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                           type="button"
                           disabled={lightboxZoom >= 3.0}
                           onClick={() => setLightboxZoom((s) => Math.min(3.0, s + 0.1))}
-                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 active:scale-95 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 disabled:opacity-50 disabled:active:scale-100 transition cursor-pointer"
                         >
                           Zoom +
                         </button>

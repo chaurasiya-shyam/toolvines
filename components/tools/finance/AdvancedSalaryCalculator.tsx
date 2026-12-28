@@ -390,9 +390,9 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
             {/* Hero cards */}
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Monthly In-Hand (Take-Home)</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Monthly In-Hand (Take-Home)</span>
                 <div className="mt-1">
-                  <span className="text-4xl font-black text-indigo-700">{fmtIN(breakdown.inHandMonthly)}</span>
+                  <span className="text-4xl font-bold text-indigo-700">{fmtIN(breakdown.inHandMonthly)}</span>
                   <span className="text-xs text-slate-500 ml-1">/ month</span>
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2 border-t border-indigo-100 pt-3 text-[10px] text-slate-500">
@@ -404,7 +404,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-slate-500 uppercase">Annual Income Tax</div>
-                  <div className="text-2xl font-black text-red-500 mt-1">{fmtK(breakdown.incomeTax)}</div>
+                  <div className="text-2xl font-bold text-red-500 mt-1">{fmtK(breakdown.incomeTax)}</div>
                   <div className="text-[10px] text-slate-400 mt-1">{fmtIN(Math.round(breakdown.incomeTax / 12))} / month</div>
                 </div>
                 <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -573,9 +573,9 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
 
           <div className="lg:col-span-8 space-y-5">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Required Annual CTC ({regime === 'new' ? 'New' : 'Old'} Regime)</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Required Annual CTC ({regime === 'new' ? 'New' : 'Old'} Regime)</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">{fmtIN(reverseResult.ctc)}</span>
+                <span className="text-4xl font-bold text-indigo-700">{fmtIN(reverseResult.ctc)}</span>
                 <span className="text-sm font-semibold text-slate-500">({(reverseResult.ctc / 100000).toFixed(2)} LPA)</span>
               </div>
               <div className="mt-5 grid grid-cols-3 gap-3 border-t border-indigo-100/50 pt-4 text-[10px] text-slate-500">
@@ -620,13 +620,13 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
           <div className="lg:col-span-8 space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">New Annual CTC</span>
-                <div className="mt-1 text-3xl font-black text-emerald-700">{fmtK(hikeResults.newCtc)}</div>
+                <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">New Annual CTC</span>
+                <div className="mt-1 text-3xl font-bold text-emerald-700">{fmtK(hikeResults.newCtc)}</div>
                 <div className="text-[11px] text-slate-500 mt-2">Increment: +{fmtK(hikeResults.hikeAmount)}</div>
               </div>
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Monthly In-Hand Increase</span>
-                <div className="mt-1 text-3xl font-black text-indigo-700">+{fmtIN(hikeResults.monthlyIncrease)}</div>
+                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Monthly In-Hand Increase</span>
+                <div className="mt-1 text-3xl font-bold text-indigo-700">+{fmtIN(hikeResults.monthlyIncrease)}</div>
                 <div className="text-[11px] text-slate-500 mt-2">New take-home: {fmtIN(hikeResults.next.inHandMonthly)} / mo</div>
               </div>
             </div>
@@ -686,7 +686,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
 
           <div className="lg:col-span-8 space-y-5">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Winner</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Winner</span>
               <div className="mt-2 text-xl font-bold text-slate-800">
                 🎉 <span className="text-indigo-700">{comparisonResults.winner}</span> gives higher take-home by{' '}
                 <span className="text-emerald-600">{fmtIN(comparisonResults.diff)} / month</span>
@@ -703,7 +703,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                       <div className="flex justify-between"><span>Gross Monthly</span><span className="font-bold">{fmtIN(Math.round(bd.grossSalary / 12))}</span></div>
                       <div className="flex justify-between"><span>Annual Tax</span><span className="font-bold text-red-500">{fmtK(bd.incomeTax)}</span></div>
                       <div className="flex justify-between"><span>Effective Rate</span><span className="font-bold text-orange-700">{bd.effectiveTaxRate.toFixed(1)}%</span></div>
-                      <div className="flex justify-between border-t border-indigo-100 pt-1.5"><span className="font-semibold">Monthly In-Hand</span><span className="font-black text-indigo-700 text-sm">{fmtIN(bd.inHandMonthly)}</span></div>
+                      <div className="flex justify-between border-t border-indigo-100 pt-1.5"><span className="font-semibold">Monthly In-Hand</span><span className="font-bold text-indigo-700 text-sm">{fmtIN(bd.inHandMonthly)}</span></div>
                     </div>
                   </div>
                 ))}

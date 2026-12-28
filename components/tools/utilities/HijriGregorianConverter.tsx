@@ -215,7 +215,7 @@ export default function HijriGregorianConverter() {
                 <p className="text-xs font-medium text-teal-600 uppercase tracking-wide">Hijri Date ({gregState.usedUmmAlQura ? 'Umm al-Qura' : 'Tabular'})</p>
                 <span className="text-xs font-bold text-teal-700 bg-white/80 rounded-full px-2.5 py-0.5">{gregState.weekday}</span>
               </div>
-              <p className="mt-2 text-3xl sm:text-4xl font-black text-teal-700">
+              <p className="mt-2 text-3xl sm:text-4xl font-bold text-teal-700">
                 {gregState.hijri.day} {HIJRI_MONTHS[gregState.hijri.month - 1]}
               </p>
               <p className="mt-1 text-xl font-bold text-teal-600">{gregState.hijri.year} AH</p>
@@ -279,7 +279,7 @@ export default function HijriGregorianConverter() {
                 <p className="text-xs font-medium text-indigo-500 uppercase tracking-wide">Gregorian Date</p>
                 <span className="text-xs font-bold text-indigo-700 bg-white/80 rounded-full px-2.5 py-0.5">{hijriState.weekday}</span>
               </div>
-              <p className="mt-2 text-3xl sm:text-4xl font-black text-indigo-700">
+              <p className="mt-2 text-3xl sm:text-4xl font-bold text-indigo-700">
                 {hijriState.greg.day} {GREG_MONTHS[hijriState.greg.month - 1]}
               </p>
               <p className="mt-1 text-xl font-bold text-indigo-600">{hijriState.greg.year}</p>

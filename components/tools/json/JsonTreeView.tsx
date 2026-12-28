@@ -85,11 +85,11 @@ function TreeNode({ node, depth = 0, forceOpen, filterQuery }: { node: JsonTreeN
         <span className="shrink-0 select-none">
           {hasChildren ? (
             open ? (
-              <span className="flex h-4 w-4 items-center justify-center rounded-md border border-rose-300 bg-rose-50 font-mono text-[11px] font-black text-rose-600 shadow-2xs hover:bg-rose-100 transition">
+              <span className="flex h-4 w-4 items-center justify-center rounded-md border border-rose-300 bg-rose-50 font-mono text-[11px] font-bold text-rose-600 shadow-2xs hover:bg-rose-100 transition">
                 −
               </span>
             ) : (
-              <span className="flex h-4 w-4 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 font-mono text-[11px] font-black text-emerald-600 shadow-2xs hover:bg-emerald-100 transition">
+              <span className="flex h-4 w-4 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 font-mono text-[11px] font-bold text-emerald-600 shadow-2xs hover:bg-emerald-100 transition">
                 +
               </span>
             )

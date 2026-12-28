@@ -298,15 +298,15 @@ export default function SurveyGisTools() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-3xl font-black text-indigo-700">{distanceResult.km} <span className="text-xs font-bold">KM</span></p>
+                <p className="text-3xl font-bold text-indigo-700">{distanceResult.km} <span className="text-xs font-bold">KM</span></p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1">Kilometers</p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center">
-                <p className="text-3xl font-black text-slate-700">{distanceResult.miles} <span className="text-xs font-bold">MI</span></p>
+                <p className="text-3xl font-bold text-slate-700">{distanceResult.miles} <span className="text-xs font-bold">MI</span></p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Miles</p>
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 text-center">
-                <p className="text-2xl font-black text-emerald-700">{distanceResult.meters}</p>
+                <p className="text-2xl font-bold text-emerald-700">{distanceResult.meters}</p>
                 <p className="text-[10px] font-bold text-emerald-400 mt-1">Meters</p>
               </div>
             </div>

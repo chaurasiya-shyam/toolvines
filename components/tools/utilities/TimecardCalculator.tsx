@@ -360,19 +360,19 @@ export default function TimecardCalculator() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div>
             <p className="text-xs font-medium text-indigo-500">Total Hours</p>
-            <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)} hrs</p>
+            <p className="mt-1 text-2xl font-bold text-indigo-700">{totalHours.toFixed(2)} hrs</p>
             <p className="text-[10px] text-slate-500">({minutesToHM(totalMinutes)})</p>
           </div>
           {enableOvertime ? (
             <>
               <div>
                 <p className="text-xs font-medium text-indigo-500">Regular / Overtime</p>
-                <p className="mt-1 text-base font-black text-indigo-700">Reg: {overtimeCalc.regularHours.toFixed(2)}h</p>
+                <p className="mt-1 text-base font-bold text-indigo-700">Reg: {overtimeCalc.regularHours.toFixed(2)}h</p>
                 <p className="text-xs font-bold text-indigo-600">OT: {overtimeCalc.otHours.toFixed(2)}h</p>
               </div>
               <div>
                 <p className="text-xs font-medium text-emerald-600">Total Gross Pay</p>
-                <p className="mt-1 text-2xl font-black text-emerald-700">
+                <p className="mt-1 text-2xl font-bold text-emerald-700">
                   {currencySymbol}{overtimeCalc.grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>
@@ -381,11 +381,11 @@ export default function TimecardCalculator() {
             <>
               <div>
                 <p className="text-xs font-medium text-indigo-500">Decimal Hours</p>
-                <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)} hrs</p>
+                <p className="mt-1 text-2xl font-bold text-indigo-700">{totalHours.toFixed(2)} hrs</p>
               </div>
               <div>
                 <p className="text-xs font-medium text-emerald-600">Gross Pay</p>
-                <p className="mt-1 text-2xl font-black text-emerald-700">
+                <p className="mt-1 text-2xl font-bold text-emerald-700">
                   {currencySymbol}{overtimeCalc.grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>

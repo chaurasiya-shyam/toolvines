@@ -234,7 +234,7 @@ export default function TimeDurationCalculator() {
                     { label: 'Seconds', value: diffResult.seconds },
                   ].map((u, idx) => (
                     <div key={u.label} className={`rounded-xl border p-4 text-center ${UNIT_STYLES[idx]}`}>
-                      <p className="text-3xl sm:text-4xl font-black text-indigo-700">{u.value}</p>
+                      <p className="text-3xl sm:text-4xl font-bold text-indigo-700">{u.value}</p>
                       <p className="text-xs font-semibold text-slate-500 mt-1">{u.label}</p>
                     </div>
                   ))}
@@ -242,21 +242,21 @@ export default function TimeDurationCalculator() {
 
                 <div className="grid grid-cols-2 gap-3 text-center text-xs sm:grid-cols-4">
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-slate-800">
+                    <p className="font-mono font-bold text-slate-800">
                       {diffResult.calendar.years}y {diffResult.calendar.months}mo {diffResult.calendar.days}d
                     </p>
                     <p className="text-slate-400 mt-0.5">Calendar Span</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-emerald-700">{diffResult.calendar.workdays.toLocaleString('en-US')}</p>
+                    <p className="font-mono font-bold text-emerald-700">{diffResult.calendar.workdays.toLocaleString('en-US')}</p>
                     <p className="text-slate-400 mt-0.5">Weekdays (Mon–Fri)</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-slate-700">{diffResult.totalHours.toLocaleString('en-US')}</p>
+                    <p className="font-mono font-bold text-slate-700">{diffResult.totalHours.toLocaleString('en-US')}</p>
                     <p className="text-slate-400 mt-0.5">Total Hours</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-slate-700">{diffResult.totalSec.toLocaleString('en-US')}</p>
+                    <p className="font-mono font-bold text-slate-700">{diffResult.totalSec.toLocaleString('en-US')}</p>
                     <p className="text-slate-400 mt-0.5">Total Seconds</p>
                   </div>
                 </div>
@@ -330,7 +330,7 @@ export default function TimeDurationCalculator() {
                 <p className="text-xs font-medium text-indigo-600 uppercase tracking-wider">Calculated Result</p>
                 <CopyBtn value={`${mathResult.toLocaleString('en-US')} (${mathResult.toISOString()})`} />
               </div>
-              <p className="font-mono text-2xl font-black text-indigo-700">{mathResult.toLocaleString('en-US')}</p>
+              <p className="font-mono text-2xl font-bold text-indigo-700">{mathResult.toLocaleString('en-US')}</p>
               <p className="text-xs text-slate-500 mt-1">UTC ISO: {mathResult.toISOString()}</p>
             </div>
           )}

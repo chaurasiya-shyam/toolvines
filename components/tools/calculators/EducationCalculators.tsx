@@ -1001,10 +1001,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'gpa' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Term GPA
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {gpaResult.gpa}
                   </span>
                 </div>
@@ -1023,10 +1023,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'cgpa' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Cumulative CGPA
                   </span>
-                  <span className="text-5xl font-black text-indigo-700 block">
+                  <span className="text-5xl font-bold text-indigo-700 block">
                     {cgpaResult.cgpa} <span className="text-sm font-normal text-slate-400">/ {cgpaScale}</span>
                   </span>
                   <span className="mt-2 text-sm font-semibold text-slate-700 block">
@@ -1042,10 +1042,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'percentage' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     {pctType === 'adjust' ? `+${pctValA}% Markup / Tax Result` : 'Calculated Percentage'}
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {percentageResult.zeroDenominator ? 'N/A' : percentageResult.value}
                     {!percentageResult.zeroDenominator && (pctType === 'what' || pctType === 'change') ? '%' : ''}
                   </span>
@@ -1068,10 +1068,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'grade' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Required Final Exam Score
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {gradeResult.valid ? `${gradeResult.required}%` : 'N/A'}
                   </span>
                 </div>
@@ -1090,10 +1090,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'attendance' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Current Attendance Ratio
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {attendanceResult.status === 'invalid' ? 'N/A' : `${attendanceResult.percentage} %`}
                   </span>
                 </div>
@@ -1122,10 +1122,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'marks-percentage' && (
               <div className="space-y-5">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Aggregate Marks Score
                   </span>
-                  <span className="text-5xl font-black text-indigo-700 block mt-1">
+                  <span className="text-5xl font-bold text-indigo-700 block mt-1">
                     {marksResult.percentage}%
                   </span>
                   
@@ -1185,7 +1185,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
                 {/* Individual Subject Breakdown List */}
                 <div className="border-t border-indigo-100/70 pt-4">
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block mb-2.5">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block mb-2.5">
                     Subject Performance
                   </span>
                   <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
@@ -1227,10 +1227,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'rank-predictor' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Estimated Entrance Rank ({EXAM_PRESETS[rankExam].label.split(' (')[0]})
                   </span>
-                  <span className="text-5xl font-black text-indigo-700 block">
+                  <span className="text-5xl font-bold text-indigo-700 block">
                     # {rankPrediction.estimatedRank.toLocaleString('en-US')}
                   </span>
                   <span className="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">

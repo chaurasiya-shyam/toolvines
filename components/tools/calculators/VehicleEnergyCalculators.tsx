@@ -476,7 +476,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Calculation Output</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Calculation Output</span>
                 {metricsList.length > 0 && (
                   <button
                     type="button"

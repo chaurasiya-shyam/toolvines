@@ -214,7 +214,7 @@ export default function GovernmentRevenueTools() {
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Registration ({stampResult.regPct}%)</p>
               </div>
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-2xl font-black text-indigo-700">{currencySymbol}{stampResult.total}</p>
+                <p className="text-2xl font-bold text-indigo-700">{currencySymbol}{stampResult.total}</p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1">Total Stamp & Registration</p>
               </div>
             </div>
@@ -269,7 +269,7 @@ export default function GovernmentRevenueTools() {
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
                 <p className="text-[10px] font-bold text-emerald-400 uppercase">Estimated Gain Tax</p>
-                <p className="text-2xl font-black text-emerald-700 mt-1">{currencySymbol}{gainsResult.tax}</p>
+                <p className="text-2xl font-bold text-emerald-700 mt-1">{currencySymbol}{gainsResult.tax}</p>
                 <p className="text-[9px] text-emerald-500 mt-0.5">
                   {gainsResult.isLTCG ? 'LTCG Tax @ 20% indexed.' : 'STCG Tax @ 30% short-term flat.'}
                 </p>

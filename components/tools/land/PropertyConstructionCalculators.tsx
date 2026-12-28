@@ -183,11 +183,11 @@ export default function PropertyConstructionCalculators() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-3xl font-black text-indigo-700">{fsiResult.fsi}</p>
+                <p className="text-3xl font-bold text-indigo-700">{fsiResult.fsi}</p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1 uppercase">FAR / FSI Ratio</p>
               </div>
               <div className={`rounded-xl border p-4 text-center ${fsiResult.isExcessive ? 'bg-rose-50 border-rose-100' : 'bg-emerald-50/50 border-emerald-100'}`}>
-                <p className={`text-3xl font-black ${fsiResult.isExcessive ? 'text-rose-700' : 'text-emerald-700'}`}>{fsiResult.coverage}%</p>
+                <p className={`text-3xl font-bold ${fsiResult.isExcessive ? 'text-rose-700' : 'text-emerald-700'}`}>{fsiResult.coverage}%</p>
                 <p className={`text-[10px] font-bold mt-1 uppercase ${fsiResult.isExcessive ? 'text-rose-400' : 'text-emerald-400'}`}>Plot Coverage</p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center col-span-1 sm:col-span-1">
@@ -221,11 +221,11 @@ export default function PropertyConstructionCalculators() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
                 <p className="text-xs font-semibold text-indigo-500">Built-Up Area (Walls Included)</p>
-                <p className="text-4xl font-black text-indigo-700 mt-2">{areaConversions.builtup} <span className="text-sm font-bold">sq ft</span></p>
+                <p className="text-4xl font-bold text-indigo-700 mt-2">{areaConversions.builtup} <span className="text-sm font-bold">sq ft</span></p>
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
                 <p className="text-xs font-semibold text-emerald-500">Super Built-Up Area (Common Included)</p>
-                <p className="text-4xl font-black text-emerald-700 mt-2">{areaConversions.superBuiltup} <span className="text-sm font-bold">sq ft</span></p>
+                <p className="text-4xl font-bold text-emerald-700 mt-2">{areaConversions.superBuiltup} <span className="text-sm font-bold">sq ft</span></p>
               </div>
             </div>
           )}

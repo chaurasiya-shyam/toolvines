@@ -1686,7 +1686,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
               onClick={generateOutputCollage}
               loading={running}
               icon={<Grid3X3 className="h-3.5 w-3.5" />}
-              className="py-2 px-4 text-xs font-black shadow-md shadow-indigo-100 rounded-xl"
+              className="py-2 px-4 text-xs font-bold shadow-md shadow-indigo-100 rounded-xl"
             >
               Generate Collage
             </ActionBtn>

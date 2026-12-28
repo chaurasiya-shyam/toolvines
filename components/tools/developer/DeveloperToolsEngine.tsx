@@ -1034,7 +1034,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xs h-full flex flex-col">
               <div className="flex-1 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block font-sans">
                     Output / Result
                   </span>
 
@@ -1107,7 +1107,7 @@ export default function DeveloperToolsEngine({ tool }: ToolRendererProps) {
                         style={{ backgroundColor: validColorFg }}
                       />
                       <div className="space-y-0.5">
-                        <p className="font-mono text-sm font-black text-slate-900">{validColorFg.toUpperCase()}</p>
+                        <p className="font-mono text-sm font-bold text-slate-900">{validColorFg.toUpperCase()}</p>
                         <p className="text-[11px] text-slate-500">Click any swatch below to pick</p>
                       </div>
                     </div>

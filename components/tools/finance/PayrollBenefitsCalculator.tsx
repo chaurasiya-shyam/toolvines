@@ -265,9 +265,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
           <div className="lg:col-span-7 space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Monthly CTC Cost</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Total Monthly CTC Cost</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {laborCostResults.totalMonthlyCtc.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-indigo-700">₹ {laborCostResults.totalMonthlyCtc.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Gross Salary: ₹{monthlyGross.toLocaleString('en-IN')}
@@ -275,9 +275,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Total Annual CTC Cost</span>
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">Total Annual CTC Cost</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {laborCostResults.totalAnnualCtc.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-violet-700">₹ {laborCostResults.totalAnnualCtc.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Includes retirement provisions & perks
@@ -399,9 +399,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
           {/* Ledger Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Closing EPF Balance Projection</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Closing EPF Balance Projection</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-3xl font-black text-indigo-700">₹ {epfInterestResults.finalBalance.toLocaleString('en-IN')}</span>
+                <span className="text-3xl font-bold text-indigo-700">₹ {epfInterestResults.finalBalance.toLocaleString('en-IN')}</span>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-4 border-t border-indigo-100/50 pt-4 text-xs font-mono">
                 <div>
@@ -477,9 +477,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
           {/* Splits Output */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Monthly Take-Home (Pre-Tax)</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Net Monthly Take-Home (Pre-Tax)</span>
               <div className="mt-1">
-                <span className="text-3xl font-black text-indigo-700">₹ {esiPfSplits.netTakehome.toLocaleString('en-IN')}</span>
+                <span className="text-3xl font-bold text-indigo-700">₹ {esiPfSplits.netTakehome.toLocaleString('en-IN')}</span>
               </div>
               <div className="mt-3 text-[11px] text-slate-500">
                 Total monthly statutory deductions: ₹{Math.round(esiPfSplits.totalEmployeeDeductions).toLocaleString('en-IN')}

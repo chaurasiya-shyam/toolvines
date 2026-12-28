@@ -62,7 +62,7 @@ export default function HowGpsWorks() {
           <Sparkles className="h-3.5 w-3.5" />
           <span>Interactive 3D Simulation</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
           How GPS Works Explainer
         </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
@@ -78,7 +78,7 @@ export default function HowGpsWorks() {
           <div className="p-1.5 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-400">
             <Sparkles className="h-4 w-4" />
           </div>
-          <h3 className="text-xs font-black text-indigo-400 uppercase tracking-widest">⏱ Relativity & Atomic Clock Corrections</h3>
+          <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-widest">⏱ Relativity & Atomic Clock Corrections</h3>
         </div>
         <p className="text-xs text-slate-400 leading-relaxed">
           GPS satellites orbit at ~20,200 km altitude traveling at 14,000 km/h. Einstein&apos;s <strong className="text-slate-300">Special Relativity</strong> causes onboard clocks to tick slower by ~7 microseconds/day (time slows at high speeds). Meanwhile, <strong className="text-slate-300">General Relativity</strong> causes them to tick faster by ~45 microseconds/day (time runs faster in weaker gravity at altitude).
@@ -90,7 +90,7 @@ export default function HowGpsWorks() {
             { label: 'Net Correction Applied', val: '+38 μs/day', color: 'text-indigo-400', bg: 'bg-indigo-500/5 border-indigo-500/20' },
           ].map(item => (
             <div key={item.label} className={`${item.bg} border rounded-xl p-3 text-center`}>
-              <div className={`text-lg font-black font-mono ${item.color}`}>{item.val}</div>
+              <div className={`text-lg font-bold font-mono ${item.color}`}>{item.val}</div>
               <div className="text-[9px] text-slate-500 font-mono uppercase mt-1">{item.label}</div>
             </div>
           ))}

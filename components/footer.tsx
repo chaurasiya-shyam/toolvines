@@ -31,28 +31,6 @@ function EnglishFooter() {
   return (
     <footer className="tv-defer border-t border-border bg-card py-14 text-slate-700 dark:text-slate-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Glassmorphic Footer Brand Hero Banner */}
-        <div className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-          {/* Top-Right Soft Radial Ambient Light Spotlight */}
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
-
-          <div className="relative z-10">
-            <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-900/60 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
-              ToolVines Platform
-            </span>
-
-            <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-              Powerful Online Tools, <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500">Built for Speed</span>
-            </h2>
-
-            <p className="mt-2.5 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 font-medium">
-              High-utility tools for images, PDFs, documents, calculators, and
-              developer workflows — optimized for speed, privacy, and real
-              productivity.
-            </p>
-          </div>
-        </div>
-
         {/* Main Footer */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
           {/* Brand */}
@@ -62,34 +40,32 @@ function EnglishFooter() {
                 <Image
                   src="/icon.svg"
                   alt="ToolVines logo"
-                  width={42}
-                  height={42}
-                  className="h-[42px] w-[42px] dark:hidden drop-shadow-xs"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 dark:hidden"
                 />
                 <Image
                   src="/icon-light.svg"
                   alt="ToolVines logo"
-                  width={42}
-                  height={42}
-                  className="h-[42px] w-[42px] hidden dark:block drop-shadow-xs"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 hidden dark:block"
                 />
               </div>
 
               <div>
-                <div className="text-[19px] select-none tracking-tight">
-                  <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 dark:from-blue-400 dark:to-cyan-400">Tool</span>
-                  <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 via-violet-600 to-purple-700 dark:from-indigo-400 dark:to-violet-400">Vines</span>
+                <div className="font-heading text-[19px] font-bold select-none tracking-[-0.02em] text-slate-900 dark:text-white">
+                  ToolVines
                 </div>
                 <p className="text-xs text-slate-650 dark:text-slate-400">
-                  Productivity Tools for Modern Workflows
+                  The private toolkit for everyday work
                 </p>
               </div>
             </div>
 
             <p className="max-w-md text-sm leading-6 text-slate-600 dark:text-slate-400">
-              ToolVines delivers practical tools for image processing, PDF
-              workflows, calculators, developer tasks, and everyday output.
-              Built for performance, clarity, and trust.
+              PDF, image, money and developer tools that run in your browser.
+              Each tool page says plainly where your data goes.
             </p>
 
             <p className="mt-3 max-w-md text-xs leading-6 text-slate-500 dark:text-slate-500">
@@ -105,13 +81,13 @@ function EnglishFooter() {
               .
             </p>
 
-            {/* Glassmorphic Social Media Badges with Gradient Borders & Glow */}
+            {/* Social links */}
             <div className="mt-5 flex items-center gap-2.5">
               <a
                 href="https://www.linkedin.com/company/neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-200/80 dark:border-blue-900/50 backdrop-blur-md bg-blue-50/60 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 hover:scale-110 hover:-rotate-6 hover:shadow-md hover:shadow-blue-500/20 transition-all"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
                 title="LinkedIn"
                 aria-label="LinkedIn"
               >
@@ -121,7 +97,7 @@ function EnglishFooter() {
                 href="https://www.facebook.com/toolvines"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-indigo-200/80 dark:border-indigo-900/50 backdrop-blur-md bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 hover:scale-110 hover:rotate-6 hover:shadow-md hover:shadow-indigo-500/20 transition-all"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
                 title="Facebook"
                 aria-label="Facebook"
               >
@@ -131,7 +107,7 @@ function EnglishFooter() {
                 href="https://www.instagram.com/_neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-pink-200/80 dark:border-pink-900/50 backdrop-blur-md bg-pink-50/60 dark:bg-pink-950/30 text-pink-600 dark:text-pink-400 hover:scale-110 hover:-rotate-6 hover:shadow-md hover:shadow-pink-500/20 transition-all"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
                 title="Instagram"
                 aria-label="Instagram"
               >
@@ -141,7 +117,7 @@ function EnglishFooter() {
                 href="https://www.youtube.com/@neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-red-200/80 dark:border-red-900/50 backdrop-blur-md bg-red-50/60 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:scale-110 hover:rotate-6 hover:shadow-md hover:shadow-red-500/20 transition-all"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
                 title="YouTube"
                 aria-label="YouTube"
               >
@@ -151,7 +127,7 @@ function EnglishFooter() {
                 href="https://x.com/neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-200/80 dark:border-cyan-900/50 backdrop-blur-md bg-cyan-50/60 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 hover:scale-110 hover:-rotate-6 hover:shadow-md hover:shadow-cyan-500/20 transition-all"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
                 title="X (Twitter)"
                 aria-label="X (Twitter)"
               >

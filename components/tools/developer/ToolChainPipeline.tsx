@@ -175,7 +175,7 @@ export default function ToolChainPipeline() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-50/50 to-violet-50/50 p-5 shadow-xs">
-        <h2 className="text-sm font-black text-slate-800 flex items-center gap-2">
+        <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-indigo-650" />
           Multi-Step Transformer Pipeline
         </h2>
@@ -212,10 +212,10 @@ export default function ToolChainPipeline() {
                   <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-200 transition-all flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black flex items-center justify-center">
+                        <span className="h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center">
                           {idx + 1}
                         </span>
-                        <h4 className="text-xs font-black text-slate-800">{opt?.label}</h4>
+                        <h4 className="text-xs font-bold text-slate-800">{opt?.label}</h4>
                       </div>
                       <p className="text-[10px] text-slate-400">{opt?.desc}</p>
                     </div>
@@ -248,7 +248,7 @@ export default function ToolChainPipeline() {
           {steps.length > 0 && (
             <div className="rounded-2xl border border-indigo-200 bg-white p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Final Pipeline Output</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Final Pipeline Output</span>
                 <CopyBtn value={finalOutput} />
               </div>
               <textarea
@@ -264,7 +264,7 @@ export default function ToolChainPipeline() {
 
         {/* Right selector sidebar */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 h-fit">
-          <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
+          <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
             Add Pipeline Steps
           </h3>
           <div className="flex flex-col gap-2 max-h-[480px] overflow-y-auto pr-1">

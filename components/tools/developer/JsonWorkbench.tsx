@@ -1342,7 +1342,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
               {/* Indent Dropdown */}
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 select-none">Indents:</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 select-none">Indents:</span>
                 <select
                   value={indentation}
                   onChange={(e) => {
@@ -1374,7 +1374,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
           {isMergeMode && (
             <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Strategy:</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Strategy:</span>
               <select
                 aria-label="Merge Strategy"
                 value={mergeStrategy}
@@ -1391,7 +1391,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
           {mode === 'excel-to-json' && Object.keys(excelSheets).length > 0 && (
             <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Worksheet:</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Worksheet:</span>
               <select
                 aria-label="Select Excel Worksheet"
                 value={activeSheetName}

@@ -1501,7 +1501,7 @@ export default function EncodingSecurityEngine({ tool }: ToolRendererProps) {
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block font-sans">
                   Output Payload
                 </span>
                 {hashMatchState && (

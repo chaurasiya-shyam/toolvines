@@ -55,12 +55,6 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   
-  --color-indigo-50: var(--theme-primary-50);
-  --color-indigo-100: var(--theme-primary-100);
-  --color-indigo-200: var(--theme-primary-200);
-  --color-indigo-500: var(--theme-primary-500);
-  --color-indigo-600: var(--theme-primary-600);
-  --color-indigo-650: var(--theme-primary-650);
   /* In-between shades the components use. Tailwind only ships the hundreds, so without these the class does nothing. */
   --color-amber-150: oklch(94.3% 0.089 95.7);
   --color-amber-250: oklch(90.2% 0.145 93.7);
@@ -88,17 +82,54 @@
   --color-rose-450: oklch(67.8% 0.220 14.9);
   --color-rose-550: oklch(61.5% 0.249 17.0);
   --color-rose-650: oklch(55.0% 0.237 17.3);
-  --color-slate-150: oklch(94.8% 0.010 251.7);
-  --color-slate-250: oklch(89.9% 0.017 254.2);
-  --color-slate-350: oklch(78.7% 0.031 254.8);
-  --color-slate-450: oklch(62.9% 0.043 257.1);
-  --color-slate-550: oklch(50.0% 0.044 257.3);
-  --color-slate-650: oklch(40.9% 0.043 257.3);
-  --color-slate-750: oklch(32.5% 0.042 258.7);
-  --color-slate-850: oklch(24.4% 0.042 262.9);
+  --color-slate-150: color-mix(in oklab, #eff1ee, #e3e7e4);
+  --color-slate-250: color-mix(in oklab, #e3e7e4, #cbd2ce);
+  --color-slate-350: color-mix(in oklab, #cbd2ce, #97a29c);
+  --color-slate-450: color-mix(in oklab, #97a29c, #66716b);
+  --color-slate-550: color-mix(in oklab, #66716b, #4a5550);
+  --color-slate-650: color-mix(in oklab, #4a5550, #343d39);
+  --color-slate-750: color-mix(in oklab, #343d39, #1f2824);
+  --color-slate-850: color-mix(in oklab, #1f2824, #141c18);
   --color-violet-150: oklch(91.8% 0.043 293.9);
   --color-yellow-750: oklch(51.5% 0.124 64.2);
-  --color-indigo-700: var(--theme-primary-700);
+
+  /* Rebrand 2026: one brand colour (Vine) and green-tinted neutrals (Ink). */
+  --color-indigo-50: #eef7f2;
+  --color-indigo-100: #d7eee3;
+  --color-indigo-200: #b0dcc8;
+  --color-indigo-300: #80c3a6;
+  --color-indigo-400: #4aa683;
+  --color-indigo-500: #22896a;
+  --color-indigo-600: #147a5c;
+  --color-indigo-700: #0e5e47;
+  --color-indigo-800: #0c4a39;
+  --color-indigo-900: #0a3a2d;
+  --color-indigo-950: #06231b;
+  --color-slate-50: #f7f8f6;
+  --color-slate-100: #eff1ee;
+  --color-slate-200: #e3e7e4;
+  --color-slate-300: #cbd2ce;
+  --color-slate-400: #97a29c;
+  --color-slate-500: #66716b;
+  --color-slate-600: #4a5550;
+  --color-slate-700: #343d39;
+  --color-slate-800: #1f2824;
+  --color-slate-900: #141c18;
+  --color-slate-950: #0a120f;
+  --color-vine-50: #eef7f2;
+  --color-vine-100: #d7eee3;
+  --color-vine-200: #b0dcc8;
+  --color-vine-300: #80c3a6;
+  --color-vine-400: #4aa683;
+  --color-vine-500: #22896a;
+  --color-vine-600: #147a5c;
+  --color-vine-650: #116b51;
+  --color-vine-700: #0e5e47;
+  --color-vine-800: #0c4a39;
+  --color-vine-900: #0a3a2d;
+  --color-vine-950: #06231b;
+  --color-marigold-500: #e9a23b;
+  --color-indigo-650: #116b51;
 }
 
 :root {
@@ -161,36 +192,36 @@
   --status-new:     #7c3aed;
 
   /* Master Brand Gradients */
-  --gradient-hero:    linear-gradient(135deg, #090d16 0%, #0f172a 50%, #030712 100%);
-  --gradient-brand:   linear-gradient(135deg, #2563eb 0%, #06b6d4 35%, #6366f1 70%, #8b5cf6 100%);
+  --gradient-hero:    linear-gradient(180deg, #0f1a16 0%, #0a120f 100%);
+  --gradient-brand:   linear-gradient(135deg, #147a5c 0%, #0e5e47 100%);
   --gradient-ai:      linear-gradient(135deg, #7c3aed 0%, #d946ef 50%, #f43f5e 100%);
   --gradient-utility: linear-gradient(135deg, #0284c7 0%, #10b981 50%, #6366f1 100%);
 
   /* ToolVines Brand Colors */
-  --indigo-50: #f0f4ff;
-  --indigo-100: #e0e7ff;
-  --indigo-500: #6366f1;
-  --indigo-600: #4f46e5;
-  --indigo-700: #4338ca;
-  --cyan-500: #06b6d4;
+  --indigo-50: #eef7f2;
+  --indigo-100: #d7eee3;
+  --indigo-500: #22896a;
+  --indigo-600: #147a5c;
+  --indigo-700: #0e5e47;
+  --cyan-500: #22896a;
   --teal-50: #f0fdfa;
-  --teal-500: #14b8a6;
+  --teal-500: #147a5c;
   --teal-600: #0f766e;
   
   /* Neutrals */
-  --slate-50: #f8fafc;
-  --slate-100: #f1f5f9;
-  --slate-200: #e2e8f0;
-  --slate-300: #cbd5e1;
-  --slate-400: #94a3b8;
-  --slate-500: #64748b;
-  --slate-600: #475569;
-  --slate-700: #334155;
-  --slate-800: #1e293b;
-  --slate-900: #0f172a;
+  --slate-50: #f7f8f6;
+  --slate-100: #eff1ee;
+  --slate-200: #e3e7e4;
+  --slate-300: #cbd2ce;
+  --slate-400: #97a29c;
+  --slate-500: #66716b;
+  --slate-600: #4a5550;
+  --slate-700: #343d39;
+  --slate-800: #1f2824;
+  --slate-900: #141c18;
   
   /* Semantic Colors */
-  --background: #f8fafc;
+  --background: #f7f8f6;
   --foreground: var(--slate-900);
   --card: #ffffff;
   --card-foreground: var(--slate-900);
@@ -198,13 +229,13 @@
   --popover-foreground: var(--slate-900);
   
   /* Baseline Theme Primary Colors (Indigo default) */
-  --theme-primary-50: #f0f4ff;
-  --theme-primary-100: #e0e7ff;
-  --theme-primary-200: #c7d2fe;
-  --theme-primary-500: #6366f1;
-  --theme-primary-600: #4f46e5;
-  --theme-primary-650: #4338ca;
-  --theme-primary-700: #3730a3;
+  --theme-primary-50: #eef7f2;
+  --theme-primary-100: #d7eee3;
+  --theme-primary-200: #b0dcc8;
+  --theme-primary-500: #22896a;
+  --theme-primary-600: #147a5c;
+  --theme-primary-650: #116b51;
+  --theme-primary-700: #0e5e47;
 
   --primary: var(--theme-primary-600);
   --primary-foreground: #ffffff;
@@ -236,7 +267,7 @@
 
 .dark {
   color-scheme: dark;
-  --background: var(--slate-900);
+  --background: #0a120f;
   --foreground: var(--slate-50);
   --card: var(--slate-800);
   --card-foreground: var(--slate-50);
@@ -244,13 +275,13 @@
   --popover-foreground: var(--slate-50);
   
   /* Baseline Theme Primary Colors (Indigo dark default) */
-  --theme-primary-50: #1e1b4b;
-  --theme-primary-100: #312e81;
-  --theme-primary-200: #3730a3;
-  --theme-primary-500: #6366f1;
-  --theme-primary-600: #4f46e5;
-  --theme-primary-650: #4338ca;
-  --theme-primary-700: #3730a3;
+  --theme-primary-50: #06231b;
+  --theme-primary-100: #0a3a2d;
+  --theme-primary-200: #0c4a39;
+  --theme-primary-500: #4aa683;
+  --theme-primary-600: #22896a;
+  --theme-primary-650: #147a5c;
+  --theme-primary-700: #0e5e47;
 
   --primary: var(--theme-primary-500);
   --primary-foreground: var(--slate-900);
@@ -279,94 +310,12 @@
   --sidebar-ring: var(--theme-primary-500);
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   Brand Theme Overrides
-   ────────────────────────────────────────────────────────────────────────── */
-
-/* Emerald Theme */
-:root[data-brand-theme="emerald"] {
-  --theme-primary-50: #ecfdf5;
-  --theme-primary-100: #d1fae5;
-  --theme-primary-200: #a7f3d0;
-  --theme-primary-500: #10b981;
-  --theme-primary-600: #059669;
-  --theme-primary-650: #047857;
-  --theme-primary-700: #065f46;
-}
-.dark[data-brand-theme="emerald"] {
-  --theme-primary-50: #064e3b;
-  --theme-primary-100: #065f46;
-  --theme-primary-200: #047857;
-  --theme-primary-500: #10b981;
-  --theme-primary-600: #059669;
-  --theme-primary-650: #047857;
-  --theme-primary-700: #065f46;
-}
-
-/* Violet Theme */
-:root[data-brand-theme="violet"] {
-  --theme-primary-50: #f5f3ff;
-  --theme-primary-100: #ede9fe;
-  --theme-primary-200: #ddd6fe;
-  --theme-primary-500: #8b5cf6;
-  --theme-primary-600: #7c3aed;
-  --theme-primary-650: #6d28d9;
-  --theme-primary-700: #5b21b6;
-}
-.dark[data-brand-theme="violet"] {
-  --theme-primary-50: #2e1065;
-  --theme-primary-100: #4c1d95;
-  --theme-primary-200: #5b21b6;
-  --theme-primary-500: #8b5cf6;
-  --theme-primary-600: #7c3aed;
-  --theme-primary-650: #6d28d9;
-  --theme-primary-700: #5b21b6;
-}
-
-/* Rose Theme */
-:root[data-brand-theme="rose"] {
-  --theme-primary-50: #fff1f2;
-  --theme-primary-100: #ffe4e6;
-  --theme-primary-200: #fecdd3;
-  --theme-primary-500: #f43f5e;
-  --theme-primary-600: #e11d48;
-  --theme-primary-650: #be123c;
-  --theme-primary-700: #9f1239;
-}
-.dark[data-brand-theme="rose"] {
-  --theme-primary-50: #4c0519;
-  --theme-primary-100: #881337;
-  --theme-primary-200: #9f1239;
-  --theme-primary-500: #f43f5e;
-  --theme-primary-600: #e11d48;
-  --theme-primary-650: #be123c;
-  --theme-primary-700: #9f1239;
-}
-
-/* Amber Theme */
-:root[data-brand-theme="amber"] {
-  --theme-primary-50: #fffbeb;
-  --theme-primary-100: #fef3c7;
-  --theme-primary-200: #fde68a;
-  --theme-primary-500: #f59e0b;
-  --theme-primary-600: #d97706;
-  --theme-primary-650: #b45309;
-  --theme-primary-700: #92400e;
-}
-.dark[data-brand-theme="amber"] {
-  --theme-primary-50: #451a03;
-  --theme-primary-100: #78350f;
-  --theme-primary-200: #92400e;
-  --theme-primary-500: #f59e0b;
-  --theme-primary-600: #d97706;
-  --theme-primary-650: #b45309;
-  --theme-primary-700: #92400e;
-}
+/* Brand themes (emerald, violet, rose, amber) were removed in the 2026 rebrand: one product, one colour. */
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
-    --background: var(--slate-900);
+    --background: #0a120f;
     --foreground: var(--slate-50);
     --card: var(--slate-800);
     --card-foreground: var(--slate-50);
@@ -383,10 +332,10 @@
     --destructive: #f87171;
     --border: var(--slate-700);
     --input: var(--slate-800);
-    --ring: var(--indigo-400);
+    --ring: var(--indigo-500);
     --chart-1: var(--indigo-500);
     --chart-2: var(--cyan-500);
-    --chart-3: var(--indigo-400);
+    --chart-3: var(--indigo-500);
     --chart-4: var(--slate-400);
     --chart-5: var(--slate-500);
     --sidebar: var(--slate-800);
@@ -396,7 +345,7 @@
     --sidebar-accent: var(--cyan-500);
     --sidebar-accent-foreground: var(--slate-900);
     --sidebar-border: var(--slate-700);
-    --sidebar-ring: var(--indigo-400);
+    --sidebar-ring: var(--indigo-500);
   }
 }
 
@@ -414,9 +363,6 @@
     font-weight: 400;
     line-height: 1.6;
     letter-spacing: normal;
-    background-image:
-      radial-gradient(circle at 10% 0%, rgb(79 70 229 / 0.07), transparent 30%),
-      radial-gradient(circle at 100% 15%, rgb(6 182 212 / 0.08), transparent 35%);
     min-width: 320px;
     overflow-x: clip;
   }
@@ -1563,3 +1509,96 @@ body:not(.embed) {
 .tv-map-dark {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
 }
+
+/* ==========================================================================
+   2026 rebrand layer
+   One brand colour (Vine), hairline borders, no glows, no 3D press effects.
+   Kept at the end of the file so it wins over the older rules above in the
+   same layer; utilities on an element still win over these component rules.
+   ========================================================================== */
+@layer components {
+  .tv-route-progress-wrapper { filter: none; height: 3px; }
+  .tv-route-progress-bar { background: var(--color-vine-600); box-shadow: none; }
+  .tv-route-progress-peg { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6)); box-shadow: none; }
+  .tv-route-loading-bar { background: var(--color-vine-600); }
+
+  .tv-card,
+  .tactile-card-3d {
+    @apply rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900;
+    box-shadow: none;
+    transition: border-color 150ms ease-out;
+  }
+  .tv-card:hover,
+  .tactile-card-3d:hover,
+  :is(.dark *) .tv-card,
+  :is(.dark *) .tactile-card-3d,
+  :is(.dark *) .tv-card:hover,
+  :is(.dark *) .tactile-card-3d:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .tv-input,
+  .tv-textarea,
+  .tv-select,
+  :is(.dark *) .tv-input,
+  :is(.dark *) .tv-textarea {
+    @apply rounded-[10px];
+    box-shadow: none;
+  }
+  .tv-input:focus,
+  .tv-textarea:focus {
+    box-shadow: 0 0 0 3px rgb(20 122 92 / 0.18);
+  }
+
+  .tv-btn-primary,
+  .tv-btn-success {
+    @apply rounded-[10px] font-semibold tracking-normal;
+    background: var(--color-vine-600);
+    box-shadow: none;
+    transition: background-color 150ms ease-out;
+  }
+  .tv-btn-primary:not(:disabled):hover,
+  .tv-btn-success:not(:disabled):hover {
+    background: var(--color-vine-700);
+    box-shadow: none;
+    transform: none;
+  }
+  .tv-btn-primary:not(:disabled):active,
+  .tv-btn-success:not(:disabled):active {
+    background: var(--color-vine-800);
+    box-shadow: none;
+    transform: none;
+  }
+  .tv-btn-primary::after { display: none; }
+
+  .tv-btn-danger {
+    @apply rounded-[10px] font-semibold tracking-normal;
+    background: #c4342d;
+    box-shadow: none;
+  }
+  .tv-btn-danger:not(:disabled):hover { background: #a62a24; box-shadow: none; transform: none; }
+  .tv-btn-danger:not(:disabled):active { background: #8a221d; box-shadow: none; transform: none; }
+
+  .tv-btn-secondary,
+  .tv-btn-outline,
+  .tv-icon-btn {
+    @apply rounded-[10px] font-semibold;
+    box-shadow: none;
+  }
+  .tv-btn-secondary:not(:disabled):hover,
+  .tv-btn-secondary:not(:disabled):active,
+  .tv-btn-outline:not(:disabled):hover,
+  .tv-btn-outline:not(:disabled):active,
+  .tv-icon-btn:active {
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+/* Older unlayered effects: switch off the mouse spotlight and the coloured hover glows. */
+.card-spotlight::before,
+:is(.dark *) .card-spotlight::before { display: none; }
+[class*='cat-glow-']:hover,
+.dark [class*='cat-glow-']:hover { box-shadow: none; }
+

@@ -89,7 +89,7 @@ export function DynamicBlogPost({ initialPost, initialTools }: DynamicBlogPostPr
           ))}
         </div>
 
-        <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight sm:text-4xl leading-tight">
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight sm:text-4xl leading-tight">
           {post.title}
         </h1>
 
@@ -123,7 +123,7 @@ export function DynamicBlogPost({ initialPost, initialTools }: DynamicBlogPostPr
 
       {promoBooks.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
             Featured NeelStack Books
           </h2>
           <div className="space-y-4">
@@ -138,7 +138,7 @@ export function DynamicBlogPost({ initialPost, initialTools }: DynamicBlogPostPr
         <section className="rounded-3xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/20 to-white dark:from-indigo-950/10 dark:to-slate-900 p-6 space-y-4 shadow-xs">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">
+            <h3 className="text-xs font-bold uppercase text-slate-800 dark:text-slate-200 tracking-wider">
               Recommended Interactive Tools
             </h3>
           </div>
@@ -166,18 +166,18 @@ export function DynamicBlogPost({ initialPost, initialTools }: DynamicBlogPostPr
 
       <section className="grid gap-6 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-2xs text-slate-800 dark:text-slate-200">
-          <h3 className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
+          <h3 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 tracking-wider">
             About the Author
           </h3>
           <div className="flex items-start gap-3">
-            <div className="h-10 w-10 shrink-0 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center font-black text-indigo-600 dark:text-indigo-400 text-sm">
+            <div className="h-10 w-10 shrink-0 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center font-bold text-indigo-600 dark:text-indigo-400 text-sm">
               {post.author
                 .split(' ')
                 .map((n) => n[0])
                 .join('')}
             </div>
             <div className="space-y-1 min-w-0">
-              <p className="text-xs font-black text-slate-900 dark:text-slate-100 leading-tight">
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
                 {post.author}
               </p>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold leading-tight">
@@ -195,7 +195,7 @@ export function DynamicBlogPost({ initialPost, initialTools }: DynamicBlogPostPr
 
         <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/20 dark:bg-indigo-950/20 p-5 space-y-2.5 flex flex-col justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
               <ShieldCheck className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <span>ToolVines Sandbox Guarantee</span>
             </div>

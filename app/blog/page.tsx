@@ -81,7 +81,7 @@ export default function BlogPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
             Technology, Guides &amp; NeelStack Books
           </p>
-          <h1 className="text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100 tracking-tight sm:text-5xl">
             ToolVines Blog
           </h1>
           <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">

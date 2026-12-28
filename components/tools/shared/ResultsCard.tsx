@@ -59,7 +59,7 @@ export function ResultsCard({
     <section className="tactile-card-3d rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-6 shadow-md">
       <div className="flex items-start justify-between">
         <div>
-          <span className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block font-sans">
+          <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block font-sans">
             {title}
           </span>
           {subtitle && (
@@ -96,7 +96,7 @@ export function ResultsCard({
       {primaryMetric && (
         <div className="mt-4">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-sans block">{primaryMetric.label}</span>
-          <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-600 to-violet-700 dark:from-blue-400 dark:via-indigo-400 dark:to-violet-400 font-display block mt-1">
+          <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300 font-display block mt-1">
             {primaryMetric.value}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function ResultsCard({
             <div key={idx}>
               <span className="block text-slate-500 dark:text-slate-400 font-sans font-medium">{metric.label}</span>
               <span
-                className={`text-sm font-extrabold block mt-0.5 ${
+                className={`text-sm font-semibold block mt-0.5 ${
                   metric.isProfit
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-900 dark:text-slate-100'

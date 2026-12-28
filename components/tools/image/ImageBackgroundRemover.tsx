@@ -406,7 +406,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
               <div className="border-t border-slate-100 pt-4 space-y-4">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Background Replacement
                   </span>
                 </div>
@@ -491,7 +491,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
 
               {/* Export Format Preference */}
               <div className="border-t border-slate-100 pt-3 space-y-2">
-                <label htmlFor="remover-format-select" className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                <label htmlFor="remover-format-select" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                   Export Format
                 </label>
                 <select
@@ -583,7 +583,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                   style={{ left: `${compareRatio}%` }}
                   className="absolute top-0 bottom-0 w-1 bg-indigo-600 pointer-events-none"
                 >
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full border-2 border-indigo-600 bg-white shadow flex items-center justify-center text-[10px] font-black text-indigo-600">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full border-2 border-indigo-600 bg-white shadow flex items-center justify-center text-[10px] font-bold text-indigo-600">
                     ↔
                   </div>
                 </div>

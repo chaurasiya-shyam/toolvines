@@ -21,7 +21,7 @@ export function EmptyState({
       <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-indigo-500/15 via-purple-500/15 to-cyan-500/15 border border-indigo-200/80 dark:border-indigo-900/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 shadow-sm animate-float">
         <SearchX className="h-8 w-8" />
       </div>
-      <h3 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">{title}</h3>
+      <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{title}</h3>
       <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-sm font-medium leading-relaxed">{message}</p>
       {actionLabel && actionHref && (
         <Link

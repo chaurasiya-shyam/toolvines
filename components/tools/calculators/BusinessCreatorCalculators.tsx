@@ -484,10 +484,10 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'youtube' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Estimated Monthly Earnings
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {currencySymbol}{youtubeResults.monthly.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
@@ -514,10 +514,10 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'fuel' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Split Cost Per Traveler
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {currencySymbol} {fuelResults.splitCost.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
@@ -543,10 +543,10 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'cac-ltv' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     LTV : CAC Health Ratio
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {cacLtvResults.ratio} x
                   </span>
                 </div>
@@ -583,10 +583,10 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'saas' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Monthly Recurring Revenue (MRR)
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700">
                     {currencySymbol}{saasResults.mrr.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
@@ -617,10 +617,10 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'valuation' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     EBITDA Multiplier Valuation
                   </span>
-                  <span className="text-4xl font-black text-indigo-700">
+                  <span className="text-4xl font-bold text-indigo-700">
                     {currencySymbol} {valuationResults.multipleValuation.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>

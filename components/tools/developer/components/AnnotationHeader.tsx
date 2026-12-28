@@ -47,7 +47,7 @@ export function AnnotationHeader({
     <header className="flex justify-between items-center bg-white border border-slate-200 rounded-xl px-4 py-2 mb-3 shadow-sm shrink-0 select-none">
       {/* Left: Brand + File Info */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <span className="font-black text-xs text-indigo-650 tracking-wider uppercase shrink-0">Annotation Tool</span>
+        <span className="font-bold text-xs text-indigo-650 tracking-wider uppercase shrink-0">Annotation Tool</span>
         {pages.length > 0 ? (
           <>
             <span className="text-slate-300 font-light select-none shrink-0">|</span>

@@ -417,7 +417,7 @@ export default function RandomCuriosityGenerator() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-2.5 py-0.5 uppercase tracking-widest">
+                    <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-2.5 py-0.5 uppercase tracking-widest">
                       {currentFact?.category} · {currentPos + 1}/{filteredFacts.length}
                     </span>
                     {isFactOfTheDay && (

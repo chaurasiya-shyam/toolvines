@@ -452,9 +452,9 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
         <div className="lg:col-span-6 space-y-6">
           {/* Main result */}
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Estimated Maturity Value</span>
+            <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Estimated Maturity Value</span>
             <div className="mt-1">
-              <span className="text-4xl font-black text-indigo-700">{fmtINR(sipResults.wealth)}</span>
+              <span className="text-4xl font-bold text-indigo-700">{fmtINR(sipResults.wealth)}</span>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
               <div>
@@ -503,7 +503,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               </div>
             )}
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-amber-700">{fmtINR(inflationAdjusted)}</span>
+              <span className="text-2xl font-bold text-amber-700">{fmtINR(inflationAdjusted)}</span>
               <span className="text-xs text-slate-500">in today&apos;s purchasing power</span>
             </div>
             <p className="text-[10px] text-slate-400 leading-normal">
@@ -567,12 +567,12 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-white rounded-xl p-4 border border-violet-100 text-center shadow-sm">
             <span className="block text-[10px] text-slate-400 font-semibold uppercase">Monthly SIP Required</span>
-            <span className="text-2xl font-black text-violet-700 mt-1 block">{fmtINR(goalSIP.sip)}</span>
+            <span className="text-2xl font-bold text-violet-700 mt-1 block">{fmtINR(goalSIP.sip)}</span>
             <span className="text-[10px] text-slate-400">/ month</span>
           </div>
           <div className="bg-white rounded-xl p-4 border border-violet-100 text-center shadow-sm">
             <span className="block text-[10px] text-slate-400 font-semibold uppercase">One-Time Lumpsum</span>
-            <span className="text-2xl font-black text-violet-700 mt-1 block">{fmtINR(goalSIP.lumpsum)}</span>
+            <span className="text-2xl font-bold text-violet-700 mt-1 block">{fmtINR(goalSIP.lumpsum)}</span>
             <span className="text-[10px] text-slate-400">today</span>
           </div>
         </div>

@@ -544,7 +544,7 @@ export default function HumanBodyExplorer({ tool: _tool }: Partial<ToolRendererP
         {/* Left Control Panel */}
         <div className="w-full lg:w-72 flex-shrink-0 bg-[#06101e]/95 border-b lg:border-b-0 lg:border-r border-sky-900/40 flex flex-col">
           <div className="p-4 border-b border-sky-900/40">
-            <h2 className="text-base font-black tracking-tight text-white flex items-center gap-2">
+            <h2 className="text-base font-bold tracking-tight text-white flex items-center gap-2">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" />
               3D ANATOMY EXPLORER
             </h2>
@@ -701,7 +701,7 @@ export default function HumanBodyExplorer({ tool: _tool }: Partial<ToolRendererP
               <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-sky-400">
                 TARGET LOCKED · {activeRegion.system}
               </span>
-              <h3 className="text-sm font-black text-white mt-0.5">{activeRegion.name}</h3>
+              <h3 className="text-sm font-bold text-white mt-0.5">{activeRegion.name}</h3>
               <p className="text-[11px] text-slate-300 mt-1">{activeRegion.description}</p>
             </div>
           )}
@@ -741,7 +741,7 @@ export default function HumanBodyExplorer({ tool: _tool }: Partial<ToolRendererP
                   <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-950 border border-sky-800 text-sky-400">
                     {selectedStructure.system}
                   </span>
-                  <h3 className="text-lg font-black text-white mt-1.5">{selectedStructure.name}</h3>
+                  <h3 className="text-lg font-bold text-white mt-1.5">{selectedStructure.name}</h3>
                 </div>
                 <button
                   type="button"

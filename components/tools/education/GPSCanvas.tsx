@@ -51,7 +51,6 @@ function SceneContent({ step }: GPSCanvasProps) {
       <directionalLight position={[-5, -5, -5]} intensity={0.4} />
       <pointLight position={[-8, 4, 2]} intensity={0.6} color="#4f46e5" />
 
-      {/* Atmospheric glow — slightly larger translucent sphere */}
       <mesh ref={atmosphereRef}>
         <sphereGeometry args={[1.65, 32, 32]} />
         <meshBasicMaterial color="#3b82f6" transparent opacity={0.07} side={THREE.BackSide} />
@@ -93,7 +92,6 @@ function SceneContent({ step }: GPSCanvasProps) {
         </mesh>
       )}
 
-      {/* Orbit paths & Satellites */}
       <group ref={orbitsRef}>
         {/* Draw Orbit Lines */}
         {satellites.map((sat, idx) => (

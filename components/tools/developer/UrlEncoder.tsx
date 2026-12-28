@@ -121,7 +121,7 @@ export default function UrlEncoder() {
         <div className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs text-indigo-700 font-semibold">
           <Info className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
           Auto-detected: Input was{' '}
-          <span className="font-black mx-0.5">{autoDetected}</span> —{' '}
+          <span className="font-bold mx-0.5">{autoDetected}</span> —{' '}
           {autoDetected === 'encoded' ? 'decoded' : 'encoded'} for you
         </div>
       )}

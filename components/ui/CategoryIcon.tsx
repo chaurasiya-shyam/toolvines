@@ -151,27 +151,43 @@ const defaultConfig = {
 };
 
 const SIZE_MAP = {
-  xs: { container: 'h-6.5 w-6.5 rounded-lg border text-xs shadow-2xs', icon: 'h-3.5 w-3.5' },
-  sm: { container: 'h-7.5 w-7.5 rounded-xl border text-xs shadow-xs', icon: 'h-4 w-4' },
-  md: { container: 'h-10 w-10 rounded-xl border text-sm shadow-sm', icon: 'h-5 w-5' },
-  lg: { container: 'h-12 w-12 rounded-2xl border text-base shadow-md', icon: 'h-6 w-6' },
-  xl: { container: 'h-14 w-14 rounded-2xl border text-lg shadow-md', icon: 'h-7 w-7' },
-  '2xl': { container: 'h-16 w-16 rounded-3xl border text-xl shadow-lg', icon: 'h-8 w-8' },
+  xs: { container: 'h-6.5 w-6.5 rounded-md border text-xs', icon: 'h-3.5 w-3.5' },
+  sm: { container: 'h-7.5 w-7.5 rounded-lg border text-xs', icon: 'h-4 w-4' },
+  md: { container: 'h-10 w-10 rounded-lg border text-sm', icon: 'h-5 w-5' },
+  lg: { container: 'h-12 w-12 rounded-xl border text-base', icon: 'h-6 w-6' },
+  xl: { container: 'h-14 w-14 rounded-xl border text-lg', icon: 'h-7 w-7' },
+  '2xl': { container: 'h-16 w-16 rounded-2xl border text-xl', icon: 'h-8 w-8' },
+};
+
+/* 2026 rebrand: quiet tile, the category hue lives only in the glyph. Full class names so Tailwind generates them. */
+const GLYPH_TONE: Record<string, string> = {
+  red: 'text-red-700 dark:text-red-300',
+  cyan: 'text-cyan-700 dark:text-cyan-300',
+  purple: 'text-purple-700 dark:text-purple-300',
+  emerald: 'text-emerald-700 dark:text-emerald-300',
+  indigo: 'text-indigo-700 dark:text-indigo-300',
+  amber: 'text-amber-700 dark:text-amber-300',
+  fuchsia: 'text-fuchsia-700 dark:text-fuchsia-300',
+  green: 'text-green-700 dark:text-green-300',
+  yellow: 'text-yellow-700 dark:text-yellow-300',
+  blue: 'text-blue-700 dark:text-blue-300',
+  teal: 'text-teal-700 dark:text-teal-300',
+  orange: 'text-orange-700 dark:text-orange-300',
 };
 
 export function CategoryIcon({ categoryId, size = 'md', className = '', label }: CategoryIconProps) {
   const cfg = ICON_CONFIG[categoryId] ?? defaultConfig;
   const Icon = cfg.icon;
   const sz = SIZE_MAP[size];
+  const hue = /from-([a-z]+)-/.exec(cfg.gradient)?.[1] ?? 'indigo';
 
   return (
     <div
       role="img"
       aria-label={label ?? `${categoryId} category icon`}
-      className={`inline-flex shrink-0 items-center justify-center bg-gradient-to-br shadow-md ${cfg.gradient} ${cfg.shadow} ${cfg.border} ${cfg.color} ${sz.container} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60 ${GLYPH_TONE[hue] ?? GLYPH_TONE.indigo} ${sz.container} ${className}`}
     >
       <Icon className={sz.icon} />
     </div>
   );
 }
-

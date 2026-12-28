@@ -387,10 +387,10 @@ export default function CurrencyConverter() {
       <div className="lg:col-span-5 space-y-5">
         <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs space-y-4">
           <div>
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+            <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
               Converted Amount
             </span>
-            <span className="text-3xl sm:text-4xl font-black text-indigo-700 block mt-2 break-all">
+            <span className="text-3xl sm:text-4xl font-bold text-indigo-700 block mt-2 break-all">
               {formattedOutput}
             </span>
             <p className="text-xs text-slate-600 mt-2 font-mono">

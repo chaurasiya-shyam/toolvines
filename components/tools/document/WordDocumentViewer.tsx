@@ -188,7 +188,7 @@ export default function WordDocumentViewer({ tool }: ToolRendererProps) {
           {/* File Selector */}
           {!docxFile && (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">Select Document</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Select Document</h4>
               <DropZone
                 accept=".docx"
                 onFilesSelected={handleFilesSelected}

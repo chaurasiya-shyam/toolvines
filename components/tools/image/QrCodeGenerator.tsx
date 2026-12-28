@@ -730,7 +730,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
           <div className="border-t border-slate-100 pt-4 space-y-4">
             <div className="flex items-center gap-2">
               <Sliders className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Design & Styling
               </span>
             </div>
@@ -940,7 +940,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
         {/* Preview Panel */}
         <div className="lg:col-span-6 flex flex-col gap-4">
           <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-4 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4 block">
               Custom Designed QR Code
             </span>
 

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { Mail, Clock, ShieldCheck, HelpCircle } from 'lucide-react';
 import { Linkedin, Facebook, Instagram, Youtube, Twitter } from '@/components/social-icons';
 import { getSiteUrl } from '@/lib/site-url';
-import { AINetworkBg } from '@/components/ui/ai-network-bg';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 const SITE_URL = getSiteUrl();
@@ -51,12 +50,7 @@ export default function ContactPage() {
 
   return (
     <main className="relative min-h-[80vh] overflow-hidden bg-linear-to-b from-slate-50 via-white to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 py-16 text-slate-900 dark:text-white">
-      {/* 3D Dynamic Ambient Network Background */}
-      <AINetworkBg />
 
-      {/* Radial soft glow spotlights */}
-      <div className="pointer-events-none absolute -left-20 top-20 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-20 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl" />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }} />
 
@@ -68,10 +62,10 @@ export default function ContactPage() {
           {/* Left panel: Email and support stats */}
           <div className="md:col-span-7">
             <Card3DTilt intensity={4} className="h-full">
-              <div className="card-spotlight h-full rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-6 sm:p-8 pb-8 sm:pb-9 space-y-6 shadow-md">
+              <div className="card-spotlight h-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 pb-8 sm:pb-9 space-y-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Get In Touch</p>
-                  <h1 className="mt-2 text-3xl font-black text-slate-900 dark:text-white tracking-tight">Contact Support</h1>
+                  <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Contact Support</h1>
                   <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-350">
                     Have questions about our tools, spotted a bug, or want to suggest a new calculator? Send us an email and we will review it immediately.
                   </p>
@@ -82,10 +76,10 @@ export default function ContactPage() {
                   <div className="card-spotlight rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/40 p-5 pb-5.5 flex items-start gap-4">
                     <Mail className="h-6 w-6 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                     <div className="space-y-1">
-                      <p className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-300 tracking-wider">Official Email Address</p>
+                      <p className="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300 tracking-wider">Official Email Address</p>
                       <a
                         href="mailto:contact@neelstack.com"
-                        className="block text-base sm:text-lg font-black text-indigo-700 dark:text-indigo-300 hover:underline hover:text-indigo-900 dark:hover:text-indigo-200"
+                        className="block text-base sm:text-lg font-bold text-indigo-700 dark:text-indigo-300 hover:underline hover:text-indigo-900 dark:hover:text-indigo-200"
                       >
                         contact@neelstack.com
                       </a>
@@ -124,9 +118,9 @@ export default function ContactPage() {
             
             {/* Connect Section */}
             <Card3DTilt intensity={4} className="flex-1">
-              <div className="card-spotlight h-full rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-6 pb-7.5 shadow-md flex flex-col space-y-4">
+              <div className="card-spotlight h-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-7.5 flex flex-col space-y-4">
                 <div>
-                  <h2 className="text-sm font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
                     Connect With Us
                   </h2>
                   <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Follow our profiles for product releases and news updates.</p>
@@ -160,7 +154,7 @@ export default function ContactPage() {
 
             {/* Quick links card */}
             <Card3DTilt intensity={4}>
-              <div className="card-spotlight rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-6 pb-7 shadow-md space-y-3">
+              <div className="card-spotlight rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-7 space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-550 dark:text-slate-400 flex items-center gap-2">
                   <HelpCircle className="h-4 w-4 text-slate-500 dark:text-slate-400" /> Looking for Tools?
                 </h3>
@@ -169,7 +163,7 @@ export default function ContactPage() {
                 </p>
                 <Link
                   href="/tools"
-                  className="block w-full text-center py-2.5 bg-slate-900 dark:bg-slate-800 text-white rounded-xl text-xs font-extrabold hover:bg-indigo-600 dark:hover:bg-indigo-600 transition shadow-xs"
+                  className="block w-full text-center py-2.5 bg-slate-900 dark:bg-slate-800 text-white rounded-xl text-xs font-semibold hover:bg-indigo-600 dark:hover:bg-indigo-600 transition shadow-xs"
                 >
                   Browse All Tools
                 </Link>

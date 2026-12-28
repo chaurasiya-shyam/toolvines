@@ -1139,7 +1139,6 @@ export default function SolarSystemExplorer() {
                 </div>
               </div>
 
-              {/* Orbital Speed Comparison Track */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center p-5 bg-slate-900/40 rounded-2xl border border-slate-850 space-y-4">
                 <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest text-center">
                   Relative Speed Comparison

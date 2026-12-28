@@ -139,14 +139,14 @@ export default function HowBanksCreateMoney() {
                   transition={{ duration: 0.4 }}
                   className="h-full bg-rose-500/80 flex items-center justify-center"
                 >
-                  <span className="text-[8px] font-black text-white whitespace-nowrap px-1">Reserves</span>
+                  <span className="text-[8px] font-bold text-white whitespace-nowrap px-1">Reserves</span>
                 </motion.div>
                 <motion.div
                   animate={{ width: `${100 - reserveRatio}%` }}
                   transition={{ duration: 0.4 }}
                   className="h-full bg-emerald-700 flex items-center justify-center"
                 >
-                  <span className="text-[8px] font-black text-white whitespace-nowrap px-1">Lent Out</span>
+                  <span className="text-[8px] font-bold text-white whitespace-nowrap px-1">Lent Out</span>
                 </motion.div>
               </div>
               <div className="flex justify-between text-[9px] font-mono text-slate-400">
@@ -191,14 +191,14 @@ export default function HowBanksCreateMoney() {
                   transition={{ duration: 0.4 }}
                   className="h-full bg-rose-500 flex items-center justify-center"
                 >
-                  <span className="text-[8px] font-black text-white px-1 whitespace-nowrap">{reserveRatio}% Kept</span>
+                  <span className="text-[8px] font-bold text-white px-1 whitespace-nowrap">{reserveRatio}% Kept</span>
                 </motion.div>
                 <motion.div
                   animate={{ width: `${100 - reserveRatio}%` }}
                   transition={{ duration: 0.4 }}
                   className="h-full bg-emerald-500 flex items-center justify-center"
                 >
-                  <span className="text-[8px] font-black text-white px-1 whitespace-nowrap">{100 - reserveRatio}% Lent</span>
+                  <span className="text-[8px] font-bold text-white px-1 whitespace-nowrap">{100 - reserveRatio}% Lent</span>
                 </motion.div>
               </div>
             </div>
@@ -254,18 +254,18 @@ export default function HowBanksCreateMoney() {
           <div className="grid grid-cols-2 gap-4 w-full text-xs font-bold font-sans">
             <div className="bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-200 dark:border-slate-850">
               <span className="text-[10px] text-slate-400 uppercase">Money Multiplier</span>
-              <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 block">{results.multiplier}x</span>
+              <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 block">{results.multiplier}x</span>
             </div>
             <div className="bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-200 dark:border-slate-850">
               <span className="text-[10px] text-slate-400 uppercase">Expanded Money Supply</span>
-              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-450 block">₹{results.maxMoneySupply.toLocaleString('en-IN')}</span>
+              <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-450 block">₹{results.maxMoneySupply.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
           {/* Bank Run Simulator */}
           <div className="w-full bg-slate-950/40 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Reserve Tank</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reserve Tank</span>
               <span className="text-xs font-mono text-slate-300">₹{reservesActual.toLocaleString('en-IN')} / ₹{reservesAmount.toLocaleString('en-IN')}</span>
             </div>
 
@@ -295,7 +295,7 @@ export default function HowBanksCreateMoney() {
               {!bankRunActive || reservesDepleted === 0 ? (
                 <button
                   onClick={() => { resetBankRun(); setTimeout(triggerBankRun, 50); }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold transition-all active:scale-95"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold transition-all"
                 >
                   <AlertTriangle className="h-3 w-3" />
                   <span>Trigger Bank Run!</span>
@@ -333,7 +333,7 @@ export default function HowBanksCreateMoney() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
           How Banks Create Money Explainer
         </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">

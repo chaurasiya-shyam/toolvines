@@ -115,12 +115,12 @@ export default function MilitaryTimeConverter() {
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-center">
           <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600 mb-1">Now — 12-Hour</p>
-          <p className="font-mono text-2xl font-black text-amber-700">{nowCivil || '—'}</p>
+          <p className="font-mono text-2xl font-bold text-amber-700">{nowCivil || '—'}</p>
           <p className="text-[10px] text-amber-400 mt-1">Standard AM/PM</p>
         </div>
         <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50 p-4 text-center">
           <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 mb-1">Now — 24-Hour</p>
-          <p className="font-mono text-2xl font-black text-indigo-700">{nowMilitary || '—'}</p>
+          <p className="font-mono text-2xl font-bold text-indigo-700">{nowMilitary || '—'}</p>
           <p className="text-[10px] text-indigo-400 mt-1">Military Time</p>
         </div>
       </div>
@@ -151,7 +151,7 @@ export default function MilitaryTimeConverter() {
             {lastEdited === 'civil' && milResult && (
               <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
                 <p className="text-xs font-medium text-emerald-600">Military Time</p>
-                <p className="mt-1 font-mono text-3xl font-black text-emerald-700">{milResult}</p>
+                <p className="mt-1 font-mono text-3xl font-bold text-emerald-700">{milResult}</p>
                 {phonetic && (
                   <p className="mt-1 text-xs text-emerald-500 italic">🎙️ {phonetic}</p>
                 )}
@@ -221,7 +221,7 @@ export default function MilitaryTimeConverter() {
             {lastEdited === 'mil' && civilResult && (
               <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3">
                 <p className="text-xs font-medium text-indigo-600">Standard Time</p>
-                <p className="mt-1 font-mono text-3xl font-black text-indigo-700">{civilResult}</p>
+                <p className="mt-1 font-mono text-3xl font-bold text-indigo-700">{civilResult}</p>
                 {phonetic && (
                   <p className="mt-1 text-xs text-indigo-400 italic">🎙️ {phonetic}</p>
                 )}

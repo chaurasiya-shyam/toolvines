@@ -1,0 +1,2810 @@
+[
+  {
+    "id": "image-resizer",
+    "name": "Image Resizer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "social-media-resizer",
+    "name": "Social Media Resizer",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "instagram-resizer",
+    "name": "Instagram Image Resizer",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "merge",
+    "target": "social-media-resizer",
+    "reason": "One social resizer with a platform picker"
+  },
+  {
+    "id": "facebook-resizer",
+    "name": "Facebook Image Resizer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "merge",
+    "target": "social-media-resizer",
+    "reason": "One social resizer with a platform picker; old URLs open it with that platform selected"
+  },
+  {
+    "id": "youtube-resizer",
+    "name": "YouTube Image Resizer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "merge",
+    "target": "social-media-resizer",
+    "reason": "One social resizer with a platform picker; old URLs open it with that platform selected"
+  },
+  {
+    "id": "linkedin-resizer",
+    "name": "LinkedIn Image Resizer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "merge",
+    "target": "social-media-resizer",
+    "reason": "One social resizer with a platform picker; old URLs open it with that platform selected"
+  },
+  {
+    "id": "twitter-resizer",
+    "name": "Twitter X Image Resizer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "merge",
+    "target": "social-media-resizer",
+    "reason": "One social resizer with a platform picker; old URLs open it with that platform selected"
+  },
+  {
+    "id": "image-compressor",
+    "name": "Image Compressor",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "universal-image-converter",
+    "name": "Universal Image Converter",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-collage-maker",
+    "name": "Image Collage Maker",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-cropper",
+    "name": "Image Cropper Tool",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-rotator",
+    "name": "Image Rotator and Flipper",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-watermark-tool",
+    "name": "Image Watermark Overlay",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-background-remover",
+    "name": "Solid Background Remover",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-metadata-viewer",
+    "name": "Image Metadata Viewer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "exif-viewer",
+    "name": "Photo EXIF Data Viewer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "merge",
+    "target": "image-metadata-viewer",
+    "reason": "Same EXIF data shown twice"
+  },
+  {
+    "id": "color-palette-extractor",
+    "name": "Image Color Palette Extractor",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "qr-code-generator",
+    "name": "Dynamic QR Code Generator",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "qr-code-scanner",
+    "name": "QR Code Scanner and Reader",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "barcode-generator",
+    "name": "Barcode Label Generator",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "screenshot-mockup-suite",
+    "name": "Screenshot & Mockup Suite",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-diff-viewer",
+    "name": "Interactive Image Diff Viewer",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "image-to-text",
+    "name": "Image to Text (OCR)",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "svg-to-png",
+    "name": "SVG to PNG Converter",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "merge",
+    "target": "universal-image-converter",
+    "reason": "Converter handles SVG input"
+  },
+  {
+    "id": "image-upscaler",
+    "name": "Image Upscaler",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-merger",
+    "name": "PDF Merger",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-page-extractor",
+    "name": "PDF Page Extractor",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "merge",
+    "target": "pdf-splitter",
+    "reason": "Extracting pages is what the splitter does"
+  },
+  {
+    "id": "image-to-pdf",
+    "name": "Image to PDF",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-to-images",
+    "name": "PDF to Images",
+    "category": "Image Tools",
+    "categoryId": "image-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-compressor",
+    "name": "PDF File Compressor",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-splitter",
+    "name": "PDF Splitter - Extract PDF Pages Online",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-rotator",
+    "name": "PDF Page Rotator",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-page-remover",
+    "name": "PDF Page Remover",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-unlocker",
+    "name": "PDF Unlocker",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-protector",
+    "name": "PDF Password Protector",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-watermark-tool",
+    "name": "PDF Watermark Overlay",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-page-numbering",
+    "name": "PDF Page Numbering Tool",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-metadata-viewer",
+    "name": "PDF Metadata Inspector",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-ocr-tool",
+    "name": "PDF Text Extractor (OCR)",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-signer",
+    "name": "Sign PDF Online",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "word-to-pdf",
+    "name": "Word to PDF",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pdf-to-word",
+    "name": "PDF to Word",
+    "category": "PDF Tools",
+    "categoryId": "pdf-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "doc-text-cleaner",
+    "name": "Document Text Cleaner",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "word-counter-pro",
+    "name": "Word Counter",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "case-converter",
+    "name": "Case Converter Pro",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "remove-duplicate-lines",
+    "name": "Duplicate Line Remover",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "text-sorter",
+    "name": "Alphabetical Text Sorter",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "text-reverser",
+    "name": "Text and Line Reverser",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "merge",
+    "target": "text-sorter",
+    "reason": "Too basic alone; reverse order becomes an option in Text Sorter"
+  },
+  {
+    "id": "slug-generator",
+    "name": "URL Slug Generator",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "character-counter",
+    "name": "Word & Character Counter",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "merge",
+    "target": "word-counter-pro",
+    "reason": "Two counters doing the same job"
+  },
+  {
+    "id": "text-diff-checker",
+    "name": "Visual Text Diff Checker",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "find-replace-tool",
+    "name": "Text Find & Replace Tool",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "regex-tester",
+    "name": "Regex Tester and Evaluator",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "markdown-editor",
+    "name": "Markdown Live Editor",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "markdown-to-html",
+    "name": "Markdown to HTML Converter",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "merge",
+    "target": "markdown-editor",
+    "reason": "Editor exports HTML"
+  },
+  {
+    "id": "html-to-markdown",
+    "name": "HTML to Markdown Converter",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "lorem-ipsum-generator",
+    "name": "Lorem Ipsum Generator",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "word-document-viewer",
+    "name": "Open Word / Docs Online",
+    "category": "Document Tools",
+    "categoryId": "document-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-text-summarizer",
+    "name": "AI Text Summarizer",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-paragraph-rewriter",
+    "name": "AI Paragraph Rewriter",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "commit-message-generator",
+    "name": "AI Commit Message Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "readme-generator",
+    "name": "AI Project README Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "user-story-generator",
+    "name": "AI User Story Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "sql-query-generator",
+    "name": "AI SQL Query Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "bash-command-generator",
+    "name": "AI Bash Command Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "excel-formula-generator",
+    "name": "AI Excel Formula Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "meta-description-generator",
+    "name": "AI Meta Description Writer",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "blog-title-generator",
+    "name": "AI Blog Title Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "meeting-notes-summarizer",
+    "name": "AI Meeting Notes Summarizer",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "prompt-generator",
+    "name": "AI Prompt Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-email-writer",
+    "name": "AI Smart Email Writer",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-cover-letter-generator",
+    "name": "AI Cover Letter Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-job-description-generator",
+    "name": "AI Job Description Writer",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-sop-generator",
+    "name": "AI SOP Template Generator",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ai-documentation-generator",
+    "name": "AI Code Documentation Writer",
+    "category": "AI Tools",
+    "categoryId": "ai-tools",
+    "status": "merge",
+    "target": "readme-generator",
+    "reason": "Docs and README writer are one developer docs tool"
+  },
+  {
+    "id": "age-calculator",
+    "name": "Advanced Age & Life Milestones Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "bmi-calculator",
+    "name": "BMI Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "calorie-calculator",
+    "name": "Calorie Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "bmr-calculator",
+    "name": "BMR Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "calorie-calculator",
+    "reason": "Calorie calculator already computes BMR"
+  },
+  {
+    "id": "body-fat-calculator",
+    "name": "Body Fat Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ideal-weight-calculator",
+    "name": "Ideal Weight Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "bmi-calculator",
+    "reason": "Ideal weight shows as a result of the BMI calculator"
+  },
+  {
+    "id": "pregnancy-due-date-calculator",
+    "name": "Pregnancy Due Date Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ovulation-calculator",
+    "name": "Ovulation Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "water-intake-calculator",
+    "name": "Water Intake Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "calorie-calculator",
+    "reason": "Daily intake targets belong in one nutrition calculator"
+  },
+  {
+    "id": "gpa-calculator",
+    "name": "GPA Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "cgpa-calculator",
+    "name": "CGPA Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "percentage-calculator",
+    "name": "Percentage Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "grade-calculator",
+    "name": "Grade Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "attendance-calculator",
+    "name": "Attendance Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "youtube-money-calculator",
+    "name": "YouTube Earnings Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "fuel-cost-calculator",
+    "name": "Fuel Cost Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "mileage-calculator",
+    "reason": "Mileage and fuel cost are one calculator"
+  },
+  {
+    "id": "cac-ltv-calculator",
+    "name": "LTV:CAC Ratio Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "saas-pricing-calculator",
+    "name": "SaaS MRR & Pricing Modeler",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "business-valuation-calculator",
+    "name": "Business Valuation Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "home-loan-emi-calculator",
+    "name": "Home Loan EMI Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "emi-calculator",
+    "reason": "Same EMI maths; old URLs open EMI calculator with the loan type preset"
+  },
+  {
+    "id": "property-tax-calculator",
+    "name": "Property Tax Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "rent-vs-buy-calculator",
+    "name": "Rent vs Buy Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "down-payment-calculator",
+    "name": "Home Down Payment Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "mortgage-calculator",
+    "name": "Mortgage Loan Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "rental-yield-calculator",
+    "name": "Rental Yield Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "property-appreciation-calculator",
+    "name": "Property Appreciation Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "construction-cost-calculator",
+    "name": "Construction Cost Estimator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "home-renovation-calculator",
+    "name": "Home Renovation Estimator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "interior-cost-calculator",
+    "name": "Interior Design Cost Estimator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "concrete-calculator",
+    "name": "Concrete Volume Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "cement-calculator",
+    "name": "Cement Brick Mortar Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "sand-calculator",
+    "name": "Construction Sand Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "brick-calculator",
+    "name": "Wall Brick & Mortar Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "tile-calculator",
+    "name": "Floor & Wall Tile Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "paint-calculator",
+    "name": "Wall Paint Quantity Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "steel-weight-calculator",
+    "name": "Rebar Steel Weight Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "excavation-calculator",
+    "name": "Excavation Soil Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "plaster-calculator",
+    "name": "Wall Plaster Cost Estimator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "aggregate-calculator",
+    "name": "Construction Aggregate Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "merge",
+    "target": "concrete-calculator",
+    "reason": "Aggregate quantity is part of the concrete mix result"
+  },
+  {
+    "id": "solar-panel-calculator",
+    "name": "Solar Panel System Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "battery-backup-calculator",
+    "name": "Inverter Battery Backup Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "inverter-calculator",
+    "reason": "One Inverter, UPS & Battery Backup calculator"
+  },
+  {
+    "id": "ups-calculator",
+    "name": "UPS Power Sizing Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "inverter-calculator",
+    "reason": "One Inverter, UPS & Battery Backup calculator"
+  },
+  {
+    "id": "inverter-calculator",
+    "name": "Home Inverter Sizing Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "power-consumption-calculator",
+    "name": "Electricity Bill & Appliance Power Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ev-charging-cost-calculator",
+    "name": "EV Charging Cost Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "ev-savings-calculator",
+    "reason": "One EV cost calculator"
+  },
+  {
+    "id": "mileage-calculator",
+    "name": "Fuel Mileage Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "car-loan-calculator",
+    "name": "Car Loan EMI Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "emi-calculator",
+    "reason": "Same EMI maths; old URLs open EMI calculator with the loan type preset"
+  },
+  {
+    "id": "bike-loan-calculator",
+    "name": "Two Wheeler Loan Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "emi-calculator",
+    "reason": "Same EMI maths; old URLs open EMI calculator with the loan type preset"
+  },
+  {
+    "id": "vehicle-depreciation-calculator",
+    "name": "Vehicle Depreciation Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "ev-savings-calculator",
+    "name": "EV Cost Savings Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "road-trip-planner-calculator",
+    "name": "Road Trip Planner Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "car-affordability-calculator",
+    "name": "Car Affordability Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "amazon-fee-calculator",
+    "name": "Amazon Seller Fee Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "flipkart-fee-calculator",
+    "name": "Flipkart Seller Fee Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "shopify-profit-calculator",
+    "name": "Shopify Profit Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "product-margin-calculator",
+    "name": "Profit Margin Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "break-even-calculator",
+    "name": "Business Break-even Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "roi-calculator",
+    "name": "Return on Investment (ROI) Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "selling-price-calculator",
+    "name": "Selling Price Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "product-margin-calculator",
+    "reason": "Selling price is the margin calculator run backwards"
+  },
+  {
+    "id": "commission-calculator",
+    "name": "Sales Commission Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "shipping-cost-calculator",
+    "name": "E-commerce Shipping Cost Estimator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "marketplace-fee-calculator",
+    "name": "Multi-Marketplace Profit Modeler",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "youtube-thumbnail-downloader",
+    "name": "YouTube Thumbnail Link Extractor",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "youtube-tag-generator",
+    "name": "YouTube Tag & Keyword Generator",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "youtube-title-generator",
+    "name": "YouTube Title Pattern Creator",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "instagram-engagement-calculator",
+    "name": "Instagram Engagement Estimator",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "tiktok-engagement-calculator",
+    "name": "TikTok Engagement Estimator",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "merge",
+    "target": "instagram-engagement-calculator",
+    "reason": "One engagement calculator with a platform picker"
+  },
+  {
+    "id": "hashtag-generator",
+    "name": "Creator Hashtag Generator",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "thumbnail-aspect-ratio-calculator",
+    "name": "Thumbnail Aspect Ratio Calculator",
+    "category": "Social Media Tools",
+    "categoryId": "social-media-tools",
+    "status": "cut",
+    "target": "social-media-resizer",
+    "reason": "Too basic; aspect ratios live inside the resizer"
+  },
+  {
+    "id": "influencer-rate-calculator",
+    "name": "Influencer Campaign Rate Estimator",
+    "category": "Marketing Tools",
+    "categoryId": "marketing-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "cpm-calculator",
+    "name": "Marketing CPM Cost Calculator",
+    "category": "Marketing Tools",
+    "categoryId": "marketing-tools",
+    "status": "merge",
+    "target": "roas-calculator",
+    "reason": "One Ad Metrics calculator: CPM, CTR, ROAS together"
+  },
+  {
+    "id": "ctr-calculator",
+    "name": "Click-Through Rate (CTR) Calculator",
+    "category": "Marketing Tools",
+    "categoryId": "marketing-tools",
+    "status": "merge",
+    "target": "roas-calculator",
+    "reason": "One Ad Metrics calculator: CPM, CTR, ROAS together"
+  },
+  {
+    "id": "roas-calculator",
+    "name": "Return on Ad Spend (ROAS) Calculator",
+    "category": "Marketing Tools",
+    "categoryId": "marketing-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "burn-rate-calculator",
+    "name": "Burn Rate & Runway Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "profit-forecast-calculator",
+    "name": "Profit Forecast Modeler",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "burn-rate-calculator",
+    "reason": "Forecast and runway are one startup planning tool"
+  },
+  {
+    "id": "invoice-generator",
+    "name": "Business Invoice PDF Generator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "quote-generator",
+    "name": "Business Quote PDF Generator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "invoice-generator",
+    "reason": "One Invoice & Quote maker with a document-type switch"
+  },
+  {
+    "id": "marks-percentage-calculator",
+    "name": "Academic Marks Percentage Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "percentage-calculator",
+    "reason": "Duplicate of the percentage calculator"
+  },
+  {
+    "id": "rank-predictor",
+    "name": "Student Rank Predictor Tool",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "cut",
+    "target": "percentage-calculator",
+    "reason": "Rank predictions cannot be accurate without official data; a trust risk for a serious brand"
+  },
+  {
+    "id": "protein-intake-calculator",
+    "name": "Daily Protein Intake Calculator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "calorie-calculator",
+    "reason": "Daily intake targets belong in one nutrition calculator"
+  },
+  {
+    "id": "pregnancy-week-calculator",
+    "name": "Pregnancy Week Tracker",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "merge",
+    "target": "pregnancy-due-date-calculator",
+    "reason": "Due date and current week are one pregnancy calculator"
+  },
+  {
+    "id": "life-timeline-simulator",
+    "name": "Life Timeline Simulator",
+    "category": "Calculators",
+    "categoryId": "calculators",
+    "status": "cut",
+    "target": "age-calculator",
+    "reason": "Novelty page; age calculator already shows life milestones"
+  },
+  {
+    "id": "json-formatter",
+    "name": "JSON Formatter",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "json-validator",
+    "name": "JSON Validator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-formatter",
+    "reason": "Formatter already validates, minifies, shows a tree and escapes; one strong JSON tool beats six thin ones"
+  },
+  {
+    "id": "json-minifier",
+    "name": "JSON Minifier",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-formatter",
+    "reason": "Formatter already validates, minifies, shows a tree and escapes; one strong JSON tool beats six thin ones"
+  },
+  {
+    "id": "json-viewer",
+    "name": "JSON Viewer",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-formatter",
+    "reason": "Formatter already validates, minifies, shows a tree and escapes; one strong JSON tool beats six thin ones"
+  },
+  {
+    "id": "json-compare",
+    "name": "JSON Compare",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "json-merge",
+    "name": "JSON Merge",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-compare",
+    "reason": "Same two-document input; becomes a mode of JSON Compare"
+  },
+  {
+    "id": "json-patch-generator",
+    "name": "JSON Patch Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-compare",
+    "reason": "Same two-document input; becomes a mode of JSON Compare"
+  },
+  {
+    "id": "json-search",
+    "name": "JSON Search",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "json-flatten",
+    "name": "JSON Flatten",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "json-unflatten",
+    "name": "JSON Unflatten",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-flatten",
+    "reason": "Flatten and unflatten are one tool with a toggle"
+  },
+  {
+    "id": "json-escape",
+    "name": "JSON Escape",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-formatter",
+    "reason": "Formatter already validates, minifies, shows a tree and escapes; one strong JSON tool beats six thin ones"
+  },
+  {
+    "id": "json-unescape",
+    "name": "JSON Unescape",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-formatter",
+    "reason": "Formatter already validates, minifies, shows a tree and escapes; one strong JSON tool beats six thin ones"
+  },
+  {
+    "id": "json-key-extractor",
+    "name": "JSON Key Extractor",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-search",
+    "reason": "Query, pick keys and filter arrays in one place"
+  },
+  {
+    "id": "json-array-tool",
+    "name": "JSON Array Tool",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-search",
+    "reason": "Query, pick keys and filter arrays in one place"
+  },
+  {
+    "id": "json-schema-generator",
+    "name": "JSON Schema Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "json-to-typescript",
+    "name": "JSON to TypeScript",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "json-to-zod",
+    "name": "JSON to Zod",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-graphql",
+    "name": "JSON to GraphQL",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-prisma",
+    "name": "JSON to Prisma",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-csharp",
+    "name": "JSON to CSharp",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-java",
+    "name": "JSON to Java",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-python",
+    "name": "JSON to Python",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-go",
+    "name": "JSON to Go",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-rust",
+    "name": "JSON to Rust",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-typescript",
+    "reason": "One JSON to Types/Code tool with a language picker; old URLs open it with that language selected"
+  },
+  {
+    "id": "json-to-yaml",
+    "name": "JSON to YAML",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "yaml-to-json",
+    "name": "YAML to JSON",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-yaml",
+    "reason": "One two-way JSON and YAML converter"
+  },
+  {
+    "id": "json-to-xml",
+    "name": "JSON to XML",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "xml-to-json",
+    "name": "XML to JSON",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-xml",
+    "reason": "One two-way JSON and XML converter"
+  },
+  {
+    "id": "json-to-csv",
+    "name": "JSON to CSV",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "csv-to-json",
+    "name": "CSV to JSON",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-csv",
+    "reason": "One two-way JSON and CSV converter"
+  },
+  {
+    "id": "json-to-excel",
+    "name": "JSON to Excel",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "excel-to-json",
+    "name": "Excel to JSON",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-excel",
+    "reason": "One two-way JSON and Excel converter"
+  },
+  {
+    "id": "coco-to-yolo",
+    "name": "COCO to YOLO",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "yolo-to-coco",
+    "name": "YOLO to COCO",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "coco-to-yolo",
+    "reason": "One annotation format converter with from/to pickers"
+  },
+  {
+    "id": "labelme-to-yolo",
+    "name": "LabelMe to YOLO",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "coco-to-yolo",
+    "reason": "One annotation format converter with from/to pickers"
+  },
+  {
+    "id": "yolo-to-labelme",
+    "name": "YOLO to LabelMe",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "coco-to-yolo",
+    "reason": "One annotation format converter with from/to pickers"
+  },
+  {
+    "id": "coco-validator",
+    "name": "COCO Validator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "yolo-validator",
+    "name": "YOLO Validator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "coco-validator",
+    "reason": "One dataset validator for both formats"
+  },
+  {
+    "id": "dataset-merger",
+    "name": "Dataset Merger",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "annotation-viewer",
+    "reason": "Merging datasets belongs inside the annotation suite"
+  },
+  {
+    "id": "url-encoder",
+    "name": "URL Encoder/Decoder",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "base64-encoder-decoder",
+    "name": "Base64 Encoder & Decoder",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "aes-encryption-decryption",
+    "name": "AES Symmetric Encryption/Decryption",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "hmac-generator",
+    "name": "HMAC Signature Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "hash-generator",
+    "name": "Cryptographic Hash Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "sha256-generator",
+    "name": "SHA-256 Hash Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "hash-generator",
+    "reason": "Hash Generator already does SHA-256 and MD5"
+  },
+  {
+    "id": "md5-generator",
+    "name": "MD5 Hash Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "hash-generator",
+    "reason": "Hash Generator already does SHA-256 and MD5"
+  },
+  {
+    "id": "uuid-generator",
+    "name": "UUID/GUID Code Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "password-generator",
+    "name": "Secure Password Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "password-strength-checker",
+    "name": "Password Strength Evaluator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "password-generator",
+    "reason": "Strength meter sits beside the generator"
+  },
+  {
+    "id": "jwt-decoder",
+    "name": "JSON Web Token (JWT) Decoder",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "jwt-generator",
+    "name": "JSON Web Token (JWT) Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "jwt-decoder",
+    "reason": "One JWT tool: decode, verify and sign"
+  },
+  {
+    "id": "url-parser",
+    "name": "URL Parser & Parameter Extractor",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "url-encoder",
+    "reason": "One URL toolkit: encode, decode and parse"
+  },
+  {
+    "id": "html-formatter",
+    "name": "HTML Formatter and Beautifier",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "css-formatter",
+    "name": "CSS Formatter and Beautifier",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "js-formatter",
+    "name": "JavaScript Formatter & Minifier",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "sql-formatter",
+    "name": "SQL Query Formatter",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "xml-formatter",
+    "name": "XML Formatter and Beautifier",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "xml-validator",
+    "name": "XML Validator and Linter",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "xml-formatter",
+    "reason": "Formatter validates while it formats"
+  },
+  {
+    "id": "yaml-validator",
+    "name": "YAML Validator and Linter",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "json-to-yaml",
+    "reason": "Validation is part of the YAML converter"
+  },
+  {
+    "id": "csv-viewer",
+    "name": "Interactive CSV Viewer",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "csv-formatter",
+    "name": "CSV Formatter and Cleaner",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "csv-viewer",
+    "reason": "View, clean and export CSV in one place"
+  },
+  {
+    "id": "curl-generator",
+    "name": "CURL Command Line Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "api-request-builder",
+    "reason": "Request builder exports cURL"
+  },
+  {
+    "id": "api-request-builder",
+    "name": "REST API Request Builder",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "http-header-parser",
+    "name": "HTTP Header Parser & Inspector",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "user-agent-parser",
+    "name": "User Agent Parser & Analyzer",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "color-picker",
+    "name": "Color Picker & Hex Converter",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "color-contrast-checker",
+    "name": "WCAG Color Contrast Checker",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "css-box-shadow-generator",
+    "name": "CSS Box Shadow Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "css-gradient-generator",
+    "name": "CSS Gradient Code Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "glassmorphism-generator",
+    "name": "CSS Glassmorphism Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "css-box-shadow-generator",
+    "reason": "Style presets of the shadow generator, not separate products"
+  },
+  {
+    "id": "neumorphism-generator",
+    "name": "CSS Neumorphism Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "css-box-shadow-generator",
+    "reason": "Style presets of the shadow generator, not separate products"
+  },
+  {
+    "id": "flexbox-playground",
+    "name": "CSS Flexbox Layout Playground",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "css-grid-generator",
+    "name": "CSS Grid Code Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "svg-blob-generator",
+    "name": "SVG Blob Shape Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "cut",
+    "target": "css-gradient-generator",
+    "reason": "Decorative toy generators, low value next to the core toolkit"
+  },
+  {
+    "id": "svg-wave-generator",
+    "name": "SVG Vector Wave Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "cut",
+    "target": "css-gradient-generator",
+    "reason": "Decorative toy generators, low value next to the core toolkit"
+  },
+  {
+    "id": "css-animation-generator",
+    "name": "CSS Keyframe Animation Builder",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "css-button-generator",
+    "name": "CSS Button Style Generator",
+    "category": "Developer Tools",
+    "categoryId": "developer-tools",
+    "status": "merge",
+    "target": "css-box-shadow-generator",
+    "reason": "Style presets of the shadow generator, not separate products"
+  },
+  {
+    "id": "temperature-converter",
+    "name": "Temperature Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "world-clock",
+    "name": "World Clock",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "meeting-timezone-coordinator",
+    "name": "Meeting Timezone Coordinator",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "unix-timestamp-converter",
+    "name": "Unix Timestamp Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "batch-timestamp-converter",
+    "name": "Batch Timestamp Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "merge",
+    "target": "unix-timestamp-converter",
+    "reason": "Batch mode of the timestamp converter"
+  },
+  {
+    "id": "business-days-calculator",
+    "name": "Business Days Calculator",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "days-countdown-timer",
+    "name": "Days Countdown Timer",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "time-duration-calculator",
+    "name": "Time Duration Calculator",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "military-time-converter",
+    "name": "Military Time Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "merge",
+    "target": "time-duration-calculator",
+    "reason": "Time format conversions inside one time calculator"
+  },
+  {
+    "id": "leap-year-checker",
+    "name": "Leap Year Checker",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "cut",
+    "target": "week-number-finder",
+    "reason": "Too basic to stand as a product page"
+  },
+  {
+    "id": "week-number-finder",
+    "name": "Week Number Finder",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "timecard-calculator",
+    "name": "Time Card Calculator",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "flight-jetlag-optimizer",
+    "name": "Flight & Jet Lag Optimizer",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "hijri-gregorian-converter",
+    "name": "Hijri \u2194 Gregorian Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "decimal-time-converter",
+    "name": "Decimal Time Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "merge",
+    "target": "time-duration-calculator",
+    "reason": "Time format conversions inside one time calculator"
+  },
+  {
+    "id": "length-converter",
+    "name": "Length Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "weight-converter",
+    "name": "Weight Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "volume-converter",
+    "name": "Volume Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "speed-converter",
+    "name": "Speed and Velocity Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "pressure-converter",
+    "name": "Pressure Unit Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "energy-converter",
+    "name": "Energy Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "power-converter",
+    "name": "Power Unit Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "torque-converter",
+    "name": "Torque Unit Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "density-converter",
+    "name": "Density Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "fuel-economy-converter",
+    "name": "Fuel Efficiency Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "data-storage-converter",
+    "name": "Data Storage and Bytes Converter",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "frequency-converter",
+    "name": "Frequency Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "angle-converter",
+    "name": "Angle Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "area-converter",
+    "name": "Area Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "currency-converter",
+    "name": "Currency Converter Pro",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "random-curiosity-generator",
+    "name": "Random Curiosity Generator",
+    "category": "Utilities",
+    "categoryId": "utilities",
+    "status": "cut",
+    "target": "/categories/explainers",
+    "reason": "Random content, not a tool"
+  },
+  {
+    "id": "land-unit-converter",
+    "name": "Universal Land Unit Converter",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "bigha-state-converter",
+    "name": "State Bigha Converter",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "land-area-calculator",
+    "name": "Land Area Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "property-construction-calculators",
+    "name": "Property & Construction Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "merge",
+    "target": "construction-cost-calculator",
+    "reason": "A hub page duplicating the construction cost estimator"
+  },
+  {
+    "id": "survey-gis-tools",
+    "name": "Survey & GIS Coordinate Converter",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "government-revenue-tools",
+    "name": "Stamp Duty & Registration Calculator",
+    "category": "Land & Property Tools",
+    "categoryId": "land-measurement-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "emi-calculator",
+    "name": "EMI Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "loan-eligibility-calculator",
+    "name": "Loan Eligibility Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "sip-calculator",
+    "name": "SIP Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "swp-calculator",
+    "name": "SWP Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "fd-calculator",
+    "name": "FD Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "rd-calculator",
+    "name": "RD Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "cagr-calculator",
+    "name": "CAGR Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "inflation-calculator",
+    "name": "Inflation Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "compound-interest-calculator",
+    "name": "Compound Interest Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "gst-calculator",
+    "name": "GST Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "salary-calculator",
+    "name": "Salary Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "merge",
+    "target": "advanced-salary-calculator",
+    "reason": "Two salary calculators confuse users; keep the complete one"
+  },
+  {
+    "id": "advanced-salary-calculator",
+    "name": "Advanced Salary & In-Hand Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "advanced-tax-calculator",
+    "name": "Income Tax Calculator (India)",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "payroll-benefits-calculator",
+    "name": "PF, ESI & Payroll Cost Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "retirement-switch-calculator",
+    "name": "Retirement Corpus, Switch & ESOP Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "freelancer-business-tax-calculator",
+    "name": "Freelancer Tax & TDS Calculator",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "advanced-wealth-calculator",
+    "name": "Goals, Lumpsum & XIRR Wealth Builder",
+    "category": "Finance Calculators",
+    "categoryId": "finance-calculators",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  },
+  {
+    "id": "satellite-tracker",
+    "name": "Satellite Tracker & Orbit Visualizer",
+    "category": "Space & Astronomy Tools",
+    "categoryId": "space-astronomy-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "birthday-universe-explorer",
+    "name": "Birthday Universe Explorer",
+    "category": "Space & Astronomy Tools",
+    "categoryId": "space-astronomy-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "sky-at-your-birth",
+    "name": "Sky At Your Birth Constellation Map",
+    "category": "Space & Astronomy Tools",
+    "categoryId": "space-astronomy-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "solar-system-explorer",
+    "name": "Solar System 3D Explorer",
+    "category": "Space & Astronomy Tools",
+    "categoryId": "space-astronomy-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "rocket-launch-simulator",
+    "name": "Rocket Launch Profile Simulator",
+    "category": "Space & Astronomy Tools",
+    "categoryId": "space-astronomy-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "how-internet-works",
+    "name": "How Internet Works Explainer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "how-https-works",
+    "name": "How HTTPS Works Explainer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "how-gps-works",
+    "name": "How GPS Works Explainer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "how-upi-works",
+    "name": "How UPI Works Explainer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "how-cloud-computing-works",
+    "name": "How Cloud Computing Works Explainer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "how-banks-create-money",
+    "name": "How Banks Create Money Explainer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "human-body-explorer",
+    "name": "Human Body 3D Anatomical Explorer",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "earth-history-timeline",
+    "name": "Geological Earth History Timeline",
+    "category": "How It Works Explainers",
+    "categoryId": "explainers",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "earth-day-night-simulator",
+    "name": "Earth Day & Night Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "antipode-finder",
+    "name": "Antipode Finder Map",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "world-population-simulator",
+    "name": "World Population Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "what-if-earth-stopped-spinning",
+    "name": "What If Earth Stopped Spinning Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "cut",
+    "target": "/categories/earth-simulation-tools",
+    "reason": "Speculative fun pages with thin content; off-brand for a serious toolkit"
+  },
+  {
+    "id": "what-if-moon-disappeared",
+    "name": "What If Moon Disappeared Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "cut",
+    "target": "/categories/earth-simulation-tools",
+    "reason": "Speculative fun pages with thin content; off-brand for a serious toolkit"
+  },
+  {
+    "id": "what-if-gravity-doubled",
+    "name": "What If Gravity Doubled Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "cut",
+    "target": "/categories/earth-simulation-tools",
+    "reason": "Speculative fun pages with thin content; off-brand for a serious toolkit"
+  },
+  {
+    "id": "what-if-earth-was-twice-bigger",
+    "name": "What If Earth Was Twice Bigger Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "cut",
+    "target": "/categories/earth-simulation-tools",
+    "reason": "Speculative fun pages with thin content; off-brand for a serious toolkit"
+  },
+  {
+    "id": "what-if-humans-lived-200-years",
+    "name": "What If Humans Lived 200 Years Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "cut",
+    "target": "/categories/earth-simulation-tools",
+    "reason": "Speculative fun pages with thin content; off-brand for a serious toolkit"
+  },
+  {
+    "id": "what-if-dinosaurs-never-went-extinct",
+    "name": "What If Dinosaurs Never Went Extinct Simulator",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "cut",
+    "target": "/categories/earth-simulation-tools",
+    "reason": "Speculative fun pages with thin content; off-brand for a serious toolkit"
+  },
+  {
+    "id": "country-stats",
+    "name": "Country Statistics & Comparison Engine",
+    "category": "Earth, Geography & Simulation Tools",
+    "categoryId": "earth-simulation-tools",
+    "status": "explore",
+    "target": null,
+    "reason": "Fun/learning content: moves out of the toolkit into a separate Explore section, URL stays the same"
+  },
+  {
+    "id": "annotation-viewer",
+    "name": "Universal Annotation Tool & Dataset Builder",
+    "category": "Annotation Tools",
+    "categoryId": "annotation-tools",
+    "status": "keep",
+    "target": null,
+    "reason": ""
+  }
+]

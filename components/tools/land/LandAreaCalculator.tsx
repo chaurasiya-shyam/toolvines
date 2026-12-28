@@ -629,9 +629,9 @@ export default function LandAreaCalculator() {
           ) : (
             <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6 shadow-sm space-y-4">
               <div>
-                <p className="text-[10px] font-black text-teal-600 uppercase tracking-widest">Calculated Area</p>
+                <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest">Calculated Area</p>
                 <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                  <span className="text-5xl font-black text-teal-700">{calculation.converted}</span>
+                  <span className="text-5xl font-bold text-teal-700">{calculation.converted}</span>
                   <span className="text-sm font-bold text-teal-600">{calculation.label}</span>
                 </div>
                 {/* Perimeter */}

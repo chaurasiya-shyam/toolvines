@@ -169,7 +169,7 @@ export default function FlowAnimator({ toolId, steps, autoPlayDelay = 3000 }: Fl
                 >
                   {isCompleted ? <Check className="h-4 w-4 stroke-[3]" /> : <span className="text-xs font-bold">{idx + 1}</span>}
                 </motion.div>
-                <span className={`mt-2 text-[10px] font-black uppercase tracking-wider transition-colors ${
+                <span className={`mt-2 text-[10px] font-bold uppercase tracking-wider transition-colors ${
                   isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
                 }`}>
                   {step.title.split(' ')[0]}
@@ -234,7 +234,7 @@ export default function FlowAnimator({ toolId, steps, autoPlayDelay = 3000 }: Fl
               <div className="p-2 bg-indigo-50 dark:bg-indigo-950/40 rounded-lg text-indigo-600 dark:text-indigo-400">
                 {steps[activeStep].icon}
               </div>
-              <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block">
+              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block">
                 Step {activeStep + 1} Visual Explainer
               </span>
             </div>

@@ -226,7 +226,7 @@ export default function FlightJetlagOptimizer() {
           <div className={`rounded-2xl border p-5 ${result.shiftAbs === 0 ? 'border-slate-200 bg-slate-50' : result.shiftAbs <= 3 ? 'border-amber-100 bg-amber-50' : 'border-rose-100 bg-rose-50'}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-lg font-black text-slate-800">
+                <p className="text-lg font-bold text-slate-800">
                   {result.shiftAbs === 0
                     ? 'No Circadian Shift'
                     : `${result.shiftAbs}h Circadian Shift (${result.direction === 'east' ? 'Advance East' : 'Delay West'})`}
@@ -243,7 +243,7 @@ export default function FlightJetlagOptimizer() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
               <p className="text-xs font-semibold text-slate-400 uppercase">Local Arrival Time</p>
               <div className="mt-1 flex items-baseline gap-2">
-                <p className="text-4xl font-black text-slate-800">
+                <p className="text-4xl font-bold text-slate-800">
                   {String(result.arrivalHour).padStart(2, '0')}:{String(result.arrivalMin).padStart(2, '0')}
                 </p>
                 {result.dayDiff !== 0 && (
@@ -260,7 +260,7 @@ export default function FlightJetlagOptimizer() {
 
             <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
               <p className="text-xs font-semibold text-indigo-400 uppercase">Your Body Clock Says</p>
-              <p className="mt-1 text-4xl font-black text-indigo-700">
+              <p className="mt-1 text-4xl font-bold text-indigo-700">
                 {String(result.bodyClockHour).padStart(2, '0')}:{String(result.bodyClockMin).padStart(2, '0')}
               </p>
               <div className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${BADGE_CLASSES[result.bodyClockInfo.color]}`}>

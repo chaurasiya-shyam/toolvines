@@ -71,12 +71,11 @@ export default function LoremIpsumGenerator() {
   return (
     <div className="space-y-6">
       {/* Settings & Metrics Bar */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
 
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Placeholder Text Configuration
             </span>
@@ -88,7 +87,7 @@ export default function LoremIpsumGenerator() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 block mb-1">
                 Paragraphs: {paraCount}
               </label>
               <input aria-label="Paragraphs"
@@ -102,7 +101,7 @@ export default function LoremIpsumGenerator() {
             </div>
 
             <div>
-              <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 block mb-1">
                 Sentences / Para: {sentencesPerPara}
               </label>
               <input aria-label="Sentences / Para"
@@ -131,9 +130,9 @@ export default function LoremIpsumGenerator() {
       </div>
 
       {/* Output Container */}
-      <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/90 dark:bg-slate-900/80 p-6 shadow-md space-y-4">
+      <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Generated Lorem Ipsum Output
           </span>
 
@@ -148,7 +147,7 @@ export default function LoremIpsumGenerator() {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 min-h-8 px-3.5 rounded-lg bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-8 px-3.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 cursor-pointer"
             >
               <Copy className="h-3 w-3" /> {copied ? 'Copied!' : 'Copy Text'}
             </button>

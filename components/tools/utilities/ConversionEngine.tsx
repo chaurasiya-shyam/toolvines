@@ -247,7 +247,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
           {/* Quick Presets */}
           {presets.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
                 Presets:
               </span>
               {presets.map((p) => (
@@ -511,10 +511,10 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
             )}
 
             <div>
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block font-sans">
                 Converted Output
               </span>
-              <span className="text-4xl font-black text-indigo-700 dark:text-indigo-300 block mt-2 break-all tabular-nums">
+              <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300 block mt-2 break-all tabular-nums">
                 {formatConvertedNumber(conversionResult, precision)}{' '}
                 <span className="text-lg font-medium text-indigo-500">{unitSymbol(toUnit)}</span>
               </span>
@@ -533,7 +533,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700 dark:text-slate-200">{item.title}</span>
-                      <span className="font-mono font-black text-indigo-700 dark:text-indigo-300">{item.value}</span>
+                      <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">{item.value}</span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{item.detail}</p>
                   </div>

@@ -146,7 +146,7 @@ export default function HowHttpsWorks() {
                     <FileCheck className={`h-5 w-5 ${certConfig.lockColor}`} />
                     <span className="text-xs font-bold text-slate-200">SSL/TLS Certificate</span>
                   </div>
-                  <span className={`text-[10px] bg-transparent border px-2 py-0.5 rounded font-black ${certConfig.badgeStyle}`}>
+                  <span className={`text-[10px] bg-transparent border px-2 py-0.5 rounded font-bold ${certConfig.badgeStyle}`}>
                     {certConfig.badge}
                   </span>
                 </div>
@@ -183,7 +183,7 @@ export default function HowHttpsWorks() {
           <div className="grid grid-cols-2 gap-4 w-full">
             {/* Public Key — Browser encrypts */}
             <div className="border border-slate-800 bg-slate-950 p-4 rounded-xl text-center flex flex-col items-center gap-2">
-              <span className="text-[9px] font-black text-indigo-400 uppercase tracking-wider">Browser Encrypts</span>
+              <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-wider">Browser Encrypts</span>
               {/* Open lock SVG */}
               <svg viewBox="0 0 32 32" className="h-10 w-10 text-indigo-400" fill="none" stroke="currentColor" strokeWidth={2}>
                 <rect x="6" y="14" width="20" height="14" rx="3" className="fill-indigo-500/10" />
@@ -196,7 +196,7 @@ export default function HowHttpsWorks() {
 
             {/* Private Key — Server decrypts */}
             <div className="border border-emerald-800/40 bg-slate-950 p-4 rounded-xl text-center flex flex-col items-center gap-2">
-              <span className="text-[9px] font-black text-emerald-400 uppercase tracking-wider">Server Decrypts</span>
+              <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider">Server Decrypts</span>
               {/* Closed lock SVG */}
               <svg viewBox="0 0 32 32" className="h-10 w-10 text-emerald-400" fill="none" stroke="currentColor" strokeWidth={2}>
                 <rect x="6" y="14" width="20" height="14" rx="3" className="fill-emerald-500/10" />
@@ -259,7 +259,7 @@ export default function HowHttpsWorks() {
           {/* Visualization box */}
           <div className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-5 w-full shadow-sm relative overflow-hidden">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Intercepted Network Payload</span>
+              <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Intercepted Network Payload</span>
               {isEncrypted ? (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                   <EyeOff className="h-3.5 w-3.5" />
@@ -305,7 +305,7 @@ export default function HowHttpsWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
           How HTTPS Works Explainer
         </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">

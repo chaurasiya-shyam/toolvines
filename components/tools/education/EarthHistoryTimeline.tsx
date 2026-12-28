@@ -285,7 +285,7 @@ export default function EarthHistoryTimeline() {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-2">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-2">
           <Hourglass className="h-7 w-7 text-indigo-500 animate-spin" style={{ animationDuration: '6s' }} />
           Geological Earth History Timeline
         </h2>
@@ -402,7 +402,7 @@ export default function EarthHistoryTimeline() {
                       left: `${startPct}%`, 
                       width: `${widthPct}%` 
                     }}
-                    className={`absolute top-0 bottom-0 text-[10px] text-white flex items-center justify-center font-black transition-all hover:brightness-110 cursor-pointer overflow-hidden px-1 ${era.color} ${
+                    className={`absolute top-0 bottom-0 text-[10px] text-white flex items-center justify-center font-bold transition-all hover:brightness-110 cursor-pointer overflow-hidden px-1 ${era.color} ${
                       isSelected ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900 z-10 scale-y-105' : 'opacity-85'
                     }`}
                   >
@@ -450,7 +450,7 @@ export default function EarthHistoryTimeline() {
                     </span>
 
                     {/* Popover Tooltip */}
-                    <div className="absolute bottom-8 scale-0 group-hover:scale-100 transition-transform origin-bottom bg-slate-900 text-white rounded-lg p-2.5 text-[10px] w-48 shadow-lg border border-slate-800 z-50 pointer-events-none">
+                    <div className="absolute bottom-8 scale-0 transition-transform origin-bottom bg-slate-900 text-white rounded-lg p-2.5 text-[10px] w-48 shadow-lg border border-slate-800 z-50 pointer-events-none">
                       <div className="font-bold flex items-center gap-1">
                         <span>{event.icon}</span>
                         <span>{event.name}</span>
@@ -480,7 +480,7 @@ export default function EarthHistoryTimeline() {
         {/* Live Search suggestions */}
         {searchQuery && (
           <div className="border border-indigo-500/10 bg-indigo-500/5 rounded-xl p-3 space-y-2">
-            <h4 className="text-[10px] font-black text-indigo-500 uppercase tracking-widest flex items-center gap-1.5">
+            <h4 className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest flex items-center gap-1.5">
               <Search className="h-3 w-3" /> Found {filteredEvents.length} Matching Events
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -508,7 +508,7 @@ export default function EarthHistoryTimeline() {
         
         {/* Left Side: Environmental Gauges */}
         <div className="lg:col-span-4 flex flex-col bg-white dark:bg-slate-900/60 dark:backdrop-blur-md p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
             <Compass className="h-4 w-4" /> Paleoclimate Indicators
           </h3>
 
@@ -610,10 +610,10 @@ export default function EarthHistoryTimeline() {
                 {/* Header info */}
                 <div className="flex justify-between items-start flex-wrap gap-2">
                   <div>
-                    <span className="text-[10px] font-black bg-white/10 text-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider select-none">
+                    <span className="text-[10px] font-bold bg-white/10 text-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider select-none">
                       {selectedEra.startAge} MYA — {selectedEra.endAge} MYA
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                    <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
                       {selectedEra.name}
                     </h2>
                   </div>
@@ -628,7 +628,7 @@ export default function EarthHistoryTimeline() {
 
                 {/* Events List in this Era */}
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
+                  <h4 className="text-[10px] font-bold text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Milestone Events in this Era
                   </h4>
                   <div tabIndex={0} role="region" aria-label="Event list" className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
@@ -641,7 +641,7 @@ export default function EarthHistoryTimeline() {
                           <div className="flex items-center gap-2">
                             <span>{event.icon}</span>
                             <span>{event.name}</span>
-                            <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
                               event.type === 'extinction' ? 'bg-rose-500/20 text-rose-450 border border-rose-500/30' :
                               event.type === 'evolution' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
                               'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
@@ -678,7 +678,7 @@ export default function EarthHistoryTimeline() {
           >
             <div className="flex items-center gap-2">
               <span className="text-xl">💀</span>
-              <h3 className="text-xs font-black text-rose-400 uppercase tracking-widest">The Big 5 Mass Extinction Events</h3>
+              <h3 className="text-xs font-bold text-rose-400 uppercase tracking-widest">The Big 5 Mass Extinction Events</h3>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
               Earth has experienced 5 major mass extinction events where &gt;75% of all species were lost. Each dramatically reshaped the dominant lifeforms and opened evolutionary niches for new species to emerge.
@@ -693,7 +693,7 @@ export default function EarthHistoryTimeline() {
                       : 'bg-slate-900/40 border-slate-800'
                   }`}
                 >
-                  <div className="text-[9px] font-black text-rose-400 uppercase">#{i + 1}</div>
+                  <div className="text-[9px] font-bold text-rose-400 uppercase">#{i + 1}</div>
                   <div className="text-[10px] font-bold text-slate-200">{ext.name}</div>
                   <div className="text-[8px] font-mono text-slate-500">{ext.mya} MYA</div>
                   <div className="text-[9px] text-rose-400 font-bold">{ext.victims} extinct</div>

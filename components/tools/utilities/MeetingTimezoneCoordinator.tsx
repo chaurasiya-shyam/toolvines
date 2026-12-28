@@ -529,7 +529,7 @@ export default function MeetingTimezoneCoordinator() {
                 {Array.from({ length: 24 }).map((_, i) => (
                   <span
                     key={i}
-                    className={`py-0.5 rounded ${i === selectedHour ? 'bg-indigo-100 text-indigo-700 font-black' : ''}`}
+                    className={`py-0.5 rounded ${i === selectedHour ? 'bg-indigo-100 text-indigo-700 font-bold' : ''}`}
                   >
                     {String(i).padStart(2, '0')}
                   </span>

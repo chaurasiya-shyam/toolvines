@@ -185,9 +185,9 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
           {/* SWP Outputs */}
           <div className="lg:col-span-6 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Final Portfolio Balance</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Final Portfolio Balance</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {swpResults.finalBalance.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {swpResults.finalBalance.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">
@@ -292,9 +292,9 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
           {/* FD Outputs */}
           <div className="lg:col-span-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Proceeds on Maturity</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Proceeds on Maturity</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {fdResults.wealth.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {fdResults.wealth.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
@@ -373,9 +373,9 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
           {/* RD Outputs */}
           <div className="lg:col-span-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Proceeds on Maturity</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Proceeds on Maturity</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {rdResults.wealth.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {rdResults.wealth.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">

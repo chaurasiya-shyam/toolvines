@@ -605,7 +605,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
           <div className="order-2 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
                   Settings Panel
                 </h3>
                 <button
@@ -619,7 +619,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
 
               {/* Presets Grid */}
               <div>
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">
                   Aspect Ratio Presets
                 </label>
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -642,7 +642,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
 
               {/* Transformations */}
               <div className="border-t border-slate-100 pt-3 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
                   Transformations & Dimensions
                 </label>
 
@@ -740,7 +740,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
 
               {/* Output Format & Quality */}
               <div className="border-t border-slate-100 pt-3 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
                   Export Preferences
                 </label>
                 <div className="grid grid-cols-2 gap-2">

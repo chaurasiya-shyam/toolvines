@@ -463,7 +463,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                 <div className="flex items-center gap-3">
                   <div className="text-2xl">🥳</div>
                   <div>
-                    <h3 className="text-base font-black text-pink-700">Happy Birthday!</h3>
+                    <h3 className="text-base font-bold text-pink-700">Happy Birthday!</h3>
                     <p className="text-xs text-purple-750 font-medium">
                       Wishing you a fantastic day! You are officially completing your {stats.years}th year and starting year {stats.years + 1}!
                     </p>
@@ -480,21 +480,21 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
               
               <div className="mt-5 grid grid-cols-3 gap-4 text-center">
                 <div className="rounded-xl bg-white/70 backdrop-blur-xs p-4 border border-slate-100 shadow-xs">
-                  <div className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-none">
+                  <div className="text-3xl sm:text-4xl font-semibold text-indigo-700 tracking-tight leading-none">
                     {stats.years}
                   </div>
                   <div className="text-xs font-semibold text-slate-505 mt-2">Years</div>
                 </div>
                 
                 <div className="rounded-xl bg-white/70 backdrop-blur-xs p-4 border border-slate-100 shadow-xs">
-                  <div className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-none">
+                  <div className="text-3xl sm:text-4xl font-semibold text-indigo-700 tracking-tight leading-none">
                     {stats.months}
                   </div>
                   <div className="text-xs font-semibold text-slate-505 mt-2">Months</div>
                 </div>
                 
                 <div className="rounded-xl bg-white/70 backdrop-blur-xs p-4 border border-slate-100 shadow-xs">
-                  <div className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-none">
+                  <div className="text-3xl sm:text-4xl font-semibold text-indigo-700 tracking-tight leading-none">
                     {stats.days}
                   </div>
                   <div className="text-xs font-semibold text-slate-505 mt-2">Days</div>
@@ -537,15 +537,15 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
                       <div className="rounded-lg bg-white border border-slate-100 p-2">
-                        <div className="font-black text-slate-800">{stats.years}</div>
+                        <div className="font-bold text-slate-800">{stats.years}</div>
                         <div className="text-slate-500">Years Lived</div>
                       </div>
                       <div className="rounded-lg bg-white border border-slate-100 p-2">
-                        <div className="font-black text-slate-800">{remaining}</div>
+                        <div className="font-bold text-slate-800">{remaining}</div>
                         <div className="text-slate-500">Yrs to avg. {AVG_LIFE_EXPECTANCY_YEARS}</div>
                       </div>
                       <div className="rounded-lg bg-white border border-slate-100 p-2">
-                        <div className="font-black text-slate-800">{(100 - lifePct).toFixed(1)}%</div>
+                        <div className="font-bold text-slate-800">{(100 - lifePct).toFixed(1)}%</div>
                         <div className="text-slate-500">Remaining</div>
                       </div>
                     </div>
@@ -593,7 +593,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                     <div className="rounded-xl border border-slate-150 p-4 bg-slate-50/30 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Birthday Countdown</h3>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Birthday Countdown</h3>
                           <span className="text-[11px] font-bold bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">
                             {stats.nextBdayWeekday}
                           </span>
@@ -601,19 +601,19 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                         
                         <div className="mt-4 grid grid-cols-4 gap-2 text-center">
                           <div className="bg-white rounded-lg border border-slate-100 p-2 shadow-2xs">
-                            <div className="text-lg font-black text-slate-850">{stats.countdown.days}</div>
+                            <div className="text-lg font-bold text-slate-850">{stats.countdown.days}</div>
                             <div className="text-[9px] font-semibold text-slate-550">Days</div>
                           </div>
                           <div className="bg-white rounded-lg border border-slate-100 p-2 shadow-2xs">
-                            <div className="text-lg font-black text-slate-850">{stats.countdown.hours}</div>
+                            <div className="text-lg font-bold text-slate-850">{stats.countdown.hours}</div>
                             <div className="text-[9px] font-semibold text-slate-550">Hrs</div>
                           </div>
                           <div className="bg-white rounded-lg border border-slate-100 p-2 shadow-2xs">
-                            <div className="text-lg font-black text-slate-850">{stats.countdown.minutes}</div>
+                            <div className="text-lg font-bold text-slate-850">{stats.countdown.minutes}</div>
                             <div className="text-[9px] font-semibold text-slate-550">Min</div>
                           </div>
                           <div className="bg-white rounded-lg border border-slate-100 p-2 shadow-2xs">
-                            <div className="text-lg font-black text-slate-850">{stats.countdown.seconds}</div>
+                            <div className="text-lg font-bold text-slate-850">{stats.countdown.seconds}</div>
                             <div className="text-[9px] font-semibold text-slate-550">Sec</div>
                           </div>
                         </div>
@@ -636,7 +636,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                     {/* Day Born profile */}
                     <div className="rounded-xl border border-slate-150 p-4 bg-slate-50/30 flex flex-col justify-between">
                       <div>
-                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Day You Were Born</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Day You Were Born</h3>
                         <div className="mt-3 flex items-center gap-3">
                           <div className="h-11 w-11 rounded-xl bg-purple-50 flex items-center justify-center text-xl font-bold text-purple-700 shrink-0">
                             {stats.weekdayBorn[0]}
@@ -692,7 +692,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <div key={index} className={`rounded-xl border p-4 shadow-2xs flex flex-col justify-between bg-white ${item.color}`}>
                         <p className="text-[11px] font-bold uppercase tracking-wider opacity-80">{item.label}</p>
                         <div className="mt-3">
-                          <p className="text-xl font-extrabold tracking-tight leading-none">{item.value}</p>
+                          <p className="text-xl font-semibold tracking-tight leading-none">{item.value}</p>
                           <p className="text-[11px] font-medium opacity-70 mt-1.5">{item.suffix}</p>
                         </div>
                       </div>
@@ -725,7 +725,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Heart className="h-5 w-5 text-rose-500 mt-0.5 shrink-0 animate-pulse" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Estimated Heartbeats</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.heartbeats.toLocaleString('en-US')}</p>
+                        <p className="text-base font-semibold text-slate-855 mt-1">{stats.milestones.heartbeats.toLocaleString('en-US')}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Based on a baseline average resting rate of 80 BPM</p>
                       </div>
                     </div>
@@ -734,7 +734,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Activity className="h-5 w-5 text-cyan-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Estimated Breaths Taken</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.breaths.toLocaleString('en-US')}</p>
+                        <p className="text-base font-semibold text-slate-855 mt-1">{stats.milestones.breaths.toLocaleString('en-US')}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Based on average of 16 breaths per minute</p>
                       </div>
                     </div>
@@ -743,7 +743,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Moon className="h-5 w-5 text-indigo-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Time Spent Sleeping</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.sleepYears.toFixed(1)} Years</p>
+                        <p className="text-base font-semibold text-slate-855 mt-1">{stats.milestones.sleepYears.toFixed(1)} Years</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Assuming healthy average of 8 sleep hours per day</p>
                       </div>
                     </div>
@@ -752,7 +752,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Flame className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Meals Consumed</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.meals.toLocaleString('en-US')}</p>
+                        <p className="text-base font-semibold text-slate-855 mt-1">{stats.milestones.meals.toLocaleString('en-US')}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Assuming average 3 standard meals daily</p>
                       </div>
                     </div>
@@ -791,13 +791,13 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                     <div className="rounded-xl border border-slate-150 p-4 bg-slate-50/30 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Sun Sign (Western)</h3>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Sun Sign (Western)</h3>
                           <span className="h-7 w-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold border border-amber-200 shrink-0">
                             {stats.zodiac.emoji}
                           </span>
                         </div>
                         <div className="mt-3">
-                          <h4 className="text-base font-black text-slate-855">{stats.zodiac.name}</h4>
+                          <h4 className="text-base font-bold text-slate-855">{stats.zodiac.name}</h4>
                           <p className="text-xs text-slate-505 mt-1">Element: <strong>{stats.zodiac.element}</strong></p>
                           <p className="text-xs text-slate-655 leading-relaxed mt-2.5 bg-white border border-slate-100 p-3 rounded-lg font-medium italic">
                             &ldquo;{stats.zodiac.traits}&rdquo;
@@ -810,13 +810,13 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                     <div className="rounded-xl border border-slate-150 p-4 bg-slate-50/30 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Chinese Zodiac</h3>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Chinese Zodiac</h3>
                           <span className="text-lg shrink-0">
                             {stats.chineseZodiac.emoji}
                           </span>
                         </div>
                         <div className="mt-3">
-                          <h4 className="text-base font-black text-slate-855">{stats.chineseZodiac.name}</h4>
+                          <h4 className="text-base font-bold text-slate-855">{stats.chineseZodiac.name}</h4>
                           <p className="text-xs text-slate-505 mt-1">Shengxiao Cycle</p>
                           <p className="text-xs text-slate-655 leading-relaxed mt-2.5 bg-white border border-slate-100 p-3 rounded-lg font-medium">
                             <strong>Key Traits:</strong> {stats.chineseZodiac.traits}
@@ -827,20 +827,20 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
 
                     {/* Birth Month Tokens */}
                     <div className="rounded-xl border border-slate-150 p-4 bg-slate-50/30 sm:col-span-2">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-3">Birth Month Tokens</h3>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Birth Month Tokens</h3>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 shadow-2xs">
                           <span className="text-xl">💎</span>
                           <div>
                             <p className="text-[10px] font-bold text-slate-400 uppercase">Birthstone</p>
-                            <p className="text-sm font-extrabold text-slate-855 mt-0.5">{stats.birthstoneFlower.stone}</p>
+                            <p className="text-sm font-semibold text-slate-855 mt-0.5">{stats.birthstoneFlower.stone}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 shadow-2xs">
                           <span className="text-xl">🌸</span>
                           <div>
                             <p className="text-[10px] font-bold text-slate-400 uppercase">Birth Flower</p>
-                            <p className="text-sm font-extrabold text-slate-855 mt-0.5">{stats.birthstoneFlower.flower}</p>
+                            <p className="text-sm font-semibold text-slate-855 mt-0.5">{stats.birthstoneFlower.flower}</p>
                           </div>
                         </div>
                       </div>
@@ -888,7 +888,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                             <td className="px-5 py-3.5 font-bold">{item.age} years old</td>
                             <td className="px-5 py-3.5 text-right text-slate-500 font-semibold">
                               {item.daysUntil === 0 ? (
-                                <span className="text-pink-655 font-extrabold animate-pulse">Today! 🎉</span>
+                                <span className="text-pink-655 font-semibold animate-pulse">Today! 🎉</span>
                               ) : (
                                 `In ${item.daysUntil.toLocaleString('en-US')} days`
                               )}

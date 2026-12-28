@@ -77,10 +77,10 @@ export function DynamicBlogIndex({ initialPosts }: DynamicBlogIndexProps) {
       {books.length > 0 && (
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
               NeelStack Press
             </p>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Books by NeelStack
             </h2>
           </div>
@@ -168,7 +168,7 @@ export function DynamicBlogIndex({ initialPosts }: DynamicBlogIndexProps) {
                       {post.readTime}
                     </span>
                   </div>
-                  <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                     <a
                       href={`/blog/${post.slug}`}
                       className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"

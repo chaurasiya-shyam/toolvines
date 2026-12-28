@@ -153,7 +153,7 @@ export default function LeapYearChecker() {
                     : 'border border-rose-200 bg-gradient-to-br from-rose-50 to-pink-50'
                 }`}
               >
-                <p className={`text-4xl font-black ${singleState.isLeap ? 'text-emerald-700' : 'text-rose-600'}`}>
+                <p className={`text-4xl font-bold ${singleState.isLeap ? 'text-emerald-700' : 'text-rose-600'}`}>
                   {singleState.year}
                 </p>
                 <p className={`mt-1 text-xl font-bold ${singleState.isLeap ? 'text-emerald-600' : 'text-rose-500'}`}>
@@ -283,7 +283,7 @@ export default function LeapYearChecker() {
               <div className="flex flex-wrap justify-between items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 p-4">
                 <div>
                   <span className="text-xs text-slate-400 font-bold block">Leap Years Found</span>
-                  <span className="text-2xl font-black text-indigo-700">{rangeState.leapYears.length}</span>
+                  <span className="text-2xl font-bold text-indigo-700">{rangeState.leapYears.length}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button

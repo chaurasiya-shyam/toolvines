@@ -208,7 +208,7 @@ export default function DaysCountdownTimer() {
               { v: remaining.seconds, l: 'SECONDS' },
             ].map((item) => (
               <div key={item.l} className="rounded-xl border border-violet-100 bg-white p-3">
-                <p className="text-3xl font-black text-violet-700">{String(item.v).padStart(2, '0')}</p>
+                <p className="text-3xl font-bold text-violet-700">{String(item.v).padStart(2, '0')}</p>
                 <p className="text-[10px] font-semibold text-violet-400">{item.l}</p>
               </div>
             ))}

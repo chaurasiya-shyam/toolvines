@@ -132,9 +132,9 @@ export default function LoanEligibilityCalculator() {
       {/* Eligibility Outputs */}
       <div className="lg:col-span-6 space-y-6">
         <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-          <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Eligible Loan Principal Limit</span>
+          <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Eligible Loan Principal Limit</span>
           <div className="mt-1">
-            <span className="text-4xl font-black text-indigo-700">₹ {eligibilityResults.loanLimit.toLocaleString('en-IN')}</span>
+            <span className="text-4xl font-bold text-indigo-700">₹ {eligibilityResults.loanLimit.toLocaleString('en-IN')}</span>
           </div>
 
           <div className="mt-6 border-t border-indigo-150 pt-5 space-y-4">

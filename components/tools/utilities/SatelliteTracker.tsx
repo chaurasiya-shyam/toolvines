@@ -861,7 +861,7 @@ export default function SatelliteTracker() {
                 </span>
               )}
             </div>
-            <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
+            <h2 className="text-3xl font-semibold tracking-tight text-indigo-700 dark:text-indigo-300">
               Satellite Tracker & Orbit Visualizer
             </h2>
             <p className="text-slate-400 text-sm mt-1">
@@ -1041,7 +1041,6 @@ export default function SatelliteTracker() {
                   </div>
                 </div>
 
-                {/* Timeline Slider / Orbit Timeline Scrubber */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[10px] font-mono text-slate-400">
                     <span>-12h PAST</span>

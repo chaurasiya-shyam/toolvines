@@ -593,7 +593,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                     <div className="flex items-center gap-3">
                       <CountryFlag flag={activeCountry.flag} name={activeCountry.name} className="w-12 h-8" />
                       <div>
-                        <h2 className="text-2xl font-extrabold text-slate-100 leading-none">{activeCountry.name}</h2>
+                        <h2 className="text-2xl font-semibold text-slate-100 leading-none">{activeCountry.name}</h2>
                         <span className="text-[10px] text-slate-400 font-mono mt-1 block">
                           CCA3: {activeCountry.cca3} | Subregion: {activeCountry.subregion}
                         </span>

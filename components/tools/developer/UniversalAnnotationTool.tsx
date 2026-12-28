@@ -663,18 +663,18 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         {/* Recovery Banner */}
         {state.showRecoveryBanner && state.recoverableSession && (
           <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4">
-            <div className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-2xl px-5 py-4 flex flex-col gap-3 border border-indigo-500/50">
+            <div className="bg-indigo-600 text-white rounded-2xl shadow-2xl px-5 py-4 flex flex-col gap-3 border border-indigo-500/50">
               <div className="flex items-start gap-3">
                 <Save className="h-5 w-5 mt-0.5 shrink-0 text-indigo-200" />
                 <div className="flex-1">
-                  <p className="font-black text-sm">Resume Previous Session?</p>
+                  <p className="font-bold text-sm">Resume Previous Session?</p>
                   <p className="text-xs text-indigo-200 mt-0.5">
                     Found {(state.recoverableSession.categories || []).length} classes &amp; {Object.values(state.recoverableSession.pageShapes || {}).flat().length} annotations
                   </p>
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={restoreSession} className="flex-1 py-2 bg-white text-indigo-700 rounded-xl text-xs font-black hover:bg-indigo-50 transition cursor-pointer">
+                <button onClick={restoreSession} className="flex-1 py-2 bg-white text-indigo-700 rounded-xl text-xs font-bold hover:bg-indigo-50 transition cursor-pointer">
                   ↩ Resume Session
                 </button>
                 <button onClick={() => { state.setShowRecoveryBanner(false); localStorage.removeItem('annotation_session_v2'); }} className="px-4 py-2 bg-indigo-800/50 text-white rounded-xl text-xs font-bold hover:bg-indigo-800 transition cursor-pointer">
@@ -687,7 +687,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
         <div className="max-w-md w-full px-8 space-y-5">
           <div className="text-center space-y-1.5 select-none">
-            <h2 className="text-2xl font-black text-slate-900">Annotation Studio</h2>
+            <h2 className="text-2xl font-bold text-slate-900">Annotation Studio</h2>
             <p className="text-sm text-slate-500 font-medium">
               Upload or drag-and-drop an image or PDF to begin
             </p>
@@ -726,13 +726,13 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
           <div className="fixed inset-0 z-200 flex items-center justify-center bg-slate-900/70 backdrop-blur-xs" onClick={() => state.setShowShortcutModal(false)}>
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden" onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100">
-                <h2 className="text-base font-black text-slate-900">Annotation Shortcuts</h2>
+                <h2 className="text-base font-bold text-slate-900">Annotation Shortcuts</h2>
                 <button onClick={() => state.setShowShortcutModal(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400"><X className="h-4 w-4" /></button>
               </div>
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <h4 className="text-xs font-black uppercase text-slate-400 mb-2">Tools</h4>
+                    <h4 className="text-xs font-bold uppercase text-slate-400 mb-2">Tools</h4>
                     <ul className="space-y-1 text-xs text-slate-600">
                       <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">V</kbd> Select & Pan Mode</li>
                       <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">R</kbd> Rectangle Bounding Box</li>
@@ -741,7 +741,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     </ul>
                   </div>
                   <div>
-                    <h4 className="text-xs font-black uppercase text-slate-400 mb-2">Actions</h4>
+                    <h4 className="text-xs font-bold uppercase text-slate-400 mb-2">Actions</h4>
                     <ul className="space-y-1 text-xs text-slate-600">
                       <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Z</kbd> Undo</li>
                       <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Y</kbd> Redo</li>
@@ -812,7 +812,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
             <div className="p-4 flex flex-col h-full justify-between space-y-4 overflow-hidden">
               <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
                 <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-                  <span className="text-xs font-black uppercase text-slate-700 tracking-wider">JSON Editor Sync</span>
+                  <span className="text-xs font-bold uppercase text-slate-700 tracking-wider">JSON Editor Sync</span>
                   <button onClick={() => state.setIsLeftDrawerOpen(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400"><X className="h-4 w-4" /></button>
                 </div>
                 <div className="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl text-[11px] leading-relaxed text-indigo-900 font-semibold select-none">
@@ -914,7 +914,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     style={{ backgroundColor: state.categories.find(c => c.id === state.activeCategoryId)?.color }}
                   />
                   <span className="text-[10px] font-semibold text-slate-400">
-                    Active: <span className="font-extrabold text-slate-200">{state.categories.find(c => c.id === state.activeCategoryId)?.name}</span>
+                    Active: <span className="font-semibold text-slate-200">{state.categories.find(c => c.id === state.activeCategoryId)?.name}</span>
                   </span>
                 </div>
               )}
@@ -1067,7 +1067,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100">
               <div>
-                <h2 className="text-base font-black text-slate-900">Annotation Shortcuts</h2>
+                <h2 className="text-base font-bold text-slate-900">Annotation Shortcuts</h2>
                 <p className="text-xs text-slate-400 mt-0.5 font-medium font-sans">Learn keyboard quickkeys</p>
               </div>
               <button onClick={() => state.setShowShortcutModal(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400"><X className="h-4 w-4" /></button>
@@ -1075,7 +1075,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
             <div className="overflow-y-auto flex-1 p-6 space-y-4 text-xs font-medium text-slate-655 font-sans">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Canvas Tools</h4>
+                  <h4 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Canvas Tools</h4>
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">V</kbd> Select Mode</p>
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">R</kbd> Rectangle BBox</p>
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">C</kbd> Circle</p>
@@ -1084,7 +1084,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">W</kbd> Arrow annotation</p>
                 </div>
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Keyboard Actions</h4>
+                  <h4 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Keyboard Actions</h4>
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Z</kbd> Undo</p>
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Y</kbd> Redo</p>
                   <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Del / Bksp</kbd> Delete Selection</p>

@@ -398,7 +398,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
               <div className="border-t border-slate-100 pt-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Sliders className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Preprocessing Filters
                   </span>
                 </div>
@@ -485,7 +485,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                 <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex items-start gap-3 shadow-sm">
                   <QrCode className="h-8 w-8 text-emerald-600 mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 block">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">
                       Decoded Content
                     </span>
                     <p className="text-sm font-semibold text-slate-800 break-words mt-1">
@@ -531,7 +531,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
           {scanHistory.length > 0 && (
             <div className="border border-slate-200 bg-white p-4 rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Scan Logs History ({scanHistory.length})
                 </span>
                 <div className="flex gap-2">

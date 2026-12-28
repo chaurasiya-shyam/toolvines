@@ -25,7 +25,7 @@ export function FeedbackLauncher() {
       <button
         type="button"
         onClick={() => setRequest({})}
-        className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl shadow-indigo-500/35 transition-transform hover:scale-108 active:scale-95"
+        className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-500/35 transition-transform"
         aria-label="Submit Feedback"
       >
         <MessageSquare className="h-5 w-5" aria-hidden="true" />

@@ -116,7 +116,7 @@ export default function HowInternetWorks() {
               <button
                 key={type}
                 onClick={() => setDnsRecordType(type)}
-                className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
+                className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
                   dnsRecordType === type
                     ? 'bg-indigo-600 text-white shadow-md'
                     : 'text-slate-400 hover:text-slate-300'
@@ -147,7 +147,7 @@ export default function HowInternetWorks() {
             {/* DNS Resolver node */}
             <div className="flex flex-col items-center p-4 bg-slate-950 border-2 border-indigo-600 rounded-xl w-48 text-center shadow-lg relative shrink-0">
               <Database className="h-8 w-8 text-indigo-400 mb-2" />
-              <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">DNS Resolver</span>
+              <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">DNS Resolver</span>
 
               <AnimatePresence mode="wait">
                 <motion.div
@@ -254,7 +254,7 @@ export default function HowInternetWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
           How Internet Works Explainer
         </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">

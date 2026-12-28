@@ -603,8 +603,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {proteinResults.warning && <StatusBadge type="error">{proteinResults.warning}</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Optimal Daily Protein Target</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Optimal Daily Protein Target</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {proteinResults.targetGrams} <span className="text-lg font-medium">g / day</span>
                   </span>
                   <p className="text-xs text-slate-500 mt-1">
@@ -615,11 +615,11 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                 <div className="grid grid-cols-2 gap-3 border-t border-indigo-100 dark:border-slate-800 pt-4 text-xs">
                   <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-indigo-100 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 uppercase font-bold block">Per Meal ({mealsPerDay}×/day)</span>
-                    <span className="text-lg font-black text-emerald-600">{proteinResults.gramsPerMeal} g / meal</span>
+                    <span className="text-lg font-bold text-emerald-600">{proteinResults.gramsPerMeal} g / meal</span>
                   </div>
                   <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-indigo-100 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 uppercase font-bold block">Reference Weight Base</span>
-                    <span className="text-lg font-black text-slate-800 dark:text-slate-100">{proteinResults.effectiveMassKg} kg {useLeanMass ? '(LBM)' : ''}</span>
+                    <span className="text-lg font-bold text-slate-800 dark:text-slate-100">{proteinResults.effectiveMassKg} kg {useLeanMass ? '(LBM)' : ''}</span>
                   </div>
                 </div>
 
@@ -639,10 +639,10 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {pregnancyDetails.warning && <StatusBadge type="error">{pregnancyDetails.warning}</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     {activeTab === 'pregnancy-week' ? 'Current Gestational Age' : 'Estimated Due Date'}
                   </span>
-                  <span className="text-4xl font-black text-indigo-700 dark:text-indigo-300 block mt-1">
+                  <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300 block mt-1">
                     {activeTab === 'pregnancy-week'
                       ? `${pregnancyDetails.weeks} Weeks, ${pregnancyDetails.days} Days`
                       : pregnancyDetails.dueDateStr}
@@ -666,7 +666,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                 {/* Baby Size & Weekly Development Card */}
                 <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-indigo-100 dark:border-slate-800 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-black uppercase text-pink-600 tracking-wider">Week {pregnancyDetails.weeks} Fetal Milestone</span>
+                    <span className="text-[10px] font-bold uppercase text-pink-600 tracking-wider">Week {pregnancyDetails.weeks} Fetal Milestone</span>
                     <span className="px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 font-bold">
                       Size: {pregnancyDetails.milestone.fruit}
                     </span>
@@ -683,8 +683,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'calorie' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Maintenance Energy Needs (TDEE)</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{calorieResults.tdee} <span className="text-lg font-medium">kcal/day</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Maintenance Energy Needs (TDEE)</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{calorieResults.tdee} <span className="text-lg font-medium">kcal/day</span></span>
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 dark:border-slate-800 pt-4 text-xs">
                   <div><span className="block text-slate-500">BMR</span><strong className="text-sm">{calorieResults.bmr} kcal</strong></div>
@@ -715,8 +715,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'bmr' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Basal Metabolic Rate (Mifflin-St Jeor)</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{bmrResults.mifflin} <span className="text-lg font-medium">kcal/day</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Basal Metabolic Rate (Mifflin-St Jeor)</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{bmrResults.mifflin} <span className="text-lg font-medium">kcal/day</span></span>
                 </div>
                 <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 space-y-1.5 text-xs">
                   <div className="flex justify-between"><span>Revised Harris-Benedict:</span><strong>{bmrResults.harris} kcal</strong></div>
@@ -738,10 +738,10 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <div>
-                    <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Body Fat %</span>
-                    <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{bodyFatResults.percentage}%</span>
+                    <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Body Fat %</span>
+                    <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{bodyFatResults.percentage}%</span>
                   </div>
-                  <span className="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-black text-xs">{bodyFatResults.category}</span>
+                  <span className="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs">{bodyFatResults.category}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-xs border-t border-indigo-100 dark:border-slate-800 pt-3">
                   <div><span className="block text-slate-500">Lean Mass</span><strong>{bodyFatResults.leanMass} {unitSystem === 'metric' ? 'kg' : 'lbs'}</strong></div>
@@ -754,8 +754,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {idealWeightResults.under5Ft && <StatusBadge type="info">Heights below 5 ft (60 in) clamp Devine/Robinson baselines to the 5 ft minimum.</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Ideal Body Weight (Devine)</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{idealWeightResults.devine} <span className="text-lg font-medium">{idealWeightResults.unit}</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Ideal Body Weight (Devine)</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{idealWeightResults.devine} <span className="text-lg font-medium">{idealWeightResults.unit}</span></span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs">
                   <div><span className="block text-slate-500">Robinson</span><strong>{idealWeightResults.robinson} {idealWeightResults.unit}</strong></div>
@@ -769,8 +769,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {!ovulationResults.valid && <StatusBadge type="error">Cycle length must exceed luteal phase duration.</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Next Projected Ovulation Day</span>
-                  <span className="text-3xl font-black text-indigo-700 dark:text-indigo-300">{ovulationResults.ovulationDay}</span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Next Projected Ovulation Day</span>
+                  <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{ovulationResults.ovulationDay}</span>
                 </div>
                 <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs space-y-2">
                   <div><span className="block text-slate-500">Fertile Window (6 Days)</span><strong className="text-emerald-600">{ovulationResults.fertileStart} — {ovulationResults.fertileEnd}</strong></div>
@@ -782,8 +782,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             {isWaterTab && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Recommended Daily Hydration</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{waterResults.liters} <span className="text-lg font-medium">Liters/day</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Recommended Daily Hydration</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{waterResults.liters} <span className="text-lg font-medium">Liters/day</span></span>
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs">
                   <div><span className="block text-slate-500">Fluid Ounces</span><strong>{waterResults.oz} fl oz</strong></div>

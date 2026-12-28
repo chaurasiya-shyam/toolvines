@@ -368,7 +368,27 @@ function App() {
     <>
       <header>
         <div className="brand">
-          <span className="mark">TV</span>ToolVines
+          <svg
+            className="mark"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect width="512" height="512" rx="116" fill="#147A5C" />
+            <path
+              d="M102 150 L210 376 C236 314 264 238 318 186"
+              stroke="#FFFFFF"
+              strokeWidth="58"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <path
+              d="M316 188 C316 138 356 102 410 98 C410 150 374 188 316 188 Z"
+              fill="#E9A23B"
+            />
+          </svg>
+          ToolVines
         </div>
         <button
           onClick={() => setLang(lang === "en" ? "hi" : "en")}

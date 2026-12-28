@@ -166,7 +166,7 @@ export default function TextDiffChecker() {
             <Zap className="h-4.5 w-4.5" />
           </div>
           <div>
-            <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
               Word Diff: <span className="text-emerald-600 dark:text-emerald-400">+{wordsAdded} words added</span> · <span className="text-rose-600 dark:text-rose-400">-{wordsRemoved} words removed</span>
             </span>
             <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -179,7 +179,7 @@ export default function TextDiffChecker() {
           <button
             type="button"
             onClick={handleSwap}
-            className="inline-flex items-center gap-1 min-h-9 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold hover:border-indigo-400 transition cursor-pointer"
+            className="inline-flex items-center gap-1 min-h-9 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:border-indigo-400 transition cursor-pointer"
           >
             <ArrowRightLeft className="h-3.5 w-3.5" /> Swap A &amp; B
           </button>
@@ -187,7 +187,7 @@ export default function TextDiffChecker() {
           <button
             type="button"
             onClick={handleCopyDiffPatch}
-            className="inline-flex items-center gap-1.5 min-h-9 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 text-xs font-extrabold shadow-sm hover:scale-105 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-9 rounded-xl bg-indigo-600 text-white px-4 text-xs font-semibold shadow-sm transition cursor-pointer"
           >
             <Copy className="h-3.5 w-3.5" />
             {copied ? 'Copied Patch!' : 'Copy Patch'}
@@ -200,8 +200,8 @@ export default function TextDiffChecker() {
         {/* Column A: Original Version A Input */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-black">A</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold">A</span>
               Original Version A
             </span>
 
@@ -216,7 +216,7 @@ export default function TextDiffChecker() {
             </div>
           </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md min-h-[380px]">
+          <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 min-h-[380px]">
             <textarea
               value={textA}
               onChange={(e) => setTextA(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
@@ -231,8 +231,8 @@ export default function TextDiffChecker() {
         {/* Column B: Modified Version B & Visual Diff Output (Single Unified Card!) */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white text-[10px] font-black">B</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white text-[10px] font-bold">B</span>
               Modified Version B (Diff Output)
             </span>
 
@@ -255,7 +255,7 @@ export default function TextDiffChecker() {
             </div>
           </div>
 
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md min-h-[380px]">
+          <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 min-h-[380px]">
             {editingB ? (
               <textarea
                 value={textB}
@@ -277,7 +277,7 @@ export default function TextDiffChecker() {
                         {lineObjA?.tokens.filter((t) => t.type === 'removed').map((token, tIdx) => (
                           <span
                             key={`rem-${tIdx}`}
-                            className="line-through bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 font-extrabold px-1 rounded mx-0.5"
+                            className="line-through bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 font-semibold px-1 rounded mx-0.5"
                           >
                             {token.text}
                           </span>
@@ -288,7 +288,7 @@ export default function TextDiffChecker() {
                             return (
                               <span
                                 key={`add-${tIdx}`}
-                                className="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-extrabold px-1 rounded mx-0.5"
+                                className="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-semibold px-1 rounded mx-0.5"
                               >
                                 {token.text}
                               </span>

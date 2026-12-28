@@ -150,7 +150,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
 
   const getExhaustionClass = (days: number | undefined) => {
     if (days === undefined) return 'text-slate-200';
-    if (days < 1825) return 'text-red-400 animate-pulse font-black'; // Critical (<5 years)
+    if (days < 1825) return 'text-red-400 animate-pulse font-bold'; // Critical (<5 years)
     if (days < 5475) return 'text-amber-400 font-bold'; // Warning (<15 years)
     return 'text-emerald-450';
   };
@@ -729,7 +729,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
               <Globe2 className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '10s' }} />
               WORLD POPULATION LIVE TICKER
             </span>
-            <h2 className="text-4xl sm:text-6xl font-extrabold font-mono tracking-tight text-emerald-400">
+            <h2 className="text-4xl sm:text-6xl font-semibold font-mono tracking-tight text-emerald-400">
               {liveMetrics['global_pop'] ? liveMetrics['global_pop'].toLocaleString('en-US') : '8,301,969,933'}
             </h2>
             <span className="text-[10px] text-slate-400 font-mono block">
@@ -850,7 +850,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Net growth this year:</span>
-                      <span className="text-emerald-500 font-black">+{liveMetrics['growth_year']?.toLocaleString('en-US') ?? ''}</span>
+                      <span className="text-emerald-500 font-bold">+{liveMetrics['growth_year']?.toLocaleString('en-US') ?? ''}</span>
                     </div>
                   </div>
                 </div>
@@ -1392,7 +1392,7 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                   <div className="md:col-span-6 space-y-1">
-                    <h3 className="text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
+                    <h3 className="text-3xl font-semibold font-mono text-emerald-400 tracking-tight">
                       {countryPopulation.toLocaleString('en-US')}
                     </h3>
                     <span className="text-[9px] text-slate-400 font-mono block">
@@ -1501,7 +1501,6 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                           className="animate-ping"
                           style={{ animationDuration: '3s' }}
                         />
-                        {/* Outer Glow Pulse */}
                         <circle
                           cx={coords.x}
                           cy={coords.y}
@@ -1635,7 +1634,6 @@ export default function WorldPopulationSimulator({ workflowConfig }: { workflowC
                           strokeWidth="0.8" 
                           strokeDasharray="2 2" 
                         />
-                        {/* Glowing node point */}
                         <circle 
                           cx={hoveredPoint.x} 
                           cy={hoveredPoint.y} 

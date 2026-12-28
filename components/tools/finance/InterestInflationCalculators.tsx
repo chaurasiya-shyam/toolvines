@@ -269,9 +269,9 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
           {/* CAGR Outputs */}
           <div className="lg:col-span-6 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Compound Annual Growth Rate</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Compound Annual Growth Rate</span>
               <div className="mt-1">
-                <span className="text-5xl font-black text-indigo-700">{cagrResults.cagr} %</span>
+                <span className="text-5xl font-bold text-indigo-700">{cagrResults.cagr} %</span>
               </div>
 
               <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">
@@ -390,11 +390,11 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
           {/* Inflation Outputs */}
           <div className="lg:col-span-6 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">
                 {inflationType === 'future' ? 'Adjusted Value (Future Cost)' : 'Adjusted Value (Purchasing Power)'}
               </span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">

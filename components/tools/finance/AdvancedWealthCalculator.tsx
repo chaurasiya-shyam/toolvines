@@ -269,9 +269,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
           {/* Outputs */}
           <div className="lg:col-span-6 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Calculated Compound Return (XIRR)</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Calculated Compound Return (XIRR)</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-5xl font-black text-indigo-700">{xirrVal.toFixed(2)} %</span>
+                <span className="text-5xl font-bold text-indigo-700">{xirrVal.toFixed(2)} %</span>
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed mt-4">
                 💡 <strong>XIRR Explanation</strong>: Extended Internal Rate of Return computes the annual rate of compound returns on cash flows occurring at non-periodic dates (like mutual fund SIPs, lump-sum investments, switch dates, and withdrawals).
@@ -355,9 +355,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
           <div className="lg:col-span-7 space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Maturity Value</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Total Maturity Value</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {lumpsumResults.maturityVal.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-indigo-700">₹ {lumpsumResults.maturityVal.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Initial asset value: ₹{lumpsumPrincipal.toLocaleString('en-IN')}
@@ -365,9 +365,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Compounded Interest Earned</span>
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">Compounded Interest Earned</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {lumpsumResults.interestEarned.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-violet-700">₹ {lumpsumResults.interestEarned.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Returns yield rate: {lumpsumRate}%
@@ -463,9 +463,9 @@ export default function AdvancedWealthCalculator({ tool }: ToolRendererProps) {
           {/* Goal Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Required Monthly SIP Savings</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Required Monthly SIP Savings</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">₹ {goalResults.requiredSip.toLocaleString('en-IN')} / mo</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {goalResults.requiredSip.toLocaleString('en-IN')} / mo</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">

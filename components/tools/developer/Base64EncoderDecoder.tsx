@@ -307,7 +307,7 @@ const MAX_FILE_SIZE_MB = 50;
             {activeTab === 'encode' ? (
               <div className="space-y-4 flex-grow flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block font-sans">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block font-sans">
                     Base64 Data URL Output
                   </span>
                   <textarea

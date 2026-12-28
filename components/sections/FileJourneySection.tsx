@@ -21,7 +21,7 @@ export function FileJourneySection({ localCount, onlineCount }: FileJourneySecti
     >
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
         <div className="space-y-5">
-          <h2 id="file-journey-title" className="text-3xl font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+          <h2 id="file-journey-title" className="text-3xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             Where does your file go? Nowhere.
           </h2>
           <p className="text-base leading-relaxed text-slate-600 dark:text-slate-400">

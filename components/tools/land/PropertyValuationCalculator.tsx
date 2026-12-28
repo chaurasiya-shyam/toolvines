@@ -387,7 +387,7 @@ export default function PropertyValuationCalculator() {
               </div>
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
                 <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider block">Current Valuation</span>
-                <span className="text-2xl font-black text-indigo-700 block mt-0.5">
+                <span className="text-2xl font-bold text-indigo-700 block mt-0.5">
                   {currencySymbol}{results.currentTotalValue?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-indigo-400 block mt-1">
@@ -396,7 +396,7 @@ export default function PropertyValuationCalculator() {
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
                 <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider block">Projected (+{projectionPeriod} Yrs)</span>
-                <span className="text-2xl font-black text-emerald-700 block mt-0.5">
+                <span className="text-2xl font-bold text-emerald-700 block mt-0.5">
                   {currencySymbol}{results.projectedTotalValue?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-emerald-400 block mt-1">

@@ -275,9 +275,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
           <div className="lg:col-span-7 space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Required Corpus at Retirement</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Required Corpus at Retirement</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {retirementResults.requiredCorpus.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-indigo-700">₹ {retirementResults.requiredCorpus.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Accounts for {inflationRate}% inflation to life expectancy of {lifeExpectancy}.
@@ -285,9 +285,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">NPS Corpus Payout (Monthly)</span>
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">NPS Corpus Payout (Monthly)</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {retirementResults.monthlyPension.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-violet-700">₹ {retirementResults.monthlyPension.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   From projected pension savings of ₹{retirementResults.projectedNpsCorpus.toLocaleString('en-IN')}
@@ -399,9 +399,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Cash Benefit from Switch</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Net Cash Benefit from Switch</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className={`text-4xl font-black ${noticeResults.netBenefit >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                <span className={`text-4xl font-bold ${noticeResults.netBenefit >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                   ₹ {noticeResults.netBenefit.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -497,9 +497,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
           <div className="lg:col-span-7 space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Intrinsic Paper Value</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Net Intrinsic Paper Value</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {esopResults.netIntrinsicValue.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-indigo-700">₹ {esopResults.netIntrinsicValue.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500 font-medium">
                   Total Equity worth: ₹{esopResults.totalPaperWealth.toLocaleString('en-IN')}
@@ -507,9 +507,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Post-Tax Value (At Exercise)</span>
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">Post-Tax Value (At Exercise)</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {esopResults.postTaxValue.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-violet-700">₹ {esopResults.postTaxValue.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500 font-mono">
                   Perk tax liability: ₹{esopResults.exerciseTax.toLocaleString('en-IN')}

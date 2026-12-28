@@ -16,7 +16,7 @@ export function HeroStatsBar({ toolCount, categoryCount, localCount }: HeroStats
       {stats.map((stat) => (
         <div key={stat.label} className="flex flex-col-reverse items-center justify-end p-2 text-center">
           <dt className="mt-0.5 text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-400">{stat.label}</dt>
-          <dd className={`text-xl font-black tracking-tight sm:text-2xl ${stat.tone}`}>{stat.value}</dd>
+          <dd className={`text-xl font-bold tracking-tight sm:text-2xl ${stat.tone}`}>{stat.value}</dd>
         </div>
       ))}
     </dl>

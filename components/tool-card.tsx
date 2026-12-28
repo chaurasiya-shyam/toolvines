@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { getToolLink } from '@/lib/site-url';
 import { ToolIcon } from '@/components/ui/ToolIcon';
-import { Card3DTilt } from '@/components/effects/Card3DTilt';
 import { getDataHandling, type DataHandlingKind } from '@/lib/catalog/data-handling';
 import type { ToolTag } from '@/lib/catalog/types';
 
@@ -163,134 +162,100 @@ const focusConfig: Record<string, string> = {
 };
 
 const TAG_CONFIG: Record<ToolTag, { label: string; className: string }> = {
-  ai: { label: 'AI', className: 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-xs' },
-  popular: { label: '🔥 Hot', className: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs' },
-  new: { label: '✦ New', className: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs' },
-  pro: { label: '👑 Pro', className: 'bg-gradient-to-r from-slate-800 to-slate-700 text-white shadow-xs' },
-  beta: { label: 'Beta', className: 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400' },
+  ai: { label: 'AI', className: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
+  popular: { label: 'Popular', className: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' },
+  new: { label: 'New', className: 'bg-marigold-500/15 text-amber-800 dark:text-amber-300' },
+  pro: { label: 'Pro', className: 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' },
+  beta: { label: 'Beta', className: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' },
 };
 
 const DATA_LABEL: Record<DataHandlingKind, string> = {
-  local: '🔒 Local',
-  network: '🌐 Online data',
-  'optional-ai': '✨ AI optional',
-  ai: '✨ Cloud AI',
+  local: 'Stays on your device',
+  network: 'Uses online data',
+  'optional-ai': 'AI optional',
+  ai: 'Uses our AI server',
 };
 
-export function ToolCard({ id, name, description, icon, categoryId, category, featured = false, available = true, beta = false, tags, href, dataToolId }: ToolCardProps) {
+export function ToolCard({ id, name, description, categoryId, category, featured = false, available = true, beta = false, tags, href, dataToolId }: ToolCardProps) {
   const config = categoryConfig[categoryId ?? ''] ?? defaultConfig;
-
   const primaryTag = ['ai', 'popular', 'new', 'pro', 'beta'].find(t => tags?.includes(t as ToolTag)) as ToolTag | undefined;
+  const dataKind = getDataHandling({ id: dataToolId ?? id, categoryId: categoryId ?? '' }).kind;
 
   const cardClassName = [
-    'card-spotlight group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border p-5 pb-6',
-    'backdrop-blur-md bg-white/80 dark:bg-slate-900/70',
-    'transition-all duration-300 ease-out min-h-[164px]',
-    featured
-      ? 'border-indigo-300/90 dark:border-indigo-800/60 shadow-[0_8px_25px_-8px_rgba(99,102,241,0.25)]'
-      : 'border-slate-200/90 dark:border-slate-800/80 shadow-xs hover:shadow-md',
+    'group relative flex h-full min-h-[148px] flex-col justify-between rounded-xl border bg-white p-5 dark:bg-slate-900',
+    'transition-colors duration-150 ease-out',
+    featured ? 'border-slate-300 dark:border-slate-700' : 'border-slate-200 dark:border-slate-800',
     available
-      ? `cursor-pointer ${config.glowClass}`
+      ? 'cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700'
       : 'cursor-not-allowed opacity-75',
   ].join(' ');
 
   const content = (
     <article className={cardClassName} aria-label={`${name} — ${category} tool`}>
-      {/* Full-Card Area Vibrant Ambient Gradient Glow Surface */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/12 via-purple-500/8 to-cyan-500/12 dark:from-indigo-500/22 dark:via-purple-500/16 dark:to-cyan-500/22 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-      
-      {/* Top-Right Glowing Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-10 -top-10 h-38 w-38 rounded-full bg-gradient-to-br from-indigo-500/25 via-purple-500/25 to-cyan-400/25 blur-2xl transition-all duration-500 group-hover:scale-135 group-hover:opacity-100 opacity-50" />
-
-      {/* Top Sweeping Animated Gradient Line on Hover */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-cyan-400 to-violet-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-      {/* Top row: Unique ToolIcon + Badges & Arrow */}
       <div>
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 shrink-0">
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="shrink-0">
             <ToolIcon toolId={id} categoryId={categoryId} size="md" />
           </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {primaryTag && (
-              <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold tracking-wide uppercase flex items-center gap-1 ${TAG_CONFIG[primaryTag].className}`}>
-                {primaryTag === 'ai' && <Sparkles className="h-2.5 w-2.5 shrink-0" />}
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${TAG_CONFIG[primaryTag].className}`}>
                 {TAG_CONFIG[primaryTag].label}
               </span>
             )}
-            {!primaryTag && featured && (
-              <span className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-2 py-0.5 text-[9px] font-extrabold text-white shadow-xs">
-                ⭐ Featured
-              </span>
-            )}
             {!primaryTag && beta && (
-              <span className="rounded-full bg-indigo-100 dark:bg-indigo-950/50 px-2 py-0.5 text-[9px] font-extrabold text-indigo-700 dark:text-indigo-400">
-                Beta
-              </span>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${TAG_CONFIG.beta.className}`}>Beta</span>
             )}
             {!available && (
-              <span className="rounded-full bg-amber-100 dark:bg-amber-950/50 px-2 py-0.5 text-[9px] font-extrabold text-amber-700 dark:text-amber-400">
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
                 Soon
               </span>
             )}
-            <ArrowUpRight className={`h-4 w-4 transition-all duration-300 shrink-0 ${
-              available
-                ? `${config.arrowColor} opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5`
-                : 'text-slate-400 opacity-40'
-            }`} />
+            <ArrowUpRight
+              aria-hidden="true"
+              className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                available ? 'text-slate-300 group-hover:text-indigo-600 dark:text-slate-600 dark:group-hover:text-indigo-400' : 'text-slate-300'
+              }`}
+            />
           </div>
         </div>
-
-        {/* Title & Description */}
-        <div>
-          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug transition-colors duration-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-            {name}
-          </h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-400 font-medium">
-            {description}
-          </p>
-        </div>
+        <h3 className="font-heading text-[15px] font-semibold leading-snug tracking-[-0.01em] text-slate-900 dark:text-white">
+          {name}
+        </h3>
+        <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+          {description}
+        </p>
       </div>
 
-      {/* Footer row: Category tag + 🔒 Local + ⚡ Free badges */}
-      <div className="flex items-center justify-between gap-2 pt-3.5 mt-3.5 border-t border-slate-100 dark:border-slate-800/60 shrink-0 select-none">
-        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide inline-flex items-center gap-1.5 truncate ${config.badge}`}>
-          <span className={`text-[8px] leading-none ${config.dotColor}`}>●</span>
+      <div className="mt-4 flex select-none items-center justify-between gap-2 text-[11px] font-medium">
+        <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-slate-500 dark:text-slate-400">
+          <span aria-hidden="true" className={`text-[7px] leading-none ${config.dotColor}`}>●</span>
           {category}
         </span>
-
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/50 px-2 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">
-            {DATA_LABEL[getDataHandling({ id: dataToolId ?? id, categoryId: categoryId ?? '' }).kind]}
-          </span>
-          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">
-            ⚡ Free
-          </span>
-        </div>
+        <span
+          className={`shrink-0 ${
+            dataKind === 'local' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          {DATA_LABEL[dataKind]}
+        </span>
       </div>
     </article>
   );
 
   if (!available) {
-    return (
-      <div className="h-full">
-        {content}
-      </div>
-    );
+    return <div className="h-full">{content}</div>;
   }
 
   const targetHref = href || getToolLink(id);
   const ringClass = focusConfig[categoryId ?? ''] ?? 'focus-visible:ring-indigo-500';
   return (
-    <Card3DTilt className="h-full" intensity={8}>
-      <Link
-        href={targetHref}
-        prefetch={false}
-        className={`cursor-pointer rounded-2xl block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${ringClass}`}
-      >
-        {content}
-      </Link>
-    </Card3DTilt>
+    <Link
+      href={targetHref}
+      prefetch={false}
+      className={`block h-full cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${ringClass}`}
+    >
+      {content}
+    </Link>
   );
 }

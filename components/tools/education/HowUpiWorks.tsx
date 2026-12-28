@@ -111,7 +111,7 @@ export default function HowUpiWorks() {
                 <span className="text-[9px] text-slate-450 block uppercase">Sending To</span>
                 <span className="text-[10px] text-white font-bold font-mono">payee@okhdfcbank</span>
               </div>
-              <div className="text-lg font-black text-white font-mono">₹1,500</div>
+              <div className="text-lg font-bold text-white font-mono">₹1,500</div>
 
               {/* PIN bubbles */}
               <div className="border border-indigo-900/30 bg-indigo-950/20 p-2 rounded-xl text-center w-full">
@@ -141,8 +141,8 @@ export default function HowUpiWorks() {
                     onClick={() => key === '⌫' ? handleNumpadDelete() : handleNumpadPress(key)}
                     className={`py-1.5 rounded-lg text-xs font-bold transition-all select-none ${
                       key === '⌫'
-                        ? 'text-rose-400 hover:bg-rose-900/20 active:scale-95'
-                        : 'text-white hover:bg-slate-800 active:scale-95 active:bg-indigo-800'
+                        ? 'text-rose-400 hover:bg-rose-900/20'
+                        : 'text-white hover:bg-slate-800 active:bg-indigo-800'
                     }`}
                     aria-label={key === '⌫' ? 'Delete digit' : `Digit ${key}`}
                   >
@@ -157,7 +157,7 @@ export default function HowUpiWorks() {
               <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
                 <button
                   onClick={() => setPin('')}
-                  className="mt-2 w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-xl transition-all active:scale-95"
+                  className="mt-2 w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-xl transition-all"
                 >
                   <ShieldCheck className="h-3 w-3 inline mr-1" />
                   PIN Verified ✓
@@ -176,7 +176,7 @@ export default function HowUpiWorks() {
         <div className="flex flex-col items-center justify-center space-y-4 w-full max-w-sm">
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 w-full relative text-center">
             <Landmark className="h-10 w-10 text-indigo-400 mx-auto mb-2" />
-            <span className="text-[10px] font-black text-indigo-400 uppercase tracking-wider block">Sender PSP Bank API</span>
+            <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">Sender PSP Bank API</span>
             <div className="my-3 border-y border-slate-900 py-3 space-y-1 text-left font-mono text-[10px] text-slate-350">
               <div>&gt; Connection: Established</div>
               <div>&gt; Auth token: Verified</div>
@@ -196,7 +196,7 @@ export default function HowUpiWorks() {
         <div className="flex flex-col items-center justify-center space-y-4 w-full max-w-sm">
           <div className="bg-slate-950 border-2 border-indigo-600 rounded-2xl p-5 w-full relative text-center shadow-lg shadow-indigo-900/10">
             <Database className="h-10 w-10 text-indigo-400 mx-auto mb-2 animate-pulse" />
-            <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block">NPCI Central Switch Router</span>
+            <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest block">NPCI Central Switch Router</span>
 
             <div className="mt-4 grid grid-cols-2 gap-2 text-left font-mono text-[9px] text-slate-400 bg-slate-900/50 p-2.5 rounded-lg border border-slate-800">
               <div>VPA Target: payee@okhdfcbank</div>
@@ -219,7 +219,7 @@ export default function HowUpiWorks() {
 
           {/* Failure Mode Toggle */}
           <div className="w-full">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5 block">Simulate Transaction Outcome:</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Simulate Transaction Outcome:</span>
             <div className="flex gap-2 flex-wrap">
               {(Object.keys(FAIL_MODE_LABELS) as FailMode[]).map(mode => (
                 <button
@@ -242,7 +242,7 @@ export default function HowUpiWorks() {
             {txnStatus === 'idle' ? (
               <button
                 onClick={startTransaction}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/10 transition-all active:scale-95"
+                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/10 transition-all"
               >
                 <Send className="h-4 w-4" />
                 <span>Simulate UPI Payment</span>
@@ -257,7 +257,7 @@ export default function HowUpiWorks() {
                   <CheckCircle2 className="h-7 w-7 stroke-[3]" />
                 </motion.div>
                 <div>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm uppercase tracking-wider block">Payment Successful</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold text-sm uppercase tracking-wider block">Payment Successful</span>
                   <span className="text-[10px] text-slate-400 block">Funds cleared in 2.2 seconds!</span>
                 </div>
                 <button
@@ -279,7 +279,7 @@ export default function HowUpiWorks() {
                     <XCircle className="h-7 w-7 stroke-[2.5]" />
                   </div>
                   <div>
-                    <span className="text-rose-500 font-black text-sm uppercase tracking-wider block">Transaction Failed</span>
+                    <span className="text-rose-500 font-bold text-sm uppercase tracking-wider block">Transaction Failed</span>
                     <span className="text-[10px] text-slate-400 block mt-1">{failReason}</span>
                   </div>
                   <div className="flex items-center gap-1.5 bg-amber-950/20 border border-amber-900/30 rounded-xl p-2.5 w-full text-[9px] font-mono text-amber-400">
@@ -309,7 +309,7 @@ export default function HowUpiWorks() {
                 </div>
 
                 {/* Visual routing nodes flow */}
-                <div className="grid grid-cols-4 gap-2 pt-2 text-[8px] font-black text-center text-slate-400">
+                <div className="grid grid-cols-4 gap-2 pt-2 text-[8px] font-bold text-center text-slate-400">
                   <span className={progress >= 25 ? 'text-indigo-600 dark:text-indigo-400' : ''}>Sender</span>
                   <span className={progress >= 50 ? 'text-indigo-600 dark:text-indigo-400' : ''}>Debit Bank</span>
                   <span className={progress >= 75 ? 'text-indigo-600 dark:text-indigo-400' : ''}>NPCI Routing</span>
@@ -326,7 +326,7 @@ export default function HowUpiWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
           How UPI Works Explainer
         </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">

@@ -802,7 +802,7 @@ function SinglePagePreview({
     >
       {isActivePage && (
         <div className="w-full flex items-center justify-between pb-2 mb-2 border-b border-indigo-100 dark:border-indigo-900/50">
-          <span className="text-[10px] font-black tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/80 px-2.5 py-1 rounded-full uppercase shadow-2xs flex items-center gap-1.5">
+          <span className="text-[10px] font-bold tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/80 px-2.5 py-1 rounded-full uppercase shadow-2xs flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
             {activeTab === 'pdf-signer' ? 'Active Signing Page' : 'Active Watermark Page'}
           </span>
@@ -861,7 +861,7 @@ function SinglePagePreview({
               }}
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-1.5 gap-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-300">✍️ Signature Options</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">✍️ Signature Options</span>
                 <button
                   type="button"
                   onClick={() => setContextMenuPos(null)}
@@ -2446,7 +2446,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-slate-900/80 backdrop-blur">
             <div className="flex items-center gap-3">
               <div className="h-2 w-2 rounded-full bg-indigo-400 animate-pulse" />
-              <span className="text-xs font-black uppercase tracking-widest text-indigo-300 select-none">
+              <span className="text-xs font-bold uppercase tracking-widest text-indigo-300 select-none">
                 {activeTab === 'pdf-signer' ? '✍️ Signature Placement' : '🏷️ Watermark Preview'} — Full Screen Mode
               </span>
               {pdfFile && (
@@ -2477,7 +2477,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 </button>
                 {[50, 75, 100, 150, 200].map(pct => (
                   <button key={pct} type="button" onClick={() => setZoom(pct / 100)}
-                    className={`px-2.5 h-7 rounded-lg text-[10px] font-black transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white'}`}>
+                    className={`px-2.5 h-7 rounded-lg text-[10px] font-bold transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white'}`}>
                     {pct}%
                   </button>
                 ))}
@@ -2500,7 +2500,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             {isFullscreenSidebarOpen && (
               <div className="w-[340px] shrink-0 border-r border-white/10 bg-slate-900 flex flex-col overflow-hidden md:flex">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-                  <span className="text-xs font-black uppercase tracking-widest text-indigo-300">✍️ Signature Setup</span>
+                  <span className="text-xs font-bold uppercase tracking-widest text-indigo-300">✍️ Signature Setup</span>
                   <span className="text-[10px] text-slate-500 font-mono">{pdfFile?.name?.slice(0,20)}{pdfFile && pdfFile.name.length > 20 ? '…' : ''}</span>
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin text-slate-200 text-xs">
@@ -2646,7 +2646,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 {/* Sign PDF Action Button */}
                 <div className="p-4 border-t border-white/10 bg-slate-900">
                   <button type="button" disabled={running || pdfLibLoading} onClick={executeAction}
-                    className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-sm shadow-lg shadow-indigo-900/50 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    className="w-full py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-900/50 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     {running || pdfLibLoading ? (
                       <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Processing…</>
                     ) : (
@@ -2736,7 +2736,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           {/* Panel header */}
           <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
             <FileText className="h-4 w-4 text-indigo-600 shrink-0" />
-            <h3 className="text-xs font-black text-slate-700 uppercase tracking-widest">Source PDF File</h3>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest">Source PDF File</h3>
           </div>
 
           <div className="px-5 pb-5 space-y-4">
@@ -2869,7 +2869,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               return (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Compression Method</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Compression Method</label>
                     <div className="grid grid-cols-1 gap-2">
                       {compressionOptions.map((opt) => {
                         const isActive = compressLevel === opt.id;
@@ -2972,7 +2972,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
                           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Compression Quality (JPEG)</span>
-                          <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressQuality}%</span>
+                          <span className="text-xs font-bold text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressQuality}%</span>
                         </div>
                         <input aria-label="Compression Quality (JPEG)"
                           type="range"
@@ -2991,7 +2991,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       <div className="space-y-2 border-t border-slate-200/60 pt-3">
                         <div className="flex justify-between items-center">
                           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Resolution Scale</span>
-                          <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressScale.toFixed(1)}x</span>
+                          <span className="text-xs font-bold text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressScale.toFixed(1)}x</span>
                         </div>
                         <input aria-label="Resolution Scale"
                           type="range"
@@ -3671,7 +3671,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         key={fmt}
                         type="button"
                         onClick={() => setPageNumberFormat(fmt)}
-                        className={`px-3 py-1.5 rounded-xl text-[10px] font-black transition-all border uppercase tracking-wider ${
+                        className={`px-3 py-1.5 rounded-xl text-[10px] font-bold transition-all border uppercase tracking-wider ${
                           pageNumberFormat === fmt
                             ? 'bg-indigo-650 border-indigo-650 text-white shadow-xs'
                             : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 hover:text-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 dark:hover:bg-slate-700'
@@ -3699,7 +3699,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         key={pos}
                         type="button"
                         onClick={() => setPageNumberPosition(pos)}
-                        className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-[9px] font-black transition-all ${
+                        className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-[9px] font-bold transition-all ${
                           pageNumberPosition === pos
                             ? 'bg-white border-indigo-500 text-indigo-700 dark:bg-slate-950 dark:border-indigo-500 dark:text-indigo-300 shadow-sm ring-2 ring-indigo-500/10'
                             : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100/50 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-500'
@@ -3725,7 +3725,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           key={styleVal}
                           type="button"
                           onClick={() => setPageNumberStyle(styleVal)}
-                          className={`flex-1 py-1.5 text-[10px] font-black rounded-lg transition-all text-center uppercase tracking-wider ${
+                          className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all text-center uppercase tracking-wider ${
                             pageNumberStyle === styleVal
                               ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-xs'
                               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-450'
@@ -3889,7 +3889,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-indigo-100/70 bg-white/70 backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-                <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest select-none">
+                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest select-none">
                   {activeTab === 'pdf-signer' ? 'Live Signature Preview' : activeTab === 'pdf-watermark-tool' ? 'Live Stamp Preview' : 'PDF Workspace'}
                 </span>
                 {pdfFile && pdfPagesCount > 0 && (
@@ -3908,7 +3908,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </button>
                     {[75, 100, 150].map(pct => (
                       <button key={pct} type="button" onClick={() => setZoom(pct / 100)}
-                        className={`px-2 h-6 rounded-md text-[10px] font-black transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}>
+                        className={`px-2 h-6 rounded-md text-[10px] font-bold transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}>
                         {pct}%
                       </button>
                     ))}
@@ -3919,7 +3919,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   </div>
                   <button type="button" onClick={enterFullscreen}
                     title="Enter full screen preview"
-                    className="flex items-center gap-1.5 px-2.5 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black transition shadow-sm shadow-indigo-300/50">
+                    className="flex items-center gap-1.5 px-2.5 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold transition shadow-sm shadow-indigo-300/50">
                     <Maximize2 className="w-3 h-3" />
                     Full Screen
                   </button>
@@ -3998,7 +3998,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   {pdfMetadata ? (
                     <>
                       <div className="border-b border-slate-100 px-4 py-2.5 flex items-center justify-between">
-                        <p className="text-xs font-black text-slate-700 tracking-wide">Document Metadata</p>
+                        <p className="text-xs font-bold text-slate-700 tracking-wide">Document Metadata</p>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           pdfMetadata.isEncrypted ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
                         }`}>

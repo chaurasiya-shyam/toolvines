@@ -210,11 +210,11 @@ export default function GstCalculator({ tool }: ToolRendererProps) {
         {/* GST Outputs */}
         <div className="lg:col-span-6 space-y-6">
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">
+            <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">
               {gstAction === 'add' ? 'Total Gross Price (Incl. GST)' : 'Price You Entered (Incl. GST)'}
             </span>
             <div className="mt-1">
-              <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
+              <span className="text-4xl font-bold text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">

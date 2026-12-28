@@ -468,7 +468,7 @@ export function AnnotationCanvas({
         >
           <ZoomIn className="h-4.5 w-4.5" />
         </button>
-        <span className="text-[10px] font-mono font-black text-slate-800 bg-slate-50 border border-slate-200 px-1.5 py-0.5 min-w-11 text-center select-none shadow-inner">
+        <span className="text-[10px] font-mono font-bold text-slate-800 bg-slate-50 border border-slate-200 px-1.5 py-0.5 min-w-11 text-center select-none shadow-inner">
           {Math.round(zoom * 100)}%
         </span>
         <button
@@ -940,7 +940,7 @@ export function AnnotationCanvas({
                 className="absolute pointer-events-none z-40 bg-slate-900/95 backdrop-blur-sm text-white text-[10px] px-2.5 py-2 rounded-xl shadow-xl border border-slate-700/50 max-w-44"
                 style={{ left: tipX, top: Math.max(4, tipY) }}
               >
-                <div className="font-black text-white truncate">{hc?.name || 'Unknown'}</div>
+                <div className="font-bold text-white truncate">{hc?.name || 'Unknown'}</div>
                 <div className="text-slate-400 font-medium capitalize">{hs.type} &bull; {Math.round((hs.confidence ?? 1) * 100)}% conf</div>
                 {hs.tags && hs.tags.length > 0 && <div className="text-slate-500 mt-0.5 truncate">{hs.tags.join(', ')}</div>}
               </div>

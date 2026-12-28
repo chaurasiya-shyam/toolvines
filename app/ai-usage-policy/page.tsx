@@ -20,21 +20,21 @@ export default function AiUsagePolicyPage() {
           
           <header className="border-b border-slate-200 pb-6">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650">Compliance</p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">AI Usage Policy</h1>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">AI Usage Policy</h1>
             <p className="mt-2 text-xs text-slate-500 font-medium">Last updated: June 22, 2026</p>
           </header>
 
           <div className="space-y-6 text-xs sm:text-sm text-slate-650 leading-relaxed">
             
             <section className="space-y-2">
-              <h2 className="text-base font-black text-slate-900">1. Overview</h2>
+              <h2 className="text-base font-bold text-slate-900">1. Overview</h2>
               <p>
                 ToolVines integrates intelligent algorithms to assist in search, metadata generation, and contextual recommendation workflows. This policy defines how artificial intelligence (AI) models interact with your data, what endpoints are used, and how your privacy is protected.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-base font-black text-slate-900">2. Privacy &amp; Data Input Handling</h2>
+              <h2 className="text-base font-bold text-slate-900">2. Privacy &amp; Data Input Handling</h2>
               <p>
                 A core commitment of the ToolVines platform is data privacy. When using our standard utilities, the following policies apply:
               </p>
@@ -52,14 +52,14 @@ export default function AiUsagePolicyPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-base font-black text-slate-900">3. Verification and Model Accuracy</h2>
+              <h2 className="text-base font-bold text-slate-900">3. Verification and Model Accuracy</h2>
               <p>
                 Generative AI tools can occasionally create &quot;hallucinations&quot; or produce text patterns that contain factual deviations. ToolVines labels all AI-augmented outputs with detailed notices, recommending that users double-check any outputs involving critical numbers, software code compiling, or formal copywriting.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-base font-black text-slate-900">4. Policy Updates and Inquiries</h2>
+              <h2 className="text-base font-bold text-slate-900">4. Policy Updates and Inquiries</h2>
               <p>
                 As AI capabilities evolve, we audit and update our proxies to maintain alignment with privacy standards. For details or compliance questions, please contact our software architecture team at{' '}
                 <a href="mailto:contact@neelstack.com" className="text-indigo-600 font-bold hover:underline">

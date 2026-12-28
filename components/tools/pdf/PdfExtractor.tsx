@@ -149,7 +149,7 @@ function PdfSelectedPagesPreviewModal({
             Previous Page
           </button>
           
-          <span className="text-xs font-black text-slate-650 bg-slate-200/60 px-3 py-1.5 rounded-lg">
+          <span className="text-xs font-bold text-slate-650 bg-slate-200/60 px-3 py-1.5 rounded-lg">
             {currentPageIdx + 1} / {selectedPagesArray.length}
           </span>
 

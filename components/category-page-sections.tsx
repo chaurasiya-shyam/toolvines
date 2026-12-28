@@ -6,7 +6,6 @@ import type { LightTool } from '@/lib/catalog/light-tool';
 import type { CategoryFaqItem } from '@/lib/catalog/category-seo';
 import { getAbsoluteUrl, getCategoryLink } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { AINetworkBg } from '@/components/ui/ai-network-bg';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 export function CategoryBackLink() {
@@ -20,19 +19,15 @@ export function CategoryBackLink() {
 
 export function CategoryHeroSection({ category, toolCount, intro }: { category: Category; toolCount: number; intro?: string | null }) {
   return (
-    <div className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
-      {/* 3D Celestial Shockwave Engine */}
-      <AINetworkBg />
+    <div className="relative overflow-hidden mb-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 pb-8 sm:pb-9">
 
-      {/* Top-Right Soft Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
       
       <div className="relative z-10">
         <div className="mb-5 flex items-center gap-4">
           <CategoryIcon categoryId={category.id} size="xl" />
           <div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">{category.name}</h1>
-            <p className="mt-1 text-xs font-extrabold text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">{category.name}</h1>
+            <p className="mt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-900/60 px-2.5 py-0.5 text-[10px]">
                 Free, no sign-up
               </span>
@@ -53,9 +48,9 @@ export function CategoryFeaturedToolsSection({ tools }: { tools: LightTool[] }) 
   }
 
   return (
-    <section className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
+    <section className="relative overflow-hidden mb-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 pb-8 sm:pb-9">
       <div className="flex items-center justify-between gap-3 mb-5">
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
           <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
           Featured Tools
         </h2>
@@ -78,12 +73,10 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
   }
 
   return (
-    <section className="tv-defer relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      {/* Top-Right Soft Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
+    <section className="tv-defer relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
 
       <div className="relative z-10">
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
           📌 Related Categories
         </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,11 +88,11 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
                 className="card-spotlight relative block h-full overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-950/60 p-5 pb-6 shadow-2xs hover:border-indigo-400 dark:hover:border-indigo-600/80 hover:shadow-md transition-all group"
               >
                 <div className="relative z-10 flex items-start gap-3.5">
-                  <div className="group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shrink-0">
+                  <div className="group-hover:scale-110 transition-transform duration-300 shrink-0">
                     <CategoryIcon categoryId={item.id} size="md" />
                   </div>
                   <div>
-                    <p className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <p className="text-base font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                       {item.name}
                     </p>
                     <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-350 font-medium">
@@ -122,19 +115,17 @@ export function CategoryFaqSection({ items }: { items: CategoryFaqItem[] }) {
   }
 
   return (
-    <section className="tv-defer relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      {/* Top-Right Soft Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-amber-500/20 via-indigo-500/20 to-purple-400/20 blur-3xl" />
+    <section className="tv-defer relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
 
       <div className="relative z-10">
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
           💡 Category FAQ
         </h2>
         <div className="mt-5 divide-y divide-slate-200/80 dark:divide-slate-800/80">
           {items.map((item) => (
             <details key={item.question} className="group py-4 cursor-pointer">
               <summary className="list-none flex items-center justify-between gap-4">
-                <span className="text-sm font-extrabold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400 transition-colors">{item.question}</span>
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 group-open:text-indigo-600 dark:group-open:text-indigo-400 transition-colors">{item.question}</span>
                 <span className="shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 group-open:rotate-45 transition-transform duration-200 text-base font-bold">+</span>
               </summary>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-350 font-medium">{item.answer}</p>
@@ -262,12 +253,10 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
   if (!data) return null;
 
   return (
-    <section className="tv-defer relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      {/* Top-Right Glowing Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
+    <section className="tv-defer relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
 
       <div className="relative z-10">
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
           📄 {data.title}
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 font-medium">{data.subtitle}</p>
@@ -275,7 +264,7 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
         <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-xs">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800/80 text-left text-sm text-slate-700 dark:text-slate-300">
-              <thead className="bg-gradient-to-r from-slate-100/90 via-indigo-50/50 to-slate-100/90 dark:from-slate-950/90 dark:via-indigo-950/40 dark:to-slate-950/90 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
+              <thead className="bg-gradient-to-r from-slate-100/90 via-indigo-50/50 to-slate-100/90 dark:from-slate-950/90 dark:via-indigo-950/40 dark:to-slate-950/90 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                 <tr>
                   {data.headers.map((header) => (
                     <th key={header} scope="col" className="px-6 py-4">{header}</th>
@@ -285,7 +274,7 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium bg-white/60 dark:bg-slate-900/40">
                 {data.rows.map((row) => (
                   <tr key={row.name} className="hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-colors">
-                    <td className="px-6 py-4 font-extrabold text-slate-900 dark:text-white whitespace-nowrap">{row.name}</td>
+                    <td className="px-6 py-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{row.name}</td>
                     <td className="px-6 py-4 text-slate-600 dark:text-slate-350 min-w-[250px] leading-relaxed">{row.desc}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -295,7 +284,7 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Link
                         href={row.link}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold px-3 py-1.5 shadow-xs hover:shadow-indigo-500/30 hover:scale-105 transition-all"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 shadow-xs hover:shadow-indigo-500/30 transition-all"
                       >
                         Use {row.name.split(' ')[1] ?? 'Tool'} &rarr;
                       </Link>

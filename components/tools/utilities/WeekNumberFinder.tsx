@@ -141,7 +141,7 @@ export default function WeekNumberFinder() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="text-center">
                   <p className="text-xs font-medium text-indigo-500 uppercase tracking-wide">ISO Week Number</p>
-                  <p className="mt-1 text-8xl font-black text-indigo-700">
+                  <p className="mt-1 text-8xl font-bold text-indigo-700">
                     {String(result.week).padStart(2, '0')}
                   </p>
                   <p className="mt-1 text-sm text-indigo-500">
@@ -246,7 +246,7 @@ export default function WeekNumberFinder() {
                 return (
                   <div key={week}>
                     {showQHeader && (
-                      <div className={`px-5 py-2 text-[10px] font-black uppercase tracking-widest ${quarter.color} border-b`}>
+                      <div className={`px-5 py-2 text-[10px] font-bold uppercase tracking-widest ${quarter.color} border-b`}>
                         {quarter.label} — Quarter {quarter.q}
                       </div>
                     )}

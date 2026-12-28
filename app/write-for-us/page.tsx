@@ -14,7 +14,7 @@ export default function WriteForUsPage() {
     <main className="min-h-screen py-10 sm:py-14">
       <div className="mx-auto w-full max-w-3xl space-y-8 px-4 sm:px-6">
         <header className="space-y-3">
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
             Write for the ToolVines blog
           </h1>
           <p className="leading-relaxed text-slate-600 dark:text-slate-300">

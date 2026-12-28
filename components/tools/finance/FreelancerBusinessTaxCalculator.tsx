@@ -214,7 +214,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Recommended Scheme Selection</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Recommended Scheme Selection</span>
               <div className="mt-2 text-lg font-bold text-slate-800">
                 💡 We recommend using the <span className="text-indigo-700">{presumptiveResults.betterScheme}</span>.
               </div>
@@ -328,9 +328,9 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Invoice Value (Gross)</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Total Invoice Value (Gross)</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
@@ -437,9 +437,9 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Cash payout due (Bank payout)</span>
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Net Cash payout due (Bank payout)</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">₹ {tdsTcsResults.netReceived.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700">₹ {tdsTcsResults.netReceived.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">

@@ -4,7 +4,6 @@ import { ShieldCheck, Zap, Sparkles, HeartHandshake } from 'lucide-react';
 import { Linkedin, Facebook, Instagram, Youtube, Twitter } from '@/components/social-icons';
 import { getSiteUrl } from '@/lib/site-url';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
-import { AINetworkBg } from '@/components/ui/ai-network-bg';
 
 const SITE_URL = getSiteUrl();
 
@@ -113,14 +112,11 @@ export default function AboutPage() {
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
 
         {/* Core Company Identity */}
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-8 shadow-md sm:p-10 pb-9 sm:pb-11 space-y-6">
-          {/* 3D Celestial Shockwave Engine */}
-          <AINetworkBg />
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 pb-9 sm:pb-11 space-y-6">
 
-          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
           <div className="relative z-10 border-b border-slate-100 dark:border-slate-800 pb-6">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-indigo-650 dark:text-indigo-400">Company Profile</p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">About ToolVines</h1>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650 dark:text-indigo-400">Company Profile</p>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">About ToolVines</h1>
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 font-medium">
               ToolVines is a browser-first productivity platform developed and maintained by NeelStack Solutions Private Limited, offering AI-powered tools, PDF utilities, image processing tools, calculators, converters, and productivity solutions designed to help users complete everyday digital tasks quickly and efficiently.
             </p>
@@ -128,30 +124,30 @@ export default function AboutPage() {
 
           <div className="relative z-10 grid gap-6 sm:grid-cols-3">
             <Card3DTilt intensity={6} className="h-full">
-              <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all">
+              <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-indigo-500/10 transition-all">
                 <ShieldCheck className="h-6 w-6 text-indigo-600 dark:text-indigo-400 mb-2" />
                 <div>
-                  <h2 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">Privacy First</h2>
+                  <h2 className="text-xs font-bold uppercase text-slate-850 dark:text-slate-200 tracking-wider">Privacy First</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">Browser-focused client-side execution leaves files locally secure on your machine.</p>
                 </div>
               </div>
             </Card3DTilt>
 
             <Card3DTilt intensity={6} className="h-full">
-              <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-cyan-500/10 hover:-translate-y-0.5 transition-all">
+              <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-cyan-500/10 transition-all">
                 <Zap className="h-6 w-6 text-cyan-600 dark:text-cyan-400 mb-2" />
                 <div>
-                  <h2 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">High Velocity</h2>
+                  <h2 className="text-xs font-bold uppercase text-slate-850 dark:text-slate-200 tracking-wider">High Velocity</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">Direct-action templates bypass signup barriers, getting work done immediately.</p>
                 </div>
               </div>
             </Card3DTilt>
 
             <Card3DTilt intensity={6} className="h-full">
-              <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all">
+              <div className="card-spotlight h-full p-5 pb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md bg-white/70 dark:bg-slate-950/50 flex flex-col justify-between shadow-2xs hover:shadow-emerald-500/10 transition-all">
                 <Sparkles className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mb-2" />
                 <div>
-                  <h2 className="text-xs font-black uppercase text-slate-850 dark:text-slate-200 tracking-wider">Precision Audits</h2>
+                  <h2 className="text-xs font-bold uppercase text-slate-850 dark:text-slate-200 tracking-wider">Precision Audits</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">Formulas and ratios are calibrated continuously against official data sources.</p>
                 </div>
               </div>
@@ -162,7 +158,7 @@ export default function AboutPage() {
         {/* Meet the Team Section */}
         <section className="space-y-6">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Meet the Team</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Meet the Team</h2>
             <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1.5 font-medium">
               The engineers, designers, and operators driving simplicity and performance for digital task workflows globally.
             </p>
@@ -171,12 +167,12 @@ export default function AboutPage() {
           <div className="grid gap-6 md:grid-cols-3">
             {/* Neelam */}
             <Card3DTilt intensity={6} className="h-full">
-              <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md hover:-translate-y-1 transition-all">
+              <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md transition-all">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 space-y-4">
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">Neelam Chaurasiya</h3>
-                    <p className="text-xs text-indigo-650 dark:text-indigo-400 font-extrabold mt-0.5">Business Analyst</p>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">Neelam Chaurasiya</h3>
+                    <p className="text-xs text-indigo-650 dark:text-indigo-400 font-semibold mt-0.5">Business Analyst</p>
                   </div>
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 text-justify font-medium">
                     Focused on operations, business strategy and company growth.
@@ -187,7 +183,7 @@ export default function AboutPage() {
                     href="https://www.linkedin.com/in/neelam-chaurasiya-b39881418"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
                   >
                     <Linkedin className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     Connect on LinkedIn
@@ -198,12 +194,12 @@ export default function AboutPage() {
 
             {/* Shyam */}
             <Card3DTilt intensity={6} className="h-full">
-              <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md hover:-translate-y-1 transition-all">
+              <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md transition-all">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 space-y-4">
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">Shyam Chaurasiya</h3>
-                    <p className="text-xs text-indigo-650 dark:text-indigo-400 font-extrabold mt-0.5">Engineering Lead</p>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">Shyam Chaurasiya</h3>
+                    <p className="text-xs text-indigo-650 dark:text-indigo-400 font-semibold mt-0.5">Engineering Lead</p>
                   </div>
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 text-justify font-medium">
                     Responsible for product architecture, software engineering and technology strategy.
@@ -214,7 +210,7 @@ export default function AboutPage() {
                     href="https://www.linkedin.com/in/shyamssc"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
                   >
                     <Linkedin className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     Connect on LinkedIn
@@ -225,12 +221,12 @@ export default function AboutPage() {
 
             {/* Vishnu */}
             <Card3DTilt intensity={6} className="h-full">
-              <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md hover:-translate-y-1 transition-all">
+              <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md transition-all">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 space-y-4">
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">Vishnu Chaurasiya</h3>
-                    <p className="text-xs text-indigo-650 dark:text-indigo-400 font-extrabold mt-0.5">Senior Developer</p>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">Vishnu Chaurasiya</h3>
+                    <p className="text-xs text-indigo-650 dark:text-indigo-400 font-semibold mt-0.5">Senior Developer</p>
                   </div>
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 text-justify font-medium">
                     Responsible for high-performance frontend interfaces, backend features, and system reliability.
@@ -241,7 +237,7 @@ export default function AboutPage() {
                     href="https://www.linkedin.com/in/vishnu-chaurasiya-1210-"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
                   >
                     <Linkedin className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     Connect on LinkedIn
@@ -265,7 +261,7 @@ export default function AboutPage() {
         <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 p-8 shadow-xs sm:p-10 space-y-6">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-650 dark:text-indigo-400">Security & Architecture</p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Zero-Log Client-Side Architecture</h2>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Zero-Log Client-Side Architecture</h2>
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-2">
@@ -292,7 +288,7 @@ export default function AboutPage() {
         {/* Connect With Us / Social Channels */}
         <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 p-6 sm:p-8 space-y-5">
           <div>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">Connect With Us</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Connect With Us</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Follow our channels for product announcements, server changelogs, and tool tips.</p>
           </div>
           <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -325,7 +321,7 @@ export default function AboutPage() {
         <section className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/30 dark:bg-indigo-950/20 p-6 flex flex-col sm:flex-row gap-4 items-center">
           <HeartHandshake className="h-8 w-8 text-indigo-650 dark:text-indigo-400 shrink-0" />
           <div className="text-center sm:text-left space-y-1">
-            <h2 className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">Our Trust Guarantee</h2>
+            <h2 className="text-xs font-bold uppercase text-slate-800 dark:text-slate-200 tracking-wider">Our Trust Guarantee</h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
               Every formula, converter rate, and file parsing module on ToolVines is strictly open for validation. All calculations run with zero-tracking server models, supported by standard secure SSL/HTTPS encryption protocol.
             </p>
