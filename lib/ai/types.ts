@@ -44,6 +44,29 @@ export interface AiGenerateOptions {
 
 export type AiAttemptAdmission = (modelId: string) => Promise<boolean>;
 
+/**
+ * What a provider learned about one admitted attempt, so its budget reservation
+ * can be released (request refused before processing), settled to measured usage,
+ * or kept (anything ambiguous, such as timeouts or server errors).
+ */
+export type AiAttemptOutcome =
+  | { model: string; kind: 'rejected' }
+  | { model: string; kind: 'usage'; inputTokens: number; outputTokens: number }
+  | { model: string; kind: 'unknown' };
+export type AiAttemptSettlement = (outcome: AiAttemptOutcome) => Promise<void>;
+
+/** Provider HTTP statuses that mean the request was refused before any model work. */
+export function isRejectedBeforeBilling(status: number | undefined): boolean {
+  return status === 400 || status === 401 || status === 403 || status === 404 ||
+    status === 413 || status === 422 || status === 429;
+}
+
+/** Report an attempt outcome without letting budget bookkeeping break the request. */
+export async function settleAttempt(settle: AiAttemptSettlement | undefined, outcome: AiAttemptOutcome): Promise<void> {
+  if (!settle) return;
+  try { await settle(outcome); } catch { /* bookkeeping failures are logged by the settler */ }
+}
+
 /** All production network model attempts must have an authoritative admission callback. */
 export function requireAttemptAdmission(admit?: AiAttemptAdmission): void {
   if (!admit && process.env.NODE_ENV === 'production' && !process.env.VITEST) {
@@ -52,13 +75,14 @@ export function requireAttemptAdmission(admit?: AiAttemptAdmission): void {
 }
 
 export interface AIProvider {
-  generate(prompt: string, systemPrompt?: string, maxTokens?: number, admit?: AiAttemptAdmission): Promise<string>;
+  generate(prompt: string, systemPrompt?: string, maxTokens?: number, admit?: AiAttemptAdmission, settle?: AiAttemptSettlement): Promise<string>;
 }
 
 export interface BedrockInvokeParams {
   modelId: string;
   fallbackModelId?: string;
   admit?: AiAttemptAdmission;
+  settle?: AiAttemptSettlement;
   systemPrompt: string;
   messages: AiChatMessage[];
   maxTokens: number;

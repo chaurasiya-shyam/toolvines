@@ -304,6 +304,27 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     expect(chunks.join('\n\n')).toBe(fullText);
   });
 
+  test('a throttled Bedrock attempt is reported as unbilled; a server error is not', async () => {
+    const throttled = Object.assign(new Error('Rate exceeded'), { name: 'ThrottlingException', $metadata: { httpStatusCode: 429 } });
+    const serverError = Object.assign(new Error('Internal'), { name: 'InternalServerException', $metadata: { httpStatusCode: 500 } });
+    const mockSend = vi.fn()
+      .mockRejectedValueOnce(throttled)
+      .mockRejectedValueOnce(serverError);
+    const settle = vi.fn().mockResolvedValue(undefined);
+    const provider = new BedrockProvider(5000, { send: mockSend } as any);
+    await expect(provider.invokeConverse({
+      modelId: 'apac.amazon.nova-micro-v1:0',
+      fallbackModelId: 'apac.amazon.nova-lite-v1:0',
+      admit: vi.fn().mockResolvedValue(true),
+      settle,
+      systemPrompt: 'x',
+      messages: [{ role: 'user', content: 'hello' }],
+      maxTokens: 100,
+      temperature: 0,
+    })).rejects.toThrow();
+    expect(settle.mock.calls.map(([outcome]) => outcome.kind)).toEqual(['rejected', 'unknown']);
+  });
+
   test('isBedrockConfigured detects explicit enablement cleanly', () => {
     vi.stubEnv('AWS_BEDROCK_ENABLED', '');
     vi.stubEnv('BEDROCK_ENABLED', '');

@@ -30,3 +30,13 @@ Independent review repeatedly found and fixed PDF evaluator/version risk, untrus
 - Full web Hindi translation beyond targeted live workflows, human linguistic QA, translations of privacy and policies; preserve current SEO. Verify no third-party requests on sensitive workflows in the deployed environment, actual analytics consent behavior and ad seller account. No claims of government affiliation, official eligibility/portal submission, file acceptance or active revenue.
 - Verify production signing secrets, reliable Redis/Dynamo shared rate/budget backend, HTTPS ingress, no sensitive logs, revocation/MFA and real billed token invoices before activating paid cloud AI. No provider call made in these tests. Estimated cost controls cannot certify invoice totals.
 - For a release review score, score actual scoped features, architecture/reuse, trust/security, tested reliability/localization, operational readiness separately; deduct for mandatory unverified gates. A successful CI run is not permission to merge or publish. Report exact CI results and artifact hashes/links with the final review.
+
+## Before promoting `dev` to `main` (production deploy)
+
+A push to `main` runs `deploy-aws.yml`. Check these first:
+
+- `TV_ORIGIN_VERIFY_SECRET` (also signs AI session cookies) and, if used, `TV_ADMIN_ANALYTICS_SECRET` must each be at least 32 bytes. `infra/bin/toolvines.ts` now stops the CDK deploy otherwise, because the runtime refuses shorter signing secrets in production and AI or admin login would return 503.
+- Cookie format v2 invalidates every existing v1 cookie once: users get a new AI session and admins sign in again.
+- `ALLOWED_AI_HOSTS` entries are accepted over HTTPS only in production; plain HTTP is allowed for them only outside production (loopback always works).
+- AI fallback models were moved off shut-down models: Gemini `gemini-2.5-flash-lite` then `gemini-2.5-flash` (thinking off), Groq `openai/gpt-oss-120b` then `openai/gpt-oss-20b` (low reasoning effort, reasoning not returned). Their list prices are in `lib/ai/cost-guard.ts` (checked 28 Dec 2026). Re-check prices and model status before each release and against real invoices.
+- Budget reservations are released when a provider refuses an attempt before doing any work (HTTP 400/401/403/404/413/422/429), settled to measured usage when the provider reports it, and kept for anything ambiguous (timeouts, 5xx, missing usage).

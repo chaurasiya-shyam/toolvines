@@ -13,6 +13,7 @@ import {
   type AiChatMessage,
   type AiGenerateOptions,
   type AiProviderType,
+  type AiAttemptSettlement,
 } from './types';
 import { sha256 } from './rate-limiter-service';
 import {
@@ -297,7 +298,22 @@ export class AIServiceOrchestrator {
       }
       lastReservation = reservation;
       lastReservedModel = model;
+      heldReservations.set(model, reservation);
       return true;
+    };
+    // Settle each attempt as soon as its provider knows the outcome: release a
+    // refused request, charge measured usage, keep anything ambiguous.
+    const heldReservations = new Map<string, Awaited<ReturnType<typeof tryReserveGlobalAiBudget>>>();
+    let lastSettledCostMicroUsd: number | undefined;
+    const settle = (provider: AiProviderType): AiAttemptSettlement => async (outcome) => {
+      const held = heldReservations.get(outcome.model);
+      if (!held || outcome.kind === 'unknown') return;
+      heldReservations.delete(outcome.model);
+      lastSettledCostMicroUsd = await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: held.dateStr,
+        reservedMicroUsd: held.reservedMicroUsd, provider, model: outcome.model,
+        ...(outcome.kind === 'rejected'
+          ? { notBilled: true }
+          : { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens }) });
     };
     const budgetFailure = (): AIResponse => ({ success: false, cached: false, budgetShieldActive: true,
       message: budgetDeniedMessage });
@@ -310,6 +326,7 @@ export class AIServiceOrchestrator {
           modelId: tierProfile.primary,
           fallbackModelId: tierProfile.fallback,
           admit: admit('bedrock'),
+          settle: settle('bedrock'),
           systemPrompt,
           messages: conversationMessages,
           maxTokens: spec.maxTokens,
@@ -321,6 +338,7 @@ export class AIServiceOrchestrator {
         });
 
         const reservation = lastReservation as Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+        heldReservations.delete(bedrockResult.modelId);
         const costMicroUsd = reservation && lastReservedModel === bedrockResult.modelId
           ? await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: reservation.dateStr,
               reservedMicroUsd: reservation.reservedMicroUsd, provider: 'bedrock', model: bedrockResult.modelId,
@@ -381,7 +399,9 @@ export class AIServiceOrchestrator {
     if (budgetDenied) return budgetFailure();
     if (this.geminiAvailable) {
       try {
-        const geminiResult = await this.geminiProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens, admit('gemini'));
+        lastSettledCostMicroUsd = undefined;
+        const geminiResult = await this.geminiProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens,
+          admit('gemini'), settle('gemini'));
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
@@ -390,6 +410,7 @@ export class AIServiceOrchestrator {
           provider: 'gemini',
           cached: false,
           durationMs: Date.now() - startTime,
+          costMicroUsd: lastSettledCostMicroUsd,
         });
 
         if (cacheKey) {
@@ -419,7 +440,9 @@ export class AIServiceOrchestrator {
     if (budgetDenied) return budgetFailure();
     if (this.groqAvailable) {
       try {
-        const groqResult = await this.groqProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens, admit('groq'));
+        lastSettledCostMicroUsd = undefined;
+        const groqResult = await this.groqProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens,
+          admit('groq'), settle('groq'));
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
@@ -428,6 +451,7 @@ export class AIServiceOrchestrator {
           provider: 'groq',
           cached: false,
           durationMs: Date.now() - startTime,
+          costMicroUsd: lastSettledCostMicroUsd,
         });
 
         if (cacheKey) {
@@ -529,7 +553,16 @@ export class AIServiceOrchestrator {
         }
         lastReservation = reservation;
         lastReservedModel = model;
+        streamHeld.set(model, reservation);
         return true;
+      };
+      const streamHeld = new Map<string, Awaited<ReturnType<typeof tryReserveGlobalAiBudget>>>();
+      const settleStream: AiAttemptSettlement = async (outcome) => {
+        const held = streamHeld.get(outcome.model);
+        if (!held || outcome.kind !== 'rejected') return;
+        streamHeld.delete(outcome.model);
+        await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: held.dateStr,
+          reservedMicroUsd: held.reservedMicroUsd, provider: 'bedrock', model: outcome.model, notBilled: true });
       };
 
       let accumulated = '';
@@ -543,6 +576,7 @@ export class AIServiceOrchestrator {
           modelId: tierProfile.primary,
           fallbackModelId: tierProfile.fallback,
           admit: admitStream,
+          settle: settleStream,
           systemPrompt,
           messages: conversationMessages,
           maxTokens: spec.maxTokens,

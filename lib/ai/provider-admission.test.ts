@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { GeminiProvider } from './providers/gemini-provider';
-import { GroqProvider } from './providers/groq-provider';
+import { GEMINI_CANDIDATE_MODELS, GeminiProvider } from './providers/gemini-provider';
+import { GROQ_CANDIDATE_MODELS, GROQ_REASONING_ALLOWANCE_TOKENS, GroqProvider } from './providers/groq-provider';
 import { logStructured } from './types';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -28,7 +28,47 @@ test('Groq caps completion and rejects next attempt when admission refused', asy
   await expect(new GroqProvider().generate('private prompt','system', 650, admit)).rejects.toThrow('budget admission refused');
   expect(admit).toHaveBeenCalledTimes(2);
   expect(fetchMock).toHaveBeenCalledTimes(1);
-  expect(JSON.parse(fetchMock.mock.calls[0][1].body).max_completion_tokens).toBe(650);
+  const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+  // Answer budget plus a small, separate allowance for low-effort reasoning.
+  expect(body.max_completion_tokens).toBe(650 + GROQ_REASONING_ALLOWANCE_TOKENS);
+  expect(body).toMatchObject({ model: GROQ_CANDIDATE_MODELS[0], reasoning_effort: 'low', include_reasoning: false });
+});
+
+test('Gemini uses current models with thinking off and reports measured usage', async () => {
+  vi.stubEnv('GEMINI_API_KEY', 'unit-test-key');
+  const settle = vi.fn().mockResolvedValue(undefined);
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ ok: false, status: 429 })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({
+      candidates: [{ content: { parts: [{ text: 'answer' }] } }],
+      usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 40, thoughtsTokenCount: 5 },
+    }) });
+  vi.stubGlobal('fetch', fetchMock);
+  const text = await new GeminiProvider().generate('p', 's', 300, vi.fn().mockResolvedValue(true), settle);
+  expect(text).toBe('answer');
+  expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(
+    GEMINI_CANDIDATE_MODELS.map((model) => expect.stringContaining(`/models/${model}:generateContent`)));
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body).generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  expect(settle.mock.calls.map(([outcome]) => outcome)).toEqual([
+    { model: GEMINI_CANDIDATE_MODELS[0], kind: 'rejected' },
+    { model: GEMINI_CANDIDATE_MODELS[1], kind: 'usage', inputTokens: 120, outputTokens: 45 },
+  ]);
+});
+
+test('Groq server errors keep the reservation; usage settles the successful attempt', async () => {
+  vi.stubEnv('GROQ_API_KEY', 'unit-test-key');
+  const settle = vi.fn().mockResolvedValue(undefined);
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ ok: false, status: 503 })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({
+      choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 90, completion_tokens: 30 },
+    }) });
+  vi.stubGlobal('fetch', fetchMock);
+  await new GroqProvider().generate('p', 's', 300, vi.fn().mockResolvedValue(true), settle);
+  expect(settle.mock.calls.map(([outcome]) => outcome)).toEqual([
+    { model: GROQ_CANDIDATE_MODELS[0], kind: 'unknown' },
+    { model: GROQ_CANDIDATE_MODELS[1], kind: 'usage', inputTokens: 90, outputTokens: 30 },
+  ]);
 });
 
 test('structured logs discard raw IP and remote error contents', () => {

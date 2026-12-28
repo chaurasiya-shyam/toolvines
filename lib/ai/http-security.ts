@@ -9,6 +9,13 @@ import {
 const ALLOWED_HOST_SUFFIX = '.toolvines.com';
 export const MAX_AI_BODY_BYTES = 100_000;
 
+function configuredAiHosts(): string[] {
+  return (process.env.ALLOWED_AI_HOSTS || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 export function isAllowedAiHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   if (
@@ -20,16 +27,20 @@ export function isAllowedAiHost(hostname: string): boolean {
     return true;
   }
 
-  const configuredHosts = (process.env.ALLOWED_AI_HOSTS || '')
-    .split(',')
-    .map((h) => h.trim().toLowerCase())
-    .filter(Boolean);
-  return configuredHosts.includes(host);
+  return configuredAiHosts().includes(host);
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  return ['localhost', '127.0.0.1', '[::1]'].includes(hostname.toLowerCase());
 }
 
 function isTrustedBrowserUrl(url: URL): boolean {
-  return isAllowedAiHost(url.hostname) && !url.username && !url.password &&
-    (url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)));
+  if (url.username || url.password) return false;
+  if (url.protocol === 'https:') return isAllowedAiHost(url.hostname);
+  if (url.protocol !== 'http:') return false;
+  if (isLoopbackHost(url.hostname)) return true;
+  // Plain http is only for explicitly configured LAN/staging hosts outside production.
+  return process.env.NODE_ENV !== 'production' && configuredAiHosts().includes(url.hostname.toLowerCase());
 }
 
 /**

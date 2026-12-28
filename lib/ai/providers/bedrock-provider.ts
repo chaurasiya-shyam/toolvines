@@ -7,10 +7,13 @@ import {
   type Message,
 } from '@aws-sdk/client-bedrock-runtime';
 import {
+  isRejectedBeforeBilling,
   logStructured,
   requireAttemptAdmission,
+  settleAttempt,
   type AIProvider,
   type AiAttemptAdmission,
+  type AiAttemptSettlement,
   type AiChatMessage,
   type BedrockInvokeParams,
   type BedrockInvokeResult,
@@ -95,6 +98,12 @@ function toBedrockMessages(messages: AiChatMessage[]): Message[] {
     role: msg.role,
     content: [{ text: msg.content }],
   }));
+}
+
+function httpStatusOf(err: unknown): number | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const status = (err as { $metadata?: { httpStatusCode?: unknown } }).$metadata?.httpStatusCode;
+  return typeof status === 'number' ? status : undefined;
 }
 
 function isFallbackEligible(err: unknown): boolean {
@@ -199,7 +208,13 @@ export class BedrockProvider implements AIProvider {
     return input;
   }
 
-  async generate(prompt: string, systemPrompt = '', maxTokens = 1000, admit?: AiAttemptAdmission): Promise<string> {
+  async generate(
+    prompt: string,
+    systemPrompt = '',
+    maxTokens = 1000,
+    admit?: AiAttemptAdmission,
+    settle?: AiAttemptSettlement,
+  ): Promise<string> {
     const res = await this.invokeConverse({
       modelId: BEDROCK_TIER_PROFILES.lite.primary,
       fallbackModelId: BEDROCK_TIER_PROFILES.lite.fallback,
@@ -207,8 +222,12 @@ export class BedrockProvider implements AIProvider {
       messages: [{ role: 'user', content: prompt }],
       maxTokens,
       admit,
+      settle,
       temperature: 0.4,
     });
+    await settleAttempt(settle, res.usage
+      ? { model: res.modelId, kind: 'usage', inputTokens: res.usage.inputTokens, outputTokens: res.usage.outputTokens }
+      : { model: res.modelId, kind: 'unknown' });
     return res.text;
   }
 
@@ -266,6 +285,8 @@ export class BedrockProvider implements AIProvider {
         if (isMarketplaceBillingError(err)) {
           billingDeniedModelUntil.set(candidateModel, Date.now() + MARKETPLACE_BILLING_COOLDOWN_MS);
         }
+        await settleAttempt(params.settle, isRejectedBeforeBilling(httpStatusOf(err))
+          ? { model: candidateModel, kind: 'rejected' } : { model: candidateModel, kind: 'unknown' });
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
@@ -344,6 +365,9 @@ export class BedrockProvider implements AIProvider {
         if (isMarketplaceBillingError(err)) {
           billingDeniedModelUntil.set(candidateModel, Date.now() + MARKETPLACE_BILLING_COOLDOWN_MS);
         }
+        // Only a request refused before any text streamed is known to be unbilled.
+        await settleAttempt(params.settle, !emittedAny && isRejectedBeforeBilling(httpStatusOf(err))
+          ? { model: candidateModel, kind: 'rejected' } : { model: candidateModel, kind: 'unknown' });
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
