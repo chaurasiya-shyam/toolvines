@@ -1,6 +1,6 @@
 # Existing website dependency audit — release follow-up
 
-Snapshot: 28 December 2026, root `pnpm-lock.yaml` from main `24ad0fb79a173e43727bd4f9f20b2dae773176dc`. `pnpm audit --prod` reported **34 advisories** (2 critical, 17 high, 12 moderate, 3 low). This is not 34 distinct packages or proof that the website is exploitable. The isolated MCP service was audited separately: upgraded Zod to 4.6.6, reran protocol and widget tests, and its production dependency audit reported no known vulnerabilities. The root lockfile is intentionally unchanged in the feature PR; a broad dependency migration requires its own full regression cycle, rather than silently coupling it to a new feature release.
+Snapshot: 28 December 2026, root `pnpm-lock.yaml` re-audited on dev `17823839b56a1855d370f3e91d89585bd7d3adea` (548 production dependencies). This reproduces the original main-based audit on the current dev lockfile. `pnpm audit --prod` reported **34 advisories** (2 critical, 17 high, 12 moderate, 3 low). This is not 34 distinct packages or proof that the website is exploitable. The isolated MCP service was re-audited separately on its frozen lockfile (93 production dependencies): no known vulnerabilities; Zod remains pinned to 4.6.6. The root lockfile is intentionally unchanged in the feature PR; a broad dependency migration requires its own full regression cycle, rather than silently coupling it to a new feature release.
 
 ## Priority 0 — critical advisories
 
@@ -20,13 +20,13 @@ Snapshot: 28 December 2026, root `pnpm-lock.yaml` from main `24ad0fb79a173e43727
 | `source-map-js` 1.2.1 | [1.2.2+](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) | Refresh affected version only. |
 | `fflate` 0.6.10 | [0.6.11+](https://github.com/advisories/GHSA-px8p-9vwx-vf98) | Update compatible old-minor path, preserve unrelated 0.8.x consumers. |
 | `baseline-browser-mapping` 2.10.42 | [2.11.0+](https://github.com/advisories/GHSA-w5vr-8v7q-w6rv) | Compatible refresh. |
-| `minimatch` 9.0.9, 10.2.5 | [11.0.8+](https://github.com/advisories/GHSA-c859-jr93-m5j4) | Major-version dependency chain migration; do not blindly override all older versions. |
-| `glob` 10.5.0, 13.0.6 | [13.0.7+](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), overlapping [14.0.6+](https://github.com/advisories/GHSA-qxr8-q827-836c) | Resolve compatible parent versions and test glob behavior; major updates can break build tools. |
+| `minimatch` 10.2.5 | [11.0.8+](https://github.com/advisories/GHSA-c859-jr93-m5j4) | Major-version dependency chain migration; do not blindly override all older versions. |
+| `glob` 13.0.6 | [13.0.7+](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), overlapping [14.0.6+](https://github.com/advisories/GHSA-qxr8-q827-836c) | Resolve compatible parent versions and test glob behavior; major updates can break build tools. |
 | `terser` 5.48.0 | [5.51.3+](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) | Same-major refresh; validate rendered build. |
 | `semver` 6.3.1 | [6.3.2+](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) | Update affected old-major path only. |
 | `hono` 4.13.23 | [4.13.26+](https://github.com/advisories/GHSA-fchq-xxfc-3c5m) | Low severity, update compatible server adapter and test AWS ingress. |
 
-These are the advisories observed in a point-in-time registry audit; re-run before relying on version recommendations. Verify package availability, ranges, release notes, actual lock resolution, security advisory applicability and Node 22 compatibility. No public exploit testing or production edits were performed.
+The current dev audit traces glob, minimatch, brace-expansion, fast-uri and terser through Sentry’s bundler/webpack chain. Upgrade Sentry within its supported 10.x line first, re-audit, and only then consider narrowly scoped compatible residual overrides. Avoid forcing incompatible major versions. These are the advisories observed in a point-in-time registry audit; re-run before relying on version recommendations. Verify package availability, ranges, release notes, actual lock resolution, security advisory applicability and Node 22 compatibility. No public exploit testing or production edits were performed.
 
 ## Suggested acceptance criteria for the dependency PR
 
