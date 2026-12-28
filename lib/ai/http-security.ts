@@ -116,6 +116,42 @@ export function resolveClientIp(request: Request): string {
   return '127.0.0.1';
 }
 
+export class RequestBodyTooLarge extends Error {}
+
+/** Bound actual streamed bytes, including chunked requests without Content-Length. */
+export async function readBoundedJson(request: Request, maxBytes = MAX_AI_BODY_BYTES): Promise<unknown> {
+  const length = request.headers.get('content-length');
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes)) throw new RequestBodyTooLarge();
+  if (!request.body) throw new SyntaxError('Empty JSON payload');
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        void reader.cancel().catch(() => {});
+        throw new RequestBodyTooLarge();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const data = new Uint8Array(bytes);
+  let offset = 0;
+  for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(data)) as unknown;
+}
+
+export async function readBoundedJsonObject(request: Request, maxBytes = MAX_AI_BODY_BYTES): Promise<Record<string, unknown>> {
+  const parsed = await readBoundedJson(request, maxBytes);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SyntaxError('Object required');
+  return parsed as Record<string, unknown>;
+}
+
 export function checkBodySizeLimit(request: Request): boolean {
   const rawLen = request.headers.get('content-length');
   if (!rawLen) return true;

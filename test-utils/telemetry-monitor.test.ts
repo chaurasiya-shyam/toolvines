@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   deriveTelemetryToolId,
   isAbortOrCancelError,
@@ -6,7 +6,21 @@ import {
   isNextRouterPrefetchRequest,
   shouldReportHttpStatus,
 } from '@/components/monitoring/TelemetryMonitor';
-import { handleTelemetryError, isActionableTelemetryAlert } from '@/lib/server/handlers/webhooks';
+import { handleTelemetryError } from '@/lib/server/handlers/webhooks';
+import { reportApiError } from '@/lib/monitoring/telemetry';
+import { CONSENT_KEY } from '@/lib/consent';
+import { endpointForUrl } from '@/lib/monitoring/telemetry-policy';
+const stores = vi.hoisted(() => ({ configured: vi.fn(() => true), incr: vi.fn(), sns: vi.fn() }));
+vi.mock('@/lib/ai/dynamodb-store', () => ({
+  isDynamoAiStateConfigured: stores.configured,
+  dynamoIncrBy: stores.incr,
+  dynamoGetCache: vi.fn(),
+  dynamoSetCache: vi.fn(),
+}));
+vi.mock('@aws-sdk/client-sns', () => ({
+  SNSClient: class { send = stores.sns; },
+  PublishCommand: class { constructor(readonly input: unknown) {} },
+}));
 
 describe('TelemetryMonitor client API scoping', () => {
   test('monitors only ToolVines /api/* and supported external data APIs', () => {
@@ -70,57 +84,93 @@ describe('TelemetryMonitor client API scoping', () => {
   });
 });
 
-describe('Server telemetry SNS noise suppression', () => {
-  test('suppresses legacy page prefetch network failures and client validation 4xx on AI endpoints', async () => {
-    expect(
-      isActionableTelemetryAlert({
-        errorType: 'API_NETWORK_FAILURE',
-        url: 'https://toolvines.com/categories/pdf-tools',
-        message: 'Failed to fetch',
-      }),
-    ).toBe(false);
 
-    expect(
-      isActionableTelemetryAlert({
-        errorType: 'API_NETWORK_FAILURE',
-        url: 'https://image.toolvines.com/tools/image-to-pdf',
-        message: 'Failed to fetch',
-      }),
-    ).toBe(false);
+describe('Private-safe aggregate telemetry', () => {
+  beforeEach(() => {
+    stores.incr.mockReset();
+    stores.configured.mockReturnValue(true);
+    stores.sns.mockReset();
+    vi.stubEnv('TELEMETRY_WEBHOOK_URL', 'https://example.invalid/ops');
+    vi.stubEnv('OPS_ALERTS_SNS_TOPIC_ARN', 'arn:aws:sns:ap-south-1:000000000000:test');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+    localStorage.setItem(CONSENT_KEY, JSON.stringify({ analytics: true, ads: false }));
+  });
+  afterEach(() => {
+    localStorage.removeItem(CONSENT_KEY);
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  const request = (body: unknown) => new Request('https://toolvines.com/api/telemetry/error', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://toolvines.com' },
+    body: JSON.stringify(body),
+  });
 
-    expect(
-      isActionableTelemetryAlert({
-        errorType: 'API_HTTP_ERROR',
-        statusCode: 400,
-        url: '/api/ai/stream',
-        message: 'HTTP response status 400',
-      }),
-    ).toBe(false);
+  test('client sends aggregate labels only; no private URL, path, query, message or referrer', async () => {
+    expect(endpointForUrl('/api/worldbank?private=SECRET')).toBe('worldbank');
+    await reportApiError('PRIVATE_PATH', 'PRIVATE_CODE', 'PRIVATE_ERROR', '/api/worldbank?private=SECRET', 502);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/telemetry/error', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: 'worldbank', kind: 'http', status: 502 }),
+      credentials: 'omit', referrerPolicy: 'no-referrer',
+    });
+    localStorage.setItem(CONSENT_KEY, JSON.stringify({ analytics: false, ads: false }));
+    await reportApiError('x', 'x', 'x', '/api/ai/status', 500);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 
-    expect(
-      isActionableTelemetryAlert({
-        errorType: 'API_HTTP_ERROR',
-        statusCode: 502,
-        url: 'https://toolvines.com/api/worldbank',
-        message: 'HTTP response status 502',
-      }),
-    ).toBe(true);
+  test('rejects unknown fields, endpoints, malformed payloads and excessive bytes', async () => {
+    for (const bad of [
+      { endpoint: 'worldbank', kind: 'http', status: 502, url: 'SECRET' },
+      { endpoint: 'worldbank', kind: 'network', status: 502 },
+      { endpoint: 'worldbank', kind: 'http', status: 429 },
+      { endpoint: 'PRIVATE', kind: 'network' },
+      ['worldbank'],
+    ]) expect((await handleTelemetryError(request(bad))).status).toBe(400);
+    expect((await handleTelemetryError(request({ message: 'x'.repeat(1200) }))).status).toBe(413);
+    expect(stores.incr).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(stores.sns).not.toHaveBeenCalled();
+  });
 
-    const res = await handleTelemetryError(
-      new Request('https://toolvines.com/api/telemetry/error', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          toolId: 'salary-calculator',
-          errorType: 'API_NETWORK_FAILURE',
-          url: 'https://toolvines.com/categories/finance-calculators',
-          message: 'Failed to fetch',
-        }),
-      }),
-    );
-    expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(json.success).toBe(true);
-    expect(json.suppressed).toBe(true);
+  test('streams without length are bounded', async () => {
+    const stream = new ReadableStream({ start(controller) {
+      controller.enqueue(new Uint8Array(1100));
+      controller.close();
+    } });
+    const req = new Request('https://toolvines.com/api/telemetry/error', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://toolvines.com' },
+      body: stream, duplex: 'half',
+    } as RequestInit);
+    expect((await handleTelemetryError(req)).status).toBe(413);
+  });
+
+  test('valid event increments only finite aggregate counters and notifies at milestone', async () => {
+    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(3).mockResolvedValueOnce(1);
+    stores.sns.mockResolvedValueOnce({});
+    const result = await handleTelemetryError(request({ endpoint: 'worldbank', kind: 'http', status: 502 }));
+    expect(result.status).toBe(200);
+    expect(stores.incr).toHaveBeenCalledTimes(3);
+    expect(stores.incr.mock.calls[1][0]).toMatch(/^telemetry_v2_count:.*:worldbank:http:502$/);
+    expect(stores.sns).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    expect(JSON.parse(String(init?.body))).toEqual({
+      content: expect.stringContaining('worldbank; http; HTTP 502; count today: 3'),
+      allowed_mentions: { parse: [] },
+    });
+  });
+
+  test('shared limit unavailable, exceeded or absent: suppress external alerts', async () => {
+    const body = { endpoint: 'ai-status', kind: 'network' };
+    stores.incr.mockRejectedValueOnce(new Error('SECRET'));
+    expect((await handleTelemetryError(request(body))).status).toBe(503);
+    stores.incr.mockResolvedValueOnce(121);
+    expect((await handleTelemetryError(request(body))).status).toBe(429);
+    stores.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(3).mockResolvedValueOnce(21);
+    expect((await handleTelemetryError(request(body))).status).toBe(200);
+    stores.configured.mockReturnValue(false);
+    expect((await handleTelemetryError(request(body))).status).toBe(200);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(stores.sns).not.toHaveBeenCalled();
   });
 });

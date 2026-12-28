@@ -3,26 +3,7 @@
 import { useEffect } from 'react';
 import { reportApiError } from '@/lib/monitoring/telemetry';
 
-const MONITORED_EXTERNAL_API_HOSTS = new Set([
-  'open.er-api.com',
-  'api.frankfurter.dev',
-  'api.wheretheiss.at',
-  'll.thespacedevs.com',
-  'fdo.rocketlaunch.live',
-  'cloudflare-dns.com',
-  'freeipapi.com',
-  'ipwho.is',
-]);
-
-const EXCLUDED_INTERNAL_API_PREFIXES = [
-  '/api/telemetry/',
-  '/api/feedback',
-  '/api/space-apod',
-  '/api/og',
-  '/api/engagement',
-  '/api/analytics/',
-  '/api/admin/',
-];
+import { endpointForUrl, isOutageStatus } from '@/lib/monitoring/telemetry-policy';
 
 function extractRequestMethod(input: RequestInfo | URL, init?: RequestInit): string {
   const rawMethod =
@@ -72,40 +53,11 @@ export function isNextRouterPrefetchRequest(input: RequestInfo | URL, init?: Req
 }
 
 export function isMonitoredApiUrl(rawUrl: string, origin = 'https://toolvines.com'): boolean {
-  if (!rawUrl || rawUrl.startsWith('data:') || rawUrl.startsWith('blob:')) {
-    return false;
-  }
-  try {
-    const parsed = new URL(rawUrl, origin);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return false;
-    }
-
-    const hostname = parsed.hostname.toLowerCase();
-    const isToolVinesOrigin =
-      hostname === 'toolvines.com' ||
-      hostname.endsWith('.toolvines.com') ||
-      hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      parsed.origin === origin;
-
-    if (isToolVinesOrigin) {
-      if (!parsed.pathname.startsWith('/api/')) {
-        return false;
-      }
-      return !EXCLUDED_INTERNAL_API_PREFIXES.some((prefix) => parsed.pathname.startsWith(prefix));
-    }
-
-    return MONITORED_EXTERNAL_API_HOSTS.has(hostname);
-  } catch {
-    return false;
-  }
+  return endpointForUrl(rawUrl, origin) !== null;
 }
 
 export function shouldReportHttpStatus(status: number): boolean {
-  // Only treat missing API routes (404) and upstream/server failures (5xx) as ops alerts.
-  // Validation (400), auth/origin (401/403), and rate-limit/credit shield (429) are expected controls.
-  return status === 404 || status >= 500;
+  return isOutageStatus(status);
 }
 
 export function deriveTelemetryToolId(pathname: string, hostname = ''): string {
@@ -125,7 +77,6 @@ export function TelemetryMonitor() {
 
     const originalFetch = window.fetch;
     let isPageUnloading = false;
-    const reportedKeys = new Set<string>();
 
     const handlePageHide = () => {
       isPageUnloading = true;
@@ -155,31 +106,15 @@ export function TelemetryMonitor() {
         const response = await originalFetch.apply(this, [input, init]);
 
         if (!response.ok && shouldReportHttpStatus(response.status)) {
-          const toolId = deriveTelemetryToolId(window.location.pathname, window.location.hostname);
-          const dedupKey = `HTTP:${toolId}:${response.status}:${url.split('?')[0]}`;
-          if (!reportedKeys.has(dedupKey)) {
-            reportedKeys.add(dedupKey);
-            reportApiError(
-              toolId,
-              'API_HTTP_ERROR',
-              `HTTP response status ${response.status}: ${response.statusText}`,
-              url,
-              response.status,
-            );
-          }
+          void reportApiError('', 'API_HTTP_ERROR', '', url, response.status);
         }
 
         return response;
       } catch (err: unknown) {
         const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
         if (!isPageUnloading && !isOffline && !isAbortOrCancelError(err, input, init)) {
-          const toolId = deriveTelemetryToolId(window.location.pathname, window.location.hostname);
           const msg = err instanceof Error ? err.message : String(err);
-          const dedupKey = `NET:${toolId}:${url.split('?')[0]}`;
-          if (!reportedKeys.has(dedupKey)) {
-            reportedKeys.add(dedupKey);
-            reportApiError(toolId, 'API_NETWORK_FAILURE', msg, url);
-          }
+          void reportApiError('', 'API_NETWORK_FAILURE', msg, url);
         }
 
         throw err;
