@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw, Loader2, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -81,7 +81,9 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   void _tool;
   const [files, setFiles] = useState<PdfFileItem[]>([]);
   const [pages, setPages] = useState<GridPageItem[]>([]);
-  const [deletedPages, setDeletedPages] = useState<Set<number>>(new Set());
+  // Deleted pages are tracked by page id, so they stay deleted when pages are
+  // reordered or another file is removed (array positions shift in both cases).
+  const [deletedPageIds, setDeletedPageIds] = useState<Set<string>>(new Set());
   const [outputName, setOutputName] = useState('merged-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
   const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
@@ -118,7 +120,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     async function syncPages() {
       if (files.length === 0) {
         setPages([]);
-        setDeletedPages(new Set());
+        setDeletedPageIds(new Set());
         setEncryptedFiles(new Set());
         setUnlockedFiles(new Set());
         setPasswordErrors(new Set());
@@ -129,17 +131,18 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
         const pdfLib = await loadPdfLib();
         const nextPages: GridPageItem[] = [];
         
-        // Match existing pages to avoid reloading them and losing custom order
-        const filePageMap = new Map<string, GridPageItem[]>();
+        // Match existing pages to avoid reloading them and losing custom order.
+        // Keyed by the File itself: two uploads can share a name.
+        const filePageMap = new Map<File, GridPageItem[]>();
         pages.forEach((p) => {
-          const arr = filePageMap.get(p.file.name) || [];
+          const arr = filePageMap.get(p.file) || [];
           arr.push(p);
-          filePageMap.set(p.file.name, arr);
+          filePageMap.set(p.file, arr);
         });
 
         for (let i = 0; i < files.length; i++) {
           const item = files[i];
-          const cached = filePageMap.get(item.file.name);
+          const cached = filePageMap.get(item.file);
           
           if (cached && (!encryptedFiles.has(item.id) || unlockedFiles.has(item.id))) {
             // Re-use already loaded pages to preserve reordering/selections
@@ -152,10 +155,10 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               const count = doc.getPageCount();
               for (let pageIdx = 0; pageIdx < count; pageIdx++) {
                 nextPages.push({
-                  id: `${item.file.name}-${pageIdx}-${Date.now()}-${Math.random()}`,
+                  id: `${item.id}-${pageIdx}`,
                   file: item.file,
                   pageIndex: pageIdx,
-                  label: `${files.length > 1 ? `Doc ${i + 1} - ` : ''}Page ${pageIdx + 1}`
+                  label: `Page ${pageIdx + 1}`,
                 });
               }
               if (encryptedFiles.has(item.id) || password) {
@@ -198,14 +201,9 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
         if (active) {
           setPages(nextPages);
-          // Keep only valid deleted indices
-          const nextDeleted = new Set<number>();
-          deletedPages.forEach((idx) => {
-            if (idx < nextPages.length) {
-              nextDeleted.add(idx);
-            }
-          });
-          setDeletedPages(nextDeleted);
+          // Forget deletions only for pages that no longer exist.
+          const liveIds = new Set(nextPages.map((p) => p.id));
+          setDeletedPageIds((prev) => new Set([...prev].filter((id) => liveIds.has(id))));
         }
       } catch (err: any) {
         console.error('Error syncing merger pages:', err);
@@ -261,18 +259,27 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     });
   }
 
+  function clearAll() {
+    setFiles([]);
+    setPages([]);
+    setDeletedPageIds(new Set());
+    setStatus(null);
+    setMergedBlob(null);
+  }
+
   function handleUnlockFile(entryId: string) {
     const pw = tempPasswords[entryId] || '';
     setFilePasswords((prev) => ({ ...prev, [entryId]: pw }));
   }
 
-  function remove(id: string, fileName: string) {
+  function remove(id: string, removedFile: File) {
     if (status?.type === 'error') {
       setStatus(null);
     }
     setMergedBlob(null);
     setFiles((previous) => previous.filter((entry) => entry.id !== id));
-    setPages((previous) => previous.filter((p) => p.file.name !== fileName));
+    setPages((previous) => previous.filter((p) => p.file !== removedFile));
+    setDeletedPageIds((prev) => new Set([...prev].filter((pageId) => !pageId.startsWith(`${id}-`))));
     setFilePasswords((prev) => {
       const next = { ...prev };
       delete next[id];
@@ -352,7 +359,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
       return;
     }
 
-    const activePages = pages.filter((_, idx) => !deletedPages.has(idx));
+    const activePages = pages.filter((p) => !deletedPageIds.has(p.id));
     if (activePages.length < 2) {
       setStatus(errorStatus('Choose at least 2 pages to merge.'));
       return;
@@ -417,6 +424,24 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
     }
   }
 
+  // Labels follow the current file order, so they stay right after files are removed or moved.
+  const gridPages = useMemo(() => {
+    const docNumber = new Map(files.map((entry, index) => [entry.file, index + 1]));
+    return pages.map((p) => ({
+      ...p,
+      label: `${files.length > 1 ? `Doc ${docNumber.get(p.file) ?? '?'} - ` : ''}Page ${p.pageIndex + 1}`,
+    }));
+  }, [pages, files]);
+  const deletedIndices = useMemo(
+    () => new Set(gridPages.flatMap((p, index) => (deletedPageIds.has(p.id) ? [index] : []))),
+    [gridPages, deletedPageIds],
+  );
+  const gridPasswords = useMemo(
+    () => Object.fromEntries(files.map((f) => [f.file.name, filePasswords[f.id] || ''])),
+    [files, filePasswords],
+  );
+  const activePageCount = pages.length - deletedIndices.size;
+
   const totalSize = files.reduce((sum, entry) => sum + entry.file.size, 0);
   const previewEntry = previewFile ? files.find((f) => f.file === previewFile) : null;
   const previewPassword = previewEntry ? filePasswords[previewEntry.id] : '';
@@ -432,7 +457,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{files.length} files loaded</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">Total size: {formatBytes(totalSize)}</p>
             </div>
-            <button type="button" onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" onClick={clearAll} className="tv-icon-btn hover:bg-red-50 hover:text-red-500" aria-label="Remove all files" title="Remove all files"><Trash2 className="h-4 w-4" /></button>
           </div>
 
           {/* Files List */}
@@ -494,7 +519,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                       )}
                       <button
                         type="button"
-                        onClick={() => remove(entry.id, entry.file.name)}
+                        onClick={() => remove(entry.id, entry.file)}
                         className="text-slate-400 hover:text-red-500 transition focus:outline-hidden p-0.5"
                         aria-label={`Remove ${entry.file.name}`}
                       >
@@ -543,14 +568,15 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
             <div className="space-y-2">
               <label className="tv-label">Arrange Pages (Drag & drop to sort, delete to exclude)</label>
               <PdfPageGrid
-                pages={pages}
-                onPagesReorder={setPages}
-                passwords={Object.fromEntries(
-                  files.map((f) => [f.file.name, filePasswords[f.id] || ''])
-                )}
+                pages={gridPages}
+                onPagesReorder={(next) => { setMergedBlob(null); setPages(next); }}
+                passwords={gridPasswords}
                 deletable
-                deletedPages={deletedPages}
-                onDeletedChange={setDeletedPages}
+                deletedPages={deletedIndices}
+                onDeletedChange={(indices) => {
+                  setMergedBlob(null);
+                  setDeletedPageIds(new Set([...indices].map((index) => gridPages[index]?.id).filter((id): id is string => Boolean(id))));
+                }}
               />
             </div>
           )}
@@ -565,7 +591,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
             <ActionBtn
               variant="secondary"
-              onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
+              onClick={clearAll}
               icon={<RotateCcw className="h-4 w-4" />}
               className="flex-1 sm:flex-initial"
             >
@@ -574,7 +600,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
             <ActionBtn
               onClick={merge}
               loading={loading}
-              disabled={pages.length - deletedPages.size < 2}
+              disabled={activePageCount < 2}
               icon={<ZapIcon className="h-4 w-4" />}
               className="flex-1 sm:flex-initial"
             >
@@ -628,7 +654,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                   </ActionBtn>
                   <ActionBtn
                     variant="secondary"
-                    onClick={() => { setFiles([]); setPages([]); setDeletedPages(new Set()); setStatus(null); setMergedBlob(null); }}
+                    onClick={clearAll}
                     icon={<RotateCcw className="h-4 w-4" />}
                   >
                     Start Over
