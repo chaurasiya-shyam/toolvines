@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -34,9 +35,10 @@ function toLocalDateValue(d: Date): string {
 const STROKE = 220;
 
 export default function DaysCountdownTimer() {
+  const preset = useToolPreset();
   const [targetDate, setTargetDate] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
+    {
+      const params = readToolQuery(preset);
       const urlDate = params.get('date');
       if (urlDate && /^\d{4}-\d{2}-\d{2}$/.test(urlDate)) {
         return urlDate;
@@ -48,12 +50,7 @@ export default function DaysCountdownTimer() {
   });
 
   const [label, setLabel] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const urlLabel = params.get('label');
-      if (urlLabel) return urlLabel;
-    }
-    return 'New Year';
+    return readToolQuery(preset).get('label') || 'New Year';
   });
 
   const [now, setNow] = useState<Date | null>(() => {

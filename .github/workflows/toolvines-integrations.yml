@@ -1,0 +1,56 @@
+name: ToolVines integrations
+on:
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'lib/image-processing/**'
+      - 'integrations/**'
+      - '.github/workflows/toolvines-integrations.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: integrations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 9
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Strict image core tests
+        run: pnpm exec vitest run lib/image-processing/browser.test.ts
+      - name: Prepare pinned English and Hindi OCR assets
+        run: node integrations/form-assistant/scripts/fetch-models.mjs "$RUNNER_TEMP/toolvines-ocr-models"
+      - name: Build and test browser extension
+        run: |
+          TOOLVINES_OCR_LANG_DIR="$RUNNER_TEMP/toolvines-ocr-models" node integrations/form-assistant/scripts/build.mjs
+          node --test integrations/form-assistant/tests/*.test.mjs
+          node integrations/form-assistant/tests/browser-smoke.mjs
+          node integrations/form-assistant/tests/panel-smoke.mjs
+          xvfb-run -a node integrations/form-assistant/tests/extension-load.mjs
+      - name: Save tested unpacked extension for reviewer download
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: toolvines-form-assistant-release-candidate
+          path: integrations/form-assistant/dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build and test ChatGPT MCP service
+        working-directory: integrations/chatgpt
+        run: |
+          pnpm --ignore-workspace install --frozen-lockfile
+          pnpm --ignore-workspace run build
+          pnpm --ignore-workspace test
+          node tests/widget.browser.mjs

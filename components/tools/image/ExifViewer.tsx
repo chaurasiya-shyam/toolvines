@@ -409,7 +409,7 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
                     Extracted Tag Records
                   </h4>
-                  <input
+                  <input aria-label="Extracted Tag Records"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}

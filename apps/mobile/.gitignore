@@ -1,0 +1,10 @@
+dist/
+node_modules/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+test-results/
+playwright-report/
+public/local-assets/

@@ -12,7 +12,7 @@ function toYaml(value: unknown, depth = 0): string {
     return value
       .map((item) => {
         if (item && typeof item === 'object') {
-          return `${indent}-\n${toYaml(item, depth + 1)}`;
+          return isEmpty(item) ? `${indent}- ${toYaml(item)}` : `${indent}-\n${toYaml(item, depth + 1)}`;
         }
 
         return `${indent}- ${formatScalar(item)}`;
@@ -21,13 +21,19 @@ function toYaml(value: unknown, depth = 0): string {
   }
 
   if (value && typeof value === 'object') {
+    if (Object.keys(value).length === 0) {
+      return `${indent}{}`;
+    }
+
     return Object.entries(value as Record<string, unknown>)
       .map(([key, child]) => {
         if (child && typeof child === 'object') {
-          return `${indent}${key}:\n${toYaml(child, depth + 1)}`;
+          return isEmpty(child)
+            ? `${indent}${formatKey(key)}: ${toYaml(child)}`
+            : `${indent}${formatKey(key)}:\n${toYaml(child, depth + 1)}`;
         }
 
-        return `${indent}${key}: ${formatScalar(child)}`;
+        return `${indent}${formatKey(key)}: ${formatScalar(child)}`;
       })
       .join('\n');
   }
@@ -35,9 +41,19 @@ function toYaml(value: unknown, depth = 0): string {
   return `${indent}${formatScalar(value)}`;
 }
 
+function isEmpty(value: object) {
+  return Object.keys(value).length === 0;
+}
+
+function formatKey(key: string) {
+  return /^[A-Za-z_][\w-]*$/.test(key) ? key : JSON.stringify(key);
+}
+
 function formatScalar(value: unknown) {
   if (typeof value === 'string') {
-    if (/[\s#:[\]{}|>&!%@`]/.test(value)) {
+    // Quote anything YAML would read as a number, date, boolean, null or syntax.
+    const looksTyped = /^(?:[-+]?[.\d]|0x|(?:true|false|yes|no|on|off|null|y|n)$)/i.test(value);
+    if (value === '' || looksTyped || /[\s#:[\]{}|>&*!%@`"',\\]|^[-?=~<]/.test(value)) {
       return JSON.stringify(value);
     }
     return value;

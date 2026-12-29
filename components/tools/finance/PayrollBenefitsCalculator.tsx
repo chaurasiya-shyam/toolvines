@@ -153,8 +153,8 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
     };
   }, [monthlyGross, capPfStatutory]);
 
-  const laborCopyText = `Labor Cost (Employer CTC Breakdown)\nMonthly Gross Salary: ₹${monthlyGross.toLocaleString()}\nEmployer PF: ₹${Math.round(laborCostResults.employerPf).toLocaleString()} (EPF + EPS)\nEmployer ESI: ₹${Math.round(laborCostResults.employerEsi).toLocaleString()}\nGratuity Provision: ₹${Math.round(laborCostResults.gratuity).toLocaleString()}\nTotal Monthly CTC: ₹${laborCostResults.totalMonthlyCtc.toLocaleString()}\nTotal Annual CTC: ₹${laborCostResults.totalAnnualCtc.toLocaleString()}`;
-  const epfCopyText = `EPF Interest & Growth\nOpening Balance: ₹${openingBalance.toLocaleString()}\nInterest Rate: ${interestRate}%\nYears: ${epfYears}\nTotal Deposits: ₹${epfInterestResults.totalDeposits.toLocaleString()}\nTotal Interest: ₹${epfInterestResults.totalInterest.toLocaleString()}\nClosing Balance: ₹${epfInterestResults.finalBalance.toLocaleString()}`;
+  const laborCopyText = `Labor Cost (Employer CTC Breakdown)\nMonthly Gross Salary: ₹${monthlyGross.toLocaleString('en-IN')}\nEmployer PF: ₹${Math.round(laborCostResults.employerPf).toLocaleString('en-IN')} (EPF + EPS)\nEmployer ESI: ₹${Math.round(laborCostResults.employerEsi).toLocaleString('en-IN')}\nGratuity Provision: ₹${Math.round(laborCostResults.gratuity).toLocaleString('en-IN')}\nTotal Monthly CTC: ₹${laborCostResults.totalMonthlyCtc.toLocaleString('en-IN')}\nTotal Annual CTC: ₹${laborCostResults.totalAnnualCtc.toLocaleString('en-IN')}`;
+  const epfCopyText = `EPF Interest & Growth\nOpening Balance: ₹${openingBalance.toLocaleString('en-IN')}\nInterest Rate: ${interestRate}%\nYears: ${epfYears}\nTotal Deposits: ₹${epfInterestResults.totalDeposits.toLocaleString('en-IN')}\nTotal Interest: ₹${epfInterestResults.totalInterest.toLocaleString('en-IN')}\nClosing Balance: ₹${epfInterestResults.finalBalance.toLocaleString('en-IN')}`;
 
   return (
     <div className="space-y-6">
@@ -195,9 +195,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Monthly Gross Salary</span>
-                <span className="text-indigo-600 font-bold">₹ {monthlyGross.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {monthlyGross.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Monthly Gross Salary"
                 type="range"
                 min="10000"
                 max="300000"
@@ -206,7 +206,7 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 onChange={(e) => setMonthlyGross(Number(e.target.value))}
                 className="w-full mt-2 accent-indigo-600"
               />
-              <input
+              <input aria-label="Monthly gross salary"
                 type="number" placeholder="0"
                 value={monthlyGross === 0 ? '' : monthlyGross}
                 onChange={(e) => setMonthlyGross(Number(e.target.value))}
@@ -267,17 +267,17 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
               <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
                 <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Monthly CTC Cost</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {laborCostResults.totalMonthlyCtc.toLocaleString()}</span>
+                  <span className="text-3xl font-black text-indigo-700">₹ {laborCostResults.totalMonthlyCtc.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
-                  Gross Salary: ₹{monthlyGross.toLocaleString()}
+                  Gross Salary: ₹{monthlyGross.toLocaleString('en-IN')}
                 </div>
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
                 <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Total Annual CTC Cost</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {laborCostResults.totalAnnualCtc.toLocaleString()}</span>
+                  <span className="text-3xl font-black text-violet-700">₹ {laborCostResults.totalAnnualCtc.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="mt-3 text-[11px] text-slate-500">
                   Includes retirement provisions & perks
@@ -302,41 +302,41 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                   <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-650">
                     <tr>
                       <td className="py-2.5 font-sans text-slate-700">Base Gross Monthly Salary</td>
-                      <td className="py-2.5 text-right font-semibold">₹ {monthlyGross.toLocaleString()}</td>
+                      <td className="py-2.5 text-right font-semibold">₹ {monthlyGross.toLocaleString('en-IN')}</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 font-sans text-slate-700">Employer EPF (Retirement Savings)</td>
-                      <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.epfContribution).toLocaleString()}</td>
+                      <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.epfContribution).toLocaleString('en-IN')}</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 font-sans text-slate-700">Employer EPS (Pension Scheme contribution)</td>
-                      <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.epsContribution).toLocaleString()}</td>
+                      <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.epsContribution).toLocaleString('en-IN')}</td>
                     </tr>
                     {includeEdliAdmin && (
                       <>
                         <tr>
                           <td className="py-2.5 font-sans text-slate-700">EDLI Insurance Charges (0.50%)</td>
-                          <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.edli).toLocaleString()}</td>
+                          <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.edli).toLocaleString('en-IN')}</td>
                         </tr>
                         <tr>
                           <td className="py-2.5 font-sans text-slate-700">EPF Admin Charges (0.50%)</td>
-                          <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.adminCharges).toLocaleString()}</td>
+                          <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.adminCharges).toLocaleString('en-IN')}</td>
                         </tr>
                       </>
                     )}
                     {laborCostResults.employerEsi > 0 && (
                       <tr>
                         <td className="py-2.5 font-sans text-slate-700">Employer ESI (Medical Cover 3.25%)</td>
-                        <td className="py-2.5 text-right text-indigo-600">₹ {Math.round(laborCostResults.employerEsi).toLocaleString()}</td>
+                        <td className="py-2.5 text-right text-indigo-600">₹ {Math.round(laborCostResults.employerEsi).toLocaleString('en-IN')}</td>
                       </tr>
                     )}
                     <tr>
                       <td className="py-2.5 font-sans text-slate-700">Accrued Gratuity Reserve ({gratuityPct}%)</td>
-                      <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.gratuity).toLocaleString()}</td>
+                      <td className="py-2.5 text-right">₹ {Math.round(laborCostResults.gratuity).toLocaleString('en-IN')}</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 font-sans text-slate-700">Other Perks & Allowances</td>
-                      <td className="py-2.5 text-right">₹ {otherPerksMonthly.toLocaleString()}</td>
+                      <td className="py-2.5 text-right">₹ {otherPerksMonthly.toLocaleString('en-IN')}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -401,16 +401,16 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Closing EPF Balance Projection</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-3xl font-black text-indigo-700">₹ {epfInterestResults.finalBalance.toLocaleString()}</span>
+                <span className="text-3xl font-black text-indigo-700">₹ {epfInterestResults.finalBalance.toLocaleString('en-IN')}</span>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-4 border-t border-indigo-100/50 pt-4 text-xs font-mono">
                 <div>
                   <span className="block text-slate-500 font-sans">Total Deposits:</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {epfInterestResults.totalDeposits.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-slate-800">₹ {epfInterestResults.totalDeposits.toLocaleString('en-IN')}</span>
                 </div>
                 <div>
                   <span className="block text-slate-500 font-sans">Interest Earned:</span>
-                  <span className="text-sm font-bold text-emerald-600">₹ {epfInterestResults.totalInterest.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-emerald-600">₹ {epfInterestResults.totalInterest.toLocaleString('en-IN')}</span>
                 </div>
               </div>
               <div className="mt-4 flex justify-end">
@@ -435,9 +435,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                     {epfInterestResults.yearlyLedger.map((row) => (
                       <tr key={row.year}>
                         <td className="py-2">Year {row.year}</td>
-                        <td className="py-2 text-right">₹ {row.deposits.toLocaleString()}</td>
-                        <td className="py-2 text-right text-emerald-600">₹ {row.interest.toLocaleString()}</td>
-                        <td className="py-2 text-right font-bold text-indigo-700">₹ {row.balance.toLocaleString()}</td>
+                        <td className="py-2 text-right">₹ {row.deposits.toLocaleString('en-IN')}</td>
+                        <td className="py-2 text-right text-emerald-600">₹ {row.interest.toLocaleString('en-IN')}</td>
+                        <td className="py-2 text-right font-bold text-indigo-700">₹ {row.balance.toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -457,9 +457,9 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Monthly Gross Salary Base</span>
-                <span className="text-indigo-600 font-bold">₹ {monthlyGross.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {monthlyGross.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Monthly Gross Salary Base"
                 type="range"
                 min="10000"
                 max="100000"
@@ -479,10 +479,10 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Monthly Take-Home (Pre-Tax)</span>
               <div className="mt-1">
-                <span className="text-3xl font-black text-indigo-700">₹ {esiPfSplits.netTakehome.toLocaleString()}</span>
+                <span className="text-3xl font-black text-indigo-700">₹ {esiPfSplits.netTakehome.toLocaleString('en-IN')}</span>
               </div>
               <div className="mt-3 text-[11px] text-slate-500">
-                Total monthly statutory deductions: ₹{Math.round(esiPfSplits.totalEmployeeDeductions).toLocaleString()}
+                Total monthly statutory deductions: ₹{Math.round(esiPfSplits.totalEmployeeDeductions).toLocaleString('en-IN')}
               </div>
             </div>
 
@@ -498,15 +498,15 @@ export default function PayrollBenefitsCalculator({ tool }: ToolRendererProps) {
                 <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-650">
                   <tr>
                     <td className="py-2.5 font-sans text-slate-700">Employee EPF (12% of Basic)</td>
-                    <td className="py-2.5 text-right text-red-600">₹ {Math.round(esiPfSplits.empPf).toLocaleString()}</td>
+                    <td className="py-2.5 text-right text-red-600">₹ {Math.round(esiPfSplits.empPf).toLocaleString('en-IN')}</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 font-sans text-slate-700">Employee ESI (0.75% of Gross, if eligible)</td>
-                    <td className="py-2.5 text-right text-red-600">₹ {Math.round(esiPfSplits.empEsi).toLocaleString()}</td>
+                    <td className="py-2.5 text-right text-red-600">₹ {Math.round(esiPfSplits.empEsi).toLocaleString('en-IN')}</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 font-sans text-slate-700">Professional Tax (PT)</td>
-                    <td className="py-2.5 text-right text-red-600">₹ {Math.round(esiPfSplits.pt).toLocaleString()}</td>
+                    <td className="py-2.5 text-right text-red-600">₹ {Math.round(esiPfSplits.pt).toLocaleString('en-IN')}</td>
                   </tr>
                 </tbody>
               </table>

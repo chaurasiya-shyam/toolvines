@@ -1,7 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, ChevronDown, BookOpen, Calculator, Coins, TrendingUp, Target, Info } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
@@ -99,6 +101,7 @@ function GrowthChart({ invested: investedArr, wealth: wealthArr }: { invested: n
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function SipCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [investType, setInvestType] = useState<InvestType>('sip');
 
   // SIP / Lumpsum inputs
@@ -123,16 +126,16 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
 
   // URL sync — read
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qInvest = params.get('invest');
     const qRate = params.get('rate');
     const qTenure = params.get('tenure');
     const qType = params.get('type');
     if (qInvest && !isNaN(Number(qInvest))) setMonthlyInvest(Number(qInvest));
     if (qRate && !isNaN(Number(qRate))) setReturnRate(Number(qRate));
-    if (qTenure && !isNaN(Number(qTenure))) setTenureYears(Number(qTenure));
+    if (qTenure && !isNaN(Number(qTenure))) setTenureYears(parseYears(qTenure));
     if (qType === 'sip' || qType === 'lumpsum' || qType === 'stepup') setInvestType(qType);
-  }, []);
+  }, [preset]);
 
   // URL sync — write (only after user interacts)
   useEffect(() => {
@@ -234,9 +237,9 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
   const goalSIP = useMemo(() => {
     const r = returnRate / 12 / 100;
     const n = tenureYears * 12;
-    if (goalAmount <= 0 || r <= 0 || n <= 0) return { sip: 0, lumpsum: 0 };
-    // SIP needed
-    const sip = (goalAmount * r) / (((Math.pow(1 + r, n) - 1) / r) * (1 + r));
+    if (goalAmount <= 0 || r < 0 || n <= 0) return { sip: 0, lumpsum: 0 };
+    // SIP needed (at 0% the goal is simply split over the months)
+    const sip = r === 0 ? goalAmount / n : (goalAmount * r) / (((Math.pow(1 + r, n) - 1) / r) * (1 + r));
     // Lumpsum needed
     const lumpsum = goalAmount / Math.pow(1 + returnRate / 100, tenureYears);
     return { sip: Math.ceil(sip), lumpsum: Math.ceil(lumpsum) };
@@ -352,7 +355,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
               aria-label="Investment amount slider"
             />
-            <input
+            <input aria-label="Monthly investment"
               type="number"
               value={monthlyInvest === 0 ? '' : monthlyInvest}
               onChange={(e) => setMonthlyInvest(Number(e.target.value))}
@@ -379,7 +382,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
                 className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
                 aria-label="Annual step-up increment percentage slider"
               />
-              <input
+              <input aria-label="Yearly step-up percentage"
                 type="number"
                 value={stepUpPct === 0 ? '' : stepUpPct}
                 onChange={(e) => setStepUpPct(Number(e.target.value))}
@@ -403,14 +406,14 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               max="35"
               step="0.5"
               value={returnRate}
-              onChange={(e) => setReturnRate(Number(e.target.value))}
+              onChange={(e) => setReturnRate(parseRate(e.target.value))}
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
               aria-label="Expected return rate slider"
             />
-            <input
+            <input aria-label="Return rate"
               type="number"
               value={returnRate === 0 ? '' : returnRate}
-              onChange={(e) => setReturnRate(Number(e.target.value))}
+              onChange={(e) => setReturnRate(parseRate(e.target.value))}
               className="tv-input"
               step="0.1"
               min="0"
@@ -430,14 +433,14 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
               max="40"
               step="1"
               value={tenureYears}
-              onChange={(e) => setTenureYears(Number(e.target.value))}
+              onChange={(e) => setTenureYears(parseYears(e.target.value))}
               className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
               aria-label="Investment tenure slider"
             />
-            <input
+            <input aria-label="Tenure in years"
               type="number"
               value={tenureYears === 0 ? '' : tenureYears}
-              onChange={(e) => setTenureYears(Number(e.target.value))}
+              onChange={(e) => setTenureYears(parseYears(e.target.value))}
               className="tv-input"
               min="1"
               placeholder="Tenure in years"
@@ -495,8 +498,8 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
                   <label htmlFor="inflation-rate" className="font-bold">Assumed Inflation Rate (%)</label>
                   <span className="text-amber-600 font-bold">{inflationRate}%</span>
                 </div>
-                <input id="inflation-rate" type="range" min="1" max="15" step="0.5" value={inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-amber-500 cursor-pointer" aria-label="Inflation rate slider" />
-                <input type="number" placeholder="0" value={inflationRate === 0 ? '' : inflationRate} onChange={(e) => setInflationRate(Number(e.target.value))} className="tv-input" step="0.5" min="0" />
+                <input id="inflation-rate" type="range" min="1" max="15" step="0.5" value={inflationRate} onChange={(e) => setInflationRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-amber-500 cursor-pointer" aria-label="Inflation rate slider" />
+                <input aria-label="Inflation rate" type="number" placeholder="0" value={inflationRate === 0 ? '' : inflationRate} onChange={(e) => setInflationRate(parseRate(e.target.value))} className="tv-input" step="0.5" min="0" />
               </div>
             )}
             <div className="flex items-baseline gap-2">
@@ -616,7 +619,7 @@ export default function SipCalculator({ tool }: ToolRendererProps) {
             <span>Export CSV</span>
           </button>
         </div>
-        <div className="max-h-[220px] overflow-y-auto pr-1">
+        <div tabIndex={0} role="region" aria-label="Year by year growth" className="max-h-[220px] overflow-y-auto pr-1">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase tracking-wider sticky top-0 bg-white z-10 text-[10px]">

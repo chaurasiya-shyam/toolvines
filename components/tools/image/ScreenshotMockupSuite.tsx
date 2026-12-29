@@ -1,5 +1,6 @@
 'use client';
 
+import { checkImageReadable } from '@/lib/validation';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { 
   Image as ImageIcon, Download, Layers, AlertCircle, Sparkle, Undo2, Redo2, 
@@ -366,14 +367,21 @@ function processData(items) {
   // ─── Input Upload Handlers ──────────────────────────────────────────────────
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, isAfter: boolean = false) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (file) {
       processUpload(file, isAfter);
     }
   };
 
-  const processUpload = (file: File, isAfter: boolean = false) => {
+  const processUpload = async (file: File, isAfter: boolean = false) => {
     if (!file.type.startsWith('image/')) {
       setStatus(errorStatus('Please upload an image file (PNG, JPG, WEBP).'));
+      return;
+    }
+    const problem = await checkImageReadable(file);
+    if (problem) {
+      setStatus(errorStatus(problem));
       return;
     }
     const reader = new FileReader();
@@ -1052,7 +1060,7 @@ function processData(items) {
     <div className="flex flex-col xl:flex-row gap-6 w-full min-h-[700px] text-slate-100">
       
       {/* ─── LEFT SIDEBAR: CONTROL DESK ──────────────────────────────────────── */}
-      <div className="w-full xl:w-96 flex flex-col gap-5 p-5 bg-slate-900/60 rounded-xl border border-slate-800 backdrop-blur-md">
+      <div className="w-full xl:w-96 flex flex-col gap-5 p-5 bg-slate-900 rounded-xl border border-slate-800 backdrop-blur-md">
         
         {/* Workspace Mode Selection */}
         <div>
@@ -1091,7 +1099,7 @@ function processData(items) {
 
         {/* Global Canvas Styles */}
         <div className="space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Canvas Canvas & Styles</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Canvas & Styles</h3>
           
           {/* Background Pickers */}
           <div>
@@ -1111,7 +1119,7 @@ function processData(items) {
             </div>
 
             {bgType === 'solid' && (
-              <input 
+              <input aria-label="Background color" 
                 type="color" 
                 value={solidColor}
                 onChange={e => { setSolidColor(e.target.value); captureState(); }}
@@ -1121,13 +1129,13 @@ function processData(items) {
 
             {bgType === 'gradient' && (
               <div className="flex gap-2">
-                <input 
+                <input aria-label="Gradient start color" 
                   type="color" 
                   value={gradient1}
                   onChange={e => { setGradient1(e.target.value); captureState(); }}
                   className="w-1/2 h-8 bg-transparent border border-slate-700 rounded cursor-pointer"
                 />
-                <input 
+                <input aria-label="Gradient end color" 
                   type="color" 
                   value={gradient2}
                   onChange={e => { setGradient2(e.target.value); captureState(); }}
@@ -1144,7 +1152,7 @@ function processData(items) {
                 <span>Canvas Padding</span>
                 <span>{padding}px</span>
               </div>
-              <input 
+              <input aria-label="Canvas Padding" 
                 type="range" min="10" max="120" value={padding} 
                 onChange={e => setPadding(Number(e.target.value))}
                 className="w-full accent-indigo-500"
@@ -1156,7 +1164,7 @@ function processData(items) {
                 <span>Border Radius</span>
                 <span>{borderRadius}px</span>
               </div>
-              <input 
+              <input aria-label="Border Radius" 
                 type="range" min="0" max="50" value={borderRadius} 
                 onChange={e => setBorderRadius(Number(e.target.value))}
                 className="w-full accent-indigo-500"
@@ -1168,7 +1176,7 @@ function processData(items) {
                 <span>Shadow Blur</span>
                 <span>{shadowBlur}px</span>
               </div>
-              <input 
+              <input aria-label="Shadow Blur" 
                 type="range" min="0" max="60" value={shadowBlur} 
                 onChange={e => setShadowBlur(Number(e.target.value))}
                 className="w-full accent-indigo-500"
@@ -1187,7 +1195,7 @@ function processData(items) {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-400">Reflection Effect</span>
-                <input 
+                <input aria-label="Reflection Effect" 
                   type="checkbox" checked={reflection} 
                   onChange={e => { setReflection(e.target.checked); captureState(); }}
                   className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 bg-slate-800 border-slate-700"
@@ -1199,7 +1207,7 @@ function processData(items) {
                   <span>Graphic Zoom Scale</span>
                   <span>{scale}%</span>
                 </div>
-                <input 
+                <input aria-label="Graphic Zoom Scale" 
                   type="range" min="50" max="150" value={scale} 
                   onChange={e => setScale(Number(e.target.value))}
                   className="w-full accent-indigo-500"
@@ -1212,7 +1220,7 @@ function processData(items) {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Frame Type</label>
-                <select 
+                <select aria-label="Frame Type" 
                   value={frameType} 
                   onChange={e => { setFrameType(e.target.value as any); captureState(); }}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200"
@@ -1225,7 +1233,7 @@ function processData(items) {
 
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Address Bar URL</label>
-                <input 
+                <input aria-label="Address Bar URL" 
                   type="text" value={browserUrl} 
                   onChange={e => setBrowserUrl(e.target.value)}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
@@ -1255,7 +1263,7 @@ function processData(items) {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Select Device Model</label>
-                <select 
+                <select aria-label="Select Device Model" 
                   value={deviceType} 
                   onChange={e => { setDeviceType(e.target.value as any); captureState(); }}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200"
@@ -1269,7 +1277,7 @@ function processData(items) {
 
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Device Tint Color</label>
-                <select 
+                <select aria-label="Device Tint Color" 
                   value={deviceColor} 
                   onChange={e => { setDeviceColor(e.target.value as any); captureState(); }}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200"
@@ -1297,7 +1305,7 @@ function processData(items) {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs text-slate-400 mb-1">Font Size</label>
-                  <input 
+                  <input aria-label="Font Size" 
                     type="number" placeholder="0" value={codeFontSize === 0 ? '' : codeFontSize} 
                     onChange={e => setCodeFontSize(Number(e.target.value))}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100"
@@ -1306,7 +1314,7 @@ function processData(items) {
 
                 <div className="flex items-center justify-between pt-5">
                   <span className="text-xs text-slate-400">Lines</span>
-                  <input 
+                  <input aria-label="Show line numbers" 
                     type="checkbox" checked={codeLineNumbers} 
                     onChange={e => { setCodeLineNumbers(e.target.checked); captureState(); }}
                     className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 bg-slate-800 border-slate-700"
@@ -1320,7 +1328,7 @@ function processData(items) {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Poster Display Name</label>
-                <input 
+                <input aria-label="Poster Display Name" 
                   type="text" value={socialName} 
                   onChange={e => setSocialName(e.target.value)}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
@@ -1329,7 +1337,7 @@ function processData(items) {
 
               <div>
                 <label className="block text-xs text-slate-400 mb-1">User Handle</label>
-                <input 
+                <input aria-label="User Handle" 
                   type="text" value={socialHandle} 
                   onChange={e => setSocialHandle(e.target.value)}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
@@ -1352,7 +1360,7 @@ function processData(items) {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Video Title</label>
-                <input 
+                <input aria-label="Video Title" 
                   type="text" value={ytTitle} 
                   onChange={e => setYtTitle(e.target.value)}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
@@ -1361,7 +1369,7 @@ function processData(items) {
 
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Channel Name</label>
-                <input 
+                <input aria-label="Channel Name" 
                   type="text" value={ytChannel} 
                   onChange={e => setYtChannel(e.target.value)}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
@@ -1412,7 +1420,7 @@ function processData(items) {
                   <span>Comparison Split</span>
                   <span>{comparisonSplit}%</span>
                 </div>
-                <input 
+                <input aria-label="Comparison Split" 
                   type="range" min="5" max="95" value={comparisonSplit} 
                   onChange={e => setComparisonSplit(Number(e.target.value))}
                   className="w-full accent-indigo-500"
@@ -1464,7 +1472,7 @@ function processData(items) {
         )}
 
         {/* Top Control Bar */}
-        <div className="flex items-center justify-between p-4 bg-slate-900/60 rounded-xl border border-slate-800 backdrop-blur-md">
+        <div className="flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-800 backdrop-blur-md">
           <div className="flex items-center gap-3">
             {/* Undo/Redo Buttons */}
             <button 
@@ -1486,7 +1494,7 @@ function processData(items) {
           </div>
 
           <div className="flex items-center gap-3">
-            <select 
+            <select aria-label="Export format" 
               value={exportFormat} 
               onChange={e => setExportFormat(e.target.value as any)}
               className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none"
@@ -1497,7 +1505,7 @@ function processData(items) {
               <option value="pdf">PDF Document</option>
             </select>
 
-            <select 
+            <select aria-label="Export resolution" 
               value={exportResolution} 
               onChange={e => setExportResolution(Number(e.target.value))}
               className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none"
@@ -1531,7 +1539,7 @@ function processData(items) {
           ref={previewContainerRef}
           onDragOver={handleDragOver}
           onDrop={(e) => handleDrop(e, false)}
-          className="relative overflow-hidden flex items-center justify-center p-8 bg-slate-950/60 rounded-xl border border-slate-850 min-h-[500px]"
+          className="relative overflow-hidden flex items-center justify-center p-8 bg-slate-950 rounded-xl border border-slate-850 min-h-[500px]"
           style={{
             background: bgType === 'solid' ? solidColor : bgType === 'gradient' ? `linear-gradient(135deg, ${gradient1}, ${gradient2})` : undefined
           }}
@@ -1737,7 +1745,7 @@ function processData(items) {
           {!mainImage && (
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="absolute inset-4 rounded-xl border-2 border-dashed border-slate-700 flex flex-col items-center justify-center p-8 bg-slate-900/60 backdrop-blur-sm cursor-pointer hover:border-indigo-500 transition text-center"
+              className="absolute inset-4 rounded-xl border-2 border-dashed border-slate-700 flex flex-col items-center justify-center p-8 bg-slate-900 backdrop-blur-sm cursor-pointer hover:border-indigo-500 transition text-center"
             >
               <ImageIcon className="h-10 w-10 text-slate-500 mb-3" />
               <p className="text-sm font-semibold text-slate-200">Drag & Drop Screenshot here</p>
@@ -1758,7 +1766,7 @@ function processData(items) {
 
         {/* Bottom Metadata & Workspace Info card */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-slate-900/40 border border-slate-800 rounded-xl">
+          <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl">
             <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Input Details</h4>
             <div className="text-xs space-y-1 text-slate-300">
               <p>Type: <span className="text-indigo-400 capitalize">{activeMode} template</span></p>
@@ -1767,7 +1775,7 @@ function processData(items) {
             </div>
           </div>
 
-          <div className="p-4 bg-slate-900/40 border border-slate-800 rounded-xl flex items-center justify-between">
+          <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between">
             <div>
               <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Asset Library</h4>
               <p className="text-xs text-slate-500">Overlay stickers and texts onto mockup</p>

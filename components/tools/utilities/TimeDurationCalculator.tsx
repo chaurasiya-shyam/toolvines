@@ -248,15 +248,15 @@ export default function TimeDurationCalculator() {
                     <p className="text-slate-400 mt-0.5">Calendar Span</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-emerald-700">{diffResult.calendar.workdays.toLocaleString()}</p>
+                    <p className="font-mono font-black text-emerald-700">{diffResult.calendar.workdays.toLocaleString('en-US')}</p>
                     <p className="text-slate-400 mt-0.5">Weekdays (Mon–Fri)</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-slate-700">{diffResult.totalHours.toLocaleString()}</p>
+                    <p className="font-mono font-black text-slate-700">{diffResult.totalHours.toLocaleString('en-US')}</p>
                     <p className="text-slate-400 mt-0.5">Total Hours</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-3">
-                    <p className="font-mono font-black text-slate-700">{diffResult.totalSec.toLocaleString()}</p>
+                    <p className="font-mono font-black text-slate-700">{diffResult.totalSec.toLocaleString('en-US')}</p>
                     <p className="text-slate-400 mt-0.5">Total Seconds</p>
                   </div>
                 </div>
@@ -328,9 +328,9 @@ export default function TimeDurationCalculator() {
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
               <div className="flex justify-between items-center mb-2">
                 <p className="text-xs font-medium text-indigo-600 uppercase tracking-wider">Calculated Result</p>
-                <CopyBtn value={`${mathResult.toLocaleString()} (${mathResult.toISOString()})`} />
+                <CopyBtn value={`${mathResult.toLocaleString('en-US')} (${mathResult.toISOString()})`} />
               </div>
-              <p className="font-mono text-2xl font-black text-indigo-700">{mathResult.toLocaleString()}</p>
+              <p className="font-mono text-2xl font-black text-indigo-700">{mathResult.toLocaleString('en-US')}</p>
               <p className="text-xs text-slate-500 mt-1">UTC ISO: {mathResult.toISOString()}</p>
             </div>
           )}

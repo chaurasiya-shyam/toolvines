@@ -1,0 +1,184 @@
+{
+ "subdomains": {
+  "image-resizer": "image-resizer"
+ },
+ "menu": [
+  {
+   "id": "pdf-tools",
+   "tools": [
+    {
+     "id": "pdf-merger",
+     "name": "PDF Merger"
+    },
+    {
+     "id": "pdf-page-extractor",
+     "name": "PDF Page Extractor"
+    },
+    {
+     "id": "pdf-splitter",
+     "name": "PDF Splitter - Extract PDF Pages Online"
+    },
+    {
+     "id": "image-to-pdf",
+     "name": "Image to PDF"
+    }
+   ]
+  },
+  {
+   "id": "image-tools",
+   "tools": [
+    {
+     "id": "qr-code-generator",
+     "name": "Dynamic QR Code Generator"
+    },
+    {
+     "id": "image-compressor",
+     "name": "Image Compressor"
+    },
+    {
+     "id": "image-resizer",
+     "name": "Image Resizer"
+    },
+    {
+     "id": "universal-image-converter",
+     "name": "Universal Image Converter"
+    }
+   ]
+  },
+  {
+   "id": "annotation-tools",
+   "tools": [
+    {
+     "id": "annotation-viewer",
+     "name": "Universal Annotation Tool & Dataset Builder"
+    }
+   ]
+  },
+  {
+   "id": "document-tools",
+   "tools": [
+    {
+     "id": "case-converter",
+     "name": "Case Converter Pro"
+    },
+    {
+     "id": "doc-text-cleaner",
+     "name": "Document Text Cleaner"
+    },
+    {
+     "id": "text-diff-checker",
+     "name": "Visual Text Diff Checker"
+    },
+    {
+     "id": "word-counter-pro",
+     "name": "Word Counter"
+    }
+   ]
+  },
+  {
+   "id": "developer-tools",
+   "tools": [
+    {
+     "id": "base64-encoder-decoder",
+     "name": "Base64 Encoder & Decoder"
+    },
+    {
+     "id": "json-formatter",
+     "name": "JSON Formatter"
+    },
+    {
+     "id": "json-validator",
+     "name": "JSON Validator"
+    },
+    {
+     "id": "jwt-decoder",
+     "name": "JSON Web Token (JWT) Decoder"
+    }
+   ]
+  },
+  {
+   "id": "calculators",
+   "tools": [
+    {
+     "id": "age-calculator",
+     "name": "Advanced Age & Life Milestones Calculator"
+    },
+    {
+     "id": "bmi-calculator",
+     "name": "BMI Calculator"
+    },
+    {
+     "id": "pregnancy-due-date-calculator",
+     "name": "Pregnancy Due Date Calculator"
+    },
+    {
+     "id": "marks-percentage-calculator",
+     "name": "Academic Marks Percentage Calculator"
+    }
+   ]
+  },
+  {
+   "id": "utilities",
+   "tools": [
+    {
+     "id": "business-days-calculator",
+     "name": "Business Days Calculator"
+    },
+    {
+     "id": "days-countdown-timer",
+     "name": "Days Countdown Timer"
+    },
+    {
+     "id": "unix-timestamp-converter",
+     "name": "Unix Timestamp Converter"
+    },
+    {
+     "id": "world-clock",
+     "name": "World Clock"
+    }
+   ]
+  }
+ ],
+ "footer": [
+  {
+   "id": "json-formatter",
+   "name": "JSON Formatter"
+  },
+  {
+   "id": "pdf-merger",
+   "name": "PDF Merger"
+  },
+  {
+   "id": "image-compressor",
+   "name": "Image Compressor"
+  },
+  {
+   "id": "age-calculator",
+   "name": "Advanced Age & Life Milestones Calculator"
+  },
+  {
+   "id": "qr-code-generator",
+   "name": "Dynamic QR Code Generator"
+  },
+  {
+   "id": "case-converter",
+   "name": "Case Converter Pro"
+  },
+  {
+   "id": "pdf-to-images",
+   "name": "PDF to Images"
+  },
+  {
+   "id": "image-to-pdf",
+   "name": "Image to PDF"
+  },
+  {
+   "id": "base64-encoder-decoder",
+   "name": "Base64 Encoder & Decoder"
+  },
+  {
+   "id": "url-encoder",
+   "name": "URL Encoder/Decoder"
+  }
+ ]
+}

@@ -148,8 +148,8 @@ export function calculatePregnancyWeekDetails(params: {
     return {
       valid: false,
       warning: 'Select a valid calendar date in YYYY-MM-DD format.',
-      dueDateStr: 'Invalid Date',
-      conceptionDateStr: 'Invalid Date',
+      dueDateStr: 'Choose a date',
+      conceptionDateStr: 'Choose a date',
       weeks: 0,
       days: 0,
       totalDays: 0,

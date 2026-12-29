@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useCallback } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ChevronDown, BookOpen, Calculator, Compass, Ruler, ArrowLeftRight, History, Trash2 } from 'lucide-react';
 
@@ -83,13 +84,13 @@ const STATE_FACTORS: Record<string, StateFactor> = {
   up_kucha: { bigha: 9075, katha: 453.75, biswa: 453.75 }, // UP Kucha Bigha
   bihar: { bigha: 27211, katha: 1360.55, biswa: 1360.55 },
   rajasthan: { bigha: 27225, katha: 1361.25, biswa: 1361.25 },
-  mp: { bigha: 27225, katha: 1361.25, biswa: 1361.25 },
+  mp: { bigha: 12000, katha: 600, biswa: 600 },
   haryana: { bigha: 27225, katha: 1361.25, biswa: 1361.25 },
   punjab: { bigha: 9075, katha: 453.75, biswa: 453.75 }, // local canal bigha
-  himachal: { bigha: 9075, katha: 453.75, biswa: 453.75 },
-  uttarakhand: { bigha: 24000, katha: 1200, biswa: 1200 },
+  himachal: { bigha: 8712, katha: 435.6, biswa: 435.6 },
+  uttarakhand: { bigha: 6804, katha: 340.2, biswa: 340.2 },
   'west-bengal': { bigha: 14400, katha: 720, biswa: 720 },
-  assam: { bigha: 14400, katha: 720, biswa: 720 },
+  assam: { bigha: 14400, katha: 2880, biswa: 720 },
   jharkhand: { bigha: 27211, katha: 1360.55, biswa: 1360.55 },
 };
 
@@ -98,11 +99,11 @@ const STATE_LABELS: Record<string, string> = {
   up_kucha: 'Uttar Pradesh (Kucha Bigha - 9,075 sq ft)',
   bihar: 'Bihar (27,211 sq ft)',
   rajasthan: 'Rajasthan (27,225 sq ft)',
-  mp: 'Madhya Pradesh (27,225 sq ft)',
+  mp: 'Madhya Pradesh (12,000 sq ft)',
   haryana: 'Haryana (27,225 sq ft)',
   punjab: 'Punjab / Haryana Local (9,075 sq ft)',
-  himachal: 'Himachal Pradesh (9,075 sq ft)',
-  uttarakhand: 'Uttarakhand (24,000 sq ft)',
+  himachal: 'Himachal Pradesh (8,712 sq ft)',
+  uttarakhand: 'Uttarakhand (6,804 sq ft)',
   'west-bengal': 'West Bengal (14,400 sq ft)',
   assam: 'Assam (14,400 sq ft)',
   jharkhand: 'Jharkhand (27,211 sq ft)',
@@ -120,6 +121,7 @@ function saveHistory(entries: HistoryEntry[]) {
 }
 
 export default function UniversalLandUnitConverter() {
+  const preset = useToolPreset();
   const [value, setValue] = useState<number>(1);
   const [fromUnit, setFromUnit] = useState<string>('acre');
   const [toUnit, setToUnit] = useState<string>('square-feet');
@@ -130,7 +132,7 @@ export default function UniversalLandUnitConverter() {
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qValue = params.get('value');
     const qFrom = params.get('from');
     const qTo = params.get('to');
@@ -147,20 +149,8 @@ export default function UniversalLandUnitConverter() {
       if (qState && STATE_FACTORS[qState]) {
         setStateRegion(qState);
       }
-
-      // Detect regional Bangladesh aliases from path (if not overridden by queries)
-      if (!qFrom && !qTo) {
-        const path = window.location.pathname;
-        if (path.includes('katha-converter-bangladesh')) {
-          setFromUnit('katha');
-          setToUnit('square-feet');
-        } else if (path.includes('decimal-converter-bangladesh')) {
-          setFromUnit('decimal');
-          setToUnit('square-feet');
-        }
-      }
     }, 0);
-  }, []);
+  }, [preset]);
 
   // Sync state to URL search parameters on change
   useEffect(() => {
@@ -314,9 +304,9 @@ export default function UniversalLandUnitConverter() {
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-semibold text-slate-600">
               <label htmlFor="conv-val" className="tv-label font-bold">Input Value</label>
-              <span className="text-indigo-600 font-bold">{value.toLocaleString()} {UNIT_LABELS[fromUnit] || fromUnit}</span>
+              <span className="text-indigo-600 font-bold">{value.toLocaleString('en-US')} {UNIT_LABELS[fromUnit] || fromUnit}</span>
             </div>
-            <input
+            <input aria-label="Area value slider"
               id="conv-val-slider"
               type="range"
               min={sliderConfig.min}
@@ -665,8 +655,8 @@ export default function UniversalLandUnitConverter() {
               </p>
               <ul className="list-disc pl-5 mt-2 text-xs space-y-1.5 text-slate-500">
                 <li><strong>Uttar Pradesh:</strong> 1 Pucca Bigha is 27,225 sq ft. However, a local Kucha Bigha is exactly 9,075 sq ft (often used for farm leases).</li>
-                <li><strong>West Bengal and Assam:</strong> 1 Bigha is standardized at exactly 14,400 sq ft, which is exactly one-third of an acre.</li>
-                <li><strong>Punjab & Haryana:</strong> Local agricultural calculations use Bighas equivalent to 9,075 sq ft (equivalent to 1,000 square yards).</li>
+                <li><strong>West Bengal and Assam:</strong> 1 Bigha is standardized at exactly 14,400 sq ft, which is about one-third of an acre. Assam divides it into 5 Katha, West Bengal into 20.</li>
+                <li><strong>Punjab & Haryana:</strong> Local agricultural calculations use Bighas equivalent to 9,075 sq ft (about 1,008 square yards).</li>
               </ul>
             </div>
           </div>

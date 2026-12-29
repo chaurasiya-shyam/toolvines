@@ -1,3 +1,4 @@
+import { getSearchTitle, trimDescription } from '@/lib/seo/search-text';
 import type { Metadata } from 'next';
 import { getToolsByCategory } from '@/lib/catalog';
 import type { Category, Tool } from '@/lib/catalog';
@@ -25,7 +26,8 @@ type BaseMetadataInput = {
 export function buildPageMetadata({ title, description, canonicalPath, ogAlt, openGraphPath, keywords, robots }: BaseMetadataInput): Metadata {
   // Strip duplicate brand suffixes if passed in (e.g. '... | ToolVines') since layout template adds '%s | ToolVines'
   const cleanTitle = title.replace(/\s*\|\s*Tool\s*Vines.*$/i, '').trim();
-  const absoluteOgUrl = toAbsoluteUrl(`/api/og?title=${encodeURIComponent(cleanTitle)}`);
+  // Must be a PNG or JPG: WhatsApp, Facebook, X and LinkedIn ignore SVG previews such as /api/og.
+  const absoluteOgUrl = toAbsoluteUrl('/og-image.png');
 
   return {
     title: cleanTitle,
@@ -83,8 +85,8 @@ export function buildToolMetadata(tool: Tool): Metadata {
   const metaDescription = tool.fullDescription || tool.description;
 
   return buildPageMetadata({
-    title: tool.name,
-    description: metaDescription,
+    title: getSearchTitle(tool),
+    description: trimDescription(metaDescription),
     canonicalPath,
     ogAlt: `${tool.name} on ${SITE_NAME}`,
     keywords: tool.keywords,

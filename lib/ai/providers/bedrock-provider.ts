@@ -7,8 +7,13 @@ import {
   type Message,
 } from '@aws-sdk/client-bedrock-runtime';
 import {
+  isRejectedBeforeBilling,
   logStructured,
+  requireAttemptAdmission,
+  settleAttempt,
   type AIProvider,
+  type AiAttemptAdmission,
+  type AiAttemptSettlement,
   type AiChatMessage,
   type BedrockInvokeParams,
   type BedrockInvokeResult,
@@ -95,6 +100,12 @@ function toBedrockMessages(messages: AiChatMessage[]): Message[] {
   }));
 }
 
+function httpStatusOf(err: unknown): number | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const status = (err as { $metadata?: { httpStatusCode?: unknown } }).$metadata?.httpStatusCode;
+  return typeof status === 'number' ? status : undefined;
+}
+
 function isFallbackEligible(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const anyErr = err as { name?: string; $metadata?: { httpStatusCode?: number }; message?: string };
@@ -132,7 +143,10 @@ function resolveCandidateModels(primary?: string, fallback?: string): string[] {
 
 export type BedrockStreamEvent =
   | { type: 'delta'; text: string }
-  | { type: 'done'; modelId: string; usage?: { inputTokens: number; outputTokens: number } };
+  | { type: 'done'; modelId: string; truncated?: boolean; usage?: { inputTokens: number; outputTokens: number } };
+
+/** A streamed answer may take this long in all, just under the 60 seconds the server is given. */
+const STREAM_DEADLINE_MS = 52_000;
 
 export class BedrockProvider implements AIProvider {
   private client: BedrockRuntimeClient | null = null;
@@ -153,6 +167,7 @@ export class BedrockProvider implements AIProvider {
       this.region = currentRegion;
       this.client = new BedrockRuntimeClient({
         region: this.region,
+        maxAttempts: 1,
       });
     }
     return this.client;
@@ -193,23 +208,36 @@ export class BedrockProvider implements AIProvider {
     return input;
   }
 
-  async generate(prompt: string, systemPrompt = ''): Promise<string> {
+  async generate(
+    prompt: string,
+    systemPrompt = '',
+    maxTokens = 1000,
+    admit?: AiAttemptAdmission,
+    settle?: AiAttemptSettlement,
+  ): Promise<string> {
     const res = await this.invokeConverse({
       modelId: BEDROCK_TIER_PROFILES.lite.primary,
       fallbackModelId: BEDROCK_TIER_PROFILES.lite.fallback,
       systemPrompt,
       messages: [{ role: 'user', content: prompt }],
-      maxTokens: 1000,
+      maxTokens,
+      admit,
+      settle,
       temperature: 0.4,
     });
+    await settleAttempt(settle, res.usage
+      ? { model: res.modelId, kind: 'usage', inputTokens: res.usage.inputTokens, outputTokens: res.usage.outputTokens }
+      : { model: res.modelId, kind: 'unknown' });
     return res.text;
   }
 
   async invokeConverse(params: BedrockInvokeParams): Promise<BedrockInvokeResult> {
+    requireAttemptAdmission(params.admit);
     const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
 
     for (const candidateModel of uniqueCandidates) {
+      if (params.admit && !await params.admit(candidateModel)) throw new Error('AI budget admission refused.');
       const controller = new AbortController();
       const timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
 
@@ -257,6 +285,8 @@ export class BedrockProvider implements AIProvider {
         if (isMarketplaceBillingError(err)) {
           billingDeniedModelUntil.set(candidateModel, Date.now() + MARKETPLACE_BILLING_COOLDOWN_MS);
         }
+        await settleAttempt(params.settle, isRejectedBeforeBilling(httpStatusOf(err))
+          ? { model: candidateModel, kind: 'rejected' } : { model: candidateModel, kind: 'unknown' });
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
@@ -278,12 +308,16 @@ export class BedrockProvider implements AIProvider {
   }
 
   async *invokeConverseStream(params: BedrockInvokeParams): AsyncGenerator<BedrockStreamEvent> {
+    requireAttemptAdmission(params.admit);
     const uniqueCandidates = resolveCandidateModels(params.modelId, params.fallbackModelId);
     let lastError: unknown = null;
+    const deadline = Date.now() + STREAM_DEADLINE_MS;
 
     for (const candidateModel of uniqueCandidates) {
+      if (params.admit && !await params.admit(candidateModel)) throw new Error('AI budget admission refused.');
       const controller = new AbortController();
-      const timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
+      let timeoutHandle = setTimeout(() => controller.abort(), this.timeoutMs);
+      let emittedAny = false;
 
       try {
         const input = this.buildInput(candidateModel, params) as ConverseStreamCommandInput;
@@ -295,15 +329,21 @@ export class BedrockProvider implements AIProvider {
           throw new Error(`Bedrock stream missing for ${candidateModel}.`);
         }
 
-        let emittedAny = false;
+        let truncated = false;
         let usage: { inputTokens: number; outputTokens: number } | undefined;
 
         for await (const chunk of response.stream) {
           const textDelta = chunk.contentBlockDelta?.delta?.text;
           if (textDelta) {
+            if (!emittedAny) {
+              // Text is arriving, so let a long answer finish.
+              clearTimeout(timeoutHandle);
+              timeoutHandle = setTimeout(() => controller.abort(), Math.max(0, deadline - Date.now()));
+            }
             emittedAny = true;
             yield { type: 'delta', text: textDelta };
           }
+          if (chunk.messageStop?.stopReason === 'max_tokens') truncated = true;
           if (chunk.metadata?.usage) {
             usage = {
               inputTokens: chunk.metadata.usage.inputTokens ?? 0,
@@ -317,7 +357,7 @@ export class BedrockProvider implements AIProvider {
           throw new Error(`Bedrock stream from ${candidateModel} returned no text.`);
         }
 
-        yield { type: 'done', modelId: candidateModel, usage };
+        yield { type: 'done', modelId: candidateModel, truncated, usage };
         return;
       } catch (err) {
         clearTimeout(timeoutHandle);
@@ -325,6 +365,9 @@ export class BedrockProvider implements AIProvider {
         if (isMarketplaceBillingError(err)) {
           billingDeniedModelUntil.set(candidateModel, Date.now() + MARKETPLACE_BILLING_COOLDOWN_MS);
         }
+        // Only a request refused before any text streamed is known to be unbilled.
+        await settleAttempt(params.settle, !emittedAny && isRejectedBeforeBilling(httpStatusOf(err))
+          ? { model: candidateModel, kind: 'rejected' } : { model: candidateModel, kind: 'unknown' });
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
@@ -334,7 +377,8 @@ export class BedrockProvider implements AIProvider {
           error: err instanceof Error ? err.message : String(err),
         });
 
-        if (!isFallbackEligible(err)) {
+        // Once text has been sent, a second model would append a different answer to it.
+        if (emittedAny || !isFallbackEligible(err)) {
           throw err;
         }
       }

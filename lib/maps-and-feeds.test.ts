@@ -41,6 +41,7 @@ describe('Resilient API feeds, map tiles, and offline transliteration', () => {
       setUrl(url: string) {
         this._url = url;
       },
+      options: {},
       addTo: vi.fn(),
     };
     const mockL = {
@@ -57,8 +58,8 @@ describe('Resilient API feeds, map tiles, and offline transliteration', () => {
     handlers.tileerror();
     expect(layer._url).toBe(MAP_TILE_THEMES.satellite.url);
 
-    layer._tvSwitchTheme('voyager');
-    expect(layer._url).toBe(MAP_TILE_THEMES.voyager.url);
+    layer._tvSwitchTheme('street');
+    expect(layer._url).toBe(MAP_TILE_THEMES.street.url);
   });
 
   test('handleGeocodingReverse validates coords and normalizes BigDataCloud -> Photon fallback', async () => {

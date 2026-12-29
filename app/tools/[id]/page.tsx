@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { ToolPageView } from '@/components/tool-page-view';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getToolById, tools } from '@/lib/catalog';
@@ -24,13 +24,6 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
 
 export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
   const { id } = await params;
-
-  if (id === 'jpg-png-converter') {
-    permanentRedirect('/tools/universal-image-converter?from=jpg&to=png');
-  }
-  if (id === 'jpg-webp-converter') {
-    permanentRedirect('/tools/universal-image-converter?from=jpg&to=webp');
-  }
 
   const tool = getToolById(id);
 

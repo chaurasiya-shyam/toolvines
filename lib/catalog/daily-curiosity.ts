@@ -62,10 +62,10 @@ const curiosityFacts: Omit<DailyCuriosityItem, 'toolName'>[] = [
     id: 'subsea-cables',
     question: 'How does internet data travel across oceans so fast?',
     fact: 'Over 99% of international data is carried by subsea fiber optic cables. Light signals transit the Atlantic ocean in less than 60 milliseconds.',
-    toolId: 'internet-route-simulator',
+    toolId: 'how-internet-works',
     icon: '🌐',
     badge: 'Geography & Networks',
-    ctaText: 'Trace Data Paths',
+    ctaText: 'See How It Works',
   },
   {
     id: 'fractional-reserve',

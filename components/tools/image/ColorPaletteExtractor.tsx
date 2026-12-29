@@ -445,7 +445,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload Image to Extract Palette"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP files up to 25MB"
+              sublabel="Supports JPG, JPEG, PNG, and WEBP files (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">
@@ -458,7 +458,7 @@ export default function ColorPaletteExtractor({ tool, workflowConfig }: ToolRend
                   <span>Number of Dominant Colors</span>
                   <span className="font-mono">{paletteCount}</span>
                 </div>
-                <input
+                <input aria-label="Number of Dominant Colors"
                   type="range"
                   min="2"
                   max="12"

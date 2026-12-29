@@ -78,7 +78,7 @@ export default function HowHttpsWorks() {
           <div className="flex items-center gap-6 bg-slate-950 p-6 rounded-2xl border border-slate-800 w-full relative">
             <div className="flex flex-col items-center">
               <div className="h-10 w-10 bg-indigo-500/10 rounded-full border border-indigo-500/30 flex items-center justify-center text-indigo-400">🌐</div>
-              <span className="text-[10px] text-slate-500 font-bold mt-1 uppercase">Browser</span>
+              <span className="text-[10px] text-slate-400 font-bold mt-1 uppercase">Browser</span>
             </div>
 
             {/* Pulsing request path */}
@@ -91,11 +91,11 @@ export default function HowHttpsWorks() {
             </div>
 
             <div className="flex flex-col items-center">
-              <div className="h-10 w-10 bg-slate-850 rounded-full border border-slate-800 flex items-center justify-center text-slate-500">🏦</div>
-              <span className="text-[10px] text-slate-500 font-bold mt-1 uppercase">Server</span>
+              <div className="h-10 w-10 bg-slate-850 rounded-full border border-slate-800 flex items-center justify-center text-slate-400">🏦</div>
+              <span className="text-[10px] text-slate-400 font-bold mt-1 uppercase">Server</span>
             </div>
           </div>
-          <span className="text-[10px] font-mono text-slate-500">Payload: ClientHello [TLS 1.3, AES_256_GCM, ECDHE_RSA]</span>
+          <span className="text-[10px] font-mono text-slate-400">Payload: ClientHello [TLS 1.3, AES_256_GCM, ECDHE_RSA]</span>
         </div>
       ),
     },
@@ -114,7 +114,7 @@ export default function HowHttpsWorks() {
                 className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all ${
                   certStatus === status
                     ? CERT_CONFIGS[status].badgeStyle
-                    : 'border-slate-800 text-slate-500 hover:text-slate-300'
+                    : 'border-slate-800 text-slate-400 hover:text-slate-300'
                 }`}
               >
                 {CERT_CONFIGS[status].label}
@@ -190,7 +190,7 @@ export default function HowHttpsWorks() {
                 <path d="M11 14V10a5 5 0 0 1 10 0" strokeLinecap="round" strokeDasharray="4 2" />
                 <circle cx="16" cy="21" r="2" className="fill-indigo-400" />
               </svg>
-              <span className="text-[9px] text-slate-500 font-mono">Public Key</span>
+              <span className="text-[9px] text-slate-400 font-mono">Public Key</span>
               <span className="text-[8px] text-indigo-400/70 font-mono">RSA_2048 — shared openly</span>
             </div>
 
@@ -203,11 +203,11 @@ export default function HowHttpsWorks() {
                 <path d="M11 14V10a5 5 0 0 1 10 0V14" strokeLinecap="round" />
                 <circle cx="16" cy="21" r="2" className="fill-emerald-400" />
               </svg>
-              <span className="text-[9px] text-slate-500 font-mono">Private Key</span>
+              <span className="text-[9px] text-slate-400 font-mono">Private Key</span>
               <span className="text-[8px] text-emerald-400/70 font-mono">Kept secret — server only</span>
             </div>
           </div>
-          <div className="text-[10px] text-center text-slate-500 font-mono bg-slate-950 border border-slate-800 rounded-xl p-2.5 w-full">
+          <div className="text-[10px] text-center text-slate-400 font-mono bg-slate-950 border border-slate-800 rounded-xl p-2.5 w-full">
             Pre-master secret encrypted with Public Key → sent to server → decrypted with Private Key → shared session key derived
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function HowHttpsWorks() {
 
           {/* Custom text sandbox */}
           <div className="w-full">
-            <div className="flex justify-between text-[10px] font-mono text-slate-500 mb-1">
+            <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
               <span>Type a secret to see it encrypted:</span>
             </div>
             <input
@@ -282,7 +282,7 @@ export default function HowHttpsWorks() {
                   exit={{ opacity: 0 }}
                   className="bg-emerald-950/20 border border-emerald-900/20 rounded-xl p-4 font-mono text-xs text-emerald-500 leading-relaxed break-all"
                 >
-                  {`{ password: "`}<strong>{encryptedDisplay}</strong>{`" `}<span className="text-slate-500 text-[10px] italic">(AES-256 encrypted)</span>{` }`}
+                  {`{ password: "`}<strong>{encryptedDisplay}</strong>{`" `}<span className="text-slate-400 text-[10px] italic">(AES-256 encrypted)</span>{` }`}
                 </motion.div>
               ) : (
                 <motion.div
@@ -305,9 +305,9 @@ export default function HowHttpsWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           How HTTPS Works Explainer
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
           Follow the SSL/TLS secure handshake process and test how encryption prevents credentials exposure.
         </p>

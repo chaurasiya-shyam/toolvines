@@ -19,7 +19,7 @@ The **Website Audit Suite** is a browser-triggered, server-assisted SEO crawling
 To register this tool and its subdomains in the ToolVines catalog, follow this configuration guide:
 
 ### A. Subdomain Mapping (`proxy.ts`)
-Add routing coordinates to the Next.js middleware in [proxy.ts](file:///d:/poc/TVREPO/proxy.ts):
+Add routing coordinates to the Next.js middleware in [proxy.ts](proxy.ts):
 ```typescript
 const CATEGORY_SUBDOMAINS = {
   // ...
@@ -33,7 +33,7 @@ const TOOL_SUBDOMAINS = {
 ```
 
 ### B. Category Registration (`lib/catalog/data.ts`)
-Add the `seo-tools` category object to the `categories` array in [data.ts](file:///d:/poc/TVREPO/lib/catalog/data.ts):
+Add the `seo-tools` category object to the `categories` array in [data.ts](lib/catalog/data.ts):
 ```typescript
 {
   id: 'seo-tools',

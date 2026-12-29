@@ -42,7 +42,7 @@ export const pdfSignerManifest: ToolManifest = {
     },
   ],
   schema: {
-    applicationCategory: 'SecurityApplication',
+    applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     price: '0',
     priceCurrency: 'USD',

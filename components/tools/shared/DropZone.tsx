@@ -4,9 +4,14 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 import { Upload, AlertTriangle, RotateCcw, Camera, Image as ImageIcon } from 'lucide-react';
 import { useFileDropzone } from '@/lib/hooks/useFileDropzone';
 import { formatBytes } from '@/lib/tool-utils';
+import { checkImageReadable } from '@/lib/validation';
 
+// Without a tool-specific `maxSize`, files over 25 MB get a warning with "Continue anyway",
+// and only files over 100 MB are refused outright (they rarely open in a browser tab).
 const DEFAULT_MAX_SIZE_MB = 25;
 const DEFAULT_MAX_SIZE_BYTES = DEFAULT_MAX_SIZE_MB * 1024 * 1024;
+const LARGE_FILE_CEILING_MB = 100;
+const LARGE_FILE_CEILING_BYTES = LARGE_FILE_CEILING_MB * 1024 * 1024;
 
 interface DropZoneProps {
   accept: string | string[];
@@ -25,6 +30,8 @@ interface DropZoneProps {
   onRemoveFile?: (index: number) => void;
   onRetry?: () => void;
   errorMessage?: string | null;
+  /** Set only when the consuming tool validates encoded headers before its own decoder. */
+  imageValidation?: 'default' | 'tool';
 }
 
 export function DropZone({
@@ -44,6 +51,7 @@ export function DropZone({
   onRemoveFile,
   onRetry,
   errorMessage,
+  imageValidation = 'default',
 }: DropZoneProps) {
   const [error, setError] = useState<string | null>(null);
   const [pendingLargeFiles, setPendingLargeFiles] = useState<File[] | null>(null);
@@ -79,6 +87,22 @@ export function DropZone({
   const resolvedOnFiles = onFilesSelected ?? onFiles;
   const isImageType = acceptedString.toLowerCase().includes('image');
 
+  const deliverFiles = useCallback((accepted: File[]) => {
+    if (!resolvedOnFiles) return;
+    // Strict raster tools own validation; pre-decoding here would bypass their pixel/header bounds.
+    if (imageValidation === 'tool' || !accepted.some((file) => file.type.startsWith('image/')) || typeof createImageBitmap !== 'function') {
+      resolvedOnFiles(accepted);
+      return;
+    }
+    // Say so when an image is damaged, and carry on with the ones that open.
+    void Promise.all(accepted.map((file) => checkImageReadable(file))).then((problems) => {
+      const problem = problems.find((message) => message !== null);
+      if (problem) setError(problem);
+      const readable = accepted.filter((_, index) => problems[index] === null);
+      if (readable.length > 0) resolvedOnFiles(readable);
+    });
+  }, [resolvedOnFiles, imageValidation]);
+
   const handleSelectedFiles = useCallback((selectedFiles: File[]) => {
     setError(null);
     if (!resolvedOnFiles) return;
@@ -97,15 +121,19 @@ export function DropZone({
       return;
     }
 
-    const uniqueNames = new Set<string>();
+    // Skip the same file picked twice, but keep different files that share a name
+    // (for example page1.jpg from two folders dropped together).
+    const uniqueKeys = new Set<string>();
     const uniqueFiles: File[] = [];
-    const limitBytes = maxSize ?? DEFAULT_MAX_SIZE_BYTES;
+    // A tool's own maxSize is a hard limit; the default only warns until the ceiling.
+    const limitBytes = maxSize ?? LARGE_FILE_CEILING_BYTES;
 
     for (const f of selectedFiles) {
-      if (uniqueNames.has(f.name)) {
+      const key = `${f.name}\u0000${f.size}\u0000${f.lastModified}`;
+      if (uniqueKeys.has(key)) {
         continue;
       }
-      uniqueNames.add(f.name);
+      uniqueKeys.add(key);
 
       if (minSize && f.size < minSize) {
         setError(`File "${f.name}" is smaller than the minimum required size of ${formatBytes(minSize)}.`);
@@ -120,15 +148,15 @@ export function DropZone({
       uniqueFiles.push(f);
     }
 
-    // Large file warn logic
+    // Over 25 MB without a tool limit: warn first and let the visitor decide.
     const hasLargeFile = uniqueFiles.some((file) => file.size > DEFAULT_MAX_SIZE_BYTES);
     if (hasLargeFile && !maxSize) {
       setPendingLargeFiles(uniqueFiles);
       return;
     }
 
-    resolvedOnFiles(uniqueFiles);
-  }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize, minSize]);
+    deliverFiles(uniqueFiles);
+  }, [resolvedOnFiles, resolvedMultiple, maxFiles, maxSize, minSize, deliverFiles]);
 
   useEffect(() => {
     if (!allowPaste) return;
@@ -163,17 +191,23 @@ export function DropZone({
           <AlertTriangle className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-amber-900">Large file detected</p>
+          <p className="text-sm font-semibold text-amber-900">Large file: this may be slow</p>
           <p className="mt-1 text-xs text-amber-700">
-            One or more files exceed ${DEFAULT_MAX_SIZE_MB}MB. Processing large files in-browser can be slow or may cause memory errors.
+            {pendingLargeFiles
+              .filter((file) => file.size > DEFAULT_MAX_SIZE_BYTES)
+              .map((file) => `${file.name} (${formatBytes(file.size)})`)
+              .join(', ')}{' '}
+            is over {DEFAULT_MAX_SIZE_MB} MB. Everything runs in your browser, so a file this big can take a while,
+            and on a phone the page may slow down or stop responding.
           </p>
         </div>
         <div className="flex gap-3">
           <button
             type="button"
             onClick={() => {
-              if (resolvedOnFiles) resolvedOnFiles(pendingLargeFiles);
+              const accepted = pendingLargeFiles;
               setPendingLargeFiles(null);
+              deliverFiles(accepted);
             }}
             className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
@@ -193,7 +227,11 @@ export function DropZone({
 
   return (
     <div
-      onClick={openPicker}
+      onClick={() => {
+        // The camera shortcut sets `capture`; a normal click should open the file picker.
+        inputRef.current?.removeAttribute('capture');
+        openPicker();
+      }}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
@@ -211,6 +249,7 @@ export function DropZone({
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
+          inputRef.current?.removeAttribute('capture');
           openPicker();
         }
       }}
@@ -226,9 +265,11 @@ export function DropZone({
         <p className="text-sm font-semibold text-slate-800">{label}</p>
         {sublabel ? <p className="mt-0.5 text-xs text-slate-600">{sublabel}</p> : null}
         <p className="mt-1 text-[10px] font-medium text-slate-500">
-          {minSize 
-            ? `File size limits: min ${formatBytes(minSize)}, max ${formatBytes(maxSize ?? DEFAULT_MAX_SIZE_BYTES)}`
-            : `Maximum file size: ${formatBytes(maxSize ?? DEFAULT_MAX_SIZE_BYTES)}`
+          {maxSize
+            ? (minSize
+              ? `File size limits: min ${formatBytes(minSize)}, max ${formatBytes(maxSize)}`
+              : `Maximum file size: ${formatBytes(maxSize)}`)
+            : `${minSize ? `Minimum ${formatBytes(minSize)}. ` : ''}Best under ${DEFAULT_MAX_SIZE_MB} MB; up to ${LARGE_FILE_CEILING_MB} MB with a warning`
           }
         </p>
       </div>

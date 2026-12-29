@@ -1,5 +1,8 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
+import { parseRate, parseYears } from '@/lib/finance/limits';
+import { numberLocale } from '@/lib/currency-detection';
 import React, { useState, useEffect, useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { HelpCircle, Info, TrendingUp } from 'lucide-react';
@@ -27,6 +30,18 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
   const [homeAppreciation, setHomeAppreciation] = useState<number>(4); // 4% annual home growth
   const [taxAndMaint, setTaxAndMaint] = useState<number>(2); // 2% annual tax + maintenance
   const [investmentReturn, setInvestmentReturn] = useState<number>(8); // 8% stock returns (for renter's savings/down payment opportunity)
+
+  useRupeeDefaults(() => {
+    if (window.location.search) return; // Keep the amounts from a shared link.
+    setHomePrice(6000000);
+    setMonthlyRent(18000);
+    setMortgageRate(8.5);
+    setLoanTerm(20);
+    setRentInflation(5);
+    setHomeAppreciation(5);
+    setTaxAndMaint(1);
+    setInvestmentReturn(10);
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -159,12 +174,12 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
   const copyText = useMemo(() => {
     if (!results) return '';
     return `Rent vs Buy Simulator Results\n` +
-      `Home Purchase Price: ${currencySymbol}${homePrice.toLocaleString()}\n` +
-      `Monthly Rent Cost: ${currencySymbol}${monthlyRent.toLocaleString()}\n` +
+      `Home Purchase Price: ${currencySymbol}${homePrice.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Monthly Rent Cost: ${currencySymbol}${monthlyRent.toLocaleString(numberLocale(currencySymbol))}\n` +
       `Duration: ${loanTerm} Years\n` +
-      `Buyer Final Net Worth: ${currencySymbol}${results.buyerFinalNW.toLocaleString()}\n` +
-      `Renter Final Net Worth: ${currencySymbol}${results.renterFinalNW.toLocaleString()}\n` +
-      `Better Option: ${results.decision} (saves ${currencySymbol}${results.difference.toLocaleString()})`;
+      `Buyer Final Net Worth: ${currencySymbol}${results.buyerFinalNW.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Renter Final Net Worth: ${currencySymbol}${results.renterFinalNW.toLocaleString(numberLocale(currencySymbol))}\n` +
+      `Better Option: ${results.decision} (saves ${currencySymbol}${results.difference.toLocaleString(numberLocale(currencySymbol))})`;
   }, [results, homePrice, monthlyRent, loanTerm, currencySymbol]);
 
   const queryParams = useMemo(() => {
@@ -184,9 +199,9 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
       val1: 'Verdict',
       num1: results ? `${results.decision} is Better` : '',
       val2: 'Net Savings Difference',
-      num2: results ? `${currencySymbol}${results.difference.toLocaleString()}` : '',
+      num2: results ? `${currencySymbol}${results.difference.toLocaleString(numberLocale(currencySymbol))}` : '',
       val3: 'Buyer Final Net Worth',
-      num3: results ? `${currencySymbol}${results.buyerFinalNW.toLocaleString()}` : '',
+      num3: results ? `${currencySymbol}${results.buyerFinalNW.toLocaleString(numberLocale(currencySymbol))}` : '',
     };
   }, [results, currencySymbol]);
 
@@ -249,7 +264,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <label htmlFor="home-price">Home Purchase Price</label>
-              <span className="text-slate-800 dark:text-slate-200">{currencySymbol}{homePrice.toLocaleString()}</span>
+              <span className="text-slate-800 dark:text-slate-200">{currencySymbol}{homePrice.toLocaleString(numberLocale(currencySymbol))}</span>
             </div>
             <input
               id="home-price"
@@ -270,7 +285,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <label htmlFor="down-payment">Down Payment (%)</label>
-              <span className="text-slate-800 dark:text-slate-200">{downPaymentPct}% ({currencySymbol}{(homePrice * downPaymentPct / 100).toLocaleString()})</span>
+              <span className="text-slate-800 dark:text-slate-200">{downPaymentPct}% ({currencySymbol}{(homePrice * downPaymentPct / 100).toLocaleString(numberLocale(currencySymbol))})</span>
             </div>
             <input
               id="down-payment"
@@ -291,7 +306,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <label htmlFor="monthly-rent">Monthly Rent</label>
-              <span className="text-slate-800 dark:text-slate-200">{currencySymbol}{monthlyRent.toLocaleString()}</span>
+              <span className="text-slate-800 dark:text-slate-200">{currencySymbol}{monthlyRent.toLocaleString(numberLocale(currencySymbol))}</span>
             </div>
             <input
               id="monthly-rent"
@@ -320,7 +335,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 step="0.1"
                 value={mortgageRate === 0 ? '' : mortgageRate}
                 onChange={(e) => {
-                  setMortgageRate(Number(e.target.value));
+                  setMortgageRate(parseRate(e.target.value));
                   handleCalculate();
                 }}
                 className="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
@@ -335,7 +350,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 type="number" placeholder="0"
                 value={loanTerm === 0 ? '' : loanTerm}
                 onChange={(e) => {
-                  setLoanTerm(Number(e.target.value));
+                  setLoanTerm(parseYears(e.target.value));
                   handleCalculate();
                 }}
                 className="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
@@ -362,7 +377,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 step="0.5"
                 value={homeAppreciation}
                 onChange={(e) => {
-                  setHomeAppreciation(Number(e.target.value));
+                  setHomeAppreciation(parseRate(e.target.value));
                   handleCalculate();
                 }}
                 className="w-full accent-indigo-600"
@@ -382,7 +397,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 step="0.5"
                 value={investmentReturn}
                 onChange={(e) => {
-                  setInvestmentReturn(Number(e.target.value));
+                  setInvestmentReturn(parseRate(e.target.value));
                   handleCalculate();
                 }}
                 className="w-full accent-indigo-600"
@@ -400,7 +415,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                   step="0.1"
                   value={rentInflation === 0 ? '' : rentInflation}
                   onChange={(e) => {
-                    setRentInflation(Number(e.target.value));
+                    setRentInflation(parseRate(e.target.value));
                     handleCalculate();
                   }}
                   className="w-full text-xs border border-slate-200 rounded-xl p-2 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
@@ -416,7 +431,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                   step="0.1"
                   value={taxAndMaint === 0 ? '' : taxAndMaint}
                   onChange={(e) => {
-                    setTaxAndMaint(Number(e.target.value));
+                    setTaxAndMaint(parseRate(e.target.value));
                     handleCalculate();
                   }}
                   className="w-full text-xs border border-slate-200 rounded-xl p-2 focus:outline-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
@@ -436,17 +451,17 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 metrics={[
                   {
                     label: `Verdict: ${results.decision} Saves You`,
-                    value: `${currencySymbol}${results.difference.toLocaleString()}`,
+                    value: `${currencySymbol}${results.difference.toLocaleString(numberLocale(currencySymbol))}`,
                     isPrimary: true,
                     isProfit: true,
                   },
                   {
                     label: 'Buying Final Net Worth',
-                    value: `${currencySymbol}${results.buyerFinalNW.toLocaleString()}`,
+                    value: `${currencySymbol}${results.buyerFinalNW.toLocaleString(numberLocale(currencySymbol))}`,
                   },
                   {
                     label: 'Renting Final Net Worth',
-                    value: `${currencySymbol}${results.renterFinalNW.toLocaleString()}`,
+                    value: `${currencySymbol}${results.renterFinalNW.toLocaleString(numberLocale(currencySymbol))}`,
                   },
                 ]}
                 chart={
@@ -492,7 +507,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                               tick={{ fontSize: 10, fill: '#64748b' }}
                             />
                             <Tooltip
-                              formatter={(value: any) => [`${currencySymbol}${Number(value).toLocaleString()}`]}
+                              formatter={(value: any) => [`${currencySymbol}${Number(value).toLocaleString(numberLocale(currencySymbol))}`]}
                               labelFormatter={(label: string | number) => `Year ${label}`}
                               contentStyle={{
                                 backgroundColor: '#1e293b',

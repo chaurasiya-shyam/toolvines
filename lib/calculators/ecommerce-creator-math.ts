@@ -123,42 +123,55 @@ export interface MarketplaceComparisonRow {
   isBest: boolean;
 }
 
+/**
+ * Rough Indian delivery cost in rupees: a first 500 g slab plus a charge for each extra 500 g.
+ * An estimate only. Sellers should check their own rate card.
+ */
+export function amazonIndiaFulfilmentFee(weightKg: number, mode: FulfillmentMode): number {
+  const extraSlabs = Math.max(0, Math.ceil(weightKg / 0.5 - 1e-9) - 1);
+  return mode === 'fba' ? 75 + extraSlabs * 30 : 60 + extraSlabs * 30;
+}
+
 export function compareMarketplaces(params: {
   sellingPrice: number;
   productCost: number;
   weightLbs: number;
   adCostPct: number;
   referralPctOverride: number;
+  /** Use Indian marketplace fee estimates in rupees instead of US dollar ones. */
+  rupees?: boolean;
 }): { rows: MarketplaceComparisonRow[]; metrics: FormattedMetricRow[] } {
   const price = Math.max(1, params.sellingPrice);
   const weight = Math.max(0.1, params.weightLbs);
   const adSpend = price * (Math.max(0, params.adCostPct) / 100);
+  const kg = weight * 0.4536;
+  const inr = params.rupees === true;
 
   const channels = [
     {
       channel: 'Amazon (FBA)',
       pct: params.referralPctOverride,
-      fixed: 3.25 + weight * 0.65,
+      fixed: inr ? amazonIndiaFulfilmentFee(kg, 'fba') : 3.25 + weight * 0.65,
     },
     {
       channel: 'Flipkart',
       pct: Math.max(5, params.referralPctOverride - 2) + 2, // referral + 2% collection
-      fixed: computeFlipkartFixedFee(price) + computeFlipkartShippingFee(weight * 0.4536, 'national') * 0.5,
+      fixed: computeFlipkartFixedFee(price) + computeFlipkartShippingFee(kg, 'national') * 0.5,
     },
     {
       channel: 'Shopify Store',
-      pct: 2.9, // gateway
-      fixed: 0.3 + weight * 1.15, // card fixed + self-ship estimate
+      pct: inr ? 2 : 2.9, // gateway
+      fixed: inr ? amazonIndiaFulfilmentFee(kg, 'fbm') : 0.3 + weight * 1.15, // card fixed + self-ship estimate
     },
     {
       channel: 'eBay Store',
       pct: 13.25,
-      fixed: 0.3 + weight * 1.1,
+      fixed: inr ? 25 + amazonIndiaFulfilmentFee(kg, 'fbm') : 0.3 + weight * 1.1,
     },
     {
       channel: 'Etsy',
       pct: 9.5, // 6.5% transaction + 3% processing
-      fixed: 0.45 + weight * 1.1,
+      fixed: inr ? 38 + amazonIndiaFulfilmentFee(kg, 'fbm') : 0.45 + weight * 1.1,
     },
   ];
 

@@ -59,7 +59,7 @@ export default function HowInternetWorks() {
               <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
               {/* Editable address bar */}
               <div className="bg-slate-900 border border-slate-700 rounded-lg flex-1 ml-4 flex items-center">
-                <span className="text-[9px] text-slate-600 font-mono pl-2 select-none">https://</span>
+                <span className="text-[9px] text-slate-400 font-mono pl-2 select-none">https://</span>
                 <input
                   type="text"
                   value={draftDomain}
@@ -86,7 +86,7 @@ export default function HowInternetWorks() {
               >
                 <Monitor className="h-8 w-8" />
               </motion.div>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Local Cache Check</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Local Cache Check</span>
               <span className="text-xs text-slate-350 mt-1 font-semibold">IP not found. Requesting DNS lookup...</span>
             </div>
 
@@ -100,7 +100,7 @@ export default function HowInternetWorks() {
               <ArrowRight className="h-3 w-3" />
             </motion.div>
           </div>
-          <p className="text-[10px] text-slate-500 font-mono">Press Enter after typing a domain to update all steps</p>
+          <p className="text-[10px] text-slate-400 font-mono">Press Enter after typing a domain to update all steps</p>
         </div>
       ),
     },
@@ -119,7 +119,7 @@ export default function HowInternetWorks() {
                 className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
                   dnsRecordType === type
                     ? 'bg-indigo-600 text-white shadow-md'
-                    : 'text-slate-500 hover:text-slate-300'
+                    : 'text-slate-400 hover:text-slate-300'
                 }`}
               >
                 {type}
@@ -158,8 +158,8 @@ export default function HowInternetWorks() {
                   transition={{ duration: 0.2 }}
                   className="mt-2 bg-indigo-950/40 border border-indigo-900/30 rounded p-1.5 font-mono text-[9px] text-indigo-300 w-full space-y-0.5 text-left"
                 >
-                  <div><span className="text-slate-500">Record:</span> {dnsResp.record}</div>
-                  <div><span className="text-slate-500">Value:</span> <span className="break-all">{dnsResp.value}</span></div>
+                  <div><span className="text-slate-400">Record:</span> {dnsResp.record}</div>
+                  <div><span className="text-slate-400">Value:</span> <span className="break-all">{dnsResp.value}</span></div>
                   <div className="text-[8px] text-indigo-500 mt-1 italic">{dnsResp.desc}</div>
                 </motion.div>
               </AnimatePresence>
@@ -182,7 +182,7 @@ export default function HowInternetWorks() {
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-250 uppercase tracking-wider">Outgoing HTTP Request</h4>
               <button
                 onClick={handleCopyHeaders}
-                className="flex items-center gap-1 text-[10px] font-bold text-slate-500 hover:text-indigo-500 transition-colors"
+                className="flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-indigo-500 transition-colors"
                 title="Copy HTTP headers"
                 aria-label="Copy HTTP headers"
               >
@@ -193,10 +193,10 @@ export default function HowInternetWorks() {
 
             <div className="bg-slate-950 rounded-xl p-4 font-mono text-xs text-indigo-400 space-y-2 border border-slate-800">
               <div><span className="text-emerald-400">GET</span> /index.html HTTP/1.1</div>
-              <div><span className="text-slate-500">Host:</span> {customDomain}</div>
-              <div><span className="text-slate-500">User-Agent:</span> ToolVinesBrowser/1.0</div>
-              <div><span className="text-slate-500">Accept:</span> text/html,application/xhtml+xml</div>
-              <div><span className="text-slate-500">Connection:</span> keep-alive</div>
+              <div><span className="text-slate-400">Host:</span> {customDomain}</div>
+              <div><span className="text-slate-400">User-Agent:</span> ToolVinesBrowser/1.0</div>
+              <div><span className="text-slate-400">Accept:</span> text/html,application/xhtml+xml</div>
+              <div><span className="text-slate-400">Connection:</span> keep-alive</div>
             </div>
 
             {/* Connection indicator */}
@@ -254,9 +254,9 @@ export default function HowInternetWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           How Internet Works Explainer
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
           Follow the step-by-step transaction lifecycle of a basic web page request from client browser to hosting database.
         </p>

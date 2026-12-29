@@ -101,6 +101,44 @@ export class UpstashRedis {
     return res ?? 0;
   }
 
+  async incrementWithTtl(key: string, ttl: number): Promise<number | null> {
+    const script = `local count = redis.call('INCR', KEYS[1]); if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return count`;
+    const r = await this.executeCommand<number>(['EVAL', script, 1, key, ttl]);
+    return r !== null && Number.isSafeInteger(r) && r > 0 ? r : null;
+  }
+
+  /** Both daily counters share one atomic Redis script; failure never authorizes spend. */
+  async reserveBudget(usdKey: string, reqKey: string, delta: number, usdCap: number, reqCap: number, ttl: number): Promise<{ allowed: boolean; spent: number } | null> {
+    const script = `
+      local spent = tonumber(redis.call('GET', KEYS[1]) or '0')
+      local reqs = tonumber(redis.call('GET', KEYS[2]) or '0')
+      if not spent or not reqs or spent < 0 or reqs < 0 then return redis.error_reply('invalid budget counters') end
+      local nextSpent = spent + tonumber(ARGV[1])
+      if nextSpent > tonumber(ARGV[2]) or reqs + 1 > tonumber(ARGV[3]) then return {0, spent} end
+      redis.call('SET', KEYS[1], nextSpent, 'EX', ARGV[4])
+      redis.call('SET', KEYS[2], reqs + 1, 'EX', ARGV[4])
+      return {1, nextSpent}
+    `;
+    const r = await this.executeCommand<number[]>(['EVAL', script, 2, usdKey, reqKey, delta, usdCap, reqCap, ttl]);
+    if (!Array.isArray(r) || r.length !== 2 || (r[0] !== 0 && r[0] !== 1) || !Number.isSafeInteger(r[1]) || r[1] < 0) return null;
+    return { allowed: r[0] === 1, spent: r[1] };
+  }
+
+  /** Atomic, nonnegative reconciliation instead of a racy GET/SET. */
+  async adjustBudget(key: string, delta: number, ttl: number): Promise<number | null> {
+    const script = `
+      local raw = redis.call('GET', KEYS[1])
+      if not raw then return redis.error_reply('missing budget counter') end
+      local value = tonumber(raw)
+      if not value or value < 0 then return redis.error_reply('invalid budget counter') end
+      local nextValue = math.max(0, value + tonumber(ARGV[1]))
+      redis.call('SET', KEYS[1], nextValue, 'EX', ARGV[2])
+      return nextValue
+    `;
+    const r = await this.executeCommand<number>(['EVAL', script, 1, key, delta, ttl]);
+    return Number.isSafeInteger(r) && r !== null && r >= 0 ? r : null;
+  }
+
   /**
    * Indicates whether Redis URL + token credentials are configured.
    */

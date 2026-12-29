@@ -957,7 +957,7 @@ export default function EarthDayNightSimulator() {
       // Update Tile Layer smoothly (avoid remove/add loop)
       const themeConfig = MAP_THEMES.find((t) => t.id === selectedTheme) || MAP_THEMES[0];
       if (!tileLayerRef.current) {
-        tileLayerRef.current = createResilientTileLayer(L, map, themeConfig.id, 'voyager');
+        tileLayerRef.current = createResilientTileLayer(L, map, themeConfig.id, 'street');
       } else {
         tileLayerRef.current._tvSwitchTheme?.(themeConfig.id);
       }
@@ -1310,16 +1310,16 @@ export default function EarthDayNightSimulator() {
             
             {/* Simulation Controller */}
             <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 backdrop-blur-sm space-y-4 shadow-lg">
-              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-500 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
+              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
                 <Compass className="w-4 h-4 text-indigo-400" />
                 SIMULATION TIME
               </h3>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-slate-500 mb-1 uppercase">Date</label>
+                  <label className="block text-[10px] font-mono text-slate-400 mb-1 uppercase">Date</label>
                   <div className="relative">
-                    <input
+                    <input aria-label="Date"
                       type="date"
                       value={simDateStr}
                       onChange={(e) => handleDateChange(e.target.value)}
@@ -1328,9 +1328,9 @@ export default function EarthDayNightSimulator() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-slate-500 mb-1 uppercase">Time</label>
+                  <label className="block text-[10px] font-mono text-slate-400 mb-1 uppercase">Time</label>
                   <div className="relative">
-                    <input
+                    <input aria-label="Time"
                       type="time"
                       value={simTimeStr}
                       onChange={(e) => handleTimeChange(e.target.value)}
@@ -1342,14 +1342,14 @@ export default function EarthDayNightSimulator() {
 
               {/* Dial Slider for day hours */}
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono text-slate-500">
+                <div className="flex justify-between text-xs font-mono text-slate-400">
                   <span>DIURNAL CYCLE</span>
                   <span className="text-indigo-400 font-bold flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
                     {simTimeStr}
                   </span>
                 </div>
-                <input
+                <input aria-label="Time of day"
                   type="range"
                   min="0"
                   max="23.99"
@@ -1362,7 +1362,7 @@ export default function EarthDayNightSimulator() {
 
               {/* Simulation Speed & Controls */}
               <div className="space-y-3 pt-2">
-                <label className="block text-[10px] font-mono text-slate-500 uppercase">Simulation Speed</label>
+                <label className="block text-[10px] font-mono text-slate-400 uppercase">Simulation Speed</label>
                 <div className="grid grid-cols-4 gap-1">
                   {SPEED_MULTIPLIERS.map((s) => (
                     <button
@@ -1408,13 +1408,13 @@ export default function EarthDayNightSimulator() {
 
             {/* Target Location Selector */}
             <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 backdrop-blur-sm space-y-4 shadow-lg">
-              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-500 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
+              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
                 <MapPin className="w-4 h-4 text-indigo-400" />
                 TARGET LOCATION
               </h3>
 
               <div className="space-y-3">
-                <select
+                <select aria-label="Target location"
                   value={selectedCity}
                   onChange={(e) => setSelectedCity(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 hover:border-slate-750 focus:border-indigo-500/50 text-slate-200 rounded-xl px-3 py-2 text-sm outline-none transition-all cursor-pointer font-medium"
@@ -1430,8 +1430,8 @@ export default function EarthDayNightSimulator() {
                 {selectedCity === 'Custom Location' && (
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <div>
-                      <label className="block text-[9px] font-mono text-slate-500 mb-0.5 uppercase">Latitude</label>
-                      <input
+                      <label className="block text-[9px] font-mono text-slate-400 mb-0.5 uppercase">Latitude</label>
+                      <input aria-label="Latitude"
                         type="number"
                         step="0.0001"
                         min="-90"
@@ -1442,8 +1442,8 @@ export default function EarthDayNightSimulator() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-mono text-slate-500 mb-0.5 uppercase">Longitude</label>
-                      <input
+                      <label className="block text-[9px] font-mono text-slate-400 mb-0.5 uppercase">Longitude</label>
+                      <input aria-label="Longitude"
                         type="number"
                         step="0.0001"
                         min="-180"
@@ -1476,7 +1476,7 @@ export default function EarthDayNightSimulator() {
 
             {/* Astronomical Season Presets */}
             <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 backdrop-blur-sm space-y-3.5 shadow-lg">
-              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-500 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
+              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
                 <Sparkles className="w-4 h-4 text-indigo-400" />
                 SEASON PRESETS
               </h3>
@@ -1491,7 +1491,7 @@ export default function EarthDayNightSimulator() {
                     <span className="text-[10.5px] font-bold text-slate-200 group-hover:text-indigo-300 transition-colors">
                       {preset.name}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-mono mt-0.5">{preset.date}</span>
+                    <span className="text-[9px] text-slate-400 font-mono mt-0.5">{preset.date}</span>
                   </button>
                 ))}
               </div>
@@ -1536,7 +1536,7 @@ export default function EarthDayNightSimulator() {
               
               {/* Sunrise / Sunset Event Countdown */}
               <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4.5 flex flex-col justify-between space-y-3 shadow-md">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <Timer className="w-3.5 h-3.5 text-indigo-400" />
                   Upcoming Event
                 </span>
@@ -1573,14 +1573,14 @@ export default function EarthDayNightSimulator() {
                   </div>
                 )}
                 
-                <span className="text-[9px] font-mono text-slate-550 italic">
+                <span className="text-[9px] font-mono text-slate-400 italic">
                   Calculated for {selectedCity === 'Custom Location' ? 'Custom Lat/Lon' : selectedCity.split(',')[0]}
                 </span>
               </div>
 
               {/* Local Solar Radiation Metrics */}
               <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4.5 flex flex-col justify-between space-y-3 shadow-md">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5 text-indigo-400" />
                   Observer Sun Angle
                 </span>
@@ -1588,7 +1588,7 @@ export default function EarthDayNightSimulator() {
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-400">Elevation:</span>
-                    <span className={`font-mono font-bold ${solarElevation > 0 ? 'text-amber-400' : 'text-slate-500'}`}>
+                    <span className={`font-mono font-bold ${solarElevation > 0 ? 'text-amber-400' : 'text-slate-400'}`}>
                       {solarElevation.toFixed(2)}°
                     </span>
                   </div>
@@ -1604,28 +1604,28 @@ export default function EarthDayNightSimulator() {
                   </div>
                 </div>
 
-                <span className="text-[9px] font-mono text-slate-500">
+                <span className="text-[9px] font-mono text-slate-400">
                   {solarElevation > 0 ? 'Sun is above the horizon' : 'Sun is below the horizon'}
                 </span>
               </div>
 
               {/* Solar distance info */}
               <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4.5 flex flex-col justify-between space-y-3 shadow-md">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <Compass className="w-3.5 h-3.5 text-indigo-400" />
                   Distance to Zenith
                 </span>
 
                 <div className="space-y-0.5">
                   <div className="text-lg font-bold font-mono tracking-tight text-slate-200">
-                    {Math.round(subsolarDistance.km).toLocaleString()} km
+                    {Math.round(subsolarDistance.km).toLocaleString('en-US')} km
                   </div>
                   <div className="text-xs font-mono text-slate-450">
-                    {Math.round(subsolarDistance.miles).toLocaleString()} miles
+                    {Math.round(subsolarDistance.miles).toLocaleString('en-US')} miles
                   </div>
                 </div>
 
-                <span className="text-[9px] font-mono text-slate-500 leading-tight block">
+                <span className="text-[9px] font-mono text-slate-400 leading-tight block">
                   Geodesic distance to subsolar point (overhead sun)
                 </span>
               </div>
@@ -1634,7 +1634,7 @@ export default function EarthDayNightSimulator() {
 
             {/* Detailed Local Solar Ephemeris */}
             <div className="bg-slate-900/30 border border-slate-900 rounded-3xl p-5 shadow-lg space-y-4">
-              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-500 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
+              <h3 className="text-xs font-mono font-bold tracking-wider text-slate-400 uppercase flex items-center gap-1.5 pb-2 border-b border-slate-850">
                 <Sun className="w-4 h-4 text-indigo-400" />
                 SOLAR EPHEMERIS DETAIL ({activeDate.getFullYear()})
               </h3>
@@ -1642,7 +1642,7 @@ export default function EarthDayNightSimulator() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 
                 <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
-                  <span className="text-[9px] font-mono text-slate-550 uppercase">Sunrise</span>
+                  <span className="text-[9px] font-mono text-slate-400 uppercase">Sunrise</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Sunrise className="w-3.5 h-3.5 text-amber-500" />
                     {solarMetrics.sunrise}
@@ -1650,7 +1650,7 @@ export default function EarthDayNightSimulator() {
                 </div>
 
                 <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
-                  <span className="text-[9px] font-mono text-slate-550 uppercase">Sunset</span>
+                  <span className="text-[9px] font-mono text-slate-400 uppercase">Sunset</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Sunset className="w-3.5 h-3.5 text-rose-500" />
                     {solarMetrics.sunset}
@@ -1658,7 +1658,7 @@ export default function EarthDayNightSimulator() {
                 </div>
 
                 <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
-                  <span className="text-[9px] font-mono text-slate-550 uppercase">Day Length</span>
+                  <span className="text-[9px] font-mono text-slate-400 uppercase">Day Length</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Timer className="w-3.5 h-3.5 text-sky-400" />
                     {solarMetrics.dayLength}
@@ -1666,7 +1666,7 @@ export default function EarthDayNightSimulator() {
                 </div>
 
                 <div className="bg-slate-950/40 p-3 rounded-2xl border border-slate-900 flex flex-col justify-between min-h-17.5">
-                  <span className="text-[9px] font-mono text-slate-550 uppercase">Declination (tilt)</span>
+                  <span className="text-[9px] font-mono text-slate-400 uppercase">Declination (tilt)</span>
                   <span className="text-sm font-bold font-mono text-slate-100 flex items-center gap-1">
                     <Globe className="w-3.5 h-3.5 text-indigo-400" />
                     {terminatorData.sunPos.lat.toFixed(2)}°
@@ -1680,11 +1680,11 @@ export default function EarthDayNightSimulator() {
                 <div className="bg-slate-950/45 p-3 rounded-2xl border border-slate-900 space-y-1.5">
                   <span className="text-[9.5px] font-mono text-amber-400 font-bold block uppercase tracking-wider">Subsolar Coordinates</span>
                   <div className="flex justify-between items-center text-xs font-mono">
-                    <span className="text-slate-550">Latitude:</span>
+                    <span className="text-slate-400">Latitude:</span>
                     <span className="text-slate-200">{terminatorData.sunPos.lat.toFixed(4)}°</span>
                   </div>
                   <div className="flex justify-between items-center text-xs font-mono">
-                    <span className="text-slate-550">Longitude:</span>
+                    <span className="text-slate-400">Longitude:</span>
                     <span className="text-slate-200">{terminatorData.sunPos.lon.toFixed(4)}°</span>
                   </div>
                 </div>
@@ -1692,11 +1692,11 @@ export default function EarthDayNightSimulator() {
                 <div className="bg-slate-950/45 p-3 rounded-2xl border border-slate-900 space-y-1.5">
                   <span className="text-[9.5px] font-mono text-indigo-300 font-bold block uppercase tracking-wider">Twilight Periods</span>
                   <div className="flex justify-between items-center text-xs font-mono">
-                    <span className="text-slate-500">Golden Hour:</span>
+                    <span className="text-slate-400">Golden Hour:</span>
                     <span className="text-amber-300">{solarMetrics.goldenHour}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs font-mono">
-                    <span className="text-slate-500">Blue Hour:</span>
+                    <span className="text-slate-400">Blue Hour:</span>
                     <span className="text-sky-300">{solarMetrics.blueHour}</span>
                   </div>
                 </div>

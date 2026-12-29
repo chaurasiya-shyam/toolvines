@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { categories, getToolsByCategory } from '@/lib/catalog';
+import { categories, getToolsByCategory, type Tool } from '@/lib/catalog';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -13,19 +13,31 @@ import {
   CategoryFaqSection,
   CategoryFeaturedToolsSection,
   CategoryHeroSection,
-  CategoryQuickRoutesSection,
-  CategoryToolGridSection,
   RelatedCategoriesSection,
-  CategoryGuideSection,
   CategoryComparisonSection,
 } from '@/components/category-page-sections';
-import { generateCategoryContent } from '@/lib/seo/category-content-generator';
+import { CategoryQuickRoutesSection, CategoryToolGridSection } from '@/components/category-page-interactive';
+import { CATEGORY_FILTERS } from '@/lib/catalog/category-filters';
+import { toLightTool } from '@/lib/catalog/light-tool';
+import { AdSlot } from '@/components/ads/AdSlot';
 
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
 }
 
 export const dynamicParams = false;
+
+function getFilterOptions(categoryId: string, categoryTools: Tool[]) {
+  return (CATEGORY_FILTERS[categoryId] ?? []).map(({ label, keyword }) => {
+    const wanted = keyword.toLowerCase();
+    return {
+      label,
+      toolIds: categoryTools
+        .filter((tool) => [tool.name, tool.id, tool.description, ...tool.keywords].some((text) => text.toLowerCase().includes(wanted)))
+        .map((tool) => tool.id),
+    };
+  });
+}
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { id } = await params;
@@ -35,8 +47,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return buildNotFoundMetadata('Category Not Found', 'The requested category is unavailable.');
   }
 
-  const generated = generateCategoryContent(id, category.name, category.description);
-  return buildCategoryMetadata(category, generated.seoDescription);
+  return buildCategoryMetadata(category, getCategorySeoContent(id)?.seoDescription ?? category.description);
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
@@ -44,7 +55,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = categories.find((c) => c.id === id);
   const categoryTools = getToolsByCategory(id);
   const seoContent = getCategorySeoContent(id);
-  const generated = category ? generateCategoryContent(id, category.name, category.description) : null;
   const relatedCategories = seoContent
     ? categories.filter((item) => seoContent.relatedCategoryIds.includes(item.id) && item.id !== id)
     : [];
@@ -99,14 +109,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const categorySchema = category
     ? buildCollectionPageSchema({
         name: category.name,
-        description: generated?.seoDescription ?? category.description,
+        description: seoContent?.seoDescription ?? category.description,
         path: `/categories/${category.id}`,
         tools: categoryTools,
       })
     : null;
 
-  const faqSchema = category && generated?.faq?.length
-    ? buildFaqSchema(generated.faq)
+  const faqSchema = category && seoContent?.faq.length
+    ? buildFaqSchema(seoContent.faq)
     : null;
 
   if (!category) {
@@ -140,7 +150,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
         <CategoryHeroSection category={category} toolCount={categoryTools.length} intro={seoContent?.intro ?? null} />
 
-        <CategoryFeaturedToolsSection tools={featuredTools} />
+        <CategoryFeaturedToolsSection tools={featuredTools.map(toLightTool)} />
 
         {popularImageRoutes.length > 0 && (
           <CategoryQuickRoutesSection
@@ -150,15 +160,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           />
         )}
 
-        <CategoryToolGridSection tools={remainingCategoryTools} hasFeaturedTools={featuredTools.length > 0} categoryId={category.id} />
+        <CategoryToolGridSection
+          tools={remainingCategoryTools.map(toLightTool)}
+          hasFeaturedTools={featuredTools.length > 0}
+          filters={getFilterOptions(category.id, remainingCategoryTools)}
+        />
 
         <CategoryComparisonSection categoryId={category.id} />
 
+        <AdSlot placement="category-mid" />
+
         <RelatedCategoriesSection categories={relatedCategories} />
 
-        {generated?.detailedContent && <CategoryGuideSection content={generated.detailedContent} />}
-
-        <CategoryFaqSection items={generated?.faq ?? []} />
+        <CategoryFaqSection items={seoContent?.faq ?? []} />
       </div>
     </main>
   );

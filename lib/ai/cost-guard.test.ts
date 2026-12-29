@@ -6,6 +6,7 @@ import {
   checkSubnetDailyLimit,
   COMMUNITY_DAILY_POOL_FULL_MESSAGE,
   estimateCostMicroUsd,
+  estimateMaxRequestMicroUsd,
   extractSubnetPrefix,
   getGlobalDailyRequestCap,
   getGlobalDailyUsdCapMicro,
@@ -21,9 +22,9 @@ import {
   aiProcessRequestSchema,
   checkBodySizeLimit,
   MAX_AI_BODY_BYTES,
-  MAX_AI_TOTAL_CONTEXT_CHARS,
   resolveClientIp,
 } from './http-security';
+import { MAX_AI_TOTAL_CONTEXT_CHARS } from './task-specs';
 import {
   checkAiRateLimit,
   checkSessionRateLimit,
@@ -149,11 +150,11 @@ describe('AI Cost-Guard, Anti-Abuse & Usage Shield', () => {
     const oversizedContext = aiProcessRequestSchema.safeParse({
       tool: 'sql-query-generator',
       prompt: 'a'.repeat(18000),
-      initialDraft: 'b'.repeat(7000),
-      messages: [{ role: 'user', content: 'c'.repeat(4000) }], // 29,000 > MAX_AI_TOTAL_CONTEXT_CHARS
+      initialDraft: 'b'.repeat(15000),
+      messages: [{ role: 'user', content: 'c'.repeat(4000) }], // 37,000 > MAX_AI_TOTAL_CONTEXT_CHARS
     });
     expect(oversizedContext.success).toBe(false);
-    expect(MAX_AI_TOTAL_CONTEXT_CHARS).toBe(28000);
+    expect(MAX_AI_TOTAL_CONTEXT_CHARS).toBe(36000);
 
     const spamPayload = aiProcessRequestSchema.safeParse({
       tool: 'ai-email-writer',
@@ -170,6 +171,46 @@ describe('AI Cost-Guard, Anti-Abuse & Usage Shield', () => {
     const s1 = await checkSessionRateLimit('sid-abc123456789', 5);
     expect(s1.allowed).toBe(true);
     expect(s1.remaining).toBe(15);
+  });
+
+  test('reserves more headroom for multibyte text and a more expensive fallback model', () => {
+    const base = { provider: 'bedrock', model: 'nova-micro', maxOutputTokens: 400 };
+    const ascii = new TextEncoder().encode('a'.repeat(200)).byteLength;
+    const hindi = new TextEncoder().encode('अ'.repeat(200)).byteLength;
+    expect(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi })).toBeGreaterThan(estimateMaxRequestMicroUsd({ ...base, inputBytes: ascii }));
+    expect(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi, fallbackModel: 'claude-haiku' })).toBeGreaterThan(estimateMaxRequestMicroUsd({ ...base, inputBytes: hindi }));
+  });
+
+  test('retains admission on ambiguous provider outcome or missing usage; reconciles actual usage above 350', async () => {
+    const first = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'bedrock', model: 'claude-haiku', inputBytes: 900, maxOutputTokens: 900 });
+    expect(first.allowed).toBe(true);
+    const saved = (await checkGlobalAiBudget()).spentMicroUsd;
+    const args = { tool: 'sql-query-generator', provider: 'bedrock', model: 'claude-haiku', dateStr: first.dateStr, reservedMicroUsd: first.reservedMicroUsd };
+    expect(await reconcileGlobalAiSpend({ ...args, failed: true })).toBe(first.reservedMicroUsd);
+    expect(await reconcileGlobalAiSpend(args)).toBe(first.reservedMicroUsd);
+    expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(saved);
+    const cost = await reconcileGlobalAiSpend({ ...args, inputTokens: 1000, outputTokens: 500 });
+    expect(cost).toBe(3500);
+    expect((await checkGlobalAiBudget()).spentMicroUsd).toBe(cost);
+  });
+
+  test('a refused attempt releases its reservation and request slot; Gemini and Groq usage is priced', async () => {
+    const before = await checkGlobalAiBudget();
+    const held = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'gemini', model: 'gemini-2.5-flash-lite', inputBytes: 900, maxOutputTokens: 900 });
+    expect(held.allowed).toBe(true);
+    const args = { tool: 'sql-query-generator', provider: 'gemini', model: 'gemini-2.5-flash-lite', dateStr: held.dateStr, reservedMicroUsd: held.reservedMicroUsd };
+    expect(await reconcileGlobalAiSpend({ ...args, notBilled: true })).toBe(0);
+    const after = await checkGlobalAiBudget();
+    expect(after.spentMicroUsd).toBe(before.spentMicroUsd);
+    expect(after.requestsToday).toBe(before.requestsToday);
+    // A failed attempt is never treated as unbilled.
+    const again = await tryReserveGlobalAiBudget({ tool: 'sql-query-generator', provider: 'gemini', model: 'gemini-2.5-flash-lite', inputBytes: 900, maxOutputTokens: 900 });
+    expect(await reconcileGlobalAiSpend({ ...args, reservedMicroUsd: again.reservedMicroUsd, failed: true, notBilled: true })).toBe(again.reservedMicroUsd);
+    // Measured usage at list price: 1000 in × $0.10 + 500 out × $0.40 per 1M.
+    expect(estimateCostMicroUsd('gemini-2.5-flash-lite', 'gemini', 1000, 500)).toBe(300);
+    expect(estimateCostMicroUsd('gemini-2.5-flash', 'gemini', 1000, 500)).toBe(1550);
+    expect(estimateCostMicroUsd('openai/gpt-oss-120b', 'groq', 1000, 500)).toBe(685);
+    expect(estimateCostMicroUsd('openai/gpt-oss-20b', 'groq', 1000, 500)).toBe(350);
   });
 
   test('defaults global cloud cap to $12/day and prevents concurrent spikes from overshooting', async () => {

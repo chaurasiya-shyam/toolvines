@@ -116,13 +116,13 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
       name: 'Twitter / X',
       icon: <Twitter className="h-4 w-4" />,
       href: `https://twitter.com/intent/tweet?text=${shareText}&url=${encodedUrl}`,
-      bgColor: 'bg-[#1DA1F2]/10 hover:bg-[#1DA1F2]/20 text-[#1DA1F2]',
+      bgColor: 'bg-[#1DA1F2]/10 hover:bg-[#1DA1F2]/20 text-[#0B5E94] dark:text-[#1DA1F2]',
     },
     {
       name: 'WhatsApp',
       icon: <MessageSquare className="h-4 w-4" />,
       href: `https://api.whatsapp.com/send?text=${shareText}%20${encodedUrl}`,
-      bgColor: 'bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366]',
+      bgColor: 'bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#0F6B35] dark:text-[#25D366]',
     },
     /* {
       name: 'Facebook',
@@ -152,7 +152,7 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
       {/* Copy link input */}
       <div className="flex gap-2">
         <div className="relative flex-grow">
-          <input
+          <input aria-label="Share link"
             type="text"
             readOnly
             value={shareUrl}

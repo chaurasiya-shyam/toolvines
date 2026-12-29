@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import TextSorter from './TextSorter';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: TextSorter,
   toolId: 'text-sorter',
 });

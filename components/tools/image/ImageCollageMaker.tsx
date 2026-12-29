@@ -1733,7 +1733,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 items-end">
                   <div className="flex flex-col gap-1">
                     <label className="tv-label">Grid Rows</label>
-                    <input
+                    <input aria-label="Grid Rows"
                       type="number"
                       min={1}
                       max={8}
@@ -1762,7 +1762,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div className="flex flex-col gap-1">
                     <label className="tv-label">Grid Cols</label>
-                    <input
+                    <input aria-label="Grid Cols"
                       type="number"
                       min={1}
                       max={8}
@@ -1791,7 +1791,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div className="flex flex-col gap-1">
                     <label className="tv-label">Canvas Ratio</label>
-                    <select
+                    <select aria-label="Canvas Ratio"
                       value={aspectRatio}
                       onChange={(e) => { setAspectRatio(e.target.value); triggerStateChange(); }}
                       className="tv-input"
@@ -1803,7 +1803,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div className="flex flex-col gap-1">
                     <label className="tv-label">Photos Filter</label>
-                    <select
+                    <select aria-label="Photos Filter"
                       value={photoFilter}
                       onChange={(e) => { setPhotoFilter(e.target.value); triggerStateChange(); }}
                       className="tv-input"
@@ -1869,7 +1869,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     <span className="text-[11px] font-medium text-slate-500">Outer Padding</span>
                     <span className="text-[11px] font-semibold text-slate-700 tabular-nums">{outerPadding}px</span>
                   </div>
-                  <input
+                  <input aria-label="Outer Padding"
                     type="range" min={0} max={100} value={outerPadding}
                     onChange={(e) => { setOuterPadding(Number(e.target.value)); triggerStateChange(); }}
                     className="w-full h-1.5 bg-slate-100 rounded-full accent-indigo-600 cursor-pointer"
@@ -1880,7 +1880,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     <span className="text-[11px] font-medium text-slate-500">Grid Gap / Space</span>
                     <span className="text-[11px] font-semibold text-slate-700 tabular-nums">{gap}px</span>
                   </div>
-                  <input
+                  <input aria-label="Grid Gap / Space"
                     type="range" min={0} max={80} value={gap}
                     onChange={(e) => { setGap(Number(e.target.value)); triggerStateChange(); }}
                     className="w-full h-1.5 bg-slate-100 rounded-full accent-indigo-600 cursor-pointer"
@@ -1891,7 +1891,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     <span className="text-[11px] font-medium text-slate-500">Corner Rounding</span>
                     <span className="text-[11px] font-semibold text-slate-700 tabular-nums">{cornerRadius}px</span>
                   </div>
-                  <input
+                  <input aria-label="Corner Rounding"
                     type="range" min={0} max={100} value={cornerRadius}
                     onChange={(e) => { setCornerRadius(Number(e.target.value)); triggerStateChange(); }}
                     className="w-full h-1.5 bg-slate-100 rounded-full accent-indigo-600 cursor-pointer"
@@ -1918,12 +1918,12 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
 
                 {bgType === 'color' && (
                   <div className="flex items-center gap-2">
-                    <input
+                    <input aria-label="Background color"
                       type="color" value={bgColor}
                       onChange={(e) => { setBgColor(e.target.value); triggerStateChange(); }}
                       className="w-10 h-8 rounded border border-slate-200 cursor-pointer"
                     />
-                    <input
+                    <input aria-label="Background color code"
                       type="text" value={bgColor}
                       onChange={(e) => { setBgColor(e.target.value); triggerStateChange(); }}
                       className="tv-input text-xs uppercase"
@@ -1934,17 +1934,17 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                 {bgType === 'gradient' && (
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <input
+                      <input aria-label="Gradient start color"
                         type="color" value={gradientColor1}
                         onChange={(e) => { setGradientColor1(e.target.value); triggerStateChange(); }}
                         className="w-8 h-8 rounded cursor-pointer"
                       />
-                      <input
+                      <input aria-label="Gradient end color"
                         type="color" value={gradientColor2}
                         onChange={(e) => { setGradientColor2(e.target.value); triggerStateChange(); }}
                         className="w-8 h-8 rounded cursor-pointer"
                       />
-                      <select
+                      <select aria-label="Gradient type"
                         value={gradientType}
                         onChange={(e) => { setGradientType(e.target.value as 'linear' | 'radial'); triggerStateChange(); }}
                         className="tv-input text-xs py-1 h-8"
@@ -1956,7 +1956,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     {gradientType === 'linear' && (
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] text-slate-400">Angle:</span>
-                        <input
+                        <input aria-label="Angle"
                           type="range" min={0} max={360} value={gradientAngle}
                           onChange={(e) => { setGradientAngle(Number(e.target.value)); triggerStateChange(); }}
                           className="flex-1 h-1 bg-slate-100 rounded accent-indigo-600"
@@ -1967,7 +1967,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                 )}
 
                 {bgType === 'pattern' && (
-                  <select
+                  <select aria-label="Background pattern"
                     value={bgPattern}
                     onChange={(e) => { setBgPattern(e.target.value as any); triggerStateChange(); }}
                     className="tv-input"
@@ -1981,7 +1981,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
 
                 {bgType === 'ai' && (
                   <div className="flex gap-1.5">
-                    <input
+                    <input aria-label="Background idea"
                       type="text"
                       placeholder="Prompt: Sunset, pastel dream, etc."
                       value={bgAiPrompt}
@@ -2004,7 +2004,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] text-slate-400">Art Frames</span>
-                    <select
+                    <select aria-label="Art Frames"
                       value={frameType}
                       onChange={(e) => { setFrameType(e.target.value as FrameType); triggerStateChange(); }}
                       className="tv-input text-xs py-1"
@@ -2018,7 +2018,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] text-slate-400">Card Shadow</span>
-                    <select
+                    <select aria-label="Card Shadow"
                       value={shadowType}
                       onChange={(e) => { setShadowType(e.target.value as ShadowType); triggerStateChange(); }}
                       className="tv-input text-xs py-1"
@@ -2031,7 +2031,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] text-slate-400">Border Width</span>
-                    <input
+                    <input aria-label="Border Width"
                       type="number" placeholder="0" min={0} max={20} value={borderWidth === 0 ? '' : borderWidth}
                       onChange={(e) => { setBorderWidth(Number(e.target.value)); triggerStateChange(); }}
                       className="tv-input text-xs py-1"
@@ -2039,7 +2039,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] text-slate-400">Border Color</span>
-                    <input
+                    <input aria-label="Border Color"
                       type="color" value={borderColor}
                       onChange={(e) => { setBorderColor(e.target.value); triggerStateChange(); }}
                       className="tv-input h-[32px] p-0.5 cursor-pointer"
@@ -2100,7 +2100,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     return (
                       <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                         <div className="col-span-2">
-                          <input
+                          <input aria-label="Overlay text"
                             type="text" value={ov.text}
                             onChange={(e) => {
                               setOverlays((o) => o.map((x) => (x.id === ov.id ? { ...x, text: e.target.value } : x)));
@@ -2111,7 +2111,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-400">Font</span>
-                          <select
+                          <select aria-label="Font"
                             value={ov.font}
                             onChange={(e) => {
                               setOverlays((o) => o.map((x) => (x.id === ov.id ? { ...x, font: e.target.value } : x)));
@@ -2124,7 +2124,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-400">Color</span>
-                          <input
+                          <input aria-label="Color"
                             type="color" value={ov.color}
                             onChange={(e) => {
                               setOverlays((o) => o.map((x) => (x.id === ov.id ? { ...x, color: e.target.value } : x)));
@@ -2135,7 +2135,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-400">Size ({ov.size}px)</span>
-                          <input
+                          <input aria-label="Size"
                             type="range" min={12} max={96} value={ov.size}
                             onChange={(e) => {
                               setOverlays((o) => o.map((x) => (x.id === ov.id ? { ...x, size: Number(e.target.value) } : x)));
@@ -2146,7 +2146,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-400">Rotation ({ov.rotation}°)</span>
-                          <input
+                          <input aria-label="Rotation"
                             type="range" min={0} max={360} value={ov.rotation}
                             onChange={(e) => {
                               setOverlays((o) => o.map((x) => (x.id === ov.id ? { ...x, rotation: Number(e.target.value) } : x)));
@@ -2191,7 +2191,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs">
                         <div>
                           <span className="text-[10px] text-slate-400">Sticker Scale ({st.size}px)</span>
-                          <input
+                          <input aria-label="Sticker Scale"
                             type="range" min={20} max={200} value={st.size}
                             onChange={(e) => {
                               setStickers((s) => s.map((x) => (x.id === st.id ? { ...x, size: Number(e.target.value) } : x)));
@@ -2202,7 +2202,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-400">Sticker Rotation ({st.rotation}°)</span>
-                          <input
+                          <input aria-label="Sticker Rotation"
                             type="range" min={0} max={360} value={st.rotation}
                             onChange={(e) => {
                               setStickers((s) => s.map((x) => (x.id === st.id ? { ...x, rotation: Number(e.target.value) } : x)));
@@ -2229,7 +2229,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     <label className="text-[10px] text-slate-400 block mb-1">Brand Colors</label>
                     <div className="flex gap-1.5">
                       {brandColors.map((c, i) => (
-                        <input
+                        <input aria-label="Brand color"
                           key={i} type="color" value={c}
                           onChange={(e) => {
                             setBrandColors((prev) => {
@@ -2246,7 +2246,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                   </div>
                   <div>
                     <label className="text-[10px] text-slate-400 block mb-1">Brand Font</label>
-                    <select
+                    <select aria-label="Brand Font"
                       value={brandFont}
                       onChange={(e) => { setBrandFont(e.target.value); triggerStateChange(); }}
                       className="tv-input py-1 text-xs"
@@ -2279,7 +2279,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                     <div className="grid grid-cols-2 gap-2 mt-3 text-xs">
                       <div>
                         <span className="text-[10px] text-slate-400">Logo Size ({watermarkScale}%)</span>
-                        <input
+                        <input aria-label="Logo Size"
                           type="range" min={5} max={40} value={watermarkScale}
                           onChange={(e) => { setWatermarkScale(Number(e.target.value)); triggerStateChange(); }}
                           className="w-full h-1 bg-slate-200 accent-indigo-600"
@@ -2287,7 +2287,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-400">Position</span>
-                        <select
+                        <select aria-label="Position"
                           value={watermarkPos}
                           onChange={(e) => { setWatermarkPos(e.target.value as any); triggerStateChange(); }}
                           className="tv-input py-1 text-xs"
@@ -2312,7 +2312,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       <span className="font-semibold text-slate-700">Journey Map Path</span>
                       <span className="text-[10px] text-slate-400">Render dashed path connectors between photos</span>
                     </div>
-                    <input
+                    <input aria-label="Render dashed path connectors between photos"
                       type="checkbox" checked={journeyPath}
                       onChange={(e) => { setJourneyPath(e.target.checked); triggerStateChange(); }}
                       className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
@@ -2324,7 +2324,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       <span className="font-semibold text-slate-700">Timeline Badge Overlay</span>
                       <span className="text-[10px] text-slate-400">Display photo order badges on the collage</span>
                     </div>
-                    <input
+                    <input aria-label="Display photo order badges on the collage"
                       type="checkbox" checked={timelineMode}
                       onChange={(e) => { setTimelineMode(e.target.checked); triggerStateChange(); }}
                       className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
@@ -2360,7 +2360,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
               <div className="flex flex-col gap-2">
                 <span className="font-semibold text-slate-700">Export Quality Preset</span>
-                <select
+                <select aria-label="Export Quality Preset"
                   value={quality}
                   onChange={(e) => setQuality(e.target.value as any)}
                   className="tv-input"
@@ -2373,7 +2373,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
 
               <div className="flex flex-col gap-2">
                 <span className="font-semibold text-slate-700">Output Format</span>
-                <select
+                <select aria-label="Output Format"
                   value={outputFormat}
                   onChange={(e) => setOutputFormat(e.target.value as OutputFormat)}
                   className="tv-input"
@@ -2425,10 +2425,10 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
             {/* Photos List */}
             <ul className="flex-1 overflow-y-auto p-2 space-y-1.5 max-h-[300px] md:max-h-none">
               {photos.length === 0 && (
-                <div className="text-center py-8 text-slate-400 text-xs">
+                <li className="text-center py-8 text-slate-400 text-xs">
                   <ImageIcon className="h-6 w-6 mx-auto mb-1.5 opacity-40 text-slate-400" />
                   Upload assets to start.
-                </div>
+                </li>
               )}
               {photos.map((photo, idx) => {
                 const isSelected = selectedCellIdx === idx;
@@ -2453,11 +2453,13 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                       onClick={(e) => {
                         e.stopPropagation();
                         setPhotos((p) => p.filter((x) => x.id !== photo.id));
+                        // Keep the same photo selected when an earlier one is removed.
                         if (selectedCellIdx === idx) setSelectedCellIdx(null);
+                        else if (selectedCellIdx !== null && selectedCellIdx > idx) setSelectedCellIdx(selectedCellIdx - 1);
                         triggerStateChange();
                       }}
-                      className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 p-1"
-                      aria-label="Delete photo"
+                      className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 text-slate-400 hover:text-red-500 p-1"
+                      aria-label={`Delete ${photo.file.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -2543,7 +2545,7 @@ export default function ImageCollageMaker({ tool, workflowConfig, onResultChange
                               <span className="font-semibold text-slate-300">Photo {selectedCellIdx + 1}:</span>
                               <div className="flex items-center gap-1.5">
                                 <span className="text-slate-400">Zoom</span>
-                                <input
+                                <input aria-label="Zoom"
                                   type="range" min={1.0} max={3.0} step={0.1} value={photo.zoom}
                                   onChange={(e) => {
                                     setPhotos((prev) => prev.map((p, idx) => (idx === selectedCellIdx ? { ...p, zoom: Number(e.target.value) } : p)));

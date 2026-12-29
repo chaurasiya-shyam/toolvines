@@ -1,13 +1,13 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { Suspense, useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import { Search } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { ToolCard } from '@/components/tool-card';
-import { categories, toolHasCategory, tools } from '@/lib/catalog';
-import { isToolAccessible } from '@/lib/catalog/availability';
-import { toolIntentAliases } from '@/lib/catalog/tool-intent-aliases';
+import { categories, getLightToolById, lightToolHasCategory, lightTools, type LightTool } from '@/lib/catalog/light';
+import { scoreSearchItem } from '@/lib/search/catalog-search';
+import { useSearchAliases, useSearchKeywords } from '@/lib/hooks/useSearchKeywords';
 
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -22,154 +22,25 @@ const CATEGORY_GLASS_MAP: Record<string, string> = {
   'document-tools': 'tv-glass-pill tv-glass-pill-doc',
 };
 
-// Simple Levenshtein distance for fuzzy matching
-function getEditDistance(a: string, b: string): number {
-  if (a.length === 0) return b.length;
-  if (b.length === 0) return a.length;
+type DirectoryItem = LightTool & { href?: string; dataToolId?: string };
 
-  const matrix = [];
-
-  for (let i = 0; i <= b.length; i++) {
-    matrix[i] = [i];
-  }
-
-  for (let j = 0; j <= a.length; j++) {
-    matrix[0][j] = j;
-  }
-
-  for (let i = 1; i <= b.length; i++) {
-    for (let j = 1; j <= a.length; j++) {
-      if (b.charAt(i - 1) === a.charAt(j - 1)) {
-        matrix[i][j] = matrix[i - 1][j - 1];
-      } else {
-        matrix[i][j] = Math.min(
-          matrix[i - 1][j - 1] + 1, // substitution
-          matrix[i][j - 1] + 1,     // insertion
-          matrix[i - 1][j] + 1      // deletion
-        );
-      }
-    }
-  }
-
-  return matrix[b.length][a.length];
-}
-
-// Compute relevance score for a search item
-function calculateSearchScore(item: any, query: string): number {
-  const q = query.trim().toLowerCase();
-  if (!q) return 1;
-
-  let score = 0;
-  const itemName = item.name.toLowerCase();
-  const itemDesc = item.description.toLowerCase();
-  const itemFullDesc = (item.fullDescription || '').toLowerCase();
-  const keywords = (item.keywords || []).map((k: string) => k.toLowerCase());
-
-  // 1. Exact Name Match
-  if (itemName === q) {
-    score += 500;
-  }
-  // 2. Starts with name
-  else if (itemName.startsWith(q)) {
-    score += 300;
-  }
-  // 3. Name includes query
-  else if (itemName.includes(q)) {
-    score += 150;
-  }
-
-  // 4. Word-by-word matching
-  const queryWords = q.split(/\s+/).filter(Boolean);
-  const nameWords = itemName.split(/\s+/).filter(Boolean);
-
-  queryWords.forEach((qw) => {
-    // Check name words
-    if (nameWords.includes(qw)) {
-      score += 100;
-    } else if (nameWords.some((nw: string) => nw.startsWith(qw) || nw.includes(qw))) {
-      score += 40;
-    }
-
-    // Check keywords
-    keywords.forEach((kw: string) => {
-      const kwWords = kw.split(/\s+/).filter(Boolean);
-      if (kw === qw || kwWords.includes(qw)) {
-        score += 80;
-      } else if (kw.includes(qw)) {
-        score += 30;
-      }
-    });
-
-    // Check description
-    if (itemDesc.includes(qw)) {
-      score += 10;
-    }
-    if (itemFullDesc.includes(qw)) {
-      score += 5;
-    }
-
-    // Fuzzy spelling match (for query words longer than 3 chars)
-    nameWords.forEach((nw: string) => {
-      if (getEditDistance(qw, nw) <= 1 && qw.length > 3) {
-        score += 50;
-      }
-    });
-
-    keywords.forEach((kw: string) => {
-      if (getEditDistance(qw, kw) <= 1 && qw.length > 3) {
-        score += 40;
-      }
-    });
-  });
-
-  // Synonyms mapping
-  const SYNONYMS: Record<string, string[]> = {
-    money: ['currency', 'cash', 'forex', 'exchange'],
-    cash: ['currency', 'money'],
-    temp: ['temperature'],
-    fahrenheit: ['temperature'],
-    celsius: ['temperature'],
-    clock: ['world clock', 'time'],
-    timezone: ['meeting timezone', 'world clock'],
-    epoch: ['unix timestamp', 'batch timestamp'],
-    kilometer: ['length'],
-    kg: ['weight'],
-    kilogram: ['weight'],
-    megabytes: ['data storage'],
-    gigabytes: ['data storage'],
-    gb: ['data storage'],
-    tb: ['data storage'],
-  };
-
-  queryWords.forEach((qw) => {
-    const targets = SYNONYMS[qw];
-    if (targets) {
-      targets.forEach((target) => {
-        if (itemName.includes(target) || keywords.some((k: string) => k.includes(target))) {
-          score += 60;
-        }
-      });
-    }
-  });
-
-  return score;
+/** Kept apart so that only this empty part waits for the browser, and the list itself is prebuilt. */
+function SearchParamsSync({ onChange }: { onChange: (query: string, category: string) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    onChange(searchParams.get('query') || '', searchParams.get('category') || 'all');
+  }, [searchParams, onChange]);
+  return null;
 }
 
 export function ToolsPageClient() {
-  const searchParams = useSearchParams();
-  
-  // Read params from search queries client-side
-  const queryParam = searchParams.get('query') || '';
-  const categoryParam = searchParams.get('category') || 'all';
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
 
-  const [searchQuery, setSearchQuery] = useState(queryParam);
-  const [activeCategory, setActiveCategory] = useState(categoryParam);
-
-  // Sync state if parameters change via route updates (e.g. from nav clicks)
-  useEffect(() => {
-    setSearchQuery(searchParams.get('query') || '');
-    setActiveCategory(searchParams.get('category') || 'all');
-  }, [searchParams]);
+  const applyParams = useCallback((query: string, category: string) => {
+    setSearchQuery(query);
+    setActiveCategory(category);
+  }, []);
 
   // Progressive Lazy Loading Count
   const [visibleCount, setVisibleCount] = useState(12);
@@ -180,81 +51,39 @@ export function ToolsPageClient() {
     setVisibleCount(12);
   }, [searchQuery, activeCategory]);
 
-  const accessibleTools = useMemo(() => tools.filter((tool) => isToolAccessible(tool)), []);
+  const searching = searchQuery.trim() !== '';
+  const keywords = useSearchKeywords(searching);
+  const aliases = useSearchAliases(searching);
 
-  // Build a unified search items list including canonical tools and intent aliases
-  const searchItems = useMemo(() => {
-    const items: Array<any> = accessibleTools.map((tool) => ({
-      type: 'tool',
-      id: tool.id,
-      name: tool.name,
-      description: tool.description,
-      icon: tool.icon,
-      categoryId: tool.categoryId,
-      category: tool.category,
-      featured: tool.featured,
-      available: tool.available !== false,
-      keywords: tool.keywords || [],
-      fullDescription: tool.fullDescription || '',
-    }));
+  const filteredTools = useMemo((): DirectoryItem[] => {
+    const inCategory = (tool: LightTool) => activeCategory === 'all' || lightToolHasCategory(tool, activeCategory);
+    // Without a search, show the tools themselves and leave the extra landing pages out.
+    if (!searching) return lightTools.filter(inCategory);
 
-    // Add intent aliases mapped to custom card configs
-    toolIntentAliases.forEach((alias) => {
-      // Skip if the alias slug is identical to the canonical tool ID to avoid duplication
-      if (alias.slug === alias.canonicalToolId) {
-        return;
-      }
-      const canonical = accessibleTools.find((t) => t.id === alias.canonicalToolId);
-      if (canonical) {
-        items.push({
-          type: 'alias',
-          id: alias.slug,
-          canonicalToolId: alias.canonicalToolId,
-          name: alias.title,
-          description: alias.description,
-          icon: canonical.icon,
-          categoryId: canonical.categoryId,
-          category: canonical.category,
-          featured: false,
-          available: true,
-          href: `/${alias.slug}`,
-          keywords: canonical.keywords || [],
-          fullDescription: canonical.fullDescription || '',
-        });
-      }
-    });
-
-    return items;
-  }, [accessibleTools]);
-
-  const filteredTools = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-
-    const matchesCategory = (item: any) => {
-      if (activeCategory === 'all') return true;
-      const targetId = item.type === 'alias' ? item.canonicalToolId : item.id;
-      const toolObj = tools.find((t) => t.id === targetId);
-      return toolObj ? toolHasCategory(toolObj, activeCategory) : false;
-    };
-
-    if (!q) {
-      // By default, only show canonical tools (not intent aliases)
-      return searchItems.filter((item) => item.type === 'tool' && matchesCategory(item));
+    const items: DirectoryItem[] = [...lightTools];
+    for (const alias of aliases) {
+      const tool = getLightToolById(alias.toolId);
+      if (!tool || alias.slug === tool.id) continue;
+      items.push({
+        id: alias.slug,
+        name: alias.title,
+        description: alias.description,
+        icon: tool.icon,
+        categoryId: tool.categoryId,
+        secondaryCategoryIds: tool.secondaryCategoryIds,
+        category: tool.category,
+        href: `/${alias.slug}`,
+        dataToolId: tool.id,
+      });
     }
 
-    // Score and rank all items
-    const scored = searchItems
-      .map((item) => {
-        const score = calculateSearchScore(item, q);
-        return { item, score };
-      })
-      .filter(({ score, item }) => score > 0 && matchesCategory(item));
-
-    // Sort by descending score
-    scored.sort((a, b) => b.score - a.score);
-
-    return scored.map(({ item }) => item);
-  }, [searchItems, searchQuery, activeCategory]);
+    return items
+      .filter(inCategory)
+      .map((item) => ({ item, score: scoreSearchItem({ ...item, keywords: keywords[item.dataToolId ?? item.id] }, searchQuery) }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(({ item }) => item);
+  }, [searching, searchQuery, activeCategory, keywords, aliases]);
 
   // Infinite scroll observer setup
   useEffect(() => {
@@ -280,7 +109,10 @@ export function ToolsPageClient() {
   }, [filteredTools, visibleCount]);
 
   return (
-    <main className="min-h-screen py-10 sm:py-12">
+    <div className="py-10 sm:py-12">
+      <Suspense fallback={null}>
+        <SearchParamsSync onChange={applyParams} />
+      </Suspense>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden mb-9 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
           {/* 3D Celestial Shockwave Engine */}
@@ -301,7 +133,8 @@ export function ToolsPageClient() {
             <div className="relative mt-6 max-w-xl">
               <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-500 z-10" />
               <input
-                type="text"
+                type="search"
+                aria-label="Search tools"
                 placeholder="Search tools by name, keyword, or category..."
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -372,6 +205,6 @@ export function ToolsPageClient() {
           Showing {Math.min(visibleCount, filteredTools.length)} of {filteredTools.length} tools
         </div>
       </div>
-    </main>
+    </div>
   );
 }

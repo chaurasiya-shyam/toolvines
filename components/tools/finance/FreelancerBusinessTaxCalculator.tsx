@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { calculateTaxJuly2024 } from './AdvancedSalaryCalculator';
+import { computeIncomeTax, CURRENT_FISCAL_YEAR } from '@/lib/finance/income-tax';
 
 type FreelancerTab = 'presumptive' | 'gst-invoice' | 'tds-tcs';
 
@@ -44,12 +44,13 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
 
     const actualIncome = Math.max(0, grossReceipts - actualExpenses);
 
-    // Compute tax on both schemes under New Regime (FY 2024-25)
+    // Compute tax on both schemes under the New Regime for the current year
     // No standard deduction for non-salaried business income (unless salaried)
-    const taxOnPresumptive = calculateTaxJuly2024(presumptiveIncome, 'new');
-    const taxOnActuals = calculateTaxJuly2024(actualIncome, 'new');
+    const taxOnPresumptive = computeIncomeTax(presumptiveIncome, 'new', CURRENT_FISCAL_YEAR).total;
+    const taxOnActuals = computeIncomeTax(actualIncome, 'new', CURRENT_FISCAL_YEAR).total;
 
-    const netIncomePresumptive = presumptiveIncome - taxOnPresumptive;
+    // The money actually earned is the same either way; only the tax differs.
+    const netIncomePresumptive = actualIncome - taxOnPresumptive;
     const netIncomeActuals = actualIncome - taxOnActuals;
 
     return {
@@ -59,7 +60,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
       taxOnActuals: Math.round(taxOnActuals),
       netIncomePresumptive: Math.round(netIncomePresumptive),
       netIncomeActuals: Math.round(netIncomeActuals),
-      betterScheme: netIncomePresumptive > netIncomeActuals ? 'Presumptive Scheme' : 'Actual Book Profit Scheme',
+      betterScheme: taxOnPresumptive <= taxOnActuals ? 'Presumptive Scheme' : 'Actual Book Profit Scheme',
       savings: Math.abs(netIncomePresumptive - netIncomeActuals),
     };
   }, [taxScheme, grossReceipts, actualExpenses, digitalTurnoverPct]);
@@ -111,9 +112,9 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
     };
   }, [invoiceAmount, tdsRate, includeTcs, tcsRate]);
 
-  const presumptiveCopyText = `Presumptive Taxation Estimate\nGross Receipts: ₹${grossReceipts.toLocaleString()}\nScheme: Section ${taxScheme}\nPresumptive Taxable Profit: ₹${presumptiveResults.presumptiveIncome.toLocaleString()}\nPresumptive Income Tax: ₹${presumptiveResults.taxOnPresumptive.toLocaleString()}\nActual Net Profit (Books): ₹${presumptiveResults.actualIncome.toLocaleString()}\nActual Profit Income Tax: ₹${presumptiveResults.taxOnActuals.toLocaleString()}\nRecommended approach: ${presumptiveResults.betterScheme}`;
-  const gstCopyText = `GST Invoice breakdown\nInvoice Base (Net): ₹${gstResults.net.toLocaleString()}\nGST Rate: ${gstRate}%\nTotal Tax Amount: ₹${gstResults.tax.toLocaleString()}\nCGST: ₹${gstResults.cgst.toLocaleString()} | SGST: ₹${gstResults.sgst.toLocaleString()} | IGST: ₹${gstResults.igst.toLocaleString()}\nTotal Invoice Value (Gross): ₹${gstResults.gross.toLocaleString()}`;
-  const tdsCopyText = `TDS / TCS payout invoice details\nGross Invoice Amount: ₹${invoiceAmount.toLocaleString()}\nTDS withheld (${tdsRate}%): ₹${tdsTcsResults.tds.toLocaleString()}\nTCS collected (${includeTcs ? tcsRate : 0}%): ₹${tdsTcsResults.tcs.toLocaleString()}\nNet Payout Amount: ₹${tdsTcsResults.netReceived.toLocaleString()}`;
+  const presumptiveCopyText = `Presumptive Taxation Estimate\nGross Receipts: ₹${grossReceipts.toLocaleString('en-IN')}\nScheme: Section ${taxScheme}\nPresumptive Taxable Profit: ₹${presumptiveResults.presumptiveIncome.toLocaleString('en-IN')}\nPresumptive Income Tax: ₹${presumptiveResults.taxOnPresumptive.toLocaleString('en-IN')}\nActual Net Profit (Books): ₹${presumptiveResults.actualIncome.toLocaleString('en-IN')}\nActual Profit Income Tax: ₹${presumptiveResults.taxOnActuals.toLocaleString('en-IN')}\nRecommended approach: ${presumptiveResults.betterScheme}`;
+  const gstCopyText = `GST Invoice breakdown\nInvoice Base (Net): ₹${gstResults.net.toLocaleString('en-IN')}\nGST Rate: ${gstRate}%\nTotal Tax Amount: ₹${gstResults.tax.toLocaleString('en-IN')}\nCGST: ₹${gstResults.cgst.toLocaleString('en-IN')} | SGST: ₹${gstResults.sgst.toLocaleString('en-IN')} | IGST: ₹${gstResults.igst.toLocaleString('en-IN')}\nTotal Invoice Value (Gross): ₹${gstResults.gross.toLocaleString('en-IN')}`;
+  const tdsCopyText = `TDS / TCS payout invoice details\nGross Invoice Amount: ₹${invoiceAmount.toLocaleString('en-IN')}\nTDS withheld (${tdsRate}%): ₹${tdsTcsResults.tds.toLocaleString('en-IN')}\nTCS collected (${includeTcs ? tcsRate : 0}%): ₹${tdsTcsResults.tcs.toLocaleString('en-IN')}\nNet Payout Amount: ₹${tdsTcsResults.netReceived.toLocaleString('en-IN')}`;
 
   return (
     <div className="space-y-6">
@@ -153,7 +154,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Business parameters</h3>
             <div>
               <label className="tv-label">Taxation Clause Scheme</label>
-              <select
+              <select aria-label="Taxation Clause Scheme"
                 value={taxScheme}
                 onChange={(e) => setTaxScheme(e.target.value as '44ADA' | '44AD')}
                 className="tv-input mt-2"
@@ -166,9 +167,9 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Annual Turnover / Gross Receipts</span>
-                <span className="text-indigo-600 font-bold">₹ {grossReceipts.toLocaleString()}</span>
+                <span className="text-indigo-600 font-bold">₹ {grossReceipts.toLocaleString('en-IN')}</span>
               </div>
-              <input
+              <input aria-label="Annual Turnover / Gross Receipts"
                 type="range"
                 min="100000"
                 max="7500000"
@@ -185,7 +186,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
                   <span>Digital Transactions (% of Turnover)</span>
                   <span className="text-indigo-600 font-bold">{digitalTurnoverPct} %</span>
                 </div>
-                <input
+                <input aria-label="Digital Transactions (% of Turnover)"
                   type="range"
                   min="0"
                   max="100"
@@ -218,7 +219,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
                 💡 We recommend using the <span className="text-indigo-700">{presumptiveResults.betterScheme}</span>.
               </div>
               <div className="mt-3 text-xs text-slate-500">
-                This yields a tax saving of <span className="font-bold text-emerald-600">₹ {presumptiveResults.savings.toLocaleString()}</span> compared to the alternative.
+                This yields a tax saving of <span className="font-bold text-emerald-600">₹ {presumptiveResults.savings.toLocaleString('en-IN')}</span> compared to the alternative.
               </div>
             </div>
 
@@ -236,18 +237,18 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
               <div className="space-y-2.5 font-mono text-[11px] text-slate-600">
                 <div className="grid grid-cols-3 gap-2">
                   <span className="font-sans text-slate-700">Taxable Net Profit</span>
-                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.presumptiveIncome.toLocaleString()}</span>
-                  <span className="text-right">₹ {presumptiveResults.actualIncome.toLocaleString()}</span>
+                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.presumptiveIncome.toLocaleString('en-IN')}</span>
+                  <span className="text-right">₹ {presumptiveResults.actualIncome.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <span className="font-sans text-slate-700">Estimated Income Tax</span>
-                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.taxOnPresumptive.toLocaleString()}</span>
-                  <span className="text-right">₹ {presumptiveResults.taxOnActuals.toLocaleString()}</span>
+                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.taxOnPresumptive.toLocaleString('en-IN')}</span>
+                  <span className="text-right">₹ {presumptiveResults.taxOnActuals.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <span className="font-sans text-slate-700">Net Profit (Post-Tax)</span>
-                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.netIncomePresumptive.toLocaleString()}</span>
-                  <span className="text-right">₹ {presumptiveResults.netIncomeActuals.toLocaleString()}</span>
+                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.netIncomePresumptive.toLocaleString('en-IN')}</span>
+                  <span className="text-right">₹ {presumptiveResults.netIncomeActuals.toLocaleString('en-IN')}</span>
                 </div>
               </div>
             </div>
@@ -304,14 +305,15 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
                   className="tv-input mt-1"
                 >
                   <option value="5">5% (Essential items)</option>
-                  <option value="12">12% (Standard goods)</option>
                   <option value="18">18% (Standard services)</option>
-                  <option value="28">28% (Luxury/Demerit)</option>
+                  <option value="40">40% (Luxury/Demerit)</option>
+                  <option value="12">12% (invoices before 22 Sep 2025)</option>
+                  <option value="28">28% (invoices before 22 Sep 2025)</option>
                 </select>
               </div>
               <div>
                 <label className="tv-label">Transaction type</label>
-                <select
+                <select aria-label="Transaction type"
                   value={gstType}
                   onChange={(e) => setGstType(e.target.value as 'intra' | 'inter')}
                   className="tv-input mt-1"
@@ -328,33 +330,33 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Invoice Value (Gross)</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-sans">Base Taxable amount (Net):</span>
-                  <span className="font-bold text-slate-800">₹ {gstResults.net.toLocaleString()}</span>
+                  <span className="font-bold text-slate-800">₹ {gstResults.net.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-sans">Total GST Tax ({gstRate}%):</span>
-                  <span className="font-bold text-slate-800">₹ {gstResults.tax.toLocaleString()}</span>
+                  <span className="font-bold text-slate-800">₹ {gstResults.tax.toLocaleString('en-IN')}</span>
                 </div>
                 {gstType === 'intra' ? (
                   <>
                     <div className="flex justify-between pl-4 text-[11px] text-slate-500">
                       <span>Central GST (CGST - {gstRate/2}%):</span>
-                      <span>₹ {gstResults.cgst.toLocaleString()}</span>
+                      <span>₹ {gstResults.cgst.toLocaleString('en-IN')}</span>
                     </div>
                     <div className="flex justify-between pl-4 text-[11px] text-slate-500">
                       <span>State GST (SGST - {gstRate/2}%):</span>
-                      <span>₹ {gstResults.sgst.toLocaleString()}</span>
+                      <span>₹ {gstResults.sgst.toLocaleString('en-IN')}</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between pl-4 text-[11px] text-slate-500">
                     <span>Integrated GST (IGST - {gstRate}%):</span>
-                    <span>₹ {gstResults.igst.toLocaleString()}</span>
+                    <span>₹ {gstResults.igst.toLocaleString('en-IN')}</span>
                   </div>
                 )}
               </div>
@@ -437,18 +439,18 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Cash payout due (Bank payout)</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">₹ {tdsTcsResults.netReceived.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {tdsTcsResults.netReceived.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-sans">TDS Withheld (Claimable in ITR):</span>
-                  <span className="font-bold text-red-600">₹ -{tdsTcsResults.tds.toLocaleString()}</span>
+                  <span className="font-bold text-red-600">₹ -{tdsTcsResults.tds.toLocaleString('en-IN')}</span>
                 </div>
                 {includeTcs && (
                   <div className="flex justify-between">
                     <span className="text-slate-500 font-sans">TCS Collected:</span>
-                    <span className="font-bold text-emerald-600">₹ +{tdsTcsResults.tcs.toLocaleString()}</span>
+                    <span className="font-bold text-emerald-600">₹ +{tdsTcsResults.tcs.toLocaleString('en-IN')}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-slate-500 font-sans text-[11px] pt-1">

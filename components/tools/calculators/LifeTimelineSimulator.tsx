@@ -280,11 +280,11 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
   const copyText = useMemo(() => {
     if (!results) return '';
     return `Life Timeline Simulator Results\n` +
-      `Age Lived: ${results.yearsLived} Years (${results.daysLived.toLocaleString()} Days)\n` +
+      `Age Lived: ${results.yearsLived} Years (${results.daysLived.toLocaleString('en-US')} Days)\n` +
       `Expected Life Span: ${results.expectedYears} Years\n` +
-      `Remaining Life: ${results.remainingYears} Years (${results.remainingDays.toLocaleString()} Days)\n` +
-      `Projected Remaining Screen Time: ${Math.round(results.remainingScreenHours / 24).toLocaleString()} Days\n` +
-      `Projected Remaining Sleep: ${Math.round(results.remainingSleepHours / 24).toLocaleString()} Days`;
+      `Remaining Life: ${results.remainingYears} Years (${results.remainingDays.toLocaleString('en-US')} Days)\n` +
+      `Projected Remaining Screen Time: ${Math.round(results.remainingScreenHours / 24).toLocaleString('en-US')} Days\n` +
+      `Projected Remaining Sleep: ${Math.round(results.remainingSleepHours / 24).toLocaleString('en-US')} Days`;
   }, [results]);
 
   const queryParams = useMemo(() => {
@@ -329,7 +329,7 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
             }}
             label="Date of Birth"
             id="dob"
-            className="w-full text-slate-905"
+            className="w-full text-slate-900 dark:text-slate-100"
           />
 
           {/* Gender */}
@@ -525,16 +525,16 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
                 metrics={[
                   {
                     label: 'Remaining Time (Projected)',
-                    value: `${results.remainingYears} Years (${results.remainingDays.toLocaleString()} Days)`,
+                    value: `${results.remainingYears} Years (${results.remainingDays.toLocaleString('en-US')} Days)`,
                     isPrimary: true,
                   },
                   {
                     label: 'Days Lived so far',
-                    value: `${results.daysLived.toLocaleString()} Days`,
+                    value: `${results.daysLived.toLocaleString('en-US')} Days`,
                   },
                   {
                     label: 'Weeks Lived so far',
-                    value: `${results.weeksLived.toLocaleString()} Weeks`,
+                    value: `${results.weeksLived.toLocaleString('en-US')} Weeks`,
                   },
                 ]}
                 chart={
@@ -623,7 +623,7 @@ export default function LifeTimelineSimulator({ tool }: ToolRendererProps) {
                         <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                           Over your remaining timeline, you are projected to spend equivalent to{' '}
                           <strong className="text-indigo-700 dark:text-indigo-400">
-                            {Math.round(results.remainingScreenHours / 24).toLocaleString()} full days
+                            {Math.round(results.remainingScreenHours / 24).toLocaleString('en-US')} full days
                           </strong>{' '}
                           staring at screens. Adjusting daily leisure screen time by just 1 hour recovers weeks of waking life!
                         </p>

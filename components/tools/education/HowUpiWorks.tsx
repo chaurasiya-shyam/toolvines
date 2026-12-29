@@ -97,7 +97,7 @@ export default function HowUpiWorks() {
             <div className="absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-16 bg-slate-800 rounded-full" />
 
             {/* Header */}
-            <div className="flex justify-between items-center text-[8px] text-slate-500 font-bold pt-2 border-b border-slate-900 pb-2">
+            <div className="flex justify-between items-center text-[8px] text-slate-400 font-bold pt-2 border-b border-slate-900 pb-2">
               <span>UPI Pay</span>
               <span>19:40</span>
             </div>
@@ -219,7 +219,7 @@ export default function HowUpiWorks() {
 
           {/* Failure Mode Toggle */}
           <div className="w-full">
-            <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1.5 block">Simulate Transaction Outcome:</span>
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5 block">Simulate Transaction Outcome:</span>
             <div className="flex gap-2 flex-wrap">
               {(Object.keys(FAIL_MODE_LABELS) as FailMode[]).map(mode => (
                 <button
@@ -228,7 +228,7 @@ export default function HowUpiWorks() {
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all border ${
                     failMode === mode
                       ? FAIL_MODE_LABELS[mode].style
-                      : 'border-slate-700 text-slate-500 hover:text-slate-300'
+                      : 'border-slate-700 text-slate-400 hover:text-slate-300'
                   }`}
                 >
                   {FAIL_MODE_LABELS[mode].label}
@@ -258,7 +258,7 @@ export default function HowUpiWorks() {
                 </motion.div>
                 <div>
                   <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm uppercase tracking-wider block">Payment Successful</span>
-                  <span className="text-[10px] text-slate-500 block">Funds cleared in 2.2 seconds!</span>
+                  <span className="text-[10px] text-slate-400 block">Funds cleared in 2.2 seconds!</span>
                 </div>
                 <button
                   onClick={() => { setTxnStatus('idle'); setProgress(0); }}
@@ -280,7 +280,7 @@ export default function HowUpiWorks() {
                   </div>
                   <div>
                     <span className="text-rose-500 font-black text-sm uppercase tracking-wider block">Transaction Failed</span>
-                    <span className="text-[10px] text-slate-500 block mt-1">{failReason}</span>
+                    <span className="text-[10px] text-slate-400 block mt-1">{failReason}</span>
                   </div>
                   <div className="flex items-center gap-1.5 bg-amber-950/20 border border-amber-900/30 rounded-xl p-2.5 w-full text-[9px] font-mono text-amber-400">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -326,9 +326,9 @@ export default function HowUpiWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           How UPI Works Explainer
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
           Unified Payments Interface routing animation from sender MPIN verification to final ledger settlement switch.
         </p>

@@ -3,13 +3,20 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { categories, tools } from '@/lib/catalog';
-import { isToolAccessible } from '@/lib/catalog/availability';
+import { usePathname } from 'next/navigation';
+import { HindiFooter } from '@/components/local-work/HindiShell';
+import { categories } from '@/lib/catalog/categories';
+import shell from '@/lib/catalog/generated/shell.json';
 import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
 import { Linkedin, Facebook, Instagram, Youtube, Twitter } from '@/components/social-icons';
 import { FileText } from 'lucide-react';
 
 export function Footer() {
+  const pathname = usePathname();
+  return pathname === "/hi" || pathname?.startsWith("/hi/") ? <HindiFooter /> : <EnglishFooter />;
+}
+
+function EnglishFooter() {
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -18,26 +25,11 @@ export function Footer() {
     return () => clearTimeout(timer);
   }, []);
 
-  const popularIds = [
-    'json-formatter',
-    'pdf-merger',
-    'image-compressor',
-    'age-calculator',
-    'qr-code-generator',
-    'case-converter',
-    'pdf-to-images',
-    'image-to-pdf',
-    'base64-encoder-decoder',
-    'url-encoder'
-  ];
-  const popularTools = popularIds
-    .map((id) => tools.find((t) => t.id === id))
-    .filter((t): t is typeof tools[number] => !!t && isToolAccessible(t));
-
+  const popularTools = shell.footer;
   const topCategories = categories;
 
   return (
-    <footer className="border-t border-border bg-card py-14 text-slate-700 dark:text-slate-300">
+    <footer className="tv-defer border-t border-border bg-card py-14 text-slate-700 dark:text-slate-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Glassmorphic Footer Brand Hero Banner */}
         <div className="relative overflow-hidden mb-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">

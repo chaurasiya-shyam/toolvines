@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { categories, tools } from '../lib/catalog/data';
+import retiredTools from '../lib/catalog/retired-tools.json';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
@@ -55,12 +56,15 @@ const STATIC_301_REDIRECTS: Array<[string, string]> = [
   ['/sitemap-index.xml', '/sitemap.xml'],
   ['/wp-sitemap.xml', '/sitemap.xml'],
   ['/tools/email-generator', '/tools/ai-email-writer'],
-  ['/tools/jpg-png-converter', '/tools/universal-image-converter?from=jpg&to=png'],
-  ['/tools/jpg-webp-converter', '/tools/universal-image-converter?from=jpg&to=webp'],
+  // Merged or retired tools (shared with next.config.mjs)
+  ...Object.entries(retiredTools).flatMap(([id, to]): Array<[string, string]> => [
+    [`/tools/${id}`, to],
+    [`/${id}`, to],
+  ]),
   ['/tools/base64-decoder', '/tools/base64-encoder-decoder'],
   ['/base64-decoder', '/tools/base64-encoder-decoder'],
   ['/tools/pdf-highlighter', '/tools/pdf-signer'],
-  ['/tools/pdf-redactor', '/tools/pdf-watermark-tool'],
+  ['/tools/pdf-redactor', '/categories/pdf-tools'],
   ['/tools/image-annotator', '/tools/annotation-viewer'],
   ['/tools/loan-emi-calculator', '/tools/emi-calculator'],
   ['/tools/space-explorations', '/categories/space-astronomy-tools'],
@@ -68,6 +72,8 @@ const STATIC_301_REDIRECTS: Array<[string, string]> = [
   ['/tools/calorie-deficit-calculator', '/tools/calorie-calculator'],
   ['/tools/tdee-calculator', '/tools/bmr-calculator'],
   ['/routes', '/tools'],
+  ['/changelog', '/blog'],
+  ['/blog/engineering-search-intent-alias-engine', '/blog'],
   ['/tools/video-editor', '/tools'],
   ['/tools/biodata-maker', '/tools'],
   ['/tools/resume-builder', '/tools'],
@@ -95,7 +101,9 @@ for (const t of tools) {
   }
 }
 for (const c of categories) {
-  put(`r301:/${c.id}`, `/categories/${c.id}`);
+  // Straight to the canonical hub: a subdomain hub would otherwise take two hops (/x -> /categories/x -> subdomain).
+  const hubSub = c.subdomain && c.subdomain in CATEGORY_SUBDOMAINS ? c.subdomain : '';
+  put(`r301:/${c.id}`, hubSub ? `https://${hubSub}.toolvines.com/` : `/categories/${c.id}`);
 }
 
 mkdirSync(dirname(outPath), { recursive: true });

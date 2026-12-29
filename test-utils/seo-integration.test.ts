@@ -1,3 +1,4 @@
+import { getSearchTitle, trimDescription } from '@/lib/seo/search-text';
 import { describe, test, expect } from 'vitest';
 import { buildToolFamilySitemap } from '@/lib/seo/sitemap-helpers';
 import {
@@ -46,7 +47,7 @@ describe('SEO & Integration Verification', () => {
       expect(meta.openGraph?.title).toBe('All Free Online Tools Directory');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       expect((meta.openGraph?.images as any)?.[0]).toEqual({
-        url: 'https://toolvines.com/api/og?title=All%20Free%20Online%20Tools%20Directory',
+        url: 'https://toolvines.com/og-image.png',
         width: 1200,
         height: 630,
         alt: 'Alt',
@@ -57,8 +58,8 @@ describe('SEO & Integration Verification', () => {
       const tool = getToolById('json-formatter');
       if (tool) {
         const meta = buildToolMetadata(tool);
-        expect(meta.title).toBe(tool.name);
-        expect(meta.description).toBe(tool.fullDescription || tool.description);
+        expect(meta.title).toBe(getSearchTitle(tool));
+        expect(meta.description).toBe(trimDescription(tool.fullDescription || tool.description));
         const expectedCanonical = `/tools/${tool.id}`;
         expect(meta.alternates?.canonical).toBe(expectedCanonical);
       }
@@ -88,10 +89,10 @@ describe('SEO & Integration Verification', () => {
         title: 'Intent',
         description: 'Intent Desc',
         routePath: '/image-to/jpg',
-        canonicalPath: '/tools/jpg-png-converter',
+        canonicalPath: '/tools/universal-image-converter',
       });
       expect(meta.title).toBe('Intent');
-      expect(meta.alternates?.canonical).toBe('/tools/jpg-png-converter');
+      expect(meta.alternates?.canonical).toBe('/tools/universal-image-converter');
     });
 
     test('buildNotFoundMetadata maps correct fields', () => {

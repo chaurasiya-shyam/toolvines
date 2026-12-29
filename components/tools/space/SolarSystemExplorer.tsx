@@ -777,7 +777,7 @@ export default function SolarSystemExplorer() {
 
           {/* Quick Date Presets */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mr-1">PRESETS:</span>
+            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mr-1">PRESETS:</span>
             <button
               onClick={() => setPresetDate(new Date())}
               className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 text-xs font-mono text-slate-300 hover:text-amber-400 transition-all flex items-center gap-1"
@@ -827,7 +827,7 @@ export default function SolarSystemExplorer() {
                   <span className="flex items-center gap-1.5 text-amber-400 font-semibold uppercase">
                     <Calendar className="w-3.5 h-3.5 text-amber-500" /> Date & Time Inputs
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono">UT Longitude</span>
+                  <span className="text-[10px] text-slate-400 font-mono">UT Longitude</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -1000,7 +1000,7 @@ export default function SolarSystemExplorer() {
             </div>
 
             {/* Bottom Canvas Interaction Hint */}
-            <div className="absolute bottom-3 left-4 z-20 pointer-events-none text-[10px] font-mono text-slate-500 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-900">
+            <div className="absolute bottom-3 left-4 z-20 pointer-events-none text-[10px] font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-900">
               💡 Pinch or Scroll wheel to zoom &bull; Drag mouse/finger to pan viewport
             </div>
 
@@ -1072,15 +1072,15 @@ export default function SolarSystemExplorer() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
               <div className="bg-slate-950/40 p-2.5 rounded-lg border border-slate-900">
-                <span className="text-slate-500 uppercase block text-[9.5px]">Diameter:</span>
+                <span className="text-slate-400 uppercase block text-[9.5px]">Diameter:</span>
                 <span className="text-slate-200 font-bold">{activePlanet.diameterKm}</span>
               </div>
               <div className="bg-slate-950/40 p-2.5 rounded-lg border border-slate-900">
-                <span className="text-slate-500 uppercase block text-[9.5px]">Surface Temp:</span>
+                <span className="text-slate-400 uppercase block text-[9.5px]">Surface Temp:</span>
                 <span className="text-slate-200 font-bold">{activePlanet.temp}</span>
               </div>
               <div className="bg-slate-950/40 p-2.5 rounded-lg border border-slate-900">
-                <span className="text-slate-500 uppercase block text-[9.5px]">Atmosphere:</span>
+                <span className="text-slate-400 uppercase block text-[9.5px]">Atmosphere:</span>
                 <span className="text-slate-200 truncate block" title={activePlanet.atmosphere}>
                   {activePlanet.atmosphere}
                 </span>
@@ -1169,7 +1169,7 @@ export default function SolarSystemExplorer() {
                   </div>
                 </div>
 
-                <div className="text-center font-mono text-[9px] text-slate-500 space-y-0.5">
+                <div className="text-center font-mono text-[9px] text-slate-400 space-y-0.5">
                   <div className="text-amber-400 font-bold text-[10px]">KEPLER RELATIVE RATIOS</div>
                   <div>Mercury: 88d &bull; Venus: 225d</div>
                   <div>Earth: 365d &bull; Mars: 687d</div>

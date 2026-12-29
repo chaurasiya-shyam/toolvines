@@ -1,19 +1,16 @@
 'use client';
 
-import { useRef, useState, useMemo, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, useMemo, type ChangeEvent } from 'react';
 import dynamic from 'next/dynamic';
 import { Upload, Copy, Trash2, Check, Maximize2, Minimize2, ArrowUpDown } from 'lucide-react';
 import { validateJsonInput } from '@/lib/json/validator';
+import { ACE_MODE_LOADERS, type AceMode } from './ace-modes';
+import { copyText } from '@/lib/clipboard';
 
 const AceEditor = dynamic(
   async () => {
     const ace = await import('react-ace');
     await import('ace-builds/src-noconflict/mode-json');
-    await import('ace-builds/src-noconflict/mode-javascript');
-    await import('ace-builds/src-noconflict/mode-typescript');
-    await import('ace-builds/src-noconflict/mode-python');
-    await import('ace-builds/src-noconflict/mode-yaml');
-    await import('ace-builds/src-noconflict/mode-xml');
     await import('ace-builds/src-noconflict/theme-github');
     await import('ace-builds/src-noconflict/theme-one_dark');
     await import('ace-builds/src-noconflict/ext-language_tools');
@@ -42,7 +39,7 @@ export type JsonEditorProps = {
   value: string;
   onChange: (value: string) => void;
   /** Language mode for syntax highlighting */
-  language?: string;
+  language?: AceMode;
   theme?: string;
   readOnly?: boolean;
   placeholder?: string;
@@ -99,6 +96,24 @@ export function JsonEditor({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isTallHeight, setIsTallHeight] = useState(false);
 
+  // JSON is bundled with the editor. Other modes load on demand and show as plain text until ready.
+  const [loadedMode, setLoadedMode] = useState<AceMode>('json');
+  useEffect(() => {
+    if (language === 'text' || language === 'json') return;
+    let cancelled = false;
+    // Ace must be ready first because mode files register themselves on it.
+    import('react-ace')
+      .then(() => ACE_MODE_LOADERS[language]())
+      .then(() => {
+        if (!cancelled) setLoadedMode(language);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+  const activeMode: AceMode = language === 'json' || language === loadedMode ? language : 'text';
+
   const isReadOnly = Boolean(readOnly);
 
   // Stats for header badge
@@ -114,9 +129,9 @@ export function JsonEditor({
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
-  function handleCopy() {
+  async function handleCopy() {
     if (!value) return;
-    navigator.clipboard.writeText(value).catch(() => {});
+    if (!(await copyText(value))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   }
@@ -127,7 +142,8 @@ export function JsonEditor({
   }
 
   async function handleUploadChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file || (!onUpload && !onUploadFile)) return;
     if (onUploadFile) {
       await onUploadFile(file);
@@ -135,7 +151,8 @@ export function JsonEditor({
       const text = await file.text();
       onUpload(text);
     }
-    event.currentTarget.value = '';
+    // React clears currentTarget once the handler awaits, so use the saved element.
+    input.value = '';
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -146,7 +163,7 @@ export function JsonEditor({
 
   const editorContent = (
     <AceEditor
-      mode={language}
+      mode={activeMode}
       theme={theme}
       value={value}
       onChange={onChange}

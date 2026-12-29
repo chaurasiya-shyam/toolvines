@@ -125,7 +125,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
 
   const sanitizedPreviewHtml = useMemo(() => {
     if (mode === 'md-to-html') {
-      return sanitizeHtml(markdownToHtml(sourceText));
+      return sanitizeHtml(markdownToHtml(sourceText).replace(/<input type="checkbox"/g, '<input aria-label="Task" type="checkbox"'));
     }
     return sanitizeHtml(sourceText);
   }, [mode, sourceText]);
@@ -496,7 +496,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-xs text-slate-500">
-            <span>{sourceText.length.toLocaleString()} source chars</span>
+            <span>{sourceText.length.toLocaleString('en-US')} source chars</span>
             <button
               type="button"
               onClick={handleDownloadSource}
@@ -565,7 +565,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
             />
           ) : (
             <div
-              className="min-h-[380px] max-h-[520px] flex-1 overflow-y-auto p-5 prose prose-sm sm:prose-base dark:prose-invert max-w-none
+              tabIndex={0} role="region" aria-label="Preview" className="min-h-[380px] max-h-[520px] flex-1 overflow-y-auto p-5 prose prose-sm sm:prose-base dark:prose-invert max-w-none
                 prose-headings:font-extrabold prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl
                 prose-table:border-collapse prose-th:border prose-th:border-slate-300 dark:prose-th:border-slate-700 prose-th:px-3 prose-th:py-1.5 prose-th:bg-slate-100 dark:prose-th:bg-slate-800
                 prose-td:border prose-td:border-slate-300 dark:prose-td:border-slate-700 prose-td:px-3 prose-td:py-1.5
@@ -591,8 +591,8 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
 
       {/* Document Telemetry Bar */}
       <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge type="info">{metrics.words.toLocaleString()} words</StatusBadge>
-        <StatusBadge type="info">{metrics.lines.toLocaleString()} lines</StatusBadge>
+        <StatusBadge type="info">{metrics.words.toLocaleString('en-US')} words</StatusBadge>
+        <StatusBadge type="info">{metrics.lines.toLocaleString('en-US')} lines</StatusBadge>
         <StatusBadge type="info">~{metrics.readingTimeMinutes} min read</StatusBadge>
         <StatusBadge type="info">{metrics.headings} headings</StatusBadge>
         <StatusBadge type="info">{metrics.codeBlocks} code blocks</StatusBadge>

@@ -1,5 +1,3 @@
-'use client';
-
 import { ShieldCheck, Lock, Zap, Sparkles, ArrowRight } from 'lucide-react';
 
 interface Pillar {
@@ -25,7 +23,7 @@ const PILLARS: Pillar[] = [
     badge: '🔒 Privacy First',
     badgeTone: 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50',
     content:
-      'Your files are processed locally inside your browser memory sandbox using WebAssembly and HTML5 Canvas. They are physically never transmitted over the internet or saved to external databases.',
+      'PDF and image files are opened and changed inside your own browser. They are not uploaded and not stored by us. AI tools are different: they send the text you type to a server, and say so on the page.',
   },
   {
     title: 'Clean & Watermark-Free',
@@ -37,7 +35,7 @@ const PILLARS: Pillar[] = [
     badge: '✨ Clean Exports',
     badgeTone: 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900/50',
     content:
-      'Every PDF export, converted photo, and formatted text file downloads 100% clean. We never inject branding watermarks, impose artificial daily quotas, or lock basic tools behind paywalls.',
+      'Every PDF export, converted photo, and formatted text file downloads 100% clean. We never inject branding watermarks, ask you to sign up, or lock basic tools behind paywalls.',
   },
   {
     title: 'Instant Local Speed',

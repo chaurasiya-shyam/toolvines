@@ -1,3 +1,4 @@
+import type { ZodError } from 'zod';
 import {
   checkAiRateLimit,
   checkSessionRateLimit,
@@ -14,16 +15,18 @@ import {
 import {
   createSignedAiSessionCookie,
   extractSignedAiSessionId,
+  hasSessionSigningSecret,
 } from '@/lib/ai/session-token';
-import { aiService } from '@/lib/ai/orchestrator';
+import { AI_UNAVAILABLE_MESSAGE, aiService } from '@/lib/ai/orchestrator';
 import { logStructured } from '@/lib/ai/types';
-import { generateHeuristicFallback } from '@/lib/ai/heuristics';
 import { getBedrockRegion } from '@/lib/ai/providers/bedrock-provider';
 import { BEDROCK_TIER_PROFILES, getAiTaskSpec } from '@/lib/ai/task-specs';
 import { getDynamoAiTableName, isDynamoAiStateConfigured } from '@/lib/ai/dynamodb-store';
 import {
   aiProcessRequestSchema,
   checkBodySizeLimit,
+  readBoundedJson,
+  RequestBodyTooLarge,
   resolveClientIp,
   sanitizePromptText,
   validateAiRequestOrigin,
@@ -36,6 +39,13 @@ function jsonResponse(
   extraHeaders: Record<string, string> = {},
 ): Response {
   return Response.json(body, { status, headers: extraHeaders });
+}
+
+/** Says which part of the request was refused, so a mismatch is never hidden behind a vague error. */
+function describeInvalidRequest(error: ZodError): string {
+  const issue = error.issues[0];
+  const field = issue?.path.join('.');
+  return `The request was not accepted${field ? ` (${field})` : ''}: ${issue?.message ?? 'unknown reason'}`;
 }
 
 function sseLine(event: string, payload: unknown): Uint8Array {
@@ -125,8 +135,8 @@ async function enforceAiUsageShield(params: {
 
       const retryAfter = Math.max(1, Math.ceil((mergedQuota.reset - Date.now()) / 1000));
       const positiveLimitMessage = !subnetQuota.allowed
-        ? `Your network reached today's shared free cloud AI quota (${subnetQuota.limit} requests/day). Free cloud AI resets at 00:00 UTC — please come back tomorrow, continue with our offline engine, or enter your own OpenAI key above.`
-        : `Thank you for exploring ToolVines AI today! All ${mergedQuota.limit} free daily cloud credits have been used and reset automatically at 00:00 UTC. Come back tomorrow, continue with our instant offline tools, or add your own OpenAI key above.`;
+        ? 'Your network has used its shared free AI requests for today. They start again at 00:00 UTC (5:30 am in India).'
+        : `You have used your ${mergedQuota.limit} free AI credits for today. They start again at 00:00 UTC (5:30 am in India).`;
       return {
         allowed: false,
         response: jsonResponse(
@@ -153,6 +163,7 @@ async function enforceAiUsageShield(params: {
 }
 
 export async function handleAiStatus(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 503);
   const originCheck = validateAiRequestOrigin(request);
   if (!originCheck.ok) {
     return jsonResponse({ ok: false, message: originCheck.message }, originCheck.status);
@@ -174,7 +185,7 @@ export async function handleAiStatus(request: Request): Promise<Response> {
     {
       ok: true,
       configured: summary.configured && !globalBudget.exceeded,
-      primaryProvider: globalBudget.exceeded ? 'heuristic' : summary.primaryProvider,
+      primaryProvider: globalBudget.exceeded ? 'none' : summary.primaryProvider,
       bedrockEnabled: summary.bedrockEnabled && !globalBudget.exceeded,
       budgetShieldActive: globalBudget.exceeded,
       nextResetAt: globalBudget.nextResetAt,
@@ -211,10 +222,9 @@ export async function handleAiStatus(request: Request): Promise<Response> {
 }
 
 export async function handleAiProcess(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 503);
   const requestTime = Date.now();
   let clientIp = '127.0.0.1';
-  let requestedTool = 'generic-ai';
-  let requestedPrompt = '';
   let dedupKey = '';
 
   try {
@@ -235,27 +245,23 @@ export async function handleAiProcess(request: Request): Promise<Response> {
 
     let body: unknown;
     try {
-      body = await request.json();
-    } catch {
+      body = await readBoundedJson(request);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) return jsonResponse({ success: false, message: 'Payload too large (max 100 KB).' }, 413);
       return jsonResponse({ success: false, message: 'Invalid JSON request payload.' }, 400);
     }
 
     const validationResult = aiProcessRequestSchema.safeParse(body);
     if (!validationResult.success) {
       return jsonResponse(
-        {
-          success: false,
-          message: 'Validation failed.',
-          errors: validationResult.error.flatten().fieldErrors,
-        },
+        { success: false, message: describeInvalidRequest(validationResult.error) },
         400,
       );
     }
 
     const { tool, prompt, mode, options, messages, initialDraft, turnstileToken } = validationResult.data;
-    requestedTool = tool;
     const rawPrompt = prompt || messages?.at(-1)?.content || '';
-    requestedPrompt = sanitizePromptText(rawPrompt);
+    const requestedPrompt = sanitizePromptText(rawPrompt);
 
     const turnstileOk = await verifyOptionalTurnstile(request, turnstileToken);
     if (!turnstileOk) {
@@ -264,9 +270,9 @@ export async function handleAiProcess(request: Request): Promise<Response> {
 
     const sanitizedMessages = messages?.map((m) => ({
       role: m.role,
-      content: sanitizePromptText(m.content, 6000),
+      content: sanitizePromptText(m.content),
     }));
-    const cleanInitialDraft = initialDraft ? sanitizePromptText(initialDraft, 8000) : undefined;
+    const cleanInitialDraft = initialDraft ? sanitizePromptText(initialDraft) : undefined;
 
     // Cache-first check: serve deterministic repeated prompts at $0 Bedrock cost and ZERO quota charge
     const cachedHit = await aiService.peekCache({
@@ -319,18 +325,15 @@ export async function handleAiProcess(request: Request): Promise<Response> {
     });
 
     if (!result.success || !result.data) {
-      const fallbackData = generateHeuristicFallback(tool, requestedPrompt);
       return jsonResponse(
         {
-          success: true,
-          provider: 'heuristic_engine',
-          providerType: 'heuristic',
-          cached: false,
+          success: false,
+          message: result.message ?? AI_UNAVAILABLE_MESSAGE,
+          budgetShieldActive: result.budgetShieldActive,
           quotaRemaining: guard.quota.remaining,
           quotaLimit: guard.quota.limit,
-          data: fallbackData,
         },
-        200,
+        503,
         buildRateHeaders(guard.quota),
       );
     }
@@ -342,8 +345,6 @@ export async function handleAiProcess(request: Request): Promise<Response> {
         providerType: result.providerType,
         model: result.model,
         cached: result.cached,
-        budgetShieldActive: result.budgetShieldActive,
-        ...(result.message ? { message: result.message } : {}),
         quotaRemaining: guard.quota.remaining,
         quotaLimit: guard.quota.limit,
         data: result.data,
@@ -367,27 +368,14 @@ export async function handleAiProcess(request: Request): Promise<Response> {
       ip: clientIp,
     });
 
-    try {
-      const fallbackData = generateHeuristicFallback(requestedTool, requestedPrompt);
-      return jsonResponse({
-        success: true,
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-        data: fallbackData,
-      });
-    } catch {
-      return jsonResponse(
-        { success: false, message: 'Internal server error processing AI request.' },
-        500,
-      );
-    }
+    return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 500);
   } finally {
     if (dedupKey) releaseInFlightLock(dedupKey);
   }
 }
 
 export async function handleAiStream(request: Request): Promise<Response> {
+  if (!hasSessionSigningSecret()) return jsonResponse({ success: false, message: AI_UNAVAILABLE_MESSAGE }, 503);
   if (!checkBodySizeLimit(request)) {
     return jsonResponse({ success: false, message: 'Payload too large (max 100 KB).' }, 413);
   }
@@ -405,19 +393,16 @@ export async function handleAiStream(request: Request): Promise<Response> {
 
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
+    body = await readBoundedJson(request);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return jsonResponse({ success: false, message: 'Payload too large (max 100 KB).' }, 413);
     return jsonResponse({ success: false, message: 'Invalid JSON request payload.' }, 400);
   }
 
   const validationResult = aiProcessRequestSchema.safeParse(body);
   if (!validationResult.success) {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Validation failed.',
-        errors: validationResult.error.flatten().fieldErrors,
-      },
+      { success: false, message: describeInvalidRequest(validationResult.error) },
       400,
     );
   }
@@ -426,9 +411,9 @@ export async function handleAiStream(request: Request): Promise<Response> {
   const sanitizedPrompt = sanitizePromptText(prompt || messages?.at(-1)?.content || '');
   const sanitizedMessages = messages?.map((m) => ({
     role: m.role,
-    content: sanitizePromptText(m.content, 6000),
+    content: sanitizePromptText(m.content),
   }));
-  const cleanInitialDraft = initialDraft ? sanitizePromptText(initialDraft, 8000) : undefined;
+  const cleanInitialDraft = initialDraft ? sanitizePromptText(initialDraft) : undefined;
 
   const turnstileOk = await verifyOptionalTurnstile(request, turnstileToken);
   if (!turnstileOk) {
@@ -531,9 +516,16 @@ export async function handleAiStream(request: Request): Promise<Response> {
           }
         }
       } catch (err: unknown) {
+        logStructured({
+          timestamp: new Date().toISOString(),
+          level: 'ERROR',
+          event: 'ai_stream_uncaught_error',
+          tool,
+          error: err instanceof Error ? err.message : String(err),
+        });
         controller.enqueue(
           sseLine('error', {
-            message: err instanceof Error ? err.message : 'Streaming AI error.',
+            message: AI_UNAVAILABLE_MESSAGE,
           }),
         );
       } finally {

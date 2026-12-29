@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import DuplicateLineRemover from './DuplicateLineRemover';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: DuplicateLineRemover,
   toolId: 'remove-duplicate-lines',
 });

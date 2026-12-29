@@ -1,40 +1,32 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { useRouter } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 import { triggerDownload } from '@/lib/tool-utils';
 import { buildMetricsCsvBlob, buildMetricsSummaryText, formatMetricValue, type FormattedMetricRow } from '@/lib/calculators/metric-format';
-import {
-  calculateCarAffordability,
-  calculateFuelEfficiencyAll,
-  calculateInverterAndBackup,
-  calculateVehicleDepreciation,
-  type BatteryChemistry,
-  type FuelEfficiencyUnit,
-  type VehicleClassPreset,
-} from '@/lib/calculators/vehicle-energy-math';
-import {
-  calculateEvCharging,
-  calculateKwHpAll,
-  calculateMileageAndTrip,
-  calculatePowerAndEnergyCost,
-  calculateSolarSystem,
-  calculateVehicleLoan,
-} from '@/lib/calculators/vehicle-energy-extended';
+import { calculateCarAffordability, calculateInverterAndBackup, calculateVehicleDepreciation, type BatteryChemistry, type FuelEfficiencyUnit, type VehicleClassPreset } from '@/lib/calculators/vehicle-energy-math';
+import { calculateEvCharging, calculateMileageAndTrip, calculatePowerAndEnergyCost, calculateSolarSystem, calculateVehicleLoan } from '@/lib/calculators/vehicle-energy-extended';
 import { Download, RotateCcw } from 'lucide-react';
-import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type VehicleEnergyTab =
-  | 'solar-panel-calculator' | 'battery-backup-calculator' | 'ups-calculator' | 'inverter-calculator'
-  | 'power-consumption-calculator' | 'kw-to-hp-converter' | 'energy-cost-calculator' | 'ev-charging-cost-calculator'
-  | 'mileage-calculator' | 'trip-cost-calculator' | 'car-loan-calculator' | 'bike-loan-calculator'
-  | 'vehicle-depreciation-calculator' | 'ev-savings-calculator' | 'road-trip-planner-calculator'
-  | 'fuel-efficiency-converter' | 'car-affordability-calculator';
+  | 'solar-panel-calculator'
+  | 'battery-backup-calculator'
+  | 'ups-calculator'
+  | 'inverter-calculator'
+  | 'power-consumption-calculator'
+  | 'ev-charging-cost-calculator'
+  | 'mileage-calculator'
+  | 'car-loan-calculator'
+  | 'bike-loan-calculator'
+  | 'vehicle-depreciation-calculator'
+  | 'ev-savings-calculator'
+  | 'road-trip-planner-calculator'
+  | 'car-affordability-calculator';
 
 const CLASS_DEPRECIATION: Record<Exclude<VehicleClassPreset, 'custom'>, { yr1: number; annual: number }> = {
   sedan: { yr1: 18, annual: 14 },
@@ -44,9 +36,8 @@ const CLASS_DEPRECIATION: Record<Exclude<VehicleClassPreset, 'custom'>, { yr1: n
 };
 
 export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
-  const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [activeTab, setActiveTab] = useState<VehicleEnergyTab>(() => (tool?.id as VehicleEnergyTab) || 'solar-panel-calculator');
-  const router = useRouter();
+  const activeTab = tool.id as VehicleEnergyTab;
+  const isBike = activeTab === 'bike-loan-calculator';
 
   const currencySymbol = useSyncExternalStore(
     () => () => {},
@@ -54,10 +45,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
     () => '₹'
   );
 
-  if (tool?.id && tool.id !== prevToolId) {
-    setPrevToolId(tool.id);
-    setActiveTab(tool.id as VehicleEnergyTab);
-  }
 
   // Power & Battery Inputs
   const [loadWatts, setLoadWatts] = useState<number>(500);
@@ -78,9 +65,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
   const [panelWatts, setPanelWatts] = useState<number>(450);
   const [costPerKw, setCostPerKw] = useState<number>(2200);
   const [subsidyPct, setSubsidyPct] = useState<number>(20);
-
-  // Power Conversion
-  const [kwValue, setKwValue] = useState<number>(10);
 
   // EV & Vehicle Fuel / Trip Inputs
   const [evBatterySize, setEvBatterySize] = useState<number>(60);
@@ -103,8 +87,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
   const [dailyFoodTolls, setDailyFoodTolls] = useState<number>(65);
 
   // Vehicle Loans, Depreciation & Affordability Inputs
-  const [vehiclePrice, setVehiclePrice] = useState<number>(32000);
-  const [downPayment, setDownPayment] = useState<number>(6000);
+  const [vehiclePrice, setVehiclePrice] = useState<number>(isBike ? 8000 : 32000);
+  const [downPayment, setDownPayment] = useState<number>(isBike ? 1500 : 6000);
   const [taxAndRtoPct, setTaxAndRtoPct] = useState<number>(8);
   const [loanInterest, setLoanInterest] = useState<number>(6.5);
   const [loanTermYears, setLoanTermYears] = useState<number>(5);
@@ -116,6 +100,25 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
   const [monthlyBudget, setMonthlyBudget] = useState<number>(550);
   const [tradeInValue, setTradeInValue] = useState<number>(3000);
   const [monthlyIncome, setMonthlyIncome] = useState<number>(6500);
+
+  useRupeeDefaults(() => {
+    setSolarBill(3500);
+    setElecRate(8);
+    setCostPerKw(55000);
+    setSubsidyPct(30);
+    setFuelEfficiencyVal(18);
+    setFuelUnit('km_l');
+    setFuelPrice(100);
+    setHotelRate(2500);
+    setDailyFoodTolls(1500);
+    setVehiclePrice(isBike ? 120000 : 1000000);
+    setDownPayment(isBike ? 20000 : 200000);
+    setTaxAndRtoPct(12);
+    setLoanInterest(9);
+    setMonthlyBudget(15000);
+    setTradeInValue(100000);
+    setMonthlyIncome(80000);
+  });
 
   const computed = useMemo(() => {
     switch (activeTab) {
@@ -165,10 +168,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           inverterEffPct,
         });
       case 'power-consumption-calculator':
-      case 'energy-cost-calculator':
         return calculatePowerAndEnergyCost({ loadWatts, hoursPerDay, elecRate, applianceCount });
-      case 'kw-to-hp-converter':
-        return calculateKwHpAll(kwValue);
       case 'ev-charging-cost-calculator':
         return calculateEvCharging({
           batteryKwh: evBatterySize,
@@ -188,19 +188,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           fuelPrice,
           roundTrip: false,
           travelers: 1,
-          nights: 0,
-          nightlyHotelCost: 0,
-          dailyFoodAndTolls: 0,
-        });
-      case 'trip-cost-calculator':
-        return calculateMileageAndTrip({
-          mode: 'trip-cost',
-          distance: tripDistance,
-          fuelUsed,
-          mileage: vehicleMileage,
-          fuelPrice,
-          roundTrip,
-          travelers,
           nights: 0,
           nightlyHotelCost: 0,
           dailyFoodAndTolls: 0,
@@ -235,8 +222,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           annualDropPct,
           annualKmOrMiles: annualDistance,
         });
-      case 'fuel-efficiency-converter':
-        return calculateFuelEfficiencyAll(fuelEfficiencyVal, fuelUnit);
       case 'car-affordability-calculator':
         return calculateCarAffordability({
           monthlyBudget,
@@ -250,55 +235,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
       default:
         return { metrics: [] as FormattedMetricRow[] };
     }
-  }, [
-    activeTab,
-    solarBill,
-    elecRate,
-    peakSunHours,
-    panelWatts,
-    costPerKw,
-    subsidyPct,
-    loadWatts,
-    powerFactor,
-    batteryAh,
-    batteryCount,
-    voltage,
-    targetBackupHours,
-    chemistry,
-    inverterEffPct,
-    hoursPerDay,
-    applianceCount,
-    kwValue,
-    evBatterySize,
-    evStartSoc,
-    evTargetSoc,
-    evChargerKw,
-    evEfficiencyPct,
-    evRange,
-    tripDistance,
-    fuelUsed,
-    vehicleMileage,
-    fuelPrice,
-    roundTrip,
-    travelers,
-    tripNights,
-    hotelRate,
-    dailyFoodTolls,
-    vehiclePrice,
-    downPayment,
-    taxAndRtoPct,
-    loanInterest,
-    loanTermYears,
-    vehicleAge,
-    yr1DropPct,
-    annualDropPct,
-    annualDistance,
-    fuelEfficiencyVal,
-    fuelUnit,
-    monthlyBudget,
-    tradeInValue,
-    monthlyIncome,
-  ]);
+  }, [activeTab, solarBill, elecRate, peakSunHours, panelWatts, costPerKw, subsidyPct, loadWatts, powerFactor, batteryAh, batteryCount, voltage, targetBackupHours, chemistry, inverterEffPct, hoursPerDay, applianceCount, evBatterySize, evStartSoc, evTargetSoc, evChargerKw, evEfficiencyPct, evRange, tripDistance, fuelUsed, vehicleMileage, fuelPrice, roundTrip, travelers, tripNights, hotelRate, dailyFoodTolls, vehiclePrice, downPayment, taxAndRtoPct, loanInterest, loanTermYears, vehicleAge, yr1DropPct, annualDropPct, annualDistance, monthlyBudget, tradeInValue, monthlyIncome]);
 
   const metricsList: FormattedMetricRow[] = 'metrics' in computed ? computed.metrics : [];
   const copyText = useMemo(
@@ -308,47 +245,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/70 rounded-2xl">
-        {(
-          [
-            ['solar-panel-calculator', '☀️ Solar ROI'],
-            ['battery-backup-calculator', '🔋 Battery Backup'],
-            ['ups-calculator', '🔌 UPS Size'],
-            ['inverter-calculator', '⚡ Inverter Cap.'],
-            ['power-consumption-calculator', '📉 Power Usage'],
-            ['kw-to-hp-converter', '⚙️ kW ⇄ HP'],
-            ['energy-cost-calculator', '💵 Energy Cost'],
-            ['ev-charging-cost-calculator', '🚗 EV Charging'],
-            ['mileage-calculator', '⛽ Mileage'],
-            ['trip-cost-calculator', '🗺️ Trip Fuel'],
-            ['car-loan-calculator', '🚘 Car Loan'],
-            ['bike-loan-calculator', '🏍️ Bike Loan'],
-            ['vehicle-depreciation-calculator', '📉 Depreciation'],
-            ['ev-savings-calculator', '🌳 EV vs Gas'],
-            ['road-trip-planner-calculator', '🎒 Road Trip'],
-            ['fuel-efficiency-converter', '📏 MPG ⇄ L/100km'],
-            ['car-affordability-calculator', '💰 Car Budget'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            id={`tab-btn-${tab}`}
-            type="button"
-            onClick={() => {
-              triggerNavigationProgress('Opening...');
-              router.push('/tools/' + tab);
-            }}
-            className={`py-2 px-1.5 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === tab
-                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
@@ -357,38 +253,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           </h3>
 
           <div className="space-y-4">
-            {/* Fuel Efficiency Converter (Fixed Source Selector + No Currency Symbol!) */}
-            {activeTab === 'fuel-efficiency-converter' && (
-              <>
-                <div>
-                  <label htmlFor="fuel-unit-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                    Source Fuel Economy Unit
-                  </label>
-                  <select
-                    id="fuel-unit-select"
-                    value={fuelUnit}
-                    onChange={(e) => setFuelUnit(e.target.value as FuelEfficiencyUnit)}
-                    className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2"
-                  >
-                    <option value="us_mpg">US Miles per Gallon (US MPG)</option>
-                    <option value="uk_mpg">UK Imperial MPG</option>
-                    <option value="km_l">Kilometers per Liter (km/L)</option>
-                    <option value="l_100km">Liters per 100 km (L/100km)</option>
-                  </select>
-                </div>
-                <RangeNumberField
-                  id="eff-value-input"
-                  label="Input Fuel Economy"
-                  value={fuelEfficiencyVal}
-                  onChange={setFuelEfficiencyVal}
-                  min={0.5}
-                  sliderMax={100}
-                  step={0.5}
-                  suffix={fuelUnit === 'km_l' ? 'km/L' : fuelUnit === 'l_100km' ? 'L/100km' : 'MPG'}
-                />
-              </>
-            )}
-
             {/* Car Affordability (APR, Term, Tax, Trade-In, 20/4/10 Income!) */}
             {activeTab === 'car-affordability-calculator' && (
               <>
@@ -473,8 +337,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
               </>
             )}
 
-            {/* Power / Battery / UPS / Inverter / Energy Cost */}
-            {['battery-backup-calculator', 'ups-calculator', 'inverter-calculator', 'power-consumption-calculator', 'energy-cost-calculator'].includes(activeTab) && (
+            {/* Power / Battery / UPS / Inverter / Power Use */}
+            {['battery-backup-calculator', 'ups-calculator', 'inverter-calculator', 'power-consumption-calculator'].includes(activeTab) && (
               <>
                 <RangeNumberField
                   id="load-watts-input"
@@ -525,7 +389,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                 {activeTab === 'inverter-calculator' && (
                   <RangeNumberField id="target-backup-hours" label="Desired Backup Target (Hours)" value={targetBackupHours} onChange={setTargetBackupHours} min={0.5} max={24} sliderMax={12} step={0.5} suffix="hrs" />
                 )}
-                {['power-consumption-calculator', 'energy-cost-calculator'].includes(activeTab) && (
+                {activeTab === 'power-consumption-calculator' && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
                       <RangeNumberField id="hours-per-day-input" label="Usage Hours / Day" value={hoursPerDay} onChange={setHoursPerDay} min={0.5} max={24} sliderMax={24} step={0.5} suffix="h" />
@@ -545,7 +409,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                   <RangeNumberField id="solar-rate-input" label={`Electricity Rate (${currencySymbol}/kWh)`} value={elecRate} onChange={setElecRate} min={0.01} sliderMax={50} step={0.05} prefix={currencySymbol} />
                   <RangeNumberField id="solar-sun-input" label="Peak Sun Hours / Day" value={peakSunHours} onChange={setPeakSunHours} min={1} max={10} sliderMax={8} step={0.1} suffix="h" />
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <RangeNumberField id="solar-panel-w" label="Panel (W)" value={panelWatts} onChange={setPanelWatts} min={100} max={800} sliderMax={700} step={50} suffix="W" />
                   <RangeNumberField id="solar-cost-kw" label={`Cost / kW`} value={costPerKw} onChange={setCostPerKw} min={300} sliderMax={100000} step={100} prefix={currencySymbol} />
                   <RangeNumberField id="solar-subsidy" label="Subsidy %" value={subsidyPct} onChange={setSubsidyPct} min={0} max={80} sliderMax={60} suffix="%" />
@@ -553,24 +417,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
               </>
             )}
 
-            {/* kW to HP */}
-            {activeTab === 'kw-to-hp-converter' && (
-              <RangeNumberField
-                id="kw-value-input"
-                label="Power Input (Kilowatts)"
-                value={kwValue}
-                onChange={setKwValue}
-                min={0.1}
-                sliderMax={1000}
-                step={0.5}
-                suffix="kW"
-                presets={[
-                  { label: '7.4 kW', value: 7.4 },
-                  { label: '100 kW', value: 100 },
-                  { label: '250 kW', value: 250 },
-                ]}
-              />
-            )}
 
             {/* EV Charging */}
             {activeTab === 'ev-charging-cost-calculator' && (
@@ -580,7 +426,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                   <RangeNumberField id="ev-start-soc" label="Start SoC (%)" value={evStartSoc} onChange={setEvStartSoc} min={0} max={99} sliderMax={99} suffix="%" />
                   <RangeNumberField id="ev-target-soc" label="Target SoC (%)" value={evTargetSoc} onChange={setEvTargetSoc} min={1} max={100} sliderMax={100} suffix="%" />
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <RangeNumberField id="ev-charger-kw" label="Charger kW" value={evChargerKw} onChange={setEvChargerKw} min={1.5} max={350} sliderMax={150} step={0.1} suffix="kW" />
                   <RangeNumberField id="elec-rate-input" label={`Rate/${currencySymbol}`} value={elecRate} onChange={setElecRate} min={0.01} sliderMax={50} step={0.05} prefix={currencySymbol} />
                   <RangeNumberField id="ev-eff-pct" label="Eff. %" value={evEfficiencyPct} onChange={setEvEfficiencyPct} min={65} max={99} sliderMax={99} suffix="%" />
@@ -589,8 +435,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
               </>
             )}
 
-            {/* Mileage / Trip Cost / Road Trip */}
-            {['mileage-calculator', 'trip-cost-calculator', 'road-trip-planner-calculator'].includes(activeTab) && (
+            {/* Mileage / Road Trip */}
+            {['mileage-calculator', 'road-trip-planner-calculator'].includes(activeTab) && (
               <>
                 <RangeNumberField id="trip-distance-input" label="One-Way Distance (km / miles)" value={tripDistance} onChange={setTripDistance} min={1} sliderMax={5000} step={5} />
                 {activeTab === 'mileage-calculator' ? (
@@ -612,7 +458,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                       <RangeNumberField id="trip-travelers-input" label="Travelers" value={travelers} onChange={setTravelers} min={1} max={20} sliderMax={10} allowDecimal={false} />
                     </div>
                     {activeTab === 'road-trip-planner-calculator' && (
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-2 gap-3">
                         <RangeNumberField id="trip-nights-input" label="Nights" value={tripNights} onChange={setTripNights} min={0} max={60} sliderMax={14} allowDecimal={false} />
                         <RangeNumberField id="trip-hotel-input" label="Hotel/Night" value={hotelRate} onChange={setHotelRate} min={0} sliderMax={20000} step={10} prefix={currencySymbol} />
                         <RangeNumberField id="trip-food-input" label="Food & Tolls/Day" value={dailyFoodTolls} onChange={setDailyFoodTolls} min={0} sliderMax={10000} step={5} prefix={currencySymbol} />
@@ -686,8 +532,8 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                         {depRes.schedule.map((pt) => (
                           <tr key={pt.year}>
                             <td className="py-1 font-mono">{pt.label}</td>
-                            <td className="py-1 text-right font-bold">{currencySymbol}{pt.remainingValue.toLocaleString()}</td>
-                            <td className="py-1 text-right text-rose-600">-{currencySymbol}{pt.annualLoss.toLocaleString()}</td>
+                            <td className="py-1 text-right font-bold">{currencySymbol}{pt.remainingValue.toLocaleString(numberLocale(currencySymbol))}</td>
+                            <td className="py-1 text-right text-rose-600">-{currencySymbol}{pt.annualLoss.toLocaleString(numberLocale(currencySymbol))}</td>
                             <td className="py-1 text-right">{pt.retainedPct}%</td>
                           </tr>
                         ))}

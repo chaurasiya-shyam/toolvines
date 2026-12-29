@@ -4,37 +4,26 @@ export const aiTools: Tool[] = [
   {
     id: 'ai-text-summarizer',
     name: 'AI Text Summarizer',
-    description: 'Condense long text into concise summaries for faster reading.',
+    description: 'Condense an article, report or transcript into a short summary. Free AI summarizer with key points, one paragraph or a simple explanation.',
     fullDescription:
-      'Paste long-form content and generate short summaries focused on key points. Ideal for research notes, articles, and meeting recap drafts.',
+      'Paste an article, report or notes and get the main point first, then the details worth keeping. You can open a text or caption file, pick a style, and ask for a shorter or simpler version.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '⚡',
     howToSteps: [
-      {
-        name: 'Choose a summary style and paste text',
-        text: 'Select Executive Bullets, Single TL;DR Paragraph, or Key Insights & Risks, then paste the article or notes into Text to Summarize.',
-      },
-      {
-        name: 'Adjust tone and output length',
-        text: 'Optionally add a topic title and choose short, medium, or long target length for your audience.',
-      },
-      {
-        name: 'Generate and refine interactively',
-        text: 'Click Generate AI Draft to produce your summary, then use follow-up prompts in the assistant panel to shorten or reorganize points.',
-      },
+      { name: 'Add your text', text: 'Paste up to 16,000 characters, or open a .txt, .md, .csv, .vtt or .srt file.' },
+      { name: 'Pick a style and length', text: 'Choose key points, one paragraph or a simple explanation, and how long it should be.' },
+      { name: 'Read and adjust', text: 'Copy the summary, or press a button such as “Make it shorter” to get a new version. Earlier versions are kept.' },
     ],
     faq: [
       {
-        question: 'How is my text processed and quota counted?',
-        answer:
-          'Cloud generation routes securely over ToolVines serverless APIs to AWS Bedrock with a daily per-user credit limit (cached repeat prompts are free). If cloud quota is reached or offline, deterministic extractive summarization runs locally.',
+        question: 'How long can the text be?',
+        answer: 'Up to 16,000 characters, about 2,500 words. For a longer document, summarize it chapter by chapter, then summarize the summaries.',
       },
       {
-        question: 'Can I summarize content using my own OpenAI API key?',
-        answer:
-          'Yes. Click "Use my own key" in the AI Runtime panel to enter a personal OpenAI key stored solely in your browser.',
+        question: 'Can I rely on the summary?',
+        answer: 'Use it to decide what to read closely. AI can miss a detail or state it wrongly, so check figures and names against the original.',
       },
     ],
     keywords: [
@@ -52,38 +41,27 @@ export const aiTools: Tool[] = [
   {
     id: 'ai-paragraph-rewriter',
     name: 'AI Paragraph Rewriter',
-    description: 'Rewrite paragraphs in clear, concise, or professional tones.',
+    description: 'Rewrite a paragraph or page so it is clearer, shorter or in a different tone, while keeping your facts. Free, with no sign-up.',
     fullDescription:
-      'Transform draft copy into cleaner wording with tone controls. Useful for emails, docs, and content edits.',
+      'Paste a paragraph or a page and get the same meaning in clearer words. Pick a tone and length, then ask for changes until it sounds right.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '✍️',
     available: true,
     howToSteps: [
-      {
-        name: 'Paste the draft paragraph',
-        text: 'Enter the rough paragraph you want tightened or rephrased, with optional keywords to retain.',
-      },
-      {
-        name: 'Select tone and target length',
-        text: 'Pick Professional, Casual, Creative, or Technical tone before generating your rewrite.',
-      },
-      {
-        name: 'Refine or copy the polished result',
-        text: 'Compare readability, copy the rewrite in one click, or request alternative variations in the follow-up thread.',
-      },
+      { name: 'Paste your text', text: 'Add up to 12,000 characters.' },
+      { name: 'Choose tone and length', text: 'Keep it about the same length, or make it shorter or longer.' },
+      { name: 'Compare and copy', text: 'Read the new version next to your original, ask for a change, or copy it.' },
     ],
     faq: [
       {
-        question: 'Does the rewriter preserve core facts and terminology?',
-        answer:
-          'Yes. The system prompt instructs the model to preserve all facts and keywords while removing filler and passive phrasing.',
+        question: 'Will it change my facts?',
+        answer: 'It is told to keep names, numbers and meaning. It can still slip, so read the result against your original before you use it.',
       },
       {
-        question: 'What happens when offline or over the daily credit cap?',
-        answer:
-          'It seamlessly switches to the offline deterministic editor to tighten filler adverbs and redundant phrases directly.',
+        question: 'Does it hide AI writing from detectors?',
+        answer: 'No. It is made to improve clarity, not to disguise who wrote the text.',
       },
     ],
     keywords: [
@@ -101,38 +79,31 @@ export const aiTools: Tool[] = [
   {
     id: 'commit-message-generator',
     name: 'AI Commit Message Generator',
-    description: 'Generate standard git commit messages from code diff descriptions.',
+    description: 'Write a Git commit message from a diff or a short note.',
     fullDescription:
-      'AI Commit Message Generator analyzes code change highlights to compile standard, conventional commit messages.',
+      'Paste a diff or describe your change and get a message in the Conventional Commits style, with a ready git commit command.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '💻',
     available: true,
     howToSteps: [
-      {
-        name: 'Paste your git diff summary or change notes',
-        text: 'Describe what changed or paste diff highlights, and optionally add an affected scope like auth or api.',
-      },
-      {
-        name: 'Configure commit type, breaking flag, and footer',
-        text: 'Choose feat, fix, refactor, or perf, toggle BREAKING CHANGE (!) if needed, and add ticket refs like Closes #142.',
-      },
-      {
-        name: 'Copy the git commit command',
-        text: 'Generate the Conventional Commit message and click Copy `git commit -m` command to apply immediately.',
-      },
+      { name: 'Paste your change', text: 'Use the output of git diff --staged, or describe the change in your own words.' },
+      { name: 'Add details if you need them', text: 'Choose a type, add a ticket such as Closes #142, or mark a breaking change.' },
+      { name: 'Copy the message or command', text: 'Copy only the message, or the full git commit command.' },
     ],
     faq: [
       {
-        question: 'Does this follow the Conventional Commits 1.0.0 specification?',
-        answer:
-          'Yes, it formats headers using type(scope)!: description with concise bullet details and optional footers such as Closes #123 or BREAKING CHANGE.',
+        question: 'Does it follow Conventional Commits?',
+        answer: 'Yes. Messages look like “fix(cart): count item quantity in total”, with a body and footer when useful.',
       },
       {
-        question: 'Is entering a scope required?',
-        answer:
-          'No. Scope is optional so you can paste raw diffs immediately and get a clean commit headline.',
+        question: 'What should I paste for the best message?',
+        answer: 'The output of git diff --staged for one change. If a commit mixes several changes, split it first, because one message cannot describe them all well.',
+      },
+      {
+        question: 'Is it safe to paste a private diff?',
+        answer: 'The text is sent to our server and an AI model on AWS. Remove passwords and keys, and follow your company’s rules on sharing code.',
       },
     ],
     keywords: [
@@ -150,38 +121,27 @@ export const aiTools: Tool[] = [
   {
     id: 'readme-generator',
     name: 'AI Project README Generator',
-    description: 'Generate detailed markdown README templates based on project features.',
+    description: 'Create a README.md for your project from a short description, with setup, usage and licence sections ready to edit.',
     fullDescription:
-      'AI Project README Generator compiles structured documentation templates for project codebases matching lists of features.',
+      'Tell it what your project does and how to run it, and get a README in Markdown with setup and usage sections, ready to edit.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📖',
     available: true,
     howToSteps: [
-      {
-        name: 'Enter project name and core features',
-        text: 'Provide your project title, tech stack keywords (e.g. Python, Next.js, Go), and architecture summary.',
-      },
-      {
-        name: 'Select tone and length',
-        text: 'Choose Technical or Professional tone and Short/Medium/Long section depth.',
-      },
-      {
-        name: 'Download README.md',
-        text: 'Generate complete Markdown sections (Overview, Setup, Commands, License) and download directly as README.md.',
-      },
+      { name: 'Name your project', text: 'Enter the name people will install or search for.' },
+      { name: 'Describe it', text: 'List what it does, the install and run commands, settings and licence.' },
+      { name: 'Download README.md', text: 'Check the commands, ask for changes, then download the file.' },
     ],
     faq: [
       {
-        question: 'Does it adapt setup commands to Python, Go, Rust, and Node?',
-        answer:
-          'Yes. Both cloud AWS Bedrock prompts and offline fallback inspect your stack keywords to suggest pip, cargo, go, or npm/pnpm commands.',
+        question: 'Will it make up commands?',
+        answer: 'It is told to use what you give it. If you leave out the install or run command it may guess, so include them and test every command.',
       },
       {
-        question: 'Can I customize badges and API sections after generation?',
-        answer:
-          'Yes, ask the built-in refinement thread to add shields.io badges, architecture diagrams, or API tables.',
+        question: 'Can I add badges or more sections?',
+        answer: 'Yes. Use the buttons under the result or type your own request, such as “add a troubleshooting section”.',
       },
     ],
     keywords: [
@@ -199,38 +159,27 @@ export const aiTools: Tool[] = [
   {
     id: 'user-story-generator',
     name: 'AI User Story Generator',
-    description: 'Generate agile user stories and acceptance criteria from feature goals.',
+    description: 'Turn a feature idea into user stories with Given, When, Then acceptance criteria, ready for Jira, Linear or any tracker.',
     fullDescription:
-      'AI User Story Generator translates feature descriptions into agile user stories decorated with clear Gherkin acceptance criteria.',
+      'Describe a feature and get user stories with acceptance criteria in Given, When, Then form that your team can test.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '🙋',
     available: true,
     howToSteps: [
-      {
-        name: 'Describe the feature goal and user persona',
-        text: 'Enter the feature title and explain what the user should be able to accomplish and why.',
-      },
-      {
-        name: 'Generate Agile story and Gherkin scenarios',
-        text: 'Run generation to output standard "As a / I want to / So that" framing plus Given/When/Then criteria.',
-      },
-      {
-        name: 'Export or expand edge cases',
-        text: 'Use the "Add edge cases" quick prompt in the assistant panel to cover error handling and validation rules for Jira or Linear.',
-      },
+      { name: 'Describe the feature', text: 'Say who uses it, what they want to do and any rules or limits.' },
+      { name: 'Generate the stories', text: 'Each story gets acceptance criteria, including error cases.' },
+      { name: 'Refine and copy', text: 'Split a large story, add edge cases, then copy the text into Jira, Linear or any tracker.' },
     ],
     faq: [
       {
-        question: 'Are acceptance criteria formatted for Jira and BDD tests?',
-        answer:
-          'Yes, outputs use standard Gherkin Given/When/Then syntax alongside a Definition of Done checklist ready to paste into Jira or Linear.',
+        question: 'What makes a good description?',
+        answer: 'Name the user, the goal and the rules. “Customers can keep up to 5 addresses” gives far better criteria than “add addresses”.',
       },
       {
-        question: 'Can I generate negative/error test criteria too?',
-        answer:
-          'Yes. Simply mention error states in your feature details or click "Add edge cases" after generation.',
+        question: 'Does it replace refinement with the team?',
+        answer: 'No. It gives you a first draft to discuss. Your team still decides scope and priority.',
       },
     ],
     keywords: [
@@ -248,38 +197,27 @@ export const aiTools: Tool[] = [
   {
     id: 'sql-query-generator',
     name: 'AI SQL Query Generator',
-    description: 'Generate clean SQL query strings from plain text descriptions.',
+    description: 'Turn a plain-English question into a SQL query for PostgreSQL, MySQL, SQLite, SQL Server and more, using your own table names.',
     fullDescription:
-      'AI SQL Query Generator translates plain text specifications into structured database queries, supporting PostgreSQL, MySQL, BigQuery, SQL Server, and SQLite.',
+      'Ask for the data you want in plain English and get a query for PostgreSQL, MySQL, SQLite, SQL Server, Oracle, BigQuery or Snowflake. Add your tables so the names match.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📊',
     available: true,
     howToSteps: [
-      {
-        name: 'Select SQL dialect and optionally paste schema DDL',
-        text: 'Pick PostgreSQL, MySQL, BigQuery, SQLite, SQL Server, or Oracle, and paste column names or CREATE TABLE snippets.',
-      },
-      {
-        name: 'Describe the data query you need',
-        text: 'Specify filters, joins, aggregations, sorting, or date windows in plain English.',
-      },
-      {
-        name: 'Review safety checks and download .sql',
-        text: 'Inspect automatic warnings for destructive DDL/unfiltered DELETE statements, copy the query, or download query.sql.',
-      },
+      { name: 'Ask your question', text: 'For example: the 10 customers who spent the most in the last 30 days.' },
+      { name: 'Add your tables', text: 'Paste table and column names, or CREATE TABLE statements, and choose your database.' },
+      { name: 'Check and copy', text: 'Read any warning, test the query on a copy of your data, then copy it or download a .sql file.' },
     ],
     faq: [
       {
-        question: 'Why does providing table schema/column names improve accuracy?',
-        answer:
-          'Supplying exact table and column names ensures JOIN keys, date columns, and aliases match your real database instead of guessing.',
+        question: 'Why should I add my tables?',
+        answer: 'Without them the AI has to guess table and column names, and the query will need editing before it runs.',
       },
       {
-        question: 'Does ToolVines execute queries against my database?',
-        answer:
-          'No. It only generates SQL text and displays safety warnings before you copy or download the query.',
+        question: 'Does it connect to my database?',
+        answer: 'No. It only writes the text of the query. A warning appears if the query could delete or change every row.',
       },
     ],
     keywords: [
@@ -297,38 +235,27 @@ export const aiTools: Tool[] = [
   {
     id: 'bash-command-generator',
     name: 'AI Bash Command Generator',
-    description: 'Generate terminal bash scripts from natural language definitions.',
+    description: 'Get a terminal command from a plain-English description.',
     fullDescription:
-      'AI Bash Command Generator translates shell automation descriptions into Linux Bash, macOS Zsh, or Windows PowerShell scripts.',
+      'Say what you want to do and get the command for Linux, macOS or Windows PowerShell, with comments and a warning if it can delete data.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '🐚',
     available: true,
     howToSteps: [
-      {
-        name: 'Select target OS shell',
-        text: 'Pick Linux/Bash, macOS/Zsh, or Windows PowerShell before describing your terminal automation task.',
-      },
-      {
-        name: 'Generate safe, modular shell commands',
-        text: 'Click Generate AI Draft to produce scripts with strict bash flags (set -euo pipefail) or PowerShell cmdlets.',
-      },
-      {
-        name: 'Verify safety warnings and download .sh or .ps1',
-        text: 'Check built-in alerts for high-risk commands like rm -rf or chmod 777 and download the script cleanly.',
-      },
+      { name: 'Describe the task', text: 'For example: compress all log files older than 7 days.' },
+      { name: 'Choose your system', text: 'Linux, macOS and PowerShell use different commands, so pick the one you will run it on.' },
+      { name: 'Check and run', text: 'Read the comments and warnings first. Ask to “show what it would do first” for a trial version.' },
     ],
     faq: [
       {
-        question: 'Does the generator warn about dangerous terminal commands?',
-        answer:
-          'Yes, the output panel flags destructive patterns such as rm -rf, mkfs, dd if=, and chmod -R 777 so you inspect paths before running.',
+        question: 'Is it safe to run the command?',
+        answer: 'Read it first and try it on test files. A warning is shown for commands that delete files, format disks or open up permissions, but it cannot catch everything.',
       },
       {
-        question: 'Can it output native Windows PowerShell commands too?',
-        answer:
-          'Yes. Switch Target Operating System to Windows PowerShell to get Get-ChildItem and Compress-Archive cmdlets plus .ps1 download.',
+        question: 'Can it write a longer script?',
+        answer: 'Yes, short scripts work well. Describe each step in order, and download the result as a file.',
       },
     ],
     keywords: [
@@ -346,38 +273,27 @@ export const aiTools: Tool[] = [
   {
     id: 'excel-formula-generator',
     name: 'AI Excel Formula Generator',
-    description: 'Generate Excel and Google Sheets formulas from task descriptions.',
+    description: 'Get an Excel or Google Sheets formula from a description.',
     fullDescription:
-      'AI Excel Formula Generator compiles calculation strings for spreadsheets, supporting Excel 365 dynamic arrays and Legacy Excel / Google Sheets compatibility.',
+      'Describe what the formula should do and get one ready to paste, with a short explanation. Works for Microsoft 365, older Excel and Google Sheets.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📈',
     available: true,
     howToSteps: [
-      {
-        name: 'Choose spreadsheet app and version mode',
-        text: 'Select Microsoft Excel or Google Sheets and toggle Excel 365 (XLOOKUP) vs Legacy Excel 2016 (INDEX/MATCH).',
-      },
-      {
-        name: 'Describe your cell layout and condition logic',
-        text: 'Explain columns (e.g. A2, Sales!B:D) and expected return values when conditions pass or fail.',
-      },
-      {
-        name: 'Copy the formula with step-by-step breakdown',
-        text: 'Generate the ready-to-paste formula starting with = along with clear argument explanations.',
-      },
+      { name: 'Describe the result you want', text: 'Mention your columns, such as “if A2 is Pending and B2 is before today, show Overdue”.' },
+      { name: 'Choose your app', text: 'Pick Excel or Google Sheets, and older Excel if some people do not have the newest functions.' },
+      { name: 'Paste and test', text: 'Copy the formula into one cell, check it on a few rows, then fill it down.' },
     ],
     faq: [
       {
-        question: 'When should I choose Legacy Excel compatibility mode?',
-        answer:
-          'Select Legacy Excel 2016 if teammates open workbooks in older Office versions without XLOOKUP, LET, or FILTER support.',
+        question: 'Why do I get a #NAME? error?',
+        answer: 'Your version does not know a function in the formula. Choose “2019 or older” and generate it again.',
       },
       {
-        question: 'Can I tweak cell ranges after generation?',
-        answer:
-          'Yes, ask the follow-up thread to adapt column letters, sheet names, or wrap divisions with IFERROR.',
+        question: 'Why does Excel reject the commas?',
+        answer: 'Some regional settings use semicolons between arguments. Replace the commas with semicolons, or ask for that version.',
       },
     ],
     keywords: [
@@ -395,38 +311,27 @@ export const aiTools: Tool[] = [
   {
     id: 'meta-description-generator',
     name: 'AI Meta Description Writer',
-    description: 'Generate SEO meta description values conforming to length guidelines.',
+    description: 'Write meta descriptions with their real length and a search preview.',
     fullDescription:
-      'AI Meta Description Writer builds search snippet tags from content topics, complete with a live Google SERP preview card and character budget meter.',
+      'Describe a page and get three meta descriptions, each with its character count and a preview of how it may look in search results.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '🏷️',
     available: true,
     howToSteps: [
-      {
-        name: 'Enter page title, topic, and focus keywords',
-        text: 'Provide your target page subject and important search keywords.',
-      },
-      {
-        name: 'Set maximum SERP character budget',
-        text: 'Slide the Max Character Target between 120 and 160 characters (default 155–160 for desktop Google snippets).',
-      },
-      {
-        name: 'Inspect Live Google SERP Preview',
-        text: 'Generate options and preview exact truncation and character count in the SERP preview box below the draft.',
-      },
+      { name: 'Describe the page', text: 'Say what it offers and who it is for, and add your main keyword.' },
+      { name: 'Choose the longest length', text: '155 characters suits most pages; 120 is safer on phones.' },
+      { name: 'Compare and copy', text: 'Check the count and preview for each option, then copy the one you like.' },
     ],
     faq: [
       {
-        question: 'What is the ideal length for a Google meta description?',
-        answer:
-          'Aim for 140–160 characters on desktop (or ~120 on mobile) so your primary value proposition appears without ellipsis truncation.',
+        question: 'How long should a meta description be?',
+        answer: 'There is no fixed limit. Google shortens it to fit the screen, usually after about 155 characters on a computer and 120 on a phone.',
       },
       {
-        question: 'Does it generate multiple options to A/B test?',
-        answer:
-          'Yes, you can pick among varied hooks or request shorter mobile-friendly variations in chat.',
+        question: 'Will Google always show my description?',
+        answer: 'No. Google often shows text from the page when it answers the search better. A clear, accurate description makes yours more likely to appear.',
       },
     ],
     keywords: [
@@ -444,38 +349,27 @@ export const aiTools: Tool[] = [
   {
     id: 'blog-title-generator',
     name: 'AI Blog Title Generator',
-    description: 'Generate catchy, SEO-friendly headline titles from focus keywords.',
+    description: 'Get five blog title ideas for your topic, each with a different approach. Name your readers and angle, then ask for more.',
     fullDescription:
-      'AI Blog Title Generator processes keywords to compile click-worthy blog titles tailored by target audience and headline format.',
+      'Describe your article and get five titles, each with a different approach. Name your readers and an angle to steer them.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📰',
     available: true,
     howToSteps: [
-      {
-        name: 'Specify blog niche and core keywords',
-        text: 'Enter your article topic, focus keywords, and a brief summary of what readers will learn.',
-      },
-      {
-        name: 'Pick Target Audience and Headline Angle',
-        text: 'Choose Developers, Marketers, Business Leaders, or Students alongside How-To, Listicle, Case Study, Contrarian, or Comparison angles.',
-      },
-      {
-        name: 'Generate 5 clickable SEO headlines',
-        text: 'Review all 5 variations and refine any headline for tighter character counts (<60 chars for SERP titles).',
-      },
+      { name: 'Describe the article', text: 'Give the topic, the main points and any keyword you want in the title.' },
+      { name: 'Name readers and angle', text: 'Both are optional, for example “young families” and “How-to”.' },
+      { name: 'Pick or ask for more', text: 'Copy a title, or ask for five more.' },
     ],
     faq: [
       {
-        question: 'How long should an SEO blog title tag be?',
-        answer:
-          'Keep your SEO <title> under 60 characters (~580px width) to avoid truncation in Google Search results.',
+        question: 'How long should a blog title be?',
+        answer: 'About 50 to 60 characters usually shows in full in search results. Put the important words first.',
       },
       {
-        question: 'Can I tailor headlines to B2B SaaS or developer blogs?',
-        answer:
-          'Yes, combining Target Audience = Developers with Case Study or How-To produces technical headlines without generic fluff.',
+        question: 'Should I use a title as it is?',
+        answer: 'Make sure the article delivers what the title promises, and change any number or claim that does not match.',
       },
     ],
     keywords: [
@@ -493,38 +387,31 @@ export const aiTools: Tool[] = [
   {
     id: 'meeting-notes-summarizer',
     name: 'AI Meeting Notes Summarizer',
-    description: 'Summarize long transcripts into formatted meeting notes with key details.',
+    description: 'Turn meeting notes or a Zoom, Meet or Teams transcript into a summary, decisions and action items with owners and dates.',
     fullDescription:
-      'AI Meeting Notes Summarizer parses raw transcript text or uploaded .vtt/.srt files, compiling readable digests, key decisions, and action tables.',
+      'Paste notes or open a transcript from Zoom, Meet or Teams, and get a summary, decisions, action items with owners and dates, and open questions.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📝',
     available: true,
     howToSteps: [
-      {
-        name: 'Paste notes or upload a .txt/.vtt/.srt transcript',
-        text: 'Click "Upload .txt/.vtt/.srt" to auto-strip subtitle timestamps and preserve speaker labels.',
-      },
-      {
-        name: 'Pick tone and length',
-        text: 'Leave optional title blank or add meeting name, then pick concise or detailed length.',
-      },
-      {
-        name: 'Review structured summary and export CSV',
-        text: 'Get decisions, discussion themes, and Markdown tables you can export cleanly as CSV.',
-      },
+      { name: 'Add your notes', text: 'Paste them, or open a .vtt, .srt or .txt transcript. Time stamps are removed for you.' },
+      { name: 'Choose what you need', text: 'A full summary, or only the action items.' },
+      { name: 'Check and share', text: 'Confirm the names and dates, then copy the result or ask for an email version.' },
     ],
     faq: [
       {
-        question: 'Can I upload Zoom or Teams VTT/SRT caption files?',
-        answer:
-          'Yes. Uploading a .vtt or .srt file automatically strips numeric indices and timestamp lines in your browser before summarizing.',
+        question: 'Which transcript files work?',
+        answer: '.vtt and .srt captions from Zoom, Google Meet or Microsoft Teams, plus .txt, .md and .csv. Up to 16,000 characters at a time.',
       },
       {
-        question: 'Can I turn the summary into follow-up emails?',
-        answer:
-          'Yes, ask the follow-up chat assistant to convert your meeting minutes into a concise Slack or email recap.',
+        question: 'What if an action item has no owner?',
+        answer: 'It is listed without one, so you can see what still needs to be assigned. Names and dates come only from your notes.',
+      },
+      {
+        question: 'Are my meeting notes private?',
+        answer: 'They are sent to our server and an AI model on AWS to write the summary. Leave out confidential details, or remove names before you paste.',
       },
     ],
     keywords: [
@@ -541,39 +428,28 @@ export const aiTools: Tool[] = [
   },
   {
     id: 'prompt-generator',
-    name: 'AI Prompt Generator Pro',
-    description: 'Generate detailed, structured prompts for ChatGPT, Claude, and Bedrock.',
+    name: 'AI Prompt Generator',
+    description: 'Turn an idea into a clear AI prompt, or improve one that is not working. Works with ChatGPT, Claude, Gemini and others.',
     fullDescription:
-      'AI Prompt Generator Pro creates highly optimized instruction prompt templates for LLMs, supporting XML tags for Claude/Bedrock or Markdown/JSON schemas for OpenAI.',
+      'Start from an idea or paste a prompt that is not working, and get a clear, structured prompt for ChatGPT, Claude, Gemini or any other AI.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '🧠',
     available: true,
     howToSteps: [
-      {
-        name: 'Load a layout preset or define your goal',
-        text: 'Click a Prompt Builder Layout Template (SEO Outline, Unit Tests, Launch Hook) or type your own prompt goal and requirements.',
-      },
-      {
-        name: 'Select Target Model Syntax',
-        text: 'Pick Claude / Bedrock (XML Tags), OpenAI (Markdown + JSON Schema), or Universal Portable syntax.',
-      },
-      {
-        name: 'Copy the structured system/user prompt',
-        text: 'Review role, constraints, and formatting sections, then copy or iterate interactively.',
-      },
+      { name: 'Choose where you start', text: 'Pick “an idea” for a new prompt, or “a rough prompt” to improve one you have.' },
+      { name: 'Describe the goal', text: 'Say what the AI should do, who the result is for and what it should look like.' },
+      { name: 'Copy and test', text: 'Paste it into your AI chat. If the answer is off, come back and ask for stricter rules or an example.' },
     ],
     faq: [
       {
-        question: 'Why does Claude/Bedrock XML syntax help prompt reliability?',
-        answer:
-          'Anthropic Claude and Amazon Bedrock models separate instructions from user data cleanly when wrapped in semantic XML tags like <instructions> and <context>.',
+        question: 'What makes a prompt work well?',
+        answer: 'A clear task, the background the AI needs, the format you want and one example. This tool puts those in order for you.',
       },
       {
-        question: 'Does clicking "Use Preset" fill both title and prompt?',
-        answer:
-          'Yes, presets populate both fields so you can generate right away or customize variables.',
+        question: 'Which format should I choose?',
+        answer: 'Plain text works everywhere. XML tags suit Claude and long prompts. JSON is for when a program will read the answer.',
       },
     ],
     keywords: [
@@ -589,89 +465,29 @@ export const aiTools: Tool[] = [
     ],
   },
   {
-    id: 'prompt-refiner',
-    name: 'AI Prompt Refiner and Optimizer',
-    description: 'Refine raw prompts into structured prompts with clear directions.',
-    fullDescription:
-      'AI Prompt Refiner and Optimizer upgrades raw text prompts, adding clear context boundaries, edge-case constraints, and target LLM formatting rules.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '🎛️',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste your rough prompt',
-        text: 'Drop an informal prompt or single-line instruction into Raw Prompt to Optimize.',
-      },
-      {
-        name: 'Choose Target Model Syntax',
-        text: 'Select Claude/Bedrock XML, OpenAI Markdown/JSON, or Universal format.',
-      },
-      {
-        name: 'Generate tightened prompt specification',
-        text: 'Compare the before/after structure with explicit constraints and output formatting rules.',
-      },
-    ],
-    faq: [
-      {
-        question: 'What is the difference between Prompt Generator and Prompt Refiner?',
-        answer:
-          'Prompt Generator designs a brand-new template from requirements, while Prompt Refiner upgrades an existing rough prompt you already wrote.',
-      },
-      {
-        question: 'Is there an option to test variations quickly?',
-        answer:
-          'Yes, use the refinement chat below the output to request stricter constraints or few-shot examples.',
-      },
-    ],
-    keywords: [
-      'prompt refiner',
-      'optimize chatgpt prompt',
-      'improve prompts online',
-      'llm prompt cleaner',
-      'chatgpt prompt generator free',
-      'prompt engineering helper',
-      'claude prompt optimizer',
-      'optimize prompt instructions',
-      'structured prompt builder',
-    ],
-  },
-  {
     id: 'ai-email-writer',
     name: 'AI Smart Email Writer',
-    description: 'Draft emails with configurable tone settings and quick copy.',
+    description: 'Turn a few notes into a clear email with a subject line. Choose the kind of email, tone and length, then ask for changes.',
     fullDescription:
-      'AI Smart Email Writer designs email drafts based on bulleted instructions, applying Inquiry, Follow-up, Apology, Pitch, or Formal Request presets.',
+      'Say what the email needs to do and get a subject line and a message ready to send. Choose the kind of email, tone and length.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '✍️',
     available: true,
     howToSteps: [
-      {
-        name: 'Enter subject and key points',
-        text: 'Provide the email topic, bullet details, and select the Email Purpose Preset.',
-      },
-      {
-        name: 'Configure tone and length',
-        text: 'Choose Professional, Casual, or Technical tone with Short, Medium, or Long length.',
-      },
-      {
-        name: 'Generate and send securely',
-        text: 'Smart Email Writer skips shared server caching for privacy by default, keeping PII drafts private.',
-      },
+      { name: 'Say what you need', text: 'Include who it is for, what you want, and any dates or amounts.' },
+      { name: 'Choose kind and tone', text: 'Request, follow-up, apology, leave request and more.' },
+      { name: 'Adjust and send', text: 'Ask for a shorter, warmer or firmer version, then copy it into your email app.' },
     ],
     faq: [
       {
-        question: 'Are sensitive email drafts stored in a shared AI cache?',
-        answer:
-          'No. PII tools like Email Writer bypass shared prompt caching automatically on the backend.',
+        question: 'Can it write replies?',
+        answer: 'Yes. Choose “Reply”, paste the email you received and say how you want to answer.',
       },
       {
-        question: 'Can I make a drafted email shorter or softer?',
-        answer:
-          'Yes, click "Make concise" or ask in the follow-up thread to adjust greeting style or urgency.',
+        question: 'Does ToolVines send the email?',
+        answer: 'No. You copy the text and send it from your own email account.',
       },
     ],
     keywords: [
@@ -688,38 +504,27 @@ export const aiTools: Tool[] = [
   {
     id: 'ai-cover-letter-generator',
     name: 'AI Cover Letter Generator',
-    description: 'Draft customized cover letters matching job descriptions and resumes.',
+    description: 'Write a cover letter from your experience and the job advert.',
     fullDescription:
-      'AI Cover Letter Generator aligns candidate achievements, target company details, and keywords into tailored application letters.',
+      'Give your experience and paste the job advert to get a letter that connects the two, using only the facts you provide.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '✉️',
     available: true,
     howToSteps: [
-      {
-        name: 'Add target role and company name',
-        text: 'Enter the Target Job Title, optional Target Company Name, and matching resume keywords.',
-      },
-      {
-        name: 'Paste achievements and choose length',
-        text: 'Provide measurable wins and pick Short, Standard, or Detailed Cover Letter Length.',
-      },
-      {
-        name: 'Generate private tailored letter',
-        text: 'Produce a structured cover letter (never shared in server cache) ready for DOCX or PDF export.',
-      },
+      { name: 'Enter the job', text: 'Add the job title, the company and the advert if you have it.' },
+      { name: 'Add your experience', text: 'List roles, years and results, or paste your resume.' },
+      { name: 'Edit in your own voice', text: 'Check every claim, ask for changes, then add a detail only you would know.' },
     ],
     faq: [
       {
-        question: 'Does ToolVines cache my personal cover letter or resume highlights?',
-        answer:
-          'No. Personal career and email tools bypass shared prompt caches automatically for privacy.',
+        question: 'Will it invent experience?',
+        answer: 'It is told to use only what you give it. Check each sentence anyway, because you will be asked about it in the interview.',
       },
       {
-        question: 'Should I quantify results in Candidate Experience Highlights?',
-        answer:
-          'Yes — numbers like latency improvements, revenue lift, or team size make generated letters significantly stronger.',
+        question: 'How long should a cover letter be?',
+        answer: 'Half a page to one page. The short option stays under 200 words, which suits online forms.',
       },
     ],
     keywords: [
@@ -734,88 +539,29 @@ export const aiTools: Tool[] = [
     ],
   },
   {
-    id: 'ai-action-item-extractor',
-    name: 'AI Action Item Extractor',
-    description: 'Extract checklists and action tasks from meeting transcripts.',
-    fullDescription:
-      'AI Action Item Extractor parses meeting minutes or uploaded .vtt/.srt transcripts, extracting tasks, owners, priorities, and target timelines into exportable CSV tables.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '📋',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Paste notes or upload a transcript file',
-        text: 'Paste call notes or upload a .txt, .vtt, or .srt transcript to auto-clean timestamps.',
-      },
-      {
-        name: 'Generate structured action table',
-        text: 'Click Generate AI Draft to extract Tasks, Assignee/Owner (@mentions or names), Priority, and Target Timeline.',
-      },
-      {
-        name: 'Export CSV directly into Jira, Asana, or Sheets',
-        text: 'Use the Export CSV button above the generated table to download a UTF-8 CSV spreadsheet.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Can I export extracted tasks to Excel, Jira, or Notion?',
-        answer:
-          'Yes, click Export CSV right above any rendered action-item table to download a clean .csv file.',
-      },
-      {
-        question: 'How does owner detection work in offline fallback mode?',
-        answer:
-          'It parses @mentions and common owner indicators in each line cleanly without sending data externally.',
-      },
-    ],
-    keywords: [
-      'action item extractor',
-      'meeting checklists',
-      'task extractor tool',
-      'transcript action parser',
-      'extract action items from text',
-      'meeting task checklist generator',
-      'transcript action parser online',
-      'extract to do list from call notes',
-    ],
-  },
-  {
     id: 'ai-job-description-generator',
     name: 'AI Job Description Writer',
-    description: 'Create detailed job description postings based on job titles and skills.',
+    description: 'Write a clear job description from a title and a few duties, with must-haves, nice-to-haves, pay, location and work mode.',
     fullDescription:
-      'AI Job Description Writer drafts structured recruitment postings covering seniority level, company stage, work mode, location, salary range, and key qualifications.',
+      'List the duties and skills for a role and get a clear job advert with must-haves, nice-to-haves, pay and location.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '🏢',
     available: true,
     howToSteps: [
-      {
-        name: 'Enter job title, skills, and seniority',
-        text: 'Provide the role title, required technical/domain skills, seniority level, and company type.',
-      },
-      {
-        name: 'Set Work Mode, Location, and Salary Range',
-        text: 'Choose Hybrid, Remote, or On-site work mode alongside location and compensation transparency range.',
-      },
-      {
-        name: 'Generate structured Markdown JD',
-        text: 'Generate About the Role, Key Responsibilities, Required Qualifications, and What We Offer sections ready for your ATS.',
-      },
+      { name: 'Name the role', text: 'Add the job title and main duties.' },
+      { name: 'Add the facts applicants look for', text: 'Level, work mode, location and pay are optional but help people decide.' },
+      { name: 'Review and post', text: 'Check it against your hiring policy, then copy it to your careers page or job board.' },
     ],
     faq: [
       {
-        question: 'Are salaries and work modes included accurately?',
-        answer:
-          'Yes. Selected Work Mode, Location, and optional Salary Range are injected into both the prompt and final sections.',
+        question: 'Should I include pay?',
+        answer: 'Yes when you can. Applicants look for it, and some places require it by law. It is left out if you do not enter it.',
       },
       {
-        question: 'Can I rewrite the posting in a startup vs enterprise voice?',
-        answer:
-          'Yes, pick Company Type plus Casual or Professional tone to match your employer brand.',
+        question: 'Does it check employment law?',
+        answer: 'No. Rules differ by country and state, so have someone who knows them check the final advert.',
       },
     ],
     keywords: [
@@ -832,38 +578,27 @@ export const aiTools: Tool[] = [
   {
     id: 'ai-sop-generator',
     name: 'AI SOP Template Generator',
-    description: 'Draft detailed Standard Operating Procedures (SOP) based on work goals.',
+    description: 'Turn rough steps into a numbered standard operating procedure with roles, checks and what to do when something goes wrong.',
     fullDescription:
-      'AI SOP Template Generator creates detailed Standard Operating Procedures with scope, prerequisites, numbered execution checklists, and compliance checks.',
+      'List the steps you know and get a numbered procedure with roles, checks and what to do when something goes wrong.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📚',
     available: true,
     howToSteps: [
-      {
-        name: 'Enter Procedure Goal and Process Steps',
-        text: 'Specify the operational workflow, tools involved, and critical verification checks.',
-      },
-      {
-        name: 'Select Department and Compliance Standard',
-        text: 'Pick Engineering, Product, Operations, HR, or Finance along with ISO 9001, OSHA, GDPR, or HIPAA alignment.',
-      },
-      {
-        name: 'Download formatted SOP Markdown',
-        text: 'Generate structured sections including Scope, Prerequisites, Step-by-Step Execution, and Incident Escalation.',
-      },
+      { name: 'Name the procedure', text: 'For example: opening the store in the morning.' },
+      { name: 'List steps and rules', text: 'Any order is fine. Add safety rules and who is responsible.' },
+      { name: 'Test it on the job', text: 'Ask someone who has not done the task to follow it, then fix what was unclear.' },
     ],
     faq: [
       {
-        question: 'Which compliance checklists are supported?',
-        answer:
-          'You can align drafts toward ISO 9001 quality audits, OSHA safety rules, GDPR privacy steps, or HIPAA handling standards.',
+        question: 'Does choosing ISO 9001 or HACCP make it compliant?',
+        answer: 'No. It arranges the document in a way that suits the standard. Your quality or safety lead must still review and approve it.',
       },
       {
-        question: 'Can I include sign-off or revision history tables?',
-        answer:
-          'Yes, ask the assistant chat to append an Approval & Revision History Markdown table that you can export as CSV.',
+        question: 'Can I get a checklist instead?',
+        answer: 'Yes. Generate the procedure, then press “Turn it into a one-page checklist”.',
       },
     ],
     keywords: [
@@ -880,38 +615,31 @@ export const aiTools: Tool[] = [
   {
     id: 'ai-documentation-generator',
     name: 'AI Code Documentation Writer',
-    description: 'Generate clear docstrings and comments for code snippets.',
+    description: 'Add clear documentation comments to a function or small file in JSDoc, Python docstring, Javadoc, C#, Go or Rust style.',
     fullDescription:
-      'AI Code Documentation Writer analyzes developer functions to compile matching JSDoc, TSDoc, Python Docstrings, Go Doc, JavaDoc, or RustDoc blocks.',
+      'Paste a function or small file and get it back with documentation comments in JSDoc, Python docstring, Javadoc, C#, Go or Rust style.',
     categoryId: 'ai-tools',
     category: 'AI Tools',
     family: 'ai',
     icon: '📄',
     available: true,
     howToSteps: [
-      {
-        name: 'Paste the function or class snippet',
-        text: 'Drop your TypeScript, JavaScript, Python, Go, Java, or Rust code into Source Code Snippet.',
-      },
-      {
-        name: 'Pick Documentation Standard',
-        text: 'Choose JSDoc, TSDoc, Python Docstring, Go Doc, JavaDoc, or RustDoc.',
-      },
-      {
-        name: 'Copy commented code and parameter docs',
-        text: 'Generate typed parameter descriptions, return contracts, thrown exceptions, and runnable usage examples.',
-      },
+      { name: 'Paste your code', text: 'One function, class or small file works best, up to 8,000 characters.' },
+      { name: 'Choose a comment style', text: 'Pick the one that matches your language.' },
+      { name: 'Compare and copy', text: 'Check that the code itself did not change, then paste it back.' },
     ],
     faq: [
       {
-        question: 'Does it preserve my original source code syntax?',
-        answer:
-          'Yes. Cloud and offline modes keep your original implementation intact while wrapping accurate doc comments above definitions.',
+        question: 'Does it change my code?',
+        answer: 'It is told to add comments only. Compare the two versions, or check the diff in Git, before you commit.',
       },
       {
-        question: 'Which docstring styles are supported?',
-        answer:
-          'It supports JSDoc, TSDoc, Google/NumPy-style Python docstrings, Go comments, JavaDoc, and Rust /// doc blocks.',
+        question: 'How much code can I paste?',
+        answer: 'Up to 8,000 characters, about 200 lines. Document a large file one function or class at a time.',
+      },
+      {
+        question: 'Is it safe to paste private code?',
+        answer: 'The code is sent to our server and an AI model on AWS. Remove passwords and keys, and follow your company’s rules on sharing code.',
       },
     ],
     keywords: [

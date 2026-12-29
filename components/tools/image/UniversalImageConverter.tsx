@@ -3,6 +3,7 @@
 import { Download, ImageIcon, RefreshCcw, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useToolState } from '@/hooks/useToolState';
+import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -31,6 +32,8 @@ type BatchItem = {
   outputFormat: OutputFormat | null;
   status: ItemStatus;
   message?: string;
+  /** Settings the output was made with; a result made with other settings is shown as pending. */
+  settingsKey?: string;
 };
 
 type Props = {
@@ -242,7 +245,7 @@ function encodeTiff(width: number, height: number, rgba: Uint8ClampedArray): Arr
 }
 
 export default function UniversalImageConverter({ tool, workflowConfig, onResultChange }: Props) {
-  const [items, setItems] = useState<BatchItem[]>([]);
+  const [rawItems, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState('');
   const [toolState, updateToolState] = useToolState('universal-image-converter', {
     to: (() => {
@@ -275,7 +278,8 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
   const quality = toolState.quality;
   const setQuality = (quality: number) => updateToolState({ quality });
-  const [useTargetSize, setUseTargetSize] = useState(true);
+  // Off by default: a format change should keep the picture's quality unless a size is asked for.
+  const [useTargetSize, setUseTargetSize] = useState(false);
   const [targetKb, setTargetKb] = useState('100');
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
@@ -308,6 +312,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     return () => clearTimeout(timer);
   }, [workflowConfig]);
 
+  // A result converted with other settings is stale: show it as pending so Download never
+  // hands out the old format or quality after the user changed them.
+  const settingsKey = JSON.stringify([targetFormat, quality, useTargetSize, targetKb]);
+  const items = useMemo(() => rawItems.map((item) => (item.settingsKey !== undefined && item.settingsKey !== settingsKey
+    ? { ...item, outputBlob: null, outputDataUrl: '', outputSize: 0, outputFormat: null, status: 'pending' as ItemStatus, message: undefined, settingsKey: undefined }
+    : item)), [rawItems, settingsKey]);
   const doneItems = useMemo(() => items.filter((item) => item.status === 'done' && item.outputBlob), [items]);
   const activeItem = useMemo(() => items.find((item) => item.id === activeId) ?? null, [items, activeId]);
 
@@ -316,10 +326,11 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
   const percentSaved = totalInputBytes > 0 ? ((totalInputBytes - totalOutputBytes) / totalInputBytes) * 100 : 0;
   const usesLossyQuality = targetFormat === 'jpg' || targetFormat === 'webp' || targetFormat === 'avif';
 
-  async function onFiles(files: File[]) {
+  async function onFiles(files: File[], append = false) {
     if (!files.length) {
       return;
     }
+    const kept = append ? rawItems : [];
 
     try {
       setStatus(null);
@@ -344,12 +355,17 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
         }),
       );
 
-      setItems(prepared);
+      // "Add more" keeps the files already queued.
+      setItems([...kept, ...prepared]);
       setActiveId(prepared[0]?.id ?? '');
-      setStatus(infoStatus(`${prepared.length} file(s) are ready for conversion.`));
-      onResultChange?.(null);
+      setStatus(infoStatus(`${kept.length + prepared.length} file(s) are ready for conversion.`));
+      if (!kept.length) onResultChange?.(null);
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : 'Failed to load files.';
+      if (kept.length) {
+        setStatus(errorStatus(message));
+        return;
+      }
       setItems([]);
       setActiveId('');
       setStatus(errorStatus(message));
@@ -382,25 +398,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     if (usesLossyQuality && useTargetSize && targetKb.trim()) {
       const targetBytes = Math.round(Number(targetKb.trim()) * 1024);
       if (Number.isFinite(targetBytes) && targetBytes > 0) {
-        let bestBlob = await canvasToBlob(canvas, preferredMime, 0.95);
-        let bestQuality = 95;
-        let found = false;
-
-        for (let q = 95; q >= 5; q -= 5) {
-          const trial = await canvasToBlob(canvas, preferredMime, q / 100);
-          if (trial) {
-            if (trial.size <= targetBytes) {
-              bestBlob = trial;
-              bestQuality = q;
-              found = true;
-              break;
-            }
-            if (!bestBlob || trial.size < bestBlob.size) {
-              bestBlob = trial;
-              bestQuality = q;
-            }
-          }
-        }
+        const fit = await fitToSize(
+          (percent) => canvasToBlob(canvas, preferredMime, percent / 100),
+          (blob) => blob?.size ?? Infinity,
+          targetBytes,
+        );
+        const { result: bestBlob, percent: bestQuality, found } = fit;
         outputBlob = bestBlob;
         note = found
           ? `Converted to ${outputFormatLabel(targetFormat)} under target size ${targetKb}KB (quality: ${bestQuality}%).`
@@ -459,6 +462,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
           const converted = await convertOne(next[index]);
           next[index] = {
             ...next[index],
+            settingsKey,
             outputBlob: converted.outputBlob,
             outputDataUrl: converted.outputDataUrl,
             outputSize: converted.outputSize,
@@ -468,7 +472,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
           };
         } catch (caughtError) {
           const message = caughtError instanceof Error ? caughtError.message : 'Conversion failed for this file.';
-          next[index] = { ...next[index], status: 'error', message };
+          next[index] = { ...next[index], status: 'error', message, settingsKey };
         }
 
         setItems([...next]);
@@ -483,6 +487,16 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     } finally {
       setRunning(false);
     }
+  }
+
+  function removeItem(id: string) {
+    if (running) return;
+    const index = rawItems.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    const next = rawItems.filter((item) => item.id !== id);
+    if (!next.length) { resetAll(); return; }
+    setItems(next);
+    if (activeId === id) setActiveId(next[Math.min(index, next.length - 1)].id);
   }
 
   function resetAll() {
@@ -568,7 +582,8 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
               {items.map((item) => {
                 const isActive = activeId === item.id;
                 return (
-                  <button key={item.id} type="button" onClick={() => setActiveId(item.id)}
+                  <div key={item.id} className="relative shrink-0">
+                  <button type="button" onClick={() => setActiveId(item.id)}
                     className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 w-[72px] transition-all ${
                       isActive ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100' : 'border-transparent bg-white hover:border-slate-200'
                     }`}
@@ -599,13 +614,24 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                         : item.status === 'processing' ? '…' : 'Pending'}
                     </span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id)}
+                    disabled={running}
+                    aria-label={`Remove ${item.file.name}`}
+                    title="Remove file"
+                    className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-[11px] font-bold leading-none text-slate-500 shadow-sm hover:border-red-200 hover:text-red-600 disabled:opacity-40"
+                  >
+                    ×
+                  </button>
+                  </div>
                 );
               })}
               <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white">
                 <span className="text-lg leading-none font-light">+</span>
                 <span className="text-[9px] font-semibold">Add more</span>
-                <input type="file" accept={ACCEPTED_INPUT} multiple className="sr-only"
-                  onChange={(e) => e.target.files && onFiles(Array.from(e.target.files))} />
+                <input type="file" accept={ACCEPTED_INPUT} multiple className="sr-only" aria-label="Add more images" disabled={running}
+                  onChange={(e) => { const picked = e.target.files ? Array.from(e.target.files) : []; e.target.value = ''; void onFiles(picked, true); }} />
               </label>
             </div>
 
@@ -822,7 +848,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                       ))}
                     </div>
                     <div className="flex items-center gap-2">
-                      <input
+                      <input aria-label="Custom target size in KB"
                         type="text"
                         inputMode="decimal"
                         value={targetKb}
@@ -839,7 +865,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quality</label>
                       <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                     </div>
-                    <input type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
+                    <input aria-label="Quality" type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
                     <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
                   </div>
                 )}

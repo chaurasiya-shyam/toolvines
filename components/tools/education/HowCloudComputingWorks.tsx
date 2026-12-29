@@ -94,9 +94,9 @@ export default function HowCloudComputingWorks() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           How Cloud Computing Works Explainer
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
           Visualize cloud request mapping topology and interact with auto-scaling instances directly inside our network graph.
         </p>

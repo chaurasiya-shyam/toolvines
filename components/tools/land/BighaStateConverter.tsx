@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { FileDown, Search, ChevronDown, BookOpen, Calculator, Compass, ArrowRightLeft, Landmark } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
@@ -9,7 +10,7 @@ interface StateConfig {
   code: string;
   name: string;
   bighaInSqFt: number;
-  kathaRatio: number; // number of Katha in 1 Bigha (usually 20)
+  kathaRatio: number; // number of Katha in 1 Bigha (20 in most states, 5 in Assam)
   description: string;
 }
 
@@ -18,17 +19,18 @@ const STATES_DATA: StateConfig[] = [
   { code: 'up_kucha', name: 'Uttar Pradesh (Kucha Bigha)', bighaInSqFt: 9075, kathaRatio: 20, description: 'Commonly used by farmers in eastern UP, exactly 1/3 of a Pucca Bigha.' },
   { code: 'bihar', name: 'Bihar', bighaInSqFt: 27211, kathaRatio: 20, description: 'Standard Bigha value across Bihar, subdivided into 20 Kattha.' },
   { code: 'rajasthan', name: 'Rajasthan', bighaInSqFt: 27225, kathaRatio: 20, description: 'Equivalent to Pucca Bigha (165 ft x 165 ft).' },
-  { code: 'mp', name: 'Madhya Pradesh', bighaInSqFt: 27225, kathaRatio: 20, description: 'Equivalent to 20 Kathas in MP regions.' },
+  { code: 'mp', name: 'Madhya Pradesh', bighaInSqFt: 12000, kathaRatio: 20, description: '20 Katha of 600 sq ft each, the size commonly used across MP. Some districts differ.' },
   { code: 'haryana', name: 'Haryana', bighaInSqFt: 27225, kathaRatio: 20, description: 'Standard agricultural Bigha size.' },
-  { code: 'punjab', name: 'Punjab (Local Bigha)', bighaInSqFt: 9075, kathaRatio: 20, description: 'Local canal Bigha size, equivalent to 1,000 sq yards.' },
-  { code: 'himachal', name: 'Himachal Pradesh', bighaInSqFt: 9075, kathaRatio: 20, description: 'Same as local Punjab Bigha standard.' },
-  { code: 'uttarakhand', name: 'Uttarakhand', bighaInSqFt: 24000, kathaRatio: 20, description: 'Specific regional Bigha size.' },
-  { code: 'west-bengal', name: 'West Bengal', bighaInSqFt: 14400, kathaRatio: 20, description: 'Standardized by British (120 ft x 120 ft), exactly 1/3 Acre.' },
-  { code: 'assam', name: 'Assam', bighaInSqFt: 14400, kathaRatio: 20, description: 'Exactly equal to West Bengal standard Bigha size.' },
+  { code: 'punjab', name: 'Punjab (Local Bigha)', bighaInSqFt: 9075, kathaRatio: 20, description: 'Local Bigha of about 1,008 sq yards.' },
+  { code: 'himachal', name: 'Himachal Pradesh', bighaInSqFt: 8712, kathaRatio: 20, description: 'Exactly one fifth of an acre (968 sq yards).' },
+  { code: 'uttarakhand', name: 'Uttarakhand', bighaInSqFt: 6804, kathaRatio: 20, description: 'Hill-region Bigha of 756 sq yards.' },
+  { code: 'west-bengal', name: 'West Bengal', bighaInSqFt: 14400, kathaRatio: 20, description: 'Standardized by British (120 ft x 120 ft), about 1/3 Acre.' },
+  { code: 'assam', name: 'Assam', bighaInSqFt: 14400, kathaRatio: 5, description: 'Same area as the West Bengal Bigha, but divided into 5 Katha of 2,880 sq ft.' },
   { code: 'jharkhand', name: 'Jharkhand', bighaInSqFt: 27211, kathaRatio: 20, description: 'Shares Bihar conversion factors.' },
 ];
 
 export default function BighaStateConverter() {
+  const preset = useToolPreset();
   const { success } = useToast();
   const [inputValue, setInputValue] = useState<string>('1');
   const [inputUnit, setInputUnit] = useState<'bigha' | 'sqft' | 'acre' | 'hectare'>('bigha');
@@ -37,7 +39,7 @@ export default function BighaStateConverter() {
 
   // Sync URL search parameters to state on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     const qValue = params.get('value');
     const qUnit = params.get('unit');
     const qState = params.get('state');
@@ -54,22 +56,9 @@ export default function BighaStateConverter() {
           const matched = STATES_DATA.find((s) => s.code === qState || s.code.startsWith(qState));
           if (matched) setSelectedStateCode(matched.code);
         }
-      } else {
-        // Detect state prefix from pathname (e.g. /tools/up-bigha-converter)
-        const path = window.location.pathname;
-        const match = path.match(/\/tools\/([a-z-]+)-bigha-converter/);
-        if (match && match[1]) {
-          const pathState = match[1];
-          if (pathState === 'up') {
-            setSelectedStateCode('up_pucca');
-          } else {
-            const matched = STATES_DATA.find((s) => s.code === pathState || s.code.startsWith(pathState));
-            if (matched) setSelectedStateCode(matched.code);
-          }
-        }
       }
     }, 0);
-  }, []);
+  }, [preset]);
 
   // Sync state to URL search parameters on change
   useEffect(() => {
@@ -258,7 +247,7 @@ export default function BighaStateConverter() {
                   {inputValue} {inputUnit === 'bigha' ? 'Bigha' : inputUnit === 'sqft' ? 'Sq Ft' : inputUnit === 'acre' ? 'Acre' : 'Hectare'}
                 </span>
               </div>
-              <input
+              <input aria-label="Area amount slider"
                 id="bigha-val-slider"
                 type="range"
                 min={sliderConfig.min}
@@ -269,7 +258,7 @@ export default function BighaStateConverter() {
                 className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
               />
               <div className="flex gap-2">
-                <input
+                <input aria-label="Area amount"
                   id="bigha-val"
                   type="number"
                   value={inputValue}
@@ -295,7 +284,7 @@ export default function BighaStateConverter() {
                 </span>
               </div>
               <span className="text-[10px] font-bold text-slate-400 bg-white border border-slate-100 px-2 py-0.5 rounded-full">
-                1 Bigha = {selectedState.bighaInSqFt.toLocaleString()} Sq Ft
+                1 Bigha = {selectedState.bighaInSqFt.toLocaleString('en-US')} Sq Ft
               </span>
             </div>
 
@@ -365,7 +354,7 @@ export default function BighaStateConverter() {
                   <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Search className="h-4 w-4 text-slate-400" />
                   </span>
-                  <input
+                  <input aria-label="Comparing absolute values to local parameters side-by-side."
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}

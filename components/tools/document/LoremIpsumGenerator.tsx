@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 const LOREM_WORDS = [
   'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit',
@@ -61,8 +62,8 @@ export default function LoremIpsumGenerator() {
   const wordCount = useMemo(() => outputText.split(/\s+/).filter(Boolean).length, [outputText]);
   const charCount = outputText.length;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(outputText);
+  const handleCopy = async () => {
+    if (!(await copyText(outputText))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -90,7 +91,7 @@ export default function LoremIpsumGenerator() {
               <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">
                 Paragraphs: {paraCount}
               </label>
-              <input
+              <input aria-label="Paragraphs"
                 type="range"
                 min={1}
                 max={15}
@@ -104,7 +105,7 @@ export default function LoremIpsumGenerator() {
               <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">
                 Sentences / Para: {sentencesPerPara}
               </label>
-              <input
+              <input aria-label="Sentences / Para"
                 type="range"
                 min={2}
                 max={10}
@@ -165,6 +166,7 @@ export default function LoremIpsumGenerator() {
           readOnly
           value={outputText}
           rows={12}
+          aria-label="Generated text"
           className="w-full resize-y bg-transparent text-xs leading-relaxed font-mono text-slate-900 dark:text-slate-100 focus:outline-none"
         />
       </div>

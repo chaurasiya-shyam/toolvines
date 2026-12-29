@@ -1,3 +1,6 @@
 # ToolVines ads.txt - Authorized Digital Sellers
 # For inquiries, contact: contact@neelstack.com
-# No programmatic advertising inventory is authorized on this domain at present.
+#
+# After signing up and receiving your Google AdSense Publisher ID, uncomment the line below
+# and replace pub-0000000000000000 with your real AdSense Publisher ID (keep f08c47fec0942fa0):
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

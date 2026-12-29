@@ -443,7 +443,7 @@ export async function handleGeocodingReverse(request: Request): Promise<Response
       const osmUrl = `https://nominatim.openstreetmap.org/reverse?lat=${numLat}&lon=${numLon}&format=json&zoom=10`;
       const response = await fetch(osmUrl, {
         headers: {
-          'User-Agent': 'ToolVines/1.0 (https://toolvines.com; support@neelstack.com)',
+          'User-Agent': 'ToolVines/1.0 (https://toolvines.com; contact@neelstack.com)',
           'Accept-Language': 'en-US,en;q=0.9',
         },
         signal: AbortSignal.timeout(5000),

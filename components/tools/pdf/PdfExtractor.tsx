@@ -15,38 +15,7 @@ import PdfPageGrid from './PdfPageGrid';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = PDF_JS_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.head.appendChild(script);
-  });
-
-  const pdfjs = (window as any).pdfjsLib;
-  if (!pdfjs) {
-    throw new Error('Could not initialize PDF rendering engine.');
-  }
-
-  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-  return pdfjs;
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 function PdfSelectedPagesPreviewModal({
   file,
@@ -75,7 +44,7 @@ function PdfSelectedPagesPreviewModal({
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         const buffer = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: buffer, password: pdfPassword }).promise;
+        const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: buffer, password: pdfPassword }).promise;
         setDoc(pdfDoc);
       } catch (err) {
         console.error(err);
@@ -113,7 +82,7 @@ function PdfSelectedPagesPreviewModal({
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        const renderTask = page.render({ canvasContext: ctx, viewport });
+        const renderTask = page.render({ canvas: null, canvasContext: ctx, viewport });
         await renderTask.promise;
       } catch (err) {
         console.error(err);
@@ -394,6 +363,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
 
   return (
     <div className="space-y-5">
+      {!file && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {!file ? (
         <DropZone accept="application/pdf" onFiles={onFiles} label="Upload a PDF to extract pages from" sublabel="All processing happens in your browser" icon={<FileText className="h-5 w-5" />} />
       ) : (
@@ -464,11 +434,11 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="tv-label">Page range</label>
-                  <input type="text" value={ranges} onChange={(event) => handleRangeChange(event.target.value)} placeholder="1-3, 5, 7-9" className="tv-input" maxLength={200} pattern="[0-9,\-\s]+" inputMode="text" />
+                  <input aria-label="Page range" type="text" value={ranges} onChange={(event) => handleRangeChange(event.target.value)} placeholder="1-3, 5, 7-9" className="tv-input" maxLength={200} pattern="[0-9,\-\s]+" inputMode="text" />
                 </div>
                 <div>
                   <label className="tv-label">Output filename</label>
-                  <input type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
+                  <input aria-label="Output filename" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
                 </div>
               </div>
 

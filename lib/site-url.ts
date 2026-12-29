@@ -1,4 +1,5 @@
-import { categories, tools } from './catalog/data';
+import { categories } from './catalog/categories';
+import shell from './catalog/generated/shell.json';
 import { getSiteUrl, isProductionIndexableSite } from './site-url-base';
 
 export { getSiteUrl, isProductionIndexableSite };
@@ -114,11 +115,31 @@ export function getCategoryLink(categoryId: string, isClient = false): string {
   return `/categories/${categoryId}`;
 }
 
+/**
+ * The category hub's canonical URL. Hubs with their own subdomain are canonical there, so a link to
+ * `/categories/<id>` costs a 301 hop and splits link signals. Deterministic on server and client
+ * (it never reads window), so it is safe in server-rendered links and JSON-LD.
+ */
+export function getCategoryCanonicalUrl(categoryId: string): string {
+  const category = categories.find((c) => c.id === categoryId);
+  if (category?.subdomain) {
+    const url = getAbsoluteUrl('/', category.subdomain);
+    // Preview hosts have no subdomains: getAbsoluteUrl then falls back to the site root.
+    if (url.includes(`//${category.subdomain}.`)) return url;
+  }
+  return `/categories/${categoryId}`;
+}
+
+/** The subdomain a tool has to itself, if any. */
+export function getToolSubdomain(toolId: string): string | undefined {
+  return (shell.subdomains as Record<string, string>)[toolId];
+}
+
 export function getToolLink(toolId: string, isClient = false): string {
   if (isClient) {
-    const tool = tools.find((t) => t.id === toolId);
-    if (tool && tool.subdomainSlug) {
-      return getAbsoluteUrl('/', tool.subdomainSlug, true);
+    const subdomain = getToolSubdomain(toolId);
+    if (subdomain) {
+      return getAbsoluteUrl('/', subdomain, true);
     }
   }
   return `/tools/${toolId}`;

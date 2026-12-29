@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 export default function FindReplaceTool() {
   const [input, setInput] = useState('');
@@ -45,15 +46,17 @@ export default function FindReplaceTool() {
     }
   }, [input, findText, replaceText, matchCase, useRegex]);
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!outputText) return;
-    navigator.clipboard.writeText(outputText);
+    if (!(await copyText(outputText))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
@@ -93,7 +96,7 @@ export default function FindReplaceTool() {
           {/* Find Text */}
           <div>
             <label className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">Find String</label>
-            <input
+            <input aria-label="Find String"
               type="text"
               value={findText}
               onChange={(e) => setFindText(e.target.value)}
@@ -105,7 +108,7 @@ export default function FindReplaceTool() {
           {/* Replace Text */}
           <div>
             <label className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300 block mb-1">Replace With</label>
-            <input
+            <input aria-label="Replace With"
               type="text"
               value={replaceText}
               onChange={(e) => setReplaceText(e.target.value)}

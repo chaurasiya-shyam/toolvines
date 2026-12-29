@@ -13,28 +13,26 @@ import {
   type AiChatMessage,
   type AiGenerateOptions,
   type AiProviderType,
+  type AiAttemptSettlement,
 } from './types';
 import { sha256 } from './rate-limiter-service';
-import { generateHeuristicFallback } from './heuristics';
 import {
   BEDROCK_TIER_PROFILES,
+  MAX_AI_MESSAGE_CHARS,
+  MAX_AI_TOTAL_CONTEXT_CHARS,
   REQUIREMENT_PARSER_TOOL_CONFIG,
   getAiTaskSpec,
 } from './task-specs';
 import {
   COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-  checkGlobalAiBudget,
-  estimateCostMicroUsd,
   reconcileGlobalAiSpend,
   tryReserveGlobalAiBudget,
 } from './cost-guard';
 
 const CACHE_TTL_SECONDS = 24 * 60 * 60; // 24 hours
 
-export function normalizePrompt(prompt: string): string {
-  if (!prompt) return '';
-  return prompt.trim().replace(/\s+/g, ' ').toLowerCase();
-}
+/** Shown when every provider fails. We never invent an answer in place of a real one. */
+export const AI_UNAVAILABLE_MESSAGE = 'The AI service did not answer. Please try again in a minute.';
 
 function canonicalizeOptions(options?: AiGenerateOptions): string {
   if (!options) return '';
@@ -50,7 +48,8 @@ export async function generateCacheKey(
   prompt: string,
   options?: AiGenerateOptions,
 ): Promise<string> {
-  const normalized = normalizePrompt(prompt);
+  // Case and line breaks matter in code, so the prompt is kept as typed.
+  const normalized = prompt.trim();
   const spec = getAiTaskSpec(tool);
   const optsPart = canonicalizeOptions(options);
   const payload = optsPart
@@ -70,9 +69,9 @@ export interface ProcessAiRequestInput {
 }
 
 export type StreamChunkEvent =
-  | { type: 'meta'; provider: string; providerType: AiProviderType; model?: string; cached: boolean; budgetShieldActive?: boolean }
+  | { type: 'meta'; provider: string; providerType: AiProviderType; model?: string; cached: boolean }
   | { type: 'delta'; text: string }
-  | { type: 'done'; text: string; provider: string; providerType: AiProviderType; model?: string; cached: boolean; budgetShieldActive?: boolean; usage?: { inputTokens: number; outputTokens: number } }
+  | { type: 'done'; text: string; provider: string; providerType: AiProviderType; model?: string; cached: boolean; truncated?: boolean; usage?: { inputTokens: number; outputTokens: number } }
   | { type: 'error'; message: string };
 
 function buildConversationMessages(
@@ -80,12 +79,12 @@ function buildConversationMessages(
   messages?: AiChatMessage[],
   initialDraft?: string,
 ): AiChatMessage[] {
-  const MAX_TOTAL_CHARS = 20000;
+  const MAX_TOTAL_CHARS = MAX_AI_TOTAL_CONTEXT_CHARS;
   const result: AiChatMessage[] = [];
   let remainingChars = MAX_TOTAL_CHARS;
 
   if (initialDraft && initialDraft.trim()) {
-    const draftSlice = initialDraft.trim().slice(0, 6000);
+    const draftSlice = initialDraft.trim().slice(0, MAX_AI_MESSAGE_CHARS);
     remainingChars -= draftSlice.length;
     result.push({
       role: 'user',
@@ -101,7 +100,7 @@ function buildConversationMessages(
     const capped = messages.slice(-10);
     const chosen: AiChatMessage[] = [];
     for (let i = capped.length - 1; i >= 0; i--) {
-      const content = (capped[i].content || '').trim().slice(0, 6000);
+      const content = (capped[i].content || '').trim().slice(0, MAX_AI_MESSAGE_CHARS);
       if (!content) continue;
       if (content.length <= remainingChars || chosen.length === 0) {
         const sliced = content.slice(0, Math.max(200, remainingChars));
@@ -154,13 +153,13 @@ export class AIServiceOrchestrator {
 
   getActiveProviderSummary() {
     this.refreshAvailability();
-    const primary: AiProviderType = this.bedrockAvailable
+    const primary: AiProviderType | 'none' = this.bedrockAvailable
       ? 'bedrock'
       : this.geminiAvailable
         ? 'gemini'
         : this.groqAvailable
           ? 'groq'
-          : 'heuristic';
+          : 'none';
 
     return {
       configured: this.bedrockAvailable || this.geminiAvailable || this.groqAvailable,
@@ -205,14 +204,11 @@ export class AIServiceOrchestrator {
     return null;
   }
 
-  /**
-   * Backwards-compatible entrypoint preserving exact shape expected by legacy callers & unit tests.
-   */
-  async process(tool: string, prompt: string): Promise<AIResponse> {
-    return this.processRequest({ tool, prompt });
-  }
-
-  async processRequest(input: ProcessAiRequestInput): Promise<AIResponse> {
+  async processRequest(
+    input: ProcessAiRequestInput,
+    /** The streaming path has just tried Bedrock; do not pay for a second Bedrock attempt. */
+    options: { skipBedrock?: boolean } = {},
+  ): Promise<AIResponse> {
     const startTime = Date.now();
     const cleanTool = (input.tool || '').trim();
     const cleanPrompt = (input.prompt || '').trim();
@@ -237,16 +233,9 @@ export class AIServiceOrchestrator {
     const isMultiTurn = Boolean(input.messages && input.messages.length > 0);
     const canUseCache = spec.cacheable && !isMultiTurn && !input.initialDraft;
 
-    // 1. Instant fallback if no LLM provider is configured
+    // 1. Nothing to call
     if (!this.bedrockAvailable && !this.geminiAvailable && !this.groqAvailable) {
-      const heuristicData = generateHeuristicFallback(cleanTool, boundedPrompt || conversationMessages.at(-1)?.content || '');
-      return {
-        success: true,
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-        data: heuristicData,
-      };
+      return { success: false, cached: false, message: AI_UNAVAILABLE_MESSAGE };
     }
 
     // 2. Check cache only for deterministic, non-PII, single-turn tasks
@@ -291,62 +280,57 @@ export class AIServiceOrchestrator {
       }
     }
 
-    const hasCloudProvider = this.bedrockAvailable || this.geminiAvailable || this.groqAvailable;
-    if (!hasCloudProvider) {
-      const heuristicData = generateHeuristicFallback(
-        cleanTool,
-        boundedPrompt || conversationMessages.at(-1)?.content || '',
-      );
-      return {
-        success: true,
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-        data: heuristicData,
-      };
-    }
-
-    // 2b. Atomically reserve worst-case budget BEFORE calling any billable LLM API
-    const plannedProvider = this.bedrockAvailable ? 'bedrock' : this.geminiAvailable ? 'gemini' : 'groq';
-    const plannedModel = this.bedrockAvailable ? BEDROCK_TIER_PROFILES[spec.tier].primary : plannedProvider;
-    const totalInputChars = conversationMessages.reduce((acc, m) => acc + m.content.length, 0) || boundedPrompt.length;
-    const budgetReservation = await tryReserveGlobalAiBudget({
-      tool: cleanTool,
-      provider: plannedProvider,
-      model: plannedModel,
-      inputChars: totalInputChars,
-      maxOutputTokens: spec.maxTokens,
-    });
-    if (!budgetReservation.allowed) {
-      logStructured({
-        timestamp: new Date().toISOString(),
-        level: 'WARN',
-        event: 'global_ai_budget_circuit_open',
-        tool: cleanTool,
-        costMicroUsd: budgetReservation.spentMicroUsd,
-      });
-      const heuristicData = generateHeuristicFallback(
-        cleanTool,
-        boundedPrompt || conversationMessages.at(-1)?.content || '',
-      );
-      return {
-        success: true,
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-        budgetShieldActive: true,
-        message: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-        data: heuristicData,
-      };
-    }
+    // Admit each real network attempt. Failed/ambiguous earlier attempts
+    // retain their reserve; a fallback must acquire its own reservation.
+    const totalInputBytes = new TextEncoder().encode(JSON.stringify({
+      systemPrompt, messages: conversationMessages, boundedPrompt,
+      ...(cleanTool === 'requirement-parser' || input.mode === 'json' ? { tool: REQUIREMENT_PARSER_TOOL_CONFIG } : {}),
+    })).byteLength;
+    let lastReservation: Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+    let lastReservedModel: string | undefined;
+    let budgetDenied = false;
+    let budgetDeniedMessage = COMMUNITY_DAILY_POOL_FULL_MESSAGE;
+    const admit = (provider: AiProviderType) => async (model: string) => {
+      if (budgetDenied) return false;
+      const reservation = await tryReserveGlobalAiBudget({ tool: cleanTool, provider, model,
+        inputBytes: totalInputBytes, maxOutputTokens: spec.maxTokens });
+      if (!reservation.allowed) {
+        budgetDenied = true;
+        // A budget-store outage must not tell users the daily pool is used up.
+        budgetDeniedMessage = reservation.reason || COMMUNITY_DAILY_POOL_FULL_MESSAGE;
+        return false;
+      }
+      lastReservation = reservation;
+      lastReservedModel = model;
+      heldReservations.set(model, reservation);
+      return true;
+    };
+    // Settle each attempt as soon as its provider knows the outcome: release a
+    // refused request, charge measured usage, keep anything ambiguous.
+    const heldReservations = new Map<string, Awaited<ReturnType<typeof tryReserveGlobalAiBudget>>>();
+    let lastSettledCostMicroUsd: number | undefined;
+    const settle = (provider: AiProviderType): AiAttemptSettlement => async (outcome) => {
+      const held = heldReservations.get(outcome.model);
+      if (!held || outcome.kind === 'unknown') return;
+      heldReservations.delete(outcome.model);
+      lastSettledCostMicroUsd = await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: held.dateStr,
+        reservedMicroUsd: held.reservedMicroUsd, provider, model: outcome.model,
+        ...(outcome.kind === 'rejected'
+          ? { notBilled: true }
+          : { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens }) });
+    };
+    const budgetFailure = (): AIResponse => ({ success: false, cached: false, budgetShieldActive: true,
+      message: budgetDeniedMessage });
 
     // 3. Primary provider: Amazon Bedrock (Converse API with tier routing & structured tool-use)
-    if (this.bedrockAvailable) {
+    if (this.bedrockAvailable && !options.skipBedrock) {
       const tierProfile = BEDROCK_TIER_PROFILES[spec.tier];
       try {
         const bedrockResult = await this.bedrockProvider.invokeConverse({
           modelId: tierProfile.primary,
           fallbackModelId: tierProfile.fallback,
+          admit: admit('bedrock'),
+          settle: settle('bedrock'),
           systemPrompt,
           messages: conversationMessages,
           maxTokens: spec.maxTokens,
@@ -357,15 +341,13 @@ export class AIServiceOrchestrator {
               : undefined,
         });
 
-        const costMicroUsd = await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: budgetReservation.dateStr,
-          reservedMicroUsd: budgetReservation.reservedMicroUsd,
-          provider: 'bedrock',
-          model: bedrockResult.modelId,
-          inputTokens: bedrockResult.usage?.inputTokens,
-          outputTokens: bedrockResult.usage?.outputTokens,
-        });
+        const reservation = lastReservation as Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+        heldReservations.delete(bedrockResult.modelId);
+        const costMicroUsd = reservation && lastReservedModel === bedrockResult.modelId
+          ? await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: reservation.dateStr,
+              reservedMicroUsd: reservation.reservedMicroUsd, provider: 'bedrock', model: bedrockResult.modelId,
+              inputTokens: bedrockResult.usage?.inputTokens, outputTokens: bedrockResult.usage?.outputTokens })
+          : undefined;
 
         logStructured({
           timestamp: new Date().toISOString(),
@@ -415,19 +397,15 @@ export class AIServiceOrchestrator {
       }
     }
 
-    // 4. Secondary fallback chain: Gemini -> Groq -> Heuristic Engine
+    // 4. Secondary fallback chain: Gemini, then Groq
     const flattenedPrompt = flattenMessagesForSingleTurn(conversationMessages, boundedPrompt);
 
+    if (budgetDenied) return budgetFailure();
     if (this.geminiAvailable) {
       try {
-        const geminiResult = await this.geminiProvider.generate(flattenedPrompt, systemPrompt);
-        await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: budgetReservation.dateStr,
-          reservedMicroUsd: budgetReservation.reservedMicroUsd,
-          provider: 'gemini',
-          model: 'gemini',
-        });
+        lastSettledCostMicroUsd = undefined;
+        const geminiResult = await this.geminiProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens,
+          admit('gemini'), settle('gemini'));
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
@@ -436,6 +414,7 @@ export class AIServiceOrchestrator {
           provider: 'gemini',
           cached: false,
           durationMs: Date.now() - startTime,
+          costMicroUsd: lastSettledCostMicroUsd,
         });
 
         if (cacheKey) {
@@ -445,6 +424,7 @@ export class AIServiceOrchestrator {
         return {
           success: true,
           provider: 'gemini',
+          providerType: 'gemini',
           cached: false,
           data: geminiResult,
         };
@@ -461,16 +441,12 @@ export class AIServiceOrchestrator {
       }
     }
 
+    if (budgetDenied) return budgetFailure();
     if (this.groqAvailable) {
       try {
-        const groqResult = await this.groqProvider.generate(flattenedPrompt, systemPrompt);
-        await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: budgetReservation.dateStr,
-          reservedMicroUsd: budgetReservation.reservedMicroUsd,
-          provider: 'groq',
-          model: 'groq',
-        });
+        lastSettledCostMicroUsd = undefined;
+        const groqResult = await this.groqProvider.generate(flattenedPrompt, systemPrompt, spec.maxTokens,
+          admit('groq'), settle('groq'));
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'INFO',
@@ -479,6 +455,7 @@ export class AIServiceOrchestrator {
           provider: 'groq',
           cached: false,
           durationMs: Date.now() - startTime,
+          costMicroUsd: lastSettledCostMicroUsd,
         });
 
         if (cacheKey) {
@@ -488,6 +465,7 @@ export class AIServiceOrchestrator {
         return {
           success: true,
           provider: 'groq',
+          providerType: 'groq',
           cached: false,
           data: groqResult,
         };
@@ -495,37 +473,20 @@ export class AIServiceOrchestrator {
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
-          event: 'all_external_providers_failed_activating_heuristic',
+          event: 'all_providers_failed',
           tool: cleanTool,
           error: groqError instanceof Error ? groqError.message : String(groqError),
         });
       }
     }
 
-    // Release unused budget reservation cleanly when all upstream providers failed
-    await reconcileGlobalAiSpend({
-      tool: cleanTool,
-      dateStr: budgetReservation.dateStr,
-      reservedMicroUsd: budgetReservation.reservedMicroUsd,
-      provider: plannedProvider,
-      failed: true,
-    });
-
-    const heuristicData = generateHeuristicFallback(
-      cleanTool,
-      boundedPrompt || conversationMessages.at(-1)?.content || '',
-    );
-    return {
-      success: true,
-      provider: 'heuristic_engine',
-      providerType: 'heuristic',
-      cached: false,
-      data: heuristicData,
-    };
+    if (budgetDenied) return budgetFailure();
+    // Every attempted reservation remains charged unless validated usage was received.
+    return { success: false, cached: false, message: AI_UNAVAILABLE_MESSAGE };
   }
 
   /**
-   * Streams tokens cleanly from Amazon Bedrock ConverseStream, falling back to non-streaming providers/heuristics.
+   * Streams tokens cleanly from Amazon Bedrock ConverseStream, falling back to the non-streaming providers.
    */
   async *streamRequest(input: ProcessAiRequestInput): AsyncGenerator<StreamChunkEvent> {
     const cleanTool = (input.tool || '').trim();
@@ -577,79 +538,49 @@ export class AIServiceOrchestrator {
       }
     }
 
-    // 1b. Global daily budget circuit breaker before streaming Bedrock
-    const globalBudget = await checkGlobalAiBudget();
-    if (globalBudget.exceeded) {
-      const heuristicData = generateHeuristicFallback(
-        cleanTool,
-        boundedPrompt || conversationMessages.at(-1)?.content || '',
-      );
-      yield {
-        type: 'meta',
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-        budgetShieldActive: true,
-      };
-      if (heuristicData) yield { type: 'delta', text: heuristicData };
-      yield {
-        type: 'done',
-        text: heuristicData,
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-        budgetShieldActive: true,
-      };
-      return;
-    }
-
     // 2. Real token streaming via Amazon Bedrock ConverseStream
-    let bedrockAttempted = false;
     if (this.bedrockAvailable) {
-      bedrockAttempted = true;
       const tierProfile = BEDROCK_TIER_PROFILES[spec.tier];
-      const streamInputChars = conversationMessages.reduce((acc, m) => acc + m.content.length, 0) || boundedPrompt.length;
-      const streamReservation = await tryReserveGlobalAiBudget({
-        tool: cleanTool,
-        provider: 'bedrock',
-        model: tierProfile.primary,
-        inputChars: streamInputChars,
-        maxOutputTokens: spec.maxTokens,
-      });
+      const streamInputBytes = new TextEncoder().encode(JSON.stringify({ systemPrompt, messages: conversationMessages, boundedPrompt })).byteLength;
+      let lastReservation: Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+      let lastReservedModel: string | undefined;
+      let budgetDenied = false;
+      let budgetDeniedMessage = COMMUNITY_DAILY_POOL_FULL_MESSAGE;
+      const admitStream = async (model: string) => {
+        if (budgetDenied) return false;
+        const reservation = await tryReserveGlobalAiBudget({ tool: cleanTool, provider: 'bedrock', model,
+          inputBytes: streamInputBytes, maxOutputTokens: spec.maxTokens });
+        if (!reservation.allowed) {
+          budgetDenied = true;
+          budgetDeniedMessage = reservation.reason || COMMUNITY_DAILY_POOL_FULL_MESSAGE;
+          return false;
+        }
+        lastReservation = reservation;
+        lastReservedModel = model;
+        streamHeld.set(model, reservation);
+        return true;
+      };
+      const streamHeld = new Map<string, Awaited<ReturnType<typeof tryReserveGlobalAiBudget>>>();
+      const settleStream: AiAttemptSettlement = async (outcome) => {
+        const held = streamHeld.get(outcome.model);
+        if (!held || outcome.kind !== 'rejected') return;
+        streamHeld.delete(outcome.model);
+        await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: held.dateStr,
+          reservedMicroUsd: held.reservedMicroUsd, provider: 'bedrock', model: outcome.model, notBilled: true });
+      };
 
-      if (!streamReservation.allowed) {
-        const heuristicData = generateHeuristicFallback(
-          cleanTool,
-          boundedPrompt || conversationMessages.at(-1)?.content || '',
-        );
-        yield {
-          type: 'meta',
-          provider: 'heuristic_engine',
-          providerType: 'heuristic',
-          cached: false,
-          budgetShieldActive: true,
-        };
-        if (heuristicData) yield { type: 'delta', text: heuristicData };
-        yield {
-          type: 'done',
-          text: heuristicData,
-          provider: 'heuristic_engine',
-          providerType: 'heuristic',
-          cached: false,
-          budgetShieldActive: true,
-        };
-        return;
-      }
-
+      let accumulated = '';
       try {
-        let accumulated = '';
         let resolvedModel = tierProfile.primary;
         let usage: { inputTokens: number; outputTokens: number } | undefined;
+        let truncated = false;
         let emittedMeta = false;
 
         for await (const event of this.bedrockProvider.invokeConverseStream({
           modelId: tierProfile.primary,
           fallbackModelId: tierProfile.fallback,
+          admit: admitStream,
+          settle: settleStream,
           systemPrompt,
           messages: conversationMessages,
           maxTokens: spec.maxTokens,
@@ -671,18 +602,16 @@ export class AIServiceOrchestrator {
           } else if (event.type === 'done') {
             resolvedModel = event.modelId;
             usage = event.usage;
+            truncated = Boolean(event.truncated);
           }
         }
 
-        const costMicroUsd = await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: streamReservation.dateStr,
-          reservedMicroUsd: streamReservation.reservedMicroUsd,
-          provider: 'bedrock',
-          model: resolvedModel,
-          inputTokens: usage?.inputTokens,
-          outputTokens: usage?.outputTokens,
-        });
+        const reservation = lastReservation as Awaited<ReturnType<typeof tryReserveGlobalAiBudget>> | undefined;
+        const costMicroUsd = reservation && lastReservedModel === resolvedModel
+          ? await reconcileGlobalAiSpend({ tool: cleanTool, dateStr: reservation.dateStr,
+              reservedMicroUsd: reservation.reservedMicroUsd, provider: 'bedrock', model: resolvedModel,
+              inputTokens: usage?.inputTokens, outputTokens: usage?.outputTokens })
+          : undefined;
 
         logStructured({
           timestamp: new Date().toISOString(),
@@ -697,7 +626,7 @@ export class AIServiceOrchestrator {
           costMicroUsd,
         });
 
-        if (cacheKey && accumulated) {
+        if (cacheKey && accumulated && !truncated) {
           this.saveToCache(cacheKey, 'bedrock', accumulated, 'bedrock', resolvedModel).catch(() => {});
         }
 
@@ -708,17 +637,16 @@ export class AIServiceOrchestrator {
           providerType: 'bedrock',
           model: resolvedModel,
           cached: false,
+          truncated,
           usage,
         };
         return;
       } catch (err: unknown) {
-        await reconcileGlobalAiSpend({
-          tool: cleanTool,
-          dateStr: streamReservation.dateStr,
-          reservedMicroUsd: streamReservation.reservedMicroUsd,
-          provider: 'bedrock',
-          failed: true,
-        });
+        if (budgetDenied) {
+          yield { type: 'error', message: budgetDeniedMessage };
+          return;
+        }
+        // Ambiguous stream failure conservatively retains its reservation.
         logStructured({
           timestamp: new Date().toISOString(),
           level: 'WARN',
@@ -726,46 +654,28 @@ export class AIServiceOrchestrator {
           tool: cleanTool,
           error: err instanceof Error ? err.message : String(err),
         });
+        if (accumulated) {
+          // Part of the answer is already on screen; a second provider would append a different one.
+          yield { type: 'error', message: 'The answer stopped part way. Please try again.' };
+          return;
+        }
       }
     }
 
-    // 3. Fallback: never re-run Bedrock if streaming already failed; only try Gemini/Groq if configured, else heuristic
-    if (bedrockAttempted && !this.geminiAvailable && !this.groqAvailable) {
-      const heuristicData = generateHeuristicFallback(
-        cleanTool,
-        boundedPrompt || conversationMessages.at(-1)?.content || '',
-      );
-      yield {
-        type: 'meta',
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-      };
-      if (heuristicData) {
-        yield { type: 'delta', text: heuristicData };
-      }
-      yield {
-        type: 'done',
-        text: heuristicData,
-        provider: 'heuristic_engine',
-        providerType: 'heuristic',
-        cached: false,
-      };
+    // 3. Bedrock is not configured or has just failed: use another provider if there is one.
+    if (!this.geminiAvailable && !this.groqAvailable) {
+      yield { type: 'error', message: AI_UNAVAILABLE_MESSAGE };
       return;
     }
 
-    const fallbackResult = await this.processRequest(input);
-    const text = fallbackResult.data || '';
-    const provider = fallbackResult.provider || 'heuristic_engine';
-    const providerType: AiProviderType =
-      fallbackResult.providerType ||
-      (provider === 'gemini'
-        ? 'gemini'
-        : provider === 'groq'
-          ? 'groq'
-          : provider === 'bedrock'
-            ? 'bedrock'
-            : 'heuristic');
+    const fallbackResult = await this.processRequest(input, { skipBedrock: this.bedrockAvailable });
+    if (!fallbackResult.success || !fallbackResult.data) {
+      yield { type: 'error', message: fallbackResult.message ?? AI_UNAVAILABLE_MESSAGE };
+      return;
+    }
+    const text = fallbackResult.data;
+    const providerType: AiProviderType = fallbackResult.providerType ?? 'gemini';
+    const provider = fallbackResult.provider ?? providerType;
 
     yield {
       type: 'meta',
@@ -773,11 +683,8 @@ export class AIServiceOrchestrator {
       providerType,
       model: fallbackResult.model,
       cached: fallbackResult.cached,
-      budgetShieldActive: fallbackResult.budgetShieldActive,
     };
-    if (text) {
-      yield { type: 'delta', text };
-    }
+    yield { type: 'delta', text };
     yield {
       type: 'done',
       text,
@@ -785,7 +692,6 @@ export class AIServiceOrchestrator {
       providerType,
       model: fallbackResult.model,
       cached: fallbackResult.cached,
-      budgetShieldActive: fallbackResult.budgetShieldActive,
       usage: fallbackResult.usage,
     };
   }

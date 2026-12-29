@@ -198,7 +198,7 @@ export const imageTools: Tool[] = [
   {
     id: 'image-compressor',
     name: 'Image Compressor',
-    description: 'Free image compressor online — reduce JPG, PNG, and WebP file size without losing quality. No uploads, no watermarks, instant results.',
+    description: 'Free image compressor. Make JPG, PNG and WebP files smaller, or compress to an exact size in KB. No uploads and no watermarks.',
     fullDescription:
       'Compress photos and screenshots directly in your browser with adjustable quality controls. Reduce image file sizes by up to 90% for web, email, and app uploads — no server upload required. Supports JPG, PNG, WebP, and batch processing.',
     categoryId: 'image-tools',
@@ -229,148 +229,6 @@ export const imageTools: Tool[] = [
       'compress image browser no upload',
     ],
   },
-  {
-    id: 'jpg-png-converter',
-    name: 'JPG PNG Converter',
-    description: 'Convert JPG to PNG or PNG to JPG with batch processing and ZIP download in your browser.',
-    fullDescription:
-      'Switch image formats quickly with client-side conversion for JPG and PNG files. Convert one file or many at once, flatten PNG transparency to JPG with background controls, preview results, and download individually or as a ZIP package.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '🔄',
-    available: true,
-    // hidden: these URLs 301-redirect to /tools/universal-image-converter
-    // Keeping in sitemap wastes crawl budget — the canonical destination is indexed instead
-    hidden: true,
-    keywords: [
-      'jpg to png',
-      'png to jpg',
-      'convert jpg to png',
-      'convert png to jpg',
-      'image format converter',
-      'jpg image converter',
-      'png image converter',
-      'image format conversion utility',
-      'jpg to png transparent background',
-      'png to jpg with white background',
-      'convert image format without photoshop',
-      'free jpg to png no watermark',
-      'batch jpg to png converter',
-      'convert screenshot to jpg',
-    ],
-    faq: [
-      {
-        question: 'Can I convert multiple JPG and PNG files at once?',
-        answer: 'Yes. The converter supports batch uploads and can export converted outputs together as a ZIP download.',
-      },
-      {
-        question: 'Does PNG to JPG conversion handle transparent backgrounds?',
-        answer: 'Yes. PNG to JPG conversion flattens transparency and supports white, black, or custom background colors.',
-      },
-      {
-        question: 'Is conversion done on the server?',
-        answer: 'No. Conversion runs client-side in your browser with no backend upload required for processing.',
-      },
-      {
-        question: 'Will image dimensions change during conversion?',
-        answer: 'No. The converter preserves original width and height while changing only the output format.',
-      },
-    ],
-    howToSteps: [
-      {
-        name: 'Upload JPG or PNG files',
-        text: 'Drag and drop one or more JPG or PNG files, or use the file picker to select them.',
-      },
-      {
-        name: 'Choose direction and JPG background options',
-        text: 'Use Auto mode for mixed files, or force all files to PNG or JPG. For JPG output, select white, black, or custom background.',
-      },
-      {
-        name: 'Run conversion and review preview panels',
-        text: 'Convert files, then compare original and converted previews, file sizes, resolution, and format labels.',
-      },
-      {
-        name: 'Download outputs',
-        text: 'Download single converted files or use ZIP download for batch outputs.',
-      },
-    ],
-  },
-  {
-  id: 'jpg-webp-converter',
-  name: 'JPG WEBP Converter',
-  description: 'Convert JPG to WEBP or WEBP to JPG with batch processing and ZIP download.',
-  fullDescription:
-    'Convert JPG images to modern WEBP format or convert WEBP files back to JPG directly in your browser. Process single files or batches, preserve image dimensions, control JPG quality settings, preview results, and download individually or as a ZIP archive.',
-  categoryId: 'image-tools',
-  category: 'Image Tools',
-  family: 'image',
-  icon: '🖼️',
-  available: true,
-  // hidden: these URLs 301-redirect to /tools/universal-image-converter
-  // Keeping in sitemap wastes crawl budget — the canonical destination is indexed instead
-  hidden: true,
-  keywords: [
-    'jpg to webp',
-    'webp to jpg',
-    'convert jpg to webp',
-    'convert webp to jpg',
-    'webp converter',
-    'jpg converter',
-    'image format converter',
-    'batch webp conversion',
-    'webp image converter',
-    'jpg webp conversion utility',
-    'webp to jpg no watermark',
-    'convert image to webp online free',
-    'webp to png converter',
-    'reduce image size with webp',
-  ],
-  faq: [
-    {
-      question: 'Can I convert multiple JPG and WEBP files at once?',
-      answer:
-        'Yes. The converter supports batch uploads and can package all converted files into a ZIP download.',
-    },
-    {
-      question: 'Will image quality be preserved during conversion?',
-      answer:
-        'The converter preserves image dimensions and allows quality settings when exporting JPG or WEBP files.',
-    },
-    {
-      question: 'Is conversion performed on the server?',
-      answer:
-        'No. All image conversion is performed directly in your browser without uploading files to a server.',
-    },
-    {
-      question: 'Will image dimensions change after conversion?',
-      answer:
-        'No. Width and height remain unchanged unless you explicitly resize the image before conversion.',
-    },
-  ],
-  howToSteps: [
-    {
-      name: 'Upload JPG or WEBP files',
-      text:
-        'Drag and drop one or more JPG or WEBP files, or choose them using the file picker.',
-    },
-    {
-      name: 'Choose conversion direction',
-      text:
-        'Select JPG to WEBP, WEBP to JPG, or Auto mode to process mixed file types automatically.',
-    },
-    {
-      name: 'Convert and review results',
-      text:
-        'Run the conversion and compare file size, format, dimensions, and preview images.',
-    },
-    {
-      name: 'Download converted files',
-      text:
-        'Download individual files or export all converted results together as a ZIP archive.',
-    },
-  ],
-},
   {
     id: 'universal-image-converter',
     name: 'Universal Image Converter',
@@ -548,7 +406,7 @@ export const imageTools: Tool[] = [
     id: 'image-watermark-tool',
     name: 'Image Watermark Overlay',
     description: 'Apply text or logo watermarks to images, adjusting positioning and opacity.',
-    fullDescription: 'Image Watermark Overlay secures photos by adding text markers or custom logo graphics, configuring size coordinates, transparency scales, and layouts.',
+    fullDescription: 'Add your name or logo to a photo. Set the size, position and transparency, then download the marked image. Your photo stays in your browser.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -567,9 +425,9 @@ export const imageTools: Tool[] = [
   },
   {
     id: 'image-background-remover',
-    name: 'Image Background Remover',
-    description: 'Remove background colors from images using canvas chroma-key selection.',
-    fullDescription: 'Image Background Remover matches and key-extracts background colors, making pixel areas transparent and exporting clean PNG formats.',
+    name: 'Solid Background Remover',
+    description: 'Make a plain-colour background transparent. Works best on logos and product photos.',
+    fullDescription: 'Pick a background colour and make every matching area transparent, then save a PNG. It works on plain backgrounds such as white or green screens. It does not detect people or objects in a busy photo.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -592,7 +450,7 @@ export const imageTools: Tool[] = [
     id: 'image-metadata-viewer',
     name: 'Image Metadata Viewer',
     description: 'Inspect image file size, dimensions, mime-type, and configuration parameters.',
-    fullDescription: 'Image Metadata Viewer decodes image files, showing pixel dimensions, compression type, size metrics, and embedded profiles.',
+    fullDescription: 'Check an image’s width and height, file type, file size, aspect ratio, megapixels, transparency and print size at 300 DPI.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -638,7 +496,7 @@ export const imageTools: Tool[] = [
     id: 'color-palette-extractor',
     name: 'Image Color Palette Extractor',
     description: 'Extract dominant color palettes and HEX codes from any uploaded photo.',
-    fullDescription: 'Image Color Palette Extractor processes images, identifying dominant color coordinates and compiling HEX codes for designers.',
+    fullDescription: 'Upload a picture and get its main colors as HEX codes you can copy into a design, a slide or a website.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -660,7 +518,7 @@ export const imageTools: Tool[] = [
     id: 'qr-code-generator',
     name: 'Dynamic QR Code Generator',
     description: 'Generate customizable QR codes for links, text, emails, and wifi configurations.',
-    fullDescription: 'Dynamic QR Code Generator outputs QR codes for texts, links, email contacts, and wifi details with color and sizing options.',
+    fullDescription: 'Make a QR code for a link, text, email address or Wi-Fi password. Choose the colors and size, then download it. No sign-up needed.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -920,76 +778,11 @@ export const imageTools: Tool[] = [
     ],
   },
   {
-    id: 'batch-image-compressor',
-    name: 'Batch Image Compressor',
-    description: 'Compress multiple images at once and download all as a ZIP file.',
-    fullDescription:
-      'Batch Image Compressor lets you compress dozens of JPG, PNG, and WebP images simultaneously in your browser. Set a target quality level, preview per-file size savings, and download all compressed outputs as a single ZIP archive. Zero uploads. Zero limits.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '📦',
-    available: true,
-    keywords: [
-      'batch image compressor',
-      'compress multiple images at once',
-      'bulk image compressor',
-      'compress images zip download',
-      'batch compress jpg',
-      'compress multiple png files',
-      'bulk image optimizer',
-      'compress 100 images at once free',
-      'batch photo compressor online',
-      'compress all images download zip',
-      'bulk jpg compressor free no signup',
-      'compress images without uploading',
-      'multi image size reducer',
-      'compress batch of photos online',
-      'free batch image compressor online',
-    ],
-    howToSteps: [
-      {
-        name: 'Upload multiple images',
-        text: 'Drag and drop or select multiple JPG, PNG, or WebP files at once. You can add up to 100 files per batch.',
-      },
-      {
-        name: 'Set compression quality',
-        text: 'Use the quality slider (1–100) to balance file size vs. visual quality. A quality of 75–85 gives good results for most use cases.',
-      },
-      {
-        name: 'Review per-file savings',
-        text: 'See the compressed size and savings percentage for each image in the preview list before downloading.',
-      },
-      {
-        name: 'Download all as ZIP',
-        text: 'Click "Download All as ZIP" to get every compressed image in a single archive ready for upload or sharing.',
-      },
-    ],
-    faq: [
-      {
-        question: 'How many images can I compress at once?',
-        answer: 'There is no hard limit, but we recommend batches of up to 100 images for smooth browser performance.',
-      },
-      {
-        question: 'Are my images processed privately without any upload?',
-        answer: 'Yes. All compression happens in your browser using the HTML Canvas API. Your files never leave your device — nothing is sent to any server.',
-      },
-      {
-        question: 'What formats are supported?',
-        answer: 'JPG, PNG, and WebP are supported for both input and output. PNG files are compressed to PNG, JPG to JPG, and WebP to WebP.',
-      },
-      {
-        question: 'Will the dimensions change after compression?',
-        answer: 'No. Compression only reduces file size by lowering quality/encoding efficiency. The pixel dimensions remain unchanged.',
-      },
-    ],
-  },
-  {
     id: 'image-upscaler',
-    name: 'AI Image Upscaler',
-    description: 'Upscale and enhance images 2x or 4x using AI-powered interpolation in your browser.',
+    name: 'Image Upscaler',
+    description: 'Upscale and enhance images 2x or 4x in your browser with smooth resizing and sharpening.',
     fullDescription:
-      'AI Image Upscaler increases image resolution by 2x or 4x using advanced Lanczos and bicubic interpolation algorithms running in the browser. Ideal for upscaling small thumbnails, old photos, or low-resolution graphics before printing or presenting. Your images are processed locally — no server upload.',
+      'Image Upscaler makes an image 2x or 4x larger with smooth resizing and a sharpening pass. It reduces jagged edges on small thumbnails and graphics. It does not use AI and cannot add detail that is missing from the original. Your images stay on your device.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -997,15 +790,15 @@ export const imageTools: Tool[] = [
     available: true,
     keywords: [
       'image upscaler',
-      'ai upscale image',
+      'upscale image',
       'increase image resolution',
       'upscale photo online free',
-      'enlarge image without blur',
+      'enlarge image online',
       '2x image upscaler',
       '4x image upscaler',
       'image resolution enhancer',
       'upscale image free online',
-      'make image bigger without losing quality',
+      'make image bigger',
       'improve image quality online',
       'image enhancer online free',
       'upscale low resolution photo',
@@ -1034,7 +827,7 @@ export const imageTools: Tool[] = [
     faq: [
       {
         question: 'Is this a true AI upscaler?',
-        answer: 'This tool uses advanced Lanczos resampling, the gold standard for high-quality image upscaling without AI model dependencies. It runs fully in your browser with no server required.',
+        answer: 'No. It uses your browser’s high-quality resizing plus a sharpening filter. It does not use an AI model, so it cannot invent missing detail.',
       },
       {
         question: 'What is the maximum output resolution?',
@@ -1045,8 +838,8 @@ export const imageTools: Tool[] = [
         answer: 'Upscaling increases the pixel count but does not hallucinate new details. It prevents pixelation and jagged edges, making the image smoother at larger sizes.',
       },
       {
-        question: 'Is AI upscaling done in the cloud or on my device?',
-        answer: 'All AI upscaling runs entirely in your browser on your own device. Your images are never uploaded to any server — the process is 100% private and offline.',
+        question: 'Is my image uploaded?',
+        answer: 'No. Resizing runs in your browser, and the image is not sent to our servers.',
       },
     ],
   },

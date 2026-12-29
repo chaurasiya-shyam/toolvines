@@ -8,6 +8,7 @@ import { useToast } from '@/lib/hooks/useToast';
 import { formatBytes, exportOutputFile } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
+import { copyText } from '@/lib/clipboard';
 
 interface ImageMeta {
   name: string;
@@ -125,7 +126,7 @@ export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRender
     info('Workspace cleared.');
   };
 
-  const copyMetadataText = () => {
+  const copyMetadataText = async () => {
     if (!imageMeta) return;
     const text = [
       `File Name: ${imageMeta.name}`,
@@ -139,8 +140,7 @@ export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRender
       `Print Size (300 DPI): ${imageMeta.printSize300Dpi}`,
       `Last Modified: ${imageMeta.lastModified}`,
     ].join('\n');
-    navigator.clipboard.writeText(text);
-    success('Metadata copied to clipboard.');
+    if (await copyText(text)) success('Metadata copied to clipboard.');
   };
 
   const handleExportJson = () => {
@@ -199,7 +199,7 @@ export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRender
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload Image to Inspect"
-              sublabel="Supports all standard image file formats up to 25MB"
+              sublabel="Supports all standard image file formats (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">
@@ -262,7 +262,7 @@ export default function ImageMetadataViewer({ tool, workflowConfig }: ToolRender
                       <Copy className="h-3 w-3" /> Copy Summary
                     </button>
                   </div>
-                  <input
+                  <input aria-label="Copy Summary"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}

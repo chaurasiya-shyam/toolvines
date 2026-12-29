@@ -14,7 +14,7 @@ ToolVines is a Next.js 16 application for browser-based tools across image, PDF,
 
 ## Runtime Requirements
 
-- Node.js 20.11.0 or higher
+- Node.js 22.13.0 or higher (Node 22 LTS recommended)
 - pnpm 9+
 
 ## Local Development
@@ -55,11 +55,9 @@ Configured workflow:
 
 Behavior:
 
-1. CI runs on pull_request to main and dev.
-2. CI executes typecheck, lint, validation, audits, and production build checks.
-3. Vercel Git Integration handles deployments.
-4. main deploys to production.
-5. dev deploys to preview.
+1. CI (`pipeline.yml`) runs on pull requests to `main` and `dev`: typecheck, lint, validators, unit tests, audits, build, rendered SEO smoke and Playwright E2E.
+2. A push to `main` runs `.github/workflows/deploy-aws.yml`: a `verify` job (typecheck, lint, validators, unit tests) gates the AWS deploy (CDK stacks, S3 static export, CloudFront invalidation, IndexNow).
+3. Production runs on AWS (S3 + CloudFront + Lambda in ap-south-1), not Vercel.
 
 ## Required Environment Variables
 
@@ -254,3 +252,11 @@ Check for:
 ## License
 
 Internal project for ToolVines platform.
+
+## Experimental integrations (release candidates)
+
+- [Form Assistant](integrations/form-assistant/README.md): user-reviewed, local-first desktop extension. No autonomous form submission.
+- [ChatGPT Image Studio](integrations/chatgpt/README.md): separate MCP service and local-only ordinary-image widget; no public listing or deployment yet.
+- [Integration architecture, test and release gates](docs/TOOLVINES_INTEGRATIONS.md).
+
+These share the strict raster preparation engine with the existing image compression and resizing tools. The website and integration builds have separate output locations.

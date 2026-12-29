@@ -682,12 +682,12 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                 <div className="p-5">
                   <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
                     {[
-                      { label: 'Total Months', value: stats.totalMonths.toLocaleString(), suffix: 'months lived', color: 'border-cyan-150 bg-cyan-50/40 text-cyan-800' },
-                      { label: 'Total Weeks', value: `${stats.totalWeeks.toLocaleString()} weeks`, suffix: `${stats.remainingDays} days remaining`, color: 'border-indigo-150 bg-indigo-50/40 text-indigo-800' },
-                      { label: 'Total Days', value: stats.totalDays.toLocaleString(), suffix: 'days since birth', color: 'border-violet-150 bg-violet-50/40 text-violet-800' },
-                      { label: 'Total Hours', value: stats.totalHours.toLocaleString(), suffix: 'hours compiled', color: 'border-emerald-150 bg-emerald-50/40 text-emerald-800' },
-                      { label: 'Total Minutes', value: stats.totalMinutes.toLocaleString(), suffix: 'minutes of life', color: 'border-amber-150 bg-amber-50/40 text-amber-800' },
-                      { label: 'Total Seconds', value: stats.totalSeconds.toLocaleString(), suffix: 'seconds ticked (live)', color: 'border-pink-150 bg-pink-50/40 text-pink-800 animate-pulse' },
+                      { label: 'Total Months', value: stats.totalMonths.toLocaleString('en-US'), suffix: 'months lived', color: 'border-cyan-150 bg-cyan-50/40 text-cyan-800' },
+                      { label: 'Total Weeks', value: `${stats.totalWeeks.toLocaleString('en-US')} weeks`, suffix: `${stats.remainingDays} days remaining`, color: 'border-indigo-150 bg-indigo-50/40 text-indigo-800' },
+                      { label: 'Total Days', value: stats.totalDays.toLocaleString('en-US'), suffix: 'days since birth', color: 'border-violet-150 bg-violet-50/40 text-violet-800' },
+                      { label: 'Total Hours', value: stats.totalHours.toLocaleString('en-US'), suffix: 'hours compiled', color: 'border-emerald-150 bg-emerald-50/40 text-emerald-800' },
+                      { label: 'Total Minutes', value: stats.totalMinutes.toLocaleString('en-US'), suffix: 'minutes of life', color: 'border-amber-150 bg-amber-50/40 text-amber-800' },
+                      { label: 'Total Seconds', value: stats.totalSeconds.toLocaleString('en-US'), suffix: 'seconds ticked (live)', color: 'border-pink-150 bg-pink-50/40 text-pink-800 animate-pulse' },
                     ].map((item, index) => (
                       <div key={index} className={`rounded-xl border p-4 shadow-2xs flex flex-col justify-between bg-white ${item.color}`}>
                         <p className="text-[11px] font-bold uppercase tracking-wider opacity-80">{item.label}</p>
@@ -725,7 +725,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Heart className="h-5 w-5 text-rose-500 mt-0.5 shrink-0 animate-pulse" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Estimated Heartbeats</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.heartbeats.toLocaleString()}</p>
+                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.heartbeats.toLocaleString('en-US')}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Based on a baseline average resting rate of 80 BPM</p>
                       </div>
                     </div>
@@ -734,7 +734,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Activity className="h-5 w-5 text-cyan-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Estimated Breaths Taken</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.breaths.toLocaleString()}</p>
+                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.breaths.toLocaleString('en-US')}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Based on average of 16 breaths per minute</p>
                       </div>
                     </div>
@@ -752,7 +752,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                       <Flame className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-slate-500">Meals Consumed</p>
-                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.meals.toLocaleString()}</p>
+                        <p className="text-base font-extrabold text-slate-855 mt-1">{stats.milestones.meals.toLocaleString('en-US')}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">Assuming average 3 standard meals daily</p>
                       </div>
                     </div>
@@ -890,7 +890,7 @@ export default function AgeCalculator({ tool }: ToolRendererProps) {
                               {item.daysUntil === 0 ? (
                                 <span className="text-pink-655 font-extrabold animate-pulse">Today! 🎉</span>
                               ) : (
-                                `In ${item.daysUntil.toLocaleString()} days`
+                                `In ${item.daysUntil.toLocaleString('en-US')} days`
                               )}
                             </td>
                           </tr>

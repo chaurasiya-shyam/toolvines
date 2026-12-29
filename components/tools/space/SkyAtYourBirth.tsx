@@ -327,8 +327,8 @@ export default function SkyAtYourBirth() {
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Date</label>
-                  <input
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Birth Date</label>
+                  <input aria-label="Birth Date"
                     type="date"
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
@@ -337,8 +337,8 @@ export default function SkyAtYourBirth() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Time (Optional)</label>
-                  <input
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Birth Time (Optional)</label>
+                  <input aria-label="Birth Time (Optional)"
                     type="time"
                     value={birthTime}
                     onChange={(e) => setBirthTime(e.target.value)}
@@ -347,8 +347,8 @@ export default function SkyAtYourBirth() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Birth Location</label>
-                  <select
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Birth Location</label>
+                  <select aria-label="Birth Location"
                     value={selectedCityIdx}
                     onChange={(e) => setSelectedCityIdx(parseInt(e.target.value, 10))}
                     className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer transition-all"
@@ -360,8 +360,8 @@ export default function SkyAtYourBirth() {
                   {CITIES[selectedCityIdx]?.name.includes('Custom') && (
                     <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-850/50 animate-in slide-in-from-top-1 duration-150">
                       <div>
-                        <label className="block text-[10px] font-mono text-slate-500 mb-1 uppercase">Latitude (°N)</label>
-                        <input
+                        <label className="block text-[10px] font-mono text-slate-400 mb-1 uppercase">Latitude (°N)</label>
+                        <input aria-label="Latitude (°N)"
                           type="number"
                           min="-90"
                           max="90"
@@ -373,8 +373,8 @@ export default function SkyAtYourBirth() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-mono text-slate-500 mb-1 uppercase">Longitude (°E)</label>
-                        <input
+                        <label className="block text-[10px] font-mono text-slate-400 mb-1 uppercase">Longitude (°E)</label>
+                        <input aria-label="Longitude (°E)"
                           type="number"
                           min="-180"
                           max="180"
@@ -429,7 +429,7 @@ export default function SkyAtYourBirth() {
           {/* interactive 3D Constellation Sphere */}
           <div className="lg:col-span-2 relative bg-slate-900/30 border border-slate-900 rounded-2xl overflow-hidden min-h-[360px] lg:min-h-0 flex flex-col justify-between">
             <div className="absolute top-4 left-4 z-20 pointer-events-none">
-              <span className="text-xs font-mono text-slate-500 uppercase tracking-wide">
+              <span className="text-xs font-mono text-slate-400 uppercase tracking-wide">
                 CELESTIAL SPHERE COMPASS
               </span>
               <h4 className="text-sm font-bold text-slate-300">Rotated for {city.name} coordinates</h4>
@@ -457,7 +457,7 @@ export default function SkyAtYourBirth() {
                 <span>HOW IT WORKS: THE MATH OF CELESTIAL MAPPING</span>
               </div>
               <span className="transition-transform duration-300 group-open:rotate-180">
-                <ChevronDown className="h-5 w-5 text-slate-500" />
+                <ChevronDown className="h-5 w-5 text-slate-400" />
               </span>
             </summary>
 
@@ -473,7 +473,7 @@ export default function SkyAtYourBirth() {
                   <p>
                     Stars are mapped onto an imaginary sphere surrounding the Earth using coordinates analogous to Earth latitude and longitude:
                   </p>
-                  <ul className="list-disc pl-5 mt-2 space-y-1.5 text-xs text-slate-500 font-mono">
+                  <ul className="list-disc pl-5 mt-2 space-y-1.5 text-xs text-slate-400 font-mono">
                     <li><strong className="text-slate-400">Declination (Dec):</strong> Equivalent to latitude, measured in degrees north (+) or south (-) from the celestial equator (-90° to +90°).</li>
                     <li><strong className="text-slate-400">Right Ascension (RA):</strong> Equivalent to longitude, measured in hours (0h to 24h) east from the Vernal Equinox point.</li>
                   </ul>
@@ -492,7 +492,7 @@ export default function SkyAtYourBirth() {
                   <div className="bg-slate-950/70 rounded-xl p-4 my-3 font-mono text-cyan-400 text-xs md:text-sm border border-slate-850 flex justify-center">
                     LST ≈ 100° + (D × 0.9856°) + (H × 15°) + λ
                   </div>
-                  <ul className="list-disc pl-5 mt-2 space-y-1 text-xs text-slate-500 font-mono">
+                  <ul className="list-disc pl-5 mt-2 space-y-1 text-xs text-slate-400 font-mono">
                     <li><strong>D</strong> = Days elapsed since January 1st of the current year (shifts 3.94 min/day)</li>
                     <li><strong>H</strong> = Hour of observation (shifts 15 degrees per hour)</li>
                     <li><strong>λ</strong> = Observer Longitude (positive east, negative west)</li>
@@ -505,13 +505,13 @@ export default function SkyAtYourBirth() {
                   <h4 className="font-semibold text-slate-200 text-sm font-mono uppercase tracking-wider">Frequently Asked Questions</h4>
                   <div>
                     <h5 className="font-bold text-slate-350 text-xs font-mono">Is this star chart historically accurate?</h5>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       Yes. The Sidereal Time equations and coordinate grids track the true rotation of the stars relative to Earth&apos;s axial position on any day, time, and longitude coordinate.
                     </p>
                   </div>
                   <div>
                     <h5 className="font-bold text-slate-350 text-xs font-mono">Why does the sky change based on location?</h5>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       Your latitude determines how high the Celestial Equator lies on your horizon, while your longitude shifts the active stars in your Local Sidereal Time window.
                     </p>
                   </div>
@@ -520,7 +520,7 @@ export default function SkyAtYourBirth() {
 
               {/* Right Column: High Fidelity SVG Animation */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900/40 rounded-2xl border border-slate-850 space-y-4">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest text-center">
                   Live Sidereal Model
                 </span>
                 
@@ -560,7 +560,7 @@ export default function SkyAtYourBirth() {
                   <span className="text-[10px] font-mono text-cyan-400 font-bold block animate-pulse">
                     CELESTIAL ROTATION ACTIVE
                   </span>
-                  <span className="text-[9px] font-mono text-slate-500 mt-1 block">
+                  <span className="text-[9px] font-mono text-slate-400 mt-1 block">
                     1 Full Spin = 23h 56m 4s (Sidereal Day)
                   </span>
                 </div>

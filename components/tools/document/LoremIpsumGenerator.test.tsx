@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import LoremIpsumGenerator from './LoremIpsumGenerator';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: LoremIpsumGenerator,
   toolId: 'lorem-ipsum-generator',
 });

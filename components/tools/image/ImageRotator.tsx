@@ -76,8 +76,21 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
   };
 
   const handleRemoveImage = (idx: number) => {
-    setImages((prev) => prev.filter((_, i) => i !== idx));
-    setSelectedIdx((prev) => Math.max(0, Math.min(prev, images.length - 2)));
+    const next = images.filter((_, i) => i !== idx);
+    // Keep the same picture selected when an earlier one is removed; if the selected one
+    // is removed, select its neighbour. Then show that picture's own rotation and flips.
+    const nextSelected = idx < selectedIdx
+      ? selectedIdx - 1
+      : Math.max(0, Math.min(selectedIdx, next.length - 1));
+    setImages(next);
+    setSelectedIdx(nextSelected);
+    const selected = next[nextSelected];
+    if (selected) {
+      setRotation(selected.rotation);
+      setFlipH(selected.flipH);
+      setFlipV(selected.flipV);
+      setUseCustomAngle(false);
+    }
   };
 
   const handleClearAll = () => {
@@ -351,7 +364,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                     {useCustomAngle ? customAngle : currentRotation}°
                   </span>
                 </div>
-                <input
+                <input aria-label="Custom Angle"
                   type="range"
                   min="-180"
                   max="180"
@@ -501,6 +514,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                       }}
                       className="absolute top-0 right-0 p-0.5 bg-black/60 text-white rounded-bl hover:bg-rose-600 transition"
                       title="Remove image"
+                      aria-label={`Remove ${item.file.name}`}
                     >
                       <Trash2 className="h-2.5 w-2.5" />
                     </button>

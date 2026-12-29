@@ -1,14 +1,23 @@
 import { VercelAnalyticsWrapper } from '@/components/analytics/VercelAnalyticsWrapper'
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import { HideOnEmbed } from '@/components/ui/HideOnEmbed'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Clarity } from '@/components/analytics/Clarity'
-import { FeedbackWidget } from '@/components/feedback/FeedbackWidget'
+import { FeedbackLauncher } from '@/components/feedback/FeedbackLauncher'
 import { getSiteUrl, isProductionIndexableSite } from '@/lib/site-url'
 import { WebMcpProvider } from '@/components/WebMcpProvider'
+import { ConsentGate } from '@/components/analytics/ConsentGate'
+import { CONSENT_KEY } from '@/lib/consent'
+import { CookieConsent } from '@/components/ui/CookieConsent'
+import { SkipToMainLink } from '@/components/ui/SkipToMainLink'
+import { AdSenseScript } from '@/components/ads/AdSenseScript'
+import { FirstPartyAnalytics } from '@/components/analytics/FirstPartyAnalytics'
+import { SensitiveWorkspaceGate } from '@/components/analytics/SensitiveWorkspaceGate'
 import { TelemetryMonitor } from '@/components/monitoring/TelemetryMonitor'
+import { ChunkErrorRecovery } from '@/components/monitoring/ChunkErrorRecovery'
+import { getAdSenseClientId, isValidAdSenseClientId } from '@/lib/ads/config'
 
 import { NavigationProgressProvider } from '../components/navigation-progress'
 import { Navbar } from '../components/navbar'
@@ -17,17 +26,20 @@ import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CurrencyProvider } from '@/lib/contexts/CurrencyContext'
 import { BrandThemeProvider } from '@/lib/contexts/BrandThemeContext'
 import ShortcutListener from '@/components/tools/shared/ShortcutListener'
-import { GlobalCommandPalette } from '@/components/search/GlobalCommandPalette'
 import { MouseSpotlight } from '@/components/effects/mouse-spotlight'
 import { tools } from '@/lib/catalog'
 import { isToolAccessible } from '@/lib/catalog/availability'
 import './globals.css'
 
-const sansFont = Inter({ variable: '--font-inter', subsets: ['latin'] })
-const jakartaFont = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] })
+// Inter and Plus Jakarta Sans, both under the SIL Open Font License. Only the Latin file is kept: with
+// next/font/google, one rupee sign on a page downloaded another 108 KB. Other signs use the device's font.
+const sansFont = localFont({ src: './fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
+const jakartaFont = localFont({ src: './fonts/plus-jakarta-sans-latin.woff2', variable: '--font-jakarta', weight: '200 800', display: 'swap' })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
+const ADSENSE_CLIENT_ID = getAdSenseClientId()
+const HAS_ADSENSE_CLIENT = isValidAdSenseClientId(ADSENSE_CLIENT_ID)
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
 const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION ?? '739ffa9e9af344ebb8bd675accc45aa4'
 const YANDEX_VERIFICATION = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION ?? 'a139f203933f77e6'
@@ -214,7 +226,7 @@ export default function RootLayout({
     alternateName: ['ToolVines', 'Tool Vines', 'toolvines', 'toolvines.com'],
     url: WWW_SITE_URL,
     inLanguage: 'en-US',
-    description: 'Free, fast, privacy-focused online tools for PDFs, images, developers, AI workflows, and calculators. Zero server uploads.',
+    description: 'Free online tools for PDFs, images, developers, AI writing and calculators. PDF and image tools keep files on your device.',
     publisher: {
       '@id': `${WWW_SITE_URL}/#organization`,
     },
@@ -237,11 +249,11 @@ export default function RootLayout({
     url: WWW_SITE_URL,
     browserRequirements: 'Requires JavaScript. Requires HTML5.',
     featureList: [
-      '100% Client-Side PDF Processing',
+      'PDF tools that run in the browser',
       'Fast Image Compression and Conversion',
       'Developer Formatters and Decoders',
       'Financial and Mathematical Calculators',
-      'Zero-Upload Privacy Architecture',
+      'File tools that do not upload your files',
     ],
     offers: {
       '@type': 'Offer',
@@ -253,8 +265,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sansFont.variable} ${jakartaFont.variable} bg-background`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {IS_INDEXABLE_SITE && HAS_ADSENSE_CLIENT ? (
+          <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
+        ) : null}
         <link rel="alternate" type="text/markdown" href="/llms.txt" />
         <link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" />
         <script
@@ -263,8 +276,16 @@ export default function RootLayout({
             __html: JSON.stringify({
               prefetch: [
                 {
-                  source: 'list',
-                  urls: ['/tools', '/categories', '/tools/image-resizer', '/tools/pdf-merger'],
+                  // Only a page someone is about to open. Fetching pages up front delayed the current one.
+                  source: 'document',
+                  where: {
+                    and: [
+                      { href_matches: '/*' },
+                      { not: { href_matches: '/api/*' } },
+                      { not: { href_matches: '/admin*' } },
+                    ],
+                  },
+                  eagerness: 'moderate',
                 },
               ],
             }),
@@ -275,7 +296,8 @@ export default function RootLayout({
             __html: `
               try {
                 function tv_applyTheme() {
-                  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  const saved = localStorage.getItem('theme') || localStorage.getItem('tv_theme');
+                  const isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
                   if (isDark) {
                     document.documentElement.classList.add('dark');
                   } else {
@@ -283,6 +305,8 @@ export default function RootLayout({
                   }
                 }
                 tv_applyTheme();
+                // The cookie question is part of the page. Hide it before it is drawn if it was answered already.
+                if (localStorage.getItem('${CONSENT_KEY}')) document.documentElement.dataset.consent = 'saved';
                 const mq = window.matchMedia('(prefers-color-scheme: dark)');
                 if (mq.addEventListener) {
                   mq.addEventListener('change', tv_applyTheme);
@@ -293,8 +317,6 @@ export default function RootLayout({
             `,
           }}
         />
-        <link rel="preconnect" href="https://k.clarity.ms" />
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
       </head>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
@@ -304,26 +326,22 @@ export default function RootLayout({
           <ToastProvider>
             <CurrencyProvider>
               <HideOnEmbed>
-                <a
-                  href="#main-content"
-                  className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-99999 focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
-                >
-                  Skip to Main Content
-                </a>
+                <SkipToMainLink />
               </HideOnEmbed>
               <ShortcutListener />
-              <GlobalCommandPalette />
+              <ChunkErrorRecovery />
               <MouseSpotlight />
               <NavigationProgressProvider>
                 <HideOnEmbed>
                   <Navbar />
                 </HideOnEmbed>
                 <div id="main-content" tabIndex={-1} className="outline-none">
-                  {children}
+                  <SensitiveWorkspaceGate>{children}</SensitiveWorkspaceGate>
                 </div>
                 <HideOnEmbed>
                   <Footer />
-                  <FeedbackWidget />
+                  <FeedbackLauncher />
+                  <CookieConsent />
                 </HideOnEmbed>
               </NavigationProgressProvider>
             </CurrencyProvider>
@@ -333,15 +351,27 @@ export default function RootLayout({
         {/* WebMCP: registers ToolVines tools with browser AI agent API (Chrome 149+) */}
         <WebMcpProvider />
         <TelemetryMonitor />
+        <Suspense fallback={null}>
+          <FirstPartyAnalytics />
+        </Suspense>
 
         {IS_INDEXABLE_SITE && GA_MEASUREMENT_ID ? (
           <Suspense fallback={null}>
-            <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+            <ConsentGate>
+              <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+            </ConsentGate>
           </Suspense>
         ) : null}
         {IS_INDEXABLE_SITE && CLARITY_PROJECT_ID ? (
           <Suspense fallback={null}>
-            <Clarity projectId={CLARITY_PROJECT_ID} />
+            <ConsentGate>
+              <Clarity projectId={CLARITY_PROJECT_ID} />
+            </ConsentGate>
+          </Suspense>
+        ) : null}
+        {IS_INDEXABLE_SITE && HAS_ADSENSE_CLIENT ? (
+          <Suspense fallback={null}>
+            <AdSenseScript indexable={IS_INDEXABLE_SITE} />
           </Suspense>
         ) : null}
         {IS_VERCEL_PRODUCTION && <VercelAnalyticsWrapper />}

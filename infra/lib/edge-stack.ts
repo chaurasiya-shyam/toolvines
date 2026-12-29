@@ -12,6 +12,7 @@ export interface ToolVinesEdgeStackProps extends cdk.StackProps {
   originVerifySecret: string;
   acmCertificateArn?: string;
   customDomains?: string[];
+  wafWebAclArn?: string;
 }
 
 export class ToolVinesEdgeStack extends cdk.Stack {
@@ -69,8 +70,16 @@ export class ToolVinesEdgeStack extends cdk.Stack {
       }),
     });
 
+    const blogViewerRequestFn = new cloudfront.Function(this, 'BlogViewerRequestFn', {
+      functionName: 'tv-blog-viewer-request',
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      code: cloudfront.FunctionCode.fromFile({
+        filePath: path.resolve(__dirname, '../edge/blog-viewer-request.js'),
+      }),
+    });
+
     // 4. Content-Security-Policy Response Headers Policies (shared CSP helper)
-    const buildSecurityHeaders = (policyId: string, policySuffix: string, frameAncestors: string) =>
+    const buildSecurityHeaders = (policyId: string, policySuffix: string, frameAncestors: string, allowAds: boolean) =>
       new cloudfront.ResponseHeadersPolicy(this, policyId, {
         responseHeadersPolicyName: `tv-${policySuffix}-headers-${this.account}`,
         comment: `CSP and CORS headers (${frameAncestors}) for ToolVines static edge delivery`,
@@ -87,12 +96,13 @@ export class ToolVinesEdgeStack extends cdk.Stack {
             contentSecurityPolicy: [
               "default-src 'self'",
               "media-src 'self' blob: https:",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.jsdelivr.net",
+              `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms https://cdn.jsdelivr.net${allowAds ? ' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://partner.googleadservices.com https://www.googletagservices.com https://adservice.google.com https://www.google.com https://fundingchoicesmessages.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google' : ''}`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.cloudfront.net https://open.er-api.com https://api.frankfurter.dev https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://tle.ivanstanojevic.me https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
+              "frame-src 'self' blob: https:",
+              `connect-src 'self' http://localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.cloudfront.net https://open.er-api.com https://api.frankfurter.dev https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://tle.ivanstanojevic.me https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com${allowAds ? ' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://googleads.g.doubleclick.net https://adservice.google.com https://fundingchoicesmessages.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google' : ''}`,
               `frame-ancestors ${frameAncestors}`,
             ].join('; '),
             override: true,
@@ -114,11 +124,16 @@ export class ToolVinesEdgeStack extends cdk.Stack {
         },
       });
 
-    const htmlSecurityHeaders = buildSecurityHeaders('HtmlSecurityHeaders', 'security', "'self'");
-    const embedSecurityHeaders = buildSecurityHeaders('EmbedSecurityHeaders', 'embed', '*');
+    const htmlSecurityHeaders = buildSecurityHeaders('HtmlSecurityHeaders', 'security', "'self'", true);
+    const embedSecurityHeaders = buildSecurityHeaders('EmbedSecurityHeaders', 'embed', '*', false);
 
     // 5. Origins
-    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(siteBucket);
+    // LIST lets S3 answer 404 (not 403) for a missing page, so only 404 needs the custom error page
+    // and /api/* JSON 403 responses reach the browser unchanged (CloudFront error pages are
+    // distribution-wide and cannot be limited to the S3 behaviors).
+    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(siteBucket, {
+      originAccessLevels: [cloudfront.AccessLevel.READ, cloudfront.AccessLevel.LIST],
+    });
     const apiOrigin = new origins.HttpOrigin(props.apiDomainName, {
       protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
       readTimeout: cdk.Duration.seconds(60),
@@ -127,16 +142,87 @@ export class ToolVinesEdgeStack extends cdk.Stack {
       },
     });
 
+    // /api/* origin request policy. The managed ALL_VIEWER_EXCEPT_HOST_HEADER policy forwards
+    // client-controlled IP headers (x-real-ip, cf-connecting-ip, even a forged
+    // cloudfront-viewer-address) and never adds the real CloudFront-Viewer-Address, so per-IP AI
+    // limits could be bypassed. This allow list forwards only what the API reads; CloudFront itself
+    // sets CloudFront-Viewer-Address/-Country, overwriting anything the viewer sent.
+    // Max 10 headers per policy (CloudFront quota). Authorization cannot be listed here; it is
+    // forwarded through apiCachePolicy below.
+    const apiOriginRequestPolicy = new cloudfront.OriginRequestPolicy(this, 'ApiOriginRequestPolicy', {
+      originRequestPolicyName: `${cdk.Stack.of(this).stackName}-api-origin`,
+      comment: 'ToolVines /api/*: trusted viewer IP and only the headers the API reads',
+      headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList(
+        'CloudFront-Viewer-Address',
+        'CloudFront-Viewer-Country',
+        'origin',
+        'referer',
+        'sec-fetch-site',
+        'content-type',
+        'accept',
+        'user-agent',
+        'x-tv-viewer-host',
+      ),
+      // Cookies and query strings reach the API through apiCachePolicy's cache key.
+      cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
+      queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.none(),
+    });
+
+    // /api/* cache policy: nothing is cached unless the API itself sends s-maxage (capped at 1s).
+    // A cache policy (not CACHING_DISABLED) is needed only so the Authorization header reaches the
+    // admin API; CloudFront refuses Authorization in an origin request policy. Cookies and query
+    // strings are part of the key so a 1s cached answer can never be served to another session.
+    const apiCachePolicy = new cloudfront.CachePolicy(this, 'ApiPassThroughCachePolicy', {
+      cachePolicyName: `${cdk.Stack.of(this).stackName}-api-passthrough`,
+      comment: 'ToolVines /api/*: no caching by default, forwards Authorization',
+      defaultTtl: cdk.Duration.seconds(0),
+      minTtl: cdk.Duration.seconds(0),
+      maxTtl: cdk.Duration.seconds(1),
+      headerBehavior: cloudfront.CacheHeaderBehavior.allowList('Authorization'),
+      cookieBehavior: cloudfront.CacheCookieBehavior.all(),
+      queryStringBehavior: cloudfront.CacheQueryStringBehavior.all(),
+      enableAcceptEncodingGzip: false,
+      enableAcceptEncodingBrotli: false,
+    });
+
     // Optional validated ACM certificate (us-east-1) + custom domains
     const certificate = props.acmCertificateArn
       ? acm.Certificate.fromCertificateArn(this, 'ToolVinesCert', props.acmCertificateArn)
       : undefined;
+
+    // Short edge cache policies for live SSR blog pages & dynamic sitemap
+    const blogShortCachePolicy = new cloudfront.CachePolicy(this, 'BlogShortEdgeCachePolicy', {
+      cachePolicyName: `tv-blog-short-cache-${this.account}`,
+      comment: '30s edge cache for live Lambda SSR blog pages keyed by viewer host',
+      minTtl: cdk.Duration.seconds(0),
+      defaultTtl: cdk.Duration.seconds(30),
+      maxTtl: cdk.Duration.seconds(60),
+      headerBehavior: cloudfront.CacheHeaderBehavior.allowList('x-tv-viewer-host'),
+      cookieBehavior: cloudfront.CacheCookieBehavior.none(),
+      queryStringBehavior: cloudfront.CacheQueryStringBehavior.none(),
+      enableAcceptEncodingGzip: true,
+      enableAcceptEncodingBrotli: true,
+    });
+
+    const blogSitemapCachePolicy = new cloudfront.CachePolicy(this, 'BlogSitemapCachePolicy', {
+      cachePolicyName: `tv-blog-sitemap-cache-${this.account}`,
+      comment: '5m edge cache for dynamic XML blog sitemap',
+      minTtl: cdk.Duration.seconds(0),
+      defaultTtl: cdk.Duration.seconds(300),
+      maxTtl: cdk.Duration.seconds(300),
+      headerBehavior: cloudfront.CacheHeaderBehavior.none(),
+      cookieBehavior: cloudfront.CacheCookieBehavior.none(),
+      queryStringBehavior: cloudfront.CacheQueryStringBehavior.none(),
+      enableAcceptEncodingGzip: true,
+      enableAcceptEncodingBrotli: true,
+    });
 
     const distribution = new cloudfront.Distribution(this, 'Distribution', {
       comment: 'ToolVines Edge Distribution (S3 Static + Lambda Streaming API)',
       defaultRootObject: 'index.html',
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
       priceClass: cloudfront.PriceClass.PRICE_CLASS_ALL,
+      ...(props.wafWebAclArn ? { webAclId: props.wafWebAclArn } : {}),
       ...(certificate && props.customDomains?.length
         ? {
             certificate,
@@ -166,9 +252,63 @@ export class ToolVinesEdgeStack extends cdk.Stack {
           origin: apiOrigin,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          cachePolicy: apiCachePolicy,
+          originRequestPolicy: apiOriginRequestPolicy,
           compress: false,
+        },
+        // Keep Next.js 16 static RSC .txt payloads on S3 while SSR document requests hit Lambda
+        '/blog/*.txt': {
+          origin: s3Origin,
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
+          cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+          compress: true,
+        },
+        '/blog': {
+          origin: apiOrigin,
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+          cachePolicy: blogShortCachePolicy,
+          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          responseHeadersPolicy: htmlSecurityHeaders,
+          compress: true,
+          functionAssociations: [
+            {
+              function: blogViewerRequestFn,
+              eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+            },
+            {
+              function: viewerResponseFn,
+              eventType: cloudfront.FunctionEventType.VIEWER_RESPONSE,
+            },
+          ],
+        },
+        '/blog/*': {
+          origin: apiOrigin,
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+          cachePolicy: blogShortCachePolicy,
+          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          responseHeadersPolicy: htmlSecurityHeaders,
+          compress: true,
+          functionAssociations: [
+            {
+              function: blogViewerRequestFn,
+              eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+            },
+            {
+              function: viewerResponseFn,
+              eventType: cloudfront.FunctionEventType.VIEWER_RESPONSE,
+            },
+          ],
+        },
+        '/sitemaps/blog': {
+          origin: apiOrigin,
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
+          cachePolicy: blogSitemapCachePolicy,
+          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          compress: true,
         },
         '/embed/*': {
           origin: s3Origin,
@@ -217,15 +357,11 @@ export class ToolVinesEdgeStack extends cdk.Stack {
           compress: true,
         },
       },
+      // Only 404: a 403 from S3 no longer means "missing page" (see s3Origin), and mapping 403 would
+      // turn the API's JSON "forbidden" answers into an HTML page.
       errorResponses: [
         {
           httpStatus: 404,
-          responseHttpStatus: 404,
-          responsePagePath: '/404.html',
-          ttl: cdk.Duration.minutes(5),
-        },
-        {
-          httpStatus: 403,
           responseHttpStatus: 404,
           responsePagePath: '/404.html',
           ttl: cdk.Duration.minutes(5),

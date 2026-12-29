@@ -24,8 +24,8 @@ export function JsonStats({ input, output }: JsonStatsProps) {
     : null;
 
   const items = [
-    { label: 'Characters', value: inputStats.characters.toLocaleString() },
-    { label: 'Lines', value: inputStats.lines.toLocaleString() },
+    { label: 'Characters', value: inputStats.characters.toLocaleString('en-US') },
+    { label: 'Lines', value: inputStats.lines.toLocaleString('en-US') },
     {
       label: 'File Size',
       value: outputStats
@@ -48,10 +48,10 @@ export function JsonStats({ input, output }: JsonStatsProps) {
               : 'same'
           : undefined,
     },
-    { label: 'Keys', value: structuralStats.keyCount.toLocaleString() },
-    { label: 'Objects', value: structuralStats.objectCount.toLocaleString() },
-    { label: 'Arrays', value: structuralStats.arrayCount.toLocaleString() },
-    { label: 'Depth', value: structuralStats.nestingDepth.toLocaleString() },
+    { label: 'Keys', value: structuralStats.keyCount.toLocaleString('en-US') },
+    { label: 'Objects', value: structuralStats.objectCount.toLocaleString('en-US') },
+    { label: 'Arrays', value: structuralStats.arrayCount.toLocaleString('en-US') },
+    { label: 'Depth', value: structuralStats.nestingDepth.toLocaleString('en-US') },
   ];
 
   return (

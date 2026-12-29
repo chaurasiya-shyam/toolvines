@@ -99,7 +99,7 @@ export default function ContactPage() {
                     <div className="card-spotlight h-full p-4 pb-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-950/50 flex items-start gap-3">
                       <Clock className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">24-48h Response</h3>
+                        <h2 className="text-xs font-bold text-slate-800 dark:text-slate-200">24-48h Response</h2>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">We reply to support requests and bug filings within two business days.</p>
                       </div>
                     </div>
@@ -109,7 +109,7 @@ export default function ContactPage() {
                     <div className="card-spotlight h-full p-4 pb-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-950/50 flex items-start gap-3">
                       <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">Secure Processing</h3>
+                        <h2 className="text-xs font-bold text-slate-800 dark:text-slate-200">Secure Processing</h2>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Our pages utilize HTTPS encryption to safeguard transmission data.</p>
                       </div>
                     </div>

@@ -272,7 +272,7 @@ export function PreviewPanel({
                     {isCropping ? (
                       <>
                         {cropAspectRatio === 'free' ? (
-                          <select
+                          <select aria-label="Aspect ratio"
                             value={aspectRatio === 'free' ? 'free' : String(aspectRatio)}
                             onChange={(e) => {
                               const val = e.target.value;

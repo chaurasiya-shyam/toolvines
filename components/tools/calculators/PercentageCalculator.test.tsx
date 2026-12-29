@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import PercentageCalculator from '@/components/tools/calculators/PercentageCalculator';
+import EducationCalculators from '@/components/tools/calculators/EducationCalculators';
 
 defineToolTests({
-  Component: PercentageCalculator,
+  Component: EducationCalculators,
   toolId: 'percentage-calculator',
 });

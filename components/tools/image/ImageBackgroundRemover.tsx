@@ -323,7 +323,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
               accept="image/*"
               onFilesSelected={handleFilesSelected}
               label="Upload image to remove background"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP files up to 25MB"
+              sublabel="Supports JPG, JPEG, PNG, and WEBP files (best under 25 MB)"
             />
           ) : (
             <div className="space-y-4">
@@ -599,7 +599,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                     onLoad={handleImageLoad}
                     onClick={handleCanvasClick}
                     className={`max-h-[350px] max-w-full object-contain rounded-lg ${
-                      eyedropperActive ? 'cursor-crosshair border border-indigo-500 animate-pulse' : 'bg-[url(/checkered.png)]'
+                      eyedropperActive ? 'cursor-crosshair border border-indigo-500 animate-pulse' : 'bg-[repeating-conic-gradient(#e2e8f0_0_25%,#ffffff_0_50%)] bg-[length:20px_20px]'
                     }`}
                   />
                 </div>

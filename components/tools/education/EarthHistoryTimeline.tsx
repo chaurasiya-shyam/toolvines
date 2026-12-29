@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Hourglass, 
@@ -66,7 +67,7 @@ const erasData: Era[] = [
     name: 'Archean Eon',
     startAge: 4000,
     endAge: 2500,
-    color: 'bg-purple-905',
+    color: 'bg-purple-900',
     borderClass: 'border-purple-800',
     bgGradient: 'from-purple-950 to-indigo-950',
     description: 'The Earth crust cools, allowing the formation of stable continents and permanent oceans. Microscopic single-celled life (anaerobic bacteria and archaea) emerges near deep thermal vents.',
@@ -106,7 +107,7 @@ const erasData: Era[] = [
     name: 'Paleozoic Era',
     startAge: 541,
     endAge: 252,
-    color: 'bg-teal-700',
+    color: 'bg-teal-800',
     borderClass: 'border-teal-700',
     bgGradient: 'from-teal-900 to-green-950',
     description: 'An explosion of complex life forms (the Cambrian explosion). Plants, arthropods, and early amphibians colonize dry land. Massive carboniferous coal swamps cover continents. Ends with the largest mass extinction in Earth history.',
@@ -129,7 +130,7 @@ const erasData: Era[] = [
     name: 'Mesozoic Era',
     startAge: 252,
     endAge: 66,
-    color: 'bg-yellow-750',
+    color: 'bg-yellow-800',
     borderClass: 'border-yellow-700',
     bgGradient: 'from-amber-950 to-yellow-950',
     description: 'The Age of Reptiles and Dinosaurs. Supercontinent Pangaea rifts apart. Warm, tropical greenhouse conditions exist globally with no polar ice caps. Ends with a massive asteroid collision.',
@@ -150,7 +151,7 @@ const erasData: Era[] = [
     name: 'Cenozoic Era',
     startAge: 66,
     endAge: 0,
-    color: 'bg-cyan-700',
+    color: 'bg-cyan-800',
     borderClass: 'border-cyan-700',
     bgGradient: 'from-cyan-950 to-blue-950',
     description: 'The Age of Mammals. Earth cools progressively, leading to Antarctic ice sheets and Pleistocene ice ages. Hominids evolve in East Africa, leading to modern humans and the Anthropocene.',
@@ -189,6 +190,7 @@ const ERA_BACKDROPS: Record<string, string[]> = {
 };
 
 export default function EarthHistoryTimeline() {
+  const preset = useToolPreset();
   const [selectedEvent, setSelectedEvent] = useState<(TimelineEvent & { eraId: string }) | null>(null);
   const [scalingMode, setScalingMode] = useState<'logarithmic' | 'linear'>('logarithmic');
   const [selectedEra, setSelectedEra] = useState<Era>(erasData[5]);
@@ -223,7 +225,7 @@ export default function EarthHistoryTimeline() {
   // Deep Link syncing using URLSearchParams via client-side window history API safely on mount/change
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
+      const params = readToolQuery(preset);
       const eraParam = params.get('era');
       if (eraParam) {
         const found = erasData.find(e => e.id.toLowerCase() === eraParam.toLowerCase());
@@ -234,7 +236,7 @@ export default function EarthHistoryTimeline() {
         }
       }
     }
-  }, []);
+  }, [preset]);
 
   const selectEraAndPushState = (era: Era) => {
     setSelectedEra(era);
@@ -283,10 +285,10 @@ export default function EarthHistoryTimeline() {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-2">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-2">
           <Hourglass className="h-7 w-7 text-indigo-500 animate-spin" style={{ animationDuration: '6s' }} />
           Geological Earth History Timeline
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-400">
           Navigate 4.5 billion years of paleoclimate transitions, mass extinctions, and evolutionary milestones.
         </p>
@@ -360,7 +362,7 @@ export default function EarthHistoryTimeline() {
           {/* Keyword Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
+            <input aria-label="Search events"
               type="text"
               placeholder="Search events (e.g. dinosaur)..."
               value={searchQuery}
@@ -443,7 +445,7 @@ export default function EarthHistoryTimeline() {
                     </div>
 
                     {/* Age marker flag */}
-                    <span className="text-[9px] font-mono text-slate-450 dark:text-slate-400 mt-1 select-none">
+                    <span className="text-[9px] font-mono text-slate-600 dark:text-slate-400 mt-1 select-none">
                       {event.age >= 1 ? `${event.age}M` : `${event.age * 1000}k`}
                     </span>
 
@@ -462,7 +464,7 @@ export default function EarthHistoryTimeline() {
             })}
 
             {/* Time labels axis */}
-            <div className="absolute left-0 right-0 bottom-0 h-4 flex justify-between px-2 text-[9px] font-mono text-slate-450 select-none border-t border-slate-100 dark:border-slate-800/80 pt-1">
+            <div className="absolute left-0 right-0 bottom-0 h-4 flex justify-between px-2 text-[9px] font-mono text-slate-600 dark:text-slate-400 select-none border-t border-slate-100 dark:border-slate-800/80 pt-1">
               <span>4.6 Billion Years Ago (Formation)</span>
               <span>2.5 Billion</span>
               <span>1 Billion</span>
@@ -491,7 +493,7 @@ export default function EarthHistoryTimeline() {
                   <span className="text-sm">{ev.icon}</span>
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-slate-800 dark:text-slate-200 truncate">{ev.name}</div>
-                    <div className="text-[10px] text-slate-450 font-mono">{ev.age} MYA</div>
+                    <div className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{ev.age} MYA</div>
                   </div>
                   <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
                 </button>
@@ -629,7 +631,7 @@ export default function EarthHistoryTimeline() {
                   <h4 className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Milestone Events in this Era
                   </h4>
-                  <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                  <div tabIndex={0} role="region" aria-label="Event list" className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
                     {selectedEra.events.map((event) => (
                       <div 
                         key={event.id}

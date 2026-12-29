@@ -1,3 +1,5 @@
+import { numberLocale } from '@/lib/currency-detection';
+
 export type MetricFormatKind = 'currency' | 'percent' | 'integer' | 'decimal' | 'text';
 
 export interface FormattedMetricRow {
@@ -18,22 +20,23 @@ export function formatMetricValue(row: FormattedMetricRow, currencySymbol: strin
   if (!Number.isFinite(value)) {
     return '—';
   }
+  const locale = numberLocale(currencySymbol);
   switch (format) {
     case 'currency': {
-      const absStr = Math.abs(value).toLocaleString(undefined, {
+      const absStr = Math.abs(value).toLocaleString(locale, {
         minimumFractionDigits: Math.abs(value % 1) > 0.001 ? 2 : 0,
         maximumFractionDigits: decimals,
       });
       return `${value < 0 ? '-' : ''}${currencySymbol}${absStr}${unit ? ` ${unit}` : ''}`;
     }
     case 'percent':
-      return `${value.toLocaleString(undefined, {
+      return `${value.toLocaleString(locale, {
         maximumFractionDigits: decimals,
       })}%${unit ? ` ${unit}` : ''}`;
     case 'integer':
-      return `${Math.round(value).toLocaleString()}${unit ? ` ${unit}` : ''}`;
+      return `${Math.round(value).toLocaleString(locale)}${unit ? ` ${unit}` : ''}`;
     case 'decimal':
-      return `${value.toLocaleString(undefined, {
+      return `${value.toLocaleString(locale, {
         maximumFractionDigits: decimals,
       })}${unit ? ` ${unit}` : ''}`;
     case 'text':

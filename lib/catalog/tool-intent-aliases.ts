@@ -131,28 +131,28 @@ const staticAliases: ToolIntentAlias[] = [
     canonicalToolId: 'fuel-economy-converter',
     title: 'MPG to km/L Converter Online Free',
     description: 'Convert miles per gallon (US or Imperial MPG) to kilometers per litre (km/L). Instant fuel efficiency conversion with formula explanation.',
-    query: { from: 'mpg-us', to: 'km-per-litre' },
+    query: { from: 'mpg', to: 'kml' },
   },
   {
     slug: 'l-100km-to-mpg',
     canonicalToolId: 'fuel-economy-converter',
     title: 'L/100km to MPG Converter Online Free',
     description: 'Convert liters per 100 kilometers (L/100km) to miles per gallon (US MPG or Imperial MPG). Instant fuel economy conversion with vehicle examples.',
-    query: { from: 'l-per-100km', to: 'mpg-us' },
+    query: { from: 'l100k', to: 'mpg' },
   },
   {
     slug: 'mpg-to-l-100km',
     canonicalToolId: 'fuel-economy-converter',
     title: 'MPG to L/100km Converter Online Free',
     description: 'Convert miles per gallon to liters per 100 kilometers. Used by drivers switching between US and European fuel economy standards.',
-    query: { from: 'mpg-us', to: 'l-per-100km' },
+    query: { from: 'mpg', to: 'l100k' },
   },
   {
     slug: 'km-per-litre-to-mpg',
     canonicalToolId: 'fuel-economy-converter',
     title: 'km/L to MPG Converter Online Free',
     description: 'Convert kilometers per litre to miles per gallon (US or UK). Used across Asia and India for vehicle fuel economy comparison.',
-    query: { from: 'km-per-litre', to: 'mpg-us' },
+    query: { from: 'kml', to: 'mpg' },
   },
   {
     slug: 'fuel-economy-unit-converter',
@@ -160,38 +160,9 @@ const staticAliases: ToolIntentAlias[] = [
     title: 'Fuel Economy Unit Converter - MPG, L/100km, km/L',
     description: 'Convert between all major fuel economy units: US MPG, Imperial MPG, L/100km, and km/L. Free online fuel efficiency converter with formula table.',
   },
-  // ── PDF Password Remover / Unlock PDF ─────────────────────────────────────
-  // Google Search Console showed impressions for "pdf password remover" — a high-intent query.
-  {
-    slug: 'unlock-pdf',
-    canonicalToolId: 'pdf-password-remover',
-    title: 'Unlock PDF Online Free - Remove PDF Password',
-    description: 'Remove password protection from PDF files online. Unlock user-password protected PDFs securely in your browser — no file uploads, 100% private.',
-  },
-  {
-    slug: 'remove-pdf-password',
-    canonicalToolId: 'pdf-password-remover',
-    title: 'Remove PDF Password Online Free',
-    description: 'Remove password from a PDF file without Adobe Acrobat. Free, private, and instant — works entirely in your browser with no server uploads.',
-  },
-  {
-    slug: 'pdf-unlocker',
-    canonicalToolId: 'pdf-password-remover',
-    title: 'PDF Unlocker - Unlock Password Protected PDF Online',
-    description: 'Unlock password-protected PDFs instantly. Enter the PDF password and download an unrestricted copy. Browser-only processing, zero file uploads.',
-  },
-  {
-    slug: 'pdf-password-remover-free',
-    canonicalToolId: 'pdf-password-remover',
-    title: 'PDF Password Remover Free Online Without Adobe',
-    description: 'Remove PDF password protection free online without Acrobat. Enter your password and unlock your PDF for printing, editing, and sharing.',
-  },
-  {
-    slug: 'unlock-pdf-without-password',
-    canonicalToolId: 'pdf-password-remover',
-    title: 'Unlock PDF Without Password - Remove Restrictions Online',
-    description: 'Remove owner-level PDF restrictions (printing, copying, editing) without a password. Free online PDF permission remover.',
-  },
+  // PDF unlock aliases (unlock-pdf, remove-pdf-password, pdf-password-remover-free,
+  // unlock-pdf-without-password) were five indexable copies of one tool. They now 301 to
+  // /tools/pdf-unlocker via lib/catalog/retired-tools.json.
   // ── AI Tools Aliases ──────────────────────────────────────────────────────
   {
     slug: 'paragraph-rewriter',
@@ -459,14 +430,14 @@ function generateLandAliases(): ToolIntentAlias[] {
       canonicalToolId: 'land-unit-converter',
       title: 'Katha Converter Bangladesh',
       description: 'Convert Bangladesh Katha to Square Feet, Decimals, and standard metric area units.',
-      query: { from: 'katha', region: 'bangladesh' },
+      query: { from: 'katha', to: 'square-feet' },
     },
     {
       slug: 'decimal-converter-bangladesh',
       canonicalToolId: 'land-unit-converter',
       title: 'Decimal Converter Bangladesh (Satak)',
       description: 'Convert Bangladeshi Decimals / Shotangsho to Square Feet and standard units.',
-      query: { from: 'decimal', region: 'bangladesh' },
+      query: { from: 'decimal', to: 'square-feet' },
     }
   );
 
@@ -479,24 +450,24 @@ function generateLandAliases(): ToolIntentAlias[] {
   });
 
   const shapes = [
-    ['rectangle', 'Rectangle'],
-    ['square', 'Square'],
-    ['triangle', 'Triangle'],
-    ['circle', 'Circle'],
-    ['trapezoid', 'Trapezoid'],
-    ['polygon', 'Polygon'],
-    ['irregular-land', 'Irregular Land'],
-    ['farm', 'Farm'],
-    ['plot', 'Plot'],
-    ['construction-site', 'Construction Site'],
+    ['rectangle', 'Rectangle', 'rectangle'],
+    ['square', 'Square', 'rectangle'],
+    ['triangle', 'Triangle', 'triangle'],
+    ['circle', 'Circle', 'circle'],
+    ['trapezoid', 'Trapezoid', 'trapezoid'],
+    ['polygon', 'Polygon', 'coordinate'],
+    ['irregular-land', 'Irregular Land', 'irregular'],
+    ['farm', 'Farm', 'irregular'],
+    ['plot', 'Plot', 'rectangle'],
+    ['construction-site', 'Construction Site', 'rectangle'],
   ];
-  for (const [slug, name] of shapes) {
+  for (const [slug, name, shape] of shapes) {
     list.push({
       slug: `${slug}-area-calculator`,
       canonicalToolId: 'land-area-calculator',
       title: `${name} Area Calculator`,
       description: `Calculate the total land, plot, or field area of a ${name.toLowerCase()} shape using boundary dimensions. Get instant area calculations in multiple units.`,
-      query: { shape: slug },
+      query: { shape },
     });
   }
 
@@ -561,28 +532,38 @@ function generateLandAliases(): ToolIntentAlias[] {
     });
   }
 
-  const profTools = [
-    ['plot-subdivision-calculator', 'Plot Subdivision'],
-    ['road-setback-calculator', 'Road Setback'],
-    ['building-coverage-calculator', 'Building Coverage'],
-    ['excavation-volume-calculator', 'Excavation Volume'],
-    ['earthwork-calculator', 'Earthwork'],
-    ['fill-material-calculator', 'Fill Material'],
-    ['concrete-volume-calculator', 'Concrete Volume'],
-    ['fence-length-calculator', 'Fence Length'],
-    ['boundary-wall-calculator', 'Boundary Wall'],
-    ['land-levelling-calculator', 'Land Levelling'],
-    ['site-development-calculator', 'Site Development'],
-  ];
-  for (const [slug, name] of profTools) {
-    list.push({
-      slug: slug,
-      canonicalToolId: 'professional-construction-calculator',
-      title: `${name} Calculator`,
-      description: `Calculate professional ${name.toLowerCase()} volumes, spacing, layouts, and construction material metrics. Free engineering and builders calculator.`,
-      query: { tool: slug },
-    });
-  }
+  list.push(
+    {
+      slug: 'excavation-volume-calculator',
+      canonicalToolId: 'excavation-calculator',
+      title: 'Excavation Volume Calculator',
+      description: 'Work out how much soil to dig from length, width and depth, how much it swells, and how many truck loads that makes.',
+    },
+    {
+      slug: 'earthwork-calculator',
+      canonicalToolId: 'excavation-calculator',
+      title: 'Earthwork Calculator',
+      description: 'Estimate cut volume, loose volume after digging, and truck loads for foundations, trenches and site earthwork.',
+    },
+    {
+      slug: 'fill-material-calculator',
+      canonicalToolId: 'sand-calculator',
+      title: 'Fill Material Calculator',
+      description: 'Find the volume and weight of sand or fill needed to raise an area to the depth you want, with wastage included.',
+    },
+    {
+      slug: 'concrete-volume-calculator',
+      canonicalToolId: 'concrete-calculator',
+      title: 'Concrete Volume Calculator',
+      description: 'Get concrete volume for a slab or footing, plus the cement bags, sand and aggregate for the mix you choose.',
+    },
+    {
+      slug: 'boundary-wall-calculator',
+      canonicalToolId: 'brick-calculator',
+      title: 'Boundary Wall Brick Calculator',
+      description: 'Enter wall length, height and thickness to get the bricks, cement bags and sand needed for a boundary wall.',
+    }
+  );
 
   return list;
 }
@@ -604,14 +585,14 @@ function generateFinanceAliases(): ToolIntentAlias[] {
       canonicalToolId: 'emi-calculator',
       title: 'Car Loan EMI Calculator',
       description: 'Estimate monthly car loan payments, down payment adjustments, and total interest cost.',
-      query: { type: 'car' },
+      query: { amount: '1000000', rate: '9.5', tenure: '7' },
     },
     {
       slug: 'personal-loan-emi-calculator',
       canonicalToolId: 'emi-calculator',
       title: 'Personal Loan EMI Calculator',
       description: 'Check personal loan monthly payments and principal/interest splits instantly.',
-      query: { type: 'personal' },
+      query: { amount: '500000', rate: '12.5', tenure: '5' },
     }
   );
 
@@ -630,7 +611,7 @@ function generateFinanceAliases(): ToolIntentAlias[] {
       canonicalToolId: id,
       title: `${title} Calculator`,
       description: `Calculate estimated future returns for your ${desc} with compounding schedules.`,
-      query: { tool: slug },
+      ...(slug === 'lump-sum-calculator' ? { query: { type: 'lumpsum' } } : {}),
     });
   }
 
@@ -670,15 +651,15 @@ function generateFinanceAliases(): ToolIntentAlias[] {
       slug: 'gst-calculator',
       canonicalToolId: 'gst-calculator',
       title: 'GST Calculator',
-      description: 'Add or extract GST tax rates (5%, 12%, 18%, 28%) from gross/net product prices.',
-      query: { country: 'in' },
+      description: 'Add or extract GST tax rates (5%, 18%, 40%) from gross/net product prices.',
+      query: { rate: '18' },
     },
     {
       slug: 'vat-calculator',
       canonicalToolId: 'gst-calculator',
       title: 'VAT Calculator',
       description: 'Add or subtract Value Added Tax (VAT) brackets from item prices.',
-      query: { country: 'global' },
+      query: { rate: '20' },
     },
     {
       slug: 'salary-calculator',
@@ -688,21 +669,9 @@ function generateFinanceAliases(): ToolIntentAlias[] {
     },
     {
       slug: 'income-tax-calculator',
-      canonicalToolId: 'tax-calculator',
+      canonicalToolId: 'advanced-tax-calculator',
       title: 'Income Tax Calculator',
       description: 'Estimate progressive income tax liability, slab adjustments, and net taxable salary.',
-    },
-    {
-      slug: 'margin-calculator',
-      canonicalToolId: 'margin-calculator',
-      title: 'Margin Calculator',
-      description: 'Calculate gross profit margin percentage, markup percentage, cost base, and target revenue.',
-    },
-    {
-      slug: 'profit-calculator',
-      canonicalToolId: 'profit-calculator',
-      title: 'Profit Calculator',
-      description: 'Calculate gross profit, net profit, cost of goods, and return on investment (ROI).',
     }
   );
 
@@ -732,6 +701,7 @@ function generateFinanceAliases(): ToolIntentAlias[] {
       canonicalToolId: 'advanced-tax-calculator',
       title: `₹${label} Salary Tax Calculator`,
       description: `Calculate monthly tax deductions and take-home salary for a monthly salary of ₹${label}.`,
+      query: { monthly: val },
     });
   }
 
@@ -773,14 +743,14 @@ function generateRequiredSeoAliases(): ToolIntentAlias[] {
       canonicalToolId: 'image-resizer',
       title: 'Resize Image for Instagram Online',
       description: 'Resize images to Instagram standard post and story dimensions (e.g. 1080x1080, 1080x1350, 1080x1920) without losing quality.',
-      query: { template: 'instagram' },
+      query: { width: '1080', height: '1080' },
     },
     {
       slug: 'resize-image-for-whatsapp',
       canonicalToolId: 'image-resizer',
       title: 'Resize Image for WhatsApp Online',
       description: 'Resize photos for WhatsApp profile, chat wallpaper, and status dimensions (e.g. 500x500, 800x800).',
-      query: { template: 'whatsapp' },
+      query: { width: '800', height: '800' },
     },
     {
       slug: 'iss-tracker',
@@ -826,37 +796,6 @@ function generateCountryAliases(): ToolIntentAlias[] {
       query: { country: titleCase }
     });
   }
-  return list;
-}
-
-/**
- * Generates format-specific image compression intent pages.
- * e.g. compress-jpg-to-30kb, compress-jpeg-to-30kb, compress-png-to-50kb
- * Google already surfaces ToolVines for these queries — these pages convert impressions → clicks.
- */
-function generateImageCompressionAliases(): ToolIntentAlias[] {
-  const list: ToolIntentAlias[] = [];
-
-  const sizes = [10, 20, 30, 50, 100, 150, 200, 300];
-  const formats: { slug: string; label: string; format: 'jpeg' | 'png' | 'webp' }[] = [
-    { slug: 'jpg', label: 'JPG', format: 'jpeg' },
-    { slug: 'jpeg', label: 'JPEG', format: 'jpeg' },
-    { slug: 'png', label: 'PNG', format: 'png' },
-  ];
-
-  for (const { slug: fSlug, label: fLabel, format } of formats) {
-    for (const kb of sizes) {
-      const sizeLabel = `${kb}KB`;
-      list.push({
-        slug: `compress-${fSlug}-to-${kb}kb`,
-        canonicalToolId: 'image-compressor',
-        title: `Compress ${fLabel} to ${sizeLabel} Online Free | ToolVines`,
-        description: `Reduce ${fLabel} file size to under ${sizeLabel} without losing quality. Free online ${fLabel} compressor — no upload, 100% private, instant download.`,
-        query: { maxKb: String(kb), format },
-      });
-    }
-  }
-
   return list;
 }
 
@@ -1052,21 +991,21 @@ function generateUseCaseCompressionAliases(): ToolIntentAlias[] {
     },
     {
       slug: 'compress-multiple-images-online',
-      canonicalToolId: 'batch-image-compressor',
+      canonicalToolId: 'image-compressor',
       title: 'Compress Multiple Images Online Free',
       description: 'Batch compress dozens of JPG, PNG, and WebP images simultaneously. Preview file savings and download all as a ZIP file.',
     },
     {
       slug: 'bulk-jpg-compressor',
-      canonicalToolId: 'batch-image-compressor',
+      canonicalToolId: 'image-compressor',
       title: 'Bulk JPG Compressor - Download as ZIP',
       description: 'Reduce the file size of multiple JPG photos at once. Set custom quality and export all compressed files in a single archive.',
     },
     {
       slug: 'ai-image-upscaler-free',
       canonicalToolId: 'image-upscaler',
-      title: 'AI Image Upscaler Online Free (2x & 4x)',
-      description: 'Upscale and enhance image resolution by 2x or 4x using browser-side Lanczos resampling. Side-by-side comparison view.',
+      title: 'Image Upscaler Online Free (2x & 4x)',
+      description: 'Upscale and enhance image resolution by 2x or 4x with smooth resizing and sharpening. Side-by-side comparison view.',
     },
     {
       slug: 'increase-image-resolution',
@@ -1083,7 +1022,8 @@ export const toolIntentAliases: ToolIntentAlias[] = [
   ...generateFinanceAliases(),
   ...generateRequiredSeoAliases(),
   ...generateCountryAliases(),
-  ...generateImageCompressionAliases(),
+  // generateImageCompressionAliases() is intentionally not listed: /compress-{jpg,jpeg,png}-to-NNkb
+  // duplicated /compress-{jpg,png}-to/NNkb and now 301 there at the edge (infra/edge/viewer-request.js).
   ...generateUseCaseCompressionAliases(),
 ];
 

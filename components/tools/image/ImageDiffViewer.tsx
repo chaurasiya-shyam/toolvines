@@ -360,11 +360,11 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
                     </div>
                     <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-center">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Differing Pixels</span>
-                      <span className="text-xl font-bold text-red-400 mt-1 block">{differentPixels?.toLocaleString()}</span>
+                      <span className="text-xl font-bold text-red-400 mt-1 block">{differentPixels?.toLocaleString('en-US')}</span>
                     </div>
                     <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-center col-span-2 md:col-span-1">
                       <span className="text-[10px] font-bold text-slate-450 uppercase tracking-wider block">Resolution</span>
-                      <span className="text-xl font-bold text-slate-300 mt-1 block">{totalPixels?.toLocaleString()} total</span>
+                      <span className="text-xl font-bold text-slate-300 mt-1 block">{totalPixels?.toLocaleString('en-US')} total</span>
                     </div>
                   </div>
                 )}
@@ -387,7 +387,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
                 <span className="text-slate-500">Overlay Opacity (Image B)</span>
                 <span className="text-indigo-650 dark:text-indigo-400 font-bold">{Math.round(opacity * 100)}%</span>
               </div>
-              <input 
+              <input aria-label="Overlay Opacity (Image B)" 
                 type="range" 
                 min="0" 
                 max="1" 
@@ -405,7 +405,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
                 <span className="text-slate-500">Drag or Adjust Curtain Slider</span>
                 <span className="text-indigo-650 dark:text-indigo-400 font-bold">{Math.round(sliderPos)}%</span>
               </div>
-              <input 
+              <input aria-label="Drag or Adjust Curtain Slider" 
                 type="range" 
                 min="0" 
                 max="100" 

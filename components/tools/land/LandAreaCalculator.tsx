@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ChevronDown, BookOpen, Calculator, Ruler, Compass, Share2, RotateCcw } from 'lucide-react';
@@ -172,6 +173,7 @@ const DEFAULTS = {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function LandAreaCalculator() {
+  const preset = useToolPreset();
   const [shape, setShape] = useState<ShapeType>('rectangle');
   const [outputUnit, setOutputUnit] = useState<OutputUnit>('sqft');
   const [dimUnit, setDimUnit] = useState<DimUnit>('ft');
@@ -204,7 +206,7 @@ export default function LandAreaCalculator() {
 
   // URL sync — read
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readToolQuery(preset);
     setTimeout(() => {
       const qShape = params.get('shape') as ShapeType | null;
       const qUnit = params.get('unit') as OutputUnit | null;
@@ -222,7 +224,7 @@ export default function LandAreaCalculator() {
       setIfExists('sideA', setSideA); setIfExists('sideB', setSideB); setIfExists('sideC', setSideC); setIfExists('sideD', setSideD);
       setIfExists('diagonalE', setDiagonalE);
     }, 0);
-  }, []);
+  }, [preset]);
 
   // URL sync — write
   useEffect(() => {
@@ -324,7 +326,7 @@ export default function LandAreaCalculator() {
     return {
       error: '',
       sqFt: areaInSqFt,
-      converted: convertedVal.toLocaleString(undefined, { maximumFractionDigits: 4 }),
+      converted: convertedVal.toLocaleString('en-US', { maximumFractionDigits: 4 }),
       label: cfg.label,
       perimeter: perimeterDisplay,
     };
@@ -336,7 +338,7 @@ export default function LandAreaCalculator() {
     return BREAKDOWN_UNITS.map(({ key, label }) => {
       const cfg = OUTPUT_UNITS[key];
       const val = calculation.sqFt * cfg.perSqFt;
-      return { key, label, value: val.toLocaleString(undefined, { maximumFractionDigits: 4 }) };
+      return { key, label, value: val.toLocaleString('en-US', { maximumFractionDigits: 4 }) };
     });
   }, [calculation.sqFt]);
 
@@ -422,7 +424,7 @@ export default function LandAreaCalculator() {
 
   const copyText = calculation.error
     ? ''
-    : `Land Area Calculation (${shape.toUpperCase()} Shape):\nTotal Area = ${calculation.converted} ${calculation.label}\n(= ${calculation.sqFt.toLocaleString(undefined, { maximumFractionDigits: 0 })} sq ft)${calculation.perimeter > 0 ? `\nPerimeter ≈ ${calculation.perimeter.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${dimUnit}` : ''}`;
+    : `Land Area Calculation (${shape.toUpperCase()} Shape):\nTotal Area = ${calculation.converted} ${calculation.label}\n(= ${calculation.sqFt.toLocaleString('en-US', { maximumFractionDigits: 0 })} sq ft)${calculation.perimeter > 0 ? `\nPerimeter ≈ ${calculation.perimeter.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${dimUnit}` : ''}`;
 
   return (
     <div className="space-y-6">
@@ -461,7 +463,7 @@ export default function LandAreaCalculator() {
           aria-labelledby={`shape-tab-${shape}`}
           className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
               <Compass className="h-5 w-5 text-indigo-600" />
               {shape === 'irregular' ? 'Triangulation (Quadrilateral)' : shape === 'coordinate' ? 'GPS Corner Coordinates' : `Dimensions (${dimUnit === 'ft' ? 'Feet' : 'Meters'})`}
@@ -635,11 +637,11 @@ export default function LandAreaCalculator() {
                 {/* Perimeter */}
                 {calculation.perimeter > 0 && (
                   <p className="mt-2 text-xs text-teal-700 font-semibold">
-                    Perimeter ≈ {calculation.perimeter.toLocaleString(undefined, { maximumFractionDigits: 2 })} {dimUnit === 'm' ? 'meters' : 'feet'}
+                    Perimeter ≈ {calculation.perimeter.toLocaleString('en-US', { maximumFractionDigits: 2 })} {dimUnit === 'm' ? 'meters' : 'feet'}
                   </p>
                 )}
                 <div className="mt-1 text-xs text-slate-500 font-medium">
-                  <p>Absolute: {calculation.sqFt.toLocaleString(undefined, { maximumFractionDigits: 0 })} sq ft</p>
+                  <p>Absolute: {calculation.sqFt.toLocaleString('en-US', { maximumFractionDigits: 0 })} sq ft</p>
                 </div>
               </div>
 

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 export default function TextSorter() {
   const [input, setInput] = useState('');
@@ -61,15 +62,17 @@ export default function TextSorter() {
     return { sortedOutput: lines.join('\n'), totalLines, dupesRemoved };
   }, [input, sortDirection, sortType, removeDupes, matchCase]);
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!sortedOutput) return;
-    navigator.clipboard.writeText(sortedOutput);
+    if (!(await copyText(sortedOutput))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
@@ -111,7 +114,7 @@ export default function TextSorter() {
             <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 shrink-0 mr-2">
               Direction:
             </span>
-            <select
+            <select aria-label="Direction"
               value={sortDirection}
               onChange={(e) => setSortDirection(e.target.value as any)}
               className="h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-800 dark:text-slate-200"
@@ -126,7 +129,7 @@ export default function TextSorter() {
             <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 shrink-0 mr-2">
               Sort By:
             </span>
-            <select
+            <select aria-label="Sort By"
               value={sortType}
               onChange={(e) => setSortType(e.target.value as any)}
               className="h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-800 dark:text-slate-200"

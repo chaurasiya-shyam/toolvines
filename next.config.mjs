@@ -2,6 +2,7 @@ import path from 'path';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
+const retiredTools = require('./lib/catalog/retired-tools.json');
 const normalizePath = (p) => typeof p === 'string' ? p.replace(/\\/g, '/') : false;
 
 let satelliteWasmPath = false;
@@ -24,6 +25,9 @@ try {
 }
 
 const isStaticExport = process.env.NEXT_OUTPUT_EXPORT === 'true';
+// Optional worker cap for memory-constrained CI/local builds; default remains Next.js behavior.
+const buildWorkers = Number(process.env.TOOLVINES_BUILD_WORKERS);
+const constrainedWorkers = Number.isInteger(buildWorkers) && buildWorkers >= 1 && buildWorkers <= 8 ? buildWorkers : undefined;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -65,11 +69,11 @@ const nextConfig = {
 
     config.plugins.push(
       new webpack.IgnorePlugin({
-        resourceRegExp: /wasm-build|pthreads-release|dist\/wasm/,
+        resourceRegExp: /wasm-build|pthreads-release|dist[\\/]wasm/,
         contextRegExp: /satellite\.js/,
       }),
       new webpack.NormalModuleReplacementPlugin(
-        /wasm-build|pthreads-release|dist\/wasm/,
+        /wasm-build|pthreads-release|dist[\\/]wasm/,
         path.resolve('./lib/empty-mock.js')
       )
     );
@@ -110,10 +114,13 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
+    ...(constrainedWorkers ? { cpus: constrainedWorkers } : {}),
   },
   async redirects() {
     if (isStaticExport) return [];
     return [
+      { source: '/changelog', destination: '/blog', permanent: true },
+      { source: '/blog/engineering-search-intent-alias-engine', destination: '/blog', permanent: true },
       {
         source: '/sitemap_index.xml',
         destination: '/sitemap.xml',
@@ -129,14 +136,30 @@ const nextConfig = {
         destination: '/sitemap.xml',
         permanent: true,
       },
+      // One canonical page per intent; mirrors canonicalIntentPath() in infra/edge/viewer-request.js
       {
         source: '/image-to-:target(\\d+kb)',
-        destination: '/image-to/:target',
+        destination: '/compress-image-to/:target',
+        permanent: true,
+      },
+      {
+        source: '/image-to/:target(\\d+kb)',
+        destination: '/compress-image-to/:target',
         permanent: true,
       },
       {
         source: '/compress-image-to-:target(\\d+kb)',
-        destination: '/image-to/:target',
+        destination: '/compress-image-to/:target',
+        permanent: true,
+      },
+      {
+        source: '/compress-:fmt(jpg|jpeg)-to-:target(\\d+kb)',
+        destination: '/compress-jpg-to/:target',
+        permanent: true,
+      },
+      {
+        source: '/compress-png-to-:target(\\d+kb)',
+        destination: '/compress-png-to/:target',
         permanent: true,
       },
       {
@@ -144,16 +167,11 @@ const nextConfig = {
         destination: '/tools/ai-email-writer',
         permanent: true,
       },
-      {
-        source: '/tools/jpg-png-converter',
-        destination: '/tools/universal-image-converter?from=jpg&to=png',
-        permanent: true,
-      },
-      {
-        source: '/tools/jpg-webp-converter',
-        destination: '/tools/universal-image-converter?from=jpg&to=webp',
-        permanent: true,
-      },
+      // Merged or retired tools: old address -> best replacement
+      ...Object.entries(retiredTools).flatMap(([id, destination]) => [
+        { source: `/tools/${id}`, destination, permanent: true },
+        { source: `/${id}`, destination, permanent: true },
+      ]),
       {
         source: '/tools/base64-decoder',
         destination: '/tools/base64-encoder-decoder',
@@ -171,7 +189,7 @@ const nextConfig = {
       },
       {
         source: '/tools/pdf-redactor',
-        destination: '/tools/pdf-watermark-tool',
+        destination: '/categories/pdf-tools',
         permanent: true,
       },
       {
@@ -332,7 +350,7 @@ const nextConfig = {
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(self)' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           { key: 'Vary', value: 'Accept' },
           { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=no' },
@@ -361,7 +379,7 @@ const nextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(self)' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           { key: 'Vary', value: 'Accept' },
           { key: 'Content-Signal', value: 'search=yes, ai-input=yes, ai-train=no' },

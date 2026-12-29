@@ -17,32 +17,7 @@ import { decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { sanitizeHtml } from '@/lib/sanitize-client';
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  if ((window as any).pdfjsLib) return (window as any).pdfjsLib;
-
-  await new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = PDF_JS_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.head.appendChild(script);
-  });
-
-  const pdfjs = (window as any).pdfjsLib;
-  if (!pdfjs) throw new Error('Could not initialize PDF rendering engine.');
-  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-  return pdfjs;
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 /** Strip all known document extensions so we never get double extensions like .pdf.docx */
 function getBaseName(filename: string): string {
@@ -114,7 +89,7 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
         setRequiresPassword(false);
       }
 
-      const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+      const pdfDoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer }).promise;
       const totalPages = pdfDoc.numPages;
 
       let fullText = '';
@@ -207,16 +182,11 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
 
     try {
       const { formatExtractedTextChunked } = await import('@/lib/ai-service');
-      const { formattedText, providerLabel, chunksProcessed } = await formatExtractedTextChunked(
-        extractedText,
-        {
-          onProgress: (current, total) => {
-            if (total > 1) {
-              setProgressMsg(`AI formatting section ${current} of ${total}...`);
-            }
-          },
-        },
-      );
+      const formattedText = await formatExtractedTextChunked(extractedText, (current, total) => {
+        if (total > 1) {
+          setProgressMsg(`AI formatting section ${current} of ${total}...`);
+        }
+      });
 
       const newHtml = formattedText
         .split('\n')
@@ -234,7 +204,7 @@ export default function PdfToWord({ tool }: ToolRendererProps) {
       setExtractedText(formattedText);
       setAiStatus('done');
       setProgressMsg('');
-      success(`Document structure improved (${providerLabel}, ${chunksProcessed} section${chunksProcessed === 1 ? '' : 's'}).`);
+      success('The document structure has been tidied up.');
     } catch (err: any) {
       setAiStatus('error');
       setProgressMsg('');

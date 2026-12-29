@@ -1,8 +1,9 @@
 'use client';
 
+import { parseRate, parseYears } from '@/lib/finance/limits';
 import { useMemo, useState, useEffect } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { Loader2, Info, TrendingUp, TrendingDown, AlertTriangle, WifiOff } from 'lucide-react';
+import { Loader2, TrendingUp, TrendingDown, AlertTriangle, WifiOff } from 'lucide-react';
 import { useToolState } from '@/hooks/useToolState';
 import { ShareMenu } from '@/components/tools/shared/ShareMenu';
 import {
@@ -10,7 +11,7 @@ import {
   TV_CACHE_KEYS, TV_CACHE_TTL, getInfraErrorMsg, getStaleCacheMsg
 } from '@/lib/apiCache';
 
-type TabType = 'cagr' | 'inflation' | 'compound';
+type TabType = 'cagr' | 'inflation';
 
 const INFLATION_COUNTRIES = [
   { name: 'Global Average (Default 6.5%)', code: '' },
@@ -39,7 +40,6 @@ import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function InterestInflationCalculators({ tool }: ToolRendererProps) {
   const [toolState, updateToolState] = useToolState('finance-calculators', {
-    tab: (tool?.id === 'inflation-calculator' ? 'inflation' : tool?.id === 'compound-interest-calculator' ? 'compound' : 'cagr') as TabType,
     cagrInitial: 100000,
     cagrFinal: 250000,
     cagrYears: 5,
@@ -48,24 +48,9 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
     inflationYears: 10,
     inflationType: 'future' as 'future' | 'past',
     selectedCountryCode: '',
-    compPrincipal: 50000,
-    compRate: 8,
-    compYears: 10,
-    compInterval: 4,
-    compMonthlyAdd: 2000,
   });
 
-  useEffect(() => {
-    if (tool?.id) {
-      const targetTab = tool.id === 'inflation-calculator' ? 'inflation' : tool.id === 'compound-interest-calculator' ? 'compound' : 'cagr';
-      if (toolState.tab !== targetTab) {
-        updateToolState({ tab: targetTab });
-      }
-    }
-  }, [tool?.id]);
-
   const {
-    tab: activeTab,
     cagrInitial,
     cagrFinal,
     cagrYears,
@@ -74,14 +59,9 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
     inflationYears,
     inflationType,
     selectedCountryCode,
-    compPrincipal,
-    compRate,
-    compYears,
-    compInterval,
-    compMonthlyAdd,
   } = toolState;
 
-  const setActiveTab = (tab: TabType) => updateToolState({ tab });
+  const activeTab: TabType = tool.id === 'inflation-calculator' ? 'inflation' : 'cagr';
   const setCagrInitial = (cagrInitial: number) => updateToolState({ cagrInitial });
   const setCagrFinal = (cagrFinal: number) => updateToolState({ cagrFinal });
   const setCagrYears = (cagrYears: number) => updateToolState({ cagrYears });
@@ -90,32 +70,12 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
   const setInflationYears = (inflationYears: number) => updateToolState({ inflationYears });
   const setInflationType = (inflationType: 'future' | 'past') => updateToolState({ inflationType });
   const setSelectedCountryCode = (selectedCountryCode: string) => updateToolState({ selectedCountryCode });
-  const setCompPrincipal = (compPrincipal: number) => updateToolState({ compPrincipal });
-  const setCompRate = (compRate: number) => updateToolState({ compRate });
-  const setCompYears = (compYears: number) => updateToolState({ compYears });
-  const setCompInterval = (compInterval: number) => updateToolState({ compInterval });
-  const setCompMonthlyAdd = (compMonthlyAdd: number) => updateToolState({ compMonthlyAdd });
 
   // Separate non-query states
   const [historicalInflation, setHistoricalInflation] = useState<{ year: number; rate: number }[]>([]);
   const [isLoadingInflation, setIsLoadingInflation] = useState<boolean>(false);
   const [inflationError, setInflationError] = useState<string | null>(null);
   const [inflationStaleMsg, setInflationStaleMsg] = useState<string | null>(null);
-
-  // Hook legacy query parameters if custom intents are parsed
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
-    const qTool = query.get('tool');
-    const qComp = query.get('compounding');
-    if (qTool === 'cagr-calculator') {
-      setActiveTab('cagr');
-    } else if (qTool === 'inflation-calculator') {
-      setActiveTab('inflation');
-    } else if (qTool === 'compound-interest-calculator' || qComp) {
-      setActiveTab('compound');
-    }
-  }, []);
 
   // Fetch inflation data from World Bank API — 24h localStorage cache per country
   useEffect(() => {
@@ -233,46 +193,6 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
     };
   }, [inflationAmount, inflationRate, inflationYears, inflationType]);
 
-  // Calculate Compound Interest
-  const compoundResults = useMemo(() => {
-    const P = compPrincipal;
-    const r = compRate / 100;
-    const t = compYears;
-    const n = compInterval;
-    const add = compMonthlyAdd;
-
-    if (P < 0 || r < 0 || t <= 0) {
-      return { wealth: 0, invested: 0, interest: 0, investedPct: 50, interestPct: 50 };
-    }
-
-    let balance = P;
-    let totalInvested = P;
-
-    const totalMonths = t * 12;
-    for (let m = 1; m <= totalMonths; m++) {
-      balance += add;
-      totalInvested += add;
-
-      const cycleMonths = 12 / n;
-      if (m % cycleMonths === 0) {
-        const interest = balance * (r / n);
-        balance += interest;
-      }
-    }
-
-    const interestEarned = Math.max(0, balance - totalInvested);
-    const investedPct = balance > 0 ? Math.round((totalInvested / balance) * 100) : 50;
-    const interestPct = 100 - investedPct;
-
-    return {
-      wealth: Math.round(balance),
-      invested: Math.round(totalInvested),
-      interest: Math.round(interestEarned),
-      investedPct,
-      interestPct,
-    };
-  }, [compPrincipal, compRate, compYears, compInterval, compMonthlyAdd]);
-
   // SVG Chart points calculation for historical inflation
   const chartPoints = useMemo(() => {
     if (historicalInflation.length === 0) return '';
@@ -300,39 +220,11 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
   }, [historicalInflation]);
 
   // Copy helpers
-  const cagrCopy = `CAGR Calculation\nInitial Balance: ₹ ${cagrInitial.toLocaleString()}\nFinal Balance: ₹ ${cagrFinal.toLocaleString()}\nDuration: ${cagrYears} Years\nCompound Annual Growth Rate: ${cagrResults.cagr}%\nAbsolute Returns: ${cagrResults.absoluteReturn}%`;
-  const inflationCopy = `Inflation Adjustment\nBaseline Amount: ₹ ${inflationAmount.toLocaleString()}\nRate: ${inflationRate}%\nTenure: ${inflationYears} Years\nMode: ${inflationType === 'future' ? 'Future Pricing' : 'Purchasing Power'}\nResult Value: ₹ ${inflationResults.resultAmount.toLocaleString()}\nDifference: ₹ ${inflationResults.diff.toLocaleString()}`;
-  const compoundCopy = `Compound Interest returns\nPrincipal: ₹ ${compPrincipal.toLocaleString()}\nInterest Rate: ${compRate}%\nTenure: ${compYears} Years\nMonthly Top-up: ₹ ${compMonthlyAdd.toLocaleString()}\nTotal Invested: ₹ ${compoundResults.invested.toLocaleString()}\nEst. Wealth: ₹ ${compoundResults.wealth.toLocaleString()}\nInterest Earned: ₹ ${compoundResults.interest.toLocaleString()}`;
+  const cagrCopy = `CAGR Calculation\nInitial Balance: ₹ ${cagrInitial.toLocaleString('en-IN')}\nFinal Balance: ₹ ${cagrFinal.toLocaleString('en-IN')}\nDuration: ${cagrYears} Years\nCompound Annual Growth Rate: ${cagrResults.cagr}%\nAbsolute Returns: ${cagrResults.absoluteReturn}%`;
+  const inflationCopy = `Inflation Adjustment\nBaseline Amount: ₹ ${inflationAmount.toLocaleString('en-IN')}\nRate: ${inflationRate}%\nTenure: ${inflationYears} Years\nMode: ${inflationType === 'future' ? 'Future Pricing' : 'Purchasing Power'}\nResult Value: ₹ ${inflationResults.resultAmount.toLocaleString('en-IN')}\nDifference: ₹ ${inflationResults.diff.toLocaleString('en-IN')}`;
 
   return (
     <div className="space-y-6">
-      {/* Tab Controls */}
-      <div className="flex rounded-xl bg-slate-100 p-1">
-        <button
-          onClick={() => setActiveTab('cagr')}
-          className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'cagr' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          🔗 CAGR Calculator
-        </button>
-        <button
-          onClick={() => setActiveTab('inflation')}
-          className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'inflation' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          💸 Inflation Calculator
-        </button>
-        <button
-          onClick={() => setActiveTab('compound')}
-          className={`flex-1 rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'compound' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          🌀 Compound Interest
-        </button>
-      </div>
 
       {activeTab === 'cagr' && (
         <div className="grid gap-6 lg:grid-cols-12">
@@ -368,7 +260,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 id="cagr-y"
                 type="number" placeholder="0"
                 value={cagrYears === 0 ? '' : cagrYears}
-                onChange={(e) => setCagrYears(Number(e.target.value))}
+                onChange={(e) => setCagrYears(parseYears(e.target.value))}
                 className="tv-input"
               />
             </div>
@@ -442,7 +334,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   id="inf-rate"
                   type="number" placeholder="0"
                   value={inflationRate === 0 ? '' : inflationRate}
-                  onChange={(e) => setInflationRate(Number(e.target.value))}
+                  onChange={(e) => setInflationRate(parseRate(e.target.value))}
                   className="tv-input"
                   step="0.01"
                 />
@@ -453,7 +345,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   id="inf-y"
                   type="number" placeholder="0"
                   value={inflationYears === 0 ? '' : inflationYears}
-                  onChange={(e) => setInflationYears(Number(e.target.value))}
+                  onChange={(e) => setInflationYears(parseYears(e.target.value))}
                   className="tv-input"
                 />
               </div>
@@ -502,7 +394,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 {inflationType === 'future' ? 'Adjusted Value (Future Cost)' : 'Adjusted Value (Purchasing Power)'}
               </span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString()}</span>
+                <span className="text-4xl font-black text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">
@@ -510,7 +402,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                   <span className="text-slate-500 font-sans">
                     {inflationType === 'future' ? 'Required Additional Cost:' : 'Lost Purchasing Value:'}
                   </span>
-                  <span className="font-bold text-slate-800">₹ {inflationResults.diff.toLocaleString()}</span>
+                  <span className="font-bold text-slate-800">₹ {inflationResults.diff.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -577,113 +469,6 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
         </div>
       )}
 
-      {activeTab === 'compound' && (
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Compound Inputs */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Compound Savings</h3>
-
-            <div>
-              <label className="tv-label font-bold" htmlFor="comp-p">Principal Deposit</label>
-              <input
-                id="comp-p"
-                type="number" placeholder="0"
-                value={compPrincipal === 0 ? '' : compPrincipal}
-                onChange={(e) => setCompPrincipal(Number(e.target.value))}
-                className="tv-input"
-              />
-            </div>
-
-            <div>
-              <label className="tv-label font-bold" htmlFor="comp-add">Monthly Regular Addition</label>
-              <input
-                id="comp-add"
-                type="number" placeholder="0"
-                value={compMonthlyAdd === 0 ? '' : compMonthlyAdd}
-                onChange={(e) => setCompMonthlyAdd(Number(e.target.value))}
-                className="tv-input"
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="tv-label" htmlFor="comp-rate">Interest Rate (%)</label>
-                <input
-                  id="comp-rate"
-                  type="number" placeholder="0"
-                  value={compRate === 0 ? '' : compRate}
-                  onChange={(e) => setCompRate(Number(e.target.value))}
-                  className="tv-input"
-                  step="0.1"
-                />
-              </div>
-              <div>
-                <label className="tv-label" htmlFor="comp-t">Tenure (Years)</label>
-                <input
-                  id="comp-t"
-                  type="number" placeholder="0"
-                  value={compYears === 0 ? '' : compYears}
-                  onChange={(e) => setCompYears(Number(e.target.value))}
-                  className="tv-input"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="tv-label" htmlFor="comp-cyc">Compounding Interval Cycle</label>
-              <select
-                id="comp-cyc"
-                value={compInterval}
-                onChange={(e) => setCompInterval(Number(e.target.value))}
-                className="tv-input"
-              >
-                <option value="12">Monthly</option>
-                <option value="4">Quarterly</option>
-                <option value="2">Half-Yearly</option>
-                <option value="1">Yearly</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Compound Outputs */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Future Compounded Value</span>
-              <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {compoundResults.wealth.toLocaleString()}</span>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 font-mono text-xs">
-                <div>
-                  <span className="block text-slate-500 font-sans">Total Sum Invested</span>
-                  <span className="text-sm font-bold text-slate-800">₹ {compoundResults.invested.toLocaleString()}</span>
-                </div>
-                <div>
-                  <span className="block text-slate-500 font-sans">Interest Earned</span>
-                  <span className="text-sm font-bold text-emerald-600">₹ {compoundResults.interest.toLocaleString()}</span>
-                </div>
-              </div>
-
-              {/* Progress visual */}
-              <div className="mt-5 space-y-2">
-                <div className="flex h-3 overflow-hidden rounded-full bg-indigo-200">
-                  <div style={{ width: `${compoundResults.investedPct}%` }} className="bg-indigo-600" />
-                  <div style={{ width: `${compoundResults.interestPct}%` }} className="bg-emerald-500" />
-                </div>
-                <div className="flex justify-between text-[10px] font-semibold text-slate-500">
-                  <span>Invested: {compoundResults.investedPct}%</span>
-                  <span>Interest Gains: {compoundResults.interestPct}%</span>
-                </div>
-              </div>
-
-              <div className="mt-5 flex justify-end gap-2">
-                <CopyBtn value={compoundCopy} />
-                <ShareMenu toolId="compound-interest-calculator" title="Check out these Compound Interest Savings on ToolVines!" />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -54,7 +54,7 @@ export const landTools: Tool[] = [
   {
     id: 'land-area-calculator',
     name: 'Land Area Calculator',
-    description: 'Calculate the total area of square, rectangular, triangular, and irregular land plots using dimensions.',
+    description: 'Find the area and boundary length of rectangular, triangular, circular and irregular plots of land.',
     fullDescription:
       'Compute precise land area for regular shapes or irregular quadrilateral plots using side lengths and diagonals via Heron\'s triangulation formula.',
     categoryId: 'land-measurement-tools',
@@ -78,7 +78,7 @@ export const landTools: Tool[] = [
   {
     id: 'property-construction-calculators',
     name: 'Property & Construction Calculator',
-    description: 'Calculate Floor Area Ratio (FAR), Floor Space Index (FSI), Carpet Area, and Land Cost appreciation.',
+    description: 'Calculate FAR and FSI, plot coverage, carpet area and property value growth.',
     fullDescription:
       'Ensure zoning compliance and financial planning. Calculate Floor Space Index (FSI), Floor Area Ratio (FAR), plot coverage limits, carpet-to-builtup area, and property valuation growth.',
     categoryId: 'land-measurement-tools',
@@ -141,29 +141,6 @@ export const landTools: Tool[] = [
       'property transfer charges estimator',
       'capital gains tax indexation calculator',
       'calculate stamp duty and registration',
-    ],
-  },
-  {
-    id: 'professional-construction-calculator',
-    name: 'Professional Construction Estimator',
-    description: 'Calculate required concrete volumes, boundary wall bricks, and earthwork soil excavation volumes.',
-    fullDescription:
-      'Plan material orders for development sites. Compute concrete slab volumes, boundary fence bricks/cement requirements, and soil volumes to excavate or backfill.',
-    categoryId: 'land-measurement-tools',
-    category: 'Land & Property Tools',
-    family: 'calculator',
-    icon: '🧱',
-    keywords: [
-      'concrete volume calculator',
-      'fence bricks calculator',
-      'excavation volume calculator',
-      'earthwork estimator',
-      'brick wall calculator',
-      'floor area ratio calculator',
-      'carpet area to built up area',
-      'concrete slab volume estimator',
-      'estimate brick wall construction cost',
-      'fsi calculator for property',
     ],
   },
 ];

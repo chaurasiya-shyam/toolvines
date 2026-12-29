@@ -16,7 +16,7 @@ const DarkTooltip = ({ active, payload, label }: any) => {
       {payload.map((p: any) => (
         <p key={p.name} className="text-slate-300">
           <span className="text-slate-500">{p.name}: </span>
-          <span className="font-bold">₹{Number(p.value).toLocaleString()}</span>
+          <span className="font-bold">₹{Number(p.value).toLocaleString('en-IN')}</span>
         </p>
       ))}
     </div>
@@ -116,7 +116,7 @@ export default function HowBanksCreateMoney() {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
                 <label htmlFor="initial-dep">Initial Deposit</label>
-                <span className="text-slate-800 dark:text-slate-200">₹{initialDeposit.toLocaleString()}</span>
+                <span className="text-slate-800 dark:text-slate-200">₹{initialDeposit.toLocaleString('en-IN')}</span>
               </div>
               <input
                 id="initial-dep"
@@ -144,14 +144,14 @@ export default function HowBanksCreateMoney() {
                 <motion.div
                   animate={{ width: `${100 - reserveRatio}%` }}
                   transition={{ duration: 0.4 }}
-                  className="h-full bg-emerald-500/80 flex items-center justify-center"
+                  className="h-full bg-emerald-700 flex items-center justify-center"
                 >
                   <span className="text-[8px] font-black text-white whitespace-nowrap px-1">Lent Out</span>
                 </motion.div>
               </div>
               <div className="flex justify-between text-[9px] font-mono text-slate-400">
-                <span className="text-rose-500">₹{reservesAmount.toLocaleString()} held</span>
-                <span className="text-emerald-500">₹{lendableAmount.toLocaleString()} lendable</span>
+                <span className="text-rose-500">₹{reservesAmount.toLocaleString('en-IN')} held</span>
+                <span className="text-emerald-500">₹{lendableAmount.toLocaleString('en-IN')} lendable</span>
               </div>
             </div>
           </div>
@@ -206,11 +206,11 @@ export default function HowBanksCreateMoney() {
             <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-200 dark:border-slate-800 font-medium">
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase">Cash Reserves ({reserveRatio}%)</span>
-                <span className="text-rose-600 dark:text-rose-450 font-bold">₹{reservesAmount.toLocaleString()}</span>
+                <span className="text-rose-600 dark:text-rose-450 font-bold">₹{reservesAmount.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase">Excess Reserves (Lendable)</span>
-                <span className="text-emerald-600 dark:text-emerald-450 font-bold">₹{lendableAmount.toLocaleString()}</span>
+                <span className="text-emerald-600 dark:text-emerald-450 font-bold">₹{lendableAmount.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -233,9 +233,9 @@ export default function HowBanksCreateMoney() {
             {results.chartData.slice(0, 4).map((d, i) => (
               <div key={i} className="flex justify-between text-slate-300 py-0.5">
                 <span>{d.round}</span>
-                <span>₹{d.deposit.toLocaleString()}</span>
-                <span className="text-rose-500">₹{d.reserves.toLocaleString()}</span>
-                <span className="text-emerald-500">₹{d.loan.toLocaleString()}</span>
+                <span>₹{d.deposit.toLocaleString('en-IN')}</span>
+                <span className="text-rose-500">₹{d.reserves.toLocaleString('en-IN')}</span>
+                <span className="text-emerald-500">₹{d.loan.toLocaleString('en-IN')}</span>
               </div>
             ))}
             <div className="text-center text-[10px] text-slate-500 pt-1.5 border-t border-slate-900 italic">
@@ -258,7 +258,7 @@ export default function HowBanksCreateMoney() {
             </div>
             <div className="bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-200 dark:border-slate-850">
               <span className="text-[10px] text-slate-400 uppercase">Expanded Money Supply</span>
-              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-450 block">₹{results.maxMoneySupply.toLocaleString()}</span>
+              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-450 block">₹{results.maxMoneySupply.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
@@ -266,7 +266,7 @@ export default function HowBanksCreateMoney() {
           <div className="w-full bg-slate-950/40 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Reserve Tank</span>
-              <span className="text-xs font-mono text-slate-300">₹{reservesActual.toLocaleString()} / ₹{reservesAmount.toLocaleString()}</span>
+              <span className="text-xs font-mono text-slate-300">₹{reservesActual.toLocaleString('en-IN')} / ₹{reservesAmount.toLocaleString('en-IN')}</span>
             </div>
 
             {/* Animated reserve gauge */}
@@ -333,9 +333,9 @@ export default function HowBanksCreateMoney() {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           How Banks Create Money Explainer
-        </h1>
+        </h2>
         <p className="text-sm text-slate-650 dark:text-slate-405">
           Learn how commercial banks expand broad money supply through fractional reserve lending cycles.
         </p>

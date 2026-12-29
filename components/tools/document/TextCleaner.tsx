@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 interface CleaningRule {
   id: string;
@@ -187,17 +188,17 @@ export default function TextCleaner() {
     setActiveRuleIds(new Set(['extra-spaces', 'line-breaks', 'trim-lines', 'windows-endings']));
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!cleanedOutput) return;
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(cleanedOutput);
-    }
+    if (!(await copyText(cleanedOutput))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
@@ -279,7 +280,7 @@ export default function TextCleaner() {
             </div>
             <div>
               <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-                Cleaned {stats.charsRemoved.toLocaleString()} characters ({stats.reductionPercent}% size reduction)
+                Cleaned {stats.charsRemoved.toLocaleString('en-US')} characters ({stats.reductionPercent}% size reduction)
               </span>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Input: {stats.inputWords} words ({stats.inputChars} chars) &rarr; Output: {stats.outputWords} words ({stats.outputChars} chars)

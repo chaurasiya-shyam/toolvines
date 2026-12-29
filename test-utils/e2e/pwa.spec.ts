@@ -18,8 +18,4 @@ test.describe('PWA Compliance & Offline Verification', () => {
     expect(json).toHaveProperty('short_name', 'ToolVines');
     expect(json).toHaveProperty('display', 'standalone');
   });
-
-  test('validates offline standalone capabilities from metadata display', async () => {
-    // Since there is no background Service Worker registered, we verify standalone capability metadata.
-  });
 });

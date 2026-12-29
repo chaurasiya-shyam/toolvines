@@ -11,6 +11,8 @@ interface LocalDateInputProps {
   min?: string;
   id?: string;
   className?: string;
+  /** Use on dark panels, where the normal label colour cannot be read. */
+  onDark?: boolean;
   onError?: (error: string) => void;
 }
 
@@ -77,7 +79,7 @@ export function formatToLocalDateStr(isoDate: string, format: 'DD/MM/YYYY' | 'MM
   }
 }
 
-export function LocalDateInput({ value, onChange, label, max, min, id, className = '', onError }: LocalDateInputProps) {
+export function LocalDateInput({ value, onChange, label, max, min, id, className = '', onDark = false, onError }: LocalDateInputProps) {
   const [format, setFormat] = useState<'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD'>('DD/MM/YYYY');
   
   const placeholder = useMemo(() => {
@@ -269,8 +271,8 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <label htmlFor={id} className="tv-label text-slate-700 font-medium">
-          {label} <span className="text-[10px] text-slate-450 font-normal">({placeholder})</span>
+        <label htmlFor={id} className={`tv-label font-medium ${onDark ? 'text-slate-300' : 'text-slate-700 dark:text-slate-300'}`}>
+          {label} <span className={`text-[10px] font-normal ${onDark ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>({placeholder})</span>
         </label>
       )}
       
@@ -311,7 +313,7 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
         </div>
 
         {/* Hidden native input to leverage browser's native date picker UI */}
-        <input
+        <input aria-label="Pick a date"
           type="date"
           ref={hiddenInputRef}
           value={value || ''}

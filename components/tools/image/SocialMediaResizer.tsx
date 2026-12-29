@@ -1142,7 +1142,7 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
                   <span className="text-[11px] font-medium text-slate-500">Zoom Level</span>
                   <span className="text-[11px] font-semibold text-slate-700 tabular-nums">{zoom.toFixed(1)}x</span>
                 </div>
-                <input
+                <input aria-label="Zoom Level"
                   type="range" min={1.0} max={5.0} step={0.1} value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
                   className="w-full h-1.5 bg-slate-100 rounded-full accent-indigo-600 cursor-pointer"
@@ -1197,12 +1197,12 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
 
               {bgFill === 'color' && (
                 <div className="flex items-center gap-2">
-                  <input
+                  <input aria-label="Background color"
                     type="color" value={solidBgColor}
                     onChange={(e) => setSolidBgColor(e.target.value)}
                     className="w-10 h-8 rounded border border-slate-200 cursor-pointer"
                   />
-                  <input
+                  <input aria-label="Background color code"
                     type="text" value={solidBgColor}
                     onChange={(e) => setSolidBgColor(e.target.value)}
                     className="tv-input text-xs uppercase"
@@ -1215,7 +1215,7 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
                   <span className="text-[11px] font-medium text-slate-500">Padding</span>
                   <span className="text-[11px] font-semibold text-slate-700 tabular-nums">{paddingSize}%</span>
                 </div>
-                <input
+                <input aria-label="Padding"
                   type="range" min={0} max={40} value={paddingSize}
                   onChange={(e) => setPaddingSize(Number(e.target.value))}
                   className="w-full h-1.5 bg-slate-100 rounded-full accent-indigo-600 cursor-pointer"
@@ -1232,7 +1232,7 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] text-slate-400">Format</span>
-                  <select value={format} onChange={(e) => setFormat(e.target.value as OutputFormat)} className="tv-input text-xs py-1">
+                  <select aria-label="Format" value={format} onChange={(e) => setFormat(e.target.value as OutputFormat)} className="tv-input text-xs py-1">
                     <option value="png">PNG</option>
                     <option value="jpg">JPEG</option>
                     <option value="webp">WebP</option>
@@ -1240,7 +1240,7 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
                 </div>
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] text-slate-400">Quality ({quality}%)</span>
-                  <input
+                  <input aria-label="Quality"
                     type="range" min={60} max={100} value={quality}
                     onChange={(e) => setQuality(Number(e.target.value))}
                     className="w-full h-1.5 bg-slate-200 accent-indigo-600 mt-2"
@@ -1250,7 +1250,7 @@ export default function SocialMediaResizer({ tool, workflowConfig, onResultChang
 
               <div className="flex flex-col gap-1">
                 <span className="text-[10px] text-slate-400">Watermark Text</span>
-                <input
+                <input aria-label="Watermark Text"
                   type="text"
                   placeholder="Example: @toolvines"
                   value={watermarkText}

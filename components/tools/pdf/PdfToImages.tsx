@@ -2,6 +2,7 @@
 
 import { FileText, Images, RotateCcw, Download, Eye, X, Key, Sparkles, Maximize2, ChevronLeft, ChevronRight, RotateCw, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
@@ -24,58 +25,7 @@ interface ConvertedPage {
 
 type OutputFormat = 'png' | 'jpg' | 'webp';
 
-declare global {
-  interface PdfJsPageLike {
-    getViewport: (params: { scale: number }) => { width: number; height: number };
-    render: (params: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> };
-  }
-
-  interface PdfJsDocLike {
-    numPages: number;
-    getPage: (pageNumber: number) => Promise<PdfJsPageLike>;
-  }
-
-  interface PdfJsLibLike {
-    GlobalWorkerOptions: { workerSrc: string };
-    getDocument: (params: { data: ArrayBuffer; password?: string }) => { promise: Promise<PdfJsDocLike> };
-  }
-
-  interface Window {
-    pdfjsLib?: PdfJsLibLike;
-  }
-}
-
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (window.pdfjsLib) {
-    return window.pdfjsLib;
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${PDF_JS_SRC}"]`) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load PDF engine.')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = PDF_JS_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.head.appendChild(script);
-  });
-
-  const pdfjs = window.pdfjsLib as PdfJsLibLike | undefined;
-  if (!pdfjs) {
-    throw new Error('Could not initialize PDF rendering engine.');
-  }
-
-  pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-  return pdfjs;
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
 
 function parseRanges(input: string, maxPages: number): number[] | null {
   const parts = input.split(',').map((value) => value.trim()).filter(Boolean);
@@ -143,10 +93,14 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [ranges, setRanges] = useState('');
-  const [outputFormat, setOutputFormat] = useState<OutputFormat>('png');
+  const preset = useToolPreset();
+  const [outputFormat, setOutputFormat] = useState<OutputFormat>(() =>
+    readToolQuery(preset).get('format') === 'jpeg' ? 'jpg' : 'png',
+  );
   const [quality, setQuality] = useState(92);
   const [status, setStatus] = useState<UiStatus>(null);
   const [running, setRunning] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [zipBlob, setZipBlob] = useState<Blob | null>(null);
   const [zipName, setZipName] = useState('');
   const [convertedPages, setConvertedPages] = useState<ConvertedPage[]>([]);
@@ -196,13 +150,16 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     }
 
     let active = true;
+    let task: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
     async function renderPage() {
       if (!currentFile) return;
       setPdfPreviewRendering(true);
       try {
         const pdfjs = await loadPdfJs();
         const fileData = await currentFile.arrayBuffer();
-        const doc = await pdfjs.getDocument({ data: fileData, password: pdfPassword }).promise;
+        if (!active) return;
+        task = pdfjs.getDocument({ isEvalSupported: false, data: fileData, password: pdfPassword });
+        const doc = await task.promise;
         if (!active) return;
 
         const page = await doc.getPage(pdfPreviewActivePage);
@@ -222,10 +179,13 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
         const context = canvas.getContext('2d');
         if (!context) return;
 
-        await page.render({ canvasContext: context, viewport }).promise;
+        await page.render({ canvas: null, canvasContext: context, viewport }).promise;
       } catch (err) {
-        console.error('Error rendering PDF preview page:', err);
+        if (active) setStatus(errorStatus('Could not render the PDF preview.'));
+        void err;
       } finally {
+        await task?.destroy().catch(() => {});
+        task = undefined;
         if (active) {
           setPdfPreviewRendering(false);
         }
@@ -236,6 +196,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
     return () => {
       active = false;
+      void task?.destroy().catch(() => {});
+      task = undefined;
     };
   }, [pdfPreviewModalOpen, pdfPreviewActivePage, file, pdfPassword]);
 
@@ -247,11 +209,14 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   }, [convertedPages]);
 
   async function tryLoadPdf(fileToLoad: File, passwordKey: string): Promise<boolean> {
+    let task: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
+    setLoading(true);
     try {
       setStatus(infoStatus('Loading PDF pages...'));
       const pdfjs = await loadPdfJs();
       const fileData = await fileToLoad.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: fileData, password: passwordKey }).promise;
+      task = pdfjs.getDocument({ isEvalSupported: false, data: fileData, password: passwordKey });
+      const doc = await task.promise;
       setPageCount(doc.numPages);
       setRanges(`1-${doc.numPages}`);
       if (doc.numPages === 1) {
@@ -270,6 +235,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
         return false;
       }
       throw err;
+    } finally {
+      await task?.destroy().catch(() => {});
+      setLoading(false);
     }
   }
 
@@ -284,9 +252,13 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     setConvertedPages([]);
     setPdfPassword('');
     setRequiresPassword(false);
+    setPageCount(0);
+    setRanges('');
 
     const validationError = await validatePdfFile(nextFile);
     if (validationError) {
+      // Don't leave the previous file on screen as if it were still loaded.
+      setFile(null);
       setStatus(errorStatus(validationError));
       return;
     }
@@ -303,6 +275,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
   }
 
   async function convert() {
+    if (loading || running || pageCount < 1) return;
     if (!file) {
       setStatus(errorStatus('Upload a PDF before converting.'));
       return;
@@ -319,13 +292,14 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     setProgressCurrent(0);
     setStatus(infoStatus(`Rendering page 1 of ${pages.length}...`));
 
+    let task: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
+    const nextPages: ConvertedPage[] = [];
     try {
       const pdfjs = await loadPdfJs();
-      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer(), password: pdfPassword }).promise;
+      task = pdfjs.getDocument({ isEvalSupported: false, data: await file.arrayBuffer(), password: pdfPassword });
+      const doc = await task.promise;
       const JSZip = (await import('jszip')).default;
       const zip = new JSZip();
-
-      const nextPages: ConvertedPage[] = [];
 
       for (let i = 0; i < pages.length; i++) {
         const pageNumber = pages[i];
@@ -340,7 +314,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           if (!context) {
             throw new Error('OffscreenCanvas context not available.');
           }
-          await page.render({ canvasContext: context as any, viewport }).promise;
+          await page.render({ canvas: null, canvasContext: context as any, viewport }).promise;
           blob = await offscreen.convertToBlob({
             type: outputFormat === 'png' ? 'image/png' : outputFormat === 'webp' ? 'image/webp' : 'image/jpeg',
             quality: outputFormat === 'png' ? undefined : quality / 100
@@ -353,7 +327,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
           if (!context) {
             throw new Error('Canvas context not available.');
           }
-          await page.render({ canvasContext: context, viewport }).promise;
+          await page.render({ canvas: null, canvasContext: context, viewport }).promise;
           blob = await canvasToBlob(canvas, outputFormat, quality);
           canvas.width = 0;
           canvas.height = 0;
@@ -392,9 +366,11 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
       setStatus(successStatus(`Converted ${pages.length} page(s) to ${outputFormat.toUpperCase()} images. Click a page below to preview or download.`));
 
     } catch (caughtError) {
+      nextPages.forEach(p => URL.revokeObjectURL(p.dataUrl));
       const message = caughtError instanceof Error ? caughtError.message : 'PDF to images conversion failed.';
       setStatus(errorStatus(message));
     } finally {
+      await task?.destroy().catch(() => {});
       setRunning(false);
     }
   }
@@ -437,6 +413,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
 
   return (
     <div className="min-w-0 w-full max-w-full">
+      {!file && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {!file ? (
         <DropZone
           accept="application/pdf"
@@ -464,6 +441,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
               {!requiresPassword && (
                 <button
                   type="button"
+                  disabled={loading || pageCount === 0 || running}
                   onClick={() => {
                     setPdfPreviewActivePage(1);
                     setPdfPreviewModalOpen(true);
@@ -620,7 +598,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     containerClassName="flex-1"
                     className="tv-input !py-2 text-sm"
                     onKeyDown={async (e) => {
-                      if (e.key === 'Enter') {
+                      if (e.key === 'Enter' && !loading) {
                         e.preventDefault();
                         setStatus(null);
                         const unlocked = await tryLoadPdf(file, pdfPassword);
@@ -630,6 +608,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   />
                   <button
                     type="button"
+                    disabled={loading}
                     onClick={async () => {
                       setStatus(null);
                       const unlocked = await tryLoadPdf(file, pdfPassword);
@@ -670,7 +649,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                   {/* Range select */}
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Page Ranges</label>
-                    <input
+                    <input aria-label="Page Ranges"
                       type="text"
                       value={ranges}
                       onChange={(e) => setRanges(e.target.value)}
@@ -687,7 +666,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{outputFormat.toUpperCase()} Quality</span>
                         <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
                       </div>
-                      <input
+                      <input aria-label="Image quality"
                         type="range"
                         min={40}
                         max={100}
@@ -707,7 +686,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={convert}
-                  disabled={running}
+                  disabled={running || loading || pageCount === 0}
                   className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {running ? (
@@ -746,6 +725,7 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
             {/* Start Over */}
             <button
               type="button"
+              disabled={loading || running}
               onClick={() => {
                 setFile(null);
                 setPageCount(0);

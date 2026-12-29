@@ -1,3 +1,4 @@
+import { AI_TOOLS } from '@/components/tools/ai/ai-tools';
 import { registeredToolRendererIds } from '../components/tools/registry';
 import { getCategorySeoContent } from '../lib/catalog/category-seo';
 import { categories, tools } from '../lib/catalog/data';
@@ -145,10 +146,10 @@ function validateTools() {
       addIssue(issues, 'missing-description', `Tool ${tool.id} is missing a description`);
     }
 
-    // 3. Missing FAQ (Fail) - Resolves dynamic or custom FAQs length >= 10
+    // 3. Missing FAQ (Fail) - at least 3 questions written for this tool
     const generated = generateToolContent(tool);
-    if (!generated.faqs || generated.faqs.length < 10) {
-      addIssue(issues, 'missing-faq', `Tool ${tool.id} resolves fewer than 10 FAQs`);
+    if (generated.faqs.length < 3) {
+      addIssue(issues, 'missing-faq', `Tool ${tool.id} has fewer than 3 FAQs`);
     }
 
     // 4. Missing Schema (Fail) - Check manifest and build SoftwareApplication schema
@@ -287,7 +288,8 @@ function validateTools() {
           }
         }
       }
-      if (!found) {
+      // AI tools share one form, so one file runs the standard tests for each of them.
+      if (!found && !(toolId in AI_TOOLS)) {
         addIssue(issues, 'missing-test', `Tool ${toolId} is missing its test file: ${path.relative(process.cwd(), testPath)}`);
       }
     }

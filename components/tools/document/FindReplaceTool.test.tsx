@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import TextUtilitiesEngine from './TextUtilitiesEngine';
+import FindReplaceTool from './FindReplaceTool';
 
 defineToolTests({
-  Component: TextUtilitiesEngine,
+  Component: FindReplaceTool,
   toolId: 'find-replace-tool',
 });

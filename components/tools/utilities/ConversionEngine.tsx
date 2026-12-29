@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, Download, RotateCcw } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
@@ -74,7 +74,8 @@ function resolveTab(toolId?: string): Exclude<ConversionTab, 'currency'> {
 }
 
 export default function ConversionEngine({ tool }: ToolRendererProps) {
-  const searchParams = useSearchParams();
+  const preset = useToolPreset();
+  const [searchParams] = useState(() => readToolQuery(preset));
   const initialTab = resolveTab(tool?.id);
   const country = getCountry();
   const countryDefaults = getCountryDefaults(initialTab, country);
@@ -135,6 +136,16 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
   const isFuelNonPositive =
     activeTab === 'fuel-economy' && rawValue.trim() !== '' && Number.isFinite(parsedVal) && parsedVal <= 0;
 
+  /** Shows "N·cm" instead of the internal key "ncm". */
+  const unitSymbol = (key: string) => {
+    const units: Record<string, string | { label: string }> =
+      activeTab === 'fuel-economy' ? FUEL_ECONOMY_UNITS : UNIT_GROUPS[activeTab];
+    const entry = units[key];
+    const label = typeof entry === 'string' ? entry : entry?.label;
+    const symbol = label?.match(/\(([^)]+)\)/)?.[1];
+    return symbol?.split(/ [=/] /)[0] ?? label ?? key;
+  };
+
   const syncUrlParams = (valStr: string, fUnit: string, tUnit: string) => {
     if (typeof window === 'undefined') return;
     try {
@@ -194,7 +205,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
 
   const copyText = useMemo(
     () =>
-      `${rawValue || '0'} ${fromUnit} = ${formatConvertedNumber(conversionResult, precision)} ${toUnit}\n${explanationText}`,
+      `${rawValue || '0'} ${unitSymbol(fromUnit)} = ${formatConvertedNumber(conversionResult, precision)} ${unitSymbol(toUnit)}\n${explanationText}`,
     [rawValue, fromUnit, conversionResult, toUnit, precision, explanationText]
   );
 
@@ -444,7 +455,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     onClick={() => applyPreset(Math.max(0, areaLen * areaWid), 'ft2', 'm2')}
                     className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 cursor-pointer"
                   >
-                    Convert {(areaLen * areaWid).toLocaleString()} ft² → m²
+                    Convert {(areaLen * areaWid).toLocaleString('en-US')} ft² → m²
                   </button>
                 </div>
               </div>
@@ -505,7 +516,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
               </span>
               <span className="text-4xl font-black text-indigo-700 dark:text-indigo-300 block mt-2 break-all tabular-nums">
                 {formatConvertedNumber(conversionResult, precision)}{' '}
-                <span className="text-lg font-medium text-indigo-500">{toUnit}</span>
+                <span className="text-lg font-medium text-indigo-500">{unitSymbol(toUnit)}</span>
               </span>
             </div>
 
@@ -631,7 +642,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            📊 All {activeTab.replace('-', ' ')} conversions for {rawValue || '0'} {fromUnit}
+            📊 All {activeTab.replace('-', ' ')} conversions for {rawValue || '0'} {unitSymbol(fromUnit)}
           </h3>
           <button
             type="button"
@@ -650,7 +661,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                   row.isTarget
                     ? 'bg-indigo-50/80 dark:bg-indigo-950/30 border-l-4 border-l-indigo-500'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                } ${row.key === fromUnit ? 'opacity-60' : ''}`}
+                } ${row.key === fromUnit ? 'bg-slate-50 dark:bg-slate-800/40' : ''}`}
               >
                 <span
                   className={`text-sm ${

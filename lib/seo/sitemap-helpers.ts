@@ -1,16 +1,17 @@
 import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
+import { isToolAccessible } from '@/lib/catalog/availability';
 import { getSiteUrl } from '@/lib/site-url';
-import { blogPosts } from '@/lib/blog-posts';
 import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
 import type { ToolFamily } from '@/lib/catalog/types';
+import { programmaticSeoPages } from '@/lib/catalog/programmatic-seo';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
 // Stable date — update this when deploying a significant content change.
 // Using a fixed date prevents Google from thinking every page was modified
 // on every crawl (which would be confusing and waste crawl budget).
-const SITEMAP_LAST_BUILD_DATE = '2026-09-17';
+const SITEMAP_LAST_BUILD_DATE = '2026-12-28';
 
 export function formatLastMod(dateVal?: string | Date): string {
   if (!dateVal) return SITEMAP_LAST_BUILD_DATE;
@@ -83,13 +84,14 @@ export function buildEditorialSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
   const staticRoutes: { path: string; priority: number; changeFrequency: SitemapEntry['changeFrequency'] }[] = [
     { path: '', priority: 1.0, changeFrequency: 'daily' },
+    { path: '/hi', priority: 0.8, changeFrequency: 'weekly' },
+    { path: '/local-work', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/tools', priority: 0.9, changeFrequency: 'daily' },
     { path: '/categories', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/faq', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
-    { path: '/changelog', priority: 0.6, changeFrequency: 'weekly' },
     { path: '/disclaimer', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/privacy', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/terms', priority: 0.5, changeFrequency: 'monthly' },
@@ -105,19 +107,21 @@ export function buildEditorialSitemap(): SitemapEntry[] {
     priority: r.priority,
   }));
 
-  const blogEntries: SitemapEntry[] = blogPosts.map((post) => ({
-    url: `${base}/blog/${post.slug}`,
-    lastModified: formatLastMod(post.date),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
+  // Blog posts are listed once, in /sitemaps/blog (served live so new posts appear at once).
+  return editorialEntries;
+}
 
-  return [...editorialEntries, ...blogEntries];
+/** Short addresses that redirect to the tool itself, such as /sip-calculator, do not belong in a sitemap. */
+function redirectsElsewhere(path: string): boolean {
+  const slug = path.slice(1);
+  return tools.some((tool) => tool.id === slug && isToolAccessible(tool));
 }
 
 export function buildIntentPageSitemap(): SitemapEntry[] {
   const base = getSiteUrl();
-  return getPopularIntentRoutes().map((path) => ({
+  const programmaticRoutes = programmaticSeoPages.map((page) => `/${page.toolId}/${page.intent}`);
+  const routes = [...new Set([...getPopularIntentRoutes(), ...programmaticRoutes])];
+  return routes.filter((path) => !redirectsElsewhere(path)).map((path) => ({
     url: `${base}${path}`,
     lastModified: SITEMAP_LAST_BUILD_DATE,
     changeFrequency: 'monthly' as const,

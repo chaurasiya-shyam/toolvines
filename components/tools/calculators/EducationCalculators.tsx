@@ -1,13 +1,10 @@
 'use client';
 
-/* eslint-disable react-hooks/set-state-in-effect */
-
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { EXAM_PRESETS, predictExamRank, type ExamPreset } from '@/lib/calculators/education-rank-math';
-import Link from 'next/link';
 
 type EducationTab =
   | 'gpa'
@@ -16,21 +13,7 @@ type EducationTab =
   | 'grade'
   | 'attendance'
   | 'marks-percentage'
-  | 'study-hours'
-  | 'exam-score'
   | 'rank-predictor';
-
-const TAB_ROUTES: Record<EducationTab, string> = {
-  gpa: '/tools/gpa-calculator',
-  cgpa: '/tools/cgpa-calculator',
-  percentage: '/tools/percentage-calculator',
-  grade: '/tools/grade-calculator',
-  attendance: '/tools/attendance-calculator',
-  'marks-percentage': '/tools/marks-percentage-calculator',
-  'study-hours': '/tools/study-hours-calculator',
-  'exam-score': '/tools/exam-score-predictor',
-  'rank-predictor': '/tools/rank-predictor',
-};
 
 interface GpaRow {
   id: string;
@@ -69,36 +52,18 @@ const GRADE_POINTS: Record<string, number> = {
   'F': 0.0,
 };
 
-export default function EducationCalculators({ tool }: ToolRendererProps) {
-  const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [activeTab, setActiveTab] = useState<EducationTab>(() => {
-    if (!tool?.id) return 'gpa';
-    if (tool.id === 'gpa-calculator') return 'gpa';
-    if (tool.id === 'cgpa-calculator') return 'cgpa';
-    if (tool.id === 'percentage-calculator') return 'percentage';
-    if (tool.id === 'grade-calculator') return 'grade';
-    if (tool.id === 'attendance-calculator') return 'attendance';
-    if (tool.id === 'marks-percentage-calculator') return 'marks-percentage';
-    if (tool.id === 'study-hours-calculator') return 'study-hours';
-    if (tool.id === 'exam-score-predictor') return 'exam-score';
-    if (tool.id === 'rank-predictor') return 'rank-predictor';
-    return 'gpa';
-  });
+const SCREEN_BY_TOOL: Record<string, EducationTab> = {
+  'gpa-calculator': 'gpa',
+  'cgpa-calculator': 'cgpa',
+  'percentage-calculator': 'percentage',
+  'grade-calculator': 'grade',
+  'attendance-calculator': 'attendance',
+  'marks-percentage-calculator': 'marks-percentage',
+  'rank-predictor': 'rank-predictor',
+};
 
-  useEffect(() => {
-    if (tool?.id && tool.id !== prevToolId) {
-      setPrevToolId(tool.id);
-      if (tool.id === 'gpa-calculator') setActiveTab('gpa');
-      else if (tool.id === 'cgpa-calculator') setActiveTab('cgpa');
-      else if (tool.id === 'percentage-calculator') setActiveTab('percentage');
-      else if (tool.id === 'grade-calculator') setActiveTab('grade');
-      else if (tool.id === 'attendance-calculator') setActiveTab('attendance');
-      else if (tool.id === 'marks-percentage-calculator') setActiveTab('marks-percentage');
-      else if (tool.id === 'study-hours-calculator') setActiveTab('study-hours');
-      else if (tool.id === 'exam-score-predictor') setActiveTab('exam-score');
-      else if (tool.id === 'rank-predictor') setActiveTab('rank-predictor');
-    }
-  }, [tool?.id, prevToolId]);
+export default function EducationCalculators({ tool }: ToolRendererProps) {
+  const activeTab = SCREEN_BY_TOOL[tool.id] ?? 'gpa';
 
   const nextIdRef = useRef<number>(100);
   const allocateRowId = () => {
@@ -131,7 +96,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
   // Grade State
   const [currentGrade, setCurrentGrade] = useState<number>(80);
-  const [targetGrade, setTargetGrade] = useState<number>(85);
+  const [targetGrade, setTargetGrade] = useState<number>(82);
   const [finalWeight, setFinalWeight] = useState<number>(20);
 
   // Attendance State
@@ -148,23 +113,16 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
   const [passingThreshold, setPassingThreshold] = useState<number>(40);
   const [useWeighting, setUseWeighting] = useState<boolean>(false);
 
-  // Study Hours State
-  const [studyTarget, setStudyTarget] = useState<number>(4); // daily
-  const [classHours, setClassHours] = useState<number>(15); // weekly
-  const [sleepHours, setSleepHours] = useState<number>(8); // daily
-  const [otherHours, setOtherHours] = useState<number>(3); // daily
-
-  // Exam Score Predictor State
-  const [currentMockScore, setCurrentMockScore] = useState<number>(75);
-  const [studyHoursWeek, setStudyHoursWeek] = useState<number>(12);
-  const [previousExamsAvg, setPreviousExamsAvg] = useState<number>(80);
-
   // Rank Predictor State
   const [rankExam, setRankExam] = useState<ExamPreset>('jee_main');
   const [rankInputMode, setRankInputMode] = useState<'score' | 'percentile'>('score');
   const [entranceScore, setEntranceScore] = useState<number>(155);
   const [totalCandidates, setTotalCandidates] = useState<number>(1400000);
   const [expectedPercentile, setExpectedPercentile] = useState<number>(95);
+
+  const marksColumns = useWeighting
+    ? 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem]'
+    : 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_2rem]';
 
   // 1. Calculate GPA (Term + Optional Prior Cumulative)
   const gpaResult = useMemo(() => {
@@ -360,32 +318,6 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     };
   }, [marksRows, passingThreshold, useWeighting]);
 
-  // 7. Calculate Study Hours
-  const studyHoursResult = useMemo(() => {
-    const weeklyStudy = Math.max(0, studyTarget) * 7;
-    const weeklySleep = Math.max(0, sleepHours) * 7;
-    const weeklyOther = Math.max(0, otherHours) * 7;
-    const allocated = weeklyStudy + weeklySleep + weeklyOther + Math.max(0, classHours);
-    const overbookedHours = Math.max(0, parseFloat((allocated - 168).toFixed(1)));
-    const freeTime = Math.max(0, parseFloat((168 - allocated).toFixed(1)));
-    return {
-      weeklyStudy,
-      freeTime,
-      overbookedHours,
-      totalAllocated: parseFloat(allocated.toFixed(1)),
-    };
-  }, [studyTarget, classHours, sleepHours, otherHours]);
-
-  // 8. Calculate predicted score
-  const predictedScore = useMemo(() => {
-    // Simple heuristic prediction
-    // Baseline is previous avg, boosted/penalized by study hours and mock score
-    const hoursFactor = Math.min(10, (studyHoursWeek - 10) * 0.5);
-    const mockDifference = (currentMockScore - previousExamsAvg) * 0.4;
-    const score = previousExamsAvg + hoursFactor + mockDifference;
-    return parseFloat(Math.min(100, Math.max(0, score)).toFixed(1));
-  }, [currentMockScore, studyHoursWeek, previousExamsAvg]);
-
   // 9. Predict student rank (Score-to-percentile + bounds validation)
   const rankPrediction = useMemo(
     () =>
@@ -427,35 +359,10 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
         }`;
       case 'marks-percentage':
         return `Academic Marks Percentage\nObtained: ${marksResult.sumObtained}/${marksResult.sumMax} marks\nPercentage: ${marksResult.percentage}%\nGrade: ${marksResult.grade}\nDivision: ${marksResult.division}\nPassed: ${marksResult.passedSubjects}/${marksResult.totalSubjects} subjects`;
-      case 'study-hours':
-        return `Weekly Study Budget\nWeekly Study Target: ${studyHoursResult.weeklyStudy} hours\nRemaining Leisure Time: ${studyHoursResult.freeTime} hours`;
-      case 'exam-score':
-        return `Exam Score Prediction\nPredicted Score: ${predictedScore}% based on mock tests and study habits`;
       case 'rank-predictor':
         return `Entrance Exam Rank Prediction\nPredicted Rank: ${predictedRank} among ${totalCandidates} candidates`;
     }
-  }, [
-    activeTab,
-    gpaResult,
-    cgpaResult,
-    cgpaScale,
-    pctType,
-    pctValA,
-    pctValB,
-    percentageResult,
-    currentGrade,
-    targetGrade,
-    finalWeight,
-    gradeResult,
-    attendanceResult,
-    targetAttendance,
-    marksResult,
-    studyHoursResult,
-    predictedScore,
-    predictedRank,
-    totalCandidates,
-    priorCredits,
-  ]);
+  }, [activeTab, gpaResult, cgpaResult, cgpaScale, pctType, pctValA, pctValB, percentageResult, currentGrade, targetGrade, finalWeight, gradeResult, attendanceResult, targetAttendance, marksResult, predictedRank, totalCandidates, priorCredits]);
 
   const addGpaRow = () => {
     const id = allocateRowId();
@@ -498,35 +405,6 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
   return (
     <div className="space-y-6">
-      {/* Tab bar header */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-1.5 p-1.5 bg-slate-100 rounded-2xl">
-        {(
-          [
-            ['gpa', '🎓 GPA'],
-            ['cgpa', '🏫 CGPA'],
-            ['percentage', '✖️ Pct'],
-            ['grade', '📝 Grade'],
-            ['attendance', '🙋 Attend'],
-            ['marks-percentage', '📊 Marks'],
-            ['study-hours', '⏱️ Study'],
-            ['exam-score', '🔮 Predict'],
-            ['rank-predictor', '🏆 Rank'],
-          ] as const
-        ).map(([tab, label]) => (
-          <Link
-            key={tab}
-            href={TAB_ROUTES[tab]}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all ${
-              activeTab === tab
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left inputs */}
         <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
@@ -941,7 +819,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     <span>Passing Marks Threshold</span>
                     <span className="font-mono font-bold text-indigo-600">{passingThreshold}%</span>
                   </label>
-                  <input
+                  <input aria-label="Passing Marks Threshold"
                     type="range"
                     min="30"
                     max="100"
@@ -954,18 +832,18 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
               {/* Table list of subjects */}
               <div className="space-y-3">
-                <div className="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 font-mono uppercase px-1">
-                  <div className="col-span-4">Subject</div>
-                  <div className="col-span-2.5 text-center font-semibold">Obtained</div>
-                  <div className="col-span-2.5 text-center font-semibold">Max Marks</div>
-                  {useWeighting && <div className="col-span-2 text-center font-semibold">Weight</div>}
-                  <div className={useWeighting ? 'col-span-1' : 'col-span-3'}></div>
+                <div className={`grid ${marksColumns} gap-2 text-[10px] font-bold text-slate-500 font-mono uppercase px-1`}>
+                  <div>Subject</div>
+                  <div className="text-center font-semibold">Obtained</div>
+                  <div className="text-center font-semibold">Max Marks</div>
+                  {useWeighting && <div className="text-center font-semibold">Weight</div>}
+                  <div />
                 </div>
 
                 <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
                   {marksRows.map((row) => (
-                    <div key={row.id} className="grid grid-cols-12 gap-2 items-center bg-slate-50/40 p-1.5 rounded-lg border border-slate-100 hover:border-slate-200 transition-all">
-                      <div className="col-span-4">
+                    <div key={row.id} className={`grid ${marksColumns} gap-2 items-center bg-slate-50/40 p-1.5 rounded-lg border border-slate-100 hover:border-slate-200 transition-all`}>
+                      <div>
                         <input
                           type="text"
                           value={row.subject}
@@ -974,7 +852,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                           className="tv-input bg-white h-9 text-xs"
                         />
                       </div>
-                      <div className="col-span-2.5">
+                      <div>
                         <input
                           type="number"
                           value={row.obtained === 0 ? '' : row.obtained}
@@ -984,7 +862,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                           placeholder="Obtained"
                         />
                       </div>
-                      <div className="col-span-2.5">
+                      <div>
                         <input
                           type="number"
                           value={row.max === 0 ? '' : row.max}
@@ -995,7 +873,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                         />
                       </div>
                       {useWeighting && (
-                        <div className="col-span-2">
+                        <div>
                           <input
                             type="number"
                             value={row.weight === 0 ? '' : row.weight}
@@ -1006,7 +884,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                           />
                         </div>
                       )}
-                      <div className={`text-center ${useWeighting ? 'col-span-1' : 'col-span-3 text-right pr-2'}`}>
+                      <div className="text-center">
                         <button
                           type="button"
                           onClick={() => removeMarksRow(row.id)}
@@ -1030,115 +908,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
             </div>
           )}
 
-          {activeTab === 'study-hours' && (
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="study-daily-target" className="tv-label">Daily Study Target (hours)</label>
-                  <input
-                    id="study-daily-target"
-                    type="number"
-                    min={0}
-                    max={24}
-                    placeholder="0"
-                    value={studyTarget}
-                    onChange={(e) => setStudyTarget(Math.max(0, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="study-class-hours" className="tv-label">Weekly Class Hours</label>
-                  <input
-                    id="study-class-hours"
-                    type="number"
-                    min={0}
-                    max={168}
-                    placeholder="0"
-                    value={classHours}
-                    onChange={(e) => setClassHours(Math.max(0, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="study-sleep-hours" className="tv-label">Daily Sleep Hours</label>
-                  <input
-                    id="study-sleep-hours"
-                    type="number"
-                    min={0}
-                    max={24}
-                    placeholder="0"
-                    value={sleepHours}
-                    onChange={(e) => setSleepHours(Math.max(0, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="study-other-hours" className="tv-label">Daily Leisure/Other (hours)</label>
-                  <input
-                    id="study-other-hours"
-                    type="number"
-                    min={0}
-                    max={24}
-                    placeholder="0"
-                    value={otherHours}
-                    onChange={(e) => setOtherHours(Math.max(0, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-              </div>
-              {studyHoursResult.overbookedHours > 0 && (
-                <StatusBadge type="error">
-                  Overbooked by {studyHoursResult.overbookedHours} hrs/week ({studyHoursResult.totalAllocated} hrs exceeds 168 hrs in a week).
-                </StatusBadge>
-              )}
-            </div>
-          )}
 
-          {activeTab === 'exam-score' && (
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <label htmlFor="exam-mock-score" className="tv-label">Mock Test Score (%)</label>
-                  <input
-                    id="exam-mock-score"
-                    type="number"
-                    min={0}
-                    max={100}
-                    placeholder="0"
-                    value={currentMockScore}
-                    onChange={(e) => setCurrentMockScore(Math.min(100, Math.max(0, Number(e.target.value))))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exam-study-hours" className="tv-label">Weekly Study Hours</label>
-                  <input
-                    id="exam-study-hours"
-                    type="number"
-                    min={0}
-                    max={112}
-                    placeholder="0"
-                    value={studyHoursWeek}
-                    onChange={(e) => setStudyHoursWeek(Math.max(0, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exam-prev-avg" className="tv-label">Previous Exam Avg (%)</label>
-                  <input
-                    id="exam-prev-avg"
-                    type="number"
-                    min={0}
-                    max={100}
-                    placeholder="0"
-                    value={previousExamsAvg}
-                    onChange={(e) => setPreviousExamsAvg(Math.min(100, Math.max(0, Number(e.target.value))))}
-                    className="tv-input"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
 
           {activeTab === 'rank-predictor' && (
             <div className="space-y-4">
@@ -1452,40 +1222,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               </div>
             )}
 
-            {activeTab === 'study-hours' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Weekly Study Allocation
-                  </span>
-                  <span className="text-5xl font-black text-indigo-700 block">
-                    {studyHoursResult.weeklyStudy} <span className="text-xs font-normal text-slate-400">hours / week</span>
-                  </span>
-                  <span className="mt-2 text-sm font-semibold text-slate-700 block">
-                    Leisure / Free time left: {studyHoursResult.freeTime} hours
-                  </span>
-                </div>
-                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 leading-relaxed">
-                  Calculated against a 168-hour week schedule. Sleep and other activities take up {studyHoursResult.totalAllocated} hours.
-                </div>
-              </div>
-            )}
 
-            {activeTab === 'exam-score' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Predicted Final Score
-                  </span>
-                  <span className="text-5xl font-black text-indigo-700 block">
-                    {predictedScore}%
-                  </span>
-                </div>
-                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 leading-relaxed">
-                  Calculated based on study hours, mock results, and previous performance metrics.
-                </div>
-              </div>
-            )}
 
             {activeTab === 'rank-predictor' && (
               <div className="space-y-4">
@@ -1494,7 +1231,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     Estimated Entrance Rank ({EXAM_PRESETS[rankExam].label.split(' (')[0]})
                   </span>
                   <span className="text-5xl font-black text-indigo-700 block">
-                    # {rankPrediction.estimatedRank.toLocaleString()}
+                    # {rankPrediction.estimatedRank.toLocaleString('en-US')}
                   </span>
                   <span className="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">
                     {rankPrediction.tierLabel}
@@ -1507,7 +1244,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   </div>
                   <div>
                     <span className="text-slate-500 block">Expected Rank Band (±12%)</span>
-                    <strong>#{rankPrediction.optimisticRank.toLocaleString()} – #{rankPrediction.conservativeRank.toLocaleString()}</strong>
+                    <strong>#{rankPrediction.optimisticRank.toLocaleString('en-US')} – #{rankPrediction.conservativeRank.toLocaleString('en-US')}</strong>
                   </div>
                 </div>
               </div>

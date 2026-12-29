@@ -89,6 +89,8 @@ const MAX_FILE_SIZE_MB = 50;
 
   const handleFileInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (file) await handleFileUpload(file);
   };
 

@@ -1,10 +1,9 @@
-'use client';
-
 import Link from 'next/link';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { getToolLink } from '@/lib/site-url';
 import { ToolIcon } from '@/components/ui/ToolIcon';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
+import { getDataHandling, type DataHandlingKind } from '@/lib/catalog/data-handling';
 import type { ToolTag } from '@/lib/catalog/types';
 
 interface ToolCardProps {
@@ -19,8 +18,8 @@ interface ToolCardProps {
   beta?: boolean;
   tags?: ToolTag[];
   href?: string;
-  rating?: number;
-  reviews?: number;
+  /** The real tool behind a search alias, for the data label. */
+  dataToolId?: string;
 }
 
 const categoryConfig: Record<string, {
@@ -171,7 +170,14 @@ const TAG_CONFIG: Record<ToolTag, { label: string; className: string }> = {
   beta: { label: 'Beta', className: 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400' },
 };
 
-export function ToolCard({ id, name, description, icon, categoryId, category, featured = false, available = true, beta = false, tags, href, rating, reviews }: ToolCardProps) {
+const DATA_LABEL: Record<DataHandlingKind, string> = {
+  local: '🔒 Local',
+  network: '🌐 Online data',
+  'optional-ai': '✨ AI optional',
+  ai: '✨ Cloud AI',
+};
+
+export function ToolCard({ id, name, description, icon, categoryId, category, featured = false, available = true, beta = false, tags, href, dataToolId }: ToolCardProps) {
   const config = categoryConfig[categoryId ?? ''] ?? defaultConfig;
 
   const primaryTag = ['ai', 'popular', 'new', 'pro', 'beta'].find(t => tags?.includes(t as ToolTag)) as ToolTag | undefined;
@@ -256,7 +262,7 @@ export function ToolCard({ id, name, description, icon, categoryId, category, fe
 
         <div className="flex items-center gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/50 px-2 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">
-            🔒 Local
+            {DATA_LABEL[getDataHandling({ id: dataToolId ?? id, categoryId: categoryId ?? '' }).kind]}
           </span>
           <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">
             ⚡ Free

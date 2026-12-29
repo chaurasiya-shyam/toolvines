@@ -4,7 +4,7 @@
 
 ## Key Developer & Utility Endpoints
 
-- [Complete Tool Index (All 340+ Tools)](/llms-full.txt): Comprehensive directory of every available browser tool with capabilities and endpoints.
+- [Complete Tool Index (All 300+ Tools)](/llms-full.txt): Comprehensive directory of every available browser tool with capabilities and endpoints.
 - [All Tools](/tools): Comprehensive list of all client-side browser tools.
 - [JSON Formatter](/tools/json-formatter): Format and beautify JSON objects dynamically in the browser.
 - [PDF Merger](/tools/pdf-merger): Combine multiple PDF documents securely client-side.
@@ -14,6 +14,6 @@
 
 ## Technical Architecture & Privacy
 
-- **100% Client-Side Processing:** Standard utilities, converters, calculators, and builders run entirely locally inside the user's browser sandbox using WebAPIs (HTML5 Canvas, PDF-Lib, etc.). No file uploads are sent to server databases.
+- **Data handling:** Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
 - **Dynamic Site Schema:** The platform dynamically renders SEO metadata, JSON-LD schemas, and breadcrumbs for indexation.
-- **Product Policy:** Explicit disclosures are detailed on the static [Privacy Policy](/privacy) page. No cookie banner popups are displayed.
+- **Product Policy:** Explicit disclosures are detailed on the static [Privacy Policy](/privacy) page. Analytics cookies load only after a visitor accepts them.

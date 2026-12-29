@@ -1,5 +1,3 @@
-'use client';
-
 import { ShieldCheck, Lock, Zap, CheckCircle2 } from 'lucide-react';
 
 export function SocialProofBanner() {
@@ -15,8 +13,8 @@ export function SocialProofBanner() {
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="relative z-10 min-w-0">
-              <p className="text-sm font-black text-slate-900 dark:text-white truncate">100% Client-Side</p>
-              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Zero Server Uploads</p>
+              <p className="text-sm font-black text-slate-900 dark:text-white truncate">Private File Tools</p>
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Files stay on your device</p>
             </div>
           </div>
 
@@ -27,8 +25,8 @@ export function SocialProofBanner() {
               <Lock className="h-5 w-5" />
             </div>
             <div className="relative z-10 min-w-0">
-              <p className="text-sm font-black text-slate-900 dark:text-white truncate">Zero File Logging</p>
-              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Total Data Privacy</p>
+              <p className="text-sm font-black text-slate-900 dark:text-white truncate">No Sign-Up</p>
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Open a tool and start</p>
             </div>
           </div>
 
@@ -39,8 +37,8 @@ export function SocialProofBanner() {
               <Zap className="h-5 w-5" />
             </div>
             <div className="relative z-10 min-w-0">
-              <p className="text-sm font-black text-slate-900 dark:text-white truncate">Zero Network Delay</p>
-              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Native WASM Speed</p>
+              <p className="text-sm font-black text-slate-900 dark:text-white truncate">No Upload Wait</p>
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Files process on your device</p>
             </div>
           </div>
 
@@ -52,7 +50,7 @@ export function SocialProofBanner() {
             </div>
             <div className="relative z-10 min-w-0">
               <p className="text-sm font-black text-slate-900 dark:text-white truncate">Zero Watermarks</p>
-              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">100% Free &amp; Clean</p>
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Free to use</p>
             </div>
           </div>
         </div>

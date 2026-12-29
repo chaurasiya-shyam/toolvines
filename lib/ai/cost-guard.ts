@@ -10,7 +10,7 @@ import { sha256 } from './rate-limiter-service';
 import { logStructured } from './types';
 
 export const COMMUNITY_DAILY_POOL_FULL_MESSAGE =
-  'Thank you for the huge response today! Our free daily cloud AI capacity is full and resets automatically at 00:00 UTC — please come back tomorrow, keep using our instant offline engine right now, or enter your own OpenAI key above.';
+  'Today\'s free AI capacity is used up. It starts again at 00:00 UTC (5:30 am in India).';
 
 // USD rates per 1M tokens (input / output)
 const MODEL_RATES_USD_PER_1M: { match: string; inUsd: number; outUsd: number }[] = [
@@ -23,11 +23,22 @@ const MODEL_RATES_USD_PER_1M: { match: string; inUsd: number; outUsd: number }[]
   { match: 'claude-3-5-sonnet', inUsd: 3.0, outUsd: 15.0 },
   { match: 'claude-3-7-sonnet', inUsd: 3.0, outUsd: 15.0 },
   { match: 'claude-sonnet', inUsd: 3.0, outUsd: 15.0 },
+  // Paid-tier list prices checked 28 Dec 2026 (ai.google.dev/gemini-api/docs/pricing,
+  // console.groq.com model pages). More specific ids must come first.
+  { match: 'gemini-2.5-flash-lite', inUsd: 0.1, outUsd: 0.4 },
+  { match: 'gemini-2.5-flash', inUsd: 0.3, outUsd: 2.5 },
+  { match: 'gpt-oss-120b', inUsd: 0.33, outUsd: 0.71 },
+  { match: 'gpt-oss-20b', inUsd: 0.17, outUsd: 0.36 },
 ];
+
+function knownModelRate(modelId: string | undefined) {
+  const lower = (modelId || '').toLowerCase();
+  return MODEL_RATES_USD_PER_1M.find((r) => lower.includes(r.match));
+}
 
 export function estimateCostMicroUsd(
   modelId: string | undefined,
-  provider: string,
+  _provider: string,
   inputTokens: number,
   outputTokens: number,
 ): number {
@@ -35,18 +46,11 @@ export function estimateCostMicroUsd(
   const safeOut = Math.max(0, outputTokens);
   if (safeIn === 0 && safeOut === 0) return 0;
 
-  const lower = (modelId || '').toLowerCase();
-  const matched = MODEL_RATES_USD_PER_1M.find((r) => lower.includes(r.match));
-  let inRate = matched?.inUsd ?? 0.1;
-  let outRate = matched?.outUsd ?? 0.4;
-
-  if (!matched && provider === 'groq') {
-    inRate = 0.05;
-    outRate = 0.1;
-  } else if (!matched && provider === 'gemini') {
-    inRate = 0.1;
-    outRate = 0.4;
-  }
+  const matched = knownModelRate(modelId);
+  // Unknown or changed provider tariffs use the highest configured rate floor.
+  // This is still an estimate; provider budgets and invoice reconciliation are mandatory.
+  const inRate = matched?.inUsd ?? 3.0;
+  const outRate = matched?.outUsd ?? 15.0;
 
   // microUSD = USD * 1,000,000 => (tokens * usdPer1M) gives exact microUSD directly!
   return Math.max(1, Math.ceil(safeIn * inRate + safeOut * outRate));
@@ -74,14 +78,22 @@ export function estimateMaxRequestMicroUsd(params: {
   provider: string;
   model?: string;
   inputChars?: number;
+  inputBytes?: number;
+  fallbackModel?: string;
   maxOutputTokens?: number;
 }): number {
   if (params.provider === 'heuristic' || params.provider === 'heuristic_engine' || params.provider === 'byok') {
     return 0;
   }
-  const estimatedInputTokens = Math.max(150, Math.ceil((params.inputChars ?? 1000) / 4) + 250);
+  // Byte-based estimate accounts for Devanagari and other multibyte scripts.
+  // Callers pass the actual UTF-8 envelope; legacy character-only callers use
+  // a conservative three-byte-per-UTF-16-code-unit upper estimate.
+  const estimatedInputTokens = Math.max(150, Math.ceil(params.inputBytes ?? (params.inputChars ?? 1000) * 3) + 512);
   const maxOutTokens = Math.max(100, params.maxOutputTokens ?? 600);
-  return estimateCostMicroUsd(params.model, params.provider, estimatedInputTokens, maxOutTokens);
+  return Math.max(
+    estimateCostMicroUsd(params.model, params.provider, estimatedInputTokens, maxOutTokens),
+    params.fallbackModel ? estimateCostMicroUsd(params.fallbackModel, params.provider, estimatedInputTokens, maxOutTokens) : 0,
+  );
 }
 
 export function getBurstLimitPerMinute(): number {
@@ -315,14 +327,18 @@ export async function checkGlobalAiBudget(): Promise<{
 }
 
 /**
- * Atomically reserves worst-case estimated request spend BEFORE invoking any cloud LLM so
- * concurrent spikes across users/bots cannot push total daily spend past the configured ceiling.
+ * Atomically reserves estimated request spend BEFORE invoking cloud LLMs so
+ * concurrent admissions cannot push the reservation ledger past its configured ceiling.
+ * This is an estimate, not a hard provider invoice cap (retries, pricing, tokenization and
+ * unreported usage vary).
  */
 export async function tryReserveGlobalAiBudget(params: {
   tool: string;
   provider: string;
   model?: string;
   inputChars?: number;
+  inputBytes?: number;
+  fallbackModel?: string;
   maxOutputTokens?: number;
 }): Promise<{
   allowed: boolean;
@@ -395,45 +411,30 @@ export async function tryReserveGlobalAiBudget(params: {
         capMicroUsd,
       };
     } catch {
-      // Fall through to secondary counter backends
+      // Never switch to an independent budget ledger after a shared reservation
+      // fails: the first update may have succeeded before a transport failure.
+      return { allowed: false, dateStr, reservedMicroUsd: 0, spentMicroUsd: 0,
+        capMicroUsd, reason: 'Free AI is temporarily unavailable. Please try again later.' };
     }
   }
 
   if (redisClient.hasConfig()) {
-    const budget = await checkGlobalAiBudget();
-    if (budget.exceeded || budget.spentMicroUsd + reservedMicroUsd > capMicroUsd) {
-      return {
-        allowed: false,
-        dateStr,
-        reservedMicroUsd: 0,
-        spentMicroUsd: budget.spentMicroUsd,
-        capMicroUsd,
-        reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-      };
+    try {
+      const result = await redisClient.reserveBudget(usdKey, reqsKey, reservedMicroUsd, capMicroUsd, reqCap, ttl);
+      if (result) return { allowed: result.allowed, dateStr,
+        reservedMicroUsd: result.allowed ? reservedMicroUsd : 0, spentMicroUsd: result.spent, capMicroUsd,
+        ...(result.allowed ? {} : { reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE }) };
+    } catch {
+      // Do not retry a possibly committed reservation on an independent ledger.
     }
-    const postUsd = await atomicIncrCounter(usdKey, reservedMicroUsd, ttl);
-    const postReqs = await atomicIncrCounter(reqsKey, 1, ttl);
-    if (postUsd > capMicroUsd || postReqs > reqCap) {
-      await Promise.all([
-        atomicAdjustCounter(usdKey, -reservedMicroUsd, ttl),
-        atomicAdjustCounter(reqsKey, -1, ttl),
-      ]).catch(() => {});
-      return {
-        allowed: false,
-        dateStr,
-        reservedMicroUsd: 0,
-        spentMicroUsd: capMicroUsd,
-        capMicroUsd,
-        reason: COMMUNITY_DAILY_POOL_FULL_MESSAGE,
-      };
-    }
-    return {
-      allowed: true,
-      dateStr,
-      reservedMicroUsd,
-      spentMicroUsd: postUsd,
-      capMicroUsd,
-    };
+    return { allowed: false, dateStr, reservedMicroUsd: 0, spentMicroUsd: 0, capMicroUsd,
+      reason: 'Free AI is temporarily unavailable. Please try again later.' };
+  }
+
+  // A process-local counter cannot enforce a global ceiling across production instances.
+  if (process.env.NODE_ENV === 'production' && !process.env.VITEST) {
+    return { allowed: false, dateStr, reservedMicroUsd: 0, spentMicroUsd: 0,
+      capMicroUsd, reason: 'Free AI is temporarily unavailable. Please try again later.' };
   }
 
   return tryReserveLocalCountersSync(
@@ -496,7 +497,9 @@ function tryReserveLocalCountersSync(
 }
 
 /**
- * Reconciles pre-reserved worst-case spend with actual LLM token usage (or releases 100% if failed).
+ * Reconciles a model attempt with validated usage. An attempt the provider
+ * refused before doing any work (`notBilled`) releases its reservation; timeouts,
+ * errors, missing metering or unknown pricing are ambiguous and keep it.
  */
 export async function reconcileGlobalAiSpend(params: {
   tool: string;
@@ -507,29 +510,36 @@ export async function reconcileGlobalAiSpend(params: {
   inputTokens?: number;
   outputTokens?: number;
   failed?: boolean;
+  notBilled?: boolean;
 }): Promise<number> {
   if (params.reservedMicroUsd <= 0) return 0;
-
-  const actualMicroUsd = params.failed
-    ? 0
-    : estimateCostMicroUsd(
-        params.model,
-        params.provider,
-        params.inputTokens ?? 350,
-        params.outputTokens ?? 350,
-      );
+  let actualMicroUsd: number;
+  if (params.notBilled && !params.failed) {
+    actualMicroUsd = 0;
+  } else {
+    if (params.failed || !knownModelRate(params.model) ||
+        !Number.isSafeInteger(params.inputTokens) || !Number.isSafeInteger(params.outputTokens) ||
+        (params.inputTokens ?? 0) <= 0 || (params.outputTokens ?? 0) <= 0) return params.reservedMicroUsd;
+    actualMicroUsd = estimateCostMicroUsd(params.model, params.provider, params.inputTokens!, params.outputTokens!);
+  }
   const diff = actualMicroUsd - params.reservedMicroUsd;
   const ttl = secondsUntilMidnightUtc() + 3600;
   const usdKey = `ai_global_usd:${params.dateStr}`;
-  const reqsKey = `ai_global_reqs:${params.dateStr}`;
 
   try {
-    if (diff !== 0) {
-      await atomicAdjustCounter(usdKey, diff, ttl);
-    }
-    if (params.failed) {
-      await atomicAdjustCounter(reqsKey, -1, ttl);
-    }
+    const adjust = async (key: string, delta: number) => {
+      if (isDynamoAiStateConfigured()) return dynamoAdjustBy(key, delta, ttl);
+      if (redisClient.hasConfig()) {
+        const result = await redisClient.adjustBudget(key, delta, ttl);
+        if (result === null) throw new Error('Budget reconciliation unavailable');
+        return result;
+      }
+      return atomicAdjustCounter(key, delta, ttl);
+    };
+    if (diff !== 0) await adjust(usdKey, diff);
+    // A refused attempt also gives back its slot in the daily request cap.
+    if (actualMicroUsd === 0) await adjust(`ai_global_reqs:${params.dateStr}`, -1);
+
   } catch (err: unknown) {
     logStructured({
       timestamp: new Date().toISOString(),
@@ -553,8 +563,12 @@ export async function recordGlobalAiSpend(params: {
     return 0;
   }
 
-  const inTok = params.inputTokens ?? 350;
-  const outTok = params.outputTokens ?? 350;
+  if (!Number.isSafeInteger(params.inputTokens) || !Number.isSafeInteger(params.outputTokens) ||
+      (params.inputTokens ?? 0) < 0 || (params.outputTokens ?? 0) < 0) {
+    throw new Error('Actual usage is required for spend recording.');
+  }
+  const inTok = params.inputTokens!;
+  const outTok = params.outputTokens!;
   const microUsd = estimateCostMicroUsd(params.model, params.provider, inTok, outTok);
   const dateStr = getTodayUtcDateStr();
   const ttl = secondsUntilMidnightUtc() + 3600;

@@ -581,7 +581,7 @@ export default function WorldClock() {
           <div className="flex gap-2">
             <div className="relative flex-1">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">🔍</span>
-              <input
+              <input aria-label="Live"
                 type="text"
                 placeholder="Search city or timezone — e.g. New York, Tokyo, UTC, Asia/Kolkata..."
                 value={searchQuery}
@@ -797,7 +797,7 @@ export default function WorldClock() {
                         </div>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleRemoveCity(city.tz); }}
-                          className="opacity-0 group-hover:opacity-100 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all"
+                          className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all"
                           title="Remove"
                         >✕</button>
                       </div>
@@ -842,7 +842,7 @@ export default function WorldClock() {
                       </span>
                       <button
                         onClick={() => handleRemoveCity(city.tz)}
-                        className="opacity-0 group-hover:opacity-100 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all"
+                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all"
                         title="Remove"
                       >✕</button>
                     </div>

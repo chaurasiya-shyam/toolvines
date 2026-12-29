@@ -17,6 +17,7 @@ import {
   Shape, Category, CustomFieldSchema, DEFAULT_BACKDROP,
   saveSessionImages, loadSessionImages, loadPdfJs
 } from './utils/annotationTypes';
+import { copyText } from '@/lib/clipboard';
 
 export default function UniversalAnnotationTool({ tool }: { tool: any }) {
   const [, startTransition] = useTransition();
@@ -149,6 +150,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
 
     state.setImageName(file.name);
@@ -179,7 +182,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       const pdfjs = await loadPdfJs();
       if (!pdfjs) return;
       const fileData = await file.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: fileData }).promise;
+      const doc = await pdfjs.getDocument({ isEvalSupported: false, data: fileData }).promise;
 
       const numPages = doc.numPages;
       if (numPages === 0) throw new Error('PDF has no pages.');
@@ -195,7 +198,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         canvas.height = viewport.height;
         const context = canvas.getContext('2d');
         if (context) {
-          await page.render({ canvasContext: context, viewport }).promise;
+          await page.render({ canvas: null, canvasContext: context, viewport }).promise;
           pageUrls.push(canvas.toDataURL('image/png'));
         }
       }
@@ -225,6 +228,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
   const handleJsonUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
 
     const reader = new FileReader();
@@ -567,9 +572,9 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     link.click();
   };
 
-  const copyJsonToClipboard = () => {
-    navigator.clipboard.writeText(state.jsonText);
-    state.setStatusMessage('JSON copied to clipboard!');
+  const copyJsonToClipboard = async () => {
+    const ok = await copyText(state.jsonText);
+    state.setStatusMessage(ok ? 'JSON copied to clipboard!' : 'Copy failed. Please select the JSON and copy it manually.');
     setTimeout(() => state.setStatusMessage(null), 2000);
   };
 
@@ -756,7 +761,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     <div
       id="annotation-tool-outer-shell"
       ref={outerContainerRef}
-      className={`flex flex-col min-h-150 h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 relative ${state.isFullscreen ? 'fixed inset-0 z-150 w-screen h-screen p-3' : ''}`}
+      className={`flex flex-col min-h-150 border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 ${state.isFullscreen ? 'fixed inset-0 z-150 w-screen h-dvh p-3' : 'relative h-[calc(100vh-140px)]'}`}
     >
       <input ref={jsonFileInputRef} type="file" accept=".json" onChange={handleJsonUpload} className="hidden" />
 

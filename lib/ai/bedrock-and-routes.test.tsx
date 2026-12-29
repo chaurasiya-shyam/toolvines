@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import React from 'react';
 import { BedrockProvider, isBedrockConfigured, resetBedrockModelCooldownsForTests } from './providers/bedrock-provider';
 import { ALLOWED_AI_TOOLS, getAiTaskSpec, isKnownAiTool } from './task-specs';
@@ -11,9 +11,7 @@ import { POST as postAiStream } from '@/app/api/ai/stream/route';
 import { aiService } from './orchestrator';
 import { redisClient } from './redis';
 import { checkAiRateLimit, getAiRateLimitStatus } from './rate-limiter-service';
-import { FormattedChatMessage } from '@/components/tools/ai/AiChatThread';
-import AiProductivityEngine from '@/components/tools/ai/AiProductivityEngine';
-import { getToolById } from '@/lib/catalog';
+import { AiMarkdown } from '@/components/tools/ai/AiMarkdown';
 
 describe('Amazon Bedrock Integration & Security Audit Verification', () => {
   beforeEach(() => {
@@ -40,10 +38,12 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
         usage: { inputTokens: 42, outputTokens: 12 },
       });
 
+    const admit = vi.fn().mockResolvedValue(true);
     const provider = new BedrockProvider(5000, { send: mockSend } as any);
     const res = await provider.invokeConverse({
       modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
       fallbackModelId: 'apac.amazon.nova-pro-v1:0',
+      admit,
       systemPrompt: 'Write SQL.',
       messages: [{ role: 'user', content: 'Get active users' }],
       maxTokens: 300,
@@ -51,9 +51,24 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     });
 
     expect(mockSend).toHaveBeenCalledTimes(2);
+    expect(admit).toHaveBeenNthCalledWith(1, 'in.anthropic.claude-haiku-4-5-20251001-v1:0');
+    expect(admit).toHaveBeenNthCalledWith(2, 'apac.amazon.nova-pro-v1:0');
     expect(res.modelId).toBe('apac.amazon.nova-pro-v1:0');
     expect(res.text).toContain('SELECT id FROM users');
     expect(res.usage).toEqual({ inputTokens: 42, outputTokens: 12 });
+  });
+
+  test('Bedrock refuses unadmitted fallback after an ambiguous failure', async () => {
+    const mockSend = vi.fn().mockRejectedValueOnce(Object.assign(new Error('timeout'), { name: 'ModelTimeoutException' }));
+    const admit = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const provider = new BedrockProvider(5000, { send: mockSend } as any);
+    await expect(provider.invokeConverse({
+      modelId: 'in.anthropic.claude-haiku-4-5-20251001-v1:0',
+      fallbackModelId: 'apac.amazon.nova-pro-v1:0', admit, systemPrompt: 'Write SQL.',
+      messages: [{ role: 'user', content: 'Get active users' }], maxTokens: 300, temperature: 0.1,
+    })).rejects.toThrow('AI budget admission refused');
+    expect(admit).toHaveBeenCalledTimes(2);
+    expect(mockSend).toHaveBeenCalledTimes(1);
   });
 
   test('BedrockProvider extracts strict structured JSON from Converse toolUse blocks', async () => {
@@ -120,8 +135,8 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     expect(events.join('')).toBe('Hello Bedrock!');
   });
 
-  test('Task spec registry covers all 25 production AI tools and excludes retired tools', () => {
-    expect(ALLOWED_AI_TOOLS.length).toBe(25);
+  test('Task spec registry covers every production AI tool and excludes retired tools', () => {
+    expect(ALLOWED_AI_TOOLS.length).toBe(23);
     expect(isKnownAiTool('sql-query-generator')).toBe(true);
     expect(isKnownAiTool('requirement-parser')).toBe(true);
     expect(isKnownAiTool('case-converter')).toBe(true);
@@ -289,37 +304,76 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
     expect(chunks.join('\n\n')).toBe(fullText);
   });
 
-  test('isBedrockConfigured detects explicit enablement cleanly', () => {
-    delete process.env.AWS_BEDROCK_ENABLED;
-    delete process.env.BEDROCK_ENABLED;
-    expect(isBedrockConfigured()).toBe(false);
-    process.env.AWS_BEDROCK_ENABLED = 'true';
-    expect(isBedrockConfigured()).toBe(true);
+  test('a throttled Bedrock attempt is reported as unbilled; a server error is not', async () => {
+    const throttled = Object.assign(new Error('Rate exceeded'), { name: 'ThrottlingException', $metadata: { httpStatusCode: 429 } });
+    const serverError = Object.assign(new Error('Internal'), { name: 'InternalServerException', $metadata: { httpStatusCode: 500 } });
+    const mockSend = vi.fn()
+      .mockRejectedValueOnce(throttled)
+      .mockRejectedValueOnce(serverError);
+    const settle = vi.fn().mockResolvedValue(undefined);
+    const provider = new BedrockProvider(5000, { send: mockSend } as any);
+    await expect(provider.invokeConverse({
+      modelId: 'apac.amazon.nova-micro-v1:0',
+      fallbackModelId: 'apac.amazon.nova-lite-v1:0',
+      admit: vi.fn().mockResolvedValue(true),
+      settle,
+      systemPrompt: 'x',
+      messages: [{ role: 'user', content: 'hello' }],
+      maxTokens: 100,
+      temperature: 0,
+    })).rejects.toThrow();
+    expect(settle.mock.calls.map(([outcome]) => outcome.kind)).toEqual(['rejected', 'unknown']);
   });
 
-  test('FormattedChatMessage renders Markdown pipe tables into HTML tables', () => {
+  test('isBedrockConfigured detects explicit enablement cleanly', () => {
+    vi.stubEnv('AWS_BEDROCK_ENABLED', '');
+    vi.stubEnv('BEDROCK_ENABLED', '');
+    // Keep the result independent of credentials present on the test machine.
+    vi.stubEnv('AWS_ACCESS_KEY_ID', '');
+    vi.stubEnv('AWS_SECRET_ACCESS_KEY', '');
+    vi.stubEnv('AWS_LAMBDA_FUNCTION_NAME', '');
+    vi.stubEnv('AWS_EXECUTION_ENV', '');
+    vi.stubEnv('ECS_CONTAINER_METADATA_URI', '');
+    vi.stubEnv('ECS_CONTAINER_METADATA_URI_V4', '');
+    vi.stubEnv('AWS_WEB_IDENTITY_TOKEN_FILE', '');
+    expect(isBedrockConfigured()).toBe(false);
+    vi.stubEnv('AWS_BEDROCK_ENABLED', 'true');
+    expect(isBedrockConfigured()).toBe(true);
+    vi.unstubAllEnvs();
+  });
+
+  test('AiMarkdown renders Markdown pipe tables into HTML tables', () => {
     const mdTable = [
       '| Task | Owner | Priority | Timeline |',
       '| :--- | :--- | :--- | :--- |',
       '| Migrate AI to Bedrock | Shyam | High | Today |',
     ].join('\n');
 
-    const { container } = render(<FormattedChatMessage content={mdTable} isUser={false} />);
+    const { container } = render(<AiMarkdown text={mdTable} />);
     const table = container.querySelector('table');
     expect(table).not.toBeNull();
     expect(container.querySelectorAll('th').length).toBe(4);
     expect(container.textContent).toContain('Migrate AI to Bedrock');
   });
 
-  test('AiProductivityEngine displays validation error banner when submitted empty', () => {
-    const tool = getToolById('ai-text-summarizer')!;
-    render(<AiProductivityEngine tool={tool} />);
+  test('POST /api/ai/process answers 503 with a reason when the AI gives nothing back', async () => {
+    vi.spyOn(aiService, 'processRequest').mockResolvedValue({ success: false, cached: false, message: 'Try later.' });
+    vi.spyOn(redisClient, 'incr').mockResolvedValue(1);
+    vi.spyOn(redisClient, 'expire').mockResolvedValue(true);
 
-    const btn = screen.getByRole('button', { name: /Generate AI Draft/i });
-    fireEvent.click(btn);
-
-    const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('required');
+    const res = await postAiProcess(
+      new Request('https://toolvines.com/api/ai/process', {
+        method: 'POST',
+        headers: {
+          origin: 'https://toolvines.com',
+          'content-type': 'application/json',
+          'cloudfront-viewer-address': '198.51.100.77:443',
+        },
+        body: JSON.stringify({ tool: 'sql-query-generator', prompt: 'Top customers' }),
+      }),
+    );
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ success: false, message: 'Try later.' });
   });
 
   test('checkAiRateLimit enforces quota after 20 requests cleanly', async () => {

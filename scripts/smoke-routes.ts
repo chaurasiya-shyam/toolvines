@@ -1,7 +1,7 @@
 import { generateStaticParams as generateTopLevelToolParams } from '../app/[toolId]/page';
 import { generateMetadata as generateToolMetadata, generateStaticParams as generateToolParams } from '../app/tools/[id]/page';
 import { generateMetadata as generateCategoryMetadata, generateStaticParams as generateCategoryParams } from '../app/categories/[id]/page';
-import { generateMetadata as generateImageTargetMetadata, generateStaticParams as generateImageTargetParams } from '../app/image-to/[target]/page';
+import { generateMetadata as generateImageTargetMetadata, generateStaticParams as generateImageTargetParams } from '../app/compress-image-to/[target]/page';
 import { imageConverterAliasSlugs } from '../lib/catalog/image-converter-aliases';
 import { toolIntentAliasSlugs } from '../lib/catalog/tool-intent-aliases';
 import { categories, tools } from '../lib/catalog/data';
@@ -67,8 +67,8 @@ async function main() {
   const firstTarget = imageTargetParams[0]?.target;
   assert(firstTarget, 'No image target params available for smoke test.');
   const imageTargetMetadata = await generateImageTargetMetadata({ params: Promise.resolve({ target: firstTarget }) });
-  assert(imageTargetMetadata.alternates?.canonical === `/image-to/${firstTarget}`, 'Image target canonical metadata mismatch.');
-  assert(imageTargetMetadata.openGraph?.url?.toString().endsWith(`/image-to/${firstTarget}`), 'Image target Open Graph URL mismatch.');
+  assert(imageTargetMetadata.alternates?.canonical === `/compress-image-to/${firstTarget}`, 'Image target canonical metadata mismatch.');
+  assert(imageTargetMetadata.openGraph?.url?.toString().endsWith(`/compress-image-to/${firstTarget}`), 'Image target Open Graph URL mismatch.');
   const invalidImageTargetMetadata = await generateImageTargetMetadata({ params: Promise.resolve({ target: '0kb' }) });
   assert(typeof invalidImageTargetMetadata.robots === 'object' && invalidImageTargetMetadata.robots?.index === false, 'Invalid image target metadata should be noindex.');
   console.log('Route smoke checks passed.');

@@ -176,9 +176,24 @@ async function main() {
     assert(hasSchemaType(categoryPage.html, 'FAQPage'), 'Category page should render FAQ schema.');
     assert(hasSchemaType(categoryPage.html, 'BreadcrumbList'), 'Category page should render breadcrumb schema.');
 
-    const intentPage = await fetchHtml('/image-to/50kb');
+    const intentPage = await fetchHtml('/compress-image-to/50kb');
     assert(intentPage.response.status === 200, 'Intent page should return 200.');
-    assert(canonicalEndsWith(intentPage.html, '/image-to/50kb'), 'Intent page canonical tag mismatch.');
+    assert(canonicalEndsWith(intentPage.html, '/compress-image-to/50kb'), 'Intent page canonical tag mismatch.');
+
+    // Legacy duplicate URLs permanently redirect to their one canonical page.
+    for (const [legacy, canonical] of [
+      ['/image-to/50kb', '/compress-image-to/50kb'],
+      ['/compress-jpg-to-50kb', '/compress-jpg-to/50kb'],
+      ['/compress-jpeg-to-20kb', '/compress-jpg-to/20kb'],
+      ['/unlock-pdf', '/tools/pdf-unlocker'],
+    ] as const) {
+      const res = await fetch(`${BASE_URL}${legacy}`, { redirect: 'manual' });
+      const location = res.headers.get('location') || '';
+      assert(
+        (res.status === 301 || res.status === 308) && location.endsWith(canonical),
+        `${legacy} should permanently redirect to ${canonical} (got ${res.status} ${location}).`,
+      );
+    }
 
     const missingToolPage = await fetchHtml('/tools/__missing-tool__');
     assert(
@@ -186,7 +201,7 @@ async function main() {
       'Missing tool page should render as a not found or noindex page.',
     );
 
-    const invalidImageTargetPage = await fetchHtml('/image-to/0kb');
+    const invalidImageTargetPage = await fetchHtml('/compress-image-to/0kb');
     assert(
       invalidImageTargetPage.response.status === 404 || hasNotFoundBody(invalidImageTargetPage.html) || hasMetaRobotsNoindex(invalidImageTargetPage.html),
       'Invalid image target page should render as a not found or noindex page.',

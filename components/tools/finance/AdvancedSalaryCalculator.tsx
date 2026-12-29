@@ -2,8 +2,10 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { ChevronDown } from 'lucide-react';
+import { computeIncomeTax, CURRENT_FISCAL_YEAR, getStandardDeduction } from '@/lib/finance/income-tax';
 
 type SalaryTab = 'ctc-to-inhand' | 'inhand-to-ctc' | 'hike-promo' | 'comparison';
 
@@ -13,46 +15,6 @@ const fmtK = (n: number) => {
   if (n >= 100000) return `₹ ${(n / 100000).toFixed(2).replace(/\.00$/, '')} L`;
   return fmtIN(n);
 };
-
-// Indian Tax slabs for FY 2024-25 (New Regime, post Budget 2024)
-export function calculateIncomeTax(taxableIncome: number, regime: 'new' | 'old'): number {
-  if (taxableIncome <= 0) return 0;
-  let tax = 0;
-
-  if (regime === 'new') {
-    if (taxableIncome <= 300000) tax = 0;
-    else if (taxableIncome <= 700000) tax = (taxableIncome - 300000) * 0.05;
-    else if (taxableIncome <= 1000000) tax = 20000 + (taxableIncome - 700000) * 0.10;
-    else if (taxableIncome <= 1200000) tax = 50000 + (taxableIncome - 1000000) * 0.15;
-    else if (taxableIncome <= 1500000) tax = 80000 + (taxableIncome - 1200000) * 0.20;
-    else tax = 140000 + (taxableIncome - 1500000) * 0.30;
-    if (taxableIncome <= 700000) tax = 0; // Sec 87A rebate
-  } else {
-    if (taxableIncome <= 250000) tax = 0;
-    else if (taxableIncome <= 500000) tax = (taxableIncome - 250000) * 0.05;
-    else if (taxableIncome <= 1000000) tax = 12500 + (taxableIncome - 500000) * 0.20;
-    else tax = 112500 + (taxableIncome - 1000000) * 0.30;
-    if (taxableIncome <= 500000) tax = 0; // Sec 87A rebate
-  }
-
-  // Surcharge (simplified – under ₹50L for most salaried)
-  let surcharge = 0;
-  if (regime === 'new') {
-    if (taxableIncome > 20000000) surcharge = tax * 0.25;
-    else if (taxableIncome > 10000000) surcharge = tax * 0.15;
-    else if (taxableIncome > 5000000) surcharge = tax * 0.10;
-  } else {
-    if (taxableIncome > 50000000) surcharge = tax * 0.37;
-    else if (taxableIncome > 20000000) surcharge = tax * 0.25;
-    else if (taxableIncome > 10000000) surcharge = tax * 0.15;
-    else if (taxableIncome > 5000000) surcharge = tax * 0.10;
-  }
-
-  return Math.round((tax + surcharge) * 1.04); // +4% cess
-}
-
-// Backward-compatible alias for other modules that import this name
-export { calculateIncomeTax as calculateTaxJuly2024 };
 
 interface SalaryConfig {
   ctc: number;
@@ -165,11 +127,11 @@ function computeBreakdown(cfg: SalaryConfig): SalaryBreakdown {
   const mealExemptionLimit = 26400;
   const mealExemption = Math.min(meal, mealExemptionLimit);
 
-  // Standard deduction (FY 2024-25)
-  const stdDeduction = regime === 'new' ? 75000 : 50000;
+  const stdDeduction = getStandardDeduction(CURRENT_FISCAL_YEAR, regime, true);
 
   // Total Chapter VI-A deductions (only relevant for Old Regime)
-  const capped80C = Math.min(Math.max(0, ded80C), 150000);
+  // The employee's own PF counts towards the ₹1.5L Section 80C limit, not on top of it.
+  const capped80C = Math.min(Math.max(0, ded80C) + employeePF, 150000);
   const capped80D = Math.min(Math.max(0, ded80D), 100000);
   const cappedNps = Math.min(Math.max(0, dedNps), 50000);
 
@@ -178,17 +140,17 @@ function computeBreakdown(cfg: SalaryConfig): SalaryBreakdown {
   let totalDeductions: number;
 
   if (regime === 'new') {
-    // New Regime: only std deduction + employee PF (EPF is not deductible u/s 80C in new regime)
-    totalDeductions = stdDeduction + employeePF + profTax;
+    // New Regime: only the standard deduction. Employee PF and professional tax are not deductible.
+    totalDeductions = stdDeduction;
     taxableIncome = Math.max(0, grossSalary - totalDeductions);
   } else {
-    // Old Regime: std deduction + HRA + LTA + meal + 80C + 80D + NPS + profTax + employeePF
+    // Old Regime: std deduction + HRA + LTA + meal + 80C (including employee PF) + 80D + NPS + profTax
     totalDeductions = stdDeduction + hraExemption + ltaExemption + mealExemption +
-      capped80C + capped80D + cappedNps + profTax + employeePF;
+      capped80C + capped80D + cappedNps + profTax;
     taxableIncome = Math.max(0, grossSalary - totalDeductions);
   }
 
-  const incomeTax = calculateIncomeTax(taxableIncome, regime);
+  const incomeTax = computeIncomeTax(taxableIncome, regime, CURRENT_FISCAL_YEAR).total;
 
   // Take-home = Gross − employee PF − prof tax − income tax
   const inHandAnnual = Math.max(0, grossSalary - employeePF - profTax - incomeTax);
@@ -224,6 +186,7 @@ function reverseCtcLookup(targetMonthly: number, cfg: Omit<SalaryConfig, 'ctc'>)
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
+  const preset = useToolPreset();
   const [activeTab, setActiveTab] = useState<SalaryTab>('ctc-to-inhand');
 
   // ── Global Params ───────────────────────────────────────────
@@ -253,7 +216,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
   // URL query param init
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const q = new URLSearchParams(window.location.search);
+    const q = readToolQuery(preset);
     const qCtc = q.get('ctc');
     const qTool = q.get('tool');
     if (qCtc) {
@@ -266,7 +229,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
       };
       if (map[qTool]) setActiveTab(map[qTool]);
     }
-  }, []);
+  }, [preset]);
 
   const baseConfig = useMemo<Omit<SalaryConfig, 'ctc'>>(() => ({
     basicPct, hraCity, monthlyRentPaid, mealAllowance, ltaAnnual, specialAllowance, bonusAnnual,
@@ -288,7 +251,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
     return { bA, bB, diff: Math.abs(bB.inHandMonthly - bA.inHandMonthly), winner: bB.inHandMonthly >= bA.inHandMonthly ? 'Offer B' : 'Offer A' };
   }, [baseConfig, ctcA, ctcB]);
 
-  const ctcCopyText = `Salary Breakdown (FY 2024-25, ${regime === 'new' ? 'New' : 'Old'} Regime)\n` +
+  const ctcCopyText = `Salary Breakdown (FY ${CURRENT_FISCAL_YEAR}, ${regime === 'new' ? 'New' : 'Old'} Regime)\n` +
     `Annual CTC: ${fmtK(breakdown.ctc)}\nBasic Salary: ${fmtIN(breakdown.basic)}\n` +
     `HRA Provided: ${fmtIN(breakdown.hra)} | HRA Exemption: ${fmtIN(breakdown.hraExemption)}\n` +
     `Gross Salary: ${fmtIN(breakdown.grossSalary)}\nEmployee PF: ${fmtIN(breakdown.employeePF)}\n` +
@@ -312,7 +275,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
           <div>
             <label className="tv-label">Basic Salary (% of CTC)</label>
             <div className="flex items-center gap-2 mt-1">
-              <input type="range" min="30" max="60" step="5" value={basicPct} onChange={e => setBasicPct(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input aria-label="Basic Salary (% of CTC)" type="range" min="30" max="60" step="5" value={basicPct} onChange={e => setBasicPct(Number(e.target.value))} className="w-full accent-indigo-600" />
               <span className="text-xs font-mono font-bold text-indigo-700 w-10 text-right">{basicPct}%</span>
             </div>
           </div>
@@ -329,33 +292,33 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
           {/* Monthly Rent */}
           <div>
             <label className="tv-label">Monthly Rent Paid (₹)</label>
-            <input type="number" value={monthlyRentPaid === 0 ? '' : monthlyRentPaid} onChange={e => setMonthlyRentPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 20000" />
+            <input aria-label="Monthly Rent Paid (₹)" type="number" value={monthlyRentPaid === 0 ? '' : monthlyRentPaid} onChange={e => setMonthlyRentPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 20000" />
             <p className="text-[10px] text-slate-400 mt-0.5">For HRA exemption calc</p>
           </div>
 
           {/* Meal */}
           <div>
             <label className="tv-label">Meal Allowance (Annual ₹)</label>
-            <input type="number" value={mealAllowance === 0 ? '' : mealAllowance} onChange={e => setMealAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 26400" />
+            <input aria-label="Meal Allowance (Annual ₹)" type="number" value={mealAllowance === 0 ? '' : mealAllowance} onChange={e => setMealAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 26400" />
             <p className="text-[10px] text-slate-400 mt-0.5">Exempt up to ₹26,400/yr</p>
           </div>
 
           {/* LTA */}
           <div>
             <label className="tv-label">LTA (Annual ₹)</label>
-            <input type="number" value={ltaAnnual === 0 ? '' : ltaAnnual} onChange={e => setLtaAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 50000" />
+            <input aria-label="LTA (Annual ₹)" type="number" value={ltaAnnual === 0 ? '' : ltaAnnual} onChange={e => setLtaAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 50000" />
           </div>
 
           {/* Special allowance */}
           <div>
             <label className="tv-label">Special Allowance (Annual ₹)</label>
-            <input type="number" value={specialAllowance === 0 ? '' : specialAllowance} onChange={e => setSpecialAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="Fully taxable" />
+            <input aria-label="Special Allowance (Annual ₹)" type="number" value={specialAllowance === 0 ? '' : specialAllowance} onChange={e => setSpecialAllowance(Number(e.target.value))} className="tv-input mt-1" placeholder="Fully taxable" />
           </div>
 
           {/* Bonus */}
           <div>
             <label className="tv-label">Annual Bonus / ESOP Value (₹)</label>
-            <input type="number" value={bonusAnnual === 0 ? '' : bonusAnnual} onChange={e => setBonusAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="Performance bonus" />
+            <input aria-label="Annual Bonus / ESOP Value (₹)" type="number" value={bonusAnnual === 0 ? '' : bonusAnnual} onChange={e => setBonusAnnual(Number(e.target.value))} className="tv-input mt-1" placeholder="Performance bonus" />
           </div>
 
           {/* Deductions for old regime */}
@@ -363,15 +326,15 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
             <>
               <div>
                 <label className="tv-label">80C Investments (₹)</label>
-                <input type="number" value={ded80C === 0 ? '' : ded80C} onChange={e => setDed80C(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1.5L" />
+                <input aria-label="Section 80C deduction" type="number" value={ded80C === 0 ? '' : ded80C} onChange={e => setDed80C(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1.5L" />
               </div>
               <div>
                 <label className="tv-label">80D Health Premium (₹)</label>
-                <input type="number" value={ded80D === 0 ? '' : ded80D} onChange={e => setDed80D(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1L" />
+                <input aria-label="Section 80D deduction" type="number" value={ded80D === 0 ? '' : ded80D} onChange={e => setDed80D(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹1L" />
               </div>
               <div>
                 <label className="tv-label">NPS 80CCD(1B) (₹)</label>
-                <input type="number" value={dedNps === 0 ? '' : dedNps} onChange={e => setDedNps(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹50k" />
+                <input aria-label="NPS 80CCD(1B) deduction" type="number" value={dedNps === 0 ? '' : dedNps} onChange={e => setDedNps(Number(e.target.value))} className="tv-input mt-1" placeholder="Max ₹50k" />
               </div>
             </>
           )}
@@ -417,10 +380,10 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span>Annual Cost to Company (CTC)</span>
                 <span className="text-indigo-600">{fmtK(ctc)}</span>
               </div>
-              <input type="range" min="100000" max="10000000" step="50000" value={ctc} onChange={e => setCtc(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={ctc === 0 ? '' : ctc} onChange={e => setCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1200000 (12 LPA)" />
+              <input aria-label="Annual Cost to Company (CTC)" type="range" min="100000" max="10000000" step="50000" value={ctc} onChange={e => setCtc(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input aria-label="Annual CTC" type="number" value={ctc === 0 ? '' : ctc} onChange={e => setCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1200000 (12 LPA)" />
             </div>
-            <p className="text-[10px] text-slate-400">Calculations use FY 2024-25 progressive tax slabs. Standard deduction ₹75,000 (New) / ₹50,000 (Old) applied automatically.</p>
+            <p className="text-[10px] text-slate-400">Calculations use FY {CURRENT_FISCAL_YEAR} progressive tax slabs. Standard deduction ₹75,000 (New) / ₹50,000 (Old) applied automatically.</p>
           </div>
 
           <div className="lg:col-span-8 space-y-5">
@@ -435,7 +398,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <div className="mt-4 grid grid-cols-3 gap-2 border-t border-indigo-100 pt-3 text-[10px] text-slate-500">
                   <div><span className="block">Annual Take-Home</span><span className="font-bold text-slate-800">{fmtK(breakdown.inHandAnnual)}</span></div>
                   <div><span className="block">Gross Salary</span><span className="font-bold text-slate-800">{fmtK(breakdown.grossSalary)}</span></div>
-                  <div><span className="block">Effective Tax Rate</span><span className="font-bold text-orange-600">{breakdown.effectiveTaxRate.toFixed(1)}%</span></div>
+                  <div><span className="block">Effective Tax Rate</span><span className="font-bold text-orange-700">{breakdown.effectiveTaxRate.toFixed(1)}%</span></div>
                 </div>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col justify-between">
@@ -500,7 +463,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                       ...(regime === 'old' && breakdown.totalDeductions80C > 0 ? [{ label: '80C Investments (−)', annual: -breakdown.totalDeductions80C, color: 'text-emerald-600' }] : []),
                       ...(regime === 'old' && breakdown.totalDeductions80D > 0 ? [{ label: '80D Health Premium (−)', annual: -breakdown.totalDeductions80D, color: 'text-emerald-600' }] : []),
                       ...(regime === 'old' && breakdown.totalDeductionsNps > 0 ? [{ label: '80CCD(1B) NPS (−)', annual: -breakdown.totalDeductionsNps, color: 'text-emerald-600' }] : []),
-                      { label: 'Taxable Income', annual: breakdown.taxableIncome, color: 'text-orange-600 font-semibold font-sans' },
+                      { label: 'Taxable Income', annual: breakdown.taxableIncome, color: 'text-orange-700 font-semibold font-sans' },
                       { label: 'Income Tax (incl. cess)', annual: breakdown.incomeTax, color: 'text-red-600 font-bold font-sans' },
                     ].map(({ label, annual, color }) => (
                       <div key={label} className="flex justify-between">
@@ -600,8 +563,8 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span>Desired Monthly In-Hand</span>
                 <span className="text-indigo-600">{fmtIN(targetInHand)}</span>
               </div>
-              <input type="range" min="20000" max="500000" step="2000" value={targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={targetInHand === 0 ? '' : targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 80000 (₹80k / month)" />
+              <input aria-label="Desired Monthly In-Hand" type="range" min="20000" max="500000" step="2000" value={targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input aria-label="Desired monthly in-hand" type="number" value={targetInHand === 0 ? '' : targetInHand} onChange={e => setTargetInHand(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 80000 (₹80k / month)" />
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-500">
               💡 Uses binary search to compute the exact annual CTC package required to deliver your target take-home under the selected tax regime and salary structure.
@@ -621,7 +584,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <div><span className="block">Monthly EPF</span><span className="font-bold text-slate-800">{fmtIN(Math.round(reverseResult.breakdown.employeePF / 12))}</span></div>
                 <div><span className="block">HRA Exemption</span><span className="font-bold text-emerald-600">{fmtIN(reverseResult.breakdown.hraExemption)}/yr</span></div>
                 <div><span className="block">Taxable Income</span><span className="font-bold text-slate-800">{fmtK(reverseResult.breakdown.taxableIncome)}</span></div>
-                <div><span className="block">Effective Tax Rate</span><span className="font-bold text-orange-600">{reverseResult.breakdown.effectiveTaxRate.toFixed(1)}%</span></div>
+                <div><span className="block">Effective Tax Rate</span><span className="font-bold text-orange-700">{reverseResult.breakdown.effectiveTaxRate.toFixed(1)}%</span></div>
               </div>
               <div className="mt-4 flex justify-end">
                 <CopyBtn value={`Required CTC for ₹${targetInHand.toLocaleString('en-IN')}/month in-hand: ${fmtIN(reverseResult.ctc)} (${regime} regime)`} />
@@ -641,16 +604,16 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                 <span>Current Annual CTC</span>
                 <span className="text-indigo-600">{fmtK(hikeCtc)}</span>
               </div>
-              <input type="range" min="100000" max="10000000" step="50000" value={hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={hikeCtc === 0 ? '' : hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="Current CTC (annual)" />
+              <input aria-label="Current Annual CTC" type="range" min="100000" max="10000000" step="50000" value={hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input aria-label="Current annual CTC" type="number" value={hikeCtc === 0 ? '' : hikeCtc} onChange={e => setHikeCtc(Number(e.target.value))} className="tv-input mt-2" placeholder="Current CTC (annual)" />
             </div>
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1">
                 <span>Hike Percentage</span>
                 <span className="text-indigo-600">{hikePct}%</span>
               </div>
-              <input type="range" min="0" max="100" step="1" value={hikePct} onChange={e => setHikePct(Number(e.target.value))} className="w-full accent-indigo-600" />
-              <input type="number" value={hikePct === 0 ? '' : hikePct} onChange={e => setHikePct(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 15 for 15%" />
+              <input aria-label="Hike Percentage" type="range" min="0" max="100" step="1" value={hikePct} onChange={e => setHikePct(Number(e.target.value))} className="w-full accent-indigo-600" />
+              <input aria-label="Hike percentage" type="number" value={hikePct === 0 ? '' : hikePct} onChange={e => setHikePct(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 15 for 15%" />
             </div>
           </div>
 
@@ -712,11 +675,11 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
             <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Salary Offer Details</h3>
             <div>
               <label className="tv-label">Offer A — Annual CTC</label>
-              <input type="number" value={ctcA === 0 ? '' : ctcA} onChange={e => setCtcA(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1000000 (10 LPA)" />
+              <input aria-label="Offer A — Annual CTC" type="number" value={ctcA === 0 ? '' : ctcA} onChange={e => setCtcA(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1000000 (10 LPA)" />
             </div>
             <div>
               <label className="tv-label">Offer B — Annual CTC</label>
-              <input type="number" value={ctcB === 0 ? '' : ctcB} onChange={e => setCtcB(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1200000 (12 LPA)" />
+              <input aria-label="Offer B — Annual CTC" type="number" value={ctcB === 0 ? '' : ctcB} onChange={e => setCtcB(Number(e.target.value))} className="tv-input mt-1" placeholder="e.g. 1200000 (12 LPA)" />
             </div>
             <p className="text-[10px] text-slate-400">Both offers use the same salary structure settings configured above.</p>
           </div>
@@ -739,7 +702,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
                       <div className="flex justify-between"><span>Annual CTC</span><span className="font-bold">{fmtK(bd.ctc)}</span></div>
                       <div className="flex justify-between"><span>Gross Monthly</span><span className="font-bold">{fmtIN(Math.round(bd.grossSalary / 12))}</span></div>
                       <div className="flex justify-between"><span>Annual Tax</span><span className="font-bold text-red-500">{fmtK(bd.incomeTax)}</span></div>
-                      <div className="flex justify-between"><span>Effective Rate</span><span className="font-bold text-orange-600">{bd.effectiveTaxRate.toFixed(1)}%</span></div>
+                      <div className="flex justify-between"><span>Effective Rate</span><span className="font-bold text-orange-700">{bd.effectiveTaxRate.toFixed(1)}%</span></div>
                       <div className="flex justify-between border-t border-indigo-100 pt-1.5"><span className="font-semibold">Monthly In-Hand</span><span className="font-black text-indigo-700 text-sm">{fmtIN(bd.inHandMonthly)}</span></div>
                     </div>
                   </div>
@@ -760,7 +723,7 @@ export default function AdvancedSalaryCalculator({ tool }: ToolRendererProps) {
           {[
             { q: 'How is HRA exemption calculated?', a: 'HRA exemption = Minimum of: (a) Actual HRA received from employer, (b) Rent paid − 10% of basic salary, (c) 50% of basic (metro cities like Mumbai, Delhi, Chennai, Kolkata) or 40% (all other cities). If you don\'t pay rent, HRA is fully taxable.' },
             { q: 'What is the meal card / food allowance exemption?', a: 'Meal vouchers (sodexo, meal cards) are exempt from tax up to ₹50 per meal × 2 meals per working day × ~22 days = ₹2,200/month (₹26,400/year). Amounts above this limit are fully taxable.' },
-            { q: 'Should I opt for New or Old Tax Regime?', a: 'The New Regime (FY 2024-25) generally benefits those with fewer deductions. If your total exemptions and deductions (80C + 80D + HRA + home loan) exceed roughly ₹4–5L, the Old Regime typically saves more. For most first-time employees, the New Regime is simpler and often beneficial.' },
+            { q: 'Should I opt for New or Old Tax Regime?', a: 'The New Regime generally benefits those with fewer deductions. If your total exemptions and deductions (80C + 80D + HRA + home loan) exceed roughly ₹4–5L, the Old Regime typically saves more. For most first-time employees, the New Regime is simpler and often beneficial.' },
             { q: 'What is EPF and why is it deducted?', a: 'EPF (Employee Provident Fund) requires both you and your employer to contribute 12% of basic salary each month. Your contribution (employee PF) is deducted from your salary. Employer PF is paid separately over and above. The combined corpus earns ~8.25% p.a. and is accessible on retirement or resignation after 5 years.' },
             { q: 'What is the difference between CTC, Gross, and In-Hand salary?', a: 'CTC (Cost to Company) is total employer expenditure = your salary + employer PF + gratuity. Gross Salary = CTC − employer PF − gratuity = what you see on your payslip total. In-Hand (Net) = Gross − employee PF − professional tax − income tax = what you actually receive in your bank account.' },
           ].map((f, i) => (

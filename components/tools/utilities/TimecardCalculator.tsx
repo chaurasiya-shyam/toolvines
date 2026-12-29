@@ -1,5 +1,6 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useEffect } from 'react';
 import { Copy, Download, RotateCcw } from 'lucide-react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
@@ -102,6 +103,7 @@ export default function TimecardCalculator() {
   };
 
   const [enableOvertime, setEnableOvertime] = useState(false);
+  useRupeeDefaults(() => setRate((current) => (current === '25' ? '250' : current)));
   const [dailyOtThreshold, setDailyOtThreshold] = useState('8');
   const [weeklyOtThreshold, setWeeklyOtThreshold] = useState('40');
   const [otMultiplier, setOtMultiplier] = useState('1.5');

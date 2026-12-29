@@ -1,77 +1,61 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { usePathname } from 'next/navigation';
+import { useConsent } from '@/hooks/useConsent';
+import { NO_CONSENT, OPEN_CONSENT_EVENT, saveConsent } from '@/lib/consent';
+
+const BUTTON =
+  'min-h-11 flex-1 rounded-xl border border-indigo-700 bg-white px-4 text-sm font-bold text-indigo-800 hover:bg-indigo-50 dark:border-indigo-400 dark:bg-slate-900 dark:text-indigo-200 dark:hover:bg-slate-800';
 
 export function CookieConsent() {
-  const [isVisible, setIsVisible] = useState(false);
+  const consent = useConsent();
+  const pathname = usePathname();
+  const hindi = pathname === '/hi' || pathname?.startsWith('/hi/');
+  const [reopened, setReopened] = useState(false);
 
   useEffect(() => {
-    const checkConsent = () => {
-      if (typeof window !== 'undefined') {
-        const consent = localStorage.getItem('tv_cookie_consent');
-        if (!consent) {
-          // Show banner after a slight delay for better UX
-          const timer = setTimeout(() => {
-            setIsVisible(true);
-          }, 500);
-          return () => clearTimeout(timer);
-        } else {
-          setIsVisible(false);
-        }
-      }
-    };
-    checkConsent();
-    window.addEventListener('cookie-consent-changed', checkConsent);
-    return () => window.removeEventListener('cookie-consent-changed', checkConsent);
+    const open = () => setReopened(true);
+    window.addEventListener(OPEN_CONSENT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
   }, []);
 
-  const handleAccept = () => {
-    localStorage.setItem('tv_cookie_consent', 'accepted');
-    setIsVisible(false);
-    window.dispatchEvent(new Event('cookie-consent-changed'));
+  // The layout script hides the question when an answer is stored. Show it again if there is no valid answer.
+  useEffect(() => {
+    if (consent === null) delete document.documentElement.dataset.consent;
+  }, [consent]);
+
+  if (pathname?.startsWith('/admin')) return null;
+  // `undefined` is the server and the first render: the question is in the HTML, so it shows straight away.
+  if (consent && !reopened) return null;
+
+  const choose = (accepted: boolean) => {
+    setReopened(false);
+    saveConsent(accepted ? { analytics: true, ads: true } : NO_CONSENT);
   };
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-          className="fixed bottom-6 right-6 z-50 max-w-md w-[calc(100vw-3rem)] rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-2xl backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/80"
-        >
-          <div className="flex flex-col gap-4">
-            <div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                We value your privacy
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                ToolVines uses cookies and analytics (Google Analytics, Clarity, Vercel) to debug UI issues, measure speed, and optimize tools. By continuing to use our website, you agree to our use of these tools.
-                You can review our{' '}
-                <Link
-                  href="/privacy"
-                  className="font-medium text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
-                >
-                  Privacy Policy
-                </Link>{' '}
-                to see how we handle third-party APIs.
-              </p>
-            </div>
-            <div className="flex items-center justify-end mt-1">
-              <button
-                onClick={handleAccept}
-                className="w-full sm:w-auto rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-2.5 text-xs font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all cursor-pointer min-h-[38px] text-center"
-              >
-                Got it, thanks!
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <section
+      role="region"
+      aria-label={hindi ? 'कुकी विकल्प' : 'Cookie choices'}
+      data-tv-consent-banner={reopened ? 'open' : ''}
+      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[480px] rounded-2xl border border-slate-300 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-950"
+    >
+      <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+        {hindi ? 'क्या हम ToolVines सुधारने के लिए उपयोग के आँकड़े और व्यक्तिगत विज्ञापनों के लिए कुकी इस्तेमाल करें? सभी टूल दोनों विकल्पों में काम करते हैं।' : 'May we use analytics cookies to improve ToolVines, and cookies for personalised ads? Every tool works either way.'}{' '}
+        <Link href="/cookie-policy#cookie-preferences" prefetch={false} className="font-semibold text-indigo-700 underline dark:text-indigo-300">
+          {hindi ? 'अलग-अलग विकल्प चुनें (अंग्रेज़ी)' : 'Choose individually'}
+        </Link>
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={() => choose(false)} className={BUTTON}>
+          {hindi ? 'अस्वीकार करें' : 'Reject'}
+        </button>
+        <button type="button" onClick={() => choose(true)} className={BUTTON}>
+          {hindi ? 'स्वीकार करें' : 'Accept'}
+        </button>
+      </div>
+    </section>
   );
 }
-

@@ -491,9 +491,9 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
                 {/* Country Search Select */}
                 <div className="relative animate-fadeIn" ref={dropdownRef}>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Select Country</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Select Country</label>
                   <div className="relative">
-                    <input
+                    <input aria-label="Select Country"
                       type="text"
                       placeholder="Search 200+ countries..."
                       value={searchQuery}
@@ -507,9 +507,9 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                       }}
                       className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
                     />
-                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                     {isLoadingList && (
-                      <Loader2 className="w-4 h-4 text-slate-500 absolute right-3 top-2.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 animate-spin" />
                     )}
                   </div>
 
@@ -594,14 +594,14 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                       <CountryFlag flag={activeCountry.flag} name={activeCountry.name} className="w-12 h-8" />
                       <div>
                         <h2 className="text-2xl font-extrabold text-slate-100 leading-none">{activeCountry.name}</h2>
-                        <span className="text-[10px] text-slate-500 font-mono mt-1 block">
+                        <span className="text-[10px] text-slate-400 font-mono mt-1 block">
                           CCA3: {activeCountry.cca3} | Subregion: {activeCountry.subregion}
                         </span>
                       </div>
                     </div>
                     <div className="text-left md:text-right font-mono">
-                      <div className="text-xs text-slate-500 uppercase">Population</div>
-                      <div className="text-xl font-bold text-indigo-400">{activeCountry.population.toLocaleString()}</div>
+                      <div className="text-xs text-slate-400 uppercase">Population</div>
+                      <div className="text-xl font-bold text-indigo-400">{activeCountry.population.toLocaleString('en-US')}</div>
                     </div>
                   </div>
 
@@ -609,7 +609,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* GDP */}
                     <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md flex flex-col justify-between min-h-[90px]">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block">Gross Domestic Product (GDP)</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase block">Gross Domestic Product (GDP)</span>
                       <span className="text-xl font-bold font-mono text-indigo-400 mt-2">
                         {activeCountry.indicators?.gdp
                           ? `$ ${(activeCountry.indicators.gdp / 1000000000).toFixed(1)} Billion`
@@ -619,17 +619,17 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
                     {/* GDP Per Capita */}
                     <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md flex flex-col justify-between min-h-[90px]">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block">GDP Per Capita (Nominal)</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase block">GDP Per Capita (Nominal)</span>
                       <span className="text-xl font-bold font-mono text-indigo-400 mt-2">
                         {activeCountry.indicators?.gdpPerCapita
-                          ? `$ ${activeCountry.indicators.gdpPerCapita.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
+                          ? `$ ${activeCountry.indicators.gdpPerCapita.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
                           : 'N/A'}
                       </span>
                     </div>
 
                     {/* Life Expectancy */}
                     <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md flex flex-col justify-between min-h-[90px]">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block">Average Life Expectancy</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase block">Average Life Expectancy</span>
                       <span className="text-xl font-bold font-mono text-emerald-400 mt-2">
                         {activeCountry.indicators?.lifeExpectancy
                           ? `${activeCountry.indicators.lifeExpectancy.toFixed(1)} Years`
@@ -639,7 +639,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
                     {/* Internet Users */}
                     <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md flex flex-col justify-between min-h-[90px]">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block">Internet Penetration Rate</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase block">Internet Penetration Rate</span>
                       <span className="text-xl font-bold font-mono text-cyan-400 mt-2">
                         {activeCountry.indicators?.internetUsers
                           ? `${activeCountry.indicators.internetUsers.toFixed(1)} %`
@@ -649,7 +649,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
                     {/* Literacy */}
                     <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md flex flex-col justify-between min-h-[90px]">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block">Adult Literacy Rate</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase block">Adult Literacy Rate</span>
                       <span className="text-xl font-bold font-mono text-indigo-450 mt-2">
                         {activeCountry.indicators?.literacy
                           ? `${activeCountry.indicators.literacy.toFixed(1)} %`
@@ -659,7 +659,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
                     {/* CO2 Emissions */}
                     <div className="bg-slate-900/60 border border-slate-850 p-4 rounded-xl backdrop-blur-md flex flex-col justify-between min-h-[90px]">
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block">CO₂ Emissions Per Capita</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase block">CO₂ Emissions Per Capita</span>
                       <span className="text-xl font-bold font-mono text-rose-400 mt-2">
                         {activeCountry.indicators?.co2
                           ? `${activeCountry.indicators.co2.toFixed(2)} Metric Tons`
@@ -671,7 +671,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
               ) : (
                 <div className="text-center py-12 bg-slate-900/60 border border-slate-850 rounded-xl">
                   <Globe className="w-8 h-8 text-slate-700 mx-auto mb-2 animate-pulse" />
-                  <p className="text-xs text-slate-500 font-mono">Select a country and click &apos;Load Country Profile&apos; to get started</p>
+                  <p className="text-xs text-slate-400 font-mono">Select a country and click &apos;Load Country Profile&apos; to get started</p>
                 </div>
               )}
             </div>
@@ -686,9 +686,9 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Country A Selection */}
                 <div className="relative" ref={dropdownARef}>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Country A</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Country A</label>
                   <div className="relative">
-                    <input
+                    <input aria-label="Country A"
                       type="text"
                       placeholder="Search Country A..."
                       value={searchA}
@@ -702,7 +702,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                       }}
                       className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
                     />
-                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   </div>
                   {showDropdownA && (
                     <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
@@ -726,9 +726,9 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
 
                 {/* Country B Selection */}
                 <div className="relative" ref={dropdownBRef}>
-                  <label className="block text-xs font-mono text-slate-500 mb-1.5 uppercase">Country B</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">Country B</label>
                   <div className="relative">
-                    <input
+                    <input aria-label="Country B"
                       type="text"
                       placeholder="Search Country B..."
                       value={searchB}
@@ -742,7 +742,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                       }}
                       className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 text-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all"
                     />
-                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   </div>
                   {showDropdownB && (
                     <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto z-50">
@@ -795,7 +795,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                   <div className="md:col-span-12 bg-slate-900/60 border border-slate-850 rounded-xl p-5 overflow-x-auto backdrop-blur-md">
                     <table className="w-full text-left border-collapse min-w-[500px]">
                       <thead>
-                        <tr className="border-b border-slate-800 font-mono text-slate-500 text-xs">
+                        <tr className="border-b border-slate-800 font-mono text-slate-400 text-xs">
                           <th className="py-3 px-4">Metric</th>
                           <th className="py-3 px-4 flex items-center gap-2">
                             {compA.flag && (
@@ -875,7 +875,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                         <tr>
                           <td className="py-4 px-4 text-slate-400 font-sans">GDP per Capita</td>
                           <td className="py-4 px-4 font-bold text-indigo-400">
-                            {compA.indicators?.gdpPerCapita ? `$ ${compA.indicators.gdpPerCapita.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : 'N/A'}
+                            {compA.indicators?.gdpPerCapita ? `$ ${compA.indicators.gdpPerCapita.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : 'N/A'}
                           </td>
                           <td className="py-4 px-4">
                             <div className="flex items-center h-2 bg-slate-950 rounded overflow-hidden">
@@ -894,7 +894,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
                             </div>
                           </td>
                           <td className="py-4 px-4 text-right font-bold text-indigo-300">
-                            {compB.indicators?.gdpPerCapita ? `$ ${compB.indicators.gdpPerCapita.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : 'N/A'}
+                            {compB.indicators?.gdpPerCapita ? `$ ${compB.indicators.gdpPerCapita.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : 'N/A'}
                           </td>
                         </tr>
 
@@ -985,7 +985,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
               ) : (
                 <div className="text-center py-12 bg-slate-900/60 border border-slate-850 rounded-xl">
                   <Scale className="w-8 h-8 text-slate-700 mx-auto mb-2 animate-pulse" />
-                  <p className="text-xs text-slate-500 font-mono">Select comparison targets</p>
+                  <p className="text-xs text-slate-400 font-mono">Select comparison targets</p>
                 </div>
               )}
             </div>
@@ -1004,7 +1004,7 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
               <div className="divide-y divide-slate-900 font-mono text-xs">
                 {rankingList.population.map((c, i) => (
                   <div key={c.name} className="flex justify-between py-2.5 items-center">
-                    <span className="text-slate-500 font-bold">#{i + 1}</span>
+                    <span className="text-slate-400 font-bold">#{i + 1}</span>
                     <div className="flex items-center gap-2 ml-4 flex-1 truncate">
                       <CountryFlag flag={c.flag} name={c.name} className="w-4 h-2.5" />
                       <span className="font-semibold text-slate-300 truncate">{c.name}</span>
@@ -1024,12 +1024,12 @@ export default function CountryStatsEngine({ workflowConfig }: { workflowConfig?
               <div className="divide-y divide-slate-900 font-mono text-xs">
                 {rankingList.area.map((c, i) => (
                   <div key={c.name} className="flex justify-between py-2.5 items-center">
-                    <span className="text-slate-500 font-bold">#{i + 1}</span>
+                    <span className="text-slate-400 font-bold">#{i + 1}</span>
                     <div className="flex items-center gap-2 ml-4 flex-1 truncate">
                       <CountryFlag flag={c.flag} name={c.name} className="w-4 h-2.5" />
                       <span className="font-semibold text-slate-300 truncate">{c.name}</span>
                     </div>
-                    <span className="font-bold text-indigo-400">{(c.area / 1000).toLocaleString(undefined, { maximumFractionDigits: 0 })}k km²</span>
+                    <span className="font-bold text-indigo-400">{(c.area / 1000).toLocaleString('en-US', { maximumFractionDigits: 0 })}k km²</span>
                   </div>
                 ))}
               </div>

@@ -2,6 +2,8 @@ import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import * as bedrock from 'aws-cdk-lib/aws-bedrock';
 import * as budgets from 'aws-cdk-lib/aws-budgets';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+import * as cloudwatchActions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -13,7 +15,18 @@ import { Construct } from 'constructs';
 
 export interface ToolVinesBackendStackProps extends cdk.StackProps {
   originVerifySecret: string;
+  /** Signs AI session cookies; separate from the origin-verify header secret. */
+  aiSessionSecret: string;
+  adminAnalyticsSecret?: string;
+  /** Optional fallback providers when Bedrock fails; read from SSM by scripts/deploy-aws.mjs. */
+  geminiApiKey?: string;
+  groqApiKey?: string;
   allowedAiHosts?: string[];
+  adsEnabled?: boolean;
+  adsenseClientId?: string;
+  /** Google's certified consent message is live in AdSense for European visitors. */
+  googleCmpEnabled?: boolean;
+  adsenseSlotBlog?: string;
   budgetAlertEmail?: string;
   dailyAiBudgetUsd?: number;
   dailyAwsAlertUsd?: number;
@@ -37,7 +50,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
       partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       timeToLiveAttribute: 'expiresAt',
-      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: false },
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
     this.tableName = aiStateTable.tableName;
@@ -131,7 +144,14 @@ export class ToolVinesBackendStack extends cdk.Stack {
         OPS_ALERTS_SNS_TOPIC_ARN: opsAlertsTopic.topicArn,
         OPS_ALERTS_SNS_REGION: this.region,
         ORIGIN_VERIFY_SECRET: props.originVerifySecret,
-        AI_SESSION_SECRET: props.originVerifySecret,
+        AI_SESSION_SECRET: props.aiSessionSecret,
+        ...(props.geminiApiKey ? { GEMINI_API_KEY: props.geminiApiKey } : {}),
+        ...(props.groqApiKey ? { GROQ_API_KEY: props.groqApiKey } : {}),
+        ...(props.adminAnalyticsSecret ? { ADMIN_ANALYTICS_SECRET: props.adminAnalyticsSecret } : {}),
+        ...(props.adsEnabled ? { ADS_ENABLED: 'true' } : {}),
+        ...(props.adsenseClientId ? { ADSENSE_CLIENT_ID: props.adsenseClientId } : {}),
+        ...(props.googleCmpEnabled ? { NEXT_PUBLIC_GOOGLE_CMP_ENABLED: 'true' } : {}),
+        ...(props.adsenseSlotBlog ? { ADSENSE_SLOT_BLOG: props.adsenseSlotBlog } : {}),
         AI_DAILY_LIMIT: '20',
         AI_DAILY_USER_LIMIT: '20',
         AI_BURST_LIMIT_PER_MIN: '5',
@@ -198,6 +218,8 @@ export class ToolVinesBackendStack extends cdk.Stack {
     });
 
     // 5. Daily & Monthly Cost Budgets (track gross usage even when AWS Credits offset net invoice)
+    // CloudFormation replaces a budget when its subscribers change, and the replacement cannot reuse
+    // the old name. Whenever the alert email changes, change both budgetName values too.
     if (props.budgetAlertEmail) {
       const grossCostTypes: budgets.CfnBudget.CostTypesProperty = {
         includeCredit: false,
@@ -215,7 +237,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
 
       new budgets.CfnBudget(this, 'DailyAiCostBudget', {
         budget: {
-          budgetName: 'toolvines-daily-cost-budget',
+          budgetName: 'toolvines-daily-aws-cost',
           budgetType: 'COST',
           timeUnit: 'DAILY',
           budgetLimit: { amount: dailyAwsAlertUsd, unit: 'USD' },
@@ -245,7 +267,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
 
       new budgets.CfnBudget(this, 'MonthlyBudget', {
         budget: {
-          budgetName: 'toolvines-monthly-cost-budget',
+          budgetName: 'toolvines-monthly-aws-cost',
           budgetType: 'COST',
           timeUnit: 'MONTHLY',
           budgetLimit: { amount: monthlyBudgetUsd, unit: 'USD' },
@@ -273,6 +295,68 @@ export class ToolVinesBackendStack extends cdk.Stack {
         ],
       });
     }
+
+    // 6. Operational CloudWatch Alarms -> SNS tv-ops-alerts
+    const snsAlarmAction = new cloudwatchActions.SnsAction(opsAlertsTopic);
+
+    const apiErrorsAlarm = new cloudwatch.Alarm(this, 'ApiErrorsAlarm', {
+      alarmName: 'tv-api-errors-high',
+      alarmDescription: 'Lambda tv-api recorded more than 5 errors in 5 minutes.',
+      metric: apiFn.metricErrors({ period: cdk.Duration.minutes(5), statistic: 'Sum' }),
+      threshold: 5,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+    apiErrorsAlarm.addAlarmAction(snsAlarmAction);
+
+    const apiThrottlesAlarm = new cloudwatch.Alarm(this, 'ApiThrottlesAlarm', {
+      alarmName: 'tv-api-throttles',
+      alarmDescription: 'Lambda tv-api experienced concurrency throttling.',
+      metric: apiFn.metricThrottles({ period: cdk.Duration.minutes(5), statistic: 'Sum' }),
+      threshold: 0,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+    apiThrottlesAlarm.addAlarmAction(snsAlarmAction);
+
+    const apiDurationAlarm = new cloudwatch.Alarm(this, 'ApiDurationP95Alarm', {
+      alarmName: 'tv-api-duration-p95-high',
+      alarmDescription: 'Lambda tv-api p95 duration exceeded 15s for 10 consecutive minutes.',
+      metric: apiFn.metricDuration({ period: cdk.Duration.minutes(5), statistic: 'p95' }),
+      threshold: 15000,
+      evaluationPeriods: 2,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+    apiDurationAlarm.addAlarmAction(snsAlarmAction);
+
+    const dynamoThrottleMetric = new cloudwatch.MathExpression({
+      expression: 'r + w',
+      label: 'DynamoDB Read+Write Throttle Events',
+      period: cdk.Duration.minutes(5),
+      usingMetrics: {
+        r: aiStateTable.metric('ReadThrottleEvents', {
+          period: cdk.Duration.minutes(5),
+          statistic: 'Sum',
+        }),
+        w: aiStateTable.metric('WriteThrottleEvents', {
+          period: cdk.Duration.minutes(5),
+          statistic: 'Sum',
+        }),
+      },
+    });
+    const dynamoThrottleAlarm = new cloudwatch.Alarm(this, 'DynamoThrottleAlarm', {
+      alarmName: 'tv-ai-state-throttles',
+      alarmDescription: 'DynamoDB tv-ai-state reported read or write throttle events.',
+      metric: dynamoThrottleMetric,
+      threshold: 0,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+    dynamoThrottleAlarm.addAlarmAction(snsAlarmAction);
 
     new cdk.CfnOutput(this, 'AiStateTableName', { value: aiStateTable.tableName });
     new cdk.CfnOutput(this, 'BedrockGuardrailId', { value: guardrail.attrGuardrailId });

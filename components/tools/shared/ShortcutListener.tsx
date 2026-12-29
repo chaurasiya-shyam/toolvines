@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 export default function ShortcutListener() {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      // 1. Ctrl + Enter or Cmd + Enter: Run calculation or generate draft
+      // Ctrl + Enter or Cmd + Enter: Run calculation or generate draft
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         const buttons = Array.from(document.querySelectorAll('button:not([disabled])')) as HTMLButtonElement[];
         
@@ -33,27 +33,6 @@ export default function ShortcutListener() {
         } else if (fallbackSubmit) {
           e.preventDefault();
           fallbackSubmit.click();
-        }
-      }
-
-      // 2. Escape: Dismiss panels or trigger Clear operations
-      if (e.key === 'Escape') {
-        const buttons = Array.from(document.querySelectorAll('button:not([disabled])')) as HTMLButtonElement[];
-        
-        // Find clear/reset buttons
-        const clearBtn = buttons.find((btn) => {
-          const txt = btn.textContent?.toLowerCase() || '';
-          return (
-            txt.includes('clear workspace') ||
-            txt.includes('clear all') ||
-            txt.includes('clear image') ||
-            txt.includes('reset')
-          );
-        });
-
-        if (clearBtn) {
-          e.preventDefault();
-          clearBtn.click();
         }
       }
     }

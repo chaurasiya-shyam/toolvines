@@ -1,6 +1,9 @@
 'use client';
 
-import React, { Component, type ErrorInfo, type ReactNode } from 'react';
+import React, { Component, type ReactNode } from 'react';
+import { trackToolEvent } from '@/lib/analytics/tool-events';
+import { readConsent } from '@/lib/consent';
+import { reloadOnceForChunkError } from '@/lib/runtime/chunk-reload';
 
 interface Props {
   children?: ReactNode;
@@ -10,37 +13,31 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error: Error | null;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
-    error: null,
   };
 
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+  public static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
-
-    // Try logging to Sentry dynamically if available
+  public componentDidCatch(error: Error) {
+    // A chunk from an older deploy: one reload fetches the current build.
+    if (reloadOnceForChunkError(error)) return;
+    // No exception messages, stack traces, filenames or document contents leave
+    // the render boundary. Optional telemetry records only the aggregate event.
+    console.warn('A ToolVines tool could not render.');
+    if (!readConsent()?.analytics) return;
     try {
-      import('@sentry/nextjs').then((Sentry) => {
-        Sentry.withScope((scope) => {
-          if (this.props.toolId) {
-            scope.setTag('tool_id', this.props.toolId);
-          }
-          scope.setExtra('componentStack', errorInfo.componentStack);
-          Sentry.captureException(error);
-        });
-      }).catch(() => {
-        // Sentry not loaded
-      });
+      const id = this.props.toolId ?? 'site-wide';
+      if (/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id)) {
+        trackToolEvent('error', { toolId: id, status: 'error', source: 'error-boundary' });
+      }
     } catch {
-      // Sentry not loaded
+      // Telemetry failure must not interfere with the recovery UI.
     }
   }
 
@@ -62,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
             An error occurred while running this tool. Try refreshing the page, or contact support if the issue persists.
           </p>
           <button
-            onClick={() => this.setState({ hasError: false, error: null })}
+            onClick={() => this.setState({ hasError: false })}
             className="mt-5 inline-flex h-9 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 hover:bg-indigo-700 transition"
           >
             Try again

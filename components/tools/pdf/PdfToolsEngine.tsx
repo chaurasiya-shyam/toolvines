@@ -9,350 +9,19 @@ import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
-import { PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
+import { LARGE_FILE_WARNING_BYTES, PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
+import { extractPdfText, OCR_LANGUAGES } from './pdfOcr';
 import { encryptPDF, decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 
 type PdfTab =
   | 'pdf-compressor' | 'pdf-splitter' | 'pdf-rotator' | 'pdf-page-remover' | 'pdf-unlocker'
-  | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signature-verifier' | 'pdf-signer';
+  | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signer';
 
-const PDF_JS_SRC = '/libs/pdf/pdf.min.js';
-const PDF_JS_WORKER_SRC = '/libs/pdf/pdf.worker.min.js';
-
-async function loadPdfJs() {
-  if (typeof window === 'undefined') return null;
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-
-  const loadScript = (src: string) => {
-    return new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`Failed to load ${src}`));
-      document.head.appendChild(script);
-    });
-  };
-
-  try {
-    await loadScript(PDF_JS_SRC);
-    const pdfjs = (window as any).pdfjsLib;
-    if (pdfjs) {
-      pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
-      return pdfjs;
-    }
-  } catch {
-    throw new Error('Failed to load PDF engine. Check your connection.');
-  }
-  throw new Error('Could not initialize PDF rendering engine.');
-}
-
-interface PdfSignatureInfo {
-  signerName?: string;
-  signingTime?: string;
-  reason?: string;
-  location?: string;
-  filter?: string;
-  subFilter?: string;
-  byteRange?: number[];
-  isIntegrityVerified: boolean;
-  isExpired?: boolean;
-  contactInfo?: string;
-  certificateSerial?: string;
-  signatureAppearance?: { page: number; rect: number[] };
-  incrementalUpdates?: number;
-  coveragePercentage?: number;
-  warnings?: string[];
-  signingTimeRaw?: string;
-}
-
-function getEnclosingDict(binaryString: string, brIndex: number): { start: number; end: number; content: string } | null {
-  let dictStart = -1;
-  let idx = brIndex;
-  let depth = 0;
-  
-  while (idx >= 0) {
-    const char2 = binaryString.substring(idx, idx + 2);
-    const char2Prev = binaryString.substring(idx - 1, idx + 1);
-    
-    if (char2 === '>>') {
-      depth++;
-      idx--;
-    } else if (char2Prev === '<<') {
-      if (depth === 0) {
-        dictStart = idx - 1;
-        break;
-      }
-      depth--;
-      idx -= 2;
-    } else {
-      idx--;
-    }
-  }
-
-  if (dictStart === -1) return null;
-
-  let dictEnd = -1;
-  let bracketDepth = 0;
-  for (let i = dictStart; i < binaryString.length - 1; i++) {
-    const c2 = binaryString.substring(i, i + 2);
-    if (c2 === '<<') {
-      bracketDepth++;
-      i++;
-    } else if (c2 === '>>') {
-      bracketDepth--;
-      i++;
-      if (bracketDepth === 0) {
-        dictEnd = i;
-        break;
-      }
-    }
-  }
-
-  if (dictEnd === -1) return null;
-
-  return {
-    start: dictStart,
-    end: dictEnd,
-    content: binaryString.substring(dictStart, dictEnd)
-  };
-}
-
-function decodePdfString(str: string): string {
-  if (str.startsWith('\xFE\xFF')) {
-    let result = '';
-    for (let i = 2; i < str.length - 1; i += 2) {
-      const code = (str.charCodeAt(i) << 8) | str.charCodeAt(i + 1);
-      result += String.fromCharCode(code);
-    }
-    return result;
-  }
-  return str;
-}
-
-function decodePdfHexString(hex: string): string {
-  const cleanHex = hex.replace(/[^0-9A-Fa-f]/g, '');
-  
-  if (cleanHex.startsWith('FEFF') || cleanHex.startsWith('feff')) {
-    let result = '';
-    for (let i = 4; i < cleanHex.length - 3; i += 4) {
-      const code = parseInt(cleanHex.substring(i, i + 4), 16);
-      if (!isNaN(code)) {
-        result += String.fromCharCode(code);
-      }
-    }
-    return result;
-  }
-  
-  let result = '';
-  for (let i = 0; i < cleanHex.length - 1; i += 2) {
-    const code = parseInt(cleanHex.substring(i, i + 2), 16);
-    if (!isNaN(code) && code > 0) {
-      result += String.fromCharCode(code);
-    }
-  }
-  return result;
-}
-
-function extractByteRange(dictContent: string): number[] | undefined {
-  const keyIdx = dictContent.indexOf('/ByteRange');
-  if (keyIdx === -1) return undefined;
-  
-  const startBracket = dictContent.indexOf('[', keyIdx);
-  const endBracket = dictContent.indexOf(']', startBracket);
-  if (startBracket === -1 || endBracket === -1) return undefined;
-  
-  const rangeStr = dictContent.substring(startBracket + 1, endBracket).trim();
-  const parts = rangeStr.split(/\s+/).map(Number);
-  if (parts.length === 4 && parts.every(n => !isNaN(n))) {
-    return parts;
-  }
-  return undefined;
-}
-
-function verifyPdfSignatures(arrayBuffer: ArrayBuffer): PdfSignatureInfo[] {
-  const bytes = new Uint8Array(arrayBuffer);
-  const binaryString = new TextDecoder('latin1').decode(bytes);
-
-  const signatures: PdfSignatureInfo[] = [];
-  const regex = /\/ByteRange\s*\[/g;
-  let match;
-
-  while ((match = regex.exec(binaryString)) !== null) {
-    const brIndex = match.index;
-    const dict = getEnclosingDict(binaryString, brIndex);
-    if (!dict) continue;
-
-    const dictContent = dict.content;
-    const dictEnd = dict.end;
-
-    const byteRange = extractByteRange(dictContent);
-    let isIntegrityVerified = false;
-    let coveragePercentage = 100;
-
-    if (byteRange) {
-      const signedLength = byteRange[2] + byteRange[3];
-      // Structural integrity check validates that ranges are bounded within the file limits
-      isIntegrityVerified = signedLength <= bytes.length;
-      coveragePercentage = Math.round((signedLength / bytes.length) * 100);
-    }
-
-    const extractStringValue = (keyName: string): string | undefined => {
-      const keyRegex = new RegExp('\\/' + keyName + '(?=[\\s/()\\[\\]{}<>])', 'g');
-      let kMatch;
-      while ((kMatch = keyRegex.exec(dictContent)) !== null) {
-        const contentAfterKey = dictContent.substring(kMatch.index + keyName.length + 1).trim();
-        
-        if (contentAfterKey.startsWith('(')) {
-          let depth = 0;
-          let str = '';
-          for (let i = 0; i < contentAfterKey.length; i++) {
-            const char = contentAfterKey[i];
-            if (char === '(') {
-              depth++;
-              if (depth > 1) str += char;
-            } else if (char === ')') {
-              depth--;
-              if (depth === 0) {
-                return decodePdfString(str);
-              }
-              str += char;
-            } else {
-              str += char;
-            }
-          }
-        } else if (contentAfterKey.startsWith('<')) {
-          const endAngle = contentAfterKey.indexOf('>');
-          if (endAngle !== -1) {
-            const hex = contentAfterKey.substring(1, endAngle);
-            return decodePdfHexString(hex);
-          }
-        } else {
-          const words = contentAfterKey.split(/[\s\/<>()[\]{}]/);
-          return words[0] || undefined;
-        }
-      }
-      return undefined;
-    };
-
-    const signerName = extractStringValue('Name');
-    const signingTimeRaw = extractStringValue('M');
-    const signingTime = parsePdfDate(signingTimeRaw);
-    const contactInfo = extractStringValue('ContactInfo');
-    const reason = extractStringValue('Reason');
-    const location = extractStringValue('Location');
-    const filter = extractStringValue('Filter');
-    const subFilter = extractStringValue('SubFilter');
-
-    // Detect modifications made after this signature version
-    const incrementalUpdates = detectIncrementalUpdates(binaryString, dictEnd);
-
-    // Check expiration warning
-    let isExpired = false;
-    if (signingTime && signingTime !== 'Unknown Date') {
-      try {
-        const parsedDate = new Date(signingTime);
-        const now = new Date();
-        isExpired = parsedDate > now;
-        
-        const fiveYearsAgo = new Date();
-        fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
-        if (parsedDate < fiveYearsAgo) {
-          isExpired = true;
-        }
-      } catch (e) {
-        // Safe bypass
-      }
-    }
-
-    // Compile semantic warning list
-    const warnings: string[] = [];
-    if (byteRange) {
-      const signedLength = byteRange[2] + byteRange[3];
-      if (bytes.length > signedLength + 2) {
-        warnings.push(`Document modified after signing (incremental update detected)`);
-      }
-    }
-    if (incrementalUpdates > 0) {
-      warnings.push(`${incrementalUpdates} modification markers detected after this signature`);
-    }
-    if (coveragePercentage < 100) {
-      warnings.push(`Only ${coveragePercentage}% of document is signed`);
-    }
-    if (!filter || !subFilter) {
-      warnings.push('Missing signature filter or subfilter encoding keys');
-    }
-
-    signatures.push({
-      signerName: signerName || 'Unknown Signer',
-      signingTime: signingTime || 'Unknown Date',
-      signingTimeRaw,
-      reason,
-      location,
-      filter,
-      subFilter,
-      byteRange,
-      isIntegrityVerified,
-      isExpired,
-      contactInfo,
-      coveragePercentage,
-      incrementalUpdates,
-      warnings,
-    });
-  }
-
-  return signatures;
-}
-
-/**
- * Parse PDF date format: D:YYYYMMDDHHmmSSOHH'mm'
- * Handles UTC, timezone offsets, and various formats
- */
-function parsePdfDate(dateStr: string | undefined): string {
-  if (!dateStr) return 'Unknown Date';
-  
-  // Handle D:YYYYMMDDHHmmSSOHH'mm' format
-  const match = dateStr.match(/D:(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?(Z|[+-]\d{2}'?\d{2}'?)?/);
-  if (!match) return dateStr;
-  
-  const [, year, month, day, hour = '00', min = '00', sec = '00', tz] = match;
-  let isoDate = `${year}-${month}-${day}T${hour}:${min}:${sec}`;
-  
-  if (tz === 'Z') {
-    isoDate += 'Z';
-  } else if (tz && /[+-]/.test(tz)) {
-    // Handle timezone like +05'30' or +0530
-    const cleanTz = tz.replace(/'/g, '');
-    const tzHours = cleanTz.slice(0, 3);
-    const tzMins = cleanTz.slice(3);
-    isoDate += `${tzHours}:${tzMins || '00'}`;
-  }
-  
-  try {
-    const date = new Date(isoDate);
-    if (isNaN(date.getTime())) return dateStr;
-    
-    // Format: "2024-01-15 14:30:00 UTC"
-    return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
-  } catch {
-    return dateStr;
-  }
-}
-
-/**
- * Detect incremental updates after a signature
- * Returns count of %%EOF markers after the signature position
- */
-function detectIncrementalUpdates(pdfContent: string, sigPosition: number): number {
-  const afterSig = pdfContent.substring(sigPosition);
-  const eofMatches = afterSig.match(/%%EOF/g);
-  // Subtract 1 because the signature itself has an EOF
-  return eofMatches ? Math.max(0, eofMatches.length - 1) : 0;
-}
+import { loadPdfJs } from '@/lib/pdf/loader';
+import { copyText } from '@/lib/clipboard';
 
 function toRoman(num: number, uppercase = false): string {
   if (num <= 0 || num > 3999) return String(num);
@@ -401,42 +70,6 @@ function generateTypeSignatureImage(text: string, fontName: string): string {
   return canvas.toDataURL('image/png');
 }
 
-
-function signPdfBytes(originalBytes: Uint8Array, name: string, reason: string, location: string): Uint8Array {
-  const encoder = new TextEncoder();
-  const dateStr = `D:${new Date().toISOString().replace(/[-T:]/g, '').split('.')[0]}Z`;
-  const nameEsc = name.replace(/[()]/g, '');
-  const reasonEsc = reason.replace(/[()]/g, '');
-  const locEsc = location.replace(/[()]/g, '');
-  
-  const byteRangePlaceholder = '/ByteRange [ 0 9999999999 9999999999 9999999999 ]';
-  const contentsHex = '0'.repeat(1024);
-  
-  const dictStr = `\n999 0 obj\n<<\n  /Type /Sig\n  /Filter /Adobe.PPKLite\n  /SubFilter /adbe.pkcs7.detached\n  /Name (${nameEsc})\n  /M (${dateStr})\n  /Reason (${reasonEsc})\n  /Location (${locEsc})\n  ${byteRangePlaceholder}\n  /Contents <${contentsHex}>\n>>\nendobj\n%%EOF\n`;
-  
-  const dictBytes = encoder.encode(dictStr);
-  const totalLength = originalBytes.length + dictBytes.length;
-  
-  const dictStrUtf8 = new TextDecoder().decode(dictBytes);
-  const contentsStartIdx = dictStrUtf8.indexOf('/Contents <') + '/Contents <'.length;
-  const contentsEndIdx = contentsStartIdx + contentsHex.length;
-  
-  const part1Length = originalBytes.length + contentsStartIdx;
-  const part2Start = originalBytes.length + contentsEndIdx + 1;
-  const part2Length = totalLength - part2Start;
-  
-  const pad10 = (num: number) => String(num).padStart(10, '0');
-  const actualByteRange = `/ByteRange [ 0 ${pad10(part1Length)} ${pad10(part2Start)} ${pad10(part2Length)} ]`;
-  
-  const finalDictStr = dictStrUtf8.replace(byteRangePlaceholder, actualByteRange);
-  const finalDictBytes = encoder.encode(finalDictStr);
-  
-  const signedBytes = new Uint8Array(originalBytes.length + finalDictBytes.length);
-  signedBytes.set(originalBytes);
-  signedBytes.set(finalDictBytes, originalBytes.length);
-  
-  return signedBytes;
-}
 
 function isPageInRange(pageNum: number, rangeStr: string, totalPages: number): boolean {
   if (!rangeStr || !rangeStr.trim()) return false;
@@ -597,7 +230,7 @@ function SinglePagePreview({
           } catch (e) {}
         }
 
-        const renderTask = page.render({ canvasContext: ctx, viewport });
+        const renderTask = page.render({ canvas: null, canvasContext: ctx, viewport });
         activeRenderTaskRef.current = renderTask;
         await renderTask.promise;
 
@@ -1242,7 +875,7 @@ function SinglePagePreview({
                 <div className="space-y-2 text-xs">
                   <div>
                     <label className="block text-[9px] font-bold text-slate-400 uppercase mb-1">Font Style</label>
-                    <select
+                    <select aria-label="Font Style"
                       value={signatureFont}
                       onChange={(e) => setSignatureFont(e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white"
@@ -1269,7 +902,7 @@ function SinglePagePreview({
                       >
                         -
                       </button>
-                      <input
+                      <input aria-label="Signature scale"
                         type="range"
                         min={10}
                         max={300}
@@ -1374,28 +1007,29 @@ function LiveWatermarkPreview({
   const [imagesLoadedTrigger, setImagesLoadedTrigger] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    let loadedTask: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
     async function load() {
-      if (doc && doc._file === file) {
-        setLoading(false);
-        return;
-      }
       try {
         setLoading(true);
+        setDoc(null);
         const pdfjs = await loadPdfJs();
         if (!pdfjs) return;
         
         const buffer = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: buffer, password }).promise;
-        pdfDoc._file = file;
-        setDoc(pdfDoc);
+        if (!active) return;
+        loadedTask = pdfjs.getDocument({ isEvalSupported: false, data: buffer, password });
+        const pdfDoc = await loadedTask.promise;
+        if (active) setDoc(pdfDoc);
       } catch (err) {
-        console.error(err);
+        if (active) console.error(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     if (file) load();
-  }, [file, password, doc]);
+    return () => { active = false; void loadedTask?.destroy().catch(() => {}); };
+  }, [file, password]);
 
   useEffect(() => {
     if (watermarkType !== 'image' || !watermarkImagePreview) {
@@ -1613,6 +1247,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
   // OCR state
   const [ocrText, setOcrText] = useState<string>('');
+  const [ocrLanguage, setOcrLanguage] = useState<string>('eng');
+  const [ocrForce, setOcrForce] = useState<boolean>(false);
+  const ocrAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => ocrAbortRef.current?.abort(), []);
   const [formattedOcrText, setFormattedOcrText] = useState<string>('');
   const [isFormattingAi, setIsFormattingAi] = useState<boolean>(false);
   const [showFormatted, setShowFormatted] = useState<boolean>(false);
@@ -1883,9 +1521,14 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   const [running, setRunning] = useState(false);
 
   // Reset tool configurations on file changes or tab shifts
+  // Each load gets a number so a slow page count from an earlier file can't overwrite the new one.
+  const loadTokenRef = useRef(0);
+
   const resetFileState = () => {
     setProcessedBlob(null);
     setStatus(null);
+    setPdfPagesCount(0);
+    setPageRange('');
     setSelectedPages(new Set());
     setDeletedPages(new Set());
     setRotations({});
@@ -1905,6 +1548,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   };
 
   const tryLoadPdf = async (file: File, passwordKey: string): Promise<boolean> => {
+    const token = ++loadTokenRef.current;
+    const isCurrent = () => token === loadTokenRef.current;
     try {
       const buffer = await file.arrayBuffer();
       const rawBytes = new Uint8Array(buffer);
@@ -1923,11 +1568,12 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           const pdfLib = await loadPdfLib();
           const doc = await pdfLib.PDFDocument.load(docBytes.buffer as ArrayBuffer, { ignoreEncryption: true });
           const count = doc.getPageCount();
+          if (!isCurrent()) return true;
           setPdfPagesCount(count);
           setPageRange(`1-${count}`);
           setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
         } catch {
-          setPdfPagesCount(0);
+          if (isCurrent()) setPdfPagesCount(0);
         }
       } else {
         // Plain PDF — let PdfViewer handle rendering immediately.
@@ -1937,12 +1583,13 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         loadPdfLib().then(pdfLib =>
           pdfLib.PDFDocument.load(rawBytes.buffer as ArrayBuffer, { ignoreEncryption: true })
             .then((doc: any) => {
+              if (!isCurrent()) return;
               const count = doc.getPageCount();
               setPdfPagesCount(count);
               setPageRange(`1-${count}`);
               setSelectedPages(new Set(Array.from({ length: count }, (_: any, i: number) => i)));
             })
-            .catch(() => setPdfPagesCount(0))
+            .catch(() => { if (isCurrent()) setPdfPagesCount(0); })
         ).catch(() => {});
       }
       return true;
@@ -1962,6 +1609,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
   const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so choosing the same file again (after Start Over) still loads it.
+    e.target.value = '';
     if (file) {
       const err = await validatePdfFile(file);
       if (err) {
@@ -1973,6 +1622,9 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
       resetFileState();
       setRequiresPassword(false);
       setPdfPassword('');
+      if (file.size > LARGE_FILE_WARNING_BYTES) {
+        setStatus(infoStatus(`This PDF is ${formatBytes(file.size)}. Large files can be slow in the browser, especially on a phone.`));
+      }
 
       try {
         await tryLoadPdf(file, '');
@@ -2170,7 +1822,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           const runCompressionPass = async (s: number, q: number) => {
             const tempDoc = await pdfLib.PDFDocument.create();
             const pdfjs = await loadPdfJs();
-            const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+            const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
 
             for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
               setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages} (quality: ${Math.round(q * 100)}%)...`));
@@ -2186,7 +1838,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-              await page.render({ canvasContext: ctx, viewport }).promise;
+              await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
 
               const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', q));
               if (!imgBlob) throw new Error('Failed to generate page compressed image');
@@ -2246,7 +1898,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         } else {
           outputDoc = await pdfLib.PDFDocument.create();
           const pdfjs = await loadPdfJs();
-          const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+          const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
           
           for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
             setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages}...`));
@@ -2277,7 +1929,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            await page.render({ canvasContext: ctx, viewport }).promise;
+            await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
             
             const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
             if (!imgBlob) throw new Error('Failed to generate page compressed image');
@@ -2499,8 +2151,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           subject: doc.getSubject() || 'None',
           creator: doc.getCreator() || 'None',
           producer: doc.getProducer() || 'None',
-          creationDate: doc.getCreationDate()?.toLocaleString() || 'None',
-          modificationDate: doc.getModificationDate()?.toLocaleString() || 'None',
+          creationDate: doc.getCreationDate()?.toLocaleString('en-US') || 'None',
+          modificationDate: doc.getModificationDate()?.toLocaleString('en-US') || 'None',
           pageCount: doc.getPageCount(),
           fileSize: formatBytes(arrayBuffer.byteLength),
           isEncrypted: isEncryptedSync(new Uint8Array(arrayBuffer)),
@@ -2510,31 +2162,30 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         return;
       } else if (activeTab === 'pdf-ocr-tool') {
         const pdfjs = await loadPdfJs();
-        const pdoc = await pdfjs.getDocument({ data: arrayBuffer.slice(0), password: pdfPassword }).promise;
-        let textChunks = [];
-        for (let pageNum = 1; pageNum <= Math.min(3, pdoc.numPages); pageNum++) {
-          const page = await pdoc.getPage(pageNum);
-          const textContent = await page.getTextContent();
-          textChunks.push(`--- Page ${pageNum} ---\n` + textContent.items.map((item: any) => item.str).join(' '));
-        }
-        setOcrText(textChunks.join('\n\n') || 'No indexable text elements discovered.');
-        setFormattedOcrText('');
-        setShowFormatted(false);
-        setStatus(successStatus('Text OCR scanning completed.'));
-        setRunning(false);
-        return;
-      } else if (activeTab === 'pdf-signature-verifier') {
-        const sigs = verifyPdfSignatures(arrayBuffer);
-        setPdfMetadata({ signatures: sigs });
-        if (sigs.length > 0) {
-          const invalid = sigs.filter(s => !s.isIntegrityVerified);
-          if (invalid.length > 0) {
-            setStatus(errorStatus(`Detected ${sigs.length} digital signature(s). Integrity check failed for some signatures.`));
+        const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
+        const controller = new AbortController();
+        ocrAbortRef.current = controller;
+        try {
+          const result = await extractPdfText(pdoc, {
+            language: ocrLanguage,
+            forceOcr: ocrForce,
+            signal: controller.signal,
+            onProgress: (message) => setStatus(infoStatus(message)),
+          });
+          if (result.pagesRead > 0) setOcrText(result.text);
+          setFormattedOcrText('');
+          setShowFormatted(false);
+          const pages = `${result.pagesRead} of ${result.totalPages} page${result.totalPages === 1 ? '' : 's'}`;
+          if (result.stopped) {
+            setStatus(infoStatus(`Stopped after ${pages}.`));
+          } else if (result.emptyPages === result.totalPages) {
+            setStatus(errorStatus('No text was found. Check the language setting or try a clearer scan.'));
           } else {
-            setStatus(successStatus(`Successfully verified ${sigs.length} digital signature(s). Integrity check passed.`));
+            setStatus(successStatus(`Read ${pages}, ${result.ocrPages} with OCR. Check important details against the original.`));
           }
-        } else {
-          setStatus(infoStatus('No digital signatures detected in this PDF.'));
+        } finally {
+          ocrAbortRef.current = null;
+          await pdoc.loadingTask.destroy();
         }
         setRunning(false);
         return;
@@ -2719,8 +2370,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           });
         }
         
-        const originalBytes = await doc.save({ useObjectStreams: false });
-        bytes = signPdfBytes(originalBytes, signatureText, 'Digital Signature Verification', 'Web Browser client-side');
+        // The signature is an image on the page. Never write a /Sig object here without a real certificate.
+        bytes = await doc.save({ useObjectStreams: false });
       } else {
         bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
       }
@@ -2733,9 +2384,11 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         setCompressedSize(blob.size);
       }
 
-      setStatus(successStatus(`PDF ${actionLabel} successfully. Download below.`));
+      setStatus(successStatus(`PDF ${actionLabel} successfully. Use the download button in the preview panel.`));
     } catch (err: any) {
-      setStatus(errorStatus(err.message || 'Processing task failed.'));
+      const raw = String(err?.message || '');
+      const damaged = /Cannot read propert|Invalid PDF|No PDF header|Failed to parse|undefined/i.test(raw);
+      setStatus(errorStatus(damaged ? 'This PDF is damaged or incomplete, so it could not be processed. Please try another copy.' : raw || 'Processing task failed.'));
     } finally {
       setRunning(false);
     }
@@ -2772,7 +2425,6 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
       case 'pdf-signer': return 'Sign PDF Document';
       case 'pdf-page-numbering': return 'Number PDF Pages';
       case 'pdf-ocr-tool': return 'Extract Text via OCR';
-      case 'pdf-signature-verifier': return 'Verify Digital Signatures';
       default: return 'Process PDF';
     }
   }, [activeTab]);
@@ -2868,13 +2520,13 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     <div className="space-y-3">
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Signature Name</label>
-                        <input type="text" value={signatureText} onChange={e => setSignatureText(e.target.value)}
+                        <input aria-label="Signature Name" type="text" value={signatureText} onChange={e => setSignatureText(e.target.value)}
                           className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:border-indigo-500 focus:outline-none text-sm"
                           placeholder="e.g. Authorized Signatory" />
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Font Style</label>
-                        <select value={signatureFont} onChange={e => setSignatureFont(e.target.value)}
+                        <select aria-label="Font Style" value={signatureFont} onChange={e => setSignatureFont(e.target.value)}
                           className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
                           <option value="Caveat">Caveat — Elegant Cursive</option>
                           <option value="Dancing Script">Dancing Script — Playful</option>
@@ -2916,7 +2568,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         <Upload className="w-5 h-5 text-slate-500 mb-1" />
                         <span className="text-[10px] text-slate-500">Click to upload PNG/JPG</span>
                         <input type="file" accept="image/*" className="hidden" onChange={e => {
-                          const f = e.target.files?.[0]; if (!f) return;
+                          const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
                           const reader = new FileReader();
                           reader.onload = (ev) => {
                             setSignatureImagePreview(ev.target?.result as string || '');
@@ -2936,7 +2588,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         <label className="text-[10px] font-bold text-slate-400 uppercase">Scale</label>
                         <span className="text-[10px] text-indigo-300 font-mono">{signatureScale}%</span>
                       </div>
-                      <input type="range" min={10} max={300} value={signatureScale} onChange={e => setSignatureScale(Number(e.target.value))} className="w-full accent-indigo-500" />
+                      <input aria-label="Scale" type="range" min={10} max={300} value={signatureScale} onChange={e => setSignatureScale(Number(e.target.value))} className="w-full accent-indigo-500" />
                     </div>
 
                     {/* Rotation */}
@@ -2945,7 +2597,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         <label className="text-[10px] font-bold text-slate-400 uppercase">Rotation</label>
                         <span className="text-[10px] text-indigo-300 font-mono">{signatureRotation}°</span>
                       </div>
-                      <input type="range" min={-180} max={180} value={signatureRotation} onChange={e => setSignatureRotation(Number(e.target.value))} className="w-full accent-indigo-500" />
+                      <input aria-label="Rotation" type="range" min={-180} max={180} value={signatureRotation} onChange={e => setSignatureRotation(Number(e.target.value))} className="w-full accent-indigo-500" />
                     </div>
                   </div>
 
@@ -2966,7 +2618,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       <div className="flex items-center gap-2 mt-1">
                         <button type="button" onClick={() => setSignaturePage(p => Math.max(1, (p||1)-1))} disabled={(signaturePage||1)<=1}
                           className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold disabled:opacity-40 flex items-center justify-center">-</button>
-                        <input type="text" inputMode="numeric" value={signaturePage===0||Number.isNaN(signaturePage)?'':signaturePage}
+                        <input aria-label="Signature page" type="text" inputMode="numeric" value={signaturePage===0||Number.isNaN(signaturePage)?'':signaturePage}
                           onChange={e => { const v=e.target.value.replace(/\D/g, ''); if(v==='') setSignaturePage(0); else { const n=parseInt(v,10); if(!isNaN(n)) setSignaturePage(n); }}}
                           onBlur={() => { if(!signaturePage||signaturePage<1) setSignaturePage(1); else if(pdfPagesCount>0&&signaturePage>pdfPagesCount) setSignaturePage(pdfPagesCount); }}
                           className="flex-1 text-center bg-slate-800 border border-slate-700 rounded-xl py-1.5 text-white font-mono font-bold text-sm" placeholder="#" />
@@ -3002,10 +2654,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     )}
                   </button>
                   {processedBlob && (
-                    <a href={URL.createObjectURL(processedBlob)} download={`signed-${pdfFile?.name || 'document.pdf'}`}
+                    <button type="button" onClick={handleDownload}
                       className="mt-2 w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition-all flex items-center justify-center gap-2">
                       ⬇ Download Signed PDF
-                    </a>
+                    </button>
                   )}
                 </div>
               </div>
@@ -3277,7 +2929,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           })}
                         </div>
                         <div className="flex gap-2">
-                          <input
+                          <input aria-label="Target file size"
                             type="text"
                             inputMode="decimal"
                             placeholder={targetSizeUnit === 'MB' ? 'e.g. 1.5' : 'e.g. 200'}
@@ -3291,7 +2943,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                             }}
                             className="tv-input flex-1 font-bold"
                           />
-                          <select
+                          <select aria-label="Target size unit"
                             value={targetSizeUnit}
                             onChange={(e) => {
                               const nextUnit = e.target.value as 'MB' | 'KB';
@@ -3322,7 +2974,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Compression Quality (JPEG)</span>
                           <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressQuality}%</span>
                         </div>
-                        <input
+                        <input aria-label="Compression Quality (JPEG)"
                           type="range"
                           min={5}
                           max={100}
@@ -3341,7 +2993,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Resolution Scale</span>
                           <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressScale.toFixed(1)}x</span>
                         </div>
-                        <input
+                        <input aria-label="Resolution Scale"
                           type="range"
                           min={0.5}
                           max={3.0}
@@ -3455,7 +3107,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="tv-label">Text Size ({watermarkSize}px)</label>
-                        <input
+                        <input aria-label="Text Size"
                           type="range"
                           min={10}
                           max={120}
@@ -3466,7 +3118,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       </div>
                       <div>
                         <label className="tv-label">Stamp Color</label>
-                        <input
+                        <input aria-label="Stamp Color"
                           type="color"
                           value={watermarkColor}
                           onChange={(e) => setWatermarkColor(e.target.value)}
@@ -3499,7 +3151,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                     <div>
                       <label className="tv-label">Image Scale ({watermarkImageScale}%)</label>
-                      <input
+                      <input aria-label="Image Scale"
                         type="range"
                         min={5}
                         max={200}
@@ -3516,7 +3168,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="tv-label">Opacity ({watermarkType === 'text' ? watermarkOpacity : watermarkImageOpacity}%)</label>
-                      <input
+                      <input aria-label="Opacity"
                         type="range"
                         min={5}
                         max={100}
@@ -3533,7 +3185,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                     <div>
                       <label className="tv-label">Rotation Angle ({watermarkRotation}°)</label>
-                      <input
+                      <input aria-label="Rotation Angle"
                         type="range"
                         min={-90}
                         max={90}
@@ -3563,7 +3215,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="tv-label">Offset X ({watermarkOffsetX}px)</label>
-                      <input
+                      <input aria-label="Offset X"
                         type="range"
                         min={0}
                         max={300}
@@ -3574,7 +3226,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                     <div>
                       <label className="tv-label">Offset Y ({watermarkOffsetY}px)</label>
-                      <input
+                      <input aria-label="Offset Y"
                         type="range"
                         min={0}
                         max={300}
@@ -3814,7 +3466,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         >
                           -
                         </button>
-                        <input
+                        <input aria-label="Signature page"
                           type="text"
                           inputMode="numeric"
                           pattern="[0-9]*"
@@ -3905,7 +3557,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="tv-label">Signature Scale ({signatureScale}%)</label>
-                      <input
+                      <input aria-label="Signature Scale"
                         type="range"
                         min={10}
                         max={300}
@@ -3916,7 +3568,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                     <div>
                       <label className="tv-label">Signature Rotation ({signatureRotation}°)</label>
-                      <input
+                      <input aria-label="Signature Rotation"
                         type="range"
                         min={0}
                         max={360}
@@ -3947,7 +3599,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="tv-label">Offset X ({signatureOffsetX}px)</label>
-                      <input
+                      <input aria-label="Offset X"
                         type="range"
                         min={0}
                         max={300}
@@ -3958,7 +3610,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                     <div>
                       <label className="tv-label">Offset Y ({signatureOffsetY}px)</label>
-                      <input
+                      <input aria-label="Offset Y"
                         type="range"
                         min={0}
                         max={300}
@@ -4101,7 +3753,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="tv-label">Font Size ({pageNumberFontSize}px)</label>
-                    <input
+                    <input aria-label="Font Size"
                       type="range"
                       min={6}
                       max={24}
@@ -4113,7 +3765,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   <div>
                     <label className="tv-label">Number Color</label>
                     <div className="flex gap-2">
-                      <input
+                      <input aria-label="Number Color"
                         type="color"
                         value={pageNumberColor}
                         onChange={(e) => setPageNumberColor(e.target.value)}
@@ -4129,6 +3781,44 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'pdf-ocr-tool' && pdfFile && (
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label className="tv-label" htmlFor="pdf-ocr-language">Language in the document</label>
+                  <select
+                    id="pdf-ocr-language"
+                    value={ocrLanguage}
+                    onChange={(e) => setOcrLanguage(e.target.value)}
+                    disabled={running}
+                    className="tv-input"
+                  >
+                    {OCR_LANGUAGES.map((language) => (
+                      <option key={language.code} value={language.code}>{language.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <label className="flex items-start gap-2 text-xs text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={ocrForce}
+                    onChange={(e) => setOcrForce(e.target.checked)}
+                    disabled={running}
+                    className="mt-0.5 accent-indigo-600"
+                  />
+                  Use OCR on every page, even pages that already have text. Choose this if the result looks garbled.
+                </label>
+                {running && (
+                  <button
+                    type="button"
+                    onClick={() => ocrAbortRef.current?.abort()}
+                    className="tv-btn-secondary text-xs"
+                  >
+                    Stop after this page
+                  </button>
+                )}
               </div>
             )}
 
@@ -4165,8 +3855,11 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 <ActionBtn
                   variant="ghost"
                   onClick={() => {
+                    loadTokenRef.current += 1;
                     setPdfFile(null);
                     resetFileState();
+                    setPdfPassword('');
+                    setRequiresPassword(false);
                   }}
                   icon={<RotateCcw className="h-4 w-4" />}
                   className="text-slate-500 text-xs hover:bg-slate-200/60"
@@ -4183,8 +3876,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               className="py-3 px-6 text-sm font-bold shadow-md shadow-indigo-200/50 dark:shadow-none transition-all transform hover:scale-[1.02] active:scale-[0.98]"
             >
               {processedBlob
-                ? (activeTab === 'pdf-metadata-viewer' ? 'Re-inspect Metadata' : activeTab === 'pdf-signature-verifier' ? 'Re-verify Signatures' : `Re-run`)
-                : (activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : activeTab === 'pdf-signature-verifier' ? 'Verify Digital Signatures' : actionButtonText)}
+                ? (activeTab === 'pdf-metadata-viewer' ? 'Re-inspect Metadata' : `Re-run`)
+                : (activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : actionButtonText)}
             </ActionBtn>
           </div>
         </div>
@@ -4239,6 +3932,17 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               {/* LIVE PREVIEW SECTION */}
               {(activeTab === 'pdf-watermark-tool' || (activeTab === 'pdf-signer' && !processedBlob)) && pdfFile ? (
                 <div className="space-y-2">
+                  {activeTab === 'pdf-watermark-tool' && processedBlob && !running && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                      <p className="text-xs text-emerald-900">
+                        <strong className="block text-sm">Your watermarked PDF is ready</strong>
+                        Changed the stamp? Press Re-run before you download.
+                      </p>
+                      <ActionBtn onClick={handleDownload} icon={<span>⬇</span>}>
+                        Download Watermarked PDF
+                      </ActionBtn>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between mb-1">
                     <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">
                       {activeTab === 'pdf-signer' ? 'Drag signature to reposition · Scroll to change page' : 'Drag to reposition stamp'}
@@ -4319,8 +4023,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           <button
                             type="button"
                             aria-label={`Copy ${label}`}
-                            onClick={() => navigator.clipboard.writeText(value)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded"
+                            onClick={() => { void copyText(value); }}
+                            className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded"
                           >
                             <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
                           </button>
@@ -4383,8 +4087,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           type="button"
                           onClick={() => {
                             const textToCopy = showFormatted ? formattedOcrText : ocrText;
-                            navigator.clipboard.writeText(textToCopy);
-                            setStatus(successStatus('Text copied to clipboard!'));
+                            void copyText(textToCopy).then((ok) => setStatus(ok ? successStatus('Text copied to clipboard!') : errorStatus('Copy failed. Please select the text and copy it manually.')));
                           }}
                           className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
                         >
@@ -4423,22 +4126,17 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                                 setIsFormattingAi(true);
                                 setStatus(infoStatus('AI is formatting the text... Please wait.'));
                                 const { formatExtractedTextChunked } = await import('@/lib/ai-service');
-                                const { formattedText, providerLabel, chunksProcessed } = await formatExtractedTextChunked(
-                                  ocrText,
-                                  {
-                                    onProgress: (current, total) => {
-                                      if (total > 1) {
-                                        setStatus(infoStatus(`Formatting section ${current} of ${total}...`));
-                                      }
-                                    },
-                                  },
-                                );
+                                const formattedText = await formatExtractedTextChunked(ocrText, (current, total) => {
+                                  if (total > 1) {
+                                    setStatus(infoStatus(`Formatting section ${current} of ${total}...`));
+                                  }
+                                });
                                 if (!formattedText) {
                                   throw new Error('AI returned empty response.');
                                 }
                                 setFormattedOcrText(formattedText);
                                 setShowFormatted(true);
-                                setStatus(successStatus(`Formatted cleanly (${providerLabel}, ${chunksProcessed} section${chunksProcessed === 1 ? '' : 's'})!`));
+                                setStatus(successStatus('The text has been tidied up.'));
                               } catch (err: any) {
                                 setStatus(errorStatus(err.message || 'AI formatting failed.'));
                               } finally {
@@ -4466,187 +4164,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                   ) : (
                     <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">
-                      <p className="text-slate-400">Click &quot;Extract Text via OCR&quot; to run index scanner.</p>
+                      <p className="text-slate-400">{running ? 'Reading the document. Scanned pages take a few seconds each.' : 'Click "Extract Text via OCR" to read every page.'}</p>
                     </div>
-                  )}
-                </div>
-              ) : activeTab === 'pdf-signature-verifier' && (pdfMetadata?.signatures || pdfFile) ? (
-                <div className="space-y-4">
-                  {pdfMetadata?.signatures && pdfMetadata.signatures.length > 0 ? (
-                    pdfMetadata.signatures.map((sig: any, sIdx: number) => (
-                      <div key={sIdx} className="bg-white p-5 border border-slate-200 rounded-2xl shadow-sm text-xs space-y-3 text-left transition hover:shadow-md animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                          <span className="font-semibold text-slate-800 text-sm font-sans">Signature #{sIdx + 1}</span>
-                          <div>
-                            {!sig.isIntegrityVerified ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                <span>❌</span> Integrity Failed
-                              </span>
-                            ) : sig.isExpired ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                <span>⚠️</span> Potentially Expired
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <span>✅</span> Valid Signature
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 font-sans">
-                          <div>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase block">Signer Name</span>
-                            <span className="text-slate-700 font-medium text-sm">{sig.signerName}</span>
-                          </div>
-                          <div>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase block">Signing Date</span>
-                            <span className="text-slate-700 font-medium text-sm">{sig.signingTime}</span>
-                          </div>
-                          {sig.contactInfo && (
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Contact Info</span>
-                              <span className="text-slate-700 font-medium">{sig.contactInfo}</span>
-                            </div>
-                          )}
-                          {sig.coveragePercentage !== undefined && (
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Document Coverage</span>
-                              <div className="flex items-center gap-2">
-                                <span className="text-slate-700 font-medium">{sig.coveragePercentage}%</span>
-                                {sig.coveragePercentage < 100 && (
-                                  <span className="text-[9px] text-amber-600 font-bold">⚠️ Partial</span>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                          {sig.reason && (
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Reason</span>
-                              <span className="text-slate-700 font-medium">{sig.reason}</span>
-                            </div>
-                          )}
-                          {sig.location && (
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Location</span>
-                              <span className="text-slate-700 font-medium">{sig.location}</span>
-                            </div>
-                          )}
-                          {sig.filter && (
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase block">Filter</span>
-                              <span className="text-slate-600 font-mono">{sig.filter}</span>
-                            </div>
-                          )}
-                          {sig.subFilter && (
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase block">SubFilter</span>
-                              <span className="text-slate-600 font-mono">{sig.subFilter}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        {sig.byteRange && (
-                          <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100/80 font-mono text-[10px] text-slate-500">
-                            <span className="text-slate-400 font-bold block uppercase tracking-wider mb-1">ByteRange Details</span>
-                            [{sig.byteRange.join(', ')}]
-                          </div>
-                        )}
-
-                        <div className={`p-3 rounded-xl border text-[11px] leading-relaxed flex items-start gap-2 ${
-                          !sig.isIntegrityVerified
-                            ? 'bg-rose-50/50 border-rose-100 text-rose-800'
-                            : sig.isExpired
-                              ? 'bg-amber-50/50 border-amber-100 text-amber-800'
-                              : 'bg-emerald-50/50 border-emerald-100 text-emerald-800'
-                        }`}>
-                          <span className="text-sm shrink-0">
-                            {!sig.isIntegrityVerified ? '🚨' : sig.isExpired ? '⌛' : '🛡️'}
-                          </span>
-                          <div>
-                            <p className="font-semibold mb-0.5">
-                              {!sig.isIntegrityVerified 
-                                ? 'Document Alteration Detected' 
-                                : sig.isExpired 
-                                  ? 'Signature May Be Stale' 
-                                  : 'Signature Integrity Secured'}
-                            </p>
-                            <p className="text-slate-600">
-                              {!sig.isIntegrityVerified 
-                                ? 'The PDF file size does not match the signed byte range. The document content was modified after signing, meaning the signature is invalid.'
-                                : sig.isExpired 
-                                  ? `The signature's byte-range integrity check passed, but the signing time is older than 5 years. The digital certificate may have expired.`
-                                  : 'Verification successful. The signature covers the entire PDF file and no modifications have occurred since it was applied.'}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Warnings Section */}
-                        {sig.warnings && sig.warnings.length > 0 && (
-                          <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-3 space-y-1">
-                            <span className="text-[10px] font-bold text-amber-700 uppercase block mb-1.5">⚠️ Warnings</span>
-                            {sig.warnings.map((warning: string, wIdx: number) => (
-                              <div key={wIdx} className="flex items-start gap-2 text-[11px] text-amber-800">
-                                <span className="shrink-0 mt-0.5">•</span>
-                                <span>{warning}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Export Signature Details Button */}
-                        <button
-                          onClick={() => {
-                            const exportData = {
-                              signatureIndex: sIdx + 1,
-                              fileName: pdfFile?.name,
-                              verificationTime: new Date().toISOString(),
-                              ...sig,
-                            };
-                            const dataStr = JSON.stringify(exportData, null, 2);
-                            const blob = new Blob([dataStr], { type: 'application/json' });
-                            const url = URL.createObjectURL(blob);
-                            const a = document.createElement('a');
-                            a.href = url;
-                            a.download = `signature-${sIdx + 1}-details.json`;
-                            a.click();
-                            URL.revokeObjectURL(url);
-                          }}
-                          className="w-full py-2 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition flex items-center justify-center gap-2"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Export Signature Details (JSON)
-                        </button>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="bg-white p-6 border border-slate-200 rounded-xl text-center text-xs text-slate-500">
-                      ⚠️ No Digital Signatures Found. Click &quot;Verify Digital Signatures&quot; to check.
-                    </div>
-                  )}
-                  {pdfMetadata?.signatures && pdfMetadata.signatures.length > 0 && (
-                    <button
-                      onClick={() => {
-                        const exportData = {
-                          fileName: pdfFile?.name,
-                          verificationTime: new Date().toISOString(),
-                          totalSignatures: pdfMetadata.signatures.length,
-                          signatures: pdfMetadata.signatures,
-                        };
-                        const dataStr = JSON.stringify(exportData, null, 2);
-                        const blob = new Blob([dataStr], { type: 'application/json' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `${pdfFile?.name || 'document'}-signatures-report.json`;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                      }}
-                      className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm"
-                    >
-                      <Download className="h-4 w-4" />
-                      Export All Signatures Report
-                    </button>
                   )}
                 </div>
               ) : running ? (

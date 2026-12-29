@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { buildJsonTree, type JsonTreeNode } from '@/lib/json/tree';
 import { Copy, Check, Plus, Minus, Search } from 'lucide-react';
+import { copyText } from '@/lib/clipboard';
 
 const TYPE_COLORS: Record<string, string> = {
   string: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -24,8 +25,8 @@ function TypeBadge({ type }: { type: string }) {
 
 function CopyPath({ path }: { path: string }) {
   const [done, setDone] = useState(false);
-  function copy() {
-    navigator.clipboard.writeText(path).catch(() => {});
+  async function copy() {
+    if (!(await copyText(path))) return;
     setDone(true);
     setTimeout(() => setDone(false), 1200);
   }
@@ -159,7 +160,7 @@ export function JsonTreeView({ input }: { input: string }) {
         <div className="flex items-center gap-1.5 flex-1 max-w-xs">
           <div className="relative w-full">
             <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-            <input
+            <input aria-label="Search the tree"
               type="text"
               placeholder="Search tree nodes & values..."
               value={filterQuery}

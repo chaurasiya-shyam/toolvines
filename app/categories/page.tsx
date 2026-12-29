@@ -70,7 +70,7 @@ export default function CategoriesPage() {
           <div className="relative z-10">
             <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">Browse Tool Categories</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base font-medium">
-              Navigate core utility tool families designed for fast, browser-first daily workflows with zero uploads.
+              Navigate core utility tool families designed for fast, everyday tasks in your browser.
             </p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function CategoriesPage() {
 
                       <div className="relative z-10 mt-5 flex items-center justify-between pt-3.5 border-t border-slate-100 dark:border-slate-800/60">
                         <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                          {getToolsByCategory(category.id).length} tools
+                          {getToolsByCategory(category.id).length} {getToolsByCategory(category.id).length === 1 ? 'tool' : 'tools'}
                         </span>
                         <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-0.5">
                           Explore &rarr;

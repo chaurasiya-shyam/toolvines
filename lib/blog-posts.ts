@@ -11,6 +11,42 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: 'toolvines-2-0',
+    title: 'ToolVines 2.0: 312 Free Tools, Faster and Clearer',
+    excerpt: 'ToolVines 2.0 is here. Pages load faster, search forgives typing mistakes, every tool has its own guide, and each page tells you what happens to your data.',
+    date: 'December 23, 2026',
+    author: 'ToolVines Team',
+    readTime: '3 min read',
+    category: 'Product Updates',
+    content: `
+      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">ToolVines 2.0 brings 312 free tools for PDFs, images, money, study, home building, code and more. There is no sign-up, and 263 of them do all their work on your own device.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">What is new</h2>
+      <ul class="list-disc pl-5 space-y-2 my-4">
+        <li><strong>Faster pages.</strong> The home page now sends about half as much code to your browser, and it sits still instead of using your battery.</li>
+        <li><strong>Search that forgives mistakes.</strong> Press Ctrl+K, or tap the search box, and type what you want to do. Small spelling mistakes are fine.</li>
+        <li><strong>A clear note about your data.</strong> Every tool page now says whether your input stays on your device, or is sent to a service such as our AI provider.</li>
+        <li><strong>Real guides.</strong> Tools now explain the formula or method they use, with an example and answers to common questions.</li>
+        <li><strong>Rebuilt AI tools.</strong> Describe what you need on one side and read the answer on the other. Ask for changes, go back to an earlier version, and stop at any time.</li>
+        <li><strong>One tool per page.</strong> Rows of tabs are gone. To move to a related tool, open the menu above it.</li>
+        <li><strong>Write for our blog.</strong> Anyone can <a href="/write-for-us" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">send in an article</a>. We read each one before it goes live.</li>
+      </ul>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">What we removed</h2>
+      <p>We merged or removed 31 tools that repeated another tool or were not good enough. Old links still work and lead to the better version. One example: PDF Password Remover did the same job as the <a href="/tools/pdf-unlocker" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Unlocker</a>, so there is now only one.</p>
+
+      <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Good places to start</h2>
+      <ul class="list-disc pl-5 space-y-2 my-4">
+        <li><a href="/tools/pdf-merger" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Merge PDF files</a> without uploading them</li>
+        <li><a href="/tools/image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Make a photo smaller</a> for a form or an email</li>
+        <li><a href="/tools/emi-calculator" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Work out a loan EMI</a> and see the total interest</li>
+        <li><a href="/tools/json-formatter" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Format JSON</a> and find the line with the error</li>
+      </ul>
+
+      <p>Something missing or not working? Use the feedback button on any page. We read every message.</p>
+    `
+  },
+  {
     slug: 'privacy-first-browser-based-processing',
     title: 'Why Browser-Based Client-Side Tools Are the Future of Web Privacy',
     excerpt: 'Explore how modern HTML5 canvas and JavaScript APIs allow image resizing and PDF extracting to run securely inside browser sandboxes without uploading files to remote servers.',
@@ -35,32 +71,6 @@ export const blogPosts: BlogPost[] = [
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Conclusion</h3>
       <p>Client-side processing is not just faster; it is mathematically secure. Your files never leave your device, ensuring complete privacy compliance. ToolVines is committed to building browser-local calculators, converters, and editors to lead this secure architectural shift.</p>
-    `
-  },
-  {
-    slug: 'engineering-search-intent-alias-engine',
-    title: 'The Evolution of ToolVines: Engineering a Search Intent Alias Engine for SEO',
-    excerpt: 'Technical details of how we built 500+ calculator intent aliases (like /acre-to-bigha) mapping to direct Next.js pages with proper schemas and 200 OK statuses.',
-    date: 'June 16, 2026',
-    author: 'Shyam Chaurasiya',
-    readTime: '6 min read',
-    category: 'SEO & Growth',
-    content: `
-      <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">To scale a tools directory, search engine indexation is everything. We engineered a dynamic search intent alias engine for ToolVines that handles 500+ custom conversion intents directly on their own URL slugs, satisfying Google and Bing criteria for crawl budgets and content clarity.</p>
-
-      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">The Short Slug Redirect Problem</h3>
-      <p>In early iterations, requests to conversion intents like <code>/acre-to-bigha</code> would perform a 301 or 302 redirect to generic tool paths with query parameters (e.g. <code>/tools/land-unit-converter?intent=acre-to-bigha</code>). Redirects consume crawl budget and can dilute page ranking potential.</p>
-
-      <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">Our Direct-Rendering Resolution</h3>
-      <p>We restructured our Next.js routing schema to intercept alias slugs and render the specialized tool components directly with a <strong>200 OK</strong> status. Here is what we integrated:</p>
-
-      <ul class="list-disc pl-5 space-y-2 mt-4">
-        <li><strong>Canonical Optimization:</strong> Each dynamic alias outputs its clean slug as the canonical URL, avoiding duplicate indexation flags.</li>
-        <li><strong>Heading Hierarchy Matching:</strong> The tool page dynamically swaps the primary <code>&lt;h1&gt;</code> and metadata descriptions based on the active intent (e.g. "Acre to Bigha Converter" instead of "Land Unit Converter").</li>
-        <li><strong>JSON-LD Schema Aggregation:</strong> Structured calculator schema is generated in real-time, providing search engines with precise input/output specifications.</li>
-      </ul>
-
-      <p class="mt-4">By mapping direct URLs for specific searches, search visibility and page speeds increased across the board, providing a template for future tool deployment.</p>
     `
   },
   {
@@ -207,10 +217,10 @@ Category Matches       -> +100 points
       <p class="lead text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium">Images account for over 60% of total web page payload. Optimizing image formats, scale, and resolution is the single highest-leverage performance enhancement for Web Vitals and PageSpeed scores.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">1. Batch Compression for Bulk Assets</h3>
-      <p>Compressing images individually is time-consuming. Using our client-side <a href="/tools/batch-image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Batch Image Compressor</a>, you can compress up to 100 JPG, PNG, and WebP images simultaneously in your browser and download them as a ZIP archive with 70–85% file size reductions.</p>
+      <p>Compressing images individually is time-consuming. Using our client-side <a href="/tools/image-compressor" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Compressor</a>, you can compress up to 100 JPG, PNG, and WebP images simultaneously in your browser and download them as a ZIP archive with 70–85% file size reductions.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">2. High-Quality Resolution Upscaling</h3>
-      <p>Small thumbnails or legacy images can look pixelated on Retina displays. By utilizing multi-pass Lanczos resampling via our <a href="/tools/image-upscaler" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">AI Image Upscaler</a>, you can enlarge images by 2x or 4x without jagged artifacts.</p>
+      <p>Small thumbnails or legacy images can look pixelated on Retina displays. With our <a href="/tools/image-upscaler" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Image Upscaler</a>, you can enlarge images by 2x or 4x with fewer jagged edges.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">3. Converting Vector SVGs to High-Res Rasters</h3>
       <p>Need PNG or WebP renders of vector logos or icons? Use the <a href="/tools/svg-to-png" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">SVG to PNG Converter</a> to rasterize vector files at any scale multiplier with pixel-perfect accuracy.</p>
@@ -408,7 +418,7 @@ Category Matches       -> +100 points
       <p>Need to extract pages as images for presentations or social media? The <a href="/tools/pdf-to-images" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF to Images tool</a> exports each page as a high-quality JPG or PNG.</p>
 
       <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 mt-6 mb-3">6. PDF Password Remover — Unlock Protected PDFs</h3>
-      <p>Have a password-protected PDF you own? The <a href="/tools/pdf-password-remover" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Password Remover</a> decrypts it locally in your browser.</p>
+      <p>Have a password-protected PDF you own? The <a href="/tools/pdf-unlocker" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">PDF Unlocker</a> decrypts it locally in your browser.</p>
 
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-8 mb-4">Why Privacy Matters for PDF Tools</h2>
       <p>Many online PDF tools upload your documents to cloud servers for processing. This is a serious privacy risk for:</p>

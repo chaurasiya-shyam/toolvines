@@ -1,9 +1,10 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 
 type ToolTab = 'stamp-duty' | 'capital-gains';
 
@@ -35,8 +36,21 @@ const CII_TABLE: Record<number, number> = {
   2026: 390,
 };
 
+/** Which tab each landing page opens. */
+export const REVENUE_TAB_BY_PAGE: Record<string, ToolTab> = {
+  'stamp-duty-calculator': 'stamp-duty',
+  'property-registration-calculator': 'stamp-duty',
+  'circle-rate-calculator': 'stamp-duty',
+  'property-transfer-cost-calculator': 'stamp-duty',
+  'capital-gains-calculator': 'capital-gains',
+  'agricultural-land-tax-calculator': 'capital-gains',
+};
+
 export default function GovernmentRevenueTools() {
-  const [activeTab, setActiveTab] = useState<ToolTab>('stamp-duty');
+  const preset = useToolPreset();
+  const [activeTab, setActiveTab] = useState<ToolTab>(
+    () => REVENUE_TAB_BY_PAGE[readToolQuery(preset).get('tool') ?? ''] ?? 'stamp-duty',
+  );
   const [currencySymbol, setCurrencySymbol] = useState('₹');
 
   useEffect(() => {
@@ -57,18 +71,6 @@ export default function GovernmentRevenueTools() {
   const [purchaseYear, setPurchaseYear] = useState('2015');
   const [saleYear, setSaleYear] = useState('2024');
 
-  // URL State Sync
-  useState(() => {
-    if (typeof window === 'undefined') return;
-    const query = new URLSearchParams(window.location.search);
-    const qTool = query.get('tool');
-    if (qTool === 'stamp-duty-calculator' || qTool === 'property-registration-calculator' || qTool === 'circle-rate-calculator') {
-      setActiveTab('stamp-duty');
-    } else if (qTool === 'capital-gains-calculator' || qTool === 'agricultural-land-tax-calculator') {
-      setActiveTab('capital-gains');
-    }
-  });
-
   // 1. Stamp Duty calculation
   const stampResult = useMemo(() => {
     const val = parseFloat(propValue);
@@ -87,9 +89,9 @@ export default function GovernmentRevenueTools() {
 
     return {
       error: '',
-      stamp: stampDuty.toLocaleString(),
-      reg: registration.toLocaleString(),
-      total: total.toLocaleString(),
+      stamp: stampDuty.toLocaleString(numberLocale(currencySymbol)),
+      reg: registration.toLocaleString(numberLocale(currencySymbol)),
+      total: total.toLocaleString(numberLocale(currencySymbol)),
       dutyPct,
       regPct: stateRule.regFeePct,
     };
@@ -137,10 +139,10 @@ export default function GovernmentRevenueTools() {
     return {
       error: '',
       isLoss: indexedProfit <= 0,
-      profit: rawProfit.toLocaleString(),
-      indexedProfit: indexedProfit > 0 ? indexedProfit.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '0',
-      indexedCost: indexedCost.toLocaleString(undefined, { maximumFractionDigits: 0 }),
-      tax: tax.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      profit: rawProfit.toLocaleString(numberLocale(currencySymbol)),
+      indexedProfit: indexedProfit > 0 ? indexedProfit.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }) : '0',
+      indexedCost: indexedCost.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }),
+      tax: tax.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 }),
       isLTCG,
     };
   }, [purchasePrice, salePrice, purchaseYear, saleYear]);
@@ -148,10 +150,10 @@ export default function GovernmentRevenueTools() {
   const copyText = useMemo(() => {
     if (activeTab === 'stamp-duty') {
       if (stampResult.error) return '';
-      return `Stamp Duty Report:\n- Property Value: ${currencySymbol}${parseFloat(propValue).toLocaleString()}\n- State: ${STATE_TAXES[selectedState]?.name}\n- Buyer: ${buyerGender.toUpperCase()}\n- Total Fees: ${currencySymbol}${stampResult.total} (Stamp: ${currencySymbol}${stampResult.stamp}, Reg: ${currencySymbol}${stampResult.reg})`;
+      return `Stamp Duty Report:\n- Property Value: ${currencySymbol}${parseFloat(propValue).toLocaleString(numberLocale(currencySymbol))}\n- State: ${STATE_TAXES[selectedState]?.name}\n- Buyer: ${buyerGender.toUpperCase()}\n- Total Fees: ${currencySymbol}${stampResult.total} (Stamp: ${currencySymbol}${stampResult.stamp}, Reg: ${currencySymbol}${stampResult.reg})`;
     } else {
       if (gainsResult.error) return '';
-      return `Capital Gains Tax Estimate:\n- Purchase: ${currencySymbol}${parseFloat(purchasePrice).toLocaleString()} (${purchaseYear})\n- Sale: ${currencySymbol}${parseFloat(salePrice).toLocaleString()} (${saleYear})\n- Profit: ${currencySymbol}${gainsResult.profit}\n- Indexed Gain: ${currencySymbol}${gainsResult.indexedProfit}\n- Estimated Tax: ${currencySymbol}${gainsResult.tax}`;
+      return `Capital Gains Tax Estimate:\n- Purchase: ${currencySymbol}${parseFloat(purchasePrice).toLocaleString(numberLocale(currencySymbol))} (${purchaseYear})\n- Sale: ${currencySymbol}${parseFloat(salePrice).toLocaleString(numberLocale(currencySymbol))} (${saleYear})\n- Profit: ${currencySymbol}${gainsResult.profit}\n- Indexed Gain: ${currencySymbol}${gainsResult.indexedProfit}\n- Estimated Tax: ${currencySymbol}${gainsResult.tax}`;
     }
   }, [activeTab, stampResult, gainsResult, propValue, selectedState, buyerGender, purchasePrice, salePrice, purchaseYear, saleYear, currencySymbol]);
 

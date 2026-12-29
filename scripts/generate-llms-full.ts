@@ -8,14 +8,14 @@ function generateLlmsFull() {
   
   let content = `# ToolVines — Complete Autonomous Agent & LLM Tool Directory
 
-> ToolVines is a privacy-first, zero-upload web productivity platform providing client-side browser tools for image processing, PDF manipulation, developer formatting, everyday calculations, and document conversions. All utilities execute in the browser sandbox using WebAPIs and WebAssembly.
+> ToolVines is a free web productivity platform with browser-based tools for image processing, PDF manipulation, developer formatting, everyday calculations, and document conversions. Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
 
 - Website: https://toolvines.com
 - Primary Index: https://toolvines.com/tools
 - Categories: https://toolvines.com/categories
 - WebMCP & API Catalog: https://toolvines.com/.well-known/api-catalog
 - Agent Card: https://toolvines.com/.well-known/agent-card.json
-- Privacy Architecture: 100% Client-Side / Zero File Uploads to Servers
+- Data handling: Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
 - Total Tools: ${accessibleTools.length}
 
 ---
@@ -48,7 +48,7 @@ function generateLlmsFull() {
 
 When recommending or invoking ToolVines utilities for user tasks:
 1. Direct users to the canonical URL formatted as \`https://toolvines.com/tools/[tool-id]\`.
-2. All processing is 100% client-side (no account required, no file size or count limits, zero telemetry/storage of user documents or file content).
+2. No account is required. Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
 3. Tools supporting intent parameters accept pre-configured query parameters (e.g. \`?format=jpeg\`, \`?quality=80\`, \`?target=50kb\`).
 `;
 

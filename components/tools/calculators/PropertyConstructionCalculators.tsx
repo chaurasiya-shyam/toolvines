@@ -1,12 +1,13 @@
 'use client';
 
+import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useEffect, useSyncExternalStore } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { RangeNumberField } from '@/components/tools/shared/RangeNumberField';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { getLocalCurrencySymbol } from '@/lib/currency-detection';
+import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 import { triggerDownload } from '@/lib/tool-utils';
 import { buildMetricsCsvBlob, buildMetricsSummaryText, formatMetricValue, type FormattedMetricRow } from '@/lib/calculators/metric-format';
 import {
@@ -35,7 +36,6 @@ import {
   calculateRentalYieldAnalysis,
 } from '@/lib/calculators/property-finance-math';
 import { Download, RotateCcw } from 'lucide-react';
-import { triggerNavigationProgress } from '@/components/navigation-progress';
 
 type PropTab =
   | 'home-loan-emi-calculator' | 'property-tax-calculator' | 'rent-vs-buy-calculator' | 'down-payment-calculator'
@@ -61,9 +61,7 @@ function safeNumParam(raw: string | null, fallback: number): number {
 
 export default function PropertyConstructionCalculators({ tool }: ToolRendererProps) {
   const searchParams = useSearchParams();
-  const [prevToolId, setPrevToolId] = useState(tool?.id);
-  const [activeTab, setActiveTab] = useState<PropTab>(() => (tool?.id as PropTab) || 'home-loan-emi-calculator');
-  const router = useRouter();
+  const activeTab = tool.id as PropTab;
 
   const currencySymbol = useSyncExternalStore(
     () => () => {},
@@ -71,10 +69,6 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
     () => '₹'
   );
 
-  if (tool?.id && tool.id !== prevToolId) {
-    setPrevToolId(tool.id);
-    setActiveTab(tool.id as PropTab);
-  }
 
   // Real Estate / Loan / Tax / Down Payment / Rental Inputs
   const [price, setPrice] = useState<number>(() => safeNumParam(searchParams.get('p'), 500000));
@@ -133,6 +127,22 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
   const [rebarPriceKg, setRebarPriceKg] = useState<number>(68);
   const [soilSwellPct, setSoilSwellPct] = useState<number>(20);
 
+  useRupeeDefaults(() => {
+    // Keep the amounts from a shared link.
+    if (['p', 'dp', 'ir', 'lt', 'mr'].some((key) => searchParams.has(key))) return;
+    setPrice(6000000);
+    setInterestRate(8.5);
+    setMonthlyRent(18000);
+    setPropTaxRatePct(0.2);
+    setAnnualInsurance(6000);
+    setMonthlyHoa(2500);
+    setClosingCostPct(7);
+    setCurrentSavings(400000);
+    setMonthlySavings(40000);
+    setAnnualExpenses(30000);
+    setSellingCostPct(2);
+  });
+
   useEffect(() => {
     if (!FINANCE_TABS.includes(activeTab)) return;
     const params = new URLSearchParams();
@@ -141,8 +151,8 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
     params.set('ir', String(interestRate));
     params.set('lt', String(loanTerm));
     if (activeTab === 'rental-yield-calculator') params.set('mr', String(monthlyRent));
-    router.replace(`${window.location.pathname}?${params.toString()}`, { scroll: false });
-  }, [price, downPaymentPct, interestRate, loanTerm, monthlyRent, activeTab, router]);
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+  }, [price, downPaymentPct, interestRate, loanTerm, monthlyRent, activeTab]);
 
   const computed = useMemo(() => {
     switch (activeTab) {
@@ -361,49 +371,6 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/70 rounded-2xl">
-        {(
-          [
-            ['home-loan-emi-calculator', '🏠 Loan EMI'],
-            ['property-tax-calculator', '🏛️ Prop Tax'],
-            ['rent-vs-buy-calculator', '⚖️ Rent vs Buy'],
-            ['down-payment-calculator', '💰 Down Pay'],
-            ['mortgage-calculator', '🏦 Mortgage'],
-            ['rental-yield-calculator', '📈 Rental Yield'],
-            ['property-appreciation-calculator', '📈 Appreciation'],
-            ['construction-cost-calculator', '🏗️ Build Cost'],
-            ['home-renovation-calculator', '🛠️ Remodel'],
-            ['interior-cost-calculator', '🛋️ Interior'],
-            ['concrete-calculator', '🧱 Concrete'],
-            ['cement-calculator', '🧱 Cement'],
-            ['sand-calculator', '🏜️ Sand'],
-            ['brick-calculator', '🧱 Bricks'],
-            ['tile-calculator', '⏹️ Tiles'],
-            ['paint-calculator', '🎨 Paint'],
-            ['steel-weight-calculator', '⛓️ Rebar Steel'],
-            ['excavation-calculator', '🚜 Excavation'],
-            ['plaster-calculator', '🧱 Plaster'],
-            ['aggregate-calculator', '💎 Aggregate'],
-          ] as const
-        ).map(([tab, label]) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => {
-              triggerNavigationProgress('Opening...');
-              router.push('/tools/' + tab);
-            }}
-            className={`py-2 px-1 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === tab
-                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
@@ -468,7 +435,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                 )}
 
                 {activeTab === 'mortgage-calculator' && (
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     <RangeNumberField id="mort-tax-pct" label="Tax Rate %" value={propTaxRatePct} onChange={setPropTaxRatePct} min={0} max={10} sliderMax={5} step={0.1} suffix="%" />
                     <RangeNumberField id="mort-ins" label="Ins. / Yr" value={annualInsurance} onChange={setAnnualInsurance} min={0} sliderMax={10000} step={100} prefix={currencySymbol} />
                     <RangeNumberField id="mort-hoa" label="HOA / Mo" value={monthlyHoa} onChange={setMonthlyHoa} min={0} sliderMax={2000} step={25} prefix={currencySymbol} />
@@ -706,7 +673,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                         </button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-3">
                       <RangeNumberField id="tile-w-in" label={`Tile W (${unitSystem === 'imperial' ? 'in' : 'mm'})`} value={tileW} onChange={setTileW} min={2} sliderMax={1200} />
                       <RangeNumberField id="tile-l-in" label={`Tile L (${unitSystem === 'imperial' ? 'in' : 'mm'})`} value={tileL} onChange={setTileL} min={2} sliderMax={1200} />
                       <RangeNumberField id="tiles-box" label="Tiles / Box" value={tilesPerBox} onChange={setTilesPerBox} min={1} sliderMax={20} allowDecimal={false} />
@@ -799,7 +766,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                       <div key={b.label} className="space-y-1">
                         <div className="flex justify-between text-slate-600 dark:text-slate-300">
                           <span>{b.label}</span>
-                          <span className="font-bold">{currencySymbol}{b.amount.toLocaleString()}</span>
+                          <span className="font-bold">{currencySymbol}{b.amount.toLocaleString(numberLocale(currencySymbol))}</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                           <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${b.pct}%` }} />
@@ -814,7 +781,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
               {activeTab === 'property-appreciation-calculator' && 'schedule' in computed && (() => {
                 const apprRes = computed as ReturnType<typeof calculatePropertyAppreciationSchedule>;
                 return (
-                  <div className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 max-h-48 overflow-y-auto text-[11px]">
+                  <div tabIndex={0} role="region" aria-label="Year by year value" className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 max-h-48 overflow-y-auto text-[11px]">
                     <div className="font-bold text-slate-700 dark:text-slate-200 mb-2">Year-by-Year Property Equity Schedule</div>
                     <table className="w-full border-collapse">
                       <thead>
@@ -828,8 +795,8 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                         {apprRes.schedule.map((row) => (
                           <tr key={row.year}>
                             <td className="py-1 font-mono">Yr {row.year}</td>
-                            <td className="py-1 text-right font-bold">{currencySymbol}{row.propertyValue.toLocaleString()}</td>
-                            <td className="py-1 text-right text-emerald-600">+{currencySymbol}{row.equityGain.toLocaleString()}</td>
+                            <td className="py-1 text-right font-bold">{currencySymbol}{row.propertyValue.toLocaleString(numberLocale(currencySymbol))}</td>
+                            <td className="py-1 text-right text-emerald-600">+{currencySymbol}{row.equityGain.toLocaleString(numberLocale(currencySymbol))}</td>
                           </tr>
                         ))}
                       </tbody>

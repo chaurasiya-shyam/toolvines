@@ -2,7 +2,6 @@ import { ChevronDown, Sparkles, Wand2 } from 'lucide-react';
 import React from 'react';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
-import { useAiSettings } from '@/hooks/useAiSettings';
 import { callAi } from '@/lib/ai-service';
 import { extractJsonFromAiResponse } from '@/lib/ai/json-extractor';
 
@@ -18,61 +17,7 @@ type Props = {
   ctaLabel?: string;
 };
 
-function getSystemPromptAndSchema(toolId: string, toolFamily: string): { systemPrompt: string; processJson: (data: any) => ToolAssistantSuggestion } {
-  let prompt = "You are an AI assistant that parses requirements from user prompts. Extract the relevant configuration fields as JSON. ";
-
-  if (toolFamily === 'pdf' || toolId.includes('pdf')) {
-    prompt += "Extract fields as JSON: " +
-      "compressLevel (one of 'low', 'medium', 'high', 'custom' or null), " +
-      "quality (1-100 or null), " +
-      "pageRange (string representing ranges like '1-3, 5' or null), " +
-      "rotation (90 | 180 | 270 or null), " +
-      "password (string password key or null), " +
-      "watermarkText (string text or null), " +
-      "watermarkColor (hex code like '#ff0000' or null), " +
-      "watermarkSize (number or null), " +
-      "watermarkOpacity (5-100 or null), " +
-      "watermarkPosition (one of: 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'center' or null), " +
-      "pageNumberFormat (string format or null), " +
-      "signatureText (string signature name/text or null), " +
-      "ocrLanguage (one of: 'eng', 'hin', 'spa', 'fra', 'deu' or null), " +
-      "notes (string explanation/summary or null). ";
-  } else if (toolId.includes('cropper') || toolId.includes('collage') || toolId.includes('rotator')) {
-    prompt += "Extract fields as JSON: " +
-      "width (pixels or null), " +
-      "height (pixels or null), " +
-      "aspectRatio (string like '1:1', '16:9', '4:3' or null), " +
-      "rotation (90 | 180 | 270 or null), " +
-      "notes (string or null). ";
-  } else if (toolId.includes('exif') || toolId.includes('metadata')) {
-    prompt += "Extract fields as JSON: " +
-      "searchQuery (keywords describing what fields user is looking for or null), " +
-      "notes (string or null). ";
-  } else if (toolId.includes('palette')) {
-    prompt += "Extract fields as JSON: " +
-      "colorCount (number of colors to extract, 2-10 or null), " +
-      "notes (string or null). ";
-  } else if (toolId.includes('watermark')) {
-    prompt += "Extract fields as JSON: " +
-      "watermarkText (string text or null), " +
-      "watermarkColor (hex color or null), " +
-      "watermarkSize (number or null), " +
-      "watermarkOpacity (5-100 or null), " +
-      "watermarkPosition (one of: 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'center' or null), " +
-      "notes (string or null). ";
-  } else {
-    prompt += "Extract fields as JSON: " +
-      "width (number of pixels or null), " +
-      "height (number of pixels or null), " +
-      "maxKb (file size limit in KB or null), " +
-      "quality (1-100 or null), " +
-      "format (one of: 'jpeg', 'png', 'webp' or null), " +
-      "notes (string or null). ";
-  }
-
-  prompt += "Only return a valid JSON object matching this schema. If a field is not specified or cannot be inferred, set it to null.";
-
-  const processJson = (data: any): ToolAssistantSuggestion => {
+function readSuggestion(data: any): ToolAssistantSuggestion {
     return {
       width: typeof data.width === 'number' && !isNaN(data.width) ? data.width : undefined,
       height: typeof data.height === 'number' && !isNaN(data.height) ? data.height : undefined,
@@ -103,9 +48,6 @@ function getSystemPromptAndSchema(toolId: string, toolFamily: string): { systemP
       searchQuery: typeof data.searchQuery === 'string' || typeof data.searchQuery === 'number' ? String(data.searchQuery) : undefined,
       colorCount: typeof data.colorCount === 'number' && !isNaN(data.colorCount) ? data.colorCount : undefined,
     };
-  };
-
-  return { systemPrompt: prompt, processJson };
 }
 
 function parsePrompt(prompt: string, toolId: string): ToolAssistantSuggestion {
@@ -225,14 +167,6 @@ export function AIRequirementAssistant({
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
-  const settings = useAiSettings({ lazy: true });
-
-  React.useEffect(() => {
-    if (expanded) {
-      settings.triggerServerCheck();
-    }
-  }, [expanded]);
-
   const computedHints = React.useMemo(
     () => hints ?? ['100x120 under 50KB JPG', 'passport photo 300x300 png', 'webp quality 70 1200x800'],
     [hints]
@@ -242,51 +176,20 @@ export function AIRequirementAssistant({
     if (!prompt.trim()) return;
 
     let suggestion: ToolAssistantSuggestion;
-    if (settings.hasAiSupport) {
-      setLoading(true);
-      try {
-        const { systemPrompt, processJson } = getSystemPromptAndSchema(toolId, toolFamily);
-        const result = await callAi({
-          apiKey: settings.effectiveApiKey || undefined,
-          model: settings.model,
-          temperature: 0.1,
-          systemPrompt,
-          userPrompt: prompt,
-          options: {
-            toolIdContext: toolId,
-            toolFamilyContext: toolFamily,
-          },
-          mode: 'json',
-          tool: 'requirement-parser',
-        });
-
-        const data =
-          result.structuredData ??
-          (result.providerType === 'heuristic'
-            ? parsePrompt(prompt, toolId)
-            : extractJsonFromAiResponse(result.text));
-
-        suggestion = {
-          ...(result.providerType === 'heuristic'
-            ? (data as ToolAssistantSuggestion)
-            : processJson(data)),
-          isFallback: result.providerType === 'heuristic',
-        };
-      } catch (err: any) {
-        console.error('AI parsing failed, falling back to local parsing:', err);
-        setError('AI token is expired or server is offline. Falling back to local parsing. You can continue with manual setup.');
-        suggestion = {
-          ...parsePrompt(prompt, toolId),
-          isFallback: true,
-        };
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      suggestion = {
-        ...parsePrompt(prompt, toolId),
-        isFallback: true,
-      };
+    setLoading(true);
+    try {
+      const result = await callAi({
+        tool: 'requirement-parser',
+        prompt,
+        options: { toolIdContext: toolId, toolFamilyContext: toolFamily },
+        mode: 'json',
+      });
+      suggestion = readSuggestion(result.structuredData ?? extractJsonFromAiResponse(result.text));
+    } catch {
+      setError('The AI is not available right now, so these settings were read directly from your words. Please check them.');
+      suggestion = { ...parsePrompt(prompt, toolId), isFallback: true };
+    } finally {
+      setLoading(false);
     }
 
     setLastSuggestion(suggestion);

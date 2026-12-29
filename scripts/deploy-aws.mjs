@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,7 +20,7 @@ const profile = (process.env.AWS_PROFILE || (hasAmbientAwsCreds ? '' : 'toolvine
 const profileArgs = profile ? ['--profile', profile] : [];
 const acmCertArn = (process.env.TV_ACM_CERT_ARN || '').trim();
 const customDomains = (process.env.TV_CUSTOM_DOMAINS || 'toolvines.com,*.toolvines.com').trim();
-const budgetEmail = (process.env.TV_BUDGET_EMAIL || 'support@neelstack.com').trim();
+const budgetEmail = (process.env.TV_BUDGET_EMAIL || 'admin@neelstack.com').trim();
 
 function runOrThrow(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {
@@ -120,21 +120,120 @@ function invalidateCloudFront(distId) {
   return false;
 }
 
-function getOrCreateOriginSecret() {
-  const paramName = '/toolvines/prod/origin-verify-secret';
+const STATIC_CHUNK_RETENTION_DAYS = 30;
+
+function listLocalFiles(rootDir) {
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = resolve(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push(relative(rootDir, full).split(sep).join('/'));
+    }
+  };
+  if (existsSync(rootDir)) walk(rootDir);
+  return files;
+}
+
+/**
+ * Deletes _next/static objects that the current build no longer references AND that are older
+ * than STATIC_CHUNK_RETENTION_DAYS, so pages cached from recent deploys keep working.
+ * Never throws: a failed prune only leaves extra immutable files in the bucket.
+ */
+function pruneOldStaticChunks(bucketName, localStaticDir) {
+  try {
+    const current = new Set(listLocalFiles(localStaticDir).map((f) => `_next/static/${f}`));
+    const cutoff = Date.now() - STATIC_CHUNK_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const raw = aws([
+      's3api',
+      'list-objects-v2',
+      '--bucket',
+      bucketName,
+      '--prefix',
+      '_next/static/',
+      '--query',
+      'Contents[].[Key,LastModified]',
+      '--output',
+      'json',
+    ]);
+    const rows = JSON.parse(raw || '[]') || [];
+    const stale = rows
+      .filter(([key, lastModified]) => !current.has(key) && Date.parse(lastModified) < cutoff)
+      .map(([key]) => key);
+    if (stale.length === 0) {
+      console.log('No expired _next/static chunks to prune.');
+      return;
+    }
+    for (let i = 0; i < stale.length; i += 1000) {
+      const batch = stale.slice(i, i + 1000).map((Key) => ({ Key }));
+      aws([
+        's3api',
+        'delete-objects',
+        '--bucket',
+        bucketName,
+        '--delete',
+        JSON.stringify({ Objects: batch, Quiet: true }),
+      ]);
+    }
+    console.log(`Pruned ${stale.length} _next/static objects older than ${STATIC_CHUNK_RETENTION_DAYS} days.`);
+  } catch (err) {
+    console.warn(`::warning::Skipped pruning old _next/static chunks: ${err instanceof Error ? err.message : err}`);
+  }
+}
+
+function getOrCreateSsmSecret(paramName, byteLength = 32, label = paramName) {
   try {
     const existing = aws(['ssm', 'get-parameter', '--name', paramName, '--with-decryption', '--query', 'Parameter.Value', '--output', 'text']).trim();
     if (existing) {
-      console.log(`Loaded existing origin verify secret from SSM ${paramName}.`);
+      console.log(`Loaded existing ${label} from SSM ${paramName}.`);
       return existing;
     }
   } catch {
     // Parameter does not exist yet
   }
-  const secret = randomBytes(32).toString('hex');
+  const secret = randomBytes(byteLength).toString('base64url');
   aws(['ssm', 'put-parameter', '--name', paramName, '--type', 'SecureString', '--value', secret, '--overwrite']);
-  console.log(`Created new origin verify secret in SSM ${paramName}.`);
+  console.log(`Created new ${label} in SSM ${paramName}.`);
   return secret;
+}
+
+function getOrCreateOriginSecret() {
+  return getOrCreateSsmSecret('/toolvines/prod/origin-verify-secret', 32, 'origin verify secret');
+}
+
+function getOrCreateAiSessionSecret() {
+  // Signs AI session cookies. Kept separate from the origin-verify header secret so a leak of one
+  // (the origin header is visible in CloudFront config) cannot forge the other.
+  // If the deploy role may not read or create this parameter, keep the old behaviour (sessions signed
+  // with the origin-verify secret) instead of failing the deploy.
+  try {
+    return getOrCreateSsmSecret('/toolvines/prod/ai-session-secret', 48, 'AI session signing secret');
+  } catch (err) {
+    console.warn(
+      `::warning::Could not read or create SSM /toolvines/prod/ai-session-secret (${err instanceof Error ? err.message : err}); ` +
+        'AI sessions stay signed with the origin-verify secret. Allow ssm:GetParameter/PutParameter on it to separate them.',
+    );
+    return '';
+  }
+}
+
+/** Reads an optional SecureString (e.g. a provider API key you created by hand). Never creates it. */
+function readOptionalSsmSecret(paramName, label = paramName) {
+  try {
+    const value = aws(['ssm', 'get-parameter', '--name', paramName, '--with-decryption', '--query', 'Parameter.Value', '--output', 'text']).trim();
+    if (value && value !== 'None') {
+      console.log(`Loaded ${label} from SSM ${paramName}.`);
+      return value;
+    }
+  } catch {
+    // Not configured: the matching fallback provider stays off.
+  }
+  console.log(`${label} not set in SSM ${paramName}; that AI fallback provider stays off.`);
+  return '';
+}
+
+function getOrCreateAdminSecret() {
+  return getOrCreateSsmSecret('/toolvines/prod/admin-analytics-secret', 32, 'admin analytics secret');
 }
 
 function getStackOutputs(stackName) {
@@ -226,8 +325,12 @@ async function main() {
   const accountId = identity.Account;
   console.log(`Deploying ToolVines to AWS Account ${accountId} (profile=${profile || 'ambient'}, region=${region})`);
 
-  // 1. Get or create origin verification secret in SSM + resolve existing issued ACM cert
+  // 1. Get or create secrets in SSM + resolve existing issued ACM cert
   const originVerifySecret = getOrCreateOriginSecret();
+  const adminAnalyticsSecret = getOrCreateAdminSecret();
+  const aiSessionSecret = getOrCreateAiSessionSecret();
+  const geminiApiKey = readOptionalSsmSecret('/toolvines/prod/gemini-api-key', 'Gemini API key');
+  const groqApiKey = readOptionalSsmSecret('/toolvines/prod/groq-api-key', 'Groq API key');
   const certInfo = ensureAcmCertificate();
   const resolvedCertArn =
     acmCertArn || (certInfo.status === 'ISSUED' ? certInfo.certArn : '');
@@ -236,6 +339,13 @@ async function main() {
     CDK_DEFAULT_ACCOUNT: accountId,
     CDK_DEFAULT_REGION: region,
     TV_ORIGIN_VERIFY_SECRET: originVerifySecret,
+    TV_ADMIN_ANALYTICS_SECRET: adminAnalyticsSecret,
+    ...(aiSessionSecret ? { TV_AI_SESSION_SECRET: aiSessionSecret } : {}),
+    ...(geminiApiKey ? { TV_GEMINI_API_KEY: geminiApiKey } : {}),
+    ...(groqApiKey ? { TV_GROQ_API_KEY: groqApiKey } : {}),
+    ...(process.env.NEXT_PUBLIC_ADS_ENABLED ? { TV_ADS_ENABLED: process.env.NEXT_PUBLIC_ADS_ENABLED } : {}),
+    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ? { TV_ADSENSE_CLIENT_ID: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID } : {}),
+    ...(process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG ? { TV_ADSENSE_SLOT_BLOG: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG } : {}),
     ...(resolvedCertArn ? { TV_ACM_CERT_ARN: resolvedCertArn, TV_CUSTOM_DOMAINS: customDomains } : {}),
     ...(budgetEmail ? { TV_BUDGET_EMAIL: budgetEmail } : {}),
   };
@@ -274,7 +384,10 @@ async function main() {
   // 5. Sync static export to private S3 bucket with tailored cache headers and MIME types
   console.log(`Syncing static files from ${outDir} to s3://${bucketName}...`);
 
-  // Pass A: long-lived immutable bundles (exclude *.wasm so Pass C sets application/wasm explicitly)
+  // Pass A: long-lived immutable bundles (exclude *.wasm so Pass C sets application/wasm explicitly).
+  // _next/static is content-hashed and is NOT synced with --delete: HTML cached at the edge (or an
+  // open tab) from the previous deploy still requests the previous chunks. Old chunks are pruned
+  // separately once they are older than STATIC_CHUNK_RETENTION_DAYS (see pruneOldStaticChunks).
   for (const dir of ['_next/static', 'libs', 'fonts', 'icons']) {
     const localDir = resolve(outDir, dir);
     if (!existsSync(localDir)) continue;
@@ -286,7 +399,7 @@ async function main() {
       'sync',
       localDir,
       `s3://${bucketName}/${dir}`,
-      '--delete',
+      ...(dir === '_next/static' ? [] : ['--delete']),
       '--exclude',
       '*.wasm',
       '--cache-control',
@@ -372,6 +485,9 @@ async function main() {
 
   // 6. Report ACM cert & invalidate CloudFront edge cache (with retry on transient 503s)
   const invalidated = invalidateCloudFront(distId);
+
+  // 7. Prune _next/static chunks that are unused by this build and older than the retention window
+  pruneOldStaticChunks(bucketName, resolve(outDir, '_next/static'));
 
   const backendOutputs = getStackOutputs('ToolVinesBackendStack');
   console.log('\n=== ToolVines AWS Deployment Complete ===');

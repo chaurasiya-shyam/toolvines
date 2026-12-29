@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
+import { copyText } from '@/lib/clipboard';
 
 export default function DuplicateLineRemover() {
   const [input, setInput] = useState('');
@@ -61,15 +62,17 @@ export default function DuplicateLineRemover() {
     return { cleanedOutput, duplicatesRemoved, totalInputLines, totalOutputLines, percentReduced };
   }, [input, matchCase, trimLines, ignoreEmpty, sortOption]);
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!cleanedOutput) return;
-    navigator.clipboard.writeText(cleanedOutput);
+    if (!(await copyText(cleanedOutput))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so the same file can be chosen again.
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
@@ -150,7 +153,7 @@ export default function DuplicateLineRemover() {
             <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 shrink-0 mr-2">
               Sort Order:
             </span>
-            <select
+            <select aria-label="Sort Order"
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value as any)}
               className="h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-800 dark:text-slate-200"

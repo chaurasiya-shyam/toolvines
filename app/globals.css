@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Words in documents and tests are not classes. */
+@source not '../docs';
+@source not '../claude-seo';
+@source not '../infra';
+@source not '../test-utils';
+@source not '../**/*.md';
+@source not '../**/*.test.ts';
+@source not '../**/*.test.tsx';
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -52,6 +61,43 @@
   --color-indigo-500: var(--theme-primary-500);
   --color-indigo-600: var(--theme-primary-600);
   --color-indigo-650: var(--theme-primary-650);
+  /* In-between shades the components use. Tailwind only ships the hundreds, so without these the class does nothing. */
+  --color-amber-150: oklch(94.3% 0.089 95.7);
+  --color-amber-250: oklch(90.2% 0.145 93.7);
+  --color-amber-450: oklch(79.8% 0.189 77.3);
+  --color-amber-750: oklch(51.4% 0.150 47.6);
+  --color-blue-650: oklch(51.7% 0.244 263.6);
+  --color-cyan-150: oklch(93.7% 0.062 204.2);
+  --color-emerald-150: oklch(92.8% 0.072 163.6);
+  --color-emerald-250: oklch(87.5% 0.118 164.6);
+  --color-emerald-450: oklch(73.0% 0.173 162.9);
+  --color-emerald-850: oklch(40.5% 0.086 167.9);
+  --color-indigo-150: color-mix(in oklab, var(--color-indigo-100), var(--color-indigo-200));
+  --color-indigo-250: color-mix(in oklab, var(--color-indigo-200), var(--color-indigo-300));
+  --color-indigo-450: color-mix(in oklab, var(--color-indigo-400), var(--color-indigo-500));
+  --color-indigo-550: color-mix(in oklab, var(--color-indigo-500), var(--color-indigo-600));
+  --color-indigo-750: color-mix(in oklab, var(--color-indigo-700), var(--color-indigo-800));
+  --color-indigo-850: color-mix(in oklab, var(--color-indigo-800), var(--color-indigo-900));
+  --color-pink-150: oklch(92.3% 0.044 342.7);
+  --color-pink-650: oklch(55.9% 0.236 2.3);
+  --color-purple-750: oklch(46.7% 0.241 302.8);
+  --color-red-150: oklch(91.0% 0.047 18.0);
+  --color-red-450: oklch(67.1% 0.214 23.8);
+  --color-red-650: oklch(54.1% 0.229 27.4);
+  --color-rose-250: oklch(85.1% 0.088 10.8);
+  --color-rose-450: oklch(67.8% 0.220 14.9);
+  --color-rose-550: oklch(61.5% 0.249 17.0);
+  --color-rose-650: oklch(55.0% 0.237 17.3);
+  --color-slate-150: oklch(94.8% 0.010 251.7);
+  --color-slate-250: oklch(89.9% 0.017 254.2);
+  --color-slate-350: oklch(78.7% 0.031 254.8);
+  --color-slate-450: oklch(62.9% 0.043 257.1);
+  --color-slate-550: oklch(50.0% 0.044 257.3);
+  --color-slate-650: oklch(40.9% 0.043 257.3);
+  --color-slate-750: oklch(32.5% 0.042 258.7);
+  --color-slate-850: oklch(24.4% 0.042 262.9);
+  --color-violet-150: oklch(91.8% 0.043 293.9);
+  --color-yellow-750: oklch(51.5% 0.124 64.2);
   --color-indigo-700: var(--theme-primary-700);
 }
 
@@ -837,6 +883,23 @@
   }
 }
 
+html[data-consent='saved'] [data-tv-consent-banner=''] {
+  display: none;
+}
+
+/* Sections below the first screen are laid out when they come near, not while the page is opening. */
+@utility tv-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+@utility tv-defer-children {
+  & > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+  }
+}
+
 @utility scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -1467,4 +1530,36 @@ body:not(.embed) {
   backface-visibility: hidden;
 }
 
+/*
+ * Readable small text in the light theme. These shades fall below the 4.5:1 contrast that
+ * WCAG AA asks for on white and tinted cards, so tool pages use a darker step. Text inside
+ * dark panels keeps its original colour, and :where() keeps hover and dark variants winning.
+ */
+@layer utilities {
+  :where(html:not(.dark) main) :is(.text-slate-400, .text-slate-450, .text-slate-500, .text-gray-400, .text-gray-500):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #56657b;
+  }
+  :where(html:not(.dark) main) :is(.text-emerald-400, .text-emerald-450, .text-emerald-500, .text-emerald-600):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #047857;
+  }
+  :where(html:not(.dark) main) :is(.text-amber-500, .text-amber-600):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #b45309;
+  }
+  :where(html:not(.dark) main) :is(.text-indigo-400, .text-indigo-500):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #4f46e5;
+  }
+  :where(html:not(.dark) main) :is(.text-red-500, .text-rose-500, .text-rose-450):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #dc2626;
+  }
+  :where(html:not(.dark) main) :is(.text-teal-500, .text-teal-600):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #0f766e;
+  }
+  :where(html:not(.dark) main) :is(.text-violet-400, .text-violet-500):where(:not(:where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]), :where(.bg-black, .bg-slate-950, .bg-slate-900, .bg-slate-800, .bg-gray-900, .bg-gray-950, .bg-zinc-900, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class*=" from-slate-9"], [class*=" from-slate-8"], [class*=" bg-indigo-9"], [class*=" from-indigo-9"]) *)) {
+    color: #7c3aed;
+  }
+}
 
+/* Dark theme for street map tiles. */
+.tv-map-dark {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}

@@ -47,7 +47,9 @@
     ".next",
     "coverage",
     "infra",
+    "integrations/**/dist",
     "out",
+    "apps/mobile",
     ".aws-build-parked"
   ]
 }

@@ -15,7 +15,6 @@ import { imageCompressorManifest } from '@/lib/catalog/manifests/image-compresso
 import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.manifest';
 import { imageToTextManifest } from '@/lib/catalog/manifests/image-to-text.manifest';
 import { svgToPngManifest } from '@/lib/catalog/manifests/svg-to-png.manifest';
-import { batchImageCompressorManifest } from '@/lib/catalog/manifests/batch-image-compressor.manifest';
 import { imageUpscalerManifest } from '@/lib/catalog/manifests/image-upscaler.manifest';
 import { screenshotMockupSuiteManifest } from '@/lib/catalog/manifests/screenshot-mockup-suite.manifest';
 import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
@@ -25,8 +24,6 @@ import { youtubeResizerManifest } from '@/lib/catalog/manifests/youtube-resizer.
 import { linkedinResizerManifest } from '@/lib/catalog/manifests/linkedin-resizer.manifest';
 import { twitterResizerManifest } from '@/lib/catalog/manifests/twitter-resizer.manifest';
 import { imageToPdfManifest } from '@/lib/catalog/manifests/image-to-pdf.manifest';
-import { jpgPngConverterManifest } from '@/lib/catalog/manifests/jpg-png-converter.manifest';
-import { jpgWebpConverterManifest } from '@/lib/catalog/manifests/jpg-webp-converter.manifest';
 import { jsonArrayToolManifest } from '@/lib/catalog/manifests/json-array-tool.manifest';
 import { jsonCompareManifest } from '@/lib/catalog/manifests/json-compare.manifest';
 import { jsonEscapeManifest } from '@/lib/catalog/manifests/json-escape.manifest';
@@ -71,8 +68,6 @@ import { yamlToJsonManifest } from '@/lib/catalog/manifests/yaml-to-json.manifes
 import { yoloToCocoManifest } from '@/lib/catalog/manifests/yolo-to-coco.manifest';
 import { yoloToLabelmeManifest } from '@/lib/catalog/manifests/yolo-to-labelme.manifest';
 import { yoloValidatorManifest } from '@/lib/catalog/manifests/yolo-validator.manifest';
-import { demoMinifierManifest } from '@/lib/catalog/manifests/demo-minifier.manifest';
-import { demoFormatterManifest } from '@/lib/catalog/manifests/demo-formatter.manifest';
 import { imageDiffViewerManifest } from '@/lib/catalog/manifests/image-diff-viewer.manifest';
 import { aesEncryptionDecryptionManifest } from '@/lib/catalog/manifests/aes-encryption-decryption.manifest';
 import { hmacGeneratorManifest } from '@/lib/catalog/manifests/hmac-generator.manifest';
@@ -96,7 +91,6 @@ import { landAreaCalculatorManifest } from '@/lib/catalog/manifests/land-area-ca
 import { propertyConstructionCalculatorsManifest } from '@/lib/catalog/manifests/property-construction-calculators.manifest';
 import { surveyGisToolsManifest } from '@/lib/catalog/manifests/survey-gis-tools.manifest';
 import { governmentRevenueToolsManifest } from '@/lib/catalog/manifests/government-revenue-tools.manifest';
-import { professionalConstructionCalculatorManifest } from '@/lib/catalog/manifests/professional-construction-calculator.manifest';
 import { emiCalculatorManifest } from '@/lib/catalog/manifests/emi-calculator.manifest';
 import { loanEligibilityCalculatorManifest } from '@/lib/catalog/manifests/loan-eligibility-calculator.manifest';
 import { sipCalculatorManifest } from '@/lib/catalog/manifests/sip-calculator.manifest';
@@ -108,9 +102,6 @@ import { inflationCalculatorManifest } from '@/lib/catalog/manifests/inflation-c
 import { compoundInterestCalculatorManifest } from '@/lib/catalog/manifests/compound-interest-calculator.manifest';
 import { gstCalculatorManifest } from '@/lib/catalog/manifests/gst-calculator.manifest';
 import { salaryCalculatorManifest } from '@/lib/catalog/manifests/salary-calculator.manifest';
-import { taxCalculatorManifest } from '@/lib/catalog/manifests/tax-calculator.manifest';
-import { marginCalculatorManifest } from '@/lib/catalog/manifests/margin-calculator.manifest';
-import { profitCalculatorManifest } from '@/lib/catalog/manifests/profit-calculator.manifest';
 import { advancedSalaryCalculatorManifest } from '@/lib/catalog/manifests/advanced-salary-calculator.manifest';
 import { advancedTaxCalculatorManifest } from '@/lib/catalog/manifests/advanced-tax-calculator.manifest';
 import { payrollBenefitsCalculatorManifest } from '@/lib/catalog/manifests/payroll-benefits-calculator.manifest';
@@ -130,10 +121,7 @@ import { percentageCalculatorManifest } from '@/lib/catalog/manifests/percentage
 import { gradeCalculatorManifest } from '@/lib/catalog/manifests/grade-calculator.manifest';
 import { attendanceCalculatorManifest } from '@/lib/catalog/manifests/attendance-calculator.manifest';
 import { youtubeMoneyCalculatorManifest } from '@/lib/catalog/manifests/youtube-money-calculator.manifest';
-import { electricityBillCalculatorManifest } from '@/lib/catalog/manifests/electricity-bill-calculator.manifest';
-import { solarRoiCalculatorManifest } from '@/lib/catalog/manifests/solar-roi-calculator.manifest';
 import { fuelCostCalculatorManifest } from '@/lib/catalog/manifests/fuel-cost-calculator.manifest';
-import { startupRunwayCalculatorManifest } from '@/lib/catalog/manifests/startup-runway-calculator.manifest';
 import { cacLtvCalculatorManifest } from '@/lib/catalog/manifests/cac-ltv-calculator.manifest';
 import { saasPricingCalculatorManifest } from '@/lib/catalog/manifests/saas-pricing-calculator.manifest';
 import { businessValuationCalculatorManifest } from '@/lib/catalog/manifests/business-valuation-calculator.manifest';
@@ -158,19 +146,12 @@ import { textSorterManifest } from '@/lib/catalog/manifests/text-sorter.manifest
 import { textReverserManifest } from '@/lib/catalog/manifests/text-reverser.manifest';
 import { slugGeneratorManifest } from '@/lib/catalog/manifests/slug-generator.manifest';
 import { characterCounterManifest } from '@/lib/catalog/manifests/character-counter.manifest';
-import { lineCounterManifest } from '@/lib/catalog/manifests/line-counter.manifest';
-import { readingTimeCalculatorManifest } from '@/lib/catalog/manifests/reading-time-calculator.manifest';
-import { keywordDensityCheckerManifest } from '@/lib/catalog/manifests/keyword-density-checker.manifest';
 import { textDiffCheckerManifest } from '@/lib/catalog/manifests/text-diff-checker.manifest';
 import { findReplaceToolManifest } from '@/lib/catalog/manifests/find-replace-tool.manifest';
 import { regexTesterManifest } from '@/lib/catalog/manifests/regex-tester.manifest';
-import { regexGeneratorManifest } from '@/lib/catalog/manifests/regex-generator.manifest';
 import { markdownEditorManifest } from '@/lib/catalog/manifests/markdown-editor.manifest';
 import { markdownToHtmlManifest } from '@/lib/catalog/manifests/markdown-to-html.manifest';
 import { htmlToMarkdownManifest } from '@/lib/catalog/manifests/html-to-markdown.manifest';
-import { removeExtraSpacesManifest } from '@/lib/catalog/manifests/remove-extra-spaces.manifest';
-import { removeEmptyLinesManifest } from '@/lib/catalog/manifests/remove-empty-lines.manifest';
-import { randomTextGeneratorManifest } from '@/lib/catalog/manifests/random-text-generator.manifest';
 import { loremIpsumGeneratorManifest } from '@/lib/catalog/manifests/lorem-ipsum-generator.manifest';
 import { base64EncoderDecoderManifest } from '@/lib/catalog/manifests/base64-encoder-decoder.manifest';
 import { hashGeneratorManifest } from '@/lib/catalog/manifests/hash-generator.manifest';
@@ -227,9 +208,7 @@ import { pdfWatermarkToolManifest } from '@/lib/catalog/manifests/pdf-watermark-
 import { pdfPageNumberingManifest } from '@/lib/catalog/manifests/pdf-page-numbering.manifest';
 import { pdfMetadataViewerManifest } from '@/lib/catalog/manifests/pdf-metadata-viewer.manifest';
 import { pdfOcrToolManifest } from '@/lib/catalog/manifests/pdf-ocr-tool.manifest';
-import { pdfSignatureVerifierManifest } from '@/lib/catalog/manifests/pdf-signature-verifier.manifest';
 import { pdfSignerManifest } from '@/lib/catalog/manifests/pdf-signer.manifest';
-import { pdfPasswordRemoverManifest } from '@/lib/catalog/manifests/pdf-password-remover.manifest';
 import { commitMessageGeneratorManifest } from '@/lib/catalog/manifests/commit-message-generator.manifest';
 import { readmeGeneratorManifest } from '@/lib/catalog/manifests/readme-generator.manifest';
 import { userStoryGeneratorManifest } from '@/lib/catalog/manifests/user-story-generator.manifest';
@@ -240,10 +219,8 @@ import { metaDescriptionGeneratorManifest } from '@/lib/catalog/manifests/meta-d
 import { blogTitleGeneratorManifest } from '@/lib/catalog/manifests/blog-title-generator.manifest';
 import { meetingNotesSummarizerManifest } from '@/lib/catalog/manifests/meeting-notes-summarizer.manifest';
 import { promptGeneratorManifest } from '@/lib/catalog/manifests/prompt-generator.manifest';
-import { promptRefinerManifest } from '@/lib/catalog/manifests/prompt-refiner.manifest';
 import { aiEmailWriterManifest } from '@/lib/catalog/manifests/ai-email-writer.manifest';
 import { aiCoverLetterGeneratorManifest } from '@/lib/catalog/manifests/ai-cover-letter-generator.manifest';
-import { aiActionItemExtractorManifest } from '@/lib/catalog/manifests/ai-action-item-extractor.manifest';
 import { aiJobDescriptionGeneratorManifest } from '@/lib/catalog/manifests/ai-job-description-generator.manifest';
 import { aiSopGeneratorManifest } from '@/lib/catalog/manifests/ai-sop-generator.manifest';
 import { aiDocumentationGeneratorManifest } from '@/lib/catalog/manifests/ai-documentation-generator.manifest';
@@ -272,17 +249,13 @@ import { batteryBackupCalculatorManifest } from '@/lib/catalog/manifests/battery
 import { upsCalculatorManifest } from '@/lib/catalog/manifests/ups-calculator.manifest';
 import { inverterCalculatorManifest } from '@/lib/catalog/manifests/inverter-calculator.manifest';
 import { powerConsumptionCalculatorManifest } from '@/lib/catalog/manifests/power-consumption-calculator.manifest';
-import { kwToHpConverterManifest } from '@/lib/catalog/manifests/kw-to-hp-converter.manifest';
-import { energyCostCalculatorManifest } from '@/lib/catalog/manifests/energy-cost-calculator.manifest';
 import { evChargingCostCalculatorManifest } from '@/lib/catalog/manifests/ev-charging-cost-calculator.manifest';
 import { mileageCalculatorManifest } from '@/lib/catalog/manifests/mileage-calculator.manifest';
-import { tripCostCalculatorManifest } from '@/lib/catalog/manifests/trip-cost-calculator.manifest';
 import { carLoanCalculatorManifest } from '@/lib/catalog/manifests/car-loan-calculator.manifest';
 import { bikeLoanCalculatorManifest } from '@/lib/catalog/manifests/bike-loan-calculator.manifest';
 import { vehicleDepreciationCalculatorManifest } from '@/lib/catalog/manifests/vehicle-depreciation-calculator.manifest';
 import { evSavingsCalculatorManifest } from '@/lib/catalog/manifests/ev-savings-calculator.manifest';
 import { roadTripPlannerCalculatorManifest } from '@/lib/catalog/manifests/road-trip-planner-calculator.manifest';
-import { fuelEfficiencyConverterManifest } from '@/lib/catalog/manifests/fuel-efficiency-converter.manifest';
 import { carAffordabilityCalculatorManifest } from '@/lib/catalog/manifests/car-affordability-calculator.manifest';
 import { amazonFeeCalculatorManifest } from '@/lib/catalog/manifests/amazon-fee-calculator.manifest';
 import { flipkartFeeCalculatorManifest } from '@/lib/catalog/manifests/flipkart-fee-calculator.manifest';
@@ -310,8 +283,6 @@ import { profitForecastCalculatorManifest } from '@/lib/catalog/manifests/profit
 import { invoiceGeneratorManifest } from '@/lib/catalog/manifests/invoice-generator.manifest';
 import { quoteGeneratorManifest } from '@/lib/catalog/manifests/quote-generator.manifest';
 import { marksPercentageCalculatorManifest } from '@/lib/catalog/manifests/marks-percentage-calculator.manifest';
-import { studyHoursCalculatorManifest } from '@/lib/catalog/manifests/study-hours-calculator.manifest';
-import { examScorePredictorManifest } from '@/lib/catalog/manifests/exam-score-predictor.manifest';
 import { rankPredictorManifest } from '@/lib/catalog/manifests/rank-predictor.manifest';
 import { proteinIntakeCalculatorManifest } from '@/lib/catalog/manifests/protein-intake-calculator.manifest';
 import { pregnancyWeekCalculatorManifest } from '@/lib/catalog/manifests/pregnancy-week-calculator.manifest';
@@ -330,8 +301,6 @@ import { solarSystemExplorerManifest } from '@/lib/catalog/manifests/solar-syste
 import { rocketLaunchSimulatorManifest } from '@/lib/catalog/manifests/rocket-launch-simulator.manifest';
 import { earthDayNightSimulatorManifest } from '@/lib/catalog/manifests/earth-day-night-simulator.manifest';
 import { antipodeFinderManifest } from '@/lib/catalog/manifests/antipode-finder.manifest';
-import { internetRouteSimulatorManifest } from '@/lib/catalog/manifests/internet-route-simulator.manifest';
-import { floodSimulatorManifest } from '@/lib/catalog/manifests/flood-simulator.manifest';
 import { worldPopulationSimulatorManifest } from '@/lib/catalog/manifests/world-population-simulator.manifest';
 import { countryStatsManifest } from '@/lib/catalog/manifests/country-stats.manifest';
 import {
@@ -381,8 +350,6 @@ const manifests: ToolManifest[] = [
   linkedinResizerManifest,
   twitterResizerManifest,
   imageToPdfManifest,
-  jpgPngConverterManifest,
-  jpgWebpConverterManifest,
   jsonArrayToolManifest,
   jsonCompareManifest,
   jsonEscapeManifest,
@@ -426,8 +393,6 @@ const manifests: ToolManifest[] = [
   yoloToCocoManifest,
   yoloToLabelmeManifest,
   yoloValidatorManifest,
-  demoMinifierManifest,
-  demoFormatterManifest,
   worldClockManifest,
   meetingTimezoneCoordinatorManifest,
   unixTimestampConverterManifest,
@@ -448,7 +413,6 @@ const manifests: ToolManifest[] = [
   propertyConstructionCalculatorsManifest,
   surveyGisToolsManifest,
   governmentRevenueToolsManifest,
-  professionalConstructionCalculatorManifest,
   emiCalculatorManifest,
   loanEligibilityCalculatorManifest,
   sipCalculatorManifest,
@@ -460,9 +424,6 @@ const manifests: ToolManifest[] = [
   compoundInterestCalculatorManifest,
   gstCalculatorManifest,
   salaryCalculatorManifest,
-  taxCalculatorManifest,
-  marginCalculatorManifest,
-  profitCalculatorManifest,
   advancedSalaryCalculatorManifest,
   advancedTaxCalculatorManifest,
   payrollBenefitsCalculatorManifest,
@@ -482,10 +443,7 @@ const manifests: ToolManifest[] = [
   gradeCalculatorManifest,
   attendanceCalculatorManifest,
   youtubeMoneyCalculatorManifest,
-  electricityBillCalculatorManifest,
-  solarRoiCalculatorManifest,
   fuelCostCalculatorManifest,
-  startupRunwayCalculatorManifest,
   cacLtvCalculatorManifest,
   saasPricingCalculatorManifest,
   businessValuationCalculatorManifest,
@@ -510,19 +468,12 @@ const manifests: ToolManifest[] = [
   textReverserManifest,
   slugGeneratorManifest,
   characterCounterManifest,
-  lineCounterManifest,
-  readingTimeCalculatorManifest,
-  keywordDensityCheckerManifest,
   textDiffCheckerManifest,
   findReplaceToolManifest,
   regexTesterManifest,
-  regexGeneratorManifest,
   markdownEditorManifest,
   markdownToHtmlManifest,
   htmlToMarkdownManifest,
-  removeExtraSpacesManifest,
-  removeEmptyLinesManifest,
-  randomTextGeneratorManifest,
   loremIpsumGeneratorManifest,
   base64EncoderDecoderManifest,
   hashGeneratorManifest,
@@ -574,13 +525,11 @@ const manifests: ToolManifest[] = [
   pdfRotatorManifest,
   pdfPageRemoverManifest,
   pdfUnlockerManifest,
-  pdfPasswordRemoverManifest,
   pdfProtectorManifest,
   pdfWatermarkToolManifest,
   pdfPageNumberingManifest,
   pdfMetadataViewerManifest,
   pdfOcrToolManifest,
-  pdfSignatureVerifierManifest,
   pdfSignerManifest,
   commitMessageGeneratorManifest,
   readmeGeneratorManifest,
@@ -592,10 +541,8 @@ const manifests: ToolManifest[] = [
   blogTitleGeneratorManifest,
   meetingNotesSummarizerManifest,
   promptGeneratorManifest,
-  promptRefinerManifest,
   aiEmailWriterManifest,
   aiCoverLetterGeneratorManifest,
-  aiActionItemExtractorManifest,
   aiJobDescriptionGeneratorManifest,
   aiSopGeneratorManifest,
   aiDocumentationGeneratorManifest,
@@ -624,17 +571,13 @@ const manifests: ToolManifest[] = [
   upsCalculatorManifest,
   inverterCalculatorManifest,
   powerConsumptionCalculatorManifest,
-  kwToHpConverterManifest,
-  energyCostCalculatorManifest,
   evChargingCostCalculatorManifest,
   mileageCalculatorManifest,
-  tripCostCalculatorManifest,
   carLoanCalculatorManifest,
   bikeLoanCalculatorManifest,
   vehicleDepreciationCalculatorManifest,
   evSavingsCalculatorManifest,
   roadTripPlannerCalculatorManifest,
-  fuelEfficiencyConverterManifest,
   carAffordabilityCalculatorManifest,
   amazonFeeCalculatorManifest,
   flipkartFeeCalculatorManifest,
@@ -662,8 +605,6 @@ const manifests: ToolManifest[] = [
   invoiceGeneratorManifest,
   quoteGeneratorManifest,
   marksPercentageCalculatorManifest,
-  studyHoursCalculatorManifest,
-  examScorePredictorManifest,
   rankPredictorManifest,
   proteinIntakeCalculatorManifest,
   pregnancyWeekCalculatorManifest,
@@ -682,8 +623,6 @@ const manifests: ToolManifest[] = [
   rocketLaunchSimulatorManifest,
   earthDayNightSimulatorManifest,
   antipodeFinderManifest,
-  internetRouteSimulatorManifest,
-  floodSimulatorManifest,
   worldPopulationSimulatorManifest,
   countryStatsManifest,
   whatIfEarthStoppedSpinningManifest,
@@ -701,7 +640,6 @@ const manifests: ToolManifest[] = [
   hmacGeneratorManifest,
   imageToTextManifest,
   svgToPngManifest,
-  batchImageCompressorManifest,
   imageUpscalerManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
