@@ -20,7 +20,7 @@ const profile = (process.env.AWS_PROFILE || (hasAmbientAwsCreds ? '' : 'toolvine
 const profileArgs = profile ? ['--profile', profile] : [];
 const acmCertArn = (process.env.TV_ACM_CERT_ARN || '').trim();
 const customDomains = (process.env.TV_CUSTOM_DOMAINS || 'toolvines.com,*.toolvines.com').trim();
-const budgetEmail = (process.env.TV_BUDGET_EMAIL || 'support@neelstack.com').trim();
+const budgetEmail = (process.env.TV_BUDGET_EMAIL || 'admin@neelstack.com').trim();
 
 function runOrThrow(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {
