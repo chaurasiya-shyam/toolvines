@@ -6,7 +6,10 @@
     "lib": ["ES2023", "DOM"],
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "docx": ["./node_modules/docx"]
+    }
   },
   "include": [
     "../../lib/local-work/recipes.ts",
