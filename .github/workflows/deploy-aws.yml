@@ -111,7 +111,7 @@ jobs:
           AWS_REGION: ap-south-1
           TV_SITE_URL: https://toolvines.com
           TV_CUSTOM_DOMAINS: toolvines.com,*.toolvines.com
-          TV_BUDGET_EMAIL: support@neelstack.com
+          TV_BUDGET_EMAIL: admin@neelstack.com
           NEXT_PUBLIC_ADS_ENABLED: ${{ vars.NEXT_PUBLIC_ADS_ENABLED || 'false' }}
           NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '' }}
           NEXT_PUBLIC_GOOGLE_CMP_ENABLED: ${{ vars.NEXT_PUBLIC_GOOGLE_CMP_ENABLED || 'false' }}

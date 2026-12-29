@@ -1,7 +1,7 @@
 # ToolVines — Deployment & Technical Architecture Specification
 
 > **Last Updated:** December 22, 2026 (`dev` working tree, including AdSense Readiness, `/admin` Analytics + Ratings/Comments, Live Blog Studio & NeelStack Books)
-> **Owner:** NeelStack Solutions Private Limited (`support@neelstack.com`)
+> **Owner:** NeelStack Solutions Private Limited (`contact@neelstack.com`)
 > **Primary Domain:** `https://toolvines.com` (+ canonical subdomains `pdf.`, `image.`, `developer.`, `finance.`, `space.`, `image-resizer.toolvines.com`)
 
 ---
@@ -41,7 +41,7 @@ flowchart TD
     subgraph Backend["AWS Backend Services (ap-south-1)"]
         LFN --> DDB["DynamoDB tv-ai-state (PK: pk STRING, TTL: expiresAt)"]
         LFN --> BR["Amazon Bedrock (Nova Micro / Lite / Pro + Claude Haiku 4.5 + Guardrail v1)"]
-        LFN --> SNS["Amazon SNS tv-ops-alerts -> support@neelstack.com"]
+        LFN --> SNS["Amazon SNS tv-ops-alerts -> admin@neelstack.com"]
         SSM["SSM Parameter Store (/toolvines/prod/*)"] -.->|"Secrets injected via CDK deploy"| LFN
         BUD["AWS Budgets (Gross Cost Daily & Monthly Alerts)"] -.->|"Alerts"| SNS
     end
@@ -62,9 +62,9 @@ Two AWS CDK TypeScript stacks (`aws-cdk-lib ^2.177.0`) provisioned in **`ap-sout
 |---|---|---|---|
 | **ToolVinesBackendStack** | DynamoDB `tv-ai-state` | Single-table store (`pk` STRING, `PAY_PER_REQUEST`, TTL `expiresAt`, `RemovalPolicy.RETAIN`, **PITR enabled**) | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | Bedrock Guardrail `tv-prod-guardrail` | Content safety (`HATE`, `VIOLENCE`, `SEXUAL` HIGH; `INSULTS`, `MISCONDUCT` MEDIUM; `PROMPT_ATTACK` HIGH input) + immutable Version | [backend-stack.ts](infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | Lambda Function `tv-api` | `NODEJS_22_X`, `ARM_64`, `1024 MB`, `60s` timeout, **default `reservedConcurrentExecutions: 30`** (`TV_API_RESERVED_CONCURRENCY`), Lambda Function URL (`AuthType.NONE`, `RESPONSE_STREAM`), Log Group retention `1 month` | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | Lambda Function `tv-api` | `NODEJS_22_X`, `ARM_64`, `1024 MB`, `60s` timeout, no reserved concurrency by default (set `TV_API_RESERVED_CONCURRENCY` only below the account quota minus 10; Lambda rejects the deploy otherwise), Lambda Function URL (`AuthType.NONE`, `RESPONSE_STREAM`), Log Group retention `1 month` | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | CloudWatch Alarms | `tv-api-errors-high` (`>5/5m`), `tv-api-throttles` (`>0/5m`), `tv-api-duration-p95-high` (`>15s` for 2×5m), `tv-ai-state-throttles` (Read+Write `>0/5m`) → SNS `tv-ops-alerts` | [backend-stack.ts](infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | SNS Topic `tv-ops-alerts` | Email subscription (`support@neelstack.com`) for bug reports, feature requests, and actionable server/API errors | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | SNS Topic `tv-ops-alerts` | Email subscription (`admin@neelstack.com`) for bug reports, feature requests, and actionable server/API errors | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | SSM Parameters | Stores config & secrets under `/toolvines/prod/origin-verify-secret`, `/toolvines/prod/admin-analytics-secret`, `/toolvines/prod/dynamodb-ai-table`, `/toolvines/prod/bedrock-guardrail-id`, `/toolvines/prod/api-function-url`, `/toolvines/prod/ops-alerts-topic-arn` | [backend-stack.ts](infra/lib/backend-stack.ts), [deploy-aws.mjs](scripts/deploy-aws.mjs) |
 | **ToolVinesBackendStack** | AWS Budgets | Tracks **gross spend** (`includeCredit: false`): Daily budget alert (80% & 100% of `$14`/day default) and Monthly budget alert (80% actual & 100% forecasted of `$360`/mo default) | [backend-stack.ts](infra/lib/backend-stack.ts), [toolvines.ts](infra/bin/toolvines.ts) |
 | **ToolVinesEdgeStack** | S3 Bucket `StaticSiteBucket` | Private (`BLOCK_ALL`), OAC-only, S3-managed encryption, versioned (`30d` noncurrent expiry), `RemovalPolicy.RETAIN` | [edge-stack.ts](infra/lib/edge-stack.ts) |
